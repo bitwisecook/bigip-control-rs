@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -88,8 +89,8 @@ public final class DosVisVipsReport extends TypedObject implements Named<DosVisV
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> drilldown() {
-        return readText("drilldown");
+    public Optional<List<String>> drilldown() {
+        return readList("drilldown", text -> text);
     }
 
     /**
@@ -99,8 +100,8 @@ public final class DosVisVipsReport extends TypedObject implements Named<DosVisV
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> emailAddresses() {
-        return readText("email-addresses");
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
     }
 
     /**
@@ -143,8 +144,8 @@ public final class DosVisVipsReport extends TypedObject implements Named<DosVisV
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<String>> measures() {
+        return readList("measures", text -> text);
     }
 
     /**
@@ -154,8 +155,8 @@ public final class DosVisVipsReport extends TypedObject implements Named<DosVisV
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> orderBy() {
-        return readText("order-by");
+    public Optional<List<String>> orderBy() {
+        return readList("order-by", text -> text);
     }
 
     /**

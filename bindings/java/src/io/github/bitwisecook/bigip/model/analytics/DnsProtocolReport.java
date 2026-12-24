@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -99,8 +100,8 @@ public final class DnsProtocolReport extends TypedObject implements Named<DnsPro
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> emailAddresses() {
-        return readText("email-addresses");
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
     }
 
     /**

@@ -45,8 +45,8 @@ public final class GlobalSettingsTrafficControl extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> acceptIpOptions() {
-        return readText("accept-ip-options");
+    public Optional<Boolean> acceptIpOptions() {
+        return readFlag("accept-ip-options");
     }
 
     /**
@@ -56,8 +56,8 @@ public final class GlobalSettingsTrafficControl extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> acceptIpSourceRoute() {
-        return readText("accept-ip-source-route");
+    public Optional<Boolean> acceptIpSourceRoute() {
+        return readFlag("accept-ip-source-route");
     }
 
     /**
@@ -67,8 +67,8 @@ public final class GlobalSettingsTrafficControl extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowIpSourceRoute() {
-        return readText("allow-ip-source-route");
+    public Optional<Boolean> allowIpSourceRoute() {
+        return readFlag("allow-ip-source-route");
     }
 
     /**
@@ -78,8 +78,8 @@ public final class GlobalSettingsTrafficControl extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> continueMatching() {
-        return readText("continue-matching");
+    public Optional<Boolean> continueMatching() {
+        return readFlag("continue-matching");
     }
 
     /**
@@ -133,8 +133,8 @@ public final class GlobalSettingsTrafficControl extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pathMtuDiscovery() {
-        return readText("path-mtu-discovery");
+    public Optional<Boolean> pathMtuDiscovery() {
+        return readFlag("path-mtu-discovery");
     }
 
     /**
@@ -188,8 +188,8 @@ public final class GlobalSettingsTrafficControl extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> portFindThresholdWarning() {
-        return readText("port-find-threshold-warning");
+    public Optional<Boolean> portFindThresholdWarning() {
+        return readFlag("port-find-threshold-warning");
     }
 
     /**
@@ -199,7 +199,7 @@ public final class GlobalSettingsTrafficControl extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rejectUnmatched() {
-        return readText("reject-unmatched");
+    public Optional<Boolean> rejectUnmatched() {
+        return readFlag("reject-unmatched");
     }
 }

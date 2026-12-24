@@ -14,9 +14,31 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
-namespace bigip::model::ltm {
-class Rule;
+namespace bigip::model::api_protection {
+class Response;
+class Server;
+} // namespace bigip::model::api_protection
+namespace bigip::model::auth {
+class Partition;
 }
+namespace bigip::model::ltm {
+class AuthOcspResponder;
+class Pool;
+class ProfileCertificateAuthority;
+class ProfileServerSsl;
+class Rule;
+class Snatpool;
+class Virtual;
+} // namespace bigip::model::ltm
+namespace bigip::model::net {
+class DnsResolver;
+class TunnelsTunnel;
+} // namespace bigip::model::net
+namespace bigip::model::sys {
+class ApplicationService;
+class FileSslCert;
+class FileSslKey;
+} // namespace bigip::model::sys
 
 /** The kinds of the module `apm`. */
 namespace bigip::model::apm {
@@ -287,6 +309,19 @@ class Apm : public ::bigip::model::Typed<Apm> {
         : ::bigip::model::Typed<Apm>(::std::move(view), observation) {}
 };
 
+/** The words of `cleanup-cache` of `apm/aaa/active-directory`. A field gives them as a bigip::model::Word. */
+enum class AaaActiveDirectoryCleanupCache {
+    pso,         /**< `pso` */
+    group,       /**< `group` */
+    kerberos,    /**< `kerberos` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(AaaActiveDirectoryCleanupCache) noexcept {
+    return {{"pso", "group", "kerberos", "none"}};
+}
+
 /**
  * apm/aaa/active-directory.
  *
@@ -306,9 +341,13 @@ class AaaActiveDirectory : public ::bigip::model::Typed<AaaActiveDirectory> {
     /** admin-name. */
     ::std::optional<::std::string> admin_name() const { return text_("admin-name"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cleanup-cache. Default: `none`. */
-    ::std::optional<::std::string> cleanup_cache() const { return text_("cleanup-cache"); }
+    ::std::optional<::bigip::model::Word<AaaActiveDirectoryCleanupCache>> cleanup_cache() const {
+        return word_<AaaActiveDirectoryCleanupCache>("cleanup-cache");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** domain. */
@@ -320,19 +359,27 @@ class AaaActiveDirectory : public ::bigip::model::Typed<AaaActiveDirectory> {
     /** kdc-lockout-duration. Default: `0`. */
     ::std::optional<::std::int64_t> kdc_lockout_duration() const { return integer_("kdc-lockout-duration"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** padata. Default: `none`. */
     ::std::optional<::std::string> padata() const { return text_("padata"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** pso-cache-ttl. Default: `30`. */
     ::std::optional<::std::int64_t> pso_cache_ttl() const { return integer_("pso-cache-ttl"); }
     /** timeout. Default: `15`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** use-pool. Default: `enabled`. */
     ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
+    /** kdc-validation. Default: `disabled`. */
+    ::std::optional<::std::string> kdc_validation() const { return text_("kdc-validation"); }
+    /** keytab-file-obj. */
+    ::std::optional<::std::string> keytab_file_obj() const { return text_("keytab-file-obj"); }
+    /** service-name. */
+    ::std::optional<::std::string> service_name() const { return text_("service-name"); }
 };
 
 /**
@@ -350,11 +397,15 @@ class AaaActiveDirectoryTrustedDomains : public ::bigip::model::Typed<AaaActiveD
     AaaActiveDirectoryTrustedDomains(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaActiveDirectoryTrustedDomains>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** root-domain. */
     ::std::optional<::std::string> root_domain() const { return text_("root-domain"); }
     /** trusted-domains. */
@@ -378,38 +429,57 @@ class AaaCrldp : public ::bigip::model::Typed<AaaCrldp> {
     AaaCrldp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaCrldp>(::std::move(view), observation) {}
     /** address. */
-    ::std::optional<::std::string> address() const { return text_("address"); }
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
     /** allow-nullcrl. Default: `false`. */
-    ::std::optional<::std::string> allow_nullcrl() const { return text_("allow-nullcrl"); }
+    ::std::optional<bool> allow_nullcrl() const { return flag_("allow-nullcrl"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** base-dn. */
     ::std::optional<::std::string> base_dn() const { return text_("base-dn"); }
     /** cache-expire. Default: `86400`. */
-    ::std::optional<::std::int64_t> cache_expire() const { return integer_("cache-expire"); }
+    ::std::optional<::bigip::model::NumberOrWord> cache_expire() const { return number_("cache-expire"); }
     /** connection-timeout. Default: `15`. */
-    ::std::optional<::std::int64_t> connection_timeout() const { return integer_("connection-timeout"); }
+    ::std::optional<::bigip::model::NumberOrWord> connection_timeout() const { return number_("connection-timeout"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** port. Default: `389`. */
-    ::std::optional<::std::int64_t> port() const { return integer_("port"); }
+    ::std::optional<::bigip::model::NumberOrWord> port() const { return number_("port"); }
     /** reverse-dn. Default: `false`. */
-    ::std::optional<::std::string> reverse_dn() const { return text_("reverse-dn"); }
+    ::std::optional<bool> reverse_dn() const { return flag_("reverse-dn"); }
     /** update-interval. Default: `0`. */
     ::std::optional<::std::int64_t> update_interval() const { return integer_("update-interval"); }
     /** use-issuer. Default: `false`. */
-    ::std::optional<::std::string> use_issuer() const { return text_("use-issuer"); }
+    ::std::optional<bool> use_issuer() const { return flag_("use-issuer"); }
     /** use-pool. Default: `enabled`. */
-    ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
+    ::std::optional<bool> use_pool() const { return flag_("use-pool"); }
     /** verify-sig. Default: `true`. */
-    ::std::optional<::std::string> verify_sig() const { return text_("verify-sig"); }
+    ::std::optional<bool> verify_sig() const { return flag_("verify-sig"); }
+    /** max-cache-size. Default: `0`. */
+    ::std::optional<::std::int64_t> max_cache_size() const { return integer_("max-cache-size"); }
 };
+
+/** The words of `type` of `apm/aaa/endpoint-management-system`. A field gives them as a bigip::model::Word. */
+enum class AaaEndpointManagementSystemType {
+    airwatch,    /**< `airwatch` */
+    maas360,     /**< `maas360` */
+    ms_intune,   /**< `ms-intune` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(AaaEndpointManagementSystemType) noexcept {
+    return {{"airwatch", "maas360", "ms-intune", "none"}};
+}
 
 /**
  * apm/aaa/endpoint-management-system.
@@ -428,7 +498,9 @@ class AaaEndpointManagementSystem : public ::bigip::model::Typed<AaaEndpointMana
     /** access-key. */
     ::std::optional<::std::string> access_key() const { return text_("access-key"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** app-version. */
     ::std::optional<::std::string> app_version() const { return text_("app-version"); }
     /** application-id. */
@@ -440,62 +512,168 @@ class AaaEndpointManagementSystem : public ::bigip::model::Typed<AaaEndpointMana
     /** fqdn. */
     ::std::optional<::std::string> fqdn() const { return text_("fqdn"); }
     /** localdb. */
-    ::std::optional<::std::string> localdb() const { return text_("localdb"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaLocaldb> localdb() const {
+        return link_<::bigip::model::apm::AaaLocaldb>("localdb");
+    }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** mdm-token. */
     ::std::optional<::std::string> mdm_token() const { return text_("mdm-token"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
     /** platform. */
     ::std::optional<::std::string> platform() const { return text_("platform"); }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** port. Default: `443`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
     /** serverssl-profile. */
-    ::std::optional<::std::string> serverssl_profile() const { return text_("serverssl-profile"); }
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> serverssl_profile() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("serverssl-profile");
+    }
     /** sync-interval. Default: `240`. */
-    ::std::optional<::std::int64_t> sync_interval() const { return integer_("sync-interval"); }
+    ::std::optional<::bigip::model::NumberOrWord> sync_interval() const { return number_("sync-interval"); }
     /** type. Default: `none`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<AaaEndpointManagementSystemType>> type() const {
+        return word_<AaaEndpointManagementSystemType>("type");
+    }
     /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
+    /** auth-url. */
+    ::std::optional<::std::string> auth_url() const { return text_("auth-url"); }
+    /** client-id. */
+    ::std::optional<::std::string> client_id() const { return text_("client-id"); }
+    /** dns-resolver. */
+    ::bigip::model::Link<::bigip::model::net::DnsResolver> dns_resolver() const {
+        return link_<::bigip::model::net::DnsResolver>("dns-resolver");
+    }
+    /** graph-url. */
+    ::std::optional<::std::string> graph_url() const { return text_("graph-url"); }
+    /** tenant-id. */
+    ::std::optional<::std::string> tenant_id() const { return text_("tenant-id"); }
 };
+
+/** The words of `permitted-devices-types` of `apm/aaa/f5-mfa-configuration`. A field gives them as a
+ * bigip::model::Word. */
+enum class AaaF5MfaConfigurationPermittedDevicesTypes {
+    mobile,      /**< `mobile` */
+    totp,        /**< `totp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaF5MfaConfigurationPermittedDevicesTypes) noexcept {
+    return {{"mobile", "totp"}};
+}
+
+/** The words of `require-biometric` of `apm/aaa/f5-mfa-configuration`. A field gives them as a bigip::model::Word. */
+enum class AaaF5MfaConfigurationRequireBiometric {
+    true_,       /**< `true` */
+    false_,      /**< `false` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(AaaF5MfaConfigurationRequireBiometric) noexcept {
+    return {{"true", "false", "none"}};
+}
 
 /**
  * apm/aaa/f5-mfa-configuration.
  *
- * Kind `apm/aaa/f5-mfa-configuration`. Access: refer.
+ * Kind `apm/aaa/f5-mfa-configuration`. Access: read.
  */
 class AaaF5MfaConfiguration : public ::bigip::model::Typed<AaaF5MfaConfiguration> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/f5-mfa-configuration";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AaaF5MfaConfiguration(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaF5MfaConfiguration>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** f5-service-connector. */
+    ::bigip::model::Link<::bigip::model::apm::AaaF5ServiceConnector> f5_service_connector() const {
+        return link_<::bigip::model::apm::AaaF5ServiceConnector>("f5-service-connector");
+    }
+    /** max-mobile-devices-per-user. Default: `1`. */
+    ::std::optional<::bigip::model::NumberOrWord> max_mobile_devices_per_user() const {
+        return number_("max-mobile-devices-per-user");
+    }
+    /** permitted-devices-types. */
+    ::std::optional<::std::vector<::bigip::model::Word<AaaF5MfaConfigurationPermittedDevicesTypes>>>
+    permitted_devices_types() const {
+        return list_<::bigip::model::Word<AaaF5MfaConfigurationPermittedDevicesTypes>>("permitted-devices-types");
+    }
+    /** registration-sms-template. */
+    ::std::optional<::std::string> registration_sms_template() const { return text_("registration-sms-template"); }
+    /** require-biometric. Default: `false`. */
+    ::std::optional<::bigip::model::Word<AaaF5MfaConfigurationRequireBiometric>> require_biometric() const {
+        return word_<AaaF5MfaConfigurationRequireBiometric>("require-biometric");
+    }
 };
 
 /**
  * apm/aaa/f5-service-connector.
  *
- * Kind `apm/aaa/f5-service-connector`. Access: refer.
+ * Kind `apm/aaa/f5-service-connector`. Access: read.
  */
 class AaaF5ServiceConnector : public ::bigip::model::Typed<AaaF5ServiceConnector> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/f5-service-connector";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AaaF5ServiceConnector(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaF5ServiceConnector>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** customer-id. */
+    ::std::optional<::std::string> customer_id() const { return text_("customer-id"); }
+    /** customer-key. */
+    ::std::optional<::std::string> customer_key() const { return text_("customer-key"); }
+    /** dns-resolver. */
+    ::bigip::model::Link<::bigip::model::net::DnsResolver> dns_resolver() const {
+        return link_<::bigip::model::net::DnsResolver>("dns-resolver");
+    }
+    /** serverssl-profile. */
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> serverssl_profile() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("serverssl-profile");
+    }
+    /** service-url. */
+    ::std::optional<::std::string> service_url() const { return text_("service-url"); }
 };
+
+/** The words of `form-method` of `apm/aaa/http`. A field gives them as a bigip::model::Word. */
+enum class AaaHttpFormMethod {
+    get,         /**< `get` */
+    post,        /**< `post` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaHttpFormMethod) noexcept { return {{"get", "post"}}; }
+
+/** The words of `success-match-type` of `apm/aaa/http`. A field gives them as a bigip::model::Word. */
+enum class AaaHttpSuccessMatchType {
+    url,          /**< `url` */
+    cookie,       /**< `cookie` */
+    exact_cookie, /**< `exact-cookie` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(AaaHttpSuccessMatchType) noexcept {
+    return {{"url", "cookie", "exact-cookie"}};
+}
 
 /**
  * apm/aaa/http.
@@ -512,7 +690,9 @@ class AaaHttp : public ::bigip::model::Typed<AaaHttp> {
     AaaHttp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaHttp>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auth-type. Default: `last`. */
     ::std::optional<::std::string> auth_type() const { return text_("auth-type"); }
     /** content-type. Default: `last`. */
@@ -528,53 +708,105 @@ class AaaHttp : public ::bigip::model::Typed<AaaHttp> {
     /** form-fields. */
     ::std::optional<::std::string> form_fields() const { return text_("form-fields"); }
     /** form-method. Default: `post`. */
-    ::std::optional<::std::string> form_method() const { return text_("form-method"); }
+    ::std::optional<::bigip::model::Word<AaaHttpFormMethod>> form_method() const {
+        return word_<AaaHttpFormMethod>("form-method");
+    }
     /** form-password. */
     ::std::optional<::std::string> form_password() const { return text_("form-password"); }
     /** form-username. */
     ::std::optional<::std::string> form_username() const { return text_("form-username"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** start-uri. */
     ::std::optional<::std::string> start_uri() const { return text_("start-uri"); }
     /** success-match-type. Default: `url`. */
-    ::std::optional<::std::string> success_match_type() const { return text_("success-match-type"); }
+    ::std::optional<::bigip::model::Word<AaaHttpSuccessMatchType>> success_match_type() const {
+        return word_<AaaHttpSuccessMatchType>("success-match-type");
+    }
     /** success-match-value. */
     ::std::optional<::std::string> success_match_value() const { return text_("success-match-value"); }
+    /** connection-timeout. Default: `10`. */
+    ::std::optional<::std::int64_t> connection_timeout() const { return integer_("connection-timeout"); }
+    /** form-params. */
+    ::std::optional<::std::string> form_params() const { return text_("form-params"); }
+    /** request-timeout. Default: `60`. */
+    ::std::optional<::std::int64_t> request_timeout() const { return integer_("request-timeout"); }
 };
 
 /**
  * apm/aaa/http-connector-request.
  *
- * Kind `apm/aaa/http-connector-request`. Access: refer.
+ * Kind `apm/aaa/http-connector-request`. Access: read.
  */
 class AaaHttpConnectorRequest : public ::bigip::model::Typed<AaaHttpConnectorRequest> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/http-connector-request";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AaaHttpConnectorRequest(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaHttpConnectorRequest>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** auth. Default: `none`. */
+    ::std::optional<::std::string> auth() const { return text_("auth"); }
+    /** method. */
+    ::std::optional<::std::string> method() const { return text_("method"); }
+    /** request-body. */
+    ::std::optional<::std::string> request_body() const { return text_("request-body"); }
+    /** request-headers. */
+    ::std::optional<::std::string> request_headers() const { return text_("request-headers"); }
+    /** response-action. Default: `ignore`. */
+    ::std::optional<::std::string> response_action() const { return text_("response-action"); }
+    /** response-headers. */
+    ::std::optional<::std::string> response_headers() const { return text_("response-headers"); }
+    /** secure-variables. */
+    ::std::optional<::std::vector<::std::string>> secure_variables() const {
+        return list_<::std::string>("secure-variables");
+    }
+    /** transport. */
+    ::std::optional<::std::string> transport() const { return text_("transport"); }
+    /** url. */
+    ::std::optional<::std::string> url() const { return text_("url"); }
+    /** username. */
+    ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
 /**
  * apm/aaa/http-connector-transport.
  *
- * Kind `apm/aaa/http-connector-transport`. Access: refer.
+ * Kind `apm/aaa/http-connector-transport`. Access: read.
  */
 class AaaHttpConnectorTransport : public ::bigip::model::Typed<AaaHttpConnectorTransport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/http-connector-transport";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AaaHttpConnectorTransport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaHttpConnectorTransport>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** dns-resolver. */
+    ::std::optional<::std::string> dns_resolver() const { return text_("dns-resolver"); }
+    /** max-response-size. Default: `32768`. */
+    ::std::optional<::std::int64_t> max_response_size() const { return integer_("max-response-size"); }
+    /** ssl-profile. */
+    ::std::optional<::std::string> ssl_profile() const { return text_("ssl-profile"); }
+    /** target-vs. */
+    ::std::optional<::std::string> target_vs() const { return text_("target-vs"); }
+    /** timeout. Default: `5`. */
+    ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
 };
 
 /**
@@ -592,17 +824,27 @@ class AaaKerberos : public ::bigip::model::Typed<AaaKerberos> {
     AaaKerberos(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaKerberos>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auth-realm. */
     ::std::optional<::std::string> auth_realm() const { return text_("auth-realm"); }
     /** keytab-file-obj. */
-    ::std::optional<::std::string> keytab_file_obj() const { return text_("keytab-file-obj"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaKerberosKeytabFile> keytab_file_obj() const {
+        return link_<::bigip::model::apm::AaaKerberosKeytabFile>("keytab-file-obj");
+    }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** service-name. */
     ::std::optional<::std::string> service_name() const { return text_("service-name"); }
+    /** spn. */
+    ::std::optional<::std::string> spn() const { return text_("spn"); }
+    /** spn-format. Default: `host-based-service`. */
+    ::std::optional<::std::string> spn_format() const { return text_("spn-format"); }
 };
 
 /**
@@ -620,7 +862,9 @@ class AaaKerberosKeytabFile : public ::bigip::model::Typed<AaaKerberosKeytabFile
     AaaKerberosKeytabFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaKerberosKeytabFile>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
@@ -636,7 +880,9 @@ class AaaKerberosKeytabFile : public ::bigip::model::Typed<AaaKerberosKeytabFile
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
     /** size. */
@@ -647,6 +893,12 @@ class AaaKerberosKeytabFile : public ::bigip::model::Typed<AaaKerberosKeytabFile
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
     /** updated-by. */
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** ca-file. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
+        return link_<::bigip::model::sys::FileSslCert>("ca-file");
+    }
+    /** certificate-verification. */
+    ::std::optional<bool> certificate_verification() const { return flag_("certificate-verification"); }
 };
 
 /**
@@ -664,13 +916,15 @@ class AaaLdap : public ::bigip::model::Typed<AaaLdap> {
     AaaLdap(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaLdap>(::std::move(view), observation) {}
     /** address. */
-    ::std::optional<::std::string> address() const { return text_("address"); }
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
     /** admin-dn. */
     ::std::optional<::std::string> admin_dn() const { return text_("admin-dn"); }
     /** admin-encrypted-password. */
     ::std::optional<::std::string> admin_encrypted_password() const { return text_("admin-encrypted-password"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** base-dn. */
     ::std::optional<::std::string> base_dn() const { return text_("base-dn"); }
     /** cleanup-cache. Default: `none`. */
@@ -680,21 +934,25 @@ class AaaLdap : public ::bigip::model::Typed<AaaLdap> {
     /** group-cache-ttl. Default: `30`. */
     ::std::optional<::std::int64_t> group_cache_ttl() const { return integer_("group-cache-ttl"); }
     /** is-ldaps. Default: `false`. */
-    ::std::optional<::std::string> is_ldaps() const { return text_("is-ldaps"); }
+    ::std::optional<bool> is_ldaps() const { return flag_("is-ldaps"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** port. Default: `389`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
     /** serverssl-profile. */
-    ::std::optional<::std::string> serverssl_profile() const { return text_("serverssl-profile"); }
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> serverssl_profile() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("serverssl-profile");
+    }
     /** timeout. Default: `15`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** use-pool. Default: `enabled`. */
-    ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
+    ::std::optional<bool> use_pool() const { return flag_("use-pool"); }
 };
 
 /**
@@ -712,7 +970,9 @@ class AaaLocaldb : public ::bigip::model::Typed<AaaLocaldb> {
     AaaLocaldb(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaLocaldb>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auto-dynamic-remove-interval. Default: `1800`. */
     ::std::optional<::std::int64_t> auto_dynamic_remove_interval() const {
         return integer_("auto-dynamic-remove-interval");
@@ -722,8 +982,33 @@ class AaaLocaldb : public ::bigip::model::Typed<AaaLocaldb> {
     /** lockout-threshold. Default: `3`. */
     ::std::optional<::std::int64_t> lockout_threshold() const { return integer_("lockout-threshold"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `action` of `apm/aaa/oam`. A field gives them as a bigip::model::Word. */
+enum class AaaOamAction {
+    config_accessgate, /**< `config-accessgate` */
+    noop,              /**< `noop` */
+    unrecognised       /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaOamAction) noexcept {
+    return {{"config-accessgate", "noop"}};
+}
+
+/** The words of `transport-security-mode` of `apm/aaa/oam`. A field gives them as a bigip::model::Word. */
+enum class AaaOamTransportSecurityMode {
+    cert,        /**< `cert` */
+    open,        /**< `open` */
+    simple,      /**< `simple` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(AaaOamTransportSecurityMode) noexcept {
+    return {{"cert", "open", "simple"}};
+}
 
 /**
  * apm/aaa/oam.
@@ -754,27 +1039,33 @@ class AaaOam : public ::bigip::model::Typed<AaaOam> {
     /** accessgate-name. */
     ::std::optional<::std::string> accessgate_name() const { return text_("accessgate-name"); }
     /** action. Default: `noop`. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
+    ::std::optional<::bigip::model::Word<AaaOamAction>> action() const { return word_<AaaOamAction>("action"); }
     /** admin-id. */
     ::std::optional<::std::string> admin_id() const { return text_("admin-id"); }
     /** admin-password. */
     ::std::optional<::std::string> admin_password() const { return text_("admin-password"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** enable. Default: `true`. */
-    ::std::optional<::std::string> enable() const { return text_("enable"); }
+    ::std::optional<bool> enable() const { return flag_("enable"); }
     /** global-access-protocol-passphrase. */
     ::std::optional<::std::string> global_access_protocol_passphrase() const {
         return text_("global-access-protocol-passphrase");
     }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** transport-security-mode. Default: `open`. */
-    ::std::optional<::std::string> transport_security_mode() const { return text_("transport-security-mode"); }
+    ::std::optional<::bigip::model::Word<AaaOamTransportSecurityMode>> transport_security_mode() const {
+        return word_<AaaOamTransportSecurityMode>("transport-security-mode");
+    }
     /** accessgates. */
     ::std::optional<::std::string> accessgates() const { return text_("accessgates"); }
 };
@@ -795,6 +1086,25 @@ class AaaOamAccessgate : public ::bigip::model::Typed<AaaOamAccessgate> {
         : ::bigip::model::Typed<AaaOamAccessgate>(::std::move(view), observation) {}
 };
 
+/** The words of `type` of `apm/aaa/oauth-provider`. A field gives them as a bigip::model::Word. */
+enum class AaaOauthProviderType {
+    custom,                /**< `custom` */
+    f5,                    /**< `f5` */
+    facebook,              /**< `facebook` */
+    google,                /**< `google` */
+    ping,                  /**< `ping` */
+    azure_ad,              /**< `azure-ad` */
+    azure_ad_b2c,          /**< `azure-ad-b2c` */
+    ms_identity_platform2, /**< `ms-identity-platform2` */
+    okta,                  /**< `okta` */
+    unrecognised           /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 9> catalogue_words(AaaOauthProviderType) noexcept {
+    return {
+        {"custom", "f5", "facebook", "google", "ping", "azure-ad", "azure-ad-b2c", "ms-identity-platform2", "okta"}};
+}
+
 /**
  * apm/aaa/oauth-provider.
  *
@@ -810,42 +1120,71 @@ class AaaOauthProvider : public ::bigip::model::Typed<AaaOauthProvider> {
     AaaOauthProvider(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaOauthProvider>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** authentication-uri. */
     ::std::optional<::std::string> authentication_uri() const { return text_("authentication-uri"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** token-uri. */
     ::std::optional<::std::string> token_uri() const { return text_("token-uri"); }
     /** token-validation-scope-uri. */
     ::std::optional<::std::string> token_validation_scope_uri() const { return text_("token-validation-scope-uri"); }
     /** type. Default: `f5`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** allow-self-signed-jwk-cert. */
+    ::std::optional<::bigip::model::Word<AaaOauthProviderType>> type() const {
+        return word_<AaaOauthProviderType>("type");
+    }
+    /** allow-self-signed-jwk-cert. Default: `yes`. */
     ::std::optional<::std::string> allow_self_signed_jwk_cert() const { return text_("allow-self-signed-jwk-cert"); }
-    /** discovery-interval. */
+    /** auto-jwt-config-name. */
+    ::bigip::model::Link<::bigip::model::apm::OauthJwtConfig> auto_jwt_config_name() const {
+        return link_<::bigip::model::apm::OauthJwtConfig>("auto-jwt-config-name");
+    }
+    /** discovery-interval. Default: `0`. */
     ::std::optional<::std::int64_t> discovery_interval() const { return integer_("discovery-interval"); }
-    /** ignore-expired-cert. */
+    /** ignore-expired-cert. Default: `false`. */
     ::std::optional<::std::string> ignore_expired_cert() const { return text_("ignore-expired-cert"); }
-    /** introspect. */
+    /** introspect. Default: `undefined`. */
     ::std::optional<::std::string> introspect() const { return text_("introspect"); }
     /** last-discovery-time. */
     ::std::optional<::std::string> last_discovery_time() const { return text_("last-discovery-time"); }
-    /** max-json-nesting-layers. */
+    /** manual-jwt-config-name. */
+    ::bigip::model::Link<::bigip::model::apm::OauthJwtConfig> manual_jwt_config_name() const {
+        return link_<::bigip::model::apm::OauthJwtConfig>("manual-jwt-config-name");
+    }
+    /** max-json-nesting-layers. Default: `8`. */
     ::std::optional<::std::int64_t> max_json_nesting_layers() const { return integer_("max-json-nesting-layers"); }
-    /** max-response-size. */
+    /** max-response-size. Default: `131072`. */
     ::std::optional<::std::int64_t> max_response_size() const { return integer_("max-response-size"); }
     /** openid-cfg-uri. */
     ::std::optional<::std::string> openid_cfg_uri() const { return text_("openid-cfg-uri"); }
-    /** save-json-payload. */
-    ::std::optional<::std::string> save_json_payload() const { return text_("save-json-payload"); }
-    /** use-auto-jwt-config. */
+    /** save-json-payload. Default: `disabled`. */
+    ::std::optional<bool> save_json_payload() const { return flag_("save-json-payload"); }
+    /** trusted-ca-bundle. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> trusted_ca_bundle() const {
+        return link_<::bigip::model::sys::FileSslCert>("trusted-ca-bundle");
+    }
+    /** use-auto-jwt-config. Default: `true`. */
     ::std::optional<::std::string> use_auto_jwt_config() const { return text_("use-auto-jwt-config"); }
     /** userinfo-request-uri. */
     ::std::optional<::std::string> userinfo_request_uri() const { return text_("userinfo-request-uri"); }
 };
+
+/** The words of `method` of `apm/aaa/oauth-request`. A field gives them as a bigip::model::Word. */
+enum class AaaOauthRequestMethod {
+    get,         /**< `get` */
+    post,        /**< `post` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaOauthRequestMethod) noexcept {
+    return {{"get", "post"}};
+}
 
 /**
  * apm/aaa/oauth-request.
@@ -862,18 +1201,36 @@ class AaaOauthRequest : public ::bigip::model::Typed<AaaOauthRequest> {
     AaaOauthRequest(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaOauthRequest>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** method. Default: `post`. */
-    ::std::optional<::std::string> method() const { return text_("method"); }
+    ::std::optional<::bigip::model::Word<AaaOauthRequestMethod>> method() const {
+        return word_<AaaOauthRequestMethod>("method");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** type. Default: `scope-data-request`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
     /** uri. */
     ::std::optional<::std::string> uri() const { return text_("uri"); }
 };
+
+/** The words of `mode` of `apm/aaa/oauth-server`. A field gives them as a bigip::model::Word. */
+enum class AaaOauthServerMode {
+    client,      /**< `client` */
+    rs,          /**< `rs` */
+    client_rs,   /**< `client-rs` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(AaaOauthServerMode) noexcept {
+    return {{"client", "rs", "client-rs"}};
+}
 
 /**
  * apm/aaa/oauth-server.
@@ -890,38 +1247,72 @@ class AaaOauthServer : public ::bigip::model::Typed<AaaOauthServer> {
     AaaOauthServer(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaOauthServer>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** client-id. */
     ::std::optional<::std::string> client_id() const { return text_("client-id"); }
     /** client-secret. */
     ::std::optional<::std::string> client_secret() const { return text_("client-secret"); }
     /** client-serverssl-profile-name. */
-    ::std::optional<::std::string> client_serverssl_profile_name() const {
-        return text_("client-serverssl-profile-name");
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> client_serverssl_profile_name() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("client-serverssl-profile-name");
     }
     /** dns-resolver-name. */
-    ::std::optional<::std::string> dns_resolver_name() const { return text_("dns-resolver-name"); }
+    ::bigip::model::Link<::bigip::model::net::DnsResolver> dns_resolver_name() const {
+        return link_<::bigip::model::net::DnsResolver>("dns-resolver-name");
+    }
     /** mode. Default: `client`. */
-    ::std::optional<::std::string> mode() const { return text_("mode"); }
+    ::std::optional<::bigip::model::Word<AaaOauthServerMode>> mode() const { return word_<AaaOauthServerMode>("mode"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** provider-name. */
-    ::std::optional<::std::string> provider_name() const { return text_("provider-name"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOauthProvider> provider_name() const {
+        return link_<::bigip::model::apm::AaaOauthProvider>("provider-name");
+    }
     /** resource-server-id. */
     ::std::optional<::std::string> resource_server_id() const { return text_("resource-server-id"); }
     /** resource-server-secret. */
     ::std::optional<::std::string> resource_server_secret() const { return text_("resource-server-secret"); }
     /** resource-serverssl-profile-name. */
-    ::std::optional<::std::string> resource_serverssl_profile_name() const {
-        return text_("resource-serverssl-profile-name");
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> resource_serverssl_profile_name() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("resource-serverssl-profile-name");
     }
     /** token-validation-interval. Default: `60`. */
-    ::std::optional<::std::int64_t> token_validation_interval() const { return integer_("token-validation-interval"); }
+    ::std::optional<::bigip::model::NumberOrWord> token_validation_interval() const {
+        return number_("token-validation-interval");
+    }
     /** rules. */
     ::bigip::model::Links<::bigip::model::ltm::Rule> rules() const {
         return links_<::bigip::model::ltm::Rule>("rules");
     }
+    /** client-jwe-key. */
+    ::std::optional<::std::string> client_jwe_key() const { return text_("client-jwe-key"); }
+    /** route-domain. */
+    ::std::optional<::std::string> route_domain() const { return text_("route-domain"); }
 };
+
+/** The words of `cert-id-digest` of `apm/aaa/ocsp`. A field gives them as a bigip::model::Word. */
+enum class AaaOcspCertIdDigest {
+    sha1,        /**< `sha1` */
+    md5,         /**< `md5` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaOcspCertIdDigest) noexcept {
+    return {{"sha1", "md5"}};
+}
+
+/** The words of `sign-digest` of `apm/aaa/ocsp`. A field gives them as a bigip::model::Word. */
+enum class AaaOcspSignDigest {
+    sha1,        /**< `sha1` */
+    md5,         /**< `md5` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaOcspSignDigest) noexcept { return {{"sha1", "md5"}}; }
 
 /**
  * apm/aaa/ocsp.
@@ -938,77 +1329,105 @@ class AaaOcsp : public ::bigip::model::Typed<AaaOcsp> {
     AaaOcsp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaOcsp>(::std::move(view), observation) {}
     /** allow-certs. Default: `true`. */
-    ::std::optional<::std::string> allow_certs() const { return text_("allow-certs"); }
+    ::std::optional<bool> allow_certs() const { return flag_("allow-certs"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** ca-file. */
-    ::std::optional<::std::string> ca_file() const { return text_("ca-file"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
+        return link_<::bigip::model::sys::FileSslCert>("ca-file");
+    }
     /** ca-path. */
     ::std::optional<::std::string> ca_path() const { return text_("ca-path"); }
     /** cert-id-digest. Default: `sha1`. */
-    ::std::optional<::std::string> cert_id_digest() const { return text_("cert-id-digest"); }
+    ::std::optional<::bigip::model::Word<AaaOcspCertIdDigest>> cert_id_digest() const {
+        return word_<AaaOcspCertIdDigest>("cert-id-digest");
+    }
     /** chain. Default: `true`. */
-    ::std::optional<::std::string> chain() const { return text_("chain"); }
+    ::std::optional<bool> chain() const { return flag_("chain"); }
     /** check-certs. Default: `true`. */
-    ::std::optional<::std::string> check_certs() const { return text_("check-certs"); }
+    ::std::optional<bool> check_certs() const { return flag_("check-certs"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** explicit-ocsp. Default: `true`. */
-    ::std::optional<::std::string> explicit_ocsp() const { return text_("explicit-ocsp"); }
+    ::std::optional<bool> explicit_ocsp() const { return flag_("explicit-ocsp"); }
     /** ignore-aia. Default: `false`. */
-    ::std::optional<::std::string> ignore_aia() const { return text_("ignore-aia"); }
+    ::std::optional<bool> ignore_aia() const { return flag_("ignore-aia"); }
     /** intern. Default: `true`. */
-    ::std::optional<::std::string> intern() const { return text_("intern"); }
+    ::std::optional<bool> intern() const { return flag_("intern"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** nonce. Default: `true`. */
-    ::std::optional<::std::string> nonce() const { return text_("nonce"); }
+    ::std::optional<bool> nonce() const { return flag_("nonce"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** sign-digest. Default: `sha1`. */
-    ::std::optional<::std::string> sign_digest() const { return text_("sign-digest"); }
+    ::std::optional<::bigip::model::Word<AaaOcspSignDigest>> sign_digest() const {
+        return word_<AaaOcspSignDigest>("sign-digest");
+    }
     /** sign-key. */
-    ::std::optional<::std::string> sign_key() const { return text_("sign-key"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> sign_key() const {
+        return link_<::bigip::model::sys::FileSslKey>("sign-key");
+    }
     /** sign-key-passphrase. */
     ::std::optional<::std::string> sign_key_passphrase() const { return text_("sign-key-passphrase"); }
     /** sign-other. */
-    ::std::optional<::std::string> sign_other() const { return text_("sign-other"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> sign_other() const {
+        return link_<::bigip::model::sys::FileSslCert>("sign-other");
+    }
     /** signer. */
-    ::std::optional<::std::string> signer() const { return text_("signer"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> signer() const {
+        return link_<::bigip::model::sys::FileSslCert>("signer");
+    }
     /** status-age. Default: `0`. */
     ::std::optional<::std::int64_t> status_age() const { return integer_("status-age"); }
     /** trust-other. Default: `false`. */
-    ::std::optional<::std::string> trust_other() const { return text_("trust-other"); }
+    ::std::optional<bool> trust_other() const { return flag_("trust-other"); }
     /** url. */
     ::std::optional<::std::string> url() const { return text_("url"); }
     /** va-file. */
-    ::std::optional<::std::string> va_file() const { return text_("va-file"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> va_file() const {
+        return link_<::bigip::model::sys::FileSslCert>("va-file");
+    }
     /** validity-period. Default: `300`. */
     ::std::optional<::std::int64_t> validity_period() const { return integer_("validity-period"); }
     /** verify. Default: `true`. */
-    ::std::optional<::std::string> verify() const { return text_("verify"); }
+    ::std::optional<bool> verify() const { return flag_("verify"); }
     /** verify-cert. Default: `true`. */
-    ::std::optional<::std::string> verify_cert() const { return text_("verify-cert"); }
+    ::std::optional<bool> verify_cert() const { return flag_("verify-cert"); }
     /** verify-other. */
-    ::std::optional<::std::string> verify_other() const { return text_("verify-other"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> verify_other() const {
+        return link_<::bigip::model::sys::FileSslCert>("verify-other");
+    }
     /** verify-sig. Default: `true`. */
-    ::std::optional<::std::string> verify_sig() const { return text_("verify-sig"); }
+    ::std::optional<bool> verify_sig() const { return flag_("verify-sig"); }
 };
 
 /**
  * apm/aaa/okta-connector.
  *
- * Kind `apm/aaa/okta-connector`. Access: refer.
+ * Kind `apm/aaa/okta-connector`. Access: read.
  */
 class AaaOktaConnector : public ::bigip::model::Typed<AaaOktaConnector> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/okta-connector";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AaaOktaConnector(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaOktaConnector>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** domain. */
+    ::std::optional<::std::string> domain() const { return text_("domain"); }
+    /** transport. */
+    ::std::optional<::std::string> transport() const { return text_("transport"); }
 };
 
 /**
@@ -1026,7 +1445,9 @@ class AaaPingAccessPropertiesFile : public ::bigip::model::Typed<AaaPingAccessPr
     AaaPingAccessPropertiesFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaPingAccessPropertiesFile>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
@@ -1042,7 +1463,9 @@ class AaaPingAccessPropertiesFile : public ::bigip::model::Typed<AaaPingAccessPr
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
     /** size. */
@@ -1054,6 +1477,40 @@ class AaaPingAccessPropertiesFile : public ::bigip::model::Typed<AaaPingAccessPr
     /** updated-by. */
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
 };
+
+/** The words of `mode` of `apm/aaa/radius`. A field gives them as a bigip::model::Word. */
+enum class AaaRadiusMode {
+    acct,        /**< `acct` */
+    auth,        /**< `auth` */
+    both,        /**< `both` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(AaaRadiusMode) noexcept {
+    return {{"acct", "auth", "both"}};
+}
+
+/** The words of `service-type` of `apm/aaa/radius`. A field gives them as a bigip::model::Word. */
+enum class AaaRadiusServiceType {
+    default_,                /**< `default` */
+    login,                   /**< `login` */
+    framed,                  /**< `framed` */
+    callback_login,          /**< `callback-login` */
+    callback_framed,         /**< `callback-framed` */
+    outbound,                /**< `outbound` */
+    administrative,          /**< `administrative` */
+    nas_prompt,              /**< `nas-prompt` */
+    authenticate_only,       /**< `authenticate-only` */
+    callback_nas_promit,     /**< `callback-nas-promit` */
+    call_check,              /**< `call-check` */
+    callback_administrative, /**< `callback-administrative` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 12> catalogue_words(AaaRadiusServiceType) noexcept {
+    return {{"default", "login", "framed", "callback-login", "callback-framed", "outbound", "administrative",
+             "nas-prompt", "authenticate-only", "callback-nas-promit", "call-check", "callback-administrative"}};
+}
 
 /**
  * apm/aaa/radius.
@@ -1072,27 +1529,31 @@ class AaaRadius : public ::bigip::model::Typed<AaaRadius> {
     /** acct-port. Default: `1813`. */
     ::std::optional<::std::int64_t> acct_port() const { return integer_("acct-port"); }
     /** address. */
-    ::std::optional<::std::string> address() const { return text_("address"); }
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auth-port. Default: `1812`. */
     ::std::optional<::std::int64_t> auth_port() const { return integer_("auth-port"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** mode. Default: `auth`. */
-    ::std::optional<::std::string> mode() const { return text_("mode"); }
+    ::std::optional<::bigip::model::Word<AaaRadiusMode>> mode() const { return word_<AaaRadiusMode>("mode"); }
     /** nas-identifier. */
     ::std::optional<::std::string> nas_identifier() const { return text_("nas-identifier"); }
     /** nas-ip-address. */
-    ::std::optional<::std::string> nas_ip_address() const { return text_("nas-ip-address"); }
+    ::std::optional<::bigip::Address> nas_ip_address() const { return address_("nas-ip-address"); }
     /** nas-ipv6-address. */
-    ::std::optional<::std::string> nas_ipv6_address() const { return text_("nas-ipv6-address"); }
+    ::std::optional<::bigip::Address> nas_ipv6_address() const { return address_("nas-ipv6-address"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** radius-charset. Default: `cp1252`. */
     ::std::optional<::std::string> radius_charset() const { return text_("radius-charset"); }
     /** retries. Default: `3`. */
@@ -1100,11 +1561,13 @@ class AaaRadius : public ::bigip::model::Typed<AaaRadius> {
     /** secret. */
     ::std::optional<::std::string> secret() const { return text_("secret"); }
     /** service-type. Default: `default`. */
-    ::std::optional<::std::string> service_type() const { return text_("service-type"); }
+    ::std::optional<::bigip::model::Word<AaaRadiusServiceType>> service_type() const {
+        return word_<AaaRadiusServiceType>("service-type");
+    }
     /** timeout. Default: `5`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** use-pool. Default: `enabled`. */
-    ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
+    ::std::optional<bool> use_pool() const { return flag_("use-pool"); }
 };
 
 /**
@@ -1122,7 +1585,9 @@ class AaaRsaAa : public ::bigip::model::Typed<AaaRsaAa> {
     AaaRsaAa(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaRsaAa>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** caller-id. */
     ::std::optional<::std::string> caller_id() const { return text_("caller-id"); }
     /** caller-password. */
@@ -1132,10 +1597,56 @@ class AaaRsaAa : public ::bigip::model::Typed<AaaRsaAa> {
     /** organization. */
     ::std::optional<::std::string> organization() const { return text_("organization"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** soap-endpoint-url. */
     ::std::optional<::std::string> soap_endpoint_url() const { return text_("soap-endpoint-url"); }
 };
+
+/** The words of `assertion-consumer-binding` of `apm/aaa/saml`. A field gives them as a bigip::model::Word. */
+enum class AaaSamlAssertionConsumerBinding {
+    http_artifact, /**< `http-artifact` */
+    http_post,     /**< `http-post` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaSamlAssertionConsumerBinding) noexcept {
+    return {{"http-artifact", "http-post"}};
+}
+
+/** The words of `auth-context-comparison-method` of `apm/aaa/saml`. A field gives them as a bigip::model::Word. */
+enum class AaaSamlAuthContextComparisonMethod {
+    better,      /**< `better` */
+    exact,       /**< `exact` */
+    maximum,     /**< `maximum` */
+    minimum,     /**< `minimum` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(AaaSamlAuthContextComparisonMethod) noexcept {
+    return {{"better", "exact", "maximum", "minimum"}};
+}
+
+/** The words of `export-metadata` of `apm/aaa/saml`. A field gives them as a bigip::model::Word. */
+enum class AaaSamlExportMetadata {
+    no_signing,   /**< `no-signing` */
+    with_signing, /**< `with-signing` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaSamlExportMetadata) noexcept {
+    return {{"no-signing", "with-signing"}};
+}
+
+/** The words of `sp-scheme` of `apm/aaa/saml`. A field gives them as a bigip::model::Word. */
+enum class AaaSamlSpScheme {
+    http,        /**< `http` */
+    https,       /**< `https` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaSamlSpScheme) noexcept { return {{"http", "https"}}; }
 
 /**
  * apm/aaa/saml.
@@ -1152,41 +1663,55 @@ class AaaSaml : public ::bigip::model::Typed<AaaSaml> {
     AaaSaml(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaSaml>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** artifact-resolution-service-name. */
-    ::std::optional<::std::string> artifact_resolution_service_name() const {
-        return text_("artifact-resolution-service-name");
+    ::bigip::model::Link<::bigip::model::apm::SamlArtifactResolutionService> artifact_resolution_service_name() const {
+        return link_<::bigip::model::apm::SamlArtifactResolutionService>("artifact-resolution-service-name");
     }
     /** assertion-consumer-binding. Default: `http-post`. */
-    ::std::optional<::std::string> assertion_consumer_binding() const { return text_("assertion-consumer-binding"); }
+    ::std::optional<::bigip::model::Word<AaaSamlAssertionConsumerBinding>> assertion_consumer_binding() const {
+        return word_<AaaSamlAssertionConsumerBinding>("assertion-consumer-binding");
+    }
     /** auth-context-class-list. */
-    ::std::optional<::std::string> auth_context_class_list() const { return text_("auth-context-class-list"); }
+    ::bigip::model::Link<::bigip::model::apm::SamlAuthContextClassList> auth_context_class_list() const {
+        return link_<::bigip::model::apm::SamlAuthContextClassList>("auth-context-class-list");
+    }
     /** auth-context-comparison-method. Default: `exact`. */
-    ::std::optional<::std::string> auth_context_comparison_method() const {
-        return text_("auth-context-comparison-method");
+    ::std::optional<::bigip::model::Word<AaaSamlAuthContextComparisonMethod>> auth_context_comparison_method() const {
+        return word_<AaaSamlAuthContextComparisonMethod>("auth-context-comparison-method");
     }
     /** auth-context-methods. */
-    ::std::optional<::std::string> auth_context_methods() const { return text_("auth-context-methods"); }
+    ::std::optional<::std::vector<::std::string>> auth_context_methods() const {
+        return list_<::std::string>("auth-context-methods");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** entity-id. */
     ::std::optional<::std::string> entity_id() const { return text_("entity-id"); }
     /** export-metadata. */
-    ::std::optional<::std::string> export_metadata() const { return text_("export-metadata"); }
+    ::std::optional<::bigip::model::Word<AaaSamlExportMetadata>> export_metadata() const {
+        return word_<AaaSamlExportMetadata>("export-metadata");
+    }
     /** force-authn. Default: `false`. */
-    ::std::optional<::std::string> force_authn() const { return text_("force-authn"); }
+    ::std::optional<bool> force_authn() const { return flag_("force-authn"); }
     /** is-authn-request-signed. Default: `false`. */
-    ::std::optional<::std::string> is_authn_request_signed() const { return text_("is-authn-request-signed"); }
+    ::std::optional<bool> is_authn_request_signed() const { return flag_("is-authn-request-signed"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** metadata-cert. */
-    ::std::optional<::std::string> metadata_cert() const { return text_("metadata-cert"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> metadata_cert() const {
+        return link_<::bigip::model::sys::FileSslCert>("metadata-cert");
+    }
     /** metadata-file. */
     ::std::optional<::std::string> metadata_file() const { return text_("metadata-file"); }
     /** metadata-signkey. */
-    ::std::optional<::std::string> metadata_signkey() const { return text_("metadata-signkey"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> metadata_signkey() const {
+        return link_<::bigip::model::sys::FileSslKey>("metadata-signkey");
+    }
     /** name-id-policy-allow-create. Default: `true`. */
-    ::std::optional<::std::string> name_id_policy_allow_create() const { return text_("name-id-policy-allow-create"); }
+    ::std::optional<bool> name_id_policy_allow_create() const { return flag_("name-id-policy-allow-create"); }
     /** name-id-policy-format. */
     ::std::optional<::std::string> name_id_policy_format() const { return text_("name-id-policy-format"); }
     /** name-id-policy-sp-name-qualifier. */
@@ -1194,11 +1719,15 @@ class AaaSaml : public ::bigip::model::Typed<AaaSaml> {
         return text_("name-id-policy-sp-name-qualifier");
     }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** relay-state. */
     ::std::optional<::std::string> relay_state() const { return text_("relay-state"); }
     /** sp-certificate. */
-    ::std::optional<::std::string> sp_certificate() const { return text_("sp-certificate"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> sp_certificate() const {
+        return link_<::bigip::model::sys::FileSslCert>("sp-certificate");
+    }
     /** sp-decryption-cert. */
     ::std::optional<::std::string> sp_decryption_cert() const { return text_("sp-decryption-cert"); }
     /** sp-decryption-key. */
@@ -1206,13 +1735,24 @@ class AaaSaml : public ::bigip::model::Typed<AaaSaml> {
     /** sp-host. */
     ::std::optional<::std::string> sp_host() const { return text_("sp-host"); }
     /** sp-scheme. Default: `https`. */
-    ::std::optional<::std::string> sp_scheme() const { return text_("sp-scheme"); }
+    ::std::optional<::bigip::model::Word<AaaSamlSpScheme>> sp_scheme() const {
+        return word_<AaaSamlSpScheme>("sp-scheme");
+    }
     /** sp-signkey. */
-    ::std::optional<::std::string> sp_signkey() const { return text_("sp-signkey"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> sp_signkey() const {
+        return link_<::bigip::model::sys::FileSslKey>("sp-signkey");
+    }
     /** want-assertion-encrypted. Default: `false`. */
-    ::std::optional<::std::string> want_assertion_encrypted() const { return text_("want-assertion-encrypted"); }
+    ::std::optional<bool> want_assertion_encrypted() const { return flag_("want-assertion-encrypted"); }
     /** want-assertion-signed. Default: `true`. */
-    ::std::optional<::std::string> want_assertion_signed() const { return text_("want-assertion-signed"); }
+    ::std::optional<bool> want_assertion_signed() const { return flag_("want-assertion-signed"); }
+    /** default-attribute-consuming-service. */
+    ::bigip::model::Link<::bigip::model::apm::SamlAttributeConsumingService>
+    default_attribute_consuming_service() const {
+        return link_<::bigip::model::apm::SamlAttributeConsumingService>("default-attribute-consuming-service");
+    }
+    /** provider-name. */
+    ::std::optional<::std::string> provider_name() const { return text_("provider-name"); }
 };
 
 /**
@@ -1230,9 +1770,13 @@ class AaaSamlIdpAutomation : public ::bigip::model::Typed<AaaSamlIdpAutomation> 
     AaaSamlIdpAutomation(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaSamlIdpAutomation>(::std::move(view), observation) {}
     /** aaa-saml-server. */
-    ::std::optional<::std::string> aaa_saml_server() const { return text_("aaa-saml-server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaSaml> aaa_saml_server() const {
+        return link_<::bigip::model::apm::AaaSaml>("aaa-saml-server");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** frequency. Default: `60`. */
@@ -1244,10 +1788,36 @@ class AaaSamlIdpAutomation : public ::bigip::model::Typed<AaaSamlIdpAutomation> 
     /** metadata-matching-tag. */
     ::std::optional<::std::string> metadata_matching_tag() const { return text_("metadata-matching-tag"); }
     /** metadata-urls. */
-    ::std::optional<::std::string> metadata_urls() const { return text_("metadata-urls"); }
+    ::std::optional<::std::vector<::std::string>> metadata_urls() const {
+        return list_<::std::string>("metadata-urls");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `identity-location` of `apm/aaa/saml-idp-connector`. A field gives them as a bigip::model::Word. */
+enum class AaaSamlIdpConnectorIdentityLocation {
+    attribute,   /**< `attribute` */
+    subject,     /**< `subject` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaSamlIdpConnectorIdentityLocation) noexcept {
+    return {{"attribute", "subject"}};
+}
+
+/** The words of `sso-binding` of `apm/aaa/saml-idp-connector`. A field gives them as a bigip::model::Word. */
+enum class AaaSamlIdpConnectorSsoBinding {
+    http_post,     /**< `http-post` */
+    http_redirect, /**< `http-redirect` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaSamlIdpConnectorSsoBinding) noexcept {
+    return {{"http-post", "http-redirect"}};
+}
 
 /**
  * apm/aaa/saml-idp-connector.
@@ -1264,10 +1834,12 @@ class AaaSamlIdpConnector : public ::bigip::model::Typed<AaaSamlIdpConnector> {
     AaaSamlIdpConnector(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaSamlIdpConnector>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** artifact-resolution-service-addr. */
-    ::std::optional<::std::string> artifact_resolution_service_addr() const {
-        return text_("artifact-resolution-service-addr");
+    ::std::optional<::bigip::Address> artifact_resolution_service_addr() const {
+        return address_("artifact-resolution-service-addr");
     }
     /** artifact-resolution-service-port. */
     ::std::optional<::std::int64_t> artifact_resolution_service_port() const {
@@ -1292,25 +1864,35 @@ class AaaSamlIdpConnector : public ::bigip::model::Typed<AaaSamlIdpConnector> {
     /** entity-id. */
     ::std::optional<::std::string> entity_id() const { return text_("entity-id"); }
     /** identity-location. Default: `subject`. */
-    ::std::optional<::std::string> identity_location() const { return text_("identity-location"); }
+    ::std::optional<::bigip::model::Word<AaaSamlIdpConnectorIdentityLocation>> identity_location() const {
+        return word_<AaaSamlIdpConnectorIdentityLocation>("identity-location");
+    }
     /** identity-location-attribute. */
     ::std::optional<::std::string> identity_location_attribute() const { return text_("identity-location-attribute"); }
     /** idp-certificate. */
-    ::std::optional<::std::string> idp_certificate() const { return text_("idp-certificate"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> idp_certificate() const {
+        return link_<::bigip::model::sys::FileSslCert>("idp-certificate");
+    }
     /** import-metadata. */
     ::std::optional<::std::string> import_metadata() const { return text_("import-metadata"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** metadata-cert. */
-    ::std::optional<::std::string> metadata_cert() const { return text_("metadata-cert"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> metadata_cert() const {
+        return link_<::bigip::model::sys::FileSslCert>("metadata-cert");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** secondary-idp-certificate. */
     ::std::optional<::std::string> secondary_idp_certificate() const { return text_("secondary-idp-certificate"); }
     /** serverssl-profile-name. */
-    ::std::optional<::std::string> serverssl_profile_name() const { return text_("serverssl-profile-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> serverssl_profile_name() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("serverssl-profile-name");
+    }
     /** sign-artifact-resolution-rq. Default: `false`. */
-    ::std::optional<::std::string> sign_artifact_resolution_rq() const { return text_("sign-artifact-resolution-rq"); }
+    ::std::optional<bool> sign_artifact_resolution_rq() const { return flag_("sign-artifact-resolution-rq"); }
     /** signature-type. Default: `rsa-sha1`. */
     ::std::optional<::std::string> signature_type() const { return text_("signature-type"); }
     /** single-logout-binding. Default: `http-post`. */
@@ -1320,13 +1902,17 @@ class AaaSamlIdpConnector : public ::bigip::model::Typed<AaaSamlIdpConnector> {
     /** single-logout-uri. */
     ::std::optional<::std::string> single_logout_uri() const { return text_("single-logout-uri"); }
     /** sso-binding. Default: `http-post`. */
-    ::std::optional<::std::string> sso_binding() const { return text_("sso-binding"); }
+    ::std::optional<::bigip::model::Word<AaaSamlIdpConnectorSsoBinding>> sso_binding() const {
+        return word_<AaaSamlIdpConnectorSsoBinding>("sso-binding");
+    }
     /** sso-uri. */
     ::std::optional<::std::string> sso_uri() const { return text_("sso-uri"); }
     /** want-authn-request-signed. Default: `false`. */
-    ::std::optional<::std::string> want_authn_request_signed() const { return text_("want-authn-request-signed"); }
+    ::std::optional<bool> want_authn_request_signed() const { return flag_("want-authn-request-signed"); }
     /** want-detached-signature. Default: `false`. */
-    ::std::optional<::std::string> want_detached_signature() const { return text_("want-detached-signature"); }
+    ::std::optional<bool> want_detached_signature() const { return flag_("want-detached-signature"); }
+    /** name-qualifier. */
+    ::std::optional<::std::string> name_qualifier() const { return text_("name-qualifier"); }
 };
 
 /**
@@ -1344,15 +1930,19 @@ class AaaSecurid : public ::bigip::model::Typed<AaaSecurid> {
     AaaSecurid(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaSecurid>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** source-ip. */
-    ::std::optional<::std::string> source_ip() const { return text_("source-ip"); }
+    ::std::optional<::bigip::Address> source_ip() const { return address_("source-ip"); }
     /** config-files. */
     ::std::optional<::std::string> config_files() const { return text_("config-files"); }
 };
@@ -1373,6 +1963,96 @@ class AaaSecuridConfigFile : public ::bigip::model::Typed<AaaSecuridConfigFile> 
         : ::bigip::model::Typed<AaaSecuridConfigFile>(::std::move(view), observation) {}
 };
 
+/** The words of `auth-service` of `apm/aaa/tacacsplus`. A field gives them as a bigip::model::Word. */
+enum class AaaTacacsplusAuthService {
+    arap,        /**< `arap` */
+    enable,      /**< `enable` */
+    fwproxy,     /**< `fwproxy` */
+    login,       /**< `login` */
+    nasi,        /**< `nasi` */
+    none,        /**< `none` */
+    ppp,         /**< `ppp` */
+    pt,          /**< `pt` */
+    rcmd,        /**< `rcmd` */
+    x25,         /**< `x25` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10> catalogue_words(AaaTacacsplusAuthService) noexcept {
+    return {{"arap", "enable", "fwproxy", "login", "nasi", "none", "ppp", "pt", "rcmd", "x25"}};
+}
+
+/** The words of `auth-type` of `apm/aaa/tacacsplus`. A field gives them as a bigip::model::Word. */
+enum class AaaTacacsplusAuthType {
+    arap,        /**< `arap` */
+    ascii,       /**< `ascii` */
+    chap,        /**< `chap` */
+    mschap,      /**< `mschap` */
+    pap,         /**< `pap` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(AaaTacacsplusAuthType) noexcept {
+    return {{"arap", "ascii", "chap", "mschap", "pap"}};
+}
+
+/** The words of `priv-lvl` of `apm/aaa/tacacsplus`. A field gives them as a bigip::model::Word. */
+enum class AaaTacacsplusPrivLvl {
+    max,         /**< `max` */
+    min,         /**< `min` */
+    user,        /**< `user` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(AaaTacacsplusPrivLvl) noexcept {
+    return {{"max", "min", "user"}};
+}
+
+/** The words of `protocol` of `apm/aaa/tacacsplus`. A field gives them as a bigip::model::Word. */
+enum class AaaTacacsplusProtocol {
+    atalk,       /**< `atalk` */
+    deccp,       /**< `deccp` */
+    ftp,         /**< `ftp` */
+    http,        /**< `http` */
+    ip,          /**< `ip` */
+    ipx,         /**< `ipx` */
+    lat,         /**< `lat` */
+    lcp,         /**< `lcp` */
+    osicp,       /**< `osicp` */
+    pad,         /**< `pad` */
+    rlogin,      /**< `rlogin` */
+    telnet,      /**< `telnet` */
+    tn3270,      /**< `tn3270` */
+    unknown,     /**< `unknown` */
+    vines,       /**< `vines` */
+    vpdn,        /**< `vpdn` */
+    xremote,     /**< `xremote` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 17> catalogue_words(AaaTacacsplusProtocol) noexcept {
+    return {{"atalk", "deccp", "ftp", "http", "ip", "ipx", "lat", "lcp", "osicp", "pad", "rlogin", "telnet", "tn3270",
+             "unknown", "vines", "vpdn", "xremote"}};
+}
+
+/** The words of `service` of `apm/aaa/tacacsplus`. A field gives them as a bigip::model::Word. */
+enum class AaaTacacsplusService {
+    none,        /**< `none` */
+    arap,        /**< `arap` */
+    connection,  /**< `connection` */
+    firewall,    /**< `firewall` */
+    ppp,         /**< `ppp` */
+    shell,       /**< `shell` */
+    slip,        /**< `slip` */
+    system,      /**< `system` */
+    tty_daemon,  /**< `tty-daemon` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 9> catalogue_words(AaaTacacsplusService) noexcept {
+    return {{"none", "arap", "connection", "firewall", "ppp", "shell", "slip", "system", "tty-daemon"}};
+}
+
 /**
  * apm/aaa/tacacsplus.
  *
@@ -1388,33 +2068,47 @@ class AaaTacacsplus : public ::bigip::model::Typed<AaaTacacsplus> {
     AaaTacacsplus(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AaaTacacsplus>(::std::move(view), observation) {}
     /** address. */
-    ::std::optional<::std::string> address() const { return text_("address"); }
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auth-service. Default: `ppp`. */
-    ::std::optional<::std::string> auth_service() const { return text_("auth-service"); }
+    ::std::optional<::bigip::model::Word<AaaTacacsplusAuthService>> auth_service() const {
+        return word_<AaaTacacsplusAuthService>("auth-service");
+    }
     /** auth-type. Default: `pap`. */
-    ::std::optional<::std::string> auth_type() const { return text_("auth-type"); }
+    ::std::optional<::bigip::model::Word<AaaTacacsplusAuthType>> auth_type() const {
+        return word_<AaaTacacsplusAuthType>("auth-type");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** encrypt. Default: `enabled`. */
-    ::std::optional<::std::string> encrypt() const { return text_("encrypt"); }
+    ::std::optional<bool> encrypt() const { return flag_("encrypt"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** port. Default: `49`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
     /** priv-lvl. Default: `min`. */
-    ::std::optional<::std::string> priv_lvl() const { return text_("priv-lvl"); }
+    ::std::optional<::bigip::model::Word<AaaTacacsplusPrivLvl>> priv_lvl() const {
+        return word_<AaaTacacsplusPrivLvl>("priv-lvl");
+    }
     /** protocol. Default: `unknown`. */
-    ::std::optional<::std::string> protocol() const { return text_("protocol"); }
+    ::std::optional<::bigip::model::Word<AaaTacacsplusProtocol>> protocol() const {
+        return word_<AaaTacacsplusProtocol>("protocol");
+    }
     /** secret. */
     ::std::optional<::std::string> secret() const { return text_("secret"); }
     /** service. Default: `none`. */
-    ::std::optional<::std::string> service() const { return text_("service"); }
+    ::std::optional<::bigip::model::Word<AaaTacacsplusService>> service() const {
+        return word_<AaaTacacsplusService>("service");
+    }
     /** use-pool. Default: `enabled`. */
     ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
 };
@@ -1439,6 +2133,15 @@ class AccessInfo : public ::bigip::model::Typed<AccessInfo> {
     ::std::optional<::std::string> logon_user() const { return text_("logon-user"); }
 };
 
+/** The words of `type` of `apm/acl`. A field gives them as a bigip::model::Word. */
+enum class AclType {
+    dynamic,     /**< `dynamic` */
+    static_,     /**< `static` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AclType) noexcept { return {{"dynamic", "static"}}; }
+
 /**
  * apm/acl.
  *
@@ -1456,19 +2159,23 @@ class Acl : public ::bigip::model::Typed<Acl> {
     /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** entries. */
-    ::std::optional<::std::string> entries() const { return text_("entries"); }
+    ::std::optional<::std::vector<::std::string>> entries() const { return list_<::std::string>("entries"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** path-match-case. Default: `true`. */
-    ::std::optional<::std::string> path_match_case() const { return text_("path-match-case"); }
+    ::std::optional<bool> path_match_case() const { return flag_("path-match-case"); }
     /** type. Default: `static`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<AclType>> type() const { return word_<AclType>("type"); }
 };
 
 /**
@@ -1486,13 +2193,17 @@ class ApmAvrConfig : public ::bigip::model::Typed<ApmAvrConfig> {
     ApmAvrConfig(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ApmAvrConfig>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** avr-collect-data. Default: `true`. */
-    ::std::optional<::std::string> avr_collect_data() const { return text_("avr-collect-data"); }
+    ::std::optional<bool> avr_collect_data() const { return flag_("avr-collect-data"); }
     /** avr-sampling. Default: `true`. */
-    ::std::optional<::std::string> avr_sampling() const { return text_("avr-sampling"); }
+    ::std::optional<bool> avr_sampling() const { return flag_("avr-sampling"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -1516,7 +2227,9 @@ class Application : public ::bigip::model::Typed<Application> {
     /** app-family-id. */
     ::std::optional<::std::int64_t> app_family_id() const { return integer_("app-family-id"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** default-action. Default: `block`. */
     ::std::optional<::std::string> default_action() const { return text_("default-action"); }
     /** description. */
@@ -1524,7 +2237,9 @@ class Application : public ::bigip::model::Typed<Application> {
     /** id. */
     ::std::optional<::std::int64_t> id() const { return integer_("id"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -1542,13 +2257,17 @@ class ApplicationFamily : public ::bigip::model::Typed<ApplicationFamily> {
     ApplicationFamily(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ApplicationFamily>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** id. */
     ::std::optional<::std::int64_t> id() const { return integer_("id"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -1566,11 +2285,17 @@ class ApplicationFilter : public ::bigip::model::Typed<ApplicationFilter> {
     ApplicationFilter(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ApplicationFilter>(::std::move(view), observation) {}
     /** allowed-applications. */
-    ::std::optional<::std::string> allowed_applications() const { return text_("allowed-applications"); }
+    ::bigip::model::Links<::bigip::model::apm::Application> allowed_applications() const {
+        return links_<::bigip::model::apm::Application>("allowed-applications");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** blocked-applications. */
-    ::std::optional<::std::string> blocked_applications() const { return text_("blocked-applications"); }
+    ::bigip::model::Links<::bigip::model::apm::Application> blocked_applications() const {
+        return links_<::bigip::model::apm::Application>("blocked-applications");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** int-allowed-applications. */
@@ -1578,7 +2303,9 @@ class ApplicationFilter : public ::bigip::model::Typed<ApplicationFilter> {
     /** int-blocked-applications. */
     ::std::optional<::std::int64_t> int_blocked_applications() const { return integer_("int-blocked-applications"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -1596,9 +2323,13 @@ class ClientPackaging : public ::bigip::model::Typed<ClientPackaging> {
     ClientPackaging(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ClientPackaging>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -1625,6 +2356,53 @@ class ClientImage : public ::bigip::model::Typed<ClientImage> {
     ::std::optional<::std::string> last_modified() const { return text_("last-modified"); }
 };
 
+/** The words of `captcha-data-size` of `apm/configuration/captcha`. A field gives them as a bigip::model::Word. */
+enum class ConfigurationCaptchaCaptchaDataSize {
+    data_size_compact, /**< `data-size-compact` */
+    data_size_normal,  /**< `data-size-normal` */
+    unrecognised       /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ConfigurationCaptchaCaptchaDataSize) noexcept {
+    return {{"data-size-compact", "data-size-normal"}};
+}
+
+/** The words of `captcha-data-theme` of `apm/configuration/captcha`. A field gives them as a bigip::model::Word. */
+enum class ConfigurationCaptchaCaptchaDataTheme {
+    data_theme_dark,  /**< `data-theme-dark` */
+    data_theme_light, /**< `data-theme-light` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ConfigurationCaptchaCaptchaDataTheme) noexcept {
+    return {{"data-theme-dark", "data-theme-light"}};
+}
+
+/** The words of `captcha-data-type` of `apm/configuration/captcha`. A field gives them as a bigip::model::Word. */
+enum class ConfigurationCaptchaCaptchaDataType {
+    data_type_audio, /**< `data-type-audio` */
+    data_type_image, /**< `data-type-image` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ConfigurationCaptchaCaptchaDataType) noexcept {
+    return {{"data-type-audio", "data-type-image"}};
+}
+
+/** The words of `captcha-theme` of `apm/configuration/captcha`. A field gives them as a bigip::model::Word. */
+enum class ConfigurationCaptchaCaptchaTheme {
+    theme_red,        /**< `theme-red` */
+    theme_white,      /**< `theme-white` */
+    theme_blackglass, /**< `theme-blackglass` */
+    theme_clean,      /**< `theme-clean` */
+    theme_custom,     /**< `theme-custom` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ConfigurationCaptchaCaptchaTheme) noexcept {
+    return {{"theme-red", "theme-white", "theme-blackglass", "theme-clean", "theme-custom"}};
+}
+
 /**
  * apm/configuration/captcha.
  *
@@ -1640,15 +2418,25 @@ class ConfigurationCaptcha : public ::bigip::model::Typed<ConfigurationCaptcha> 
     ConfigurationCaptcha(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ConfigurationCaptcha>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** captcha-data-size. Default: `data-size-normal`. */
-    ::std::optional<::std::string> captcha_data_size() const { return text_("captcha-data-size"); }
+    ::std::optional<::bigip::model::Word<ConfigurationCaptchaCaptchaDataSize>> captcha_data_size() const {
+        return word_<ConfigurationCaptchaCaptchaDataSize>("captcha-data-size");
+    }
     /** captcha-data-theme. Default: `data-theme-light`. */
-    ::std::optional<::std::string> captcha_data_theme() const { return text_("captcha-data-theme"); }
+    ::std::optional<::bigip::model::Word<ConfigurationCaptchaCaptchaDataTheme>> captcha_data_theme() const {
+        return word_<ConfigurationCaptchaCaptchaDataTheme>("captcha-data-theme");
+    }
     /** captcha-data-type. Default: `data-type-image`. */
-    ::std::optional<::std::string> captcha_data_type() const { return text_("captcha-data-type"); }
+    ::std::optional<::bigip::model::Word<ConfigurationCaptchaCaptchaDataType>> captcha_data_type() const {
+        return word_<ConfigurationCaptchaCaptchaDataType>("captcha-data-type");
+    }
     /** captcha-theme. Default: `theme-red`. */
-    ::std::optional<::std::string> captcha_theme() const { return text_("captcha-theme"); }
+    ::std::optional<::bigip::model::Word<ConfigurationCaptchaCaptchaTheme>> captcha_theme() const {
+        return word_<ConfigurationCaptchaCaptchaTheme>("captcha-theme");
+    }
     /** challenge-url. Default: `www.google.com/recaptcha/api.js`. */
     ::std::optional<::std::string> challenge_url() const { return text_("challenge-url"); }
     /** description. */
@@ -1658,13 +2446,13 @@ class ConfigurationCaptcha : public ::bigip::model::Typed<ConfigurationCaptcha> 
     /** noscript-url. Default: `www.google.com/recaptcha/api/fallback`. */
     ::std::optional<::std::string> noscript_url() const { return text_("noscript-url"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** private-key. */
     ::std::optional<::std::string> private_key() const { return text_("private-key"); }
     /** proceed-on-verification-error. Default: `true`. */
-    ::std::optional<::std::string> proceed_on_verification_error() const {
-        return text_("proceed-on-verification-error");
-    }
+    ::std::optional<bool> proceed_on_verification_error() const { return flag_("proceed-on-verification-error"); }
     /** public-key. */
     ::std::optional<::std::string> public_key() const { return text_("public-key"); }
     /** secret. */
@@ -1672,9 +2460,9 @@ class ConfigurationCaptcha : public ::bigip::model::Typed<ConfigurationCaptcha> 
     /** site-key. */
     ::std::optional<::std::string> site_key() const { return text_("site-key"); }
     /** track-by-ip. Default: `true`. */
-    ::std::optional<::std::string> track_by_ip() const { return text_("track-by-ip"); }
+    ::std::optional<bool> track_by_ip() const { return flag_("track-by-ip"); }
     /** track-by-username. Default: `true`. */
-    ::std::optional<::std::string> track_by_username() const { return text_("track-by-username"); }
+    ::std::optional<bool> track_by_username() const { return flag_("track-by-username"); }
     /** verification-url. Default: `www.google.com/recaptcha/api/siteverify`. */
     ::std::optional<::std::string> verification_url() const { return text_("verification-url"); }
 };
@@ -1682,65 +2470,137 @@ class ConfigurationCaptcha : public ::bigip::model::Typed<ConfigurationCaptcha> 
 /**
  * apm/ephemeral-auth/access-config.
  *
- * Kind `apm/ephemeral-auth/access-config`. Access: refer.
+ * Kind `apm/ephemeral-auth/access-config`. Access: read.
  */
 class EphemeralAuthAccessConfig : public ::bigip::model::Typed<EphemeralAuthAccessConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/access-config";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     EphemeralAuthAccessConfig(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<EphemeralAuthAccessConfig>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** ephemeral-auth-auth-config. */
+    ::std::optional<::std::string> ephemeral_auth_auth_config() const { return text_("ephemeral-auth-auth-config"); }
+    /** ephemeral-auth-ssh-security-config. */
+    ::std::optional<::std::string> ephemeral_auth_ssh_security_config() const {
+        return text_("ephemeral-auth-ssh-security-config");
+    }
+    /** max-length. Default: `9`. */
+    ::std::optional<::std::int64_t> max_length() const { return integer_("max-length"); }
+    /** min-digits. Default: `1`. */
+    ::std::optional<::std::int64_t> min_digits() const { return integer_("min-digits"); }
+    /** min-length. Default: `9`. */
+    ::std::optional<::std::int64_t> min_length() const { return integer_("min-length"); }
+    /** min-lower-chars. Default: `1`. */
+    ::std::optional<::std::int64_t> min_lower_chars() const { return integer_("min-lower-chars"); }
+    /** min-special-chars. Default: `1`. */
+    ::std::optional<::std::int64_t> min_special_chars() const { return integer_("min-special-chars"); }
+    /** min-upper-chars. Default: `1`. */
+    ::std::optional<::std::int64_t> min_upper_chars() const { return integer_("min-upper-chars"); }
+    /** special-chars. */
+    ::std::optional<::std::string> special_chars() const { return text_("special-chars"); }
+    /** user-ldap-dn-sess-var. */
+    ::std::optional<::std::string> user_ldap_dn_sess_var() const { return text_("user-ldap-dn-sess-var"); }
 };
 
 /**
  * apm/ephemeral-auth/auth-config.
  *
- * Kind `apm/ephemeral-auth/auth-config`. Access: refer.
+ * Kind `apm/ephemeral-auth/auth-config`. Access: read.
  */
 class EphemeralAuthAuthConfig : public ::bigip::model::Typed<EphemeralAuthAuthConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/auth-config";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     EphemeralAuthAuthConfig(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<EphemeralAuthAuthConfig>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** enforce-ldap-auth. Default: `true`. */
+    ::std::optional<::std::string> enforce_ldap_auth() const { return text_("enforce-ldap-auth"); }
+    /** enforce-radius-auth. Default: `false`. */
+    ::std::optional<::std::string> enforce_radius_auth() const { return text_("enforce-radius-auth"); }
+    /** expiry. Default: `5`. */
+    ::std::optional<::std::int64_t> expiry() const { return integer_("expiry"); }
+    /** one-time-usage. Default: `false`. */
+    ::std::optional<::std::string> one_time_usage() const { return text_("one-time-usage"); }
 };
 
 /**
  * apm/ephemeral-auth/ldap-auth/profile.
  *
- * Kind `apm/ephemeral-auth/ldap-auth/profile`. Access: refer.
+ * Kind `apm/ephemeral-auth/ldap-auth/profile`. Access: read.
  */
 class EphemeralAuthLdapAuthProfile : public ::bigip::model::Typed<EphemeralAuthLdapAuthProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/ldap-auth/profile";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     EphemeralAuthLdapAuthProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<EphemeralAuthLdapAuthProfile>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** bypass-user-list. */
+    ::std::optional<::std::vector<::std::string>> bypass_user_list() const {
+        return list_<::std::string>("bypass-user-list");
+    }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::apm::EphemeralAuthLdapAuthProfile> defaults_from() const {
+        return link_<::bigip::model::apm::EphemeralAuthLdapAuthProfile>("defaults-from");
+    }
+    /** deny-user-list. */
+    ::std::optional<::std::vector<::std::string>> deny_user_list() const {
+        return list_<::std::string>("deny-user-list");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** proxy-user-dn. */
+    ::std::optional<::std::string> proxy_user_dn() const { return text_("proxy-user-dn"); }
 };
 
 /**
  * apm/ephemeral-auth/radius-auth/client.
  *
- * Kind `apm/ephemeral-auth/radius-auth/client`. Access: refer.
+ * Kind `apm/ephemeral-auth/radius-auth/client`. Access: read.
  */
 class EphemeralAuthRadiusAuthClient : public ::bigip::model::Typed<EphemeralAuthRadiusAuthClient> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/radius-auth/client";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     EphemeralAuthRadiusAuthClient(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<EphemeralAuthRadiusAuthClient>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** nas-ip. Default: `any6`. */
+    ::std::optional<::std::string> nas_ip() const { return text_("nas-ip"); }
+    /** vendor-name. Default: `cisco`. */
+    ::std::optional<::std::string> vendor_name() const { return text_("vendor-name"); }
 };
 
 /**
@@ -1773,11 +2633,29 @@ class EphemeralAuthRadiusAuthProfile : public ::bigip::model::Typed<EphemeralAut
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     EphemeralAuthRadiusAuthProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<EphemeralAuthRadiusAuthProfile>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** bypass-user-list. */
+    ::std::optional<::std::vector<::std::string>> bypass_user_list() const {
+        return list_<::std::string>("bypass-user-list");
+    }
     /** clients. */
     ::bigip::model::Parts<::bigip::model::apm::EphemeralAuthRadiusAuthProfileClient> clients() const {
         return parts_<::bigip::model::apm::EphemeralAuthRadiusAuthProfileClient>(
             "clients", "apm/ephemeral-auth/radius-auth/profile/clients");
     }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::apm::EphemeralAuthRadiusAuthProfile> defaults_from() const {
+        return link_<::bigip::model::apm::EphemeralAuthRadiusAuthProfile>("defaults-from");
+    }
+    /** deny-user-list. */
+    ::std::optional<::std::vector<::std::string>> deny_user_list() const {
+        return list_<::std::string>("deny-user-list");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
     /** enable-radius-attributes. */
     ::std::optional<::std::string> enable_radius_attributes() const { return text_("enable-radius-attributes"); }
     /** radius-user-groups-sess-var. */
@@ -1803,17 +2681,23 @@ class EphemeralAuthRadiusAuthProfileClient : public ::bigip::model::Typed<Epheme
 /**
  * apm/ephemeral-auth/ssh-security-config.
  *
- * Kind `apm/ephemeral-auth/ssh-security-config`. Access: refer.
+ * Kind `apm/ephemeral-auth/ssh-security-config`. Access: read.
  */
 class EphemeralAuthSshSecurityConfig : public ::bigip::model::Typed<EphemeralAuthSshSecurityConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/ssh-security-config";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     EphemeralAuthSshSecurityConfig(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<EphemeralAuthSshSecurityConfig>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -1831,7 +2715,9 @@ class EpsecEpsecPackage : public ::bigip::model::Typed<EpsecEpsecPackage> {
     EpsecEpsecPackage(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<EpsecEpsecPackage>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
@@ -1851,7 +2737,9 @@ class EpsecEpsecPackage : public ::bigip::model::Typed<EpsecEpsecPackage> {
     /** oesis-version. */
     ::std::optional<::std::string> oesis_version() const { return text_("oesis-version"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
     /** size. */
@@ -1862,6 +2750,8 @@ class EpsecEpsecPackage : public ::bigip::model::Typed<EpsecEpsecPackage> {
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
     /** version. */
     ::std::optional<::std::string> version() const { return text_("version"); }
+    /** server. */
+    ::std::optional<::std::string> server() const { return text_("server"); }
 };
 
 /**
@@ -1879,23 +2769,37 @@ class EpsecSoftwareStatus : public ::bigip::model::Typed<EpsecSoftwareStatus> {
     EpsecSoftwareStatus(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<EpsecSoftwareStatus>(::std::move(view), observation) {}
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
  * apm/kerberos/kerberos-auth.
  *
- * Kind `apm/kerberos/kerberos-auth`. Access: refer.
+ * Kind `apm/kerberos/kerberos-auth`. Access: read.
  */
 class KerberosKerberosAuth : public ::bigip::model::Typed<KerberosKerberosAuth> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/kerberos/kerberos-auth";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     KerberosKerberosAuth(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<KerberosKerberosAuth>(::std::move(view), observation) {}
+    /** aaa-kerberos-server. */
+    ::std::optional<::std::string> aaa_kerberos_server() const { return text_("aaa-kerberos-server"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** extract-group-sids. Default: `false`. */
+    ::std::optional<::std::string> extract_group_sids() const { return text_("extract-group-sids"); }
+    /** group-sids-sess-var. */
+    ::std::optional<::std::string> group_sids_sess_var() const { return text_("group-sids-sess-var"); }
+    /** max-logon-attempt. Default: `3`. */
+    ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
 };
 
 /**
@@ -1929,11 +2833,15 @@ class LogSetting : public ::bigip::model::Typed<LogSetting> {
     LogSetting(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<LogSetting>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -1957,7 +2865,9 @@ class NtlmMachineAccount : public ::bigip::model::Typed<NtlmMachineAccount> {
     /** administrator-password. */
     ::std::optional<::std::string> administrator_password() const { return text_("administrator-password"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** domain-controller-fqdn. */
     ::std::optional<::std::string> domain_controller_fqdn() const { return text_("domain-controller-fqdn"); }
     /** domain-fqdn. */
@@ -1971,7 +2881,9 @@ class NtlmMachineAccount : public ::bigip::model::Typed<NtlmMachineAccount> {
     /** netbios-domain-name. */
     ::std::optional<::std::string> netbios_domain_name() const { return text_("netbios-domain-name"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -1989,16 +2901,36 @@ class NtlmNtlmAuth : public ::bigip::model::Typed<NtlmNtlmAuth> {
     NtlmNtlmAuth(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<NtlmNtlmAuth>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** dc-fqdn-list. */
-    ::std::optional<::std::string> dc_fqdn_list() const { return text_("dc-fqdn-list"); }
+    ::std::optional<::std::vector<::std::string>> dc_fqdn_list() const { return list_<::std::string>("dc-fqdn-list"); }
     /** machine-account-name. */
-    ::std::optional<::std::string> machine_account_name() const { return text_("machine-account-name"); }
+    ::bigip::model::Link<::bigip::model::apm::NtlmMachineAccount> machine_account_name() const {
+        return link_<::bigip::model::apm::NtlmMachineAccount>("machine-account-name");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** service-id. */
     ::std::optional<::std::int64_t> service_id() const { return integer_("service-id"); }
 };
+
+/** The words of `purge-frequency` of `apm/oauth/db-instance`. A field gives them as a bigip::model::Word. */
+enum class OauthDbInstancePurgeFrequency {
+    daily,       /**< `daily` */
+    hourly,      /**< `hourly` */
+    monthly,     /**< `monthly` */
+    never,       /**< `never` */
+    weekly,      /**< `weekly` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(OauthDbInstancePurgeFrequency) noexcept {
+    return {{"daily", "hourly", "monthly", "never", "weekly"}};
+}
 
 /**
  * apm/oauth/db-instance.
@@ -2015,49 +2947,179 @@ class OauthDbInstance : public ::bigip::model::Typed<OauthDbInstance> {
     OauthDbInstance(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<OauthDbInstance>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** purge-frequency. Default: `daily`. */
-    ::std::optional<::std::string> purge_frequency() const { return text_("purge-frequency"); }
+    ::std::optional<::bigip::model::Word<OauthDbInstancePurgeFrequency>> purge_frequency() const {
+        return word_<OauthDbInstancePurgeFrequency>("purge-frequency");
+    }
     /** purge-now. */
     ::std::optional<bool> purge_now() const { return flag_("purge-now"); }
     /** purge-time. Default: `02:00`. */
     ::std::optional<::std::string> purge_time() const { return text_("purge-time"); }
 };
 
+/** The words of `alg-type` of `apm/oauth/jwk-config`. A field gives them as a bigip::model::Word. */
+enum class OauthJwkConfigAlgType {
+    none,        /**< `none` */
+    hs256,       /**< `HS256` */
+    hs384,       /**< `HS384` */
+    hs512,       /**< `HS512` */
+    rs256,       /**< `RS256` */
+    rs384,       /**< `RS384` */
+    rs512,       /**< `RS512` */
+    es256,       /**< `ES256` */
+    es384,       /**< `ES384` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 9> catalogue_words(OauthJwkConfigAlgType) noexcept {
+    return {{"none", "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "ES256", "ES384"}};
+}
+
+/** The words of `key-type` of `apm/oauth/jwk-config`. A field gives them as a bigip::model::Word. */
+enum class OauthJwkConfigKeyType {
+    rsa,            /**< `rsa` */
+    octet,          /**< `octet` */
+    elliptic_curve, /**< `elliptic-curve` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(OauthJwkConfigKeyType) noexcept {
+    return {{"rsa", "octet", "elliptic-curve"}};
+}
+
 /**
  * apm/oauth/jwk-config.
  *
- * Kind `apm/oauth/jwk-config`. Access: refer.
+ * Kind `apm/oauth/jwk-config`. Access: read.
  */
 class OauthJwkConfig : public ::bigip::model::Typed<OauthJwkConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwk-config";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     OauthJwkConfig(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<OauthJwkConfig>(::std::move(view), observation) {}
+    /** alg-type. Default: `none`. */
+    ::std::optional<::bigip::model::Word<OauthJwkConfigAlgType>> alg_type() const {
+        return word_<OauthJwkConfigAlgType>("alg-type");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** auto-generated. Default: `false`. */
+    ::std::optional<::std::string> auto_generated() const { return text_("auto-generated"); }
+    /** cert. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> cert() const {
+        return link_<::bigip::model::sys::FileSslCert>("cert");
+    }
+    /** cert-chain. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> cert_chain() const {
+        return link_<::bigip::model::sys::FileSslCert>("cert-chain");
+    }
+    /** cert-key. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> cert_key() const {
+        return link_<::bigip::model::sys::FileSslKey>("cert-key");
+    }
+    /** cert-thumbprint-sha1. */
+    ::std::optional<::std::string> cert_thumbprint_sha1() const { return text_("cert-thumbprint-sha1"); }
+    /** cert-thumbprint-sha256. */
+    ::std::optional<::std::string> cert_thumbprint_sha256() const { return text_("cert-thumbprint-sha256"); }
+    /** content-encryption-algorithm. Default: `a128gcm`. */
+    ::std::optional<::std::string> content_encryption_algorithm() const {
+        return text_("content-encryption-algorithm");
+    }
+    /** curve. */
+    ::std::optional<::std::string> curve() const { return text_("curve"); }
+    /** include-x5c. Default: `no`. */
+    ::std::optional<::std::string> include_x5c() const { return text_("include-x5c"); }
+    /** jwk-config. */
+    ::std::optional<::std::string> jwk_config() const { return text_("jwk-config"); }
+    /** jwt-type. Default: `jws`. */
+    ::std::optional<::std::string> jwt_type() const { return text_("jwt-type"); }
+    /** key-encryption-algorithm. Default: `rsa-oaep`. */
+    ::std::optional<::std::string> key_encryption_algorithm() const { return text_("key-encryption-algorithm"); }
+    /** key-id. */
+    ::std::optional<::std::string> key_id() const { return text_("key-id"); }
+    /** key-type. Default: `rsa`. */
+    ::std::optional<::bigip::model::Word<OauthJwkConfigKeyType>> key_type() const {
+        return word_<OauthJwkConfigKeyType>("key-type");
+    }
+    /** key-use. Default: `signing`. */
+    ::std::optional<::std::string> key_use() const { return text_("key-use"); }
+    /** modulus. */
+    ::std::optional<::std::string> modulus() const { return text_("modulus"); }
+    /** public-exponent. */
+    ::std::optional<::std::string> public_exponent() const { return text_("public-exponent"); }
+    /** x-coordinate. */
+    ::std::optional<::std::string> x_coordinate() const { return text_("x-coordinate"); }
+    /** y-coordinate. */
+    ::std::optional<::std::string> y_coordinate() const { return text_("y-coordinate"); }
 };
 
 /**
  * apm/oauth/jwt-config.
  *
- * Kind `apm/oauth/jwt-config`. Access: refer.
+ * Kind `apm/oauth/jwt-config`. Access: read.
  */
 class OauthJwtConfig : public ::bigip::model::Typed<OauthJwtConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwt-config";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     OauthJwtConfig(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<OauthJwtConfig>(::std::move(view), observation) {}
+    /** access-token-expires-in. Default: `0`. */
+    ::std::optional<::std::int64_t> access_token_expires_in() const { return integer_("access-token-expires-in"); }
+    /** allowed-keys. */
+    ::bigip::model::Parts<::bigip::model::apm::OauthJwtConfigAllowedKey> allowed_keys() const {
+        return parts_<::bigip::model::apm::OauthJwtConfigAllowedKey>("allowed-keys",
+                                                                     "apm/oauth/jwt-config/allowed-keys");
+    }
+    /** allowed-signing-algorithms. */
+    ::std::optional<::std::vector<::std::string>> allowed_signing_algorithms() const {
+        return list_<::std::string>("allowed-signing-algorithms");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** audience. */
+    ::std::optional<::std::vector<::std::string>> audience() const { return list_<::std::string>("audience"); }
+    /** auto-generated. Default: `false`. */
+    ::std::optional<::std::string> auto_generated() const { return text_("auto-generated"); }
+    /** blocked-keys. */
+    ::bigip::model::Parts<::bigip::model::apm::OauthJwtConfigBlockedKey> blocked_keys() const {
+        return parts_<::bigip::model::apm::OauthJwtConfigBlockedKey>("blocked-keys",
+                                                                     "apm/oauth/jwt-config/blocked-keys");
+    }
+    /** blocked-signing-algorithms. */
+    ::std::optional<::std::vector<::std::string>> blocked_signing_algorithms() const {
+        return list_<::std::string>("blocked-signing-algorithms");
+    }
+    /** issuer. */
+    ::std::optional<::std::string> issuer() const { return text_("issuer"); }
+    /** jwks-uri. */
+    ::std::optional<::std::string> jwks_uri() const { return text_("jwks-uri"); }
+    /** jwt-config. */
+    ::std::optional<::std::string> jwt_config() const { return text_("jwt-config"); }
+    /** use-jwt-provider-list-settings. Default: `true`. */
+    ::std::optional<::std::string> use_jwt_provider_list_settings() const {
+        return text_("use-jwt-provider-list-settings");
+    }
 };
 
 /**
@@ -2095,17 +3157,30 @@ class OauthJwtConfigBlockedKey : public ::bigip::model::Typed<OauthJwtConfigBloc
 /**
  * apm/oauth/jwt-provider-list.
  *
- * Kind `apm/oauth/jwt-provider-list`. Access: refer.
+ * Kind `apm/oauth/jwt-provider-list`. Access: read.
  */
 class OauthJwtProviderList : public ::bigip::model::Typed<OauthJwtProviderList> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwt-provider-list";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     OauthJwtProviderList(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<OauthJwtProviderList>(::std::move(view), observation) {}
+    /** access-token-expires-in. Default: `0`. */
+    ::std::optional<::std::int64_t> access_token_expires_in() const { return integer_("access-token-expires-in"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** jwt-provider-list. */
+    ::std::optional<::std::string> jwt_provider_list() const { return text_("jwt-provider-list"); }
+    /** providers. */
+    ::bigip::model::Parts<::bigip::model::apm::OauthJwtProviderListProvider> providers() const {
+        return parts_<::bigip::model::apm::OauthJwtProviderListProvider>("providers",
+                                                                         "apm/oauth/jwt-provider-list/providers");
+    }
 };
 
 /**
@@ -2127,18 +3202,42 @@ class OauthJwtProviderListProvider : public ::bigip::model::Typed<OauthJwtProvid
 /**
  * apm/oauth/oauth-claim.
  *
- * Kind `apm/oauth/oauth-claim`. Access: refer.
+ * Kind `apm/oauth/oauth-claim`. Access: read.
  */
 class OauthOauthClaim : public ::bigip::model::Typed<OauthOauthClaim> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-claim";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     OauthOauthClaim(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<OauthOauthClaim>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** claim-description. */
+    ::std::optional<::std::string> claim_description() const { return text_("claim-description"); }
+    /** claim-name. */
+    ::std::optional<::std::string> claim_name() const { return text_("claim-name"); }
+    /** claim-type. Default: `string`. */
+    ::std::optional<::std::string> claim_type() const { return text_("claim-type"); }
+    /** claim-value. */
+    ::std::optional<::std::string> claim_value() const { return text_("claim-value"); }
 };
+
+/** The words of `auth-type` of `apm/oauth/oauth-client-app`. A field gives them as a bigip::model::Word. */
+enum class OauthOauthClientAppAuthType {
+    none,        /**< `none` */
+    secret,      /**< `secret` */
+    certificate, /**< `certificate` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(OauthOauthClientAppAuthType) noexcept {
+    return {{"none", "secret", "certificate"}};
+}
 
 /**
  * apm/oauth/oauth-client-app.
@@ -2161,11 +3260,15 @@ class OauthOauthClientApp : public ::bigip::model::Typed<OauthOauthClientApp> {
     /** app-name. */
     ::std::optional<::std::string> app_name() const { return text_("app-name"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auth-code-lifetime. Default: `5`. */
     ::std::optional<::std::int64_t> auth_code_lifetime() const { return integer_("auth-code-lifetime"); }
     /** auth-type. Default: `secret`. */
-    ::std::optional<::std::string> auth_type() const { return text_("auth-type"); }
+    ::std::optional<::bigip::model::Word<OauthOauthClientAppAuthType>> auth_type() const {
+        return word_<OauthOauthClientAppAuthType>("auth-type");
+    }
     /** client-cert-dn. */
     ::std::optional<::std::string> client_cert_dn() const { return text_("client-cert-dn"); }
     /** client-id. */
@@ -2175,21 +3278,27 @@ class OauthOauthClientApp : public ::bigip::model::Typed<OauthOauthClientApp> {
     /** contact. */
     ::std::optional<::std::string> contact() const { return text_("contact"); }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** generate-refresh-token. Default: `true`. */
-    ::std::optional<::std::string> generate_refresh_token() const { return text_("generate-refresh-token"); }
+    ::std::optional<bool> generate_refresh_token() const { return flag_("generate-refresh-token"); }
     /** grant-code. Default: `disabled`. */
-    ::std::optional<::std::string> grant_code() const { return text_("grant-code"); }
+    ::std::optional<bool> grant_code() const { return flag_("grant-code"); }
     /** grant-password. Default: `disabled`. */
-    ::std::optional<::std::string> grant_password() const { return text_("grant-password"); }
+    ::std::optional<bool> grant_password() const { return flag_("grant-password"); }
     /** grant-token. Default: `disabled`. */
-    ::std::optional<::std::string> grant_token() const { return text_("grant-token"); }
+    ::std::optional<bool> grant_token() const { return flag_("grant-token"); }
     /** logo-url. */
     ::std::optional<::std::string> logo_url() const { return text_("logo-url"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** redirect-uris. */
-    ::std::optional<::std::string> redirect_uris() const { return text_("redirect-uris"); }
+    ::std::optional<::std::vector<::std::string>> redirect_uris() const {
+        return list_<::std::string>("redirect-uris");
+    }
     /** refresh-token-lifetime. Default: `480`. */
     ::std::optional<::std::int64_t> refresh_token_lifetime() const { return integer_("refresh-token-lifetime"); }
     /** refresh-token-usage-limit. Default: `64`. */
@@ -2197,22 +3306,59 @@ class OauthOauthClientApp : public ::bigip::model::Typed<OauthOauthClientApp> {
     /** regenerate-client-secret. */
     ::std::optional<bool> regenerate_client_secret() const { return flag_("regenerate-client-secret"); }
     /** reuse-access-token. Default: `false`. */
-    ::std::optional<::std::string> reuse_access_token() const { return text_("reuse-access-token"); }
+    ::std::optional<bool> reuse_access_token() const { return flag_("reuse-access-token"); }
     /** reuse-refresh-token. Default: `false`. */
-    ::std::optional<::std::string> reuse_refresh_token() const { return text_("reuse-refresh-token"); }
+    ::std::optional<bool> reuse_refresh_token() const { return flag_("reuse-refresh-token"); }
     /** shadow-client-id. */
     ::std::optional<::std::string> shadow_client_id() const { return text_("shadow-client-id"); }
     /** shadow-client-secret. */
     ::std::optional<::std::string> shadow_client_secret() const { return text_("shadow-client-secret"); }
     /** use-profile-token-mgmt-settings. Default: `true`. */
-    ::std::optional<::std::string> use_profile_token_mgmt_settings() const {
-        return text_("use-profile-token-mgmt-settings");
-    }
+    ::std::optional<bool> use_profile_token_mgmt_settings() const { return flag_("use-profile-token-mgmt-settings"); }
     /** website-url. */
     ::std::optional<::std::string> website_url() const { return text_("website-url"); }
     /** scopes. */
     ::bigip::model::Links<::bigip::model::apm::OauthOauthScope> scopes() const {
         return links_<::bigip::model::apm::OauthOauthScope>("scopes");
+    }
+    /** allow-plain-code-challenge. Default: `enabled`. */
+    ::std::optional<bool> allow_plain_code_challenge() const { return flag_("allow-plain-code-challenge"); }
+    /** audience. */
+    ::std::optional<::std::vector<::std::string>> audience() const { return list_<::std::string>("audience"); }
+    /** id-token-claims. */
+    ::bigip::model::Parts<::bigip::model::apm::OauthOauthClientAppIdTokenClaim> id_token_claims() const {
+        return parts_<::bigip::model::apm::OauthOauthClientAppIdTokenClaim>(
+            "id-token-claims", "apm/oauth/oauth-client-app/id-token-claims");
+    }
+    /** id-token-lifetime. Default: `5`. */
+    ::std::optional<::std::int64_t> id_token_lifetime() const { return integer_("id-token-lifetime"); }
+    /** jwt-access-token-claims. */
+    ::bigip::model::Parts<::bigip::model::apm::OauthOauthClientAppJwtAccessTokenClaim> jwt_access_token_claims() const {
+        return parts_<::bigip::model::apm::OauthOauthClientAppJwtAccessTokenClaim>(
+            "jwt-access-token-claims", "apm/oauth/oauth-client-app/jwt-access-token-claims");
+    }
+    /** jwt-access-token-lifetime. Default: `5`. */
+    ::std::optional<::std::int64_t> jwt_access_token_lifetime() const { return integer_("jwt-access-token-lifetime"); }
+    /** jwt-refresh-token-lifetime. Default: `60`. */
+    ::std::optional<::std::int64_t> jwt_refresh_token_lifetime() const {
+        return integer_("jwt-refresh-token-lifetime");
+    }
+    /** openid-connect. Default: `disabled`. */
+    ::std::optional<bool> openid_connect() const { return flag_("openid-connect"); }
+    /** policy-url. */
+    ::std::optional<::std::string> policy_url() const { return text_("policy-url"); }
+    /** require-pkce. Default: `disabled`. */
+    ::std::optional<bool> require_pkce() const { return flag_("require-pkce"); }
+    /** software-id. */
+    ::std::optional<::std::string> software_id() const { return text_("software-id"); }
+    /** software-version. */
+    ::std::optional<::std::string> software_version() const { return text_("software-version"); }
+    /** tos-url. */
+    ::std::optional<::std::string> tos_url() const { return text_("tos-url"); }
+    /** userinfo-claims. */
+    ::bigip::model::Parts<::bigip::model::apm::OauthOauthClientAppUserinfoClaim> userinfo_claims() const {
+        return parts_<::bigip::model::apm::OauthOauthClientAppUserinfoClaim>(
+            "userinfo-claims", "apm/oauth/oauth-client-app/userinfo-claims");
     }
 };
 
@@ -2280,6 +3426,18 @@ class OauthOauthClientAppUserinfoClaim : public ::bigip::model::Typed<OauthOauth
         : ::bigip::model::Typed<OauthOauthClientAppUserinfoClaim>(::std::move(view), observation) {}
 };
 
+/** The words of `auth-type` of `apm/oauth/oauth-resource-server`. A field gives them as a bigip::model::Word. */
+enum class OauthOauthResourceServerAuthType {
+    none,        /**< `none` */
+    secret,      /**< `secret` */
+    certificate, /**< `certificate` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(OauthOauthResourceServerAuthType) noexcept {
+    return {{"none", "secret", "certificate"}};
+}
+
 /**
  * apm/oauth/oauth-resource-server.
  *
@@ -2295,13 +3453,19 @@ class OauthOauthResourceServer : public ::bigip::model::Typed<OauthOauthResource
     OauthOauthResourceServer(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<OauthOauthResourceServer>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auth-type. Default: `certificate`. */
-    ::std::optional<::std::string> auth_type() const { return text_("auth-type"); }
+    ::std::optional<::bigip::model::Word<OauthOauthResourceServerAuthType>> auth_type() const {
+        return word_<OauthOauthResourceServerAuthType>("auth-type");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** regenerate-resource-server-secret. */
     ::std::optional<bool> regenerate_resource_server_secret() const {
         return flag_("regenerate-resource-server-secret");
@@ -2335,11 +3499,17 @@ class OauthOauthScope : public ::bigip::model::Typed<OauthOauthScope> {
     OauthOauthScope(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<OauthOauthScope>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** scope-description. */
     ::std::optional<::std::string> scope_description() const { return text_("scope-description"); }
     /** scope-name. */
@@ -2439,13 +3609,17 @@ class PolicyAccessPolicy : public ::bigip::model::Typed<PolicyAccessPolicy> {
     /** Caption. */
     ::std::optional<::std::string> caption() const { return text_("caption"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** macros. */
-    ::std::optional<::std::string> macros() const { return text_("macros"); }
+    ::std::optional<::std::vector<::std::string>> macros() const { return list_<::std::string>("macros"); }
     /** max-macro-loop-count. Default: `1`. */
     ::std::optional<::std::int64_t> max_macro_loop_count() const { return integer_("max-macro-loop-count"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** type. Default: `access-policy`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
 };
@@ -2506,8 +3680,8 @@ class PolicyAccessPolicyEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** app-service. */
-    PolicyAccessPolicyEdit &app_service(::std::string_view value) {
-        assign_("app-service", ::bigip::Value(value));
+    PolicyAccessPolicyEdit &app_service(const ::bigip::model::Named<::bigip::model::sys::ApplicationService> &target) {
+        assign_("app-service", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `app-service` back its default. */
@@ -2516,8 +3690,8 @@ class PolicyAccessPolicyEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** macros. */
-    PolicyAccessPolicyEdit &macros(::std::string_view value) {
-        assign_("macros", ::bigip::Value(value));
+    PolicyAccessPolicyEdit &macros(const ::std::vector<::std::string> &values) {
+        list_("macros", values);
         return *this;
     }
     /** Gives `macros` back its default. */
@@ -2536,8 +3710,8 @@ class PolicyAccessPolicyEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** tm-partition. */
-    PolicyAccessPolicyEdit &tm_partition(::std::string_view value) {
-        assign_("tm-partition", ::bigip::Value(value));
+    PolicyAccessPolicyEdit &tm_partition(const ::bigip::model::Named<::bigip::model::auth::Partition> &target) {
+        assign_("tm-partition", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `tm-partition` back its default. */
@@ -2557,6 +3731,18 @@ class PolicyAccessPolicyEdit : public ::bigip::model::Edit {
     }
 };
 
+/** The words of `type` of `apm/policy/agent/aaa-active-directory`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentAaaActiveDirectoryType {
+    query,       /**< `query` */
+    auth,        /**< `auth` */
+    last,        /**< `last` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyAgentAaaActiveDirectoryType) noexcept {
+    return {{"query", "auth", "last"}};
+}
+
 /**
  * apm/policy/agent/aaa-active-directory.
  *
@@ -2572,38 +3758,65 @@ class PolicyAgentAaaActiveDirectory : public ::bigip::model::Typed<PolicyAgentAa
     PolicyAgentAaaActiveDirectory(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaActiveDirectory>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auth-max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> auth_max_logon_attempt() const { return integer_("auth-max-logon-attempt"); }
     /** fetch-nested-groups. Default: `false`. */
-    ::std::optional<::std::string> fetch_nested_groups() const { return text_("fetch-nested-groups"); }
+    ::std::optional<bool> fetch_nested_groups() const { return flag_("fetch-nested-groups"); }
     /** fetch-primary-group. Default: `false`. */
     ::std::optional<::std::string> fetch_primary_group() const { return text_("fetch-primary-group"); }
     /** hints. Default: `false`. */
-    ::std::optional<::std::string> hints() const { return text_("hints"); }
+    ::std::optional<bool> hints() const { return flag_("hints"); }
     /** max-pwd-reset-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_pwd_reset_attempt() const { return integer_("max-pwd-reset-attempt"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** pwd-complexity-check. Default: `false`. */
     ::std::optional<::std::string> pwd_complexity_check() const { return text_("pwd-complexity-check"); }
     /** pwd-expiry-warn-days. Default: `0`. */
     ::std::optional<::std::int64_t> pwd_expiry_warn_days() const { return integer_("pwd-expiry-warn-days"); }
     /** query-attrname. */
-    ::std::optional<::std::string> query_attrname() const { return text_("query-attrname"); }
+    ::std::optional<::std::vector<::std::string>> query_attrname() const {
+        return list_<::std::string>("query-attrname");
+    }
     /** query-filter. */
     ::std::optional<::std::string> query_filter() const { return text_("query-filter"); }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaActiveDirectory> server() const {
+        return link_<::bigip::model::apm::AaaActiveDirectory>("server");
+    }
     /** show-extended-error. Default: `false`. */
-    ::std::optional<::std::string> show_extended_error() const { return text_("show-extended-error"); }
+    ::std::optional<bool> show_extended_error() const { return flag_("show-extended-error"); }
     /** trusted-domains. */
     ::std::optional<::std::string> trusted_domains() const { return text_("trusted-domains"); }
     /** type. Default: `last`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentAaaActiveDirectoryType>> type() const {
+        return word_<PolicyAgentAaaActiveDirectoryType>("type");
+    }
     /** upn. Default: `false`. */
-    ::std::optional<::std::string> upn() const { return text_("upn"); }
+    ::std::optional<bool> upn() const { return flag_("upn"); }
+    /** fetch-primary-groups. */
+    ::std::optional<bool> fetch_primary_groups() const { return flag_("fetch-primary-groups"); }
+    /** group-names-sess-var. */
+    ::std::optional<::std::string> group_names_sess_var() const { return text_("group-names-sess-var"); }
+    /** group-sids-sess-var. */
+    ::std::optional<::std::string> group_sids_sess_var() const { return text_("group-sids-sess-var"); }
 };
+
+/** The words of `mode` of `apm/policy/agent/aaa-client-cert`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentAaaClientCertMode {
+    request,     /**< `request` */
+    require,     /**< `require` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyAgentAaaClientCertMode) noexcept {
+    return {{"request", "require"}};
+}
 
 /**
  * apm/policy/agent/aaa-client-cert.
@@ -2620,11 +3833,17 @@ class PolicyAgentAaaClientCert : public ::bigip::model::Typed<PolicyAgentAaaClie
     PolicyAgentAaaClientCert(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaClientCert>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** mode. Default: `request`. */
-    ::std::optional<::std::string> mode() const { return text_("mode"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentAaaClientCertMode>> mode() const {
+        return word_<PolicyAgentAaaClientCertMode>("mode");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -2642,43 +3861,69 @@ class PolicyAgentAaaCrldp : public ::bigip::model::Typed<PolicyAgentAaaCrldp> {
     PolicyAgentAaaCrldp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaCrldp>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaCrldp> server() const {
+        return link_<::bigip::model::apm::AaaCrldp>("server");
+    }
 };
 
 /**
  * apm/policy/agent/aaa-f5-mfa-device-registration.
  *
- * Kind `apm/policy/agent/aaa-f5-mfa-device-registration`. Access: refer.
+ * Kind `apm/policy/agent/aaa-f5-mfa-device-registration`. Access: read.
  */
 class PolicyAgentAaaF5MfaDeviceRegistration : public ::bigip::model::Typed<PolicyAgentAaaF5MfaDeviceRegistration> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-f5-mfa-device-registration";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentAaaF5MfaDeviceRegistration(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaF5MfaDeviceRegistration>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** customization-group. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
+    /** f5-mfa-configuration. */
+    ::std::optional<::std::string> f5_mfa_configuration() const { return text_("f5-mfa-configuration"); }
 };
 
 /**
  * apm/policy/agent/aaa-f5-mfa-user-verification.
  *
- * Kind `apm/policy/agent/aaa-f5-mfa-user-verification`. Access: refer.
+ * Kind `apm/policy/agent/aaa-f5-mfa-user-verification`. Access: read.
  */
 class PolicyAgentAaaF5MfaUserVerification : public ::bigip::model::Typed<PolicyAgentAaaF5MfaUserVerification> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-f5-mfa-user-verification";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentAaaF5MfaUserVerification(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaF5MfaUserVerification>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** customization-group. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
+    /** f5-mfa-configuration. */
+    ::std::optional<::std::string> f5_mfa_configuration() const { return text_("f5-mfa-configuration"); }
 };
 
 /**
@@ -2696,13 +3941,19 @@ class PolicyAgentAaaHttp : public ::bigip::model::Typed<PolicyAgentAaaHttp> {
     PolicyAgentAaaHttp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaHttp>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaHttp> server() const {
+        return link_<::bigip::model::apm::AaaHttp>("server");
+    }
 };
 
 /**
@@ -2720,10 +3971,64 @@ class PolicyAgentAaaIdentity : public ::bigip::model::Typed<PolicyAgentAaaIdenti
     PolicyAgentAaaIdentity(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaIdentity>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `group-member-scope` of `apm/policy/agent/aaa-ldap`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentAaaLdapGroupMemberScope {
+    none,        /**< `none` */
+    direct,      /**< `direct` */
+    all,         /**< `all` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyAgentAaaLdapGroupMemberScope) noexcept {
+    return {{"none", "direct", "all"}};
+}
+
+/** The words of `group-membership-scope` of `apm/policy/agent/aaa-ldap`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentAaaLdapGroupMembershipScope {
+    none,        /**< `none` */
+    direct,      /**< `direct` */
+    all,         /**< `all` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyAgentAaaLdapGroupMembershipScope) noexcept {
+    return {{"none", "direct", "all"}};
+}
+
+/** The words of `modify-type` of `apm/policy/agent/aaa-ldap`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentAaaLdapModifyType {
+    add,         /**< `add` */
+    modify,      /**< `modify` */
+    delete_,     /**< `delete` */
+    modify_last, /**< `modify-last` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(PolicyAgentAaaLdapModifyType) noexcept {
+    return {{"add", "modify", "delete", "modify-last"}};
+}
+
+/** The words of `type` of `apm/policy/agent/aaa-ldap`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentAaaLdapType {
+    query,       /**< `query` */
+    auth,        /**< `auth` */
+    modify,      /**< `modify` */
+    last,        /**< `last` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(PolicyAgentAaaLdapType) noexcept {
+    return {{"query", "auth", "modify", "last"}};
+}
 
 /**
  * apm/policy/agent/aaa-ldap.
@@ -2740,33 +4045,47 @@ class PolicyAgentAaaLdap : public ::bigip::model::Typed<PolicyAgentAaaLdap> {
     PolicyAgentAaaLdap(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaLdap>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** attr-name. */
-    ::std::optional<::std::string> attr_name() const { return text_("attr-name"); }
+    ::std::optional<::std::vector<::std::string>> attr_name() const { return list_<::std::string>("attr-name"); }
     /** filter. */
     ::std::optional<::std::string> filter() const { return text_("filter"); }
     /** group-member-scope. Default: `none`. */
-    ::std::optional<::std::string> group_member_scope() const { return text_("group-member-scope"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentAaaLdapGroupMemberScope>> group_member_scope() const {
+        return word_<PolicyAgentAaaLdapGroupMemberScope>("group-member-scope");
+    }
     /** group-membership-scope. Default: `none`. */
-    ::std::optional<::std::string> group_membership_scope() const { return text_("group-membership-scope"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentAaaLdapGroupMembershipScope>> group_membership_scope() const {
+        return word_<PolicyAgentAaaLdapGroupMembershipScope>("group-membership-scope");
+    }
     /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
     /** max-pwd-reset-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_pwd_reset_attempt() const { return integer_("max-pwd-reset-attempt"); }
     /** modify-type. Default: `add`. */
-    ::std::optional<::std::string> modify_type() const { return text_("modify-type"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentAaaLdapModifyType>> modify_type() const {
+        return word_<PolicyAgentAaaLdapModifyType>("modify-type");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** pwd-complexity-check. Default: `false`. */
     ::std::optional<::std::string> pwd_complexity_check() const { return text_("pwd-complexity-check"); }
     /** search-dn. */
     ::std::optional<::std::string> search_dn() const { return text_("search-dn"); }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaLdap> server() const {
+        return link_<::bigip::model::apm::AaaLdap>("server");
+    }
     /** show-extended-error. Default: `false`. */
-    ::std::optional<::std::string> show_extended_error() const { return text_("show-extended-error"); }
+    ::std::optional<bool> show_extended_error() const { return flag_("show-extended-error"); }
     /** type. Default: `last`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentAaaLdapType>> type() const {
+        return word_<PolicyAgentAaaLdapType>("type");
+    }
     /** user-dn. */
     ::std::optional<::std::string> user_dn() const { return text_("user-dn"); }
 };
@@ -2786,13 +4105,19 @@ class PolicyAgentAaaLocaldb : public ::bigip::model::Typed<PolicyAgentAaaLocaldb
     PolicyAgentAaaLocaldb(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaLocaldb>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** localdb-instance. */
-    ::std::optional<::std::string> localdb_instance() const { return text_("localdb-instance"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaLocaldb> localdb_instance() const {
+        return link_<::bigip::model::apm::AaaLocaldb>("localdb-instance");
+    }
     /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -2810,9 +4135,13 @@ class PolicyAgentAaaMadm : public ::bigip::model::Typed<PolicyAgentAaaMadm> {
     PolicyAgentAaaMadm(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaMadm>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
@@ -2833,13 +4162,17 @@ class PolicyAgentAaaManagedEndpointNotification
     PolicyAgentAaaManagedEndpointNotification(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaManagedEndpointNotification>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** message. */
     ::std::optional<::std::string> message() const { return text_("message"); }
     /** message-title. Default: `Message`. */
     ::std::optional<::std::string> message_title() const { return text_("message-title"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
@@ -2859,7 +4192,9 @@ class PolicyAgentAaaManagedEndpointQuery : public ::bigip::model::Typed<PolicyAg
     PolicyAgentAaaManagedEndpointQuery(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaManagedEndpointQuery>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** apps-info. Default: `false`. */
     ::std::optional<::std::string> apps_info() const { return text_("apps-info"); }
     /** location-info. Default: `false`. */
@@ -2867,7 +4202,9 @@ class PolicyAgentAaaManagedEndpointQuery : public ::bigip::model::Typed<PolicyAg
     /** network-info. Default: `false`. */
     ::std::optional<::std::string> network_info() const { return text_("network-info"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** security-info. Default: `false`. */
     ::std::optional<::std::string> security_info() const { return text_("security-info"); }
     /** server. */
@@ -2891,12 +4228,27 @@ class PolicyAgentAaaManagedEndpointStatus : public ::bigip::model::Typed<PolicyA
     PolicyAgentAaaManagedEndpointStatus(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaManagedEndpointStatus>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
+
+/** The words of `type` of `apm/policy/agent/aaa-oauth`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentAaaOauthType {
+    client,      /**< `client` */
+    scope,       /**< `scope` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyAgentAaaOauthType) noexcept {
+    return {{"client", "scope"}};
+}
 
 /**
  * apm/policy/agent/aaa-oauth.
@@ -2913,27 +4265,61 @@ class PolicyAgentAaaOauth : public ::bigip::model::Typed<PolicyAgentAaaOauth> {
     PolicyAgentAaaOauth(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaOauth>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auth-redirect-request. */
-    ::std::optional<::std::string> auth_redirect_request() const { return text_("auth-redirect-request"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOauthRequest> auth_redirect_request() const {
+        return link_<::bigip::model::apm::AaaOauthRequest>("auth-redirect-request");
+    }
     /** grant-type. Default: `authorization-code`. */
     ::std::optional<::std::string> grant_type() const { return text_("grant-type"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** redirection-uri. Default: `https://%{session.server.network.name}/oauth/client/redirect`. */
     ::std::optional<::std::string> redirection_uri() const { return text_("redirection-uri"); }
     /** scope. */
     ::std::optional<::std::string> scope() const { return text_("scope"); }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOauthServer> server() const {
+        return link_<::bigip::model::apm::AaaOauthServer>("server");
+    }
     /** token-refresh-request. */
-    ::std::optional<::std::string> token_refresh_request() const { return text_("token-refresh-request"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOauthRequest> token_refresh_request() const {
+        return link_<::bigip::model::apm::AaaOauthRequest>("token-refresh-request");
+    }
     /** token-request. */
-    ::std::optional<::std::string> token_request() const { return text_("token-request"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOauthRequest> token_request() const {
+        return link_<::bigip::model::apm::AaaOauthRequest>("token-request");
+    }
     /** type. Default: `client`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentAaaOauthType>> type() const {
+        return word_<PolicyAgentAaaOauthType>("type");
+    }
     /** validation-scopes-request. */
-    ::std::optional<::std::string> validation_scopes_request() const { return text_("validation-scopes-request"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOauthRequest> validation_scopes_request() const {
+        return link_<::bigip::model::apm::AaaOauthRequest>("validation-scopes-request");
+    }
+    /** dynamicserver. */
+    ::std::optional<::std::string> dynamicserver() const { return text_("dynamicserver"); }
+    /** jwt-provider-list. */
+    ::std::optional<::std::string> jwt_provider_list() const { return text_("jwt-provider-list"); }
+    /** openid-connect. Default: `disabled`. */
+    ::std::optional<::std::string> openid_connect() const { return text_("openid-connect"); }
+    /** openid-flow-type. Default: `code`. */
+    ::std::optional<::std::string> openid_flow_type() const { return text_("openid-flow-type"); }
+    /** openid-hybrid-response-type. Default: `code-idtoken`. */
+    ::std::optional<::std::string> openid_hybrid_response_type() const { return text_("openid-hybrid-response-type"); }
+    /** openid-userinfo-request. */
+    ::std::optional<::std::string> openid_userinfo_request() const { return text_("openid-userinfo-request"); }
+    /** response. */
+    ::std::optional<::std::string> response() const { return text_("response"); }
+    /** token-validation-mode. Default: `external`. */
+    ::std::optional<::std::string> token_validation_mode() const { return text_("token-validation-mode"); }
+    /** using-dynamic-server. Default: `disabled`. */
+    ::std::optional<::std::string> using_dynamic_server() const { return text_("using-dynamic-server"); }
 };
 
 /**
@@ -2951,13 +4337,19 @@ class PolicyAgentAaaOcsp : public ::bigip::model::Typed<PolicyAgentAaaOcsp> {
     PolicyAgentAaaOcsp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaOcsp>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** certificate-type. Default: `user`. */
     ::std::optional<::std::string> certificate_type() const { return text_("certificate-type"); }
     /** ocsp-responder. */
-    ::std::optional<::std::string> ocsp_responder() const { return text_("ocsp-responder"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOcsp> ocsp_responder() const {
+        return link_<::bigip::model::apm::AaaOcsp>("ocsp-responder");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -2975,15 +4367,23 @@ class PolicyAgentAaaRadius : public ::bigip::model::Typed<PolicyAgentAaaRadius> 
     PolicyAgentAaaRadius(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaRadius>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaRadius> server() const {
+        return link_<::bigip::model::apm::AaaRadius>("server");
+    }
     /** show-extended-error. Default: `false`. */
-    ::std::optional<::std::string> show_extended_error() const { return text_("show-extended-error"); }
+    ::std::optional<bool> show_extended_error() const { return flag_("show-extended-error"); }
+    /** username-source. */
+    ::std::optional<::std::string> username_source() const { return text_("username-source"); }
 };
 
 /**
@@ -3003,7 +4403,9 @@ class PolicyAgentAaaRsaAa : public ::bigip::model::Typed<PolicyAgentAaaRsaAa> {
     /** answer-complexity-check. Default: `true`. */
     ::std::optional<::std::string> answer_complexity_check() const { return text_("answer-complexity-check"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** device-auth-option. Default: `nobind`. */
     ::std::optional<::std::string> device_auth_option() const { return text_("device-auth-option"); }
     /** device-auth-option-remember-me. Default: `false`. */
@@ -3039,7 +4441,9 @@ class PolicyAgentAaaRsaAa : public ::bigip::model::Typed<PolicyAgentAaaRsaAa> {
         return integer_("out-of-band-phone-min-phone-num");
     }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** security-question. Default: `true`. */
     ::std::optional<::std::string> security_question() const { return text_("security-question"); }
     /** security-question-challenge-num. Default: `1`. */
@@ -3091,11 +4495,29 @@ class PolicyAgentAaaSaml : public ::bigip::model::Typed<PolicyAgentAaaSaml> {
     PolicyAgentAaaSaml(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaSaml>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaSaml> server() const {
+        return link_<::bigip::model::apm::AaaSaml>("server");
+    }
+    /** attr-consuming-service-session-var. */
+    ::std::optional<::std::string> attr_consuming_service_session_var() const {
+        return text_("attr-consuming-service-session-var");
+    }
+    /** attribute-consuming-service. */
+    ::bigip::model::Link<::bigip::model::apm::SamlAttributeConsumingService> attribute_consuming_service() const {
+        return link_<::bigip::model::apm::SamlAttributeConsumingService>("attribute-consuming-service");
+    }
+    /** force-authn. Default: `use-aaa-server-setting`. */
+    ::std::optional<::std::string> force_authn() const { return text_("force-authn"); }
+    /** force-authn-session-var. */
+    ::std::optional<::std::string> force_authn_session_var() const { return text_("force-authn-session-var"); }
 };
 
 /**
@@ -3113,15 +4535,23 @@ class PolicyAgentAaaSecurid : public ::bigip::model::Typed<PolicyAgentAaaSecurid
     PolicyAgentAaaSecurid(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAaaSecurid>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaSecurid> server() const {
+        return link_<::bigip::model::apm::AaaSecurid>("server");
+    }
     /** show-extended-error. Default: `false`. */
-    ::std::optional<::std::string> show_extended_error() const { return text_("show-extended-error"); }
+    ::std::optional<bool> show_extended_error() const { return flag_("show-extended-error"); }
+    /** username-source. */
+    ::std::optional<::std::string> username_source() const { return text_("username-source"); }
 };
 
 /**
@@ -3139,11 +4569,19 @@ class PolicyAgentAcctRadius : public ::bigip::model::Typed<PolicyAgentAcctRadius
     PolicyAgentAcctRadius(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAcctRadius>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaRadius> server() const {
+        return link_<::bigip::model::apm::AaaRadius>("server");
+    }
+    /** username-source. */
+    ::std::optional<::std::string> username_source() const { return text_("username-source"); }
 };
 
 /**
@@ -3161,59 +4599,91 @@ class PolicyAgentAcctTacacsplus : public ::bigip::model::Typed<PolicyAgentAcctTa
     PolicyAgentAcctTacacsplus(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentAcctTacacsplus>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaTacacsplus> server() const {
+        return link_<::bigip::model::apm::AaaTacacsplus>("server");
+    }
 };
 
 /**
  * apm/policy/agent/api-authentication.
  *
- * Kind `apm/policy/agent/api-authentication`. Access: refer.
+ * Kind `apm/policy/agent/api-authentication`. Access: read.
  */
 class PolicyAgentApiAuthentication : public ::bigip::model::Typed<PolicyAgentApiAuthentication> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/api-authentication";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentApiAuthentication(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentApiAuthentication>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
  * apm/policy/agent/api-rate-limiting.
  *
- * Kind `apm/policy/agent/api-rate-limiting`. Access: refer.
+ * Kind `apm/policy/agent/api-rate-limiting`. Access: read.
  */
 class PolicyAgentApiRateLimiting : public ::bigip::model::Typed<PolicyAgentApiRateLimiting> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/api-rate-limiting";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentApiRateLimiting(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentApiRateLimiting>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** enable-blacklist. Default: `enabled`. */
+    ::std::optional<::std::string> enable_blacklist() const { return text_("enable-blacklist"); }
+    /** enable-whitelist. Default: `disabled`. */
+    ::std::optional<::std::string> enable_whitelist() const { return text_("enable-whitelist"); }
+    /** rate-limiting-configs. */
+    ::std::optional<::std::vector<::std::string>> rate_limiting_configs() const {
+        return list_<::std::string>("rate-limiting-configs");
+    }
+    /** response. */
+    ::std::optional<::std::string> response() const { return text_("response"); }
 };
 
 /**
  * apm/policy/agent/api-server-selection.
  *
- * Kind `apm/policy/agent/api-server-selection`. Access: refer.
+ * Kind `apm/policy/agent/api-server-selection`. Access: read.
  */
 class PolicyAgentApiServerSelection : public ::bigip::model::Typed<PolicyAgentApiServerSelection> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/api-server-selection";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentApiServerSelection(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentApiServerSelection>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** server. */
+    ::bigip::model::Link<::bigip::model::api_protection::Server> server() const {
+        return link_<::bigip::model::api_protection::Server>("server");
+    }
 };
 
 /**
@@ -3231,11 +4701,15 @@ class PolicyAgentApplicationFilterLookup : public ::bigip::model::Typed<PolicyAg
     PolicyAgentApplicationFilterLookup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentApplicationFilterLookup>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** filter-name. */
     ::std::optional<::std::string> filter_name() const { return text_("filter-name"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -3253,9 +4727,13 @@ class PolicyAgentApplicationLookup : public ::bigip::model::Typed<PolicyAgentApp
     PolicyAgentApplicationLookup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentApplicationLookup>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -3273,33 +4751,49 @@ class PolicyAgentCategoryLookup : public ::bigip::model::Typed<PolicyAgentCatego
     PolicyAgentCategoryLookup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentCategoryLookup>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** input. Default: `sni`. */
     ::std::optional<::std::string> input() const { return text_("input"); }
     /** lookup-type. Default: `custom-first`. */
     ::std::optional<::std::string> lookup_type() const { return text_("lookup-type"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** reset-on-failure. Default: `enable`. */
     ::std::optional<::std::string> reset_on_failure() const { return text_("reset-on-failure"); }
     /** safe-search. Default: `enable`. */
     ::std::optional<::std::string> safe_search() const { return text_("safe-search"); }
+    /** type. Default: `standard`. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
  * apm/policy/agent/client-information.
  *
- * Kind `apm/policy/agent/client-information`. Access: refer.
+ * Kind `apm/policy/agent/client-information`. Access: read.
  */
 class PolicyAgentClientInformation : public ::bigip::model::Typed<PolicyAgentClientInformation> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/client-information";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentClientInformation(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentClientInformation>(::std::move(view), observation) {}
+    /** allow-unsigned-client-info. Default: `false`. */
+    ::std::optional<::std::string> allow_unsigned_client_info() const { return text_("allow-unsigned-client-info"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** certificate-file. */
+    ::std::optional<::std::string> certificate_file() const { return text_("certificate-file"); }
+    /** type. Default: `standard`. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
@@ -3317,11 +4811,17 @@ class PolicyAgentDecisionBox : public ::bigip::model::Typed<PolicyAgentDecisionB
     PolicyAgentDecisionBox(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentDecisionBox>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** type. Default: `decision-box`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
 };
@@ -3341,9 +4841,13 @@ class PolicyAgentDynamicAcl : public ::bigip::model::Typed<PolicyAgentDynamicAcl
     PolicyAgentDynamicAcl(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentDynamicAcl>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -3361,7 +4865,9 @@ class PolicyAgentEmail : public ::bigip::model::Typed<PolicyAgentEmail> {
     PolicyAgentEmail(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEmail>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-body. */
     ::std::optional<::std::string> email_body() const { return text_("email-body"); }
     /** email-cc. */
@@ -3373,7 +4879,9 @@ class PolicyAgentEmail : public ::bigip::model::Typed<PolicyAgentEmail> {
     /** email-subject. */
     ::std::optional<::std::string> email_subject() const { return text_("email-subject"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** smtp-config-name. */
     ::std::optional<::std::string> smtp_config_name() const { return text_("smtp-config-name"); }
 };
@@ -3381,17 +4889,21 @@ class PolicyAgentEmail : public ::bigip::model::Typed<PolicyAgentEmail> {
 /**
  * apm/policy/agent/ending-abort.
  *
- * Kind `apm/policy/agent/ending-abort`. Access: refer.
+ * Kind `apm/policy/agent/ending-abort`. Access: read.
  */
 class PolicyAgentEndingAbort : public ::bigip::model::Typed<PolicyAgentEndingAbort> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ending-abort";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentEndingAbort(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndingAbort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
@@ -3409,9 +4921,13 @@ class PolicyAgentEndingAllow : public ::bigip::model::Typed<PolicyAgentEndingAll
     PolicyAgentEndingAllow(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndingAllow>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -3429,13 +4945,17 @@ class PolicyAgentEndingDeny : public ::bigip::model::Typed<PolicyAgentEndingDeny
     PolicyAgentEndingDeny(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndingDeny>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** customization-group. */
     ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
         return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
     }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -3453,11 +4973,15 @@ class PolicyAgentEndingRedirect : public ::bigip::model::Typed<PolicyAgentEnding
     PolicyAgentEndingRedirect(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndingRedirect>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** close-session. Default: `true`. */
-    ::std::optional<::std::string> close_session() const { return text_("close-session"); }
+    ::std::optional<bool> close_session() const { return flag_("close-session"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** url. */
     ::std::optional<::std::string> url() const { return text_("url"); }
 };
@@ -3477,10 +5001,29 @@ class PolicyAgentEndingReject : public ::bigip::model::Typed<PolicyAgentEndingRe
     PolicyAgentEndingReject(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndingReject>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** response. */
+    ::std::optional<::std::string> response() const { return text_("response"); }
 };
+
+/** The words of `store-location` of `apm/policy/agent/endpoint-check-machine-cert`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyAgentEndpointCheckMachineCertStoreLocation {
+    machine,     /**< `machine` */
+    user,        /**< `user` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(PolicyAgentEndpointCheckMachineCertStoreLocation) noexcept {
+    return {{"machine", "user"}};
+}
 
 /**
  * apm/policy/agent/endpoint-check-machine-cert.
@@ -3497,23 +5040,33 @@ class PolicyAgentEndpointCheckMachineCert : public ::bigip::model::Typed<PolicyA
     PolicyAgentEndpointCheckMachineCert(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointCheckMachineCert>(::std::move(view), observation) {}
     /** allow-elevation. Default: `true`. */
-    ::std::optional<::std::string> allow_elevation() const { return text_("allow-elevation"); }
+    ::std::optional<bool> allow_elevation() const { return flag_("allow-elevation"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** ca-profile-name. */
-    ::std::optional<::std::string> ca_profile_name() const { return text_("ca-profile-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::ProfileCertificateAuthority> ca_profile_name() const {
+        return link_<::bigip::model::ltm::ProfileCertificateAuthority>("ca-profile-name");
+    }
     /** issuer. */
     ::std::optional<::std::string> issuer() const { return text_("issuer"); }
     /** ocsp-responder-name. */
-    ::std::optional<::std::string> ocsp_responder_name() const { return text_("ocsp-responder-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::AuthOcspResponder> ocsp_responder_name() const {
+        return link_<::bigip::model::ltm::AuthOcspResponder>("ocsp-responder-name");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** save-cert. Default: `false`. */
-    ::std::optional<::std::string> save_cert() const { return text_("save-cert"); }
+    ::std::optional<bool> save_cert() const { return flag_("save-cert"); }
     /** serial-number. */
     ::std::optional<::std::string> serial_number() const { return text_("serial-number"); }
     /** store-location. Default: `machine`. */
-    ::std::optional<::std::string> store_location() const { return text_("store-location"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentEndpointCheckMachineCertStoreLocation>> store_location() const {
+        return word_<PolicyAgentEndpointCheckMachineCertStoreLocation>("store-location");
+    }
     /** store-name. */
     ::std::optional<::std::string> store_name() const { return text_("store-name"); }
     /** subject-alt-name. */
@@ -3521,6 +5074,36 @@ class PolicyAgentEndpointCheckMachineCert : public ::bigip::model::Typed<PolicyA
     /** subject-match-fqdn. Default: `false`. */
     ::std::optional<::std::string> subject_match_fqdn() const { return text_("subject-match-fqdn"); }
 };
+
+/** The words of `check-list-type` of `apm/policy/agent/endpoint-check-software`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyAgentEndpointCheckSoftwareCheckListType {
+    required,    /**< `required` */
+    allow,       /**< `allow` */
+    deny,        /**< `deny` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyAgentEndpointCheckSoftwareCheckListType) noexcept {
+    return {{"required", "allow", "deny"}};
+}
+
+/** The words of `type` of `apm/policy/agent/endpoint-check-software`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentEndpointCheckSoftwareType {
+    antivirus,            /**< `antivirus` */
+    firewall,             /**< `firewall` */
+    patch_management,     /**< `patch-management` */
+    antispyware,          /**< `antispyware` */
+    peer_to_peer,         /**< `peer-to-peer` */
+    hard_disk_encryption, /**< `hard-disk-encryption` */
+    health_agent,         /**< `health-agent` */
+    unrecognised          /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7> catalogue_words(PolicyAgentEndpointCheckSoftwareType) noexcept {
+    return {{"antivirus", "firewall", "patch-management", "antispyware", "peer-to-peer", "hard-disk-encryption",
+             "health-agent"}};
+}
 
 /**
  * apm/policy/agent/endpoint-check-software.
@@ -3537,17 +5120,25 @@ class PolicyAgentEndpointCheckSoftware : public ::bigip::model::Typed<PolicyAgen
     PolicyAgentEndpointCheckSoftware(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointCheckSoftware>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** check-list-type. Default: `required`. */
-    ::std::optional<::std::string> check_list_type() const { return text_("check-list-type"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentEndpointCheckSoftwareCheckListType>> check_list_type() const {
+        return word_<PolicyAgentEndpointCheckSoftwareCheckListType>("check-list-type");
+    }
     /** collect. Default: `true`. */
-    ::std::optional<::std::string> collect() const { return text_("collect"); }
+    ::std::optional<bool> collect() const { return flag_("collect"); }
     /** continuous-check. Default: `false`. */
-    ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
+    ::std::optional<bool> continuous_check() const { return flag_("continuous-check"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** type. Default: `antivirus`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentEndpointCheckSoftwareType>> type() const {
+        return word_<PolicyAgentEndpointCheckSoftwareType>("type");
+    }
     /** items. */
     ::std::optional<::std::string> items() const { return text_("items"); }
 };
@@ -3583,13 +5174,17 @@ class PolicyAgentEndpointLinuxCheckFile : public ::bigip::model::Typed<PolicyAge
     PolicyAgentEndpointLinuxCheckFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointLinuxCheckFile>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** continuous-check. Default: `false`. */
-    ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
+    ::std::optional<bool> continuous_check() const { return flag_("continuous-check"); }
     /** files. */
-    ::std::optional<::std::string> files() const { return text_("files"); }
+    ::std::optional<::std::vector<::std::string>> files() const { return list_<::std::string>("files"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -3607,13 +5202,17 @@ class PolicyAgentEndpointLinuxCheckProcess : public ::bigip::model::Typed<Policy
     PolicyAgentEndpointLinuxCheckProcess(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointLinuxCheckProcess>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** continuous-check. Default: `false`. */
-    ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
+    ::std::optional<bool> continuous_check() const { return flag_("continuous-check"); }
     /** expression. */
     ::std::optional<::std::string> expression() const { return text_("expression"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -3631,13 +5230,17 @@ class PolicyAgentEndpointMacCheckFile : public ::bigip::model::Typed<PolicyAgent
     PolicyAgentEndpointMacCheckFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointMacCheckFile>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** continuous-check. Default: `false`. */
-    ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
+    ::std::optional<bool> continuous_check() const { return flag_("continuous-check"); }
     /** files. */
-    ::std::optional<::std::string> files() const { return text_("files"); }
+    ::std::optional<::std::vector<::std::string>> files() const { return list_<::std::string>("files"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -3655,13 +5258,17 @@ class PolicyAgentEndpointMacCheckProcess : public ::bigip::model::Typed<PolicyAg
     PolicyAgentEndpointMacCheckProcess(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointMacCheckProcess>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** continuous-check. Default: `false`. */
-    ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
+    ::std::optional<bool> continuous_check() const { return flag_("continuous-check"); }
     /** expression. */
     ::std::optional<::std::string> expression() const { return text_("expression"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -3679,10 +5286,43 @@ class PolicyAgentEndpointMachineInfo : public ::bigip::model::Typed<PolicyAgentE
     PolicyAgentEndpointMachineInfo(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointMachineInfo>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `cache-clean-type` of `apm/policy/agent/endpoint-windows-browser-cache-cleaner`. A field gives them as
+ * a bigip::model::Word. */
+enum class PolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType {
+    all,                   /**< `all` */
+    all_except_css_js,     /**< `all-except-css-js` */
+    all_except_img_css_js, /**< `all-except-img-css-js` */
+    none,                  /**< `none` */
+    unrecognised           /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4>
+catalogue_words(PolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType) noexcept {
+    return {{"all", "all-except-css-js", "all-except-img-css-js", "none"}};
+}
+
+/** The words of `monitor-webtop` of `apm/policy/agent/endpoint-windows-browser-cache-cleaner`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    false_,      /**< `false` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(PolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop) noexcept {
+    return {{"enable", "disable", "false"}};
+}
 
 /**
  * apm/policy/agent/endpoint-windows-browser-cache-cleaner.
@@ -3700,13 +5340,18 @@ class PolicyAgentEndpointWindowsBrowserCacheCleaner
     PolicyAgentEndpointWindowsBrowserCacheCleaner(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointWindowsBrowserCacheCleaner>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cache-clean-type. Default: `all`. */
-    ::std::optional<::std::string> cache_clean_type() const { return text_("cache-clean-type"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType>>
+    cache_clean_type() const {
+        return word_<PolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType>("cache-clean-type");
+    }
     /** clean-passwords. Default: `false`. */
-    ::std::optional<::std::string> clean_passwords() const { return text_("clean-passwords"); }
+    ::std::optional<bool> clean_passwords() const { return flag_("clean-passwords"); }
     /** empty-recycle-bin. Default: `false`. */
-    ::std::optional<::std::string> empty_recycle_bin() const { return text_("empty-recycle-bin"); }
+    ::std::optional<bool> empty_recycle_bin() const { return flag_("empty-recycle-bin"); }
     /** empty-temp-folder. Default: `false`. */
     ::std::optional<::std::string> empty_temp_folder() const { return text_("empty-temp-folder"); }
     /** idle-timeout. Default: `0`. */
@@ -3714,11 +5359,16 @@ class PolicyAgentEndpointWindowsBrowserCacheCleaner
     /** idle-timeout-screen-lock. Default: `0`. */
     ::std::optional<::std::int64_t> idle_timeout_screen_lock() const { return integer_("idle-timeout-screen-lock"); }
     /** monitor-webtop. Default: `false`. */
-    ::std::optional<::std::string> monitor_webtop() const { return text_("monitor-webtop"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop>>
+    monitor_webtop() const {
+        return word_<PolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop>("monitor-webtop");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** remove-connection-entry. Default: `false`. */
-    ::std::optional<::std::string> remove_connection_entry() const { return text_("remove-connection-entry"); }
+    ::std::optional<bool> remove_connection_entry() const { return flag_("remove-connection-entry"); }
 };
 
 /**
@@ -3736,13 +5386,17 @@ class PolicyAgentEndpointWindowsCheckFile : public ::bigip::model::Typed<PolicyA
     PolicyAgentEndpointWindowsCheckFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointWindowsCheckFile>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** continuous-check. Default: `false`. */
-    ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
+    ::std::optional<bool> continuous_check() const { return flag_("continuous-check"); }
     /** files. */
-    ::std::optional<::std::string> files() const { return text_("files"); }
+    ::std::optional<::std::vector<::std::string>> files() const { return list_<::std::string>("files"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -3760,13 +5414,17 @@ class PolicyAgentEndpointWindowsCheckProcess : public ::bigip::model::Typed<Poli
     PolicyAgentEndpointWindowsCheckProcess(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointWindowsCheckProcess>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** continuous-check. Default: `false`. */
-    ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
+    ::std::optional<bool> continuous_check() const { return flag_("continuous-check"); }
     /** expression. */
     ::std::optional<::std::string> expression() const { return text_("expression"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -3784,29 +5442,39 @@ class PolicyAgentEndpointWindowsCheckRegistry : public ::bigip::model::Typed<Pol
     PolicyAgentEndpointWindowsCheckRegistry(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointWindowsCheckRegistry>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** continuous-check. Default: `false`. */
-    ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
+    ::std::optional<bool> continuous_check() const { return flag_("continuous-check"); }
     /** expression. */
     ::std::optional<::std::string> expression() const { return text_("expression"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
  * apm/policy/agent/endpoint-windows-group-policy.
  *
- * Kind `apm/policy/agent/endpoint-windows-group-policy`. Access: refer.
+ * Kind `apm/policy/agent/endpoint-windows-group-policy`. Access: read.
  */
 class PolicyAgentEndpointWindowsGroupPolicy : public ::bigip::model::Typed<PolicyAgentEndpointWindowsGroupPolicy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-windows-group-policy";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentEndpointWindowsGroupPolicy(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointWindowsGroupPolicy>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** policy-file. */
+    ::std::optional<::std::vector<::std::string>> policy_file() const { return list_<::std::string>("policy-file"); }
 };
 
 /**
@@ -3824,10 +5492,28 @@ class PolicyAgentEndpointWindowsInfoOs : public ::bigip::model::Typed<PolicyAgen
     PolicyAgentEndpointWindowsInfoOs(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointWindowsInfoOs>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `usb-flash-access` of `apm/policy/agent/endpoint-windows-protected-workspace`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess {
+    all,         /**< `all` */
+    ironkey,     /**< `ironkey` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(PolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess) noexcept {
+    return {{"all", "ironkey", "none"}};
+}
 
 /**
  * apm/policy/agent/endpoint-windows-protected-workspace.
@@ -3845,21 +5531,27 @@ class PolicyAgentEndpointWindowsProtectedWorkspace
     PolicyAgentEndpointWindowsProtectedWorkspace(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEndpointWindowsProtectedWorkspace>(::std::move(view), observation) {}
     /** allow-burn-cid. Default: `false`. */
-    ::std::optional<::std::string> allow_burn_cid() const { return text_("allow-burn-cid"); }
+    ::std::optional<bool> allow_burn_cid() const { return flag_("allow-burn-cid"); }
     /** allow-printer-use. Default: `true`. */
-    ::std::optional<::std::string> allow_printer_use() const { return text_("allow-printer-use"); }
+    ::std::optional<bool> allow_printer_use() const { return flag_("allow-printer-use"); }
     /** allow-user-switch. Default: `true`. */
-    ::std::optional<::std::string> allow_user_switch() const { return text_("allow-user-switch"); }
+    ::std::optional<bool> allow_user_switch() const { return flag_("allow-user-switch"); }
     /** allowed-network-shares. */
-    ::std::optional<::std::string> allowed_network_shares() const { return text_("allowed-network-shares"); }
+    ::std::optional<::std::vector<::std::string>> allowed_network_shares() const {
+        return list_<::std::string>("allowed-network-shares");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** clean-memory-on-exit. Default: `false`. */
     ::std::optional<::std::string> clean_memory_on_exit() const { return text_("clean-memory-on-exit"); }
     /** close-google-desktop-search. Default: `true`. */
-    ::std::optional<::std::string> close_google_desktop_search() const { return text_("close-google-desktop-search"); }
+    ::std::optional<bool> close_google_desktop_search() const { return flag_("close-google-desktop-search"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server-group-name. */
     ::std::optional<::std::string> server_group_name() const { return text_("server-group-name"); }
     /** storage-location-selection. Default: `false`. */
@@ -3869,23 +5561,32 @@ class PolicyAgentEndpointWindowsProtectedWorkspace
     /** storage-persistence. Default: `false`. */
     ::std::optional<::std::string> storage_persistence() const { return text_("storage-persistence"); }
     /** usb-flash-access. Default: `none`. */
-    ::std::optional<::std::string> usb_flash_access() const { return text_("usb-flash-access"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess>>
+    usb_flash_access() const {
+        return word_<PolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess>("usb-flash-access");
+    }
 };
 
 /**
  * apm/policy/agent/event-wait.
  *
- * Kind `apm/policy/agent/event-wait`. Access: refer.
+ * Kind `apm/policy/agent/event-wait`. Access: read.
  */
 class PolicyAgentEventWait : public ::bigip::model::Typed<PolicyAgentEventWait> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/event-wait";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentEventWait(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentEventWait>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** event-name. Default: `ssl-client-hello`. */
+    ::std::optional<::std::string> event_name() const { return text_("event-name"); }
 };
 
 /**
@@ -3903,11 +5604,15 @@ class PolicyAgentExternalLogonPage : public ::bigip::model::Typed<PolicyAgentExt
     PolicyAgentExternalLogonPage(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentExternalLogonPage>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** split-username. Default: `false`. */
-    ::std::optional<::std::string> split_username() const { return text_("split-username"); }
+    ::std::optional<bool> split_username() const { return flag_("split-username"); }
     /** uri. */
     ::std::optional<::std::string> uri() const { return text_("uri"); }
 };
@@ -3915,17 +5620,23 @@ class PolicyAgentExternalLogonPage : public ::bigip::model::Typed<PolicyAgentExt
 /**
  * apm/policy/agent/http-connector.
  *
- * Kind `apm/policy/agent/http-connector`. Access: refer.
+ * Kind `apm/policy/agent/http-connector`. Access: read.
  */
 class PolicyAgentHttpConnector : public ::bigip::model::Typed<PolicyAgentHttpConnector> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/http-connector";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentHttpConnector(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentHttpConnector>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** request-name. */
+    ::std::optional<::std::string> request_name() const { return text_("request-name"); }
 };
 
 /**
@@ -3943,41 +5654,61 @@ class PolicyAgentHttpHeaderModify : public ::bigip::model::Typed<PolicyAgentHttp
     PolicyAgentHttpHeaderModify(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentHttpHeaderModify>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
  * apm/policy/agent/ip-geolocation-lookup.
  *
- * Kind `apm/policy/agent/ip-geolocation-lookup`. Access: refer.
+ * Kind `apm/policy/agent/ip-geolocation-lookup`. Access: read.
  */
 class PolicyAgentIpGeolocationLookup : public ::bigip::model::Typed<PolicyAgentIpGeolocationLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ip-geolocation-lookup";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentIpGeolocationLookup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentIpGeolocationLookup>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** input. Default: `client`. */
+    ::std::optional<::std::string> input() const { return text_("input"); }
+    /** reset-on-failure. Default: `enable`. */
+    ::std::optional<::std::string> reset_on_failure() const { return text_("reset-on-failure"); }
 };
 
 /**
  * apm/policy/agent/ip-reputation-lookup.
  *
- * Kind `apm/policy/agent/ip-reputation-lookup`. Access: refer.
+ * Kind `apm/policy/agent/ip-reputation-lookup`. Access: read.
  */
 class PolicyAgentIpReputationLookup : public ::bigip::model::Typed<PolicyAgentIpReputationLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ip-reputation-lookup";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentIpReputationLookup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentIpReputationLookup>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** input. Default: `client`. */
+    ::std::optional<::std::string> input() const { return text_("input"); }
+    /** reset-on-failure. Default: `enable`. */
+    ::std::optional<::std::string> reset_on_failure() const { return text_("reset-on-failure"); }
 };
 
 /**
@@ -3995,11 +5726,17 @@ class PolicyAgentIruleEvent : public ::bigip::model::Typed<PolicyAgentIruleEvent
     PolicyAgentIruleEvent(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentIruleEvent>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** expect-data. Default: `http`. */
+    ::std::optional<::std::string> expect_data() const { return text_("expect-data"); }
 };
 
 /**
@@ -4017,16 +5754,22 @@ class PolicyAgentKerberos : public ::bigip::model::Typed<PolicyAgentKerberos> {
     PolicyAgentKerberos(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentKerberos>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** request-based-auth. Default: `true`. */
     ::std::optional<::std::string> request_based_auth() const { return text_("request-based-auth"); }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
-    /** extract-group-sids. */
+    ::bigip::model::Link<::bigip::model::apm::AaaKerberos> server() const {
+        return link_<::bigip::model::apm::AaaKerberos>("server");
+    }
+    /** extract-group-sids. Default: `false`. */
     ::std::optional<::std::string> extract_group_sids() const { return text_("extract-group-sids"); }
     /** group-sids-sess-var. */
     ::std::optional<::std::string> group_sids_sess_var() const { return text_("group-sids-sess-var"); }
@@ -4035,17 +5778,21 @@ class PolicyAgentKerberos : public ::bigip::model::Typed<PolicyAgentKerberos> {
 /**
  * apm/policy/agent/l7-protocol-lookup.
  *
- * Kind `apm/policy/agent/l7-protocol-lookup`. Access: refer.
+ * Kind `apm/policy/agent/l7-protocol-lookup`. Access: read.
  */
 class PolicyAgentL7ProtocolLookup : public ::bigip::model::Typed<PolicyAgentL7ProtocolLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/l7-protocol-lookup";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentL7ProtocolLookup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentL7ProtocolLookup>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
@@ -4065,11 +5812,17 @@ class PolicyAgentLocaldb : public ::bigip::model::Typed<PolicyAgentLocaldb> {
     /** allow-create-user. Default: `false`. */
     ::std::optional<::std::string> allow_create_user() const { return text_("allow-create-user"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** localdb-instance. */
-    ::std::optional<::std::string> localdb_instance() const { return text_("localdb-instance"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaLocaldb> localdb_instance() const {
+        return link_<::bigip::model::apm::AaaLocaldb>("localdb-instance");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** user-name. Default: `session.logon.last.username`. */
     ::std::optional<::std::string> user_name() const { return text_("user-name"); }
 };
@@ -4089,14 +5842,75 @@ class PolicyAgentLogging : public ::bigip::model::Typed<PolicyAgentLogging> {
     PolicyAgentLogging(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentLogging>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** log-message. */
     ::std::optional<::std::string> log_message() const { return text_("log-message"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** variables. */
-    ::std::optional<::std::string> variables() const { return text_("variables"); }
+    ::std::optional<::std::vector<::std::string>> variables() const { return list_<::std::string>("variables"); }
 };
+
+/** The words of `field-type3` of `apm/policy/agent/logon-page`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentLogonPageFieldType3 {
+    checkbox,    /**< `checkbox` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyAgentLogonPageFieldType3) noexcept {
+    return {{"checkbox", "none"}};
+}
+
+/** The words of `field-type4` of `apm/policy/agent/logon-page`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentLogonPageFieldType4 {
+    checkbox,    /**< `checkbox` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyAgentLogonPageFieldType4) noexcept {
+    return {{"checkbox", "none"}};
+}
+
+/** The words of `field-type5` of `apm/policy/agent/logon-page`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentLogonPageFieldType5 {
+    checkbox,    /**< `checkbox` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyAgentLogonPageFieldType5) noexcept {
+    return {{"checkbox", "none"}};
+}
+
+/** The words of `http-401-auth-level` of `apm/policy/agent/logon-page`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentLogonPageHttp401AuthLevel {
+    basic,           /**< `basic` */
+    basic_negotiate, /**< `basic-negotiate` */
+    negotiate,       /**< `negotiate` */
+    none,            /**< `none` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(PolicyAgentLogonPageHttp401AuthLevel) noexcept {
+    return {{"basic", "basic-negotiate", "negotiate", "none"}};
+}
+
+/** The words of `type` of `apm/policy/agent/logon-page`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentLogonPageType {
+    n401,        /**< `401` */
+    form_based,  /**< `form-based` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyAgentLogonPageType) noexcept {
+    return {{"401", "form-based"}};
+}
 
 /**
  * apm/policy/agent/logon-page.
@@ -4113,49 +5927,65 @@ class PolicyAgentLogonPage : public ::bigip::model::Typed<PolicyAgentLogonPage> 
     PolicyAgentLogonPage(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentLogonPage>(::std::move(view), observation) {}
     /** aaa-captcha-configuration. */
-    ::std::optional<::std::string> aaa_captcha_configuration() const { return text_("aaa-captcha-configuration"); }
+    ::bigip::model::Link<::bigip::model::apm::ConfigurationCaptcha> aaa_captcha_configuration() const {
+        return link_<::bigip::model::apm::ConfigurationCaptcha>("aaa-captcha-configuration");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** basic-auth-realm. */
     ::std::optional<::std::string> basic_auth_realm() const { return text_("basic-auth-realm"); }
     /** citrix-client-auth-type. Default: `domain-only`. */
     ::std::optional<::std::string> citrix_client_auth_type() const { return text_("citrix-client-auth-type"); }
     /** clean-sess-var1. Default: `false`. */
-    ::std::optional<::std::string> clean_sess_var1() const { return text_("clean-sess-var1"); }
+    ::std::optional<bool> clean_sess_var1() const { return flag_("clean-sess-var1"); }
     /** clean-sess-var2. Default: `false`. */
-    ::std::optional<::std::string> clean_sess_var2() const { return text_("clean-sess-var2"); }
+    ::std::optional<bool> clean_sess_var2() const { return flag_("clean-sess-var2"); }
     /** clean-sess-var3. Default: `false`. */
-    ::std::optional<::std::string> clean_sess_var3() const { return text_("clean-sess-var3"); }
+    ::std::optional<bool> clean_sess_var3() const { return flag_("clean-sess-var3"); }
     /** clean-sess-var4. Default: `false`. */
-    ::std::optional<::std::string> clean_sess_var4() const { return text_("clean-sess-var4"); }
+    ::std::optional<bool> clean_sess_var4() const { return flag_("clean-sess-var4"); }
     /** clean-sess-var5. Default: `false`. */
-    ::std::optional<::std::string> clean_sess_var5() const { return text_("clean-sess-var5"); }
+    ::std::optional<bool> clean_sess_var5() const { return flag_("clean-sess-var5"); }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** field-modifiable1. Default: `true`. */
-    ::std::optional<::std::string> field_modifiable1() const { return text_("field-modifiable1"); }
+    ::std::optional<bool> field_modifiable1() const { return flag_("field-modifiable1"); }
     /** field-modifiable2. Default: `true`. */
-    ::std::optional<::std::string> field_modifiable2() const { return text_("field-modifiable2"); }
+    ::std::optional<bool> field_modifiable2() const { return flag_("field-modifiable2"); }
     /** field-modifiable3. Default: `true`. */
-    ::std::optional<::std::string> field_modifiable3() const { return text_("field-modifiable3"); }
+    ::std::optional<bool> field_modifiable3() const { return flag_("field-modifiable3"); }
     /** field-modifiable4. Default: `true`. */
-    ::std::optional<::std::string> field_modifiable4() const { return text_("field-modifiable4"); }
+    ::std::optional<bool> field_modifiable4() const { return flag_("field-modifiable4"); }
     /** field-modifiable5. Default: `true`. */
-    ::std::optional<::std::string> field_modifiable5() const { return text_("field-modifiable5"); }
+    ::std::optional<bool> field_modifiable5() const { return flag_("field-modifiable5"); }
     /** field-type2. Default: `password`. */
     ::std::optional<::std::string> field_type2() const { return text_("field-type2"); }
     /** field-type3. Default: `none`. */
-    ::std::optional<::std::string> field_type3() const { return text_("field-type3"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentLogonPageFieldType3>> field_type3() const {
+        return word_<PolicyAgentLogonPageFieldType3>("field-type3");
+    }
     /** field-type4. Default: `none`. */
-    ::std::optional<::std::string> field_type4() const { return text_("field-type4"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentLogonPageFieldType4>> field_type4() const {
+        return word_<PolicyAgentLogonPageFieldType4>("field-type4");
+    }
     /** field-type5. Default: `none`. */
-    ::std::optional<::std::string> field_type5() const { return text_("field-type5"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentLogonPageFieldType5>> field_type5() const {
+        return word_<PolicyAgentLogonPageFieldType5>("field-type5");
+    }
     /** fieldtype1. Default: `text`. */
     ::std::optional<::std::string> fieldtype1() const { return text_("fieldtype1"); }
     /** http-401-auth-level. Default: `none`. */
-    ::std::optional<::std::string> http_401_auth_level() const { return text_("http-401-auth-level"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentLogonPageHttp401AuthLevel>> http_401_auth_level() const {
+        return word_<PolicyAgentLogonPageHttp401AuthLevel>("http-401-auth-level");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** post-var-name1. Default: `username`. */
     ::std::optional<::std::string> post_var_name1() const { return text_("post-var-name1"); }
     /** post-var-name2. Default: `password`. */
@@ -4187,15 +6017,29 @@ class PolicyAgentLogonPage : public ::bigip::model::Typed<PolicyAgentLogonPage> 
     /** sess-var-name5. Default: `field5`. */
     ::std::optional<::std::string> sess_var_name5() const { return text_("sess-var-name5"); }
     /** split-username. Default: `false`. */
-    ::std::optional<::std::string> split_username() const { return text_("split-username"); }
+    ::std::optional<bool> split_username() const { return flag_("split-username"); }
     /** type. Default: `form-based`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentLogonPageType>> type() const {
+        return word_<PolicyAgentLogonPageType>("type");
+    }
     /** vmware-view-auth-label. */
     ::std::optional<::std::string> vmware_view_auth_label() const { return text_("vmware-view-auth-label"); }
     /** vmware-view-domains. */
     ::std::optional<::std::string> vmware_view_domains() const { return text_("vmware-view-domains"); }
     /** vmware-view-logon-screen. Default: `windows-password`. */
     ::std::optional<::std::string> vmware_view_logon_screen() const { return text_("vmware-view-logon-screen"); }
+    /** aaa-kerberos-server. */
+    ::std::optional<::std::string> aaa_kerberos_server() const { return text_("aaa-kerberos-server"); }
+    /** session-var-name1. */
+    ::std::optional<::bigip::model::NumberOrWord> session_var_name1() const { return number_("session-var-name1"); }
+    /** session-var-name2. */
+    ::std::optional<::bigip::model::NumberOrWord> session_var_name2() const { return number_("session-var-name2"); }
+    /** session-var-name3. */
+    ::std::optional<::bigip::model::NumberOrWord> session_var_name3() const { return number_("session-var-name3"); }
+    /** session-var-name4. */
+    ::std::optional<::bigip::model::NumberOrWord> session_var_name4() const { return number_("session-var-name4"); }
+    /** session-var-name5. */
+    ::std::optional<::bigip::model::NumberOrWord> session_var_name5() const { return number_("session-var-name5"); }
 };
 
 /**
@@ -4213,11 +6057,17 @@ class PolicyAgentMessageBox : public ::bigip::model::Typed<PolicyAgentMessageBox
     PolicyAgentMessageBox(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentMessageBox>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -4237,15 +6087,21 @@ class PolicyAgentOam : public ::bigip::model::Typed<PolicyAgentOam> {
     /** action. Default: `auth`. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOam> server() const {
+        return link_<::bigip::model::apm::AaaOam>("server");
+    }
     /** show-extended-error. Default: `false`. */
-    ::std::optional<::std::string> show_extended_error() const { return text_("show-extended-error"); }
+    ::std::optional<bool> show_extended_error() const { return flag_("show-extended-error"); }
     /** url. */
     ::std::optional<::std::string> url() const { return text_("url"); }
 };
@@ -4265,29 +6121,49 @@ class PolicyAgentOauthAuthz : public ::bigip::model::Typed<PolicyAgentOauthAuthz
     PolicyAgentOauthAuthz(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentOauthAuthz>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** prompt-for-authorization. Default: `true`. */
-    ::std::optional<::std::string> prompt_for_authorization() const { return text_("prompt-for-authorization"); }
+    ::std::optional<bool> prompt_for_authorization() const { return flag_("prompt-for-authorization"); }
+    /** audience. */
+    ::std::optional<::std::vector<::std::string>> audience() const { return list_<::std::string>("audience"); }
+    /** subject. */
+    ::std::optional<::std::string> subject() const { return text_("subject"); }
 };
 
 /**
  * apm/policy/agent/okta-mfa.
  *
- * Kind `apm/policy/agent/okta-mfa`. Access: refer.
+ * Kind `apm/policy/agent/okta-mfa`. Access: read.
  */
 class PolicyAgentOktaMfa : public ::bigip::model::Typed<PolicyAgentOktaMfa> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/okta-mfa";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentOktaMfa(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentOktaMfa>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** connector. */
+    ::std::optional<::std::string> connector() const { return text_("connector"); }
+    /** customization-group. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
 };
 
 /**
@@ -4305,13 +6181,17 @@ class PolicyAgentOtpGenerate : public ::bigip::model::Typed<PolicyAgentOtpGenera
     PolicyAgentOtpGenerate(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentOtpGenerate>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** otp-length. Default: `6`. */
     ::std::optional<::std::int64_t> otp_length() const { return integer_("otp-length"); }
     /** otp-timeout. Default: `300`. */
     ::std::optional<::std::int64_t> otp_timeout() const { return integer_("otp-timeout"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -4329,11 +6209,17 @@ class PolicyAgentOtpVerify : public ::bigip::model::Typed<PolicyAgentOtpVerify> 
     PolicyAgentOtpVerify(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentOtpVerify>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** otp-source. */
+    ::std::optional<::std::string> otp_source() const { return text_("otp-source"); }
 };
 
 /**
@@ -4351,9 +6237,13 @@ class PolicyAgentProtocolLookup : public ::bigip::model::Typed<PolicyAgentProtoc
     PolicyAgentProtocolLookup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentProtocolLookup>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -4371,34 +6261,59 @@ class PolicyAgentProxySelect : public ::bigip::model::Typed<PolicyAgentProxySele
     PolicyAgentProxySelect(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentProxySelect>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** upstream-proxy-mode. Default: `explicit`. */
     ::std::optional<::std::string> upstream_proxy_mode() const { return text_("upstream-proxy-mode"); }
     /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
+    /** header-entries. */
+    ::std::optional<::std::vector<::std::string>> header_entries() const {
+        return list_<::std::string>("header-entries");
+    }
 };
 
 /**
  * apm/policy/agent/request-classification.
  *
- * Kind `apm/policy/agent/request-classification`. Access: refer.
+ * Kind `apm/policy/agent/request-classification`. Access: read.
  */
 class PolicyAgentRequestClassification : public ::bigip::model::Typed<PolicyAgentRequestClassification> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/request-classification";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentRequestClassification(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentRequestClassification>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
+
+/** The words of `type` of `apm/policy/agent/resource-assign`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentResourceAssignType {
+    acls,                    /**< `acls` */
+    general,                 /**< `general` */
+    resources,               /**< `resources` */
+    webtop_and_webtop_links, /**< `webtop-and-webtop-links` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(PolicyAgentResourceAssignType) noexcept {
+    return {{"acls", "general", "resources", "webtop-and-webtop-links"}};
+}
 
 /**
  * apm/policy/agent/resource-assign.
@@ -4415,13 +6330,19 @@ class PolicyAgentResourceAssign : public ::bigip::model::Typed<PolicyAgentResour
     PolicyAgentResourceAssign(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentResourceAssign>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** rules. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    ::std::optional<::std::vector<::std::string>> rules() const { return list_<::std::string>("rules"); }
     /** type. Default: `general`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentResourceAssignType>> type() const {
+        return word_<PolicyAgentResourceAssignType>("type");
+    }
 };
 
 /**
@@ -4443,11 +6364,17 @@ class PolicyAgentResponseAnalytics : public ::bigip::model::Typed<PolicyAgentRes
     /** analytics-max-buffer-time. Default: `60`. */
     ::std::optional<::std::int64_t> analytics_max_buffer_time() const { return integer_("analytics-max-buffer-time"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** excluded-content-types. */
-    ::std::optional<::std::string> excluded_content_types() const { return text_("excluded-content-types"); }
+    ::std::optional<::std::vector<::std::string>> excluded_content_types() const {
+        return list_<::std::string>("excluded-content-types");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** reset-on-failure. Default: `enable`. */
     ::std::optional<::std::string> reset_on_failure() const { return text_("reset-on-failure"); }
     /** type. Default: `response-analytics`. */
@@ -4457,18 +6384,37 @@ class PolicyAgentResponseAnalytics : public ::bigip::model::Typed<PolicyAgentRes
 /**
  * apm/policy/agent/response-selection.
  *
- * Kind `apm/policy/agent/response-selection`. Access: refer.
+ * Kind `apm/policy/agent/response-selection`. Access: read.
  */
 class PolicyAgentResponseSelection : public ::bigip::model::Typed<PolicyAgentResponseSelection> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/response-selection";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentResponseSelection(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentResponseSelection>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** response. */
+    ::bigip::model::Link<::bigip::model::api_protection::Response> response() const {
+        return link_<::bigip::model::api_protection::Response>("response");
+    }
 };
+
+/** The words of `snat` of `apm/policy/agent/route-domain-selection`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentRouteDomainSelectionSnat {
+    automap,     /**< `automap` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyAgentRouteDomainSelectionSnat) noexcept {
+    return {{"automap", "none"}};
+}
 
 /**
  * apm/policy/agent/route-domain-selection.
@@ -4485,81 +6431,109 @@ class PolicyAgentRouteDomainSelection : public ::bigip::model::Typed<PolicyAgent
     PolicyAgentRouteDomainSelection(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentRouteDomainSelection>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** route-domain. */
-    ::std::optional<::std::string> route_domain() const { return text_("route-domain"); }
+    ::std::optional<::bigip::model::NumberOrWord> route_domain() const { return number_("route-domain"); }
     /** snat. Default: `automap`. */
-    ::std::optional<::std::string> snat() const { return text_("snat"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentRouteDomainSelectionSnat>> snat() const {
+        return word_<PolicyAgentRouteDomainSelectionSnat>("snat");
+    }
     /** snatpool. */
-    ::std::optional<::std::string> snatpool() const { return text_("snatpool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Snatpool> snatpool() const {
+        return link_<::bigip::model::ltm::Snatpool>("snatpool");
+    }
 };
 
 /**
  * apm/policy/agent/server-cert-response-control.
  *
- * Kind `apm/policy/agent/server-cert-response-control`. Access: refer.
+ * Kind `apm/policy/agent/server-cert-response-control`. Access: read.
  */
 class PolicyAgentServerCertResponseControl : public ::bigip::model::Typed<PolicyAgentServerCertResponseControl> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/server-cert-response-control";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentServerCertResponseControl(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentServerCertResponseControl>(::std::move(view), observation) {}
+    /** action. Default: `ignore`. */
+    ::std::optional<::std::string> action() const { return text_("action"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
  * apm/policy/agent/server-cert-status.
  *
- * Kind `apm/policy/agent/server-cert-status`. Access: refer.
+ * Kind `apm/policy/agent/server-cert-status`. Access: read.
  */
 class PolicyAgentServerCertStatus : public ::bigip::model::Typed<PolicyAgentServerCertStatus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/server-cert-status";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentServerCertStatus(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentServerCertStatus>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
  * apm/policy/agent/service-connect.
  *
- * Kind `apm/policy/agent/service-connect`. Access: refer.
+ * Kind `apm/policy/agent/service-connect`. Access: read.
  */
 class PolicyAgentServiceConnect : public ::bigip::model::Typed<PolicyAgentServiceConnect> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/service-connect";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentServiceConnect(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentServiceConnect>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** connector-profile. */
+    ::std::optional<::std::string> connector_profile() const { return text_("connector-profile"); }
 };
 
 /**
  * apm/policy/agent/session-check.
  *
- * Kind `apm/policy/agent/session-check`. Access: refer.
+ * Kind `apm/policy/agent/session-check`. Access: read.
  */
 class PolicyAgentSessionCheck : public ::bigip::model::Typed<PolicyAgentSessionCheck> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/session-check";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentSessionCheck(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentSessionCheck>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
@@ -4577,9 +6551,13 @@ class PolicyAgentSslBypassLookup : public ::bigip::model::Typed<PolicyAgentSslBy
     PolicyAgentSslBypassLookup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentSslBypassLookup>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -4599,25 +6577,37 @@ class PolicyAgentSslBypassSet : public ::bigip::model::Typed<PolicyAgentSslBypas
     /** action. Default: `bypass`. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** bypass-on-ssl-client-hello. Default: `false`. */
+    ::std::optional<::std::string> bypass_on_ssl_client_hello() const { return text_("bypass-on-ssl-client-hello"); }
+    /** incomplete-action. Default: `default`. */
+    ::std::optional<::std::string> incomplete_action() const { return text_("incomplete-action"); }
 };
 
 /**
  * apm/policy/agent/ssl-check.
  *
- * Kind `apm/policy/agent/ssl-check`. Access: refer.
+ * Kind `apm/policy/agent/ssl-check`. Access: read.
  */
 class PolicyAgentSslCheck : public ::bigip::model::Typed<PolicyAgentSslCheck> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ssl-check";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyAgentSslCheck(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentSslCheck>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
@@ -4635,9 +6625,13 @@ class PolicyAgentSsoConfigurationSelect : public ::bigip::model::Typed<PolicyAge
     PolicyAgentSsoConfigurationSelect(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentSsoConfigurationSelect>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** sso-name. */
     ::std::optional<::std::string> sso_name() const { return text_("sso-name"); }
 };
@@ -4657,13 +6651,19 @@ class PolicyAgentTacacsplus : public ::bigip::model::Typed<PolicyAgentTacacsplus
     PolicyAgentTacacsplus(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentTacacsplus>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** server. */
-    ::std::optional<::std::string> server() const { return text_("server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaTacacsplus> server() const {
+        return link_<::bigip::model::apm::AaaTacacsplus>("server");
+    }
 };
 
 /**
@@ -4681,12 +6681,30 @@ class PolicyAgentUrlFilterLookup : public ::bigip::model::Typed<PolicyAgentUrlFi
     PolicyAgentUrlFilterLookup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentUrlFilterLookup>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** filter-name. */
     ::std::optional<::std::string> filter_name() const { return text_("filter-name"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `type` of `apm/policy/agent/variable-assign`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentVariableAssignType {
+    citrix_smart_access, /**< `citrix-smart-access` */
+    general,             /**< `general` */
+    intranet_webtop,     /**< `intranet-webtop` */
+    sso_cred_mapping,    /**< `sso-cred-mapping` */
+    virtual_keyboard,    /**< `virtual-keyboard` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(PolicyAgentVariableAssignType) noexcept {
+    return {{"citrix-smart-access", "general", "intranet-webtop", "sso-cred-mapping", "virtual-keyboard"}};
+}
 
 /**
  * apm/policy/agent/variable-assign.
@@ -4703,13 +6721,19 @@ class PolicyAgentVariableAssign : public ::bigip::model::Typed<PolicyAgentVariab
     PolicyAgentVariableAssign(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyAgentVariableAssign>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** type. Default: `general`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentVariableAssignType>> type() const {
+        return word_<PolicyAgentVariableAssignType>("type");
+    }
     /** variables. */
-    ::std::optional<::std::string> variables() const { return text_("variables"); }
+    ::std::optional<::std::vector<::std::string>> variables() const { return list_<::std::string>("variables"); }
 };
 
 /**
@@ -4727,7 +6751,9 @@ class PolicyCustomizationGroup : public ::bigip::model::Typed<PolicyCustomizatio
     PolicyCustomizationGroup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyCustomizationGroup>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
@@ -4743,7 +6769,9 @@ class PolicyCustomizationGroup : public ::bigip::model::Typed<PolicyCustomizatio
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
     /** size. */
@@ -4763,17 +6791,43 @@ class PolicyCustomizationGroup : public ::bigip::model::Typed<PolicyCustomizatio
 /**
  * apm/policy/customization-group-set.
  *
- * Kind `apm/policy/customization-group-set`. Access: refer.
+ * Kind `apm/policy/customization-group-set`. Access: read.
  */
 class PolicyCustomizationGroupSet : public ::bigip::model::Typed<PolicyCustomizationGroupSet> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/customization-group-set";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyCustomizationGroupSet(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyCustomizationGroupSet>(::std::move(view), observation) {}
+    /** accept-languages. */
+    ::std::optional<::std::vector<::std::string>> accept_languages() const {
+        return list_<::std::string>("accept-languages");
+    }
+    /** access-policy. */
+    ::std::optional<::std::string> access_policy() const { return text_("access-policy"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** customization-group. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
+    /** default-language. */
+    ::std::optional<::std::string> default_language() const { return text_("default-language"); }
+    /** eps-group. */
+    ::std::optional<::std::string> eps_group() const { return text_("eps-group"); }
+    /** errormap-group. */
+    ::std::optional<::std::string> errormap_group() const { return text_("errormap-group"); }
+    /** framework-installation-group. */
+    ::std::optional<::std::string> framework_installation_group() const {
+        return text_("framework-installation-group");
+    }
+    /** general-ui-group. */
+    ::std::optional<::std::string> general_ui_group() const { return text_("general-ui-group"); }
 };
 
 /**
@@ -4809,23 +6863,29 @@ class PolicyCustomizationLanguages : public ::bigip::model::Typed<PolicyCustomiz
     /** available. */
     ::std::optional<::std::string> available() const { return text_("available"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
  * apm/policy/customization-source.
  *
- * Kind `apm/policy/customization-source`. Access: refer.
+ * Kind `apm/policy/customization-source`. Access: read.
  */
 class PolicyCustomizationSource : public ::bigip::model::Typed<PolicyCustomizationSource> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/customization-source";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PolicyCustomizationSource(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyCustomizationSource>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
@@ -4843,7 +6903,9 @@ class PolicyImageFile : public ::bigip::model::Typed<PolicyImageFile> {
     PolicyImageFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyImageFile>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
@@ -4861,7 +6923,9 @@ class PolicyImageFile : public ::bigip::model::Typed<PolicyImageFile> {
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
     /** size. */
@@ -4899,13 +6963,17 @@ class PolicyPolicyItem : public ::bigip::model::Typed<PolicyPolicyItem> {
     /** Agents. */
     ::bigip::model::Links<::bigip::model::Object> agents() const { return links_<::bigip::model::Object>("agents"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** loop. Default: `false`. */
     ::std::optional<::std::string> loop() const { return text_("loop"); }
     /** macro. */
     ::std::optional<::std::string> macro() const { return text_("macro"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** rules. */
     ::std::optional<::std::string> rules() const { return text_("rules"); }
 };
@@ -5051,8 +7119,8 @@ class PolicyPolicyItemEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** app-service. */
-    PolicyPolicyItemEdit &app_service(::std::string_view value) {
-        assign_("app-service", ::bigip::Value(value));
+    PolicyPolicyItemEdit &app_service(const ::bigip::model::Named<::bigip::model::sys::ApplicationService> &target) {
+        assign_("app-service", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `app-service` back its default. */
@@ -5081,8 +7149,8 @@ class PolicyPolicyItemEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** tm-partition. */
-    PolicyPolicyItemEdit &tm_partition(::std::string_view value) {
-        assign_("tm-partition", ::bigip::Value(value));
+    PolicyPolicyItemEdit &tm_partition(const ::bigip::model::Named<::bigip::model::auth::Partition> &target) {
+        assign_("tm-partition", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `tm-partition` back its default. */
@@ -5125,9 +7193,13 @@ class PolicyPsyncData : public ::bigip::model::Typed<PolicyPsyncData> {
     /** has-location-specific. */
     ::std::optional<::std::string> has_location_specific() const { return text_("has-location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** psync-data-file. */
-    ::std::optional<::std::string> psync_data_file() const { return text_("psync-data-file"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyPsyncDataFile> psync_data_file() const {
+        return link_<::bigip::model::apm::PolicyPsyncDataFile>("psync-data-file");
+    }
     /** psync-objdef-file. */
     ::std::optional<::std::string> psync_objdef_file() const { return text_("psync-objdef-file"); }
     /** psync-objlist-file. */
@@ -5153,7 +7225,9 @@ class PolicyPsyncDataFile : public ::bigip::model::Typed<PolicyPsyncDataFile> {
     PolicyPsyncDataFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyPsyncDataFile>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
@@ -5169,7 +7243,9 @@ class PolicyPsyncDataFile : public ::bigip::model::Typed<PolicyPsyncDataFile> {
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
     /** size. */
@@ -5193,9 +7269,13 @@ class PolicyPsyncDynamicResource : public ::bigip::model::Typed<PolicyPsyncDynam
     PolicyPsyncDynamicResource(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyPsyncDynamicResource>(::std::move(view), observation) {}
     /** access-profile. */
-    ::std::optional<::std::string> access_profile() const { return text_("access-profile"); }
+    ::bigip::model::Link<::bigip::model::apm::ProfileAccess> access_profile() const {
+        return link_<::bigip::model::apm::ProfileAccess>("access-profile");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** resource-name. */
     ::std::optional<::std::string> resource_name() const { return text_("resource-name"); }
     /** resource-type. */
@@ -5223,11 +7303,17 @@ class PolicyPsyncHistory : public ::bigip::model::Typed<PolicyPsyncHistory> {
     /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
     /** lso-def-false-obj-list. */
-    ::std::optional<::std::string> lso_def_false_obj_list() const { return text_("lso-def-false-obj-list"); }
+    ::std::optional<::std::vector<::std::string>> lso_def_false_obj_list() const {
+        return list_<::std::string>("lso-def-false-obj-list");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** psync-data-file. */
-    ::std::optional<::std::string> psync_data_file() const { return text_("psync-data-file"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyPsyncDataFile> psync_data_file() const {
+        return link_<::bigip::model::apm::PolicyPsyncDataFile>("psync-data-file");
+    }
     /** psync-objdef-file. */
     ::std::optional<::std::string> psync_objdef_file() const { return text_("psync-objdef-file"); }
     /** psync-objlist-file. */
@@ -5263,7 +7349,9 @@ class PolicyPsyncStatus : public ::bigip::model::Typed<PolicyPsyncStatus> {
     /** create-time. */
     ::std::optional<::std::string> create_time() const { return text_("create-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** source-device. */
     ::std::optional<::std::string> source_device() const { return text_("source-device"); }
     /** sync-description. */
@@ -5291,6 +7379,73 @@ class PolicyWindowsGroupPolicyFile : public ::bigip::model::Typed<PolicyWindowsG
     PolicyWindowsGroupPolicyFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyWindowsGroupPolicyFile>(::std::move(view), observation) {}
 };
+
+/** The words of `domain-mode` of `apm/profile/access`. A field gives them as a bigip::model::Word. */
+enum class ProfileAccessDomainMode {
+    single_domain, /**< `single-domain` */
+    multi_domain,  /**< `multi-domain` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileAccessDomainMode) noexcept {
+    return {{"single-domain", "multi-domain"}};
+}
+
+/** The words of `generation-action` of `apm/profile/access`. A field gives them as a bigip::model::Word. */
+enum class ProfileAccessGenerationAction {
+    increment,   /**< `increment` */
+    noop,        /**< `noop` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileAccessGenerationAction) noexcept {
+    return {{"increment", "noop"}};
+}
+
+/** The words of `scope` of `apm/profile/access`. A field gives them as a bigip::model::Word. */
+enum class ProfileAccessScope {
+    profile,        /**< `profile` */
+    virtual_server, /**< `virtual-server` */
+    global,         /**< `global` */
+    named_value,    /**< `named` */
+    public_,        /**< `public` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ProfileAccessScope) noexcept {
+    return {{"profile", "virtual-server", "global", "named", "public"}};
+}
+
+/** The words of `type` of `apm/profile/access`. A field gives them as a bigip::model::Word. */
+enum class ProfileAccessType {
+    all,                   /**< `all` */
+    identity_service,      /**< `identity-service` */
+    ltm_apm,               /**< `ltm-apm` */
+    oauth_resource_server, /**< `oauth-resource-server` */
+    rdg_rap,               /**< `rdg-rap` */
+    ssl_vpn,               /**< `ssl-vpn` */
+    sso,                   /**< `sso` */
+    swg_explicit,          /**< `swg-explicit` */
+    swg_transparent,       /**< `swg-transparent` */
+    system_authentication, /**< `system-authentication` */
+    unrecognised           /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10> catalogue_words(ProfileAccessType) noexcept {
+    return {{"all", "identity-service", "ltm-apm", "oauth-resource-server", "rdg-rap", "ssl-vpn", "sso", "swg-explicit",
+             "swg-transparent", "system-authentication"}};
+}
+
+/** The words of `user-identity-method` of `apm/profile/access`. A field gives them as a bigip::model::Word. */
+enum class ProfileAccessUserIdentityMethod {
+    http,        /**< `http` */
+    ip_address,  /**< `ip-address` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileAccessUserIdentityMethod) noexcept {
+    return {{"http", "ip-address"}};
+}
 
 /**
  * apm/profile/access.
@@ -5321,9 +7476,13 @@ class ProfileAccess : public ::bigip::model::Typed<ProfileAccess> {
     /** Maximum session timeout. Default: `604800`. */
     ::std::optional<::std::int64_t> max_session_timeout() const { return integer_("max-session-timeout"); }
     /** accept-languages. */
-    ::std::optional<::std::string> accept_languages() const { return text_("accept-languages"); }
+    ::std::optional<::std::vector<::std::string>> accept_languages() const {
+        return list_<::std::string>("accept-languages");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** customization-group. */
     ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
         return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
@@ -5337,7 +7496,9 @@ class ProfileAccess : public ::bigip::model::Typed<ProfileAccess> {
     /** domain-cookie. */
     ::std::optional<::std::string> domain_cookie() const { return text_("domain-cookie"); }
     /** domain-mode. Default: `single-domain`. */
-    ::std::optional<::std::string> domain_mode() const { return text_("domain-mode"); }
+    ::std::optional<::bigip::model::Word<ProfileAccessDomainMode>> domain_mode() const {
+        return word_<ProfileAccessDomainMode>("domain-mode");
+    }
     /** eps-group. */
     ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> eps_group() const {
         return link_<::bigip::model::apm::PolicyCustomizationGroup>("eps-group");
@@ -5347,7 +7508,9 @@ class ProfileAccess : public ::bigip::model::Typed<ProfileAccess> {
         return link_<::bigip::model::apm::PolicyCustomizationGroup>("errormap-group");
     }
     /** exchange-profile. */
-    ::std::optional<::std::string> exchange_profile() const { return text_("exchange-profile"); }
+    ::bigip::model::Link<::bigip::model::apm::ProfileExchange> exchange_profile() const {
+        return link_<::bigip::model::apm::ProfileExchange>("exchange-profile");
+    }
     /** framework-installation-group. */
     ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> framework_installation_group() const {
         return link_<::bigip::model::apm::PolicyCustomizationGroup>("framework-installation-group");
@@ -5357,21 +7520,31 @@ class ProfileAccess : public ::bigip::model::Typed<ProfileAccess> {
         return link_<::bigip::model::apm::PolicyCustomizationGroup>("general-ui-group");
     }
     /** generation-action. Default: `noop`. */
-    ::std::optional<::std::string> generation_action() const { return text_("generation-action"); }
+    ::std::optional<::bigip::model::Word<ProfileAccessGenerationAction>> generation_action() const {
+        return word_<ProfileAccessGenerationAction>("generation-action");
+    }
     /** httponly-cookie. Default: `false`. */
-    ::std::optional<::std::string> httponly_cookie() const { return text_("httponly-cookie"); }
+    ::std::optional<bool> httponly_cookie() const { return flag_("httponly-cookie"); }
     /** logout-uri-include. */
-    ::std::optional<::std::string> logout_uri_include() const { return text_("logout-uri-include"); }
+    ::std::optional<::std::vector<::std::string>> logout_uri_include() const {
+        return list_<::std::string>("logout-uri-include");
+    }
     /** logout-uri-timeout. Default: `5`. */
     ::std::optional<::std::int64_t> logout_uri_timeout() const { return integer_("logout-uri-timeout"); }
     /** max-concurrent-sessions. Default: `0`. */
-    ::std::optional<::std::int64_t> max_concurrent_sessions() const { return integer_("max-concurrent-sessions"); }
+    ::std::optional<::bigip::model::NumberOrWord> max_concurrent_sessions() const {
+        return number_("max-concurrent-sessions");
+    }
     /** max-concurrent-users. Default: `0`. */
-    ::std::optional<::std::int64_t> max_concurrent_users() const { return integer_("max-concurrent-users"); }
+    ::std::optional<::bigip::model::NumberOrWord> max_concurrent_users() const {
+        return number_("max-concurrent-users");
+    }
     /** max-failure-delay. Default: `5`. */
     ::std::optional<::std::int64_t> max_failure_delay() const { return integer_("max-failure-delay"); }
     /** max-in-progress-sessions. Default: `128`. */
-    ::std::optional<::std::int64_t> max_in_progress_sessions() const { return integer_("max-in-progress-sessions"); }
+    ::std::optional<::bigip::model::NumberOrWord> max_in_progress_sessions() const {
+        return number_("max-in-progress-sessions");
+    }
     /** min-failure-delay. Default: `2`. */
     ::std::optional<::std::int64_t> min_failure_delay() const { return integer_("min-failure-delay"); }
     /** modified-since-last-policy-sync. Default: `true`. */
@@ -5379,31 +7552,39 @@ class ProfileAccess : public ::bigip::model::Typed<ProfileAccess> {
         return text_("modified-since-last-policy-sync");
     }
     /** ntlm-auth-name. */
-    ::std::optional<::std::string> ntlm_auth_name() const { return text_("ntlm-auth-name"); }
+    ::bigip::model::Link<::bigip::model::apm::NtlmNtlmAuth> ntlm_auth_name() const {
+        return link_<::bigip::model::apm::NtlmNtlmAuth>("ntlm-auth-name");
+    }
     /** oauth-profile. */
-    ::std::optional<::std::string> oauth_profile() const { return text_("oauth-profile"); }
+    ::bigip::model::Link<::bigip::model::apm::ProfileOauth> oauth_profile() const {
+        return link_<::bigip::model::apm::ProfileOauth>("oauth-profile");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** persistent-cookie. Default: `false`. */
-    ::std::optional<::std::string> persistent_cookie() const { return text_("persistent-cookie"); }
+    ::std::optional<bool> persistent_cookie() const { return flag_("persistent-cookie"); }
     /** primary-auth-service. */
     ::std::optional<::std::string> primary_auth_service() const { return text_("primary-auth-service"); }
     /** restrict-to-single-client-ip. Default: `false`. */
-    ::std::optional<::std::string> restrict_to_single_client_ip() const {
-        return text_("restrict-to-single-client-ip");
-    }
+    ::std::optional<bool> restrict_to_single_client_ip() const { return flag_("restrict-to-single-client-ip"); }
     /** scope. Default: `profile`. */
-    ::std::optional<::std::string> scope() const { return text_("scope"); }
+    ::std::optional<::bigip::model::Word<ProfileAccessScope>> scope() const {
+        return word_<ProfileAccessScope>("scope");
+    }
     /** secure-cookie. Default: `true`. */
-    ::std::optional<::std::string> secure_cookie() const { return text_("secure-cookie"); }
+    ::std::optional<bool> secure_cookie() const { return flag_("secure-cookie"); }
     /** sso-name. */
-    ::std::optional<::std::string> sso_name() const { return text_("sso-name"); }
+    ::bigip::model::Link<::bigip::model::Object> sso_name() const { return link_<::bigip::model::Object>("sso-name"); }
     /** type. Default: `all`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<ProfileAccessType>> type() const { return word_<ProfileAccessType>("type"); }
     /** use-http-503-on-error. Default: `false`. */
-    ::std::optional<::std::string> use_http_503_on_error() const { return text_("use-http-503-on-error"); }
+    ::std::optional<bool> use_http_503_on_error() const { return flag_("use-http-503-on-error"); }
     /** user-identity-method. Default: `http`. */
-    ::std::optional<::std::string> user_identity_method() const { return text_("user-identity-method"); }
+    ::std::optional<::bigip::model::Word<ProfileAccessUserIdentityMethod>> user_identity_method() const {
+        return word_<ProfileAccessUserIdentityMethod>("user-identity-method");
+    }
     /** domain-groups. */
     ::std::optional<::std::string> domain_groups() const { return text_("domain-groups"); }
     /** log-settings. */
@@ -5467,8 +7648,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** accept-languages. */
-    ProfileAccessEdit &accept_languages(::std::string_view value) {
-        assign_("accept-languages", ::bigip::Value(value));
+    ProfileAccessEdit &accept_languages(const ::std::vector<::std::string> &values) {
+        list_("accept-languages", values);
         return *this;
     }
     /** Gives `accept-languages` back its default. */
@@ -5477,8 +7658,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** app-service. */
-    ProfileAccessEdit &app_service(::std::string_view value) {
-        assign_("app-service", ::bigip::Value(value));
+    ProfileAccessEdit &app_service(const ::bigip::model::Named<::bigip::model::sys::ApplicationService> &target) {
+        assign_("app-service", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `app-service` back its default. */
@@ -5528,8 +7709,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** domain-mode. Default: `single-domain`. */
-    ProfileAccessEdit &domain_mode(::std::string_view value) {
-        assign_("domain-mode", ::bigip::Value(value));
+    ProfileAccessEdit &domain_mode(const ::bigip::model::Word<ProfileAccessDomainMode> &value) {
+        word_("domain-mode", value);
         return *this;
     }
     /** Gives `domain-mode` back its default. */
@@ -5559,8 +7740,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** exchange-profile. */
-    ProfileAccessEdit &exchange_profile(::std::string_view value) {
-        assign_("exchange-profile", ::bigip::Value(value));
+    ProfileAccessEdit &exchange_profile(const ::bigip::model::Named<::bigip::model::apm::ProfileExchange> &target) {
+        assign_("exchange-profile", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `exchange-profile` back its default. */
@@ -5591,8 +7772,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** generation-action. Default: `noop`. */
-    ProfileAccessEdit &generation_action(::std::string_view value) {
-        assign_("generation-action", ::bigip::Value(value));
+    ProfileAccessEdit &generation_action(const ::bigip::model::Word<ProfileAccessGenerationAction> &value) {
+        assign_("generation-action", ::bigip::Value(value.text()));
         return *this;
     }
     /** Gives `generation-action` back its default. */
@@ -5601,18 +7782,19 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** httponly-cookie. Default: `false`. */
-    ProfileAccessEdit &httponly_cookie(::std::string_view value) {
-        assign_("httponly-cookie", ::bigip::Value(value));
+    ProfileAccessEdit &httponly_cookie(bool value) {
+        assign_("httponly-cookie", ::bigip::Value(value ? "true" : "false"));
         return *this;
     }
+    ProfileAccessEdit &httponly_cookie(const char *) = delete;
     /** Gives `httponly-cookie` back its default. */
     ProfileAccessEdit &clear_httponly_cookie() {
         unset_("httponly-cookie");
         return *this;
     }
     /** logout-uri-include. */
-    ProfileAccessEdit &logout_uri_include(::std::string_view value) {
-        assign_("logout-uri-include", ::bigip::Value(value));
+    ProfileAccessEdit &logout_uri_include(const ::std::vector<::std::string> &values) {
+        list_("logout-uri-include", values);
         return *this;
     }
     /** Gives `logout-uri-include` back its default. */
@@ -5631,8 +7813,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** max-concurrent-sessions. Default: `0`. */
-    ProfileAccessEdit &max_concurrent_sessions(::std::int64_t value) {
-        assign_("max-concurrent-sessions", ::bigip::Value(value));
+    ProfileAccessEdit &max_concurrent_sessions(const ::bigip::model::NumberOrWord &value) {
+        number_("max-concurrent-sessions", value);
         return *this;
     }
     /** Gives `max-concurrent-sessions` back its default. */
@@ -5641,8 +7823,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** max-concurrent-users. Default: `0`. */
-    ProfileAccessEdit &max_concurrent_users(::std::int64_t value) {
-        assign_("max-concurrent-users", ::bigip::Value(value));
+    ProfileAccessEdit &max_concurrent_users(const ::bigip::model::NumberOrWord &value) {
+        number_("max-concurrent-users", value);
         return *this;
     }
     /** Gives `max-concurrent-users` back its default. */
@@ -5661,8 +7843,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** max-in-progress-sessions. Default: `128`. */
-    ProfileAccessEdit &max_in_progress_sessions(::std::int64_t value) {
-        assign_("max-in-progress-sessions", ::bigip::Value(value));
+    ProfileAccessEdit &max_in_progress_sessions(const ::bigip::model::NumberOrWord &value) {
+        number_("max-in-progress-sessions", value);
         return *this;
     }
     /** Gives `max-in-progress-sessions` back its default. */
@@ -5691,8 +7873,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** ntlm-auth-name. */
-    ProfileAccessEdit &ntlm_auth_name(::std::string_view value) {
-        assign_("ntlm-auth-name", ::bigip::Value(value));
+    ProfileAccessEdit &ntlm_auth_name(const ::bigip::model::Named<::bigip::model::apm::NtlmNtlmAuth> &target) {
+        assign_("ntlm-auth-name", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `ntlm-auth-name` back its default. */
@@ -5701,8 +7883,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** oauth-profile. */
-    ProfileAccessEdit &oauth_profile(::std::string_view value) {
-        assign_("oauth-profile", ::bigip::Value(value));
+    ProfileAccessEdit &oauth_profile(const ::bigip::model::Named<::bigip::model::apm::ProfileOauth> &target) {
+        assign_("oauth-profile", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `oauth-profile` back its default. */
@@ -5711,8 +7893,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** tm-partition. */
-    ProfileAccessEdit &tm_partition(::std::string_view value) {
-        assign_("tm-partition", ::bigip::Value(value));
+    ProfileAccessEdit &tm_partition(const ::bigip::model::Named<::bigip::model::auth::Partition> &target) {
+        assign_("tm-partition", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `tm-partition` back its default. */
@@ -5721,10 +7903,11 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** persistent-cookie. Default: `false`. */
-    ProfileAccessEdit &persistent_cookie(::std::string_view value) {
-        assign_("persistent-cookie", ::bigip::Value(value));
+    ProfileAccessEdit &persistent_cookie(bool value) {
+        assign_("persistent-cookie", ::bigip::Value(value ? "true" : "false"));
         return *this;
     }
+    ProfileAccessEdit &persistent_cookie(const char *) = delete;
     /** Gives `persistent-cookie` back its default. */
     ProfileAccessEdit &clear_persistent_cookie() {
         unset_("persistent-cookie");
@@ -5741,18 +7924,19 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** restrict-to-single-client-ip. Default: `false`. */
-    ProfileAccessEdit &restrict_to_single_client_ip(::std::string_view value) {
-        assign_("restrict-to-single-client-ip", ::bigip::Value(value));
+    ProfileAccessEdit &restrict_to_single_client_ip(bool value) {
+        assign_("restrict-to-single-client-ip", ::bigip::Value(value ? "true" : "false"));
         return *this;
     }
+    ProfileAccessEdit &restrict_to_single_client_ip(const char *) = delete;
     /** Gives `restrict-to-single-client-ip` back its default. */
     ProfileAccessEdit &clear_restrict_to_single_client_ip() {
         unset_("restrict-to-single-client-ip");
         return *this;
     }
     /** scope. Default: `profile`. */
-    ProfileAccessEdit &scope(::std::string_view value) {
-        assign_("scope", ::bigip::Value(value));
+    ProfileAccessEdit &scope(const ::bigip::model::Word<ProfileAccessScope> &value) {
+        word_("scope", value);
         return *this;
     }
     /** Gives `scope` back its default. */
@@ -5761,18 +7945,22 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** secure-cookie. Default: `true`. */
-    ProfileAccessEdit &secure_cookie(::std::string_view value) {
-        assign_("secure-cookie", ::bigip::Value(value));
+    ProfileAccessEdit &secure_cookie(bool value) {
+        assign_("secure-cookie", ::bigip::Value(value ? "true" : "false"));
         return *this;
     }
+    ProfileAccessEdit &secure_cookie(const char *) = delete;
     /** Gives `secure-cookie` back its default. */
     ProfileAccessEdit &clear_secure_cookie() {
         unset_("secure-cookie");
         return *this;
     }
     /** sso-name. */
-    ProfileAccessEdit &sso_name(::std::string_view value) {
-        assign_("sso-name", ::bigip::Value(value));
+    ProfileAccessEdit &sso_name(const ::bigip::Key &target) {
+        target_("sso-name", target,
+                {"apm/sso/basic", "apm/sso/form-based", "apm/sso/form-basedv2", "apm/sso/kerberos", "apm/sso/ntlmv1",
+                 "apm/sso/ntlmv2", "apm/sso/oauth-bearer", "apm/sso/saml", "apm/sso/saml-resource",
+                 "apm/sso/saml-sp-automation", "apm/sso/saml-sp-connector"});
         return *this;
     }
     /** Gives `sso-name` back its default. */
@@ -5781,8 +7969,8 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** type. Default: `all`. */
-    ProfileAccessEdit &type(::std::string_view value) {
-        assign_("type", ::bigip::Value(value));
+    ProfileAccessEdit &type(const ::bigip::model::Word<ProfileAccessType> &value) {
+        assign_("type", ::bigip::Value(value.text()));
         return *this;
     }
     /** Gives `type` back its default. */
@@ -5791,18 +7979,19 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** use-http-503-on-error. Default: `false`. */
-    ProfileAccessEdit &use_http_503_on_error(::std::string_view value) {
-        assign_("use-http-503-on-error", ::bigip::Value(value));
+    ProfileAccessEdit &use_http_503_on_error(bool value) {
+        assign_("use-http-503-on-error", ::bigip::Value(value ? "true" : "false"));
         return *this;
     }
+    ProfileAccessEdit &use_http_503_on_error(const char *) = delete;
     /** Gives `use-http-503-on-error` back its default. */
     ProfileAccessEdit &clear_use_http_503_on_error() {
         unset_("use-http-503-on-error");
         return *this;
     }
     /** user-identity-method. Default: `http`. */
-    ProfileAccessEdit &user_identity_method(::std::string_view value) {
-        assign_("user-identity-method", ::bigip::Value(value));
+    ProfileAccessEdit &user_identity_method(const ::bigip::model::Word<ProfileAccessUserIdentityMethod> &value) {
+        assign_("user-identity-method", ::bigip::Value(value.text()));
         return *this;
     }
     /** Gives `user-identity-method` back its default. */
@@ -5864,9 +8053,11 @@ class ProfileConnectivity : public ::bigip::model::Typed<ProfileConnectivity> {
     ProfileConnectivity(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileConnectivity>(::std::move(view), observation) {}
     /** adaptive-compression. Default: `enabled`. */
-    ::std::optional<::std::string> adaptive_compression() const { return text_("adaptive-compression"); }
+    ::std::optional<bool> adaptive_compression() const { return flag_("adaptive-compression"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** citrix-client-bundle. Default: `default-citrix-client-bundle`. */
     ::bigip::model::Link<::bigip::model::apm::ResourceRemoteDesktopCitrixClientBundle> citrix_client_bundle() const {
         return link_<::bigip::model::apm::ResourceRemoteDesktopCitrixClientBundle>("citrix-client-bundle");
@@ -5874,7 +8065,7 @@ class ProfileConnectivity : public ::bigip::model::Typed<ProfileConnectivity> {
     /** compress-buffer-size. Default: `4096`. */
     ::std::optional<::std::int64_t> compress_buffer_size() const { return integer_("compress-buffer-size"); }
     /** compress-cpu-saver. Default: `true`. */
-    ::std::optional<::std::string> compress_cpu_saver() const { return text_("compress-cpu-saver"); }
+    ::std::optional<bool> compress_cpu_saver() const { return flag_("compress-cpu-saver"); }
     /** compress-cpu-saver-high. Default: `90`. */
     ::std::optional<::std::int64_t> compress_cpu_saver_high() const { return integer_("compress-cpu-saver-high"); }
     /** compress-cpu-saver-low. Default: `75`. */
@@ -5886,19 +8077,23 @@ class ProfileConnectivity : public ::bigip::model::Typed<ProfileConnectivity> {
     /** compress-gzip-window-size. Default: `16384`. */
     ::std::optional<::std::int64_t> compress_gzip_window_size() const { return integer_("compress-gzip-window-size"); }
     /** compress-ingress. Default: `false`. */
-    ::std::optional<::std::string> compress_ingress() const { return text_("compress-ingress"); }
+    ::std::optional<bool> compress_ingress() const { return flag_("compress-ingress"); }
     /** compress-preferred-method. Default: `zlib`. */
     ::std::optional<::std::string> compress_preferred_method() const { return text_("compress-preferred-method"); }
     /** compression. Default: `enabled`. */
-    ::std::optional<::std::string> compression() const { return text_("compression"); }
+    ::std::optional<bool> compression() const { return flag_("compression"); }
     /** compression-codecs. */
     ::std::optional<::std::vector<::std::string>> compression_codecs() const {
         return list_<::std::string>("compression-codecs");
     }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::apm::ProfileConnectivity> defaults_from() const {
+        return link_<::bigip::model::apm::ProfileConnectivity>("defaults-from");
+    }
     /** deflate-compression-level. Default: `1`. */
     ::std::optional<::std::int64_t> deflate_compression_level() const { return integer_("deflate-compression-level"); }
     /** description. */
@@ -5906,17 +8101,23 @@ class ProfileConnectivity : public ::bigip::model::Typed<ProfileConnectivity> {
     /** fec-name. */
     ::std::optional<::std::string> fec_name() const { return text_("fec-name"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** tunnel-name. */
-    ::std::optional<::std::string> tunnel_name() const { return text_("tunnel-name"); }
+    ::bigip::model::Link<::bigip::model::net::TunnelsTunnel> tunnel_name() const {
+        return link_<::bigip::model::net::TunnelsTunnel>("tunnel-name");
+    }
     /** client-policy. */
     ::std::optional<::std::string> client_policy() const { return text_("client-policy"); }
     /** allow-tls-fallback. */
     ::std::optional<::std::string> allow_tls_fallback() const { return text_("allow-tls-fallback"); }
     /** apm-clients-log-level. */
     ::std::optional<::std::string> apm_clients_log_level() const { return text_("apm-clients-log-level"); }
+    /** from. */
+    ::std::optional<::std::string> from() const { return text_("from"); }
     /** vpn-profile-type. */
     ::std::optional<::std::string> vpn_profile_type() const { return text_("vpn-profile-type"); }
 };
@@ -5954,10 +8155,75 @@ class ProfileEca : public ::bigip::model::Typed<ProfileEca> {
     ProfileEca(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileEca>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `active-sync-auth-type` of `apm/profile/exchange`. A field gives them as a bigip::model::Word. */
+enum class ProfileExchangeActiveSyncAuthType {
+    basic,       /**< `basic` */
+    ntlm,        /**< `ntlm` */
+    basic_ntlm,  /**< `basic-ntlm` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileExchangeActiveSyncAuthType) noexcept {
+    return {{"basic", "ntlm", "basic-ntlm"}};
+}
+
+/** The words of `auto-discover-auth-type` of `apm/profile/exchange`. A field gives them as a bigip::model::Word. */
+enum class ProfileExchangeAutoDiscoverAuthType {
+    basic,       /**< `basic` */
+    ntlm,        /**< `ntlm` */
+    basic_ntlm,  /**< `basic-ntlm` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileExchangeAutoDiscoverAuthType) noexcept {
+    return {{"basic", "ntlm", "basic-ntlm"}};
+}
+
+/** The words of `offline-address-book-auth-type` of `apm/profile/exchange`. A field gives them as a bigip::model::Word.
+ */
+enum class ProfileExchangeOfflineAddressBookAuthType {
+    basic,       /**< `basic` */
+    ntlm,        /**< `ntlm` */
+    basic_ntlm,  /**< `basic-ntlm` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileExchangeOfflineAddressBookAuthType) noexcept {
+    return {{"basic", "ntlm", "basic-ntlm"}};
+}
+
+/** The words of `rpc-over-http-auth-type` of `apm/profile/exchange`. A field gives them as a bigip::model::Word. */
+enum class ProfileExchangeRpcOverHttpAuthType {
+    basic,       /**< `basic` */
+    ntlm,        /**< `ntlm` */
+    basic_ntlm,  /**< `basic-ntlm` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileExchangeRpcOverHttpAuthType) noexcept {
+    return {{"basic", "ntlm", "basic-ntlm"}};
+}
+
+/** The words of `web-service-auth-type` of `apm/profile/exchange`. A field gives them as a bigip::model::Word. */
+enum class ProfileExchangeWebServiceAuthType {
+    basic,       /**< `basic` */
+    ntlm,        /**< `ntlm` */
+    basic_ntlm,  /**< `basic-ntlm` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileExchangeWebServiceAuthType) noexcept {
+    return {{"basic", "ntlm", "basic-ntlm"}};
+}
 
 /**
  * apm/profile/exchange.
@@ -5974,52 +8240,100 @@ class ProfileExchange : public ::bigip::model::Typed<ProfileExchange> {
     ProfileExchange(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileExchange>(::std::move(view), observation) {}
     /** active-sync-auth-type. Default: `basic`. */
-    ::std::optional<::std::string> active_sync_auth_type() const { return text_("active-sync-auth-type"); }
+    ::std::optional<::bigip::model::Word<ProfileExchangeActiveSyncAuthType>> active_sync_auth_type() const {
+        return word_<ProfileExchangeActiveSyncAuthType>("active-sync-auth-type");
+    }
     /** active-sync-sso-config. */
-    ::std::optional<::std::string> active_sync_sso_config() const { return text_("active-sync-sso-config"); }
+    ::bigip::model::Link<::bigip::model::Object> active_sync_sso_config() const {
+        return link_<::bigip::model::Object>("active-sync-sso-config");
+    }
     /** active-sync-url. */
     ::std::optional<::std::string> active_sync_url() const { return text_("active-sync-url"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auto-discover-auth-type. Default: `basic`. */
-    ::std::optional<::std::string> auto_discover_auth_type() const { return text_("auto-discover-auth-type"); }
+    ::std::optional<::bigip::model::Word<ProfileExchangeAutoDiscoverAuthType>> auto_discover_auth_type() const {
+        return word_<ProfileExchangeAutoDiscoverAuthType>("auto-discover-auth-type");
+    }
     /** auto-discover-sso-config. */
-    ::std::optional<::std::string> auto_discover_sso_config() const { return text_("auto-discover-sso-config"); }
+    ::bigip::model::Link<::bigip::model::Object> auto_discover_sso_config() const {
+        return link_<::bigip::model::Object>("auto-discover-sso-config");
+    }
     /** auto-discover-url. */
     ::std::optional<::std::string> auto_discover_url() const { return text_("auto-discover-url"); }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::apm::ProfileExchange> defaults_from() const {
+        return link_<::bigip::model::apm::ProfileExchange>("defaults-from");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** ntlm-auth-name. */
-    ::std::optional<::std::string> ntlm_auth_name() const { return text_("ntlm-auth-name"); }
+    ::bigip::model::Link<::bigip::model::apm::NtlmNtlmAuth> ntlm_auth_name() const {
+        return link_<::bigip::model::apm::NtlmNtlmAuth>("ntlm-auth-name");
+    }
     /** offline-address-book-auth-type. Default: `basic`. */
-    ::std::optional<::std::string> offline_address_book_auth_type() const {
-        return text_("offline-address-book-auth-type");
+    ::std::optional<::bigip::model::Word<ProfileExchangeOfflineAddressBookAuthType>>
+    offline_address_book_auth_type() const {
+        return word_<ProfileExchangeOfflineAddressBookAuthType>("offline-address-book-auth-type");
     }
     /** offline-address-book-sso-config. */
-    ::std::optional<::std::string> offline_address_book_sso_config() const {
-        return text_("offline-address-book-sso-config");
+    ::bigip::model::Link<::bigip::model::Object> offline_address_book_sso_config() const {
+        return link_<::bigip::model::Object>("offline-address-book-sso-config");
     }
     /** offline-address-book-url. */
     ::std::optional<::std::string> offline_address_book_url() const { return text_("offline-address-book-url"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** rpc-over-http-auth-type. Default: `basic`. */
-    ::std::optional<::std::string> rpc_over_http_auth_type() const { return text_("rpc-over-http-auth-type"); }
+    ::std::optional<::bigip::model::Word<ProfileExchangeRpcOverHttpAuthType>> rpc_over_http_auth_type() const {
+        return word_<ProfileExchangeRpcOverHttpAuthType>("rpc-over-http-auth-type");
+    }
     /** rpc-over-http-sso-config. */
-    ::std::optional<::std::string> rpc_over_http_sso_config() const { return text_("rpc-over-http-sso-config"); }
+    ::bigip::model::Link<::bigip::model::Object> rpc_over_http_sso_config() const {
+        return link_<::bigip::model::Object>("rpc-over-http-sso-config");
+    }
     /** rpc-over-http-url. */
     ::std::optional<::std::string> rpc_over_http_url() const { return text_("rpc-over-http-url"); }
     /** user-agent-pattern-for-utf8. */
     ::std::optional<::std::string> user_agent_pattern_for_utf8() const { return text_("user-agent-pattern-for-utf8"); }
     /** web-service-auth-type. Default: `basic`. */
-    ::std::optional<::std::string> web_service_auth_type() const { return text_("web-service-auth-type"); }
+    ::std::optional<::bigip::model::Word<ProfileExchangeWebServiceAuthType>> web_service_auth_type() const {
+        return word_<ProfileExchangeWebServiceAuthType>("web-service-auth-type");
+    }
     /** web-service-sso-config. */
-    ::std::optional<::std::string> web_service_sso_config() const { return text_("web-service-sso-config"); }
+    ::bigip::model::Link<::bigip::model::Object> web_service_sso_config() const {
+        return link_<::bigip::model::Object>("web-service-sso-config");
+    }
     /** web-service-url. */
     ::std::optional<::std::string> web_service_url() const { return text_("web-service-url"); }
 };
+
+/** The words of `allow-plain-code-challenge` of `apm/profile/oauth`. A field gives them as a bigip::model::Word. */
+enum class ProfileOauthAllowPlainCodeChallenge {
+    enalbed,     /**< `enalbed` */
+    disabled,    /**< `disabled` */
+    enabled,     /**< `enabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileOauthAllowPlainCodeChallenge) noexcept {
+    return {{"enalbed", "disabled", "enabled"}};
+}
+
+/** The words of `jwt-ec-signature-format` of `apm/profile/oauth`. A field gives them as a bigip::model::Word. */
+enum class ProfileOauthJwtEcSignatureFormat {
+    binary,      /**< `binary` */
+    der,         /**< `der` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileOauthJwtEcSignatureFormat) noexcept {
+    return {{"binary", "der"}};
+}
 
 /**
  * apm/profile/oauth.
@@ -6038,7 +8352,9 @@ class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
     /** access-token-lifetime. Default: `5`. */
     ::std::optional<::std::int64_t> access_token_lifetime() const { return integer_("access-token-lifetime"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auth-code-lifetime. Default: `5`. */
     ::std::optional<::std::int64_t> auth_code_lifetime() const { return integer_("auth-code-lifetime"); }
     /** auth-url. Default: `/f5-oauth2/v1/authorize`. */
@@ -6048,11 +8364,15 @@ class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
         return link_<::bigip::model::apm::OauthDbInstance>("db-instance");
     }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::apm::ProfileOauth> defaults_from() const {
+        return link_<::bigip::model::apm::ProfileOauth>("defaults-from");
+    }
     /** generate-refresh-token. Default: `true`. */
-    ::std::optional<::std::string> generate_refresh_token() const { return text_("generate-refresh-token"); }
+    ::std::optional<bool> generate_refresh_token() const { return flag_("generate-refresh-token"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** per-user-token-limit. Default: `255`. */
     ::std::optional<::std::int64_t> per_user_token_limit() const { return integer_("per-user-token-limit"); }
     /** refresh-token-lifetime. Default: `480`. */
@@ -6060,9 +8380,9 @@ class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
     /** refresh-token-usage-limit. Default: `64`. */
     ::std::optional<::std::int64_t> refresh_token_usage_limit() const { return integer_("refresh-token-usage-limit"); }
     /** reuse-access-token. Default: `false`. */
-    ::std::optional<::std::string> reuse_access_token() const { return text_("reuse-access-token"); }
+    ::std::optional<bool> reuse_access_token() const { return flag_("reuse-access-token"); }
     /** reuse-refresh-token. Default: `false`. */
-    ::std::optional<::std::string> reuse_refresh_token() const { return text_("reuse-refresh-token"); }
+    ::std::optional<bool> reuse_refresh_token() const { return flag_("reuse-refresh-token"); }
     /** token-introspection-url. Default: `/f5-oauth2/v1/introspect`. */
     ::std::optional<::std::string> token_introspection_url() const { return text_("token-introspection-url"); }
     /** token-issuance-url. Default: `/f5-oauth2/v1/token`. */
@@ -6078,7 +8398,11 @@ class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
         return links_<::bigip::model::apm::OauthOauthResourceServer>("resource-servers");
     }
     /** allow-plain-code-challenge. */
-    ::std::optional<::std::string> allow_plain_code_challenge() const { return text_("allow-plain-code-challenge"); }
+    ::std::optional<::bigip::model::Word<ProfileOauthAllowPlainCodeChallenge>> allow_plain_code_challenge() const {
+        return word_<ProfileOauthAllowPlainCodeChallenge>("allow-plain-code-challenge");
+    }
+    /** audience. */
+    ::std::optional<::std::vector<::std::string>> audience() const { return list_<::std::string>("audience"); }
     /** client-registration-url. */
     ::std::optional<::std::string> client_registration_url() const { return text_("client-registration-url"); }
     /** dynamic-client-auth-type-cert. */
@@ -6118,8 +8442,14 @@ class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
     }
     /** id-token-lifetime. */
     ::std::optional<::std::int64_t> id_token_lifetime() const { return integer_("id-token-lifetime"); }
+    /** id-token-primary-key. */
+    ::bigip::model::Link<::bigip::model::apm::OauthJwkConfig> id_token_primary_key() const {
+        return link_<::bigip::model::apm::OauthJwkConfig>("id-token-primary-key");
+    }
     /** ignore-expired-cert. */
-    ::std::optional<::std::string> ignore_expired_cert() const { return text_("ignore-expired-cert"); }
+    ::std::optional<bool> ignore_expired_cert() const { return flag_("ignore-expired-cert"); }
+    /** issuer. */
+    ::std::optional<::std::string> issuer() const { return text_("issuer"); }
     /** jwks-url. */
     ::std::optional<::std::string> jwks_url() const { return text_("jwks-url"); }
     /** jwt-access-token-claims. */
@@ -6130,7 +8460,11 @@ class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
     /** jwt-access-token-lifetime. */
     ::std::optional<::std::int64_t> jwt_access_token_lifetime() const { return integer_("jwt-access-token-lifetime"); }
     /** jwt-ec-signature-format. */
-    ::std::optional<::std::string> jwt_ec_signature_format() const { return text_("jwt-ec-signature-format"); }
+    ::std::optional<::bigip::model::Word<ProfileOauthJwtEcSignatureFormat>> jwt_ec_signature_format() const {
+        return word_<ProfileOauthJwtEcSignatureFormat>("jwt-ec-signature-format");
+    }
+    /** jwt-refresh-token-enc-key. */
+    ::std::optional<::std::string> jwt_refresh_token_enc_key() const { return text_("jwt-refresh-token-enc-key"); }
     /** jwt-refresh-token-lifetime. */
     ::std::optional<::std::int64_t> jwt_refresh_token_lifetime() const {
         return integer_("jwt-refresh-token-lifetime");
@@ -6140,19 +8474,31 @@ class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
     /** openid-cfg-url. */
     ::std::optional<::std::string> openid_cfg_url() const { return text_("openid-cfg-url"); }
     /** openid-connect. */
-    ::std::optional<::std::string> openid_connect() const { return text_("openid-connect"); }
+    ::std::optional<bool> openid_connect() const { return flag_("openid-connect"); }
+    /** primary-key. */
+    ::bigip::model::Link<::bigip::model::apm::OauthJwkConfig> primary_key() const {
+        return link_<::bigip::model::apm::OauthJwkConfig>("primary-key");
+    }
     /** require-pkce. */
-    ::std::optional<::std::string> require_pkce() const { return text_("require-pkce"); }
+    ::std::optional<bool> require_pkce() const { return flag_("require-pkce"); }
     /** rotation-keys. */
     ::bigip::model::Parts<::bigip::model::apm::ProfileOauthRotationKey> rotation_keys() const {
         return parts_<::bigip::model::apm::ProfileOauthRotationKey>("rotation-keys", "apm/profile/oauth/rotation-keys");
     }
     /** subject. */
     ::std::optional<::std::string> subject() const { return text_("subject"); }
+    /** trusted-ca-bundle. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> trusted_ca_bundle() const {
+        return link_<::bigip::model::sys::FileSslCert>("trusted-ca-bundle");
+    }
     /** userinfo-claims. */
     ::bigip::model::Parts<::bigip::model::apm::ProfileOauthUserinfoClaim> userinfo_claims() const {
         return parts_<::bigip::model::apm::ProfileOauthUserinfoClaim>("userinfo-claims",
                                                                       "apm/profile/oauth/userinfo-claims");
+    }
+    /** userinfo-primary-key. */
+    ::bigip::model::Link<::bigip::model::apm::OauthJwkConfig> userinfo_primary_key() const {
+        return link_<::bigip::model::apm::OauthJwkConfig>("userinfo-primary-key");
     }
     /** userinfo-url. */
     ::std::optional<::std::string> userinfo_url() const { return text_("userinfo-url"); }
@@ -6301,9 +8647,13 @@ class ProfileOauthplugin : public ::bigip::model::Typed<ProfileOauthplugin> {
     ProfileOauthplugin(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileOauthplugin>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -6321,13 +8671,17 @@ class ProfilePingAccess : public ::bigip::model::Typed<ProfilePingAccess> {
     ProfilePingAccess(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfilePingAccess>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** ping-access-properties. */
     ::std::optional<::std::string> ping_access_properties() const { return text_("ping-access-properties"); }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** serverssl-profile. */
     ::std::optional<::std::string> serverssl_profile() const { return text_("serverssl-profile"); }
     /** use-https. Default: `true`. */
@@ -6349,13 +8703,19 @@ class ProfileRemoteDesktop : public ::bigip::model::Typed<ProfileRemoteDesktop> 
     ProfileRemoteDesktop(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileRemoteDesktop>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::apm::ProfileRemoteDesktop> defaults_from() const {
+        return link_<::bigip::model::apm::ProfileRemoteDesktop>("defaults-from");
+    }
     /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -6373,19 +8733,25 @@ class ProfileVdi : public ::bigip::model::Typed<ProfileVdi> {
     ProfileVdi(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileVdi>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** citrix-storefront-replacement. Default: `disabled`. */
-    ::std::optional<::std::string> citrix_storefront_replacement() const {
-        return text_("citrix-storefront-replacement");
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
+    /** citrix-storefront-replacement. Default: `disabled`. */
+    ::std::optional<bool> citrix_storefront_replacement() const { return flag_("citrix-storefront-replacement"); }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::apm::ProfileVdi> defaults_from() const {
+        return link_<::bigip::model::apm::ProfileVdi>("defaults-from");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** msrdp-ntlm-auth-name. */
-    ::std::optional<::std::string> msrdp_ntlm_auth_name() const { return text_("msrdp-ntlm-auth-name"); }
+    ::bigip::model::Link<::bigip::model::apm::NtlmNtlmAuth> msrdp_ntlm_auth_name() const {
+        return link_<::bigip::model::apm::NtlmNtlmAuth>("msrdp-ntlm-auth-name");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** vmware-view-udp-transport. */
     ::std::optional<::std::string> vmware_view_udp_transport() const { return text_("vmware-view-udp-transport"); }
 };
@@ -6405,25 +8771,37 @@ class ProfileVmwareView : public ::bigip::model::Typed<ProfileVmwareView> {
     ProfileVmwareView(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileVmwareView>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
  * apm/profile/webssh.
  *
- * Kind `apm/profile/webssh`. Access: refer.
+ * Kind `apm/profile/webssh`. Access: read.
  */
 class ProfileWebssh : public ::bigip::model::Typed<ProfileWebssh> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/webssh";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileWebssh(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileWebssh>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::apm::ProfileWebssh> defaults_from() const {
+        return link_<::bigip::model::apm::ProfileWebssh>("defaults-from");
+    }
 };
 
 /**
@@ -6441,12 +8819,28 @@ class ReportCustomReport : public ::bigip::model::Typed<ReportCustomReport> {
     ReportCustomReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ReportCustomReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** constraints. */
-    ::std::optional<::std::string> constraints() const { return text_("constraints"); }
+    ::std::optional<::std::vector<::std::string>> constraints() const { return list_<::std::string>("constraints"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `sort-direction` of `apm/report/custom-report-field`. A field gives them as a bigip::model::Word. */
+enum class ReportCustomReportFieldSortDirection {
+    asc,         /**< `asc` */
+    desc,        /**< `desc` */
+    unsorted,    /**< `unsorted` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ReportCustomReportFieldSortDirection) noexcept {
+    return {{"asc", "desc", "unsorted"}};
+}
 
 /**
  * apm/report/custom-report-field.
@@ -6465,7 +8859,9 @@ class ReportCustomReportField : public ::bigip::model::Typed<ReportCustomReportF
     /** alias. */
     ::std::optional<::std::string> alias() const { return text_("alias"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** field-id. */
     ::std::optional<::std::int64_t> field_id() const { return integer_("field-id"); }
     /** field-position. */
@@ -6473,11 +8869,17 @@ class ReportCustomReportField : public ::bigip::model::Typed<ReportCustomReportF
     /** tm-name. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** report-name. */
-    ::std::optional<::std::string> report_name() const { return text_("report-name"); }
+    ::bigip::model::Link<::bigip::model::apm::ReportCustomReport> report_name() const {
+        return link_<::bigip::model::apm::ReportCustomReport>("report-name");
+    }
     /** sort-direction. Default: `unsorted`. */
-    ::std::optional<::std::string> sort_direction() const { return text_("sort-direction"); }
+    ::std::optional<::bigip::model::Word<ReportCustomReportFieldSortDirection>> sort_direction() const {
+        return word_<ReportCustomReportFieldSortDirection>("sort-direction");
+    }
     /** sort-order. Default: `0`. */
     ::std::optional<::std::int64_t> sort_order() const { return integer_("sort-order"); }
 };
@@ -6497,9 +8899,13 @@ class ReportDefaultReport : public ::bigip::model::Typed<ReportDefaultReport> {
     ReportDefaultReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ReportDefaultReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** report-name. */
     ::std::optional<::std::string> report_name() const { return text_("report-name"); }
     /** user. */
@@ -6521,9 +8927,13 @@ class ReportFavoriteReport : public ::bigip::model::Typed<ReportFavoriteReport> 
     ReportFavoriteReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ReportFavoriteReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** report-name. */
     ::std::optional<::std::string> report_name() const { return text_("report-name"); }
     /** report-type. Default: `builtin`. */
@@ -6548,23 +8958,51 @@ class ResourceAddressSpace : public ::bigip::model::Typed<ResourceAddressSpace> 
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ResourceAddressSpace(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceAddressSpace>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** cfg-uri. */
+    ::std::optional<::std::string> cfg_uri() const { return text_("cfg-uri"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** discovery-interval. */
+    /** discovery-interval. Default: `0`. */
     ::std::optional<::std::int64_t> discovery_interval() const { return integer_("discovery-interval"); }
     /** dns. */
     ::std::optional<::std::vector<::std::string>> dns() const { return list_<::std::string>("dns"); }
     /** ipv4. */
-    ::std::optional<::std::vector<::std::string>> ipv4() const { return list_<::std::string>("ipv4"); }
+    ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Network>>> ipv4() const {
+        return list_<::bigip::model::ValueOrText<::bigip::Network>>("ipv4");
+    }
     /** ipv6. */
-    ::std::optional<::std::vector<::std::string>> ipv6() const { return list_<::std::string>("ipv6"); }
+    ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Network>>> ipv6() const {
+        return list_<::bigip::model::ValueOrText<::bigip::Network>>("ipv6");
+    }
     /** last-discovery-time. */
     ::std::optional<::std::string> last_discovery_time() const { return text_("last-discovery-time"); }
-    /** max-response-size. */
+    /** max-response-size. Default: `131072`. */
     ::std::optional<::std::int64_t> max_response_size() const { return integer_("max-response-size"); }
-    /** type. */
+    /** trusted-ca-bundle. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> trusted_ca_bundle() const {
+        return link_<::bigip::model::sys::FileSslCert>("trusted-ca-bundle");
+    }
+    /** type. Default: `custom`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
 };
+
+/** The words of `type` of `apm/resource/app-tunnel`. A field gives them as a bigip::model::Word. */
+enum class ResourceAppTunnelType {
+    app_tunnel,      /**< `app-tunnel` */
+    last,            /**< `last` */
+    network_access,  /**< `network-access` */
+    remote_desktop,  /**< `remote-desktop` */
+    web_application, /**< `web-application` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ResourceAppTunnelType) noexcept {
+    return {{"app-tunnel", "last", "network-access", "remote-desktop", "web-application"}};
+}
 
 /**
  * apm/resource/app-tunnel.
@@ -6583,9 +9021,11 @@ class ResourceAppTunnel : public ::bigip::model::Typed<ResourceAppTunnel> {
     /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** application-launch-warning. Default: `true`. */
-    ::std::optional<::std::string> application_launch_warning() const { return text_("application-launch-warning"); }
+    ::std::optional<bool> application_launch_warning() const { return flag_("application-launch-warning"); }
     /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
     /** description. */
@@ -6593,11 +9033,15 @@ class ResourceAppTunnel : public ::bigip::model::Typed<ResourceAppTunnel> {
     /** java-tunnel. Default: `false`. */
     ::std::optional<::std::string> java_tunnel() const { return text_("java-tunnel"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** type. Default: `app-tunnel`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<ResourceAppTunnelType>> type() const {
+        return word_<ResourceAppTunnelType>("type");
+    }
     /** apps. */
     ::std::optional<::std::string> apps() const { return text_("apps"); }
 };
@@ -6618,6 +9062,30 @@ class ResourceAppTunnelApp : public ::bigip::model::Typed<ResourceAppTunnelApp> 
         : ::bigip::model::Typed<ResourceAppTunnelApp>(::std::move(view), observation) {}
 };
 
+/** The words of `mode` of `apm/resource/client-rate-class`. A field gives them as a bigip::model::Word. */
+enum class ResourceClientRateClassMode {
+    borrow,      /**< `borrow` */
+    discard,     /**< `discard` */
+    shape,       /**< `shape` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ResourceClientRateClassMode) noexcept {
+    return {{"borrow", "discard", "shape"}};
+}
+
+/** The words of `type` of `apm/resource/client-rate-class`. A field gives them as a bigip::model::Word. */
+enum class ResourceClientRateClassType {
+    best_effort,     /**< `best-effort` */
+    controlled_load, /**< `controlled-load` */
+    guaranteed,      /**< `guaranteed` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ResourceClientRateClassType) noexcept {
+    return {{"best-effort", "controlled-load", "guaranteed"}};
+}
+
 /**
  * apm/resource/client-rate-class.
  *
@@ -6633,7 +9101,9 @@ class ResourceClientRateClass : public ::bigip::model::Typed<ResourceClientRateC
     ResourceClientRateClass(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceClientRateClass>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** burst. Default: `0`. */
     ::std::optional<::std::int64_t> burst() const { return integer_("burst"); }
     /** ceiling. Default: `0`. */
@@ -6643,15 +9113,21 @@ class ResourceClientRateClass : public ::bigip::model::Typed<ResourceClientRateC
     /** dscp. Default: `-1`. */
     ::std::optional<::std::int64_t> dscp() const { return integer_("dscp"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** mode. Default: `borrow`. */
-    ::std::optional<::std::string> mode() const { return text_("mode"); }
+    ::std::optional<::bigip::model::Word<ResourceClientRateClassMode>> mode() const {
+        return word_<ResourceClientRateClassMode>("mode");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** rate. */
     ::std::optional<::std::int64_t> rate() const { return integer_("rate"); }
     /** type. Default: `best-effort`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<ResourceClientRateClassType>> type() const {
+        return word_<ResourceClientRateClassType>("type");
+    }
 };
 
 /**
@@ -6669,11 +9145,15 @@ class ResourceClientTrafficClassifier : public ::bigip::model::Typed<ResourceCli
     ResourceClientTrafficClassifier(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceClientTrafficClassifier>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** entries. */
     ::std::optional<::std::string> entries() const { return text_("entries"); }
 };
@@ -6681,17 +9161,39 @@ class ResourceClientTrafficClassifier : public ::bigip::model::Typed<ResourceCli
 /**
  * apm/resource/client-traffic-classifier/entries.
  *
- * Kind `apm/resource/client-traffic-classifier/entries`. Access: refer.
+ * Kind `apm/resource/client-traffic-classifier/entries`. Access: read.
  */
 class ResourceClientTrafficClassifierEntry : public ::bigip::model::Typed<ResourceClientTrafficClassifierEntry> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/client-traffic-classifier/entries";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ResourceClientTrafficClassifierEntry(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceClientTrafficClassifierEntry>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** client-rate-class. */
+    ::bigip::model::Link<::bigip::model::apm::ResourceClientRateClass> client_rate_class() const {
+        return link_<::bigip::model::apm::ResourceClientRateClass>("client-rate-class");
+    }
+    /** dst-ip. */
+    ::std::optional<::bigip::Address> dst_ip() const { return address_("dst-ip"); }
+    /** dst-mask. */
+    ::std::optional<::bigip::model::NumberOrWord> dst_mask() const { return number_("dst-mask"); }
+    /** dst-port. */
+    ::std::optional<::bigip::model::NumberOrWord> dst_port() const { return number_("dst-port"); }
+    /** protocol. */
+    ::std::optional<::bigip::model::NumberOrWord> protocol() const { return number_("protocol"); }
+    /** src-ip. */
+    ::std::optional<::bigip::Address> src_ip() const { return address_("src-ip"); }
+    /** src-mask. */
+    ::std::optional<::bigip::model::NumberOrWord> src_mask() const { return number_("src-mask"); }
+    /** src-port. */
+    ::std::optional<::bigip::model::NumberOrWord> src_port() const { return number_("src-port"); }
 };
 
 /**
@@ -6709,13 +9211,17 @@ class ResourceIpv6Leasepool : public ::bigip::model::Typed<ResourceIpv6Leasepool
     ResourceIpv6Leasepool(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceIpv6Leasepool>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -6733,14 +9239,67 @@ class ResourceLeasepool : public ::bigip::model::Typed<ResourceLeasepool> {
     ResourceLeasepool(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceLeasepool>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `client-power-management` of `apm/resource/network-access`. A field gives them as a bigip::model::Word.
+ */
+enum class ResourceNetworkAccessClientPowerManagement {
+    ignore,      /**< `ignore` */
+    prevent,     /**< `prevent` */
+    terminate,   /**< `terminate` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ResourceNetworkAccessClientPowerManagement) noexcept {
+    return {{"ignore", "prevent", "terminate"}};
+}
+
+/** The words of `compression` of `apm/resource/network-access`. A field gives them as a bigip::model::Word. */
+enum class ResourceNetworkAccessCompression {
+    gzip,        /**< `gzip` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceNetworkAccessCompression) noexcept {
+    return {{"gzip", "none"}};
+}
+
+/** The words of `supported-ip-version` of `apm/resource/network-access`. A field gives them as a bigip::model::Word. */
+enum class ResourceNetworkAccessSupportedIpVersion {
+    ipv4,        /**< `ipv4` */
+    ipv4_ipv6,   /**< `ipv4-ipv6` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceNetworkAccessSupportedIpVersion) noexcept {
+    return {{"ipv4", "ipv4-ipv6"}};
+}
+
+/** The words of `type` of `apm/resource/network-access`. A field gives them as a bigip::model::Word. */
+enum class ResourceNetworkAccessType {
+    app_tunnel,      /**< `app-tunnel` */
+    last,            /**< `last` */
+    network_access,  /**< `network-access` */
+    remote_desktop,  /**< `remote-desktop` */
+    web_application, /**< `web-application` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ResourceNetworkAccessType) noexcept {
+    return {{"app-tunnel", "last", "network-access", "remote-desktop", "web-application"}};
+}
 
 /**
  * apm/resource/network-access.
@@ -6757,93 +9316,105 @@ class ResourceNetworkAccess : public ::bigip::model::Typed<ResourceNetworkAccess
     ResourceNetworkAccess(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceNetworkAccess>(::std::move(view), observation) {}
     /** address-space-dhcp-requests-excluded. Default: `true`. */
-    ::std::optional<::std::string> address_space_dhcp_requests_excluded() const {
-        return text_("address-space-dhcp-requests-excluded");
+    ::std::optional<bool> address_space_dhcp_requests_excluded() const {
+        return flag_("address-space-dhcp-requests-excluded");
     }
     /** address-space-exclude-dns-name. */
-    ::std::optional<::std::string> address_space_exclude_dns_name() const {
-        return text_("address-space-exclude-dns-name");
+    ::std::optional<::std::vector<::std::string>> address_space_exclude_dns_name() const {
+        return list_<::std::string>("address-space-exclude-dns-name");
     }
     /** address-space-exclude-subnet. */
-    ::std::optional<::std::string> address_space_exclude_subnet() const {
-        return text_("address-space-exclude-subnet");
+    ::std::optional<::std::vector<::std::string>> address_space_exclude_subnet() const {
+        return list_<::std::string>("address-space-exclude-subnet");
     }
     /** address-space-include-dns-name. */
-    ::std::optional<::std::string> address_space_include_dns_name() const {
-        return text_("address-space-include-dns-name");
+    ::std::optional<::std::vector<::std::string>> address_space_include_dns_name() const {
+        return list_<::std::string>("address-space-include-dns-name");
     }
     /** address-space-include-subnet. */
-    ::std::optional<::std::string> address_space_include_subnet() const {
-        return text_("address-space-include-subnet");
+    ::std::optional<::std::vector<::std::string>> address_space_include_subnet() const {
+        return list_<::std::string>("address-space-include-subnet");
     }
     /** address-space-loc-dns-servers-excluded. Default: `false`. */
-    ::std::optional<::std::string> address_space_loc_dns_servers_excluded() const {
-        return text_("address-space-loc-dns-servers-excluded");
+    ::std::optional<bool> address_space_loc_dns_servers_excluded() const {
+        return flag_("address-space-loc-dns-servers-excluded");
     }
     /** address-space-local-subnets-excluded. Default: `false`. */
-    ::std::optional<::std::string> address_space_local_subnets_excluded() const {
-        return text_("address-space-local-subnets-excluded");
+    ::std::optional<bool> address_space_local_subnets_excluded() const {
+        return flag_("address-space-local-subnets-excluded");
     }
     /** address-space-protect. Default: `false`. */
-    ::std::optional<::std::string> address_space_protect() const { return text_("address-space-protect"); }
+    ::std::optional<bool> address_space_protect() const { return flag_("address-space-protect"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** application-launch. */
-    ::std::optional<::std::string> application_launch() const { return text_("application-launch"); }
-    /** application-launch-warning. Default: `true`. */
-    ::std::optional<::std::string> application_launch_warning() const { return text_("application-launch-warning"); }
-    /** auto-launch. Default: `false`. */
-    ::std::optional<::std::string> auto_launch() const { return text_("auto-launch"); }
-    /** client-interface-speed. Default: `100000000`. */
-    ::std::optional<::std::int64_t> client_interface_speed() const { return integer_("client-interface-speed"); }
-    /** client-ip-filter-engine. Default: `false`. */
-    ::std::optional<::std::string> client_ip_filter_engine() const { return text_("client-ip-filter-engine"); }
-    /** client-power-management. Default: `ignore`. */
-    ::std::optional<::std::string> client_power_management() const { return text_("client-power-management"); }
-    /** client-proxy. Default: `false`. */
-    ::std::optional<::std::string> client_proxy() const { return text_("client-proxy"); }
-    /** client-proxy-address. */
-    ::std::optional<::std::string> client_proxy_address() const { return text_("client-proxy-address"); }
-    /** client-proxy-enforce-subnets. Default: `true`. */
-    ::std::optional<::std::string> client_proxy_enforce_subnets() const {
-        return text_("client-proxy-enforce-subnets");
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
+    /** application-launch. */
+    ::std::optional<::std::vector<::std::string>> application_launch() const {
+        return list_<::std::string>("application-launch");
+    }
+    /** application-launch-warning. Default: `true`. */
+    ::std::optional<bool> application_launch_warning() const { return flag_("application-launch-warning"); }
+    /** auto-launch. Default: `false`. */
+    ::std::optional<bool> auto_launch() const { return flag_("auto-launch"); }
+    /** client-interface-speed. Default: `100000000`. */
+    ::std::optional<::bigip::model::NumberOrWord> client_interface_speed() const {
+        return number_("client-interface-speed");
+    }
+    /** client-ip-filter-engine. Default: `false`. */
+    ::std::optional<bool> client_ip_filter_engine() const { return flag_("client-ip-filter-engine"); }
+    /** client-power-management. Default: `ignore`. */
+    ::std::optional<::bigip::model::Word<ResourceNetworkAccessClientPowerManagement>> client_power_management() const {
+        return word_<ResourceNetworkAccessClientPowerManagement>("client-power-management");
+    }
+    /** client-proxy. Default: `false`. */
+    ::std::optional<bool> client_proxy() const { return flag_("client-proxy"); }
+    /** client-proxy-address. */
+    ::std::optional<::bigip::Address> client_proxy_address() const { return address_("client-proxy-address"); }
+    /** client-proxy-enforce-subnets. Default: `true`. */
+    ::std::optional<bool> client_proxy_enforce_subnets() const { return flag_("client-proxy-enforce-subnets"); }
     /** client-proxy-exclusion-list. */
-    ::std::optional<::std::string> client_proxy_exclusion_list() const { return text_("client-proxy-exclusion-list"); }
+    ::std::optional<::std::vector<::std::string>> client_proxy_exclusion_list() const {
+        return list_<::std::string>("client-proxy-exclusion-list");
+    }
     /** client-proxy-ignore-auto-config-error. Default: `false`. */
-    ::std::optional<::std::string> client_proxy_ignore_auto_config_error() const {
-        return text_("client-proxy-ignore-auto-config-error");
+    ::std::optional<bool> client_proxy_ignore_auto_config_error() const {
+        return flag_("client-proxy-ignore-auto-config-error");
     }
     /** client-proxy-local-bypass. Default: `false`. */
-    ::std::optional<::std::string> client_proxy_local_bypass() const { return text_("client-proxy-local-bypass"); }
+    ::std::optional<bool> client_proxy_local_bypass() const { return flag_("client-proxy-local-bypass"); }
     /** client-proxy-port. */
-    ::std::optional<::std::int64_t> client_proxy_port() const { return integer_("client-proxy-port"); }
+    ::std::optional<::bigip::model::NumberOrWord> client_proxy_port() const { return number_("client-proxy-port"); }
     /** client-proxy-script. */
     ::std::optional<::std::string> client_proxy_script() const { return text_("client-proxy-script"); }
     /** client-proxy-use-http-pac. Default: `false`. */
-    ::std::optional<::std::string> client_proxy_use_http_pac() const { return text_("client-proxy-use-http-pac"); }
+    ::std::optional<bool> client_proxy_use_http_pac() const { return flag_("client-proxy-use-http-pac"); }
     /** client-proxy-use-local-proxy. Default: `false`. */
-    ::std::optional<::std::string> client_proxy_use_local_proxy() const {
-        return text_("client-proxy-use-local-proxy");
-    }
+    ::std::optional<bool> client_proxy_use_local_proxy() const { return flag_("client-proxy-use-local-proxy"); }
     /** client-traffic-classifier. */
-    ::std::optional<::std::string> client_traffic_classifier() const { return text_("client-traffic-classifier"); }
+    ::bigip::model::Link<::bigip::model::apm::ResourceClientTrafficClassifier> client_traffic_classifier() const {
+        return link_<::bigip::model::apm::ResourceClientTrafficClassifier>("client-traffic-classifier");
+    }
     /** client-tray-icon. Default: `true`. */
     ::std::optional<::std::string> client_tray_icon() const { return text_("client-tray-icon"); }
     /** compression. Default: `none`. */
-    ::std::optional<::std::string> compression() const { return text_("compression"); }
+    ::std::optional<::bigip::model::Word<ResourceNetworkAccessCompression>> compression() const {
+        return word_<ResourceNetworkAccessCompression>("compression");
+    }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dns-enforce-search-order. Default: `true`. */
     ::std::optional<::std::string> dns_enforce_search_order() const { return text_("dns-enforce-search-order"); }
     /** dns-primary. */
-    ::std::optional<::std::string> dns_primary() const { return text_("dns-primary"); }
+    ::std::optional<::bigip::Address> dns_primary() const { return address_("dns-primary"); }
     /** dns-register-connection. */
     ::std::optional<::std::string> dns_register_connection() const { return text_("dns-register-connection"); }
     /** dns-secondary. */
-    ::std::optional<::std::string> dns_secondary() const { return text_("dns-secondary"); }
+    ::std::optional<::bigip::Address> dns_secondary() const { return address_("dns-secondary"); }
     /** dns-suffix. */
     ::std::optional<::std::string> dns_suffix() const { return text_("dns-suffix"); }
     /** dns-use-dns-suffix-for-registration. */
@@ -6851,69 +9422,95 @@ class ResourceNetworkAccess : public ::bigip::model::Typed<ResourceNetworkAccess
         return text_("dns-use-dns-suffix-for-registration");
     }
     /** drive-mapping. */
-    ::std::optional<::std::string> drive_mapping() const { return text_("drive-mapping"); }
+    ::std::optional<::std::vector<::std::string>> drive_mapping() const {
+        return list_<::std::string>("drive-mapping");
+    }
     /** dtls. Default: `false`. */
-    ::std::optional<::std::string> dtls() const { return text_("dtls"); }
+    ::std::optional<bool> dtls() const { return flag_("dtls"); }
     /** dtls-port. Default: `4433`. */
-    ::std::optional<::std::int64_t> dtls_port() const { return integer_("dtls-port"); }
+    ::std::optional<::bigip::model::NumberOrWord> dtls_port() const { return number_("dtls-port"); }
     /** execute-logoff-scripts. Default: `false`. */
-    ::std::optional<::std::string> execute_logoff_scripts() const { return text_("execute-logoff-scripts"); }
+    ::std::optional<bool> execute_logoff_scripts() const { return flag_("execute-logoff-scripts"); }
     /** idle-timeout-threshold. Default: `0`. */
-    ::std::optional<::std::int64_t> idle_timeout_threshold() const { return integer_("idle-timeout-threshold"); }
+    ::std::optional<::bigip::model::NumberOrWord> idle_timeout_threshold() const {
+        return number_("idle-timeout-threshold");
+    }
     /** idle-timeout-window. Default: `0`. */
-    ::std::optional<::std::int64_t> idle_timeout_window() const { return integer_("idle-timeout-window"); }
+    ::std::optional<::bigip::model::NumberOrWord> idle_timeout_window() const { return number_("idle-timeout-window"); }
     /** ipv6-address-space-exclude-subnet. */
-    ::std::optional<::std::string> ipv6_address_space_exclude_subnet() const {
-        return text_("ipv6-address-space-exclude-subnet");
+    ::std::optional<::std::vector<::std::string>> ipv6_address_space_exclude_subnet() const {
+        return list_<::std::string>("ipv6-address-space-exclude-subnet");
     }
     /** ipv6-address-space-include-subnet. */
-    ::std::optional<::std::string> ipv6_address_space_include_subnet() const {
-        return text_("ipv6-address-space-include-subnet");
+    ::std::optional<::std::vector<::std::string>> ipv6_address_space_include_subnet() const {
+        return list_<::std::string>("ipv6-address-space-include-subnet");
     }
     /** ipv6-dns-primary. */
-    ::std::optional<::std::string> ipv6_dns_primary() const { return text_("ipv6-dns-primary"); }
+    ::std::optional<::bigip::Address> ipv6_dns_primary() const { return address_("ipv6-dns-primary"); }
     /** ipv6-dns-secondary. */
-    ::std::optional<::std::string> ipv6_dns_secondary() const { return text_("ipv6-dns-secondary"); }
+    ::std::optional<::bigip::Address> ipv6_dns_secondary() const { return address_("ipv6-dns-secondary"); }
     /** ipv6-leasepool-name. */
-    ::std::optional<::std::string> ipv6_leasepool_name() const { return text_("ipv6-leasepool-name"); }
+    ::bigip::model::Link<::bigip::model::apm::ResourceIpv6Leasepool> ipv6_leasepool_name() const {
+        return link_<::bigip::model::apm::ResourceIpv6Leasepool>("ipv6-leasepool-name");
+    }
     /** leasepool-name. */
-    ::std::optional<::std::string> leasepool_name() const { return text_("leasepool-name"); }
+    ::bigip::model::Link<::bigip::model::apm::ResourceLeasepool> leasepool_name() const {
+        return link_<::bigip::model::apm::ResourceLeasepool>("leasepool-name");
+    }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** microsoft-network-client. Default: `true`. */
-    ::std::optional<::std::string> microsoft_network_client() const { return text_("microsoft-network-client"); }
+    ::std::optional<bool> microsoft_network_client() const { return flag_("microsoft-network-client"); }
     /** microsoft-network-server. Default: `false`. */
-    ::std::optional<::std::string> microsoft_network_server() const { return text_("microsoft-network-server"); }
+    ::std::optional<bool> microsoft_network_server() const { return flag_("microsoft-network-server"); }
     /** network-tunnel. Default: `enabled`. */
-    ::std::optional<::std::string> network_tunnel() const { return text_("network-tunnel"); }
+    ::std::optional<bool> network_tunnel() const { return flag_("network-tunnel"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** preserve-source-port-strict. Default: `none`. */
     ::std::optional<::std::string> preserve_source_port_strict() const { return text_("preserve-source-port-strict"); }
     /** provide-client-cert. Default: `true`. */
-    ::std::optional<::std::string> provide_client_cert() const { return text_("provide-client-cert"); }
+    ::std::optional<bool> provide_client_cert() const { return flag_("provide-client-cert"); }
     /** proxy-arp. Default: `false`. */
-    ::std::optional<::std::string> proxy_arp() const { return text_("proxy-arp"); }
+    ::std::optional<bool> proxy_arp() const { return flag_("proxy-arp"); }
     /** snat. Default: `automap`. */
     ::std::optional<::std::string> snat() const { return text_("snat"); }
     /** snatpool. */
-    ::std::optional<::std::string> snatpool() const { return text_("snatpool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Snatpool> snatpool() const {
+        return link_<::bigip::model::ltm::Snatpool>("snatpool");
+    }
     /** split-tunneling. Default: `false`. */
-    ::std::optional<::std::string> split_tunneling() const { return text_("split-tunneling"); }
+    ::std::optional<bool> split_tunneling() const { return flag_("split-tunneling"); }
     /** static-host. */
-    ::std::optional<::std::string> static_host() const { return text_("static-host"); }
+    ::std::optional<::std::vector<::std::string>> static_host() const { return list_<::std::string>("static-host"); }
     /** supported-ip-version. Default: `ipv4`. */
-    ::std::optional<::std::string> supported_ip_version() const { return text_("supported-ip-version"); }
+    ::std::optional<::bigip::model::Word<ResourceNetworkAccessSupportedIpVersion>> supported_ip_version() const {
+        return word_<ResourceNetworkAccessSupportedIpVersion>("supported-ip-version");
+    }
     /** sync-with-active-directory. Default: `false`. */
-    ::std::optional<::std::string> sync_with_active_directory() const { return text_("sync-with-active-directory"); }
+    ::std::optional<bool> sync_with_active_directory() const { return flag_("sync-with-active-directory"); }
     /** type. Default: `network-access`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<ResourceNetworkAccessType>> type() const {
+        return word_<ResourceNetworkAccessType>("type");
+    }
     /** wins-primary. */
-    ::std::optional<::std::string> wins_primary() const { return text_("wins-primary"); }
+    ::std::optional<::bigip::Address> wins_primary() const { return address_("wins-primary"); }
     /** wins-secondary. */
-    ::std::optional<::std::string> wins_secondary() const { return text_("wins-secondary"); }
+    ::std::optional<::bigip::Address> wins_secondary() const { return address_("wins-secondary"); }
     /** optimized-app. */
     ::std::optional<::std::string> optimized_app() const { return text_("optimized-app"); }
+    /** address-space-exclude. */
+    ::bigip::model::Parts<::bigip::model::apm::ResourceNetworkAccessAddressSpaceExclude> address_space_exclude() const {
+        return parts_<::bigip::model::apm::ResourceNetworkAccessAddressSpaceExclude>(
+            "address-space-exclude", "apm/resource/network-access/address-space-exclude");
+    }
+    /** address-space-include. */
+    ::bigip::model::Parts<::bigip::model::apm::ResourceNetworkAccessAddressSpaceInclude> address_space_include() const {
+        return parts_<::bigip::model::apm::ResourceNetworkAccessAddressSpaceInclude>(
+            "address-space-include", "apm/resource/network-access/address-space-include");
+    }
 };
 
 /**
@@ -6966,6 +9563,17 @@ class ResourceNetworkAccessOptimizedApp : public ::bigip::model::Typed<ResourceN
         : ::bigip::model::Typed<ResourceNetworkAccessOptimizedApp>(::std::move(view), observation) {}
 };
 
+/** The words of `patching-type` of `apm/resource/portal-access`. A field gives them as a bigip::model::Word. */
+enum class ResourcePortalAccessPatchingType {
+    full_patch,  /**< `full-patch` */
+    min_patch,   /**< `min-patch` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourcePortalAccessPatchingType) noexcept {
+    return {{"full-patch", "min-patch"}};
+}
+
 /**
  * apm/resource/portal-access.
  *
@@ -6983,49 +9591,59 @@ class ResourcePortalAccess : public ::bigip::model::Typed<ResourcePortalAccess> 
     /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** application-uri. */
     ::std::optional<::std::string> application_uri() const { return text_("application-uri"); }
     /** css-patching. Default: `true`. */
-    ::std::optional<::std::string> css_patching() const { return text_("css-patching"); }
+    ::std::optional<bool> css_patching() const { return flag_("css-patching"); }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** flash-patching. Default: `true`. */
-    ::std::optional<::std::string> flash_patching() const { return text_("flash-patching"); }
+    ::std::optional<bool> flash_patching() const { return flag_("flash-patching"); }
     /** host-replace-string. */
     ::std::optional<::std::string> host_replace_string() const { return text_("host-replace-string"); }
     /** host-search-strings. */
     ::std::optional<::std::string> host_search_strings() const { return text_("host-search-strings"); }
     /** html-patching. Default: `true`. */
-    ::std::optional<::std::string> html_patching() const { return text_("html-patching"); }
+    ::std::optional<bool> html_patching() const { return flag_("html-patching"); }
     /** java-patching. Default: `false`. */
     ::std::optional<::std::string> java_patching() const { return text_("java-patching"); }
     /** javascript-patching. Default: `true`. */
-    ::std::optional<::std::string> javascript_patching() const { return text_("javascript-patching"); }
+    ::std::optional<bool> javascript_patching() const { return flag_("javascript-patching"); }
     /** link-type. Default: `uri`. */
     ::std::optional<::std::string> link_type() const { return text_("link-type"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** patching-type. Default: `full-patch`. */
-    ::std::optional<::std::string> patching_type() const { return text_("patching-type"); }
+    ::std::optional<::bigip::model::Word<ResourcePortalAccessPatchingType>> patching_type() const {
+        return word_<ResourcePortalAccessPatchingType>("patching-type");
+    }
     /** path-match-case. Default: `true`. */
-    ::std::optional<::std::string> path_match_case() const { return text_("path-match-case"); }
+    ::std::optional<bool> path_match_case() const { return flag_("path-match-case"); }
     /** proxy-host. */
     ::std::optional<::std::string> proxy_host() const { return text_("proxy-host"); }
     /** proxy-port. */
     ::std::optional<::std::int64_t> proxy_port() const { return integer_("proxy-port"); }
     /** publish-on-webtop. Default: `false`. */
-    ::std::optional<::std::string> publish_on_webtop() const { return text_("publish-on-webtop"); }
+    ::std::optional<bool> publish_on_webtop() const { return flag_("publish-on-webtop"); }
     /** sandbox-file. */
     ::std::optional<::std::string> sandbox_file() const { return text_("sandbox-file"); }
     /** scheme-patching. Default: `false`. */
-    ::std::optional<::std::string> scheme_patching() const { return text_("scheme-patching"); }
+    ::std::optional<bool> scheme_patching() const { return flag_("scheme-patching"); }
     /** items. */
     ::std::optional<::std::string> items() const { return text_("items"); }
+    /** ephemeral-auth. Default: `false`. */
+    ::std::optional<::std::string> ephemeral_auth() const { return text_("ephemeral-auth"); }
 };
 
 /**
@@ -7044,6 +9662,41 @@ class ResourcePortalAccessItem : public ::bigip::model::Typed<ResourcePortalAcce
         : ::bigip::model::Typed<ResourcePortalAccessItem>(::std::move(view), observation) {}
 };
 
+/** The words of `domain-source` of `apm/resource/remote-desktop/citrix`. A field gives them as a bigip::model::Word. */
+enum class ResourceRemoteDesktopCitrixDomainSource {
+    session_logon_last_domain, /**< `session.logon.last.domain` */
+    none,                      /**< `none` */
+    unrecognised               /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceRemoteDesktopCitrixDomainSource) noexcept {
+    return {{"session.logon.last.domain", "none"}};
+}
+
+/** The words of `password-source` of `apm/resource/remote-desktop/citrix`. A field gives them as a bigip::model::Word.
+ */
+enum class ResourceRemoteDesktopCitrixPasswordSource {
+    session_logon_last_password, /**< `session.logon.last.password` */
+    none,                        /**< `none` */
+    unrecognised                 /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceRemoteDesktopCitrixPasswordSource) noexcept {
+    return {{"session.logon.last.password", "none"}};
+}
+
+/** The words of `username-source` of `apm/resource/remote-desktop/citrix`. A field gives them as a bigip::model::Word.
+ */
+enum class ResourceRemoteDesktopCitrixUsernameSource {
+    session_logon_last_username, /**< `session.logon.last.username` */
+    none,                        /**< `none` */
+    unrecognised                 /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceRemoteDesktopCitrixUsernameSource) noexcept {
+    return {{"session.logon.last.username", "none"}};
+}
+
 /**
  * apm/resource/remote-desktop/citrix.
  *
@@ -7061,37 +9714,47 @@ class ResourceRemoteDesktopCitrix : public ::bigip::model::Typed<ResourceRemoteD
     /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auto-launch. Default: `disabled`. */
     ::std::optional<::std::string> auto_launch() const { return text_("auto-launch"); }
     /** auto-logon. Default: `disabled`. */
-    ::std::optional<::std::string> auto_logon() const { return text_("auto-logon"); }
+    ::std::optional<bool> auto_logon() const { return flag_("auto-logon"); }
     /** broker-auth. Default: `password`. */
     ::std::optional<::std::string> broker_auth() const { return text_("broker-auth"); }
     /** custom-parameters. */
     ::std::optional<::std::string> custom_parameters() const { return text_("custom-parameters"); }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** domain-source. Default: `session.logon.last.domain`. */
-    ::std::optional<::std::string> domain_source() const { return text_("domain-source"); }
+    ::std::optional<::bigip::model::Word<ResourceRemoteDesktopCitrixDomainSource>> domain_source() const {
+        return word_<ResourceRemoteDesktopCitrixDomainSource>("domain-source");
+    }
     /** enable-serverside-ssl. Default: `disabled`. */
-    ::std::optional<::std::string> enable_serverside_ssl() const { return text_("enable-serverside-ssl"); }
+    ::std::optional<bool> enable_serverside_ssl() const { return flag_("enable-serverside-ssl"); }
     /** host. */
     ::std::optional<::std::string> host() const { return text_("host"); }
     /** ip. */
-    ::std::optional<::std::string> ip() const { return text_("ip"); }
+    ::std::optional<::bigip::Address> ip() const { return address_("ip"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** log. Default: `none`. */
     ::std::optional<::std::string> log() const { return text_("log"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** password-source. Default: `session.logon.last.password`. */
-    ::std::optional<::std::string> password_source() const { return text_("password-source"); }
+    ::std::optional<::bigip::model::Word<ResourceRemoteDesktopCitrixPasswordSource>> password_source() const {
+        return word_<ResourceRemoteDesktopCitrixPasswordSource>("password-source");
+    }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** port. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
     /** sso-config-name. */
@@ -7099,7 +9762,9 @@ class ResourceRemoteDesktopCitrix : public ::bigip::model::Typed<ResourceRemoteD
     /** terminal-type. Default: `none`. */
     ::std::optional<::std::string> terminal_type() const { return text_("terminal-type"); }
     /** username-source. Default: `session.logon.last.username`. */
-    ::std::optional<::std::string> username_source() const { return text_("username-source"); }
+    ::std::optional<::bigip::model::Word<ResourceRemoteDesktopCitrixUsernameSource>> username_source() const {
+        return word_<ResourceRemoteDesktopCitrixUsernameSource>("username-source");
+    }
 };
 
 /**
@@ -7117,23 +9782,31 @@ class ResourceRemoteDesktopCitrixClientBundle : public ::bigip::model::Typed<Res
     ResourceRemoteDesktopCitrixClientBundle(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceRemoteDesktopCitrixClientBundle>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** download-url. Default: `receiver.citrix.com`. */
     ::std::optional<::std::string> download_url() const { return text_("download-url"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** sb-windows-package. */
     ::std::optional<::std::string> sb_windows_package() const { return text_("sb-windows-package"); }
     /** windows-download-url. */
     ::std::optional<::std::string> windows_download_url() const { return text_("windows-download-url"); }
     /** windows-min-version. */
     ::std::optional<::std::string> windows_min_version() const { return text_("windows-min-version"); }
+    /** packages. */
+    ::std::optional<::std::string> packages() const { return text_("packages"); }
+    /** windows-package. */
+    ::std::optional<::std::string> windows_package() const { return text_("windows-package"); }
 };
 
 /**
  * apm/resource/remote-desktop/citrix-client-package-file.
  *
- * Kind `apm/resource/remote-desktop/citrix-client-package-file`. Access: refer.
+ * Kind `apm/resource/remote-desktop/citrix-client-package-file`. Access: read.
  */
 class ResourceRemoteDesktopCitrixClientPackageFile
     : public ::bigip::model::Typed<ResourceRemoteDesktopCitrixClientPackageFile> {
@@ -7141,27 +9814,121 @@ class ResourceRemoteDesktopCitrixClientPackageFile
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/remote-desktop/citrix-client-package-file";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ResourceRemoteDesktopCitrixClientPackageFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceRemoteDesktopCitrixClientPackageFile>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** location-specific. */
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
+    /** original-file-name. */
+    ::std::optional<::std::string> original_file_name() const { return text_("original-file-name"); }
+    /** source-path. */
+    ::std::optional<::std::string> source_path() const { return text_("source-path"); }
 };
+
+/** The words of `domain-source` of `apm/resource/remote-desktop/quest`. A field gives them as a bigip::model::Word. */
+enum class ResourceRemoteDesktopQuestDomainSource {
+    session_logon_last_domain, /**< `session.logon.last.domain` */
+    none,                      /**< `none` */
+    unrecognised               /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceRemoteDesktopQuestDomainSource) noexcept {
+    return {{"session.logon.last.domain", "none"}};
+}
+
+/** The words of `username-source` of `apm/resource/remote-desktop/quest`. A field gives them as a bigip::model::Word.
+ */
+enum class ResourceRemoteDesktopQuestUsernameSource {
+    session_logon_last_username, /**< `session.logon.last.username` */
+    none,                        /**< `none` */
+    unrecognised                 /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceRemoteDesktopQuestUsernameSource) noexcept {
+    return {{"session.logon.last.username", "none"}};
+}
 
 /**
  * apm/resource/remote-desktop/quest.
  *
- * Kind `apm/resource/remote-desktop/quest`. Access: refer.
+ * Kind `apm/resource/remote-desktop/quest`. Access: read.
  */
 class ResourceRemoteDesktopQuest : public ::bigip::model::Typed<ResourceRemoteDesktopQuest> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/remote-desktop/quest";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ResourceRemoteDesktopQuest(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceRemoteDesktopQuest>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** auto-logon. */
+    ::std::optional<bool> auto_logon() const { return flag_("auto-logon"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** domain-source. */
+    ::std::optional<::bigip::model::Word<ResourceRemoteDesktopQuestDomainSource>> domain_source() const {
+        return word_<ResourceRemoteDesktopQuestDomainSource>("domain-source");
+    }
+    /** enable-serverside-ssl. */
+    ::std::optional<bool> enable_serverside_ssl() const { return flag_("enable-serverside-ssl"); }
+    /** host. */
+    ::std::optional<::std::string> host() const { return text_("host"); }
+    /** ip. */
+    ::std::optional<::bigip::Address> ip() const { return address_("ip"); }
+    /** location-specific. */
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
+    /** port. */
+    ::std::optional<::std::string> port() const { return text_("port"); }
+    /** username-source. */
+    ::std::optional<::bigip::model::Word<ResourceRemoteDesktopQuestUsernameSource>> username_source() const {
+        return word_<ResourceRemoteDesktopQuestUsernameSource>("username-source");
+    }
 };
+
+/** The words of `domain-source` of `apm/resource/remote-desktop/rdp`. A field gives them as a bigip::model::Word. */
+enum class ResourceRemoteDesktopRdpDomainSource {
+    session_logon_last_domain, /**< `session.logon.last.domain` */
+    none,                      /**< `none` */
+    unrecognised               /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceRemoteDesktopRdpDomainSource) noexcept {
+    return {{"session.logon.last.domain", "none"}};
+}
+
+/** The words of `password-source` of `apm/resource/remote-desktop/rdp`. A field gives them as a bigip::model::Word. */
+enum class ResourceRemoteDesktopRdpPasswordSource {
+    session_logon_last_password, /**< `session.logon.last.password` */
+    none,                        /**< `none` */
+    unrecognised                 /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceRemoteDesktopRdpPasswordSource) noexcept {
+    return {{"session.logon.last.password", "none"}};
+}
+
+/** The words of `username-source` of `apm/resource/remote-desktop/rdp`. A field gives them as a bigip::model::Word. */
+enum class ResourceRemoteDesktopRdpUsernameSource {
+    session_logon_last_username, /**< `session.logon.last.username` */
+    none,                        /**< `none` */
+    unrecognised                 /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceRemoteDesktopRdpUsernameSource) noexcept {
+    return {{"session.logon.last.username", "none"}};
+}
 
 /**
  * apm/resource/remote-desktop/rdp.
@@ -7180,43 +9947,53 @@ class ResourceRemoteDesktopRdp : public ::bigip::model::Typed<ResourceRemoteDesk
     /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** application. */
     ::std::optional<::std::string> application() const { return text_("application"); }
     /** auto-logon. Default: `disabled`. */
-    ::std::optional<::std::string> auto_logon() const { return text_("auto-logon"); }
+    ::std::optional<bool> auto_logon() const { return flag_("auto-logon"); }
     /** color-depth. Default: `32-bit`. */
     ::std::optional<::std::string> color_depth() const { return text_("color-depth"); }
     /** custom-parameters. */
     ::std::optional<::std::string> custom_parameters() const { return text_("custom-parameters"); }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** domain-source. Default: `session.logon.last.domain`. */
-    ::std::optional<::std::string> domain_source() const { return text_("domain-source"); }
+    ::std::optional<::bigip::model::Word<ResourceRemoteDesktopRdpDomainSource>> domain_source() const {
+        return word_<ResourceRemoteDesktopRdpDomainSource>("domain-source");
+    }
     /** enable-serverside-ssl. Default: `disabled`. */
     ::std::optional<::std::string> enable_serverside_ssl() const { return text_("enable-serverside-ssl"); }
     /** host. */
     ::std::optional<::std::string> host() const { return text_("host"); }
     /** ip. */
-    ::std::optional<::std::string> ip() const { return text_("ip"); }
+    ::std::optional<::bigip::Address> ip() const { return address_("ip"); }
     /** java-client. Default: `disabled`. */
     ::std::optional<::std::string> java_client() const { return text_("java-client"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** log. Default: `none`. */
     ::std::optional<::std::string> log() const { return text_("log"); }
     /** native-client. Default: `disabled`. */
     ::std::optional<::std::string> native_client() const { return text_("native-client"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** password-source. Default: `session.logon.last.password`. */
-    ::std::optional<::std::string> password_source() const { return text_("password-source"); }
+    ::std::optional<::bigip::model::Word<ResourceRemoteDesktopRdpPasswordSource>> password_source() const {
+        return word_<ResourceRemoteDesktopRdpPasswordSource>("password-source");
+    }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** port. */
-    ::std::optional<::std::int64_t> port() const { return integer_("port"); }
+    ::std::optional<::bigip::model::NumberOrWord> port() const { return number_("port"); }
     /** rdp-cache-bitmaps. Default: `true`. */
     ::std::optional<::std::string> rdp_cache_bitmaps() const { return text_("rdp-cache-bitmaps"); }
     /** rdp-plugins. */
@@ -7250,7 +10027,9 @@ class ResourceRemoteDesktopRdp : public ::bigip::model::Typed<ResourceRemoteDesk
     /** user-defined-dst. Default: `disabled`. */
     ::std::optional<::std::string> user_defined_dst() const { return text_("user-defined-dst"); }
     /** username-source. Default: `session.logon.last.username`. */
-    ::std::optional<::std::string> username_source() const { return text_("username-source"); }
+    ::std::optional<::bigip::model::Word<ResourceRemoteDesktopRdpUsernameSource>> username_source() const {
+        return word_<ResourceRemoteDesktopRdpUsernameSource>("username-source");
+    }
     /** window-height. Default: `600`. */
     ::std::optional<::std::int64_t> window_height() const { return integer_("window-height"); }
     /** window-percent-of-desktop. Default: `90`. */
@@ -7262,6 +10041,42 @@ class ResourceRemoteDesktopRdp : public ::bigip::model::Typed<ResourceRemoteDesk
     /** workdir. */
     ::std::optional<::std::string> workdir() const { return text_("workdir"); }
 };
+
+/** The words of `domain-source` of `apm/resource/remote-desktop/vmware-view`. A field gives them as a
+ * bigip::model::Word. */
+enum class ResourceRemoteDesktopVmwareViewDomainSource {
+    session_logon_last_domain, /**< `session.logon.last.domain` */
+    none,                      /**< `none` */
+    unrecognised               /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceRemoteDesktopVmwareViewDomainSource) noexcept {
+    return {{"session.logon.last.domain", "none"}};
+}
+
+/** The words of `password-source` of `apm/resource/remote-desktop/vmware-view`. A field gives them as a
+ * bigip::model::Word. */
+enum class ResourceRemoteDesktopVmwareViewPasswordSource {
+    session_logon_last_password, /**< `session.logon.last.password` */
+    none,                        /**< `none` */
+    unrecognised                 /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceRemoteDesktopVmwareViewPasswordSource) noexcept {
+    return {{"session.logon.last.password", "none"}};
+}
+
+/** The words of `username-source` of `apm/resource/remote-desktop/vmware-view`. A field gives them as a
+ * bigip::model::Word. */
+enum class ResourceRemoteDesktopVmwareViewUsernameSource {
+    session_logon_last_username, /**< `session.logon.last.username` */
+    none,                        /**< `none` */
+    unrecognised                 /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceRemoteDesktopVmwareViewUsernameSource) noexcept {
+    return {{"session.logon.last.username", "none"}};
+}
 
 /**
  * apm/resource/remote-desktop/vmware-view.
@@ -7280,43 +10095,57 @@ class ResourceRemoteDesktopVmwareView : public ::bigip::model::Typed<ResourceRem
     /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auto-logon. Default: `disabled`. */
-    ::std::optional<::std::string> auto_logon() const { return text_("auto-logon"); }
+    ::std::optional<bool> auto_logon() const { return flag_("auto-logon"); }
     /** broker-auth. Default: `password`. */
     ::std::optional<::std::string> broker_auth() const { return text_("broker-auth"); }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** domain-source. Default: `session.logon.last.domain`. */
-    ::std::optional<::std::string> domain_source() const { return text_("domain-source"); }
+    ::std::optional<::bigip::model::Word<ResourceRemoteDesktopVmwareViewDomainSource>> domain_source() const {
+        return word_<ResourceRemoteDesktopVmwareViewDomainSource>("domain-source");
+    }
     /** enable-serverside-ssl. Default: `disabled`. */
-    ::std::optional<::std::string> enable_serverside_ssl() const { return text_("enable-serverside-ssl"); }
+    ::std::optional<bool> enable_serverside_ssl() const { return flag_("enable-serverside-ssl"); }
     /** host. */
     ::std::optional<::std::string> host() const { return text_("host"); }
     /** ip. */
-    ::std::optional<::std::string> ip() const { return text_("ip"); }
+    ::std::optional<::bigip::Address> ip() const { return address_("ip"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** log. Default: `none`. */
     ::std::optional<::std::string> log() const { return text_("log"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** password-source. Default: `session.logon.last.password`. */
-    ::std::optional<::std::string> password_source() const { return text_("password-source"); }
+    ::std::optional<::bigip::model::Word<ResourceRemoteDesktopVmwareViewPasswordSource>> password_source() const {
+        return word_<ResourceRemoteDesktopVmwareViewPasswordSource>("password-source");
+    }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** port. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
     /** sso-config-name. */
     ::std::optional<::std::string> sso_config_name() const { return text_("sso-config-name"); }
     /** sso-saml-resource. */
-    ::std::optional<::std::string> sso_saml_resource() const { return text_("sso-saml-resource"); }
+    ::bigip::model::Link<::bigip::model::apm::SsoSamlResource> sso_saml_resource() const {
+        return link_<::bigip::model::apm::SsoSamlResource>("sso-saml-resource");
+    }
     /** terminal-type. Default: `none`. */
     ::std::optional<::std::string> terminal_type() const { return text_("terminal-type"); }
     /** username-source. Default: `session.logon.last.username`. */
-    ::std::optional<::std::string> username_source() const { return text_("username-source"); }
+    ::std::optional<::bigip::model::Word<ResourceRemoteDesktopVmwareViewUsernameSource>> username_source() const {
+        return word_<ResourceRemoteDesktopVmwareViewUsernameSource>("username-source");
+    }
 };
 
 /**
@@ -7342,42 +10171,103 @@ class ResourceSandbox : public ::bigip::model::Typed<ResourceSandbox> {
     /** max-size. Default: `0`. */
     ::std::optional<::std::int64_t> max_size() const { return integer_("max-size"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** files. */
     ::std::optional<::std::string> files() const { return text_("files"); }
 };
 
+/** The words of `file-type` of `apm/resource/sandbox/files`. A field gives them as a bigip::model::Word. */
+enum class ResourceSandboxFileFileType {
+    citrix_bundle, /**< `citrix-bundle` */
+    customization, /**< `customization` */
+    unknown,       /**< `unknown` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ResourceSandboxFileFileType) noexcept {
+    return {{"citrix-bundle", "customization", "unknown"}};
+}
+
 /**
  * apm/resource/sandbox/files.
  *
- * Kind `apm/resource/sandbox/files`. Access: refer.
+ * Kind `apm/resource/sandbox/files`. Access: read.
  */
 class ResourceSandboxFile : public ::bigip::model::Typed<ResourceSandboxFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/sandbox/files";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ResourceSandboxFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceSandboxFile>(::std::move(view), observation) {}
+    /** content-type. */
+    ::std::optional<::std::string> content_type() const { return text_("content-type"); }
+    /** file-type. */
+    ::std::optional<::bigip::model::Word<ResourceSandboxFileFileType>> file_type() const {
+        return word_<ResourceSandboxFileFileType>("file-type");
+    }
+    /** filename. */
+    ::std::optional<::std::string> filename() const { return text_("filename"); }
+    /** folder. */
+    ::std::optional<::std::string> folder() const { return text_("folder"); }
+    /** local-path. */
+    ::std::optional<::std::string> local_path() const { return text_("local-path"); }
 };
 
 /**
  * apm/resource/webssh-resource.
  *
- * Kind `apm/resource/webssh-resource`. Access: refer.
+ * Kind `apm/resource/webssh-resource`. Access: read.
  */
 class ResourceWebsshResource : public ::bigip::model::Typed<ResourceWebsshResource> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/webssh-resource";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ResourceWebsshResource(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceWebsshResource>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** customization-group. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** host. */
+    ::std::optional<::std::string> host() const { return text_("host"); }
+    /** ip. Default: `any6`. */
+    ::std::optional<::std::string> ip() const { return text_("ip"); }
+    /** location-specific. Default: `true`. */
+    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    /** port. Default: `0`. */
+    ::std::optional<::std::int64_t> port() const { return integer_("port"); }
+    /** pua-auth-name. */
+    ::std::optional<::std::string> pua_auth_name() const { return text_("pua-auth-name"); }
+    /** publish-on-webtop. Default: `true`. */
+    ::std::optional<::std::string> publish_on_webtop() const { return text_("publish-on-webtop"); }
 };
+
+/** The words of `webtop-type` of `apm/resource/webtop`. A field gives them as a bigip::model::Word. */
+enum class ResourceWebtopWebtopType {
+    full,           /**< `full` */
+    last,           /**< `last` */
+    network_access, /**< `network-access` */
+    portal_access,  /**< `portal-access` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ResourceWebtopWebtopType) noexcept {
+    return {{"full", "last", "network-access", "portal-access"}};
+}
 
 /**
  * apm/resource/webtop.
@@ -7394,9 +10284,13 @@ class ResourceWebtop : public ::bigip::model::Typed<ResourceWebtop> {
     ResourceWebtop(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceWebtop>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** fallback-section-initial-state. Default: `expanded`. */
@@ -7406,11 +10300,13 @@ class ResourceWebtop : public ::bigip::model::Typed<ResourceWebtop> {
     /** link-type. Default: `uri`. */
     ::std::optional<::std::string> link_type() const { return text_("link-type"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** minimize-to-tray. Default: `true`. */
-    ::std::optional<::std::string> minimize_to_tray() const { return text_("minimize-to-tray"); }
+    ::std::optional<bool> minimize_to_tray() const { return flag_("minimize-to-tray"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** portal-access-start-uri. */
     ::std::optional<::std::string> portal_access_start_uri() const { return text_("portal-access-start-uri"); }
     /** sandbox-file. */
@@ -7420,9 +10316,11 @@ class ResourceWebtop : public ::bigip::model::Typed<ResourceWebtop> {
     /** show-url-entry-field. Default: `true`. */
     ::std::optional<::std::string> show_url_entry_field() const { return text_("show-url-entry-field"); }
     /** warn-when-closed. Default: `true`. */
-    ::std::optional<::std::string> warn_when_closed() const { return text_("warn-when-closed"); }
+    ::std::optional<bool> warn_when_closed() const { return flag_("warn-when-closed"); }
     /** webtop-type. Default: `last`. */
-    ::std::optional<::std::string> webtop_type() const { return text_("webtop-type"); }
+    ::std::optional<::bigip::model::Word<ResourceWebtopWebtopType>> webtop_type() const {
+        return word_<ResourceWebtopWebtopType>("webtop-type");
+    }
 };
 
 /**
@@ -7440,21 +10338,29 @@ class ResourceWebtopLink : public ::bigip::model::Typed<ResourceWebtopLink> {
     ResourceWebtopLink(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceWebtopLink>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** application-uri. */
     ::std::optional<::std::string> application_uri() const { return text_("application-uri"); }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** link-type. Default: `uri`. */
     ::std::optional<::std::string> link_type() const { return text_("link-type"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** sandbox-file. */
     ::std::optional<::std::string> sandbox_file() const { return text_("sandbox-file"); }
+    /** ephemeral-auth. Default: `false`. */
+    ::std::optional<::std::string> ephemeral_auth() const { return text_("ephemeral-auth"); }
 };
 
 /**
@@ -7472,9 +10378,13 @@ class ResourceWebtopSection : public ::bigip::model::Typed<ResourceWebtopSection
     ResourceWebtopSection(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceWebtopSection>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** display-order. Default: `0`. */
@@ -7482,7 +10392,9 @@ class ResourceWebtopSection : public ::bigip::model::Typed<ResourceWebtopSection
     /** initial-state. Default: `expanded`. */
     ::std::optional<::std::string> initial_state() const { return text_("initial-state"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** sort-resources. Default: `by-priority`. */
     ::std::optional<::std::string> sort_resources() const { return text_("sort-resources"); }
 };
@@ -7502,14 +10414,31 @@ class RiskClass : public ::bigip::model::Typed<RiskClass> {
     RiskClass(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RiskClass>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** categories. */
     ::std::optional<::std::int64_t> categories() const { return integer_("categories"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `artifact-send-method` of `apm/saml/artifact-resolution-service`. A field gives them as a
+ * bigip::model::Word. */
+enum class SamlArtifactResolutionServiceArtifactSendMethod {
+    http_post,     /**< `http-post` */
+    http_redirect, /**< `http-redirect` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(SamlArtifactResolutionServiceArtifactSendMethod) noexcept {
+    return {{"http-post", "http-redirect"}};
+}
 
 /**
  * apm/saml/artifact-resolution-service.
@@ -7526,7 +10455,9 @@ class SamlArtifactResolutionService : public ::bigip::model::Typed<SamlArtifactR
     SamlArtifactResolutionService(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SamlArtifactResolutionService>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** artifact-resolution-service-host. */
     ::std::optional<::std::string> artifact_resolution_service_host() const {
         return text_("artifact-resolution-service-host");
@@ -7536,7 +10467,10 @@ class SamlArtifactResolutionService : public ::bigip::model::Typed<SamlArtifactR
         return integer_("artifact-resolution-service-port");
     }
     /** artifact-send-method. Default: `http-redirect`. */
-    ::std::optional<::std::string> artifact_send_method() const { return text_("artifact-send-method"); }
+    ::std::optional<::bigip::model::Word<SamlArtifactResolutionServiceArtifactSendMethod>>
+    artifact_send_method() const {
+        return word_<SamlArtifactResolutionServiceArtifactSendMethod>("artifact-send-method");
+    }
     /** artifact-validity. Default: `60`. */
     ::std::optional<::std::int64_t> artifact_validity() const { return integer_("artifact-validity"); }
     /** basic-auth-password. */
@@ -7546,51 +10480,80 @@ class SamlArtifactResolutionService : public ::bigip::model::Typed<SamlArtifactR
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** virtual-server-name. */
-    ::std::optional<::std::string> virtual_server_name() const { return text_("virtual-server-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_server_name() const {
+        return link_<::bigip::model::ltm::Virtual>("virtual-server-name");
+    }
     /** want-artifact-resolution-rq-encrypted. Default: `false`. */
     ::std::optional<::std::string> want_artifact_resolution_rq_encrypted() const {
         return text_("want-artifact-resolution-rq-encrypted");
     }
     /** want-artifact-resolution-rq-signed. Default: `true`. */
-    ::std::optional<::std::string> want_artifact_resolution_rq_signed() const {
-        return text_("want-artifact-resolution-rq-signed");
+    ::std::optional<bool> want_artifact_resolution_rq_signed() const {
+        return flag_("want-artifact-resolution-rq-signed");
     }
 };
 
 /**
  * apm/saml/attribute-consuming-service.
  *
- * Kind `apm/saml/attribute-consuming-service`. Access: refer.
+ * Kind `apm/saml/attribute-consuming-service`. Access: read.
  */
 class SamlAttributeConsumingService : public ::bigip::model::Typed<SamlAttributeConsumingService> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/saml/attribute-consuming-service";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     SamlAttributeConsumingService(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SamlAttributeConsumingService>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** attributes. */
+    ::bigip::model::Parts<::bigip::model::apm::SamlAttributeConsumingServiceAttribute> attributes() const {
+        return parts_<::bigip::model::apm::SamlAttributeConsumingServiceAttribute>(
+            "attributes", "apm/saml/attribute-consuming-service/attributes");
+    }
+    /** service-description. */
+    ::std::optional<::std::string> service_description() const { return text_("service-description"); }
+    /** service-name. */
+    ::std::optional<::std::string> service_name() const { return text_("service-name"); }
 };
 
 /**
  * apm/saml/attribute-consuming-service/attributes.
  *
- * Kind `apm/saml/attribute-consuming-service/attributes`. Access: refer.
+ * Kind `apm/saml/attribute-consuming-service/attributes`. Access: read.
  */
 class SamlAttributeConsumingServiceAttribute : public ::bigip::model::Typed<SamlAttributeConsumingServiceAttribute> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/saml/attribute-consuming-service/attributes";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     SamlAttributeConsumingServiceAttribute(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SamlAttributeConsumingServiceAttribute>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** attribute-name. */
+    ::std::optional<::std::string> attribute_name() const { return text_("attribute-name"); }
+    /** friendly-name. */
+    ::std::optional<::std::string> friendly_name() const { return text_("friendly-name"); }
+    /** is-required. */
+    ::std::optional<::std::string> is_required() const { return text_("is-required"); }
+    /** name-format. */
+    ::std::optional<::std::string> name_format() const { return text_("name-format"); }
 };
 
 /**
@@ -7608,11 +10571,15 @@ class SamlAuthContextClassList : public ::bigip::model::Typed<SamlAuthContextCla
     SamlAuthContextClassList(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SamlAuthContextClassList>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -7631,6 +10598,28 @@ class Session : public ::bigip::model::Typed<Session> {
         : ::bigip::model::Typed<Session>(::std::move(view), observation) {}
 };
 
+/** The words of `password-source` of `apm/sso/basic`. A field gives them as a bigip::model::Word. */
+enum class SsoBasicPasswordSource {
+    session_sso_token_last_password, /**< `session.sso.token.last.password` */
+    none,                            /**< `none` */
+    unrecognised                     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoBasicPasswordSource) noexcept {
+    return {{"session.sso.token.last.password", "none"}};
+}
+
+/** The words of `username-source` of `apm/sso/basic`. A field gives them as a bigip::model::Word. */
+enum class SsoBasicUsernameSource {
+    session_sso_token_last_username, /**< `session.sso.token.last.username` */
+    none,                            /**< `none` */
+    unrecognised                     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoBasicUsernameSource) noexcept {
+    return {{"session.sso.token.last.username", "none"}};
+}
+
 /**
  * apm/sso/basic.
  *
@@ -7646,9 +10635,13 @@ class SsoBasic : public ::bigip::model::Typed<SsoBasic> {
     SsoBasic(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoBasic>(::std::move(view), observation) {}
     /** apm-log-config. */
-    ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
+    ::bigip::model::Link<::bigip::model::apm::LogSetting> apm_log_config() const {
+        return link_<::bigip::model::apm::LogSetting>("apm-log-config");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** external-access-management. Default: `none`. */
     ::std::optional<::std::string> external_access_management() const { return text_("external-access-management"); }
     /** location-specific. Default: `false`. */
@@ -7656,16 +10649,82 @@ class SsoBasic : public ::bigip::model::Typed<SsoBasic> {
     /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
     /** oam-server. */
-    ::std::optional<::std::string> oam_server() const { return text_("oam-server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOam> oam_server() const {
+        return link_<::bigip::model::apm::AaaOam>("oam-server");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** password-source. Default: `session.sso.token.last.password`. */
-    ::std::optional<::std::string> password_source() const { return text_("password-source"); }
+    ::std::optional<::bigip::model::Word<SsoBasicPasswordSource>> password_source() const {
+        return word_<SsoBasicPasswordSource>("password-source");
+    }
     /** username-conversion. Default: `disabled`. */
-    ::std::optional<::std::string> username_conversion() const { return text_("username-conversion"); }
+    ::std::optional<bool> username_conversion() const { return flag_("username-conversion"); }
     /** username-source. Default: `session.sso.token.last.username`. */
-    ::std::optional<::std::string> username_source() const { return text_("username-source"); }
+    ::std::optional<::bigip::model::Word<SsoBasicUsernameSource>> username_source() const {
+        return word_<SsoBasicUsernameSource>("username-source");
+    }
+    /** ephemeral-auth-auth-config. */
+    ::std::optional<::std::string> ephemeral_auth_auth_config() const { return text_("ephemeral-auth-auth-config"); }
 };
+
+/** The words of `form-method` of `apm/sso/form-based`. A field gives them as a bigip::model::Word. */
+enum class SsoFormBasedFormMethod {
+    get,         /**< `get` */
+    post,        /**< `post` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoFormBasedFormMethod) noexcept {
+    return {{"get", "post"}};
+}
+
+/** The words of `password-source` of `apm/sso/form-based`. A field gives them as a bigip::model::Word. */
+enum class SsoFormBasedPasswordSource {
+    session_sso_token_last_password, /**< `session.sso.token.last.password` */
+    none,                            /**< `none` */
+    unrecognised                     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoFormBasedPasswordSource) noexcept {
+    return {{"session.sso.token.last.password", "none"}};
+}
+
+/** The words of `success-match-type` of `apm/sso/form-based`. A field gives them as a bigip::model::Word. */
+enum class SsoFormBasedSuccessMatchType {
+    cookie,      /**< `cookie` */
+    none,        /**< `none` */
+    url,         /**< `url` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(SsoFormBasedSuccessMatchType) noexcept {
+    return {{"cookie", "none", "url"}};
+}
+
+/** The words of `username-source` of `apm/sso/form-based`. A field gives them as a bigip::model::Word. */
+enum class SsoFormBasedUsernameSource {
+    session_sso_token_last_username, /**< `session.sso.token.last.username` */
+    none,                            /**< `none` */
+    unrecognised                     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoFormBasedUsernameSource) noexcept {
+    return {{"session.sso.token.last.username", "none"}};
+}
+
+/** The words of `external-access-management` of `apm/sso/form-based`. A field gives them as a bigip::model::Word. */
+enum class SsoFormBasedExternalAccessManagement {
+    oam,         /**< `oam` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoFormBasedExternalAccessManagement) noexcept {
+    return {{"oam", "none"}};
+}
 
 /**
  * apm/sso/form-based.
@@ -7682,15 +10741,21 @@ class SsoFormBased : public ::bigip::model::Typed<SsoFormBased> {
     SsoFormBased(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoFormBased>(::std::move(view), observation) {}
     /** apm-log-config. */
-    ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
+    ::bigip::model::Link<::bigip::model::apm::LogSetting> apm_log_config() const {
+        return link_<::bigip::model::apm::LogSetting>("apm-log-config");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** form-action. */
     ::std::optional<::std::string> form_action() const { return text_("form-action"); }
     /** form-field. */
     ::std::optional<::std::string> form_field() const { return text_("form-field"); }
     /** form-method. Default: `post`. */
-    ::std::optional<::std::string> form_method() const { return text_("form-method"); }
+    ::std::optional<::bigip::model::Word<SsoFormBasedFormMethod>> form_method() const {
+        return word_<SsoFormBasedFormMethod>("form-method");
+    }
     /** form-password. */
     ::std::optional<::std::string> form_password() const { return text_("form-password"); }
     /** form-username. */
@@ -7698,22 +10763,55 @@ class SsoFormBased : public ::bigip::model::Typed<SsoFormBased> {
     /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
     /** oam-server. */
-    ::std::optional<::std::string> oam_server() const { return text_("oam-server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOam> oam_server() const {
+        return link_<::bigip::model::apm::AaaOam>("oam-server");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** passthru. Default: `false`. */
     ::std::optional<::std::string> passthru() const { return text_("passthru"); }
     /** password-source. Default: `session.sso.token.last.password`. */
-    ::std::optional<::std::string> password_source() const { return text_("password-source"); }
+    ::std::optional<::bigip::model::Word<SsoFormBasedPasswordSource>> password_source() const {
+        return word_<SsoFormBasedPasswordSource>("password-source");
+    }
     /** start-uri. */
     ::std::optional<::std::string> start_uri() const { return text_("start-uri"); }
     /** success-match-type. Default: `none`. */
-    ::std::optional<::std::string> success_match_type() const { return text_("success-match-type"); }
+    ::std::optional<::bigip::model::Word<SsoFormBasedSuccessMatchType>> success_match_type() const {
+        return word_<SsoFormBasedSuccessMatchType>("success-match-type");
+    }
     /** success-match-value. */
     ::std::optional<::std::string> success_match_value() const { return text_("success-match-value"); }
     /** username-source. Default: `session.sso.token.last.username`. */
-    ::std::optional<::std::string> username_source() const { return text_("username-source"); }
+    ::std::optional<::bigip::model::Word<SsoFormBasedUsernameSource>> username_source() const {
+        return word_<SsoFormBasedUsernameSource>("username-source");
+    }
+    /** ephemeral-auth-auth-config. */
+    ::std::optional<::std::string> ephemeral_auth_auth_config() const { return text_("ephemeral-auth-auth-config"); }
+    /** external-access-management. */
+    ::std::optional<::bigip::model::Word<SsoFormBasedExternalAccessManagement>> external_access_management() const {
+        return word_<SsoFormBasedExternalAccessManagement>("external-access-management");
+    }
 };
+
+/** The words of `log-level` of `apm/sso/form-basedv2`. A field gives them as a bigip::model::Word. */
+enum class SsoFormBasedv2LogLevel {
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    debug,       /**< `debug` */
+    emerg,       /**< `emerg` */
+    err,         /**< `err` */
+    info,        /**< `info` */
+    notice,      /**< `notice` */
+    warn,        /**< `warn` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(SsoFormBasedv2LogLevel) noexcept {
+    return {{"alert", "crit", "debug", "emerg", "err", "info", "notice", "warn"}};
+}
 
 /**
  * apm/sso/form-basedv2.
@@ -7730,15 +10828,23 @@ class SsoFormBasedv2 : public ::bigip::model::Typed<SsoFormBasedv2> {
     SsoFormBasedv2(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoFormBasedv2>(::std::move(view), observation) {}
     /** apm-log-config. */
-    ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
+    ::bigip::model::Link<::bigip::model::apm::LogSetting> apm_log_config() const {
+        return link_<::bigip::model::apm::LogSetting>("apm-log-config");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** log-level. Default: `notice`. */
-    ::std::optional<::std::string> log_level() const { return text_("log-level"); }
+    ::std::optional<::bigip::model::Word<SsoFormBasedv2LogLevel>> log_level() const {
+        return word_<SsoFormBasedv2LogLevel>("log-level");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** passthrough-mode. Default: `false`. */
     ::std::optional<::std::string> passthrough_mode() const { return text_("passthrough-mode"); }
     /** forms. */
@@ -7748,18 +10854,31 @@ class SsoFormBasedv2 : public ::bigip::model::Typed<SsoFormBasedv2> {
 /**
  * apm/sso/form-basedv2/forms.
  *
- * Kind `apm/sso/form-basedv2/forms`. Access: refer.
+ * Kind `apm/sso/form-basedv2/forms`. Access: read.
  */
 class SsoFormBasedv2Form : public ::bigip::model::Typed<SsoFormBasedv2Form> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/form-basedv2/forms";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     SsoFormBasedv2Form(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoFormBasedv2Form>(::std::move(view), observation) {}
+    /** request-value. */
+    ::std::optional<::std::string> request_value() const { return text_("request-value"); }
 };
+
+/** The words of `send-authorization` of `apm/sso/kerberos`. A field gives them as a bigip::model::Word. */
+enum class SsoKerberosSendAuthorization {
+    n401,        /**< `401` */
+    always,      /**< `always` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoKerberosSendAuthorization) noexcept {
+    return {{"401", "always"}};
+}
 
 /**
  * apm/sso/kerberos.
@@ -7780,30 +10899,73 @@ class SsoKerberos : public ::bigip::model::Typed<SsoKerberos> {
     /** account-password. */
     ::std::optional<::std::string> account_password() const { return text_("account-password"); }
     /** apm-log-config. */
-    ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
+    ::bigip::model::Link<::bigip::model::apm::LogSetting> apm_log_config() const {
+        return link_<::bigip::model::apm::LogSetting>("apm-log-config");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** kdc. */
     ::std::optional<::std::string> kdc() const { return text_("kdc"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** realm. */
     ::std::optional<::std::string> realm() const { return text_("realm"); }
     /** send-authorization. Default: `always`. */
-    ::std::optional<::std::string> send_authorization() const { return text_("send-authorization"); }
+    ::std::optional<::bigip::model::Word<SsoKerberosSendAuthorization>> send_authorization() const {
+        return word_<SsoKerberosSendAuthorization>("send-authorization");
+    }
     /** spn-pattern. */
     ::std::optional<::std::string> spn_pattern() const { return text_("spn-pattern"); }
     /** ticket-lifetime. Default: `600`. */
-    ::std::optional<::std::int64_t> ticket_lifetime() const { return integer_("ticket-lifetime"); }
+    ::std::optional<::bigip::model::NumberOrWord> ticket_lifetime() const { return number_("ticket-lifetime"); }
     /** user-realm-source. Default: `session.logon.last.domain`. */
     ::std::optional<::std::string> user_realm_source() const { return text_("user-realm-source"); }
     /** username-source. Default: `session.sso.token.last.username`. */
     ::std::optional<::std::string> username_source() const { return text_("username-source"); }
+    /** upn-support. Default: `disabled`. */
+    ::std::optional<bool> upn_support() const { return flag_("upn-support"); }
 };
+
+/** The words of `domain-source` of `apm/sso/ntlmv1`. A field gives them as a bigip::model::Word. */
+enum class SsoNtlmv1DomainSource {
+    session_logon_last_domain, /**< `session.logon.last.domain` */
+    none,                      /**< `none` */
+    unrecognised               /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoNtlmv1DomainSource) noexcept {
+    return {{"session.logon.last.domain", "none"}};
+}
+
+/** The words of `password-source` of `apm/sso/ntlmv1`. A field gives them as a bigip::model::Word. */
+enum class SsoNtlmv1PasswordSource {
+    session_sso_token_last_password, /**< `session.sso.token.last.password` */
+    none,                            /**< `none` */
+    unrecognised                     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoNtlmv1PasswordSource) noexcept {
+    return {{"session.sso.token.last.password", "none"}};
+}
+
+/** The words of `username-source` of `apm/sso/ntlmv1`. A field gives them as a bigip::model::Word. */
+enum class SsoNtlmv1UsernameSource {
+    session_sso_token_last_username, /**< `session.sso.token.last.username` */
+    none,                            /**< `none` */
+    unrecognised                     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoNtlmv1UsernameSource) noexcept {
+    return {{"session.sso.token.last.username", "none"}};
+}
 
 /**
  * apm/sso/ntlmv1.
@@ -7820,30 +10982,77 @@ class SsoNtlmv1 : public ::bigip::model::Typed<SsoNtlmv1> {
     SsoNtlmv1(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoNtlmv1>(::std::move(view), observation) {}
     /** apm-log-config. */
-    ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
+    ::bigip::model::Link<::bigip::model::apm::LogSetting> apm_log_config() const {
+        return link_<::bigip::model::apm::LogSetting>("apm-log-config");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** domain-source. Default: `session.logon.last.domain`. */
-    ::std::optional<::std::string> domain_source() const { return text_("domain-source"); }
+    ::std::optional<::bigip::model::Word<SsoNtlmv1DomainSource>> domain_source() const {
+        return word_<SsoNtlmv1DomainSource>("domain-source");
+    }
     /** external-access-management. Default: `none`. */
     ::std::optional<::std::string> external_access_management() const { return text_("external-access-management"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
     /** ntlm-domain. */
     ::std::optional<::std::string> ntlm_domain() const { return text_("ntlm-domain"); }
     /** oam-server. */
-    ::std::optional<::std::string> oam_server() const { return text_("oam-server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOam> oam_server() const {
+        return link_<::bigip::model::apm::AaaOam>("oam-server");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** password-source. Default: `session.sso.token.last.password`. */
-    ::std::optional<::std::string> password_source() const { return text_("password-source"); }
+    ::std::optional<::bigip::model::Word<SsoNtlmv1PasswordSource>> password_source() const {
+        return word_<SsoNtlmv1PasswordSource>("password-source");
+    }
     /** username-conversion. Default: `disabled`. */
-    ::std::optional<::std::string> username_conversion() const { return text_("username-conversion"); }
+    ::std::optional<bool> username_conversion() const { return flag_("username-conversion"); }
     /** username-source. Default: `session.sso.token.last.username`. */
-    ::std::optional<::std::string> username_source() const { return text_("username-source"); }
+    ::std::optional<::bigip::model::Word<SsoNtlmv1UsernameSource>> username_source() const {
+        return word_<SsoNtlmv1UsernameSource>("username-source");
+    }
 };
+
+/** The words of `domain-source` of `apm/sso/ntlmv2`. A field gives them as a bigip::model::Word. */
+enum class SsoNtlmv2DomainSource {
+    session_logon_last_domain, /**< `session.logon.last.domain` */
+    none,                      /**< `none` */
+    unrecognised               /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoNtlmv2DomainSource) noexcept {
+    return {{"session.logon.last.domain", "none"}};
+}
+
+/** The words of `password-source` of `apm/sso/ntlmv2`. A field gives them as a bigip::model::Word. */
+enum class SsoNtlmv2PasswordSource {
+    session_sso_token_last_password, /**< `session.sso.token.last.password` */
+    none,                            /**< `none` */
+    unrecognised                     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoNtlmv2PasswordSource) noexcept {
+    return {{"session.sso.token.last.password", "none"}};
+}
+
+/** The words of `username-source` of `apm/sso/ntlmv2`. A field gives them as a bigip::model::Word. */
+enum class SsoNtlmv2UsernameSource {
+    session_sso_token_last_username, /**< `session.sso.token.last.username` */
+    none,                            /**< `none` */
+    unrecognised                     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoNtlmv2UsernameSource) noexcept {
+    return {{"session.sso.token.last.username", "none"}};
+}
 
 /**
  * apm/sso/ntlmv2.
@@ -7860,29 +11069,43 @@ class SsoNtlmv2 : public ::bigip::model::Typed<SsoNtlmv2> {
     SsoNtlmv2(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoNtlmv2>(::std::move(view), observation) {}
     /** apm-log-config. */
-    ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
+    ::bigip::model::Link<::bigip::model::apm::LogSetting> apm_log_config() const {
+        return link_<::bigip::model::apm::LogSetting>("apm-log-config");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** domain-source. Default: `session.logon.last.domain`. */
-    ::std::optional<::std::string> domain_source() const { return text_("domain-source"); }
+    ::std::optional<::bigip::model::Word<SsoNtlmv2DomainSource>> domain_source() const {
+        return word_<SsoNtlmv2DomainSource>("domain-source");
+    }
     /** external-access-management. Default: `none`. */
     ::std::optional<::std::string> external_access_management() const { return text_("external-access-management"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
     /** ntlm-domain. */
     ::std::optional<::std::string> ntlm_domain() const { return text_("ntlm-domain"); }
     /** oam-server. */
-    ::std::optional<::std::string> oam_server() const { return text_("oam-server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOam> oam_server() const {
+        return link_<::bigip::model::apm::AaaOam>("oam-server");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** password-source. Default: `session.sso.token.last.password`. */
-    ::std::optional<::std::string> password_source() const { return text_("password-source"); }
+    ::std::optional<::bigip::model::Word<SsoNtlmv2PasswordSource>> password_source() const {
+        return word_<SsoNtlmv2PasswordSource>("password-source");
+    }
     /** username-conversion. Default: `disabled`. */
-    ::std::optional<::std::string> username_conversion() const { return text_("username-conversion"); }
+    ::std::optional<bool> username_conversion() const { return flag_("username-conversion"); }
     /** username-source. Default: `session.sso.token.last.username`. */
-    ::std::optional<::std::string> username_source() const { return text_("username-source"); }
+    ::std::optional<::bigip::model::Word<SsoNtlmv2UsernameSource>> username_source() const {
+        return word_<SsoNtlmv2UsernameSource>("username-source");
+    }
 };
 
 /**
@@ -7900,15 +11123,55 @@ class SsoOauthBearer : public ::bigip::model::Typed<SsoOauthBearer> {
     SsoOauthBearer(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoOauthBearer>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
     /** oauth-server. */
-    ::std::optional<::std::string> oauth_server() const { return text_("oauth-server"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaOauthServer> oauth_server() const {
+        return link_<::bigip::model::apm::AaaOauthServer>("oauth-server");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** apm-log-config. */
+    ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
+    /** audience. */
+    ::std::optional<::std::vector<::std::string>> audience() const { return list_<::std::string>("audience"); }
+    /** enable-token-cache. Default: `true`. */
+    ::std::optional<::std::string> enable_token_cache() const { return text_("enable-token-cache"); }
+    /** ignore-expired-cert. Default: `false`. */
+    ::std::optional<::std::string> ignore_expired_cert() const { return text_("ignore-expired-cert"); }
+    /** issuer. */
+    ::std::optional<::std::string> issuer() const { return text_("issuer"); }
+    /** jwt-access-token-lifetime. Default: `5`. */
+    ::std::optional<::std::int64_t> jwt_access_token_lifetime() const { return integer_("jwt-access-token-lifetime"); }
+    /** jwt-provider-list. */
+    ::std::optional<::std::string> jwt_provider_list() const { return text_("jwt-provider-list"); }
+    /** jwt-type. Default: `jws`. */
+    ::std::optional<::std::string> jwt_type() const { return text_("jwt-type"); }
+    /** scope. */
+    ::std::optional<::std::string> scope() const { return text_("scope"); }
+    /** send-token-always. Default: `true`. */
+    ::std::optional<::std::string> send_token_always() const { return text_("send-token-always"); }
+    /** send-token-on-400. Default: `false`. */
+    ::std::optional<::std::string> send_token_on_400() const { return text_("send-token-on-400"); }
+    /** send-token-on-401. Default: `false`. */
+    ::std::optional<::std::string> send_token_on_401() const { return text_("send-token-on-401"); }
+    /** send-token-on-403. Default: `false`. */
+    ::std::optional<::std::string> send_token_on_403() const { return text_("send-token-on-403"); }
+    /** signing-key. */
+    ::std::optional<::std::string> signing_key() const { return text_("signing-key"); }
+    /** subject. */
+    ::std::optional<::std::string> subject() const { return text_("subject"); }
+    /** token-source. Default: `passthrough`. */
+    ::std::optional<::std::string> token_source() const { return text_("token-source"); }
+    /** token-validation-mode. Default: `external`. */
+    ::std::optional<::std::string> token_validation_mode() const { return text_("token-validation-mode"); }
 };
 
 /**
@@ -7927,6 +11190,93 @@ class SsoOauthBearerJwtAccessTokenClaim : public ::bigip::model::Typed<SsoOauthB
         : ::bigip::model::Typed<SsoOauthBearerJwtAccessTokenClaim>(::std::move(view), observation) {}
 };
 
+/** The words of `encryption-type-subject` of `apm/sso/saml`. A field gives them as a bigip::model::Word. */
+enum class SsoSamlEncryptionTypeSubject {
+    aes128,      /**< `aes128` */
+    aes192,      /**< `aes192` */
+    aes256,      /**< `aes256` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(SsoSamlEncryptionTypeSubject) noexcept {
+    return {{"aes128", "aes192", "aes256"}};
+}
+
+/** The words of `export-metadata` of `apm/sso/saml`. A field gives them as a bigip::model::Word. */
+enum class SsoSamlExportMetadata {
+    no_signing,   /**< `no-signing` */
+    with_signing, /**< `with-signing` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoSamlExportMetadata) noexcept {
+    return {{"no-signing", "with-signing"}};
+}
+
+/** The words of `idp-scheme` of `apm/sso/saml`. A field gives them as a bigip::model::Word. */
+enum class SsoSamlIdpScheme {
+    http,        /**< `http` */
+    https,       /**< `https` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoSamlIdpScheme) noexcept { return {{"http", "https"}}; }
+
+/** The words of `key-transport-algorithm` of `apm/sso/saml`. A field gives them as a bigip::model::Word. */
+enum class SsoSamlKeyTransportAlgorithm {
+    rsa_oaep,    /**< `rsa-oaep` */
+    rsa_v1_5,    /**< `rsa-v1.5` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoSamlKeyTransportAlgorithm) noexcept {
+    return {{"rsa-oaep", "rsa-v1.5"}};
+}
+
+/** The words of `log-level` of `apm/sso/saml`. A field gives them as a bigip::model::Word. */
+enum class SsoSamlLogLevel {
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    debug,       /**< `debug` */
+    emerg,       /**< `emerg` */
+    err,         /**< `err` */
+    info,        /**< `info` */
+    notice,      /**< `notice` */
+    warn,        /**< `warn` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(SsoSamlLogLevel) noexcept {
+    return {{"alert", "crit", "debug", "emerg", "err", "info", "notice", "warn"}};
+}
+
+/** The words of `saml-profiles` of `apm/sso/saml`. A field gives them as a bigip::model::Word. */
+enum class SsoSamlSamlProfiles {
+    ecp,             /**< `ecp` */
+    web_browser_sso, /**< `web-browser-sso` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SsoSamlSamlProfiles) noexcept {
+    return {{"ecp", "web-browser-sso"}};
+}
+
+/** The words of `subject-type` of `apm/sso/saml`. A field gives them as a bigip::model::Word. */
+enum class SsoSamlSubjectType {
+    email_address, /**< `email-address` */
+    kerberos,      /**< `kerberos` */
+    transient,     /**< `transient` */
+    entity,        /**< `entity` */
+    persistent,    /**< `persistent` */
+    unspecified,   /**< `unspecified` */
+    x509_subject,  /**< `x509-subject` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7> catalogue_words(SsoSamlSubjectType) noexcept {
+    return {{"email-address", "kerberos", "transient", "entity", "persistent", "unspecified", "x509-subject"}};
+}
+
 /**
  * apm/sso/saml.
  *
@@ -7942,65 +11292,101 @@ class SsoSaml : public ::bigip::model::Typed<SsoSaml> {
     SsoSaml(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoSaml>(::std::move(view), observation) {}
     /** apm-log-config. */
-    ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
+    ::bigip::model::Link<::bigip::model::apm::LogSetting> apm_log_config() const {
+        return link_<::bigip::model::apm::LogSetting>("apm-log-config");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** artifact-resolution-service-name. */
-    ::std::optional<::std::string> artifact_resolution_service_name() const {
-        return text_("artifact-resolution-service-name");
+    ::bigip::model::Link<::bigip::model::apm::SamlArtifactResolutionService> artifact_resolution_service_name() const {
+        return link_<::bigip::model::apm::SamlArtifactResolutionService>("artifact-resolution-service-name");
     }
     /** assertion-validity. Default: `600`. */
     ::std::optional<::std::int64_t> assertion_validity() const { return integer_("assertion-validity"); }
     /** attributes. */
-    ::std::optional<::std::string> attributes() const { return text_("attributes"); }
+    ::std::optional<::std::vector<::std::string>> attributes() const { return list_<::std::string>("attributes"); }
     /** auth-context-class-list. */
-    ::std::optional<::std::string> auth_context_class_list() const { return text_("auth-context-class-list"); }
+    ::bigip::model::Link<::bigip::model::apm::SamlAuthContextClassList> auth_context_class_list() const {
+        return link_<::bigip::model::apm::SamlAuthContextClassList>("auth-context-class-list");
+    }
     /** auth-context-method. Default: `urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport`. */
     ::std::optional<::std::string> auth_context_method() const { return text_("auth-context-method"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** encrypt-subject. Default: `false`. */
-    ::std::optional<::std::string> encrypt_subject() const { return text_("encrypt-subject"); }
+    ::std::optional<bool> encrypt_subject() const { return flag_("encrypt-subject"); }
     /** encryption-type-subject. Default: `aes128`. */
-    ::std::optional<::std::string> encryption_type_subject() const { return text_("encryption-type-subject"); }
+    ::std::optional<::bigip::model::Word<SsoSamlEncryptionTypeSubject>> encryption_type_subject() const {
+        return word_<SsoSamlEncryptionTypeSubject>("encryption-type-subject");
+    }
     /** entity-id. */
     ::std::optional<::std::string> entity_id() const { return text_("entity-id"); }
     /** export-metadata. */
-    ::std::optional<::std::string> export_metadata() const { return text_("export-metadata"); }
+    ::std::optional<::bigip::model::Word<SsoSamlExportMetadata>> export_metadata() const {
+        return word_<SsoSamlExportMetadata>("export-metadata");
+    }
     /** idp-certificate. */
-    ::std::optional<::std::string> idp_certificate() const { return text_("idp-certificate"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> idp_certificate() const {
+        return link_<::bigip::model::sys::FileSslCert>("idp-certificate");
+    }
     /** idp-host. */
     ::std::optional<::std::string> idp_host() const { return text_("idp-host"); }
     /** idp-scheme. Default: `https`. */
-    ::std::optional<::std::string> idp_scheme() const { return text_("idp-scheme"); }
+    ::std::optional<::bigip::model::Word<SsoSamlIdpScheme>> idp_scheme() const {
+        return word_<SsoSamlIdpScheme>("idp-scheme");
+    }
     /** idp-signkey. */
-    ::std::optional<::std::string> idp_signkey() const { return text_("idp-signkey"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> idp_signkey() const {
+        return link_<::bigip::model::sys::FileSslKey>("idp-signkey");
+    }
     /** key-transport-algorithm. Default: `rsa-oaep`. */
-    ::std::optional<::std::string> key_transport_algorithm() const { return text_("key-transport-algorithm"); }
+    ::std::optional<::bigip::model::Word<SsoSamlKeyTransportAlgorithm>> key_transport_algorithm() const {
+        return word_<SsoSamlKeyTransportAlgorithm>("key-transport-algorithm");
+    }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** log-level. Default: `notice`. */
-    ::std::optional<::std::string> log_level() const { return text_("log-level"); }
+    ::std::optional<::bigip::model::Word<SsoSamlLogLevel>> log_level() const {
+        return word_<SsoSamlLogLevel>("log-level");
+    }
     /** metadata-cert. */
-    ::std::optional<::std::string> metadata_cert() const { return text_("metadata-cert"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> metadata_cert() const {
+        return link_<::bigip::model::sys::FileSslCert>("metadata-cert");
+    }
     /** metadata-file. */
     ::std::optional<::std::string> metadata_file() const { return text_("metadata-file"); }
     /** metadata-signkey. */
-    ::std::optional<::std::string> metadata_signkey() const { return text_("metadata-signkey"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> metadata_signkey() const {
+        return link_<::bigip::model::sys::FileSslKey>("metadata-signkey");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** saml-profiles. Default: `web-browser-sso`. */
-    ::std::optional<::std::string> saml_profiles() const { return text_("saml-profiles"); }
+    ::std::optional<::std::vector<::bigip::model::Word<SsoSamlSamlProfiles>>> saml_profiles() const {
+        return list_<::bigip::model::Word<SsoSamlSamlProfiles>>("saml-profiles");
+    }
     /** sso-service-binding. Default: `http-post`. */
     ::std::optional<::std::string> sso_service_binding() const { return text_("sso-service-binding"); }
     /** subject-type. Default: `email-address`. */
-    ::std::optional<::std::string> subject_type() const { return text_("subject-type"); }
+    ::std::optional<::bigip::model::Word<SsoSamlSubjectType>> subject_type() const {
+        return word_<SsoSamlSubjectType>("subject-type");
+    }
     /** subject-value. */
     ::std::optional<::std::string> subject_value() const { return text_("subject-value"); }
     /** sp-connectors. */
     ::bigip::model::Links<::bigip::model::apm::SsoSamlSpConnector> sp_connectors() const {
         return links_<::bigip::model::apm::SsoSamlSpConnector>("sp-connectors");
     }
+    /** idp-certificate-session-var. */
+    ::std::optional<::std::string> idp_certificate_session_var() const { return text_("idp-certificate-session-var"); }
+    /** idp-signkey-session-var. */
+    ::std::optional<::std::string> idp_signkey_session_var() const { return text_("idp-signkey-session-var"); }
+    /** name-qualifier. */
+    ::std::optional<::std::string> name_qualifier() const { return text_("name-qualifier"); }
 };
 
 /**
@@ -8018,52 +11404,126 @@ class SsoSamlResource : public ::bigip::model::Typed<SsoSamlResource> {
     SsoSamlResource(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoSamlResource>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** publish-on-webtop. Default: `true`. */
-    ::std::optional<::std::string> publish_on_webtop() const { return text_("publish-on-webtop"); }
+    ::std::optional<bool> publish_on_webtop() const { return flag_("publish-on-webtop"); }
     /** sso-config-saml. */
-    ::std::optional<::std::string> sso_config_saml() const { return text_("sso-config-saml"); }
+    ::bigip::model::Link<::bigip::model::apm::SsoSaml> sso_config_saml() const {
+        return link_<::bigip::model::apm::SsoSaml>("sso-config-saml");
+    }
 };
 
 /**
  * apm/sso/saml-sp-automation.
  *
- * Kind `apm/sso/saml-sp-automation`. Access: refer.
+ * Kind `apm/sso/saml-sp-automation`. Access: read.
  */
 class SsoSamlSpAutomation : public ::bigip::model::Typed<SsoSamlSpAutomation> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/saml-sp-automation";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     SsoSamlSpAutomation(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoSamlSpAutomation>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** dns-resolver-name. */
+    ::bigip::model::Link<::bigip::model::net::DnsResolver> dns_resolver_name() const {
+        return link_<::bigip::model::net::DnsResolver>("dns-resolver-name");
+    }
+    /** frequency. Default: `60`. */
+    ::std::optional<::std::int64_t> frequency() const { return integer_("frequency"); }
+    /** metadata-urls. */
+    ::bigip::model::Parts<::bigip::model::apm::SsoSamlSpAutomationMetadataUrl> metadata_urls() const {
+        return parts_<::bigip::model::apm::SsoSamlSpAutomationMetadataUrl>("metadata-urls",
+                                                                           "apm/sso/saml-sp-automation/metadata-urls");
+    }
+    /** serverssl-profile-name. */
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> serverssl_profile_name() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("serverssl-profile-name");
+    }
+    /** sp-obj-name-tag. */
+    ::std::optional<::std::string> sp_obj_name_tag() const { return text_("sp-obj-name-tag"); }
+    /** sso-config-saml. */
+    ::bigip::model::Link<::bigip::model::apm::SsoSaml> sso_config_saml() const {
+        return link_<::bigip::model::apm::SsoSaml>("sso-config-saml");
+    }
 };
 
 /**
  * apm/sso/saml-sp-automation/metadata-urls.
  *
- * Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: refer.
+ * Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: read.
  */
 class SsoSamlSpAutomationMetadataUrl : public ::bigip::model::Typed<SsoSamlSpAutomationMetadataUrl> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/saml-sp-automation/metadata-urls";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     SsoSamlSpAutomationMetadataUrl(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoSamlSpAutomationMetadataUrl>(::std::move(view), observation) {}
+    /** url-value. */
+    ::std::optional<::std::string> url_value() const { return text_("url-value"); }
 };
+
+/** The words of `encryption-type` of `apm/sso/saml-sp-connector`. A field gives them as a bigip::model::Word. */
+enum class SsoSamlSpConnectorEncryptionType {
+    aes128,      /**< `aes128` */
+    aes192,      /**< `aes192` */
+    aes256,      /**< `aes256` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(SsoSamlSpConnectorEncryptionType) noexcept {
+    return {{"aes128", "aes192", "aes256"}};
+}
+
+/** The words of `signature-type` of `apm/sso/saml-sp-connector`. A field gives them as a bigip::model::Word. */
+enum class SsoSamlSpConnectorSignatureType {
+    rsa_sha1,    /**< `rsa-sha1` */
+    rsa_sha256,  /**< `rsa-sha256` */
+    rsa_sha384,  /**< `rsa-sha384` */
+    rsa_sha512,  /**< `rsa-sha512` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(SsoSamlSpConnectorSignatureType) noexcept {
+    return {{"rsa-sha1", "rsa-sha256", "rsa-sha384", "rsa-sha512"}};
+}
+
+/** The words of `sp-location` of `apm/sso/saml-sp-connector`. A field gives them as a bigip::model::Word. */
+enum class SsoSamlSpConnectorSpLocation {
+    external,              /**< `external` */
+    internal,              /**< `internal` */
+    internal_multi_domain, /**< `internal-multi-domain` */
+    unrecognised           /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(SsoSamlSpConnectorSpLocation) noexcept {
+    return {{"external", "internal", "internal-multi-domain"}};
+}
 
 /**
  * apm/sso/saml-sp-connector.
@@ -8080,7 +11540,9 @@ class SsoSamlSpConnector : public ::bigip::model::Typed<SsoSamlSpConnector> {
     SsoSamlSpConnector(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SsoSamlSpConnector>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** artifact-resolution-service-addr. */
     ::std::optional<::std::string> artifact_resolution_service_addr() const {
         return text_("artifact-resolution-service-addr");
@@ -8110,19 +11572,25 @@ class SsoSamlSpConnector : public ::bigip::model::Typed<SsoSamlSpConnector> {
         return text_("encrypt-artifact-resolution-rq");
     }
     /** encryption-type. Default: `aes128`. */
-    ::std::optional<::std::string> encryption_type() const { return text_("encryption-type"); }
+    ::std::optional<::bigip::model::Word<SsoSamlSpConnectorEncryptionType>> encryption_type() const {
+        return word_<SsoSamlSpConnectorEncryptionType>("encryption-type");
+    }
     /** entity-id. */
     ::std::optional<::std::string> entity_id() const { return text_("entity-id"); }
     /** import-metadata. */
     ::std::optional<::std::string> import_metadata() const { return text_("import-metadata"); }
     /** is-authn-request-signed. Default: `false`. */
-    ::std::optional<::std::string> is_authn_request_signed() const { return text_("is-authn-request-signed"); }
+    ::std::optional<bool> is_authn_request_signed() const { return flag_("is-authn-request-signed"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** metadata-cert. */
-    ::std::optional<::std::string> metadata_cert() const { return text_("metadata-cert"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> metadata_cert() const {
+        return link_<::bigip::model::sys::FileSslCert>("metadata-cert");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** relay-state. */
     ::std::optional<::std::string> relay_state() const { return text_("relay-state"); }
     /** serverssl-profile-name. */
@@ -8130,7 +11598,9 @@ class SsoSamlSpConnector : public ::bigip::model::Typed<SsoSamlSpConnector> {
     /** sign-artifact-resolution-rq. Default: `false`. */
     ::std::optional<::std::string> sign_artifact_resolution_rq() const { return text_("sign-artifact-resolution-rq"); }
     /** signature-type. Default: `rsa-sha1`. */
-    ::std::optional<::std::string> signature_type() const { return text_("signature-type"); }
+    ::std::optional<::bigip::model::Word<SsoSamlSpConnectorSignatureType>> signature_type() const {
+        return word_<SsoSamlSpConnectorSignatureType>("signature-type");
+    }
     /** single-logout-binding. Default: `http-post`. */
     ::std::optional<::std::string> single_logout_binding() const { return text_("single-logout-binding"); }
     /** single-logout-response-uri. */
@@ -8138,19 +11608,29 @@ class SsoSamlSpConnector : public ::bigip::model::Typed<SsoSamlSpConnector> {
     /** single-logout-uri. */
     ::std::optional<::std::string> single_logout_uri() const { return text_("single-logout-uri"); }
     /** sp-certificate. */
-    ::std::optional<::std::string> sp_certificate() const { return text_("sp-certificate"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> sp_certificate() const {
+        return link_<::bigip::model::sys::FileSslCert>("sp-certificate");
+    }
     /** sp-encryption-certificate. */
     ::std::optional<::std::string> sp_encryption_certificate() const { return text_("sp-encryption-certificate"); }
     /** want-assertion-encrypted. Default: `false`. */
-    ::std::optional<::std::string> want_assertion_encrypted() const { return text_("want-assertion-encrypted"); }
+    ::std::optional<bool> want_assertion_encrypted() const { return flag_("want-assertion-encrypted"); }
     /** want-assertion-signed. Default: `true`. */
-    ::std::optional<::std::string> want_assertion_signed() const { return text_("want-assertion-signed"); }
+    ::std::optional<bool> want_assertion_signed() const { return flag_("want-assertion-signed"); }
     /** want-response-signed. Default: `false`. */
-    ::std::optional<::std::string> want_response_signed() const { return text_("want-response-signed"); }
+    ::std::optional<bool> want_response_signed() const { return flag_("want-response-signed"); }
+    /** automation-object. */
+    ::std::optional<::std::string> automation_object() const { return text_("automation-object"); }
+    /** multi-domain-location. */
+    ::std::optional<::std::string> multi_domain_location() const { return text_("multi-domain-location"); }
     /** single-logout-uri-path. */
     ::std::optional<::std::string> single_logout_uri_path() const { return text_("single-logout-uri-path"); }
-    /** sp-location. */
-    ::std::optional<::std::string> sp_location() const { return text_("sp-location"); }
+    /** sp-location. Default: `external`. */
+    ::std::optional<::bigip::model::Word<SsoSamlSpConnectorSpLocation>> sp_location() const {
+        return word_<SsoSamlSpConnectorSpLocation>("sp-location");
+    }
+    /** sp-name-qualifier. */
+    ::std::optional<::std::string> sp_name_qualifier() const { return text_("sp-name-qualifier"); }
 };
 
 /**
@@ -8168,9 +11648,13 @@ class SwgContentType : public ::bigip::model::Typed<SwgContentType> {
     SwgContentType(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SwgContentType>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -8188,7 +11672,9 @@ class SwgScheme : public ::bigip::model::Typed<SwgScheme> {
     SwgScheme(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SwgScheme>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** content-scanning. Default: `recommended`. */
     ::std::optional<::std::string> content_scanning() const { return text_("content-scanning"); }
     /** content-scanning-max-buffer-size. Default: `1048576`. */
@@ -8204,7 +11690,9 @@ class SwgScheme : public ::bigip::model::Typed<SwgScheme> {
     /** excluded-content-types. */
     ::std::optional<::std::string> excluded_content_types() const { return text_("excluded-content-types"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** safe-search. Default: `enable`. */
     ::std::optional<::std::string> safe_search() const { return text_("safe-search"); }
     /** swg-service-failure-action. Default: `block`. */
@@ -8226,13 +11714,21 @@ class UrlFilter : public ::bigip::model::Typed<UrlFilter> {
     UrlFilter(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<UrlFilter>(::std::move(view), observation) {}
     /** allowed-categories. */
-    ::std::optional<::std::string> allowed_categories() const { return text_("allowed-categories"); }
+    ::std::optional<::std::vector<::std::string>> allowed_categories() const {
+        return list_<::std::string>("allowed-categories");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** blocked-categories. */
-    ::std::optional<::std::string> blocked_categories() const { return text_("blocked-categories"); }
+    ::std::optional<::std::vector<::std::string>> blocked_categories() const {
+        return list_<::std::string>("blocked-categories");
+    }
     /** confirmed-categories. */
-    ::std::optional<::std::string> confirmed_categories() const { return text_("confirmed-categories"); }
+    ::std::optional<::std::vector<::std::string>> confirmed_categories() const {
+        return list_<::std::string>("confirmed-categories");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** int-allowed-cats. */
@@ -8242,7 +11738,9 @@ class UrlFilter : public ::bigip::model::Typed<UrlFilter> {
     /** int-confirmed-cats. */
     ::std::optional<::std::int64_t> int_confirmed_cats() const { return integer_("int-confirmed-cats"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** url-filter-type. Default: `url-filter-swg`. */
     ::std::optional<::std::string> url_filter_type() const { return text_("url-filter-type"); }
 };

@@ -42,6 +42,21 @@ pub struct MonitorPolicy {
     texts: Vec<CString>,
 }
 
+impl MonitorPolicy {
+    pub fn parse(source: &str) -> Result<Self> {
+        let (mode, minimum, texts) = parts(source.parse()?)?;
+        let pointers: Vec<_> = texts.iter().map(|text| text.as_ptr()).collect();
+        Ok(Self {
+            mode,
+            minimum,
+            monitors: pointers.as_ptr(),
+            monitor_count: texts.len(),
+            pointers,
+            texts,
+        })
+    }
+}
+
 /// # Safety
 /// A non-null source must be a readable C string.
 #[unsafe(no_mangle)]
@@ -51,17 +66,7 @@ pub unsafe extern "C" fn bigip_monitor_policy_parse(
 ) -> Option<Box<MonitorPolicy>> {
     reply(error, "monitor policy parser failed", || -> Result<_> {
         // SAFETY: the caller passes a readable C string.
-        let policy: Policy = unsafe { string(source) }?.parse()?;
-        let (mode, minimum, texts) = parts(policy)?;
-        let pointers: Vec<_> = texts.iter().map(|text| text.as_ptr()).collect();
-        Ok(MonitorPolicy {
-            mode,
-            minimum,
-            monitors: pointers.as_ptr(),
-            monitor_count: texts.len(),
-            pointers,
-            texts,
-        })
+        MonitorPolicy::parse(unsafe { string(source) }?)
     })
 }
 

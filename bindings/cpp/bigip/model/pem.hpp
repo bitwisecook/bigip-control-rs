@@ -14,8 +14,17 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
+namespace bigip::model::auth {
+class Partition;
+}
 namespace bigip::model::gtm {
 class Listener;
+}
+namespace bigip::model::ltm {
+class Pool;
+}
+namespace bigip::model::sys {
+class ApplicationService;
 }
 
 /** The kinds of the module `pem`. */
@@ -85,6 +94,18 @@ class Pem : public ::bigip::model::Typed<Pem> {
         : ::bigip::model::Typed<Pem>(::std::move(view), observation) {}
 };
 
+/** The words of `source-port` of `pem/forwarding-endpoint`. A field gives them as a bigip::model::Word. */
+enum class ForwardingEndpointSourcePort {
+    change,          /**< `change` */
+    preserve,        /**< `preserve` */
+    preserve_strict, /**< `preserve-strict` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ForwardingEndpointSourcePort) noexcept {
+    return {{"change", "preserve", "preserve-strict"}};
+}
+
 /**
  * pem/forwarding-endpoint.
  *
@@ -100,23 +121,29 @@ class ForwardingEndpoint : public ::bigip::model::Typed<ForwardingEndpoint> {
     ForwardingEndpoint(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ForwardingEndpoint>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** endpoint-type. Default: `transparent`. */
     ::std::optional<::std::string> endpoint_type() const { return text_("endpoint-type"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** snat-pool. */
     ::std::optional<::std::string> snat_pool() const { return text_("snat-pool"); }
     /** source-port. Default: `preserve`. */
-    ::std::optional<::std::string> source_port() const { return text_("source-port"); }
+    ::std::optional<::bigip::model::Word<ForwardingEndpointSourcePort>> source_port() const {
+        return word_<ForwardingEndpointSourcePort>("source-port");
+    }
     /** translate-address. Default: `disabled`. */
-    ::std::optional<::std::string> translate_address() const { return text_("translate-address"); }
+    ::std::optional<bool> translate_address() const { return flag_("translate-address"); }
     /** translate-service. Default: `disabled`. */
-    ::std::optional<::std::string> translate_service() const { return text_("translate-service"); }
+    ::std::optional<bool> translate_service() const { return flag_("translate-service"); }
 };
 
 /**
@@ -134,41 +161,49 @@ class GlobalSettingsAnalytics : public ::bigip::model::Typed<GlobalSettingsAnaly
     GlobalSettingsAnalytics(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<GlobalSettingsAnalytics>(::std::move(view), observation) {}
     /** mode. Default: `disabled`. */
-    ::std::optional<::std::string> mode() const { return text_("mode"); }
+    ::std::optional<bool> mode() const { return flag_("mode"); }
     /** subscriber-aware. Default: `disabled`. */
-    ::std::optional<::std::string> subscriber_aware() const { return text_("subscriber-aware"); }
+    ::std::optional<bool> subscriber_aware() const { return flag_("subscriber-aware"); }
 };
 
 /**
  * pem/global-settings/gx.
  *
- * Kind `pem/global-settings/gx`. Access: refer.
+ * Kind `pem/global-settings/gx`. Access: read.
  */
 class GlobalSettingsGx : public ::bigip::model::Typed<GlobalSettingsGx> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/gx";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     GlobalSettingsGx(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<GlobalSettingsGx>(::std::move(view), observation) {}
+    /** gx-immediate-reporting. */
+    ::std::optional<bool> gx_immediate_reporting() const { return flag_("gx-immediate-reporting"); }
+    /** gx-usage-record-merge. */
+    ::std::optional<bool> gx_usage_record_merge() const { return flag_("gx-usage-record-merge"); }
 };
 
 /**
  * pem/global-settings/hsl-flow.
  *
- * Kind `pem/global-settings/hsl-flow`. Access: refer.
+ * Kind `pem/global-settings/hsl-flow`. Access: read.
  */
 class GlobalSettingsHslFlow : public ::bigip::model::Typed<GlobalSettingsHslFlow> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/hsl-flow";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     GlobalSettingsHslFlow(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<GlobalSettingsHslFlow>(::std::move(view), observation) {}
+    /** report-on-interim. */
+    ::std::optional<bool> report_on_interim() const { return flag_("report-on-interim"); }
+    /** report-on-start. */
+    ::std::optional<bool> report_on_start() const { return flag_("report-on-start"); }
 };
 
 /**
@@ -208,17 +243,21 @@ class GlobalSettingsInsertContent : public ::bigip::model::Typed<GlobalSettingsI
 /**
  * pem/global-settings/policy.
  *
- * Kind `pem/global-settings/policy`. Access: refer.
+ * Kind `pem/global-settings/policy`. Access: read.
  */
 class GlobalSettingsPolicy : public ::bigip::model::Typed<GlobalSettingsPolicy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/policy";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     GlobalSettingsPolicy(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<GlobalSettingsPolicy>(::std::move(view), observation) {}
+    /** mandatory-action-list. */
+    ::std::optional<::std::string> mandatory_action_list() const { return text_("mandatory-action-list"); }
+    /** single-rule-match-mode. */
+    ::std::optional<bool> single_rule_match_mode() const { return flag_("single-rule-match-mode"); }
 };
 
 /**
@@ -258,9 +297,11 @@ class GlobalSettingsSessionMgmtAttributes : public ::bigip::model::Typed<GlobalS
     GlobalSettingsSessionMgmtAttributes(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<GlobalSettingsSessionMgmtAttributes>(::std::move(view), observation) {}
     /** clear-on-nas-reboot. Default: `disabled`. */
-    ::std::optional<::std::string> clear_on_nas_reboot() const { return text_("clear-on-nas-reboot"); }
+    ::std::optional<bool> clear_on_nas_reboot() const { return flag_("clear-on-nas-reboot"); }
     /** flow-term-on-sess-delete. */
-    ::std::optional<::std::string> flow_term_on_sess_delete() const { return text_("flow-term-on-sess-delete"); }
+    ::std::optional<bool> flow_term_on_sess_delete() const { return flag_("flow-term-on-sess-delete"); }
+    /** mode. */
+    ::std::optional<bool> mode() const { return flag_("mode"); }
 };
 
 /**
@@ -287,6 +328,18 @@ class GlobalSettingsSubscriberActivityLog : public ::bigip::model::Typed<GlobalS
     }
 };
 
+/** The words of `persistence` of `pem/interception-endpoint`. A field gives them as a bigip::model::Word. */
+enum class InterceptionEndpointPersistence {
+    destination_ip, /**< `destination-ip` */
+    disabled,       /**< `disabled` */
+    source_ip,      /**< `source-ip` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(InterceptionEndpointPersistence) noexcept {
+    return {{"destination-ip", "disabled", "source-ip"}};
+}
+
 /**
  * pem/interception-endpoint.
  *
@@ -302,13 +355,19 @@ class InterceptionEndpoint : public ::bigip::model::Typed<InterceptionEndpoint> 
     InterceptionEndpoint(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<InterceptionEndpoint>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** persistence. Default: `disabled`. */
-    ::std::optional<::std::string> persistence() const { return text_("persistence"); }
+    ::std::optional<::bigip::model::Word<InterceptionEndpointPersistence>> persistence() const {
+        return word_<InterceptionEndpointPersistence>("persistence");
+    }
     /** pool. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
 };
 
 /**
@@ -326,7 +385,9 @@ class Irule : public ::bigip::model::Typed<Irule> {
     Irule(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Irule>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** check. */
     ::std::optional<::std::string> check() const { return text_("check"); }
     /** priority. */
@@ -350,11 +411,15 @@ class Listener : public ::bigip::model::Typed<Listener> {
     Listener(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Listener>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** profile-spm. */
     ::std::optional<::std::string> profile_spm() const { return text_("profile-spm"); }
     /** profile-subscriber-mgmt. */
@@ -380,15 +445,19 @@ class Policy : public ::bigip::model::Typed<Policy> {
     Policy(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Policy>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** status. Default: `enabled`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<bool> status() const { return flag_("status"); }
     /** transactional. Default: `disabled`. */
-    ::std::optional<::std::string> transactional() const { return text_("transactional"); }
+    ::std::optional<bool> transactional() const { return flag_("transactional"); }
     /** rules. */
     ::std::optional<::std::string> rules() const { return text_("rules"); }
 };
@@ -408,21 +477,23 @@ class PolicyRule : public ::bigip::model::Typed<PolicyRule> {
     PolicyRule(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyRule>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** dscp-marking-downlink. Default: `64`. */
-    ::std::optional<::std::string> dscp_marking_downlink() const { return text_("dscp-marking-downlink"); }
+    ::std::optional<::std::int64_t> dscp_marking_downlink() const { return integer_("dscp-marking-downlink"); }
     /** dscp-marking-uplink. Default: `64`. */
-    ::std::optional<::std::string> dscp_marking_uplink() const { return text_("dscp-marking-uplink"); }
+    ::std::optional<::std::int64_t> dscp_marking_uplink() const { return integer_("dscp-marking-uplink"); }
     /** gate-status. Default: `enabled`. */
-    ::std::optional<::std::string> gate_status() const { return text_("gate-status"); }
+    ::std::optional<bool> gate_status() const { return flag_("gate-status"); }
     /** intercept. */
     ::std::optional<::std::string> intercept() const { return text_("intercept"); }
     /** irule. */
     ::std::optional<::std::string> irule() const { return text_("irule"); }
     /** l2-marking-downlink. Default: `8`. */
-    ::std::optional<::std::string> l2_marking_downlink() const { return text_("l2-marking-downlink"); }
+    ::std::optional<::std::int64_t> l2_marking_downlink() const { return integer_("l2-marking-downlink"); }
     /** l2-marking-uplink. Default: `8`. */
-    ::std::optional<::std::string> l2_marking_uplink() const { return text_("l2-marking-uplink"); }
+    ::std::optional<::std::int64_t> l2_marking_uplink() const { return integer_("l2-marking-uplink"); }
     /** precedence. */
     ::std::optional<::std::int64_t> precedence() const { return integer_("precedence"); }
     /** qos-rate-pir-downlink. */
@@ -434,7 +505,7 @@ class PolicyRule : public ::bigip::model::Typed<PolicyRule> {
     /** tcl-filter. */
     ::std::optional<::std::string> tcl_filter() const { return text_("tcl-filter"); }
     /** tcp-analytics-enable. Default: `disabled`. */
-    ::std::optional<::std::string> tcp_analytics_enable() const { return text_("tcp-analytics-enable"); }
+    ::std::optional<bool> tcp_analytics_enable() const { return flag_("tcp-analytics-enable"); }
     /** tcp-optimization-downlink. */
     ::std::optional<::std::string> tcp_optimization_downlink() const { return text_("tcp-optimization-downlink"); }
     /** tcp-optimization-uplink. */
@@ -442,6 +513,40 @@ class PolicyRule : public ::bigip::model::Typed<PolicyRule> {
     /** flow-info-filters. */
     ::std::optional<::std::string> flow_info_filters() const { return text_("flow-info-filters"); }
 };
+
+/** The words of `l2-endpoint` of `pem/policy/rules/flow-info-filters`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleFlowInfoFilterL2Endpoint {
+    disabled,    /**< `disabled` */
+    vlan,        /**< `vlan` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyRuleFlowInfoFilterL2Endpoint) noexcept {
+    return {{"disabled", "vlan"}};
+}
+
+/** The words of `operation` of `pem/policy/rules/flow-info-filters`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleFlowInfoFilterOperation {
+    match,       /**< `match` */
+    nomatch,     /**< `nomatch` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyRuleFlowInfoFilterOperation) noexcept {
+    return {{"match", "nomatch"}};
+}
+
+/** The words of `proto` of `pem/policy/rules/flow-info-filters`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleFlowInfoFilterProto {
+    tcp,         /**< `tcp` */
+    udp,         /**< `udp` */
+    any,         /**< `any` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyRuleFlowInfoFilterProto) noexcept {
+    return {{"tcp", "udp", "any"}};
+}
 
 /**
  * pem/policy/rules/flow-info-filters.
@@ -458,28 +563,52 @@ class PolicyRuleFlowInfoFilter : public ::bigip::model::Typed<PolicyRuleFlowInfo
     PolicyRuleFlowInfoFilter(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyRuleFlowInfoFilter>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** dscp-code. Default: `64`. */
-    ::std::optional<::std::string> dscp_code() const { return text_("dscp-code"); }
+    ::std::optional<::std::int64_t> dscp_code() const { return integer_("dscp-code"); }
     /** dst-ip-addr. */
-    ::std::optional<::std::string> dst_ip_addr() const { return text_("dst-ip-addr"); }
+    ::std::optional<::bigip::Network> dst_ip_addr() const { return network_("dst-ip-addr"); }
     /** dst-port. Default: `0`. */
     ::std::optional<::std::int64_t> dst_port() const { return integer_("dst-port"); }
     /** from-vlan. */
-    ::std::optional<::std::string> from_vlan() const { return text_("from-vlan"); }
+    ::bigip::model::Link<::bigip::model::Object> from_vlan() const {
+        return link_<::bigip::model::Object>("from-vlan");
+    }
     /** ip-addr-type. Default: `any`. */
     ::std::optional<::std::string> ip_addr_type() const { return text_("ip-addr-type"); }
     /** l2-endpoint. Default: `disabled`. */
-    ::std::optional<::std::string> l2_endpoint() const { return text_("l2-endpoint"); }
+    ::std::optional<::bigip::model::Word<PolicyRuleFlowInfoFilterL2Endpoint>> l2_endpoint() const {
+        return word_<PolicyRuleFlowInfoFilterL2Endpoint>("l2-endpoint");
+    }
     /** operation. Default: `match`. */
-    ::std::optional<::std::string> operation() const { return text_("operation"); }
+    ::std::optional<::bigip::model::Word<PolicyRuleFlowInfoFilterOperation>> operation() const {
+        return word_<PolicyRuleFlowInfoFilterOperation>("operation");
+    }
     /** proto. Default: `any`. */
-    ::std::optional<::std::string> proto() const { return text_("proto"); }
+    ::std::optional<::bigip::model::Word<PolicyRuleFlowInfoFilterProto>> proto() const {
+        return word_<PolicyRuleFlowInfoFilterProto>("proto");
+    }
     /** src-ip-addr. */
-    ::std::optional<::std::string> src_ip_addr() const { return text_("src-ip-addr"); }
+    ::std::optional<::bigip::Network> src_ip_addr() const { return network_("src-ip-addr"); }
     /** src-port. Default: `0`. */
     ::std::optional<::std::int64_t> src_port() const { return integer_("src-port"); }
+    /** ecn-detection. */
+    ::std::optional<bool> ecn_detection() const { return flag_("ecn-detection"); }
 };
+
+/** The words of `supported-apps` of `pem/profile/diameter-endpoint`. A field gives them as a bigip::model::Word. */
+enum class ProfileDiameterEndpointSupportedApps {
+    gx,          /**< `Gx` */
+    gy,          /**< `Gy` */
+    sd,          /**< `Sd` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileDiameterEndpointSupportedApps) noexcept {
+    return {{"Gx", "Gy", "Sd"}};
+}
 
 /**
  * pem/profile/diameter-endpoint.
@@ -496,7 +625,9 @@ class ProfileDiameterEndpoint : public ::bigip::model::Typed<ProfileDiameterEndp
     ProfileDiameterEndpoint(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileDiameterEndpoint>(::std::move(view), observation) {}
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::pem::ProfileDiameterEndpoint> defaults_from() const {
+        return link_<::bigip::model::pem::ProfileDiameterEndpoint>("defaults-from");
+    }
     /** destination-host. */
     ::std::optional<::std::string> destination_host() const { return text_("destination-host"); }
     /** destination-realm. */
@@ -510,7 +641,9 @@ class ProfileDiameterEndpoint : public ::bigip::model::Typed<ProfileDiameterEndp
     /** origin-realm. */
     ::std::optional<::std::string> origin_realm() const { return text_("origin-realm"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** pem-protocol-profile-gx. */
     ::std::optional<::std::string> pem_protocol_profile_gx() const { return text_("pem-protocol-profile-gx"); }
     /** pem-protocol-profile-gy. */
@@ -518,7 +651,15 @@ class ProfileDiameterEndpoint : public ::bigip::model::Typed<ProfileDiameterEndp
     /** product-name. */
     ::std::optional<::std::string> product_name() const { return text_("product-name"); }
     /** supported-apps. */
-    ::std::optional<::std::string> supported_apps() const { return text_("supported-apps"); }
+    ::std::optional<::bigip::model::Word<ProfileDiameterEndpointSupportedApps>> supported_apps() const {
+        return word_<ProfileDiameterEndpointSupportedApps>("supported-apps");
+    }
+    /** gx-session-id-prefix. */
+    ::std::optional<::std::string> gx_session_id_prefix() const { return text_("gx-session-id-prefix"); }
+    /** gy-session-id-prefix. */
+    ::std::optional<::std::string> gy_session_id_prefix() const { return text_("gy-session-id-prefix"); }
+    /** sd-session-id-prefix. */
+    ::std::optional<::std::string> sd_session_id_prefix() const { return text_("sd-session-id-prefix"); }
 };
 
 /**
@@ -536,13 +677,19 @@ class ProfileRadiusAaa : public ::bigip::model::Typed<ProfileRadiusAaa> {
     ProfileRadiusAaa(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileRadiusAaa>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::pem::ProfileRadiusAaa> defaults_from() const {
+        return link_<::bigip::model::pem::ProfileRadiusAaa>("defaults-from");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
     /** retransmission-timeout. Default: `5`. */
@@ -568,9 +715,13 @@ class ProfileSpm : public ::bigip::model::Typed<ProfileSpm> {
     ProfileSpm(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileSpm>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::pem::ProfileSpm> defaults_from() const {
+        return link_<::bigip::model::pem::ProfileSpm>("defaults-from");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** fast-pem. Default: `enabled`. */
@@ -578,7 +729,9 @@ class ProfileSpm : public ::bigip::model::Typed<ProfileSpm> {
     /** fast-vs-name. */
     ::std::optional<::std::string> fast_vs_name() const { return text_("fast-vs-name"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** global-policies-high-precedence. */
     ::bigip::model::Links<::bigip::model::pem::Policy> global_policies_high_precedence() const {
         return links_<::bigip::model::pem::Policy>("global-policies-high-precedence");
@@ -608,22 +761,48 @@ class ProfileSubscriberMgmt : public ::bigip::model::Typed<ProfileSubscriberMgmt
     ProfileSubscriberMgmt(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileSubscriberMgmt>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::pem::ProfileSubscriberMgmt> defaults_from() const {
+        return link_<::bigip::model::pem::ProfileSubscriberMgmt>("defaults-from");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** drop-unknown-traffic-from-server-side. */
-    ::std::optional<::std::string> drop_unknown_traffic_from_server_side() const {
-        return text_("drop-unknown-traffic-from-server-side");
+    ::std::optional<bool> drop_unknown_traffic_from_server_side() const {
+        return flag_("drop-unknown-traffic-from-server-side");
     }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** sess-creation-from-server-side. Default: `enabled`. */
-    ::std::optional<::std::string> sess_creation_from_server_side() const {
-        return text_("sess-creation-from-server-side");
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** sess-creation-from-server-side. Default: `enabled`. */
+    ::std::optional<bool> sess_creation_from_server_side() const { return flag_("sess-creation-from-server-side"); }
 };
+
+/** The words of `data-type` of `pem/protocol/diameter-avp`. A field gives them as a bigip::model::Word. */
+enum class ProtocolDiameterAvpDataType {
+    enumerated,  /**< `enumerated` */
+    float32,     /**< `float32` */
+    float64,     /**< `float64` */
+    grouped,     /**< `grouped` */
+    integer32,   /**< `integer32` */
+    integer64,   /**< `integer64` */
+    octetstring, /**< `octetstring` */
+    rat_type,    /**< `rat-type` */
+    time,        /**< `time` */
+    unsigned32,  /**< `unsigned32` */
+    unsigned64,  /**< `unsigned64` */
+    utf8string,  /**< `utf8string` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 12> catalogue_words(ProtocolDiameterAvpDataType) noexcept {
+    return {{"enumerated", "float32", "float64", "grouped", "integer32", "integer64", "octetstring", "rat-type", "time",
+             "unsigned32", "unsigned64", "utf8string"}};
+}
 
 /**
  * pem/protocol/diameter-avp.
@@ -640,11 +819,15 @@ class ProtocolDiameterAvp : public ::bigip::model::Typed<ProtocolDiameterAvp> {
     ProtocolDiameterAvp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolDiameterAvp>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** avp-code. Default: `1`. */
     ::std::optional<::std::int64_t> avp_code() const { return integer_("avp-code"); }
     /** data-type. Default: `octetstring`. */
-    ::std::optional<::std::string> data_type() const { return text_("data-type"); }
+    ::std::optional<::bigip::model::Word<ProtocolDiameterAvpDataType>> data_type() const {
+        return word_<ProtocolDiameterAvpDataType>("data-type");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** length. */
@@ -652,7 +835,9 @@ class ProtocolDiameterAvp : public ::bigip::model::Typed<ProtocolDiameterAvp> {
     /** parent-avp. */
     ::std::optional<::std::string> parent_avp() const { return text_("parent-avp"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** vendor-id. */
     ::std::optional<::std::int64_t> vendor_id() const { return integer_("vendor-id"); }
 };
@@ -688,12 +873,29 @@ class ProtocolProfileGx : public ::bigip::model::Typed<ProtocolProfileGx> {
     ProtocolProfileGx(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolProfileGx>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `subscriber-id-type` of `pem/protocol/profile/radius`. A field gives them as a bigip::model::Word. */
+enum class ProtocolProfileRadiusSubscriberIdType {
+    e164,        /**< `e164` */
+    imsi,        /**< `imsi` */
+    nai,         /**< `nai` */
+    private_,    /**< `private` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ProtocolProfileRadiusSubscriberIdType) noexcept {
+    return {{"e164", "imsi", "nai", "private"}};
+}
 
 /**
  * pem/protocol/profile/radius.
@@ -710,14 +912,39 @@ class ProtocolProfileRadius : public ::bigip::model::Typed<ProtocolProfileRadius
     ProtocolProfileRadius(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolProfileRadius>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** subscriber-id-type. Default: `e164`. */
-    ::std::optional<::std::string> subscriber_id_type() const { return text_("subscriber-id-type"); }
+    ::std::optional<::bigip::model::Word<ProtocolProfileRadiusSubscriberIdType>> subscriber_id_type() const {
+        return word_<ProtocolProfileRadiusSubscriberIdType>("subscriber-id-type");
+    }
 };
+
+/** The words of `data-type` of `pem/protocol/radius-avp`. A field gives them as a bigip::model::Word. */
+enum class ProtocolRadiusAvpDataType {
+    n3gpp_rat_type,           /**< `3gpp-rat-type` */
+    n3gpp_user_location_info, /**< `3gpp-user-location-info` */
+    integer,                  /**< `integer` */
+    ipaddr,                   /**< `ipaddr` */
+    ipv6addr,                 /**< `ipv6addr` */
+    ipv6prefix,               /**< `ipv6prefix` */
+    octet,                    /**< `octet` */
+    string,                   /**< `string` */
+    time,                     /**< `time` */
+    unrecognised              /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 9> catalogue_words(ProtocolRadiusAvpDataType) noexcept {
+    return {{"3gpp-rat-type", "3gpp-user-location-info", "integer", "ipaddr", "ipv6addr", "ipv6prefix", "octet",
+             "string", "time"}};
+}
 
 /**
  * pem/protocol/radius-avp.
@@ -734,9 +961,13 @@ class ProtocolRadiusAvp : public ::bigip::model::Typed<ProtocolRadiusAvp> {
     ProtocolRadiusAvp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolRadiusAvp>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** data-type. Default: `string`. */
-    ::std::optional<::std::string> data_type() const { return text_("data-type"); }
+    ::std::optional<::bigip::model::Word<ProtocolRadiusAvpDataType>> data_type() const {
+        return word_<ProtocolRadiusAvpDataType>("data-type");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** max-length. Default: `253`. */
@@ -744,7 +975,9 @@ class ProtocolRadiusAvp : public ::bigip::model::Typed<ProtocolRadiusAvp> {
     /** min-length. Default: `1`. */
     ::std::optional<::std::int64_t> min_length() const { return integer_("min-length"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** type. Default: `1`. */
     ::std::optional<::std::int64_t> type() const { return integer_("type"); }
     /** vendor-id. */
@@ -752,6 +985,19 @@ class ProtocolRadiusAvp : public ::bigip::model::Typed<ProtocolRadiusAvp> {
     /** vendor-type. */
     ::std::optional<::std::int64_t> vendor_type() const { return integer_("vendor-type"); }
 };
+
+/** The words of `default-breach-action` of `pem/quota-mgmt/rating-group`. A field gives them as a bigip::model::Word.
+ */
+enum class QuotaMgmtRatingGroupDefaultBreachAction {
+    terminate,   /**< `terminate` */
+    allow,       /**< `allow` */
+    redirect,    /**< `redirect` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(QuotaMgmtRatingGroupDefaultBreachAction) noexcept {
+    return {{"terminate", "allow", "redirect"}};
+}
 
 /**
  * pem/quota-mgmt/rating-group.
@@ -768,7 +1014,9 @@ class QuotaMgmtRatingGroup : public ::bigip::model::Typed<QuotaMgmtRatingGroup> 
     QuotaMgmtRatingGroup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<QuotaMgmtRatingGroup>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** default-forwarding-endpoint. */
     ::std::optional<::std::string> default_forwarding_endpoint() const { return text_("default-forwarding-endpoint"); }
     /** default-quota-breach-action. Default: `terminate`. */
@@ -784,11 +1032,17 @@ class QuotaMgmtRatingGroup : public ::bigip::model::Typed<QuotaMgmtRatingGroup> 
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** rating-group-id. */
     ::std::optional<::std::int64_t> rating_group_id() const { return integer_("rating-group-id"); }
     /** request-on-install. Default: `no`. */
-    ::std::optional<::std::string> request_on_install() const { return text_("request-on-install"); }
+    ::std::optional<bool> request_on_install() const { return flag_("request-on-install"); }
+    /** default-breach-action. */
+    ::std::optional<::bigip::model::Word<QuotaMgmtRatingGroupDefaultBreachAction>> default_breach_action() const {
+        return word_<QuotaMgmtRatingGroupDefaultBreachAction>("default-breach-action");
+    }
 };
 
 /**
@@ -806,13 +1060,17 @@ class ReportingFormatScript : public ::bigip::model::Typed<ReportingFormatScript
     ReportingFormatScript(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ReportingFormatScript>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** definition. */
     ::std::optional<::std::string> definition() const { return text_("definition"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -830,9 +1088,13 @@ class ServiceChainEndpoint : public ::bigip::model::Typed<ServiceChainEndpoint> 
     ServiceChainEndpoint(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ServiceChainEndpoint>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -1143,6 +1405,23 @@ class StatsTethering : public ::bigip::model::Typed<StatsTethering> {
         : ::bigip::model::Typed<StatsTethering>(::std::move(view), observation) {}
 };
 
+/** The words of `subscriber-id-type` of `pem/subscriber`. A field gives them as a bigip::model::Word. */
+enum class SubscriberSubscriberIdType {
+    dhcp,        /**< `dhcp` */
+    dhcp_custom, /**< `dhcp-custom` */
+    e164,        /**< `e164` */
+    imsi,        /**< `imsi` */
+    mac_address, /**< `mac-address` */
+    mac_dhcp,    /**< `mac-dhcp` */
+    nai,         /**< `nai` */
+    private_,    /**< `private` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(SubscriberSubscriberIdType) noexcept {
+    return {{"dhcp", "dhcp-custom", "e164", "imsi", "mac-address", "mac-dhcp", "nai", "private"}};
+}
+
 /**
  * pem/subscriber.
  *
@@ -1158,18 +1437,44 @@ class Subscriber : public ::bigip::model::Typed<Subscriber> {
     Subscriber(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Subscriber>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** ip-address-list. */
-    ::std::optional<::std::string> ip_address_list() const { return text_("ip-address-list"); }
+    ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Address>>> ip_address_list() const {
+        return list_<::bigip::model::ValueOrText<::bigip::Address>>("ip-address-list");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** subscriber-id-type. Default: `imsi`. */
-    ::std::optional<::std::string> subscriber_id_type() const { return text_("subscriber-id-type"); }
+    ::std::optional<::bigip::model::Word<SubscriberSubscriberIdType>> subscriber_id_type() const {
+        return word_<SubscriberSubscriberIdType>("subscriber-id-type");
+    }
     /** policies. */
     ::bigip::model::Links<::bigip::model::pem::Policy> policies() const {
         return links_<::bigip::model::pem::Policy>("policies");
     }
 };
+
+/** The words of `well-known-attr-id` of `pem/subscriber-attribute`. A field gives them as a bigip::model::Word. */
+enum class SubscriberAttributeWellKnownAttrId {
+    called_station_id,  /**< `called-station-id` */
+    calling_station_id, /**< `calling-station-id` */
+    imeisv,             /**< `imeisv` */
+    imsi,               /**< `imsi` */
+    ipaddr,             /**< `ipaddr` */
+    not_defined,        /**< `not-defined` */
+    subs_id,            /**< `subs-id` */
+    user_location_info, /**< `user-location-info` */
+    unrecognised        /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(SubscriberAttributeWellKnownAttrId) noexcept {
+    return {{"called-station-id", "calling-station-id", "imeisv", "imsi", "ipaddr", "not-defined", "subs-id",
+             "user-location-info"}};
+}
 
 /**
  * pem/subscriber-attribute.
@@ -1186,17 +1491,25 @@ class SubscriberAttribute : public ::bigip::model::Typed<SubscriberAttribute> {
     SubscriberAttribute(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SubscriberAttribute>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** export. Default: `enabled`. */
-    ::std::optional<::std::string> export_() const { return text_("export"); }
+    ::std::optional<bool> export_() const { return flag_("export"); }
     /** tm-import. Default: `enabled`. */
     ::std::optional<::std::string> tm_import() const { return text_("tm-import"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** well-known-attr-id. Default: `not-defined`. */
-    ::std::optional<::std::string> well_known_attr_id() const { return text_("well-known-attr-id"); }
+    ::std::optional<::bigip::model::Word<SubscriberAttributeWellKnownAttrId>> well_known_attr_id() const {
+        return word_<SubscriberAttributeWellKnownAttrId>("well-known-attr-id");
+    }
+    /** import. */
+    ::std::optional<bool> import() const { return flag_("import"); }
 };
 
 /**

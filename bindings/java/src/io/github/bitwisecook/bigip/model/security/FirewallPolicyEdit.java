@@ -54,7 +54,8 @@ public final class FirewallPolicyEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyEdit setAppService(String value) {
+    public FirewallPolicyEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -117,7 +118,8 @@ public final class FirewallPolicyEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyEdit setTmPartition(String value) {
+    public FirewallPolicyEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }

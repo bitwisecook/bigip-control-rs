@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -40,23 +42,47 @@ public final class MonitorSip extends TypedObject implements Named<MonitorSip> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * cert.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cert() {
-        return readText("cert");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> cert() {
+        return certLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #cert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> certLink() {
+        return readLink("cert", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
@@ -77,8 +103,8 @@ public final class MonitorSip extends TypedObject implements Named<MonitorSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> compatibility() {
-        return readText("compatibility");
+    public Optional<Boolean> compatibility() {
+        return readFlag("compatibility");
     }
 
     /**
@@ -88,19 +114,30 @@ public final class MonitorSip extends TypedObject implements Named<MonitorSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> debug() {
-        return readText("debug");
+    public Optional<Boolean> debug() {
+        return readFlag("debug");
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<MonitorSip> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<MonitorSip>> defaultsFromLink() {
+        return readLink("defaults-from", MonitorSip.class);
     }
 
     /**
@@ -132,8 +169,8 @@ public final class MonitorSip extends TypedObject implements Named<MonitorSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> filter() {
-        return readText("filter");
+    public Optional<Filter> filter() {
+        return readWord("filter", Filter.values());
     }
 
     /**
@@ -143,8 +180,8 @@ public final class MonitorSip extends TypedObject implements Named<MonitorSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> filterNeg() {
-        return readText("filter-neg");
+    public Optional<FilterNeg> filterNeg() {
+        return readWord("filter-neg", FilterNeg.values());
     }
 
     /**
@@ -165,8 +202,8 @@ public final class MonitorSip extends TypedObject implements Named<MonitorSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignoreDownResponse() {
-        return readText("ignore-down-response");
+    public Optional<Boolean> ignoreDownResponse() {
+        return readFlag("ignore-down-response");
     }
 
     /**
@@ -183,12 +220,23 @@ public final class MonitorSip extends TypedObject implements Named<MonitorSip> {
     /**
      * key.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> key() {
-        return readText("key");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> key() {
+        return keyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #key}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> keyLink() {
+        return readLink("key", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
     }
 
     /**
@@ -198,19 +246,30 @@ public final class MonitorSip extends TypedObject implements Named<MonitorSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<Mode> mode() {
+        return readWord("mode", Mode.values());
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -244,5 +303,87 @@ public final class MonitorSip extends TypedObject implements Named<MonitorSip> {
      */
     public OptionalLong timeout() {
         return readInteger("timeout");
+    }
+
+    /**
+     * username.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> username() {
+        return readText("username");
+    }
+
+    /** The words of <code>filter</code>. */
+    public enum Filter implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>status</code>. */
+        STATUS("status"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Filter(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>filter-neg</code>. */
+    public enum FilterNeg implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>status</code>. */
+        STATUS("status"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FilterNeg(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mode</code>. */
+    public enum Mode implements Word {
+        /** <code>sips</code>. */
+        SIPS("sips"),
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        /** <code>tls</code>. */
+        TLS("tls"),
+        /** <code>udp</code>. */
+        UDP("udp"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Mode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -66,7 +66,8 @@ public final class DataGroupExternalEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public DataGroupExternalEdit setAppService(String value) {
+    public DataGroupExternalEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -108,7 +109,8 @@ public final class DataGroupExternalEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public DataGroupExternalEdit setTmPartition(String value) {
+    public DataGroupExternalEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -129,7 +131,7 @@ public final class DataGroupExternalEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public DataGroupExternalEdit setType(String value) {
+    public DataGroupExternalEdit setType(DataGroupExternal.Type value) {
         change("type", value);
         return this;
     }

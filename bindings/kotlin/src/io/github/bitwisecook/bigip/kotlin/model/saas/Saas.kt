@@ -10,8 +10,9 @@
 
 package io.github.bitwisecook.bigip.kotlin.model.saas
 
-import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.NumberOrWord
 import io.github.bitwisecook.bigip.model.saas.ApAiProfile
 import io.github.bitwisecook.bigip.model.saas.ApAiProfileProtectedEndpoint
 import io.github.bitwisecook.bigip.model.saas.AtiProfile
@@ -23,11 +24,11 @@ import io.github.bitwisecook.bigip.model.saas.BdProfileRedirectResponse
 import io.github.bitwisecook.bigip.model.saas.CsdProfile
 
 /** account-protection. */
-val ApAiProfile.accountProtection: String?
+val ApAiProfile.accountProtection: Boolean?
     get() = accountProtection().orElse(null)
 
 /** add-connecting-ip. */
-val ApAiProfile.addConnectingIp: String?
+val ApAiProfile.addConnectingIp: Boolean?
     get() = addConnectingIp().orElse(null)
 
 /** ai-header-name. */
@@ -38,8 +39,16 @@ val ApAiProfile.aiHeaderName: String?
 val ApAiProfile.apHeaderName: String?
     get() = apHeaderName().orElse(null)
 
+/** app-service. */
+val ApAiProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ApAiProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** authentication-intelligence. */
-val ApAiProfile.authenticationIntelligence: String?
+val ApAiProfile.authenticationIntelligence: Boolean?
     get() = authenticationIntelligence().orElse(null)
 
 /** block-response-body. */
@@ -47,8 +56,8 @@ val ApAiProfile.blockResponseBody: String?
     get() = blockResponseBody().orElse(null)
 
 /** block-response-code. */
-val ApAiProfile.blockResponseCode: Long?
-    get() = blockResponseCode().orNull()
+val ApAiProfile.blockResponseCode: NumberOrWord?
+    get() = blockResponseCode().orElse(null)
 
 /** block-response-content-type. */
 val ApAiProfile.blockResponseContentType: String?
@@ -58,9 +67,37 @@ val ApAiProfile.blockResponseContentType: String?
 val ApAiProfile.connectingIpHeader: String?
     get() = connectingIpHeader().orElse(null)
 
+/** customer-id. */
+val ApAiProfile.customerId: String?
+    get() = customerId().orElse(null)
+
 /** decrypt-cookie. */
-val ApAiProfile.decryptCookie: String?
+val ApAiProfile.decryptCookie: Boolean?
     get() = decryptCookie().orElse(null)
+
+/** defaults-from. */
+val ApAiProfile.defaultsFrom: ApAiProfile?
+    get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ApAiProfile.defaultsFromLink: Link<ApAiProfile>?
+    get() = defaultsFromLink().orElse(null)
+
+/** description. */
+val ApAiProfile.description: String?
+    get() = description().orElse(null)
+
+/** domain-pool. */
+val ApAiProfile.domainPool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = domainPool().orElse(null)
+
+/** The link of [domainPool], with the name of its target. It does not follow the link. */
+val ApAiProfile.domainPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = domainPoolLink().orElse(null)
+
+/** encryption-key. */
+val ApAiProfile.encryptionKey: String?
+    get() = encryptionKey().orElse(null)
 
 /** gui-advanced. */
 val ApAiProfile.guiAdvanced: String?
@@ -70,21 +107,45 @@ val ApAiProfile.guiAdvanced: String?
 val ApAiProfile.hostname: String?
     get() = hostname().orElse(null)
 
+/** irules. */
+val ApAiProfile.irules: Links<io.github.bitwisecook.bigip.model.ltm.Rule>
+    get() = irules()
+
+/** ivs-ssl. */
+val ApAiProfile.ivsSsl: io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl?
+    get() = ivsSsl().orElse(null)
+
+/** The link of [ivsSsl], with the name of its target. It does not follow the link. */
+val ApAiProfile.ivsSslLink: Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>?
+    get() = ivsSslLink().orElse(null)
+
+/** js-inject-exclude-paths. */
+val ApAiProfile.jsInjectExcludePaths: List<String>?
+    get() = jsInjectExcludePaths().orElse(null)
+
 /** js-inject-exclude-paths-enable. */
-val ApAiProfile.jsInjectExcludePathsEnable: String?
+val ApAiProfile.jsInjectExcludePathsEnable: Boolean?
     get() = jsInjectExcludePathsEnable().orElse(null)
 
+/** js-inject-include-paths. */
+val ApAiProfile.jsInjectIncludePaths: List<String>?
+    get() = jsInjectIncludePaths().orElse(null)
+
 /** js-inject-include-paths-enable. */
-val ApAiProfile.jsInjectIncludePathsEnable: String?
+val ApAiProfile.jsInjectIncludePathsEnable: Boolean?
     get() = jsInjectIncludePathsEnable().orElse(null)
 
 /** js-inject-location. */
-val ApAiProfile.jsInjectLocation: String?
+val ApAiProfile.jsInjectLocation: ApAiProfile.JsInjectLocation?
     get() = jsInjectLocation().orElse(null)
 
 /** js-inject-script-attribute. */
-val ApAiProfile.jsInjectScriptAttribute: String?
+val ApAiProfile.jsInjectScriptAttribute: ApAiProfile.JsInjectScriptAttribute?
     get() = jsInjectScriptAttribute().orElse(null)
+
+/** js-path. */
+val ApAiProfile.jsPath: String?
+    get() = jsPath().orElse(null)
 
 /** protected-endpoints. */
 val ApAiProfile.protectedEndpoints: Map<String, ApAiProfileProtectedEndpoint>
@@ -94,53 +155,163 @@ val ApAiProfile.protectedEndpoints: Map<String, ApAiProfileProtectedEndpoint>
 val ApAiProfile.proxyDestination: String?
     get() = proxyDestination().orElse(null)
 
+/** proxy-pool. */
+val ApAiProfile.proxyPool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = proxyPool().orElse(null)
+
+/** The link of [proxyPool], with the name of its target. It does not follow the link. */
+val ApAiProfile.proxyPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = proxyPoolLink().orElse(null)
+
+/** proxy-username. */
+val ApAiProfile.proxyUsername: String?
+    get() = proxyUsername().orElse(null)
+
 /** recommendation-cookie-name. */
 val ApAiProfile.recommendationCookieName: String?
     get() = recommendationCookieName().orElse(null)
 
+/** redirect-path. */
+val ApAiProfile.redirectPath: String?
+    get() = redirectPath().orElse(null)
+
 /** redirect-response-code. */
-val ApAiProfile.redirectResponseCode: Long?
-    get() = redirectResponseCode().orNull()
+val ApAiProfile.redirectResponseCode: NumberOrWord?
+    get() = redirectResponseCode().orElse(null)
 
 /** telemetry-path. */
 val ApAiProfile.telemetryPath: String?
     get() = telemetryPath().orElse(null)
 
 /** use-proxy-server. */
-val ApAiProfile.useProxyServer: String?
+val ApAiProfile.useProxyServer: Boolean?
     get() = useProxyServer().orElse(null)
 
 /** use-sni. */
-val ApAiProfile.useSni: String?
+val ApAiProfile.useSni: Boolean?
     get() = useSni().orElse(null)
 
+/** ai-endpoint. */
+val ApAiProfileProtectedEndpoint.aiEndpoint: Boolean?
+    get() = aiEndpoint().orElse(null)
+
+/** ap-endpoint. */
+val ApAiProfileProtectedEndpoint.apEndpoint: Boolean?
+    get() = apEndpoint().orElse(null)
+
+/** app-service. */
+val ApAiProfileProtectedEndpoint.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ApAiProfileProtectedEndpoint.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** enforcement-mode. */
+val ApAiProfileProtectedEndpoint.enforcementMode: ApAiProfileProtectedEndpoint.EnforcementMode?
+    get() = enforcementMode().orElse(null)
+
+/** host. */
+val ApAiProfileProtectedEndpoint.host: String?
+    get() = host().orElse(null)
+
+/** max-cookie-age. */
+val ApAiProfileProtectedEndpoint.maxCookieAge: NumberOrWord?
+    get() = maxCookieAge().orElse(null)
+
+/** mitigate-malformed-cookie. */
+val ApAiProfileProtectedEndpoint.mitigateMalformedCookie: Boolean?
+    get() = mitigateMalformedCookie().orElse(null)
+
+/** mitigate-max-cookie-age. */
+val ApAiProfileProtectedEndpoint.mitigateMaxCookieAge: Boolean?
+    get() = mitigateMaxCookieAge().orElse(null)
+
+/** mitigate-missing-cookie. */
+val ApAiProfileProtectedEndpoint.mitigateMissingCookie: Boolean?
+    get() = mitigateMissingCookie().orElse(null)
+
+/** mitigation-action. */
+val ApAiProfileProtectedEndpoint.mitigationAction: ApAiProfileProtectedEndpoint.MitigationAction?
+    get() = mitigationAction().orElse(null)
+
+/** path. */
+val ApAiProfileProtectedEndpoint.path: String?
+    get() = path().orElse(null)
+
 /** api-svc-add-connecting-ip. */
-val AtiProfile.apiSvcAddConnectingIp: String?
+val AtiProfile.apiSvcAddConnectingIp: Boolean?
     get() = apiSvcAddConnectingIp().orElse(null)
 
 /** api-svc-connecting-ip-header. */
 val AtiProfile.apiSvcConnectingIpHeader: String?
     get() = apiSvcConnectingIpHeader().orElse(null)
 
+/** api-svc-domain-pool. */
+val AtiProfile.apiSvcDomainPool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = apiSvcDomainPool().orElse(null)
+
+/** The link of [apiSvcDomainPool], with the name of its target. It does not follow the link. */
+val AtiProfile.apiSvcDomainPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = apiSvcDomainPoolLink().orElse(null)
+
 /** api-svc-hostname. */
 val AtiProfile.apiSvcHostname: String?
     get() = apiSvcHostname().orElse(null)
+
+/** api-svc-ivs-ssl. */
+val AtiProfile.apiSvcIvsSsl: io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl?
+    get() = apiSvcIvsSsl().orElse(null)
+
+/** The link of [apiSvcIvsSsl], with the name of its target. It does not follow the link. */
+val AtiProfile.apiSvcIvsSslLink: Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>?
+    get() = apiSvcIvsSslLink().orElse(null)
+
+/** api-svc-js-path. */
+val AtiProfile.apiSvcJsPath: String?
+    get() = apiSvcJsPath().orElse(null)
 
 /** api-svc-telemetry-path. */
 val AtiProfile.apiSvcTelemetryPath: String?
     get() = apiSvcTelemetryPath().orElse(null)
 
 /** api-svc-use-sni. */
-val AtiProfile.apiSvcUseSni: String?
+val AtiProfile.apiSvcUseSni: Boolean?
     get() = apiSvcUseSni().orElse(null)
 
+/** app-service. */
+val AtiProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AtiProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** bas-domain-pool. */
+val AtiProfile.basDomainPool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = basDomainPool().orElse(null)
+
+/** The link of [basDomainPool], with the name of its target. It does not follow the link. */
+val AtiProfile.basDomainPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = basDomainPoolLink().orElse(null)
+
 /** bas-enable. */
-val AtiProfile.basEnable: String?
+val AtiProfile.basEnable: Boolean?
     get() = basEnable().orElse(null)
 
 /** bas-hostname. */
 val AtiProfile.basHostname: String?
     get() = basHostname().orElse(null)
+
+/** bas-ivs-ssl. */
+val AtiProfile.basIvsSsl: io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl?
+    get() = basIvsSsl().orElse(null)
+
+/** The link of [basIvsSsl], with the name of its target. It does not follow the link. */
+val AtiProfile.basIvsSslLink: Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>?
+    get() = basIvsSslLink().orElse(null)
 
 /** bas-proxy-destination. */
 val AtiProfile.basProxyDestination: String?
@@ -150,40 +321,108 @@ val AtiProfile.basProxyDestination: String?
 val AtiProfile.basTelemetryPath: String?
     get() = basTelemetryPath().orElse(null)
 
+/** customer-id. */
+val AtiProfile.customerId: String?
+    get() = customerId().orElse(null)
+
+/** defaults-from. */
+val AtiProfile.defaultsFrom: AtiProfile?
+    get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val AtiProfile.defaultsFromLink: Link<AtiProfile>?
+    get() = defaultsFromLink().orElse(null)
+
+/** description. */
+val AtiProfile.description: String?
+    get() = description().orElse(null)
+
 /** gui-advanced. */
 val AtiProfile.guiAdvanced: String?
     get() = guiAdvanced().orElse(null)
 
+/** irules. */
+val AtiProfile.irules: Links<io.github.bitwisecook.bigip.model.ltm.Rule>
+    get() = irules()
+
+/** js-inject-exclude-paths. */
+val AtiProfile.jsInjectExcludePaths: List<String>?
+    get() = jsInjectExcludePaths().orElse(null)
+
 /** js-inject-exclude-paths-enable. */
-val AtiProfile.jsInjectExcludePathsEnable: String?
+val AtiProfile.jsInjectExcludePathsEnable: Boolean?
     get() = jsInjectExcludePathsEnable().orElse(null)
 
+/** js-inject-include-paths. */
+val AtiProfile.jsInjectIncludePaths: List<String>?
+    get() = jsInjectIncludePaths().orElse(null)
+
 /** js-inject-include-paths-enable. */
-val AtiProfile.jsInjectIncludePathsEnable: String?
+val AtiProfile.jsInjectIncludePathsEnable: Boolean?
     get() = jsInjectIncludePathsEnable().orElse(null)
 
 /** js-inject-location. */
-val AtiProfile.jsInjectLocation: String?
+val AtiProfile.jsInjectLocation: AtiProfile.JsInjectLocation?
     get() = jsInjectLocation().orElse(null)
 
 /** js-inject-script-attribute. */
-val AtiProfile.jsInjectScriptAttribute: String?
+val AtiProfile.jsInjectScriptAttribute: AtiProfile.JsInjectScriptAttribute?
     get() = jsInjectScriptAttribute().orElse(null)
 
 /** proxy-destination. */
 val AtiProfile.proxyDestination: String?
     get() = proxyDestination().orElse(null)
 
+/** proxy-pool. */
+val AtiProfile.proxyPool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = proxyPool().orElse(null)
+
+/** The link of [proxyPool], with the name of its target. It does not follow the link. */
+val AtiProfile.proxyPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = proxyPoolLink().orElse(null)
+
+/** proxy-username. */
+val AtiProfile.proxyUsername: String?
+    get() = proxyUsername().orElse(null)
+
 /** use-proxy-server. */
-val AtiProfile.useProxyServer: String?
+val AtiProfile.useProxyServer: Boolean?
     get() = useProxyServer().orElse(null)
+
+/** allow-headers. */
+val BdProfile.allowHeaders: List<String>?
+    get() = allowHeaders().orElse(null)
+
+/** allow-ip-addresses. */
+val BdProfile.allowIpAddresses: List<String>?
+    get() = allowIpAddresses().orElse(null)
+
+/** api-auth-key. */
+val BdProfile.apiAuthKey: String?
+    get() = apiAuthKey().orElse(null)
 
 /** api-hostname. */
 val BdProfile.apiHostname: String?
     get() = apiHostname().orElse(null)
 
+/** api-key. */
+val BdProfile.apiKey: String?
+    get() = apiKey().orElse(null)
+
+/** app-service. */
+val BdProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BdProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** application-id. */
+val BdProfile.applicationId: String?
+    get() = applicationId().orElse(null)
+
 /** bigip-handles-js-injections. */
-val BdProfile.bigipHandlesJsInjections: String?
+val BdProfile.bigipHandlesJsInjections: Boolean?
     get() = bigipHandlesJsInjections().orElse(null)
 
 /** block-response-body. */
@@ -191,8 +430,8 @@ val BdProfile.blockResponseBody: String?
     get() = blockResponseBody().orElse(null)
 
 /** block-response-code. */
-val BdProfile.blockResponseCode: Long?
-    get() = blockResponseCode().orNull()
+val BdProfile.blockResponseCode: NumberOrWord?
+    get() = blockResponseCode().orElse(null)
 
 /** block-response-content-type. */
 val BdProfile.blockResponseContentType: String?
@@ -203,39 +442,79 @@ val BdProfile.blockResponses: Map<String, BdProfileBlockResponse>
     get() = blockResponses()
 
 /** cors-support. */
-val BdProfile.corsSupport: String?
+val BdProfile.corsSupport: Boolean?
     get() = corsSupport().orElse(null)
 
+/** custom-client-ip. */
+val BdProfile.customClientIp: String?
+    get() = customClientIp().orElse(null)
+
+/** dashboard-link. */
+val BdProfile.dashboardLink: String?
+    get() = dashboardLink().orElse(null)
+
+/** defaults-from. */
+val BdProfile.defaultsFrom: BdProfile?
+    get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val BdProfile.defaultsFromLink: Link<BdProfile>?
+    get() = defaultsFromLink().orElse(null)
+
 /** deployment-environment. */
-val BdProfile.deploymentEnvironment: String?
+val BdProfile.deploymentEnvironment: BdProfile.DeploymentEnvironment?
     get() = deploymentEnvironment().orElse(null)
 
+/** description. */
+val BdProfile.description: String?
+    get() = description().orElse(null)
+
 /** exclude-js-injection-from-specific-url. */
-val BdProfile.excludeJsInjectionFromSpecificUrl: String?
+val BdProfile.excludeJsInjectionFromSpecificUrl: Boolean?
     get() = excludeJsInjectionFromSpecificUrl().orElse(null)
 
+/** header-name. */
+val BdProfile.headerName: String?
+    get() = headerName().orElse(null)
+
+/** header-value. */
+val BdProfile.headerValue: String?
+    get() = headerValue().orElse(null)
+
 /** include-post-body. */
-val BdProfile.includePostBody: String?
+val BdProfile.includePostBody: Boolean?
     get() = includePostBody().orElse(null)
 
 /** inject-js-in-specific-url. */
-val BdProfile.injectJsInSpecificUrl: String?
+val BdProfile.injectJsInSpecificUrl: Boolean?
     get() = injectJsInSpecificUrl().orElse(null)
 
 /** inject-telemetry-js-in-body-tag. */
-val BdProfile.injectTelemetryJsInBodyTag: String?
+val BdProfile.injectTelemetryJsInBodyTag: Boolean?
     get() = injectTelemetryJsInBodyTag().orElse(null)
 
+/** irules. */
+val BdProfile.irules: Links<io.github.bitwisecook.bigip.model.ltm.Rule>
+    get() = irules()
+
+/** js-inject-exclude-paths. */
+val BdProfile.jsInjectExcludePaths: List<String>?
+    get() = jsInjectExcludePaths().orElse(null)
+
+/** js-inject-include-paths. */
+val BdProfile.jsInjectIncludePaths: List<String>?
+    get() = jsInjectIncludePaths().orElse(null)
+
 /** js-mode. */
-val BdProfile.jsMode: String?
+val BdProfile.jsMode: BdProfile.JsMode?
     get() = jsMode().orElse(null)
 
 /** location-for-shape-js-injection. */
-val BdProfile.locationForShapeJsInjection: String?
+val BdProfile.locationForShapeJsInjection: BdProfile.LocationForShapeJsInjection?
     get() = locationForShapeJsInjection().orElse(null)
 
 /** log-level. */
-val BdProfile.logLevel: String?
+val BdProfile.logLevel: BdProfile.LogLevel?
     get() = logLevel().orElse(null)
 
 /** log-publisher. */
@@ -247,7 +526,7 @@ val BdProfile.logPublisherLink: Link<io.github.bitwisecook.bigip.model.sys.LogCo
     get() = logPublisherLink().orElse(null)
 
 /** mitigation-handler. */
-val BdProfile.mitigationHandler: String?
+val BdProfile.mitigationHandler: BdProfile.MitigationHandler?
     get() = mitigationHandler().orElse(null)
 
 /** mobile-api-hostname. */
@@ -255,7 +534,7 @@ val BdProfile.mobileApiHostname: String?
     get() = mobileApiHostname().orElse(null)
 
 /** mobile-applications-in-scope. */
-val BdProfile.mobileApplicationsInScope: String?
+val BdProfile.mobileApplicationsInScope: Boolean?
     get() = mobileApplicationsInScope().orElse(null)
 
 /** mobile-block-response-body. */
@@ -263,24 +542,36 @@ val BdProfile.mobileBlockResponseBody: String?
     get() = mobileBlockResponseBody().orElse(null)
 
 /** mobile-block-response-code. */
-val BdProfile.mobileBlockResponseCode: Long?
-    get() = mobileBlockResponseCode().orNull()
+val BdProfile.mobileBlockResponseCode: NumberOrWord?
+    get() = mobileBlockResponseCode().orElse(null)
 
 /** mobile-block-response-content-type. */
 val BdProfile.mobileBlockResponseContentType: String?
     get() = mobileBlockResponseContentType().orElse(null)
 
+/** mobile-identifier-body-keywords. */
+val BdProfile.mobileIdentifierBodyKeywords: List<String>?
+    get() = mobileIdentifierBodyKeywords().orElse(null)
+
+/** mobile-identifier-request-headers. */
+val BdProfile.mobileIdentifierRequestHeaders: List<String>?
+    get() = mobileIdentifierRequestHeaders().orElse(null)
+
 /** mobile-include-post-body. */
-val BdProfile.mobileIncludePostBody: String?
+val BdProfile.mobileIncludePostBody: Boolean?
     get() = mobileIncludePostBody().orElse(null)
 
 /** mobile-mitigation-handler. */
-val BdProfile.mobileMitigationHandler: String?
+val BdProfile.mobileMitigationHandler: BdProfile.MobileMitigationHandler?
     get() = mobileMitigationHandler().orElse(null)
 
 /** mobile-protected-endpoints. */
 val BdProfile.mobileProtectedEndpoints: Map<String, BdProfileMobileProtectedEndpoint>
     get() = mobileProtectedEndpoints()
+
+/** mobile-proxy-shape-endpoint-url. */
+val BdProfile.mobileProxyShapeEndpointUrl: String?
+    get() = mobileProxyShapeEndpointUrl().orElse(null)
 
 /** mobile-sdk-config-fetch-url-android. */
 val BdProfile.mobileSdkConfigFetchUrlAndroid: String?
@@ -290,101 +581,387 @@ val BdProfile.mobileSdkConfigFetchUrlAndroid: String?
 val BdProfile.mobileSdkConfigFetchUrlIos: String?
     get() = mobileSdkConfigFetchUrlIos().orElse(null)
 
+/** mobile-sdk-reload-header-name. */
+val BdProfile.mobileSdkReloadHeaderName: String?
+    get() = mobileSdkReloadHeaderName().orElse(null)
+
+/** mobile-shape-protection-pool. */
+val BdProfile.mobileShapeProtectionPool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = mobileShapeProtectionPool().orElse(null)
+
+/**
+ * The link of [mobileShapeProtectionPool], with the name of its target. It does not follow the
+ * link.
+ */
+val BdProfile.mobileShapeProtectionPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = mobileShapeProtectionPoolLink().orElse(null)
+
+/** mobile-telemetry-header-prefix. */
+val BdProfile.mobileTelemetryHeaderPrefix: String?
+    get() = mobileTelemetryHeaderPrefix().orElse(null)
+
+/** pool-cookie-persistence. */
+val BdProfile.poolCookiePersistence: Boolean?
+    get() = poolCookiePersistence().orElse(null)
+
 /** protected-endpoints. */
 val BdProfile.protectedEndpoints: Map<String, BdProfileProtectedEndpoint>
     get() = protectedEndpoints()
 
+/** proxy-pool. */
+val BdProfile.proxyPool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = proxyPool().orElse(null)
+
+/** The link of [proxyPool], with the name of its target. It does not follow the link. */
+val BdProfile.proxyPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = proxyPoolLink().orElse(null)
+
+/** proxy-shape-endpoint-url. */
+val BdProfile.proxyShapeEndpointUrl: String?
+    get() = proxyShapeEndpointUrl().orElse(null)
+
+/** proxy-username. */
+val BdProfile.proxyUsername: String?
+    get() = proxyUsername().orElse(null)
+
+/** redirect-path. */
+val BdProfile.redirectPath: String?
+    get() = redirectPath().orElse(null)
+
 /** redirect-response-code. */
-val BdProfile.redirectResponseCode: Long?
-    get() = redirectResponseCode().orNull()
+val BdProfile.redirectResponseCode: NumberOrWord?
+    get() = redirectResponseCode().orElse(null)
 
 /** redirect-responses. */
 val BdProfile.redirectResponses: Map<String, BdProfileRedirectResponse>
     get() = redirectResponses()
 
 /** report-transaction-result. */
-val BdProfile.reportTransactionResult: String?
+val BdProfile.reportTransactionResult: Boolean?
     get() = reportTransactionResult().orElse(null)
 
+/** rewrite-xff-header-with-connecting-ip. */
+val BdProfile.rewriteXffHeaderWithConnectingIp: Boolean?
+    get() = rewriteXffHeaderWithConnectingIp().orElse(null)
+
 /** service-level. */
-val BdProfile.serviceLevel: String?
+val BdProfile.serviceLevel: BdProfile.ServiceLevel?
     get() = serviceLevel().orElse(null)
 
 /** shape-api-response-timeout. */
-val BdProfile.shapeApiResponseTimeout: Long?
-    get() = shapeApiResponseTimeout().orNull()
+val BdProfile.shapeApiResponseTimeout: NumberOrWord?
+    get() = shapeApiResponseTimeout().orElse(null)
+
+/** shape-inference-header. */
+val BdProfile.shapeInferenceHeader: String?
+    get() = shapeInferenceHeader().orElse(null)
 
 /** shape-js-url-or-path. */
 val BdProfile.shapeJsUrlOrPath: String?
     get() = shapeJsUrlOrPath().orElse(null)
 
+/** shape-protection-pool. */
+val BdProfile.shapeProtectionPool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = shapeProtectionPool().orElse(null)
+
+/** The link of [shapeProtectionPool], with the name of its target. It does not follow the link. */
+val BdProfile.shapeProtectionPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = shapeProtectionPoolLink().orElse(null)
+
 /** source-of-client-ip-address. */
-val BdProfile.sourceOfClientIpAddress: String?
+val BdProfile.sourceOfClientIpAddress: BdProfile.SourceOfClientIpAddress?
     get() = sourceOfClientIpAddress().orElse(null)
+
+/** ssl-profile. */
+val BdProfile.sslProfile: io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl?
+    get() = sslProfile().orElse(null)
+
+/** The link of [sslProfile], with the name of its target. It does not follow the link. */
+val BdProfile.sslProfileLink: Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>?
+    get() = sslProfileLink().orElse(null)
 
 /** telemetry-header-prefix. */
 val BdProfile.telemetryHeaderPrefix: String?
     get() = telemetryHeaderPrefix().orElse(null)
 
 /** telemetry-request-body-size. */
-val BdProfile.telemetryRequestBodySize: Long?
-    get() = telemetryRequestBodySize().orNull()
+val BdProfile.telemetryRequestBodySize: NumberOrWord?
+    get() = telemetryRequestBodySize().orElse(null)
+
+/** tenant-id. */
+val BdProfile.tenantId: String?
+    get() = tenantId().orElse(null)
 
 /** tls-fingerprint. */
-val BdProfile.tlsFingerprint: String?
+val BdProfile.tlsFingerprint: Boolean?
     get() = tlsFingerprint().orElse(null)
 
 /** use-proxy. */
-val BdProfile.useProxy: String?
+val BdProfile.useProxy: Boolean?
     get() = useProxy().orElse(null)
 
 /** use-sni. */
-val BdProfile.useSni: String?
+val BdProfile.useSni: Boolean?
     get() = useSni().orElse(null)
 
 /** web-applications-in-scope. */
-val BdProfile.webApplicationsInScope: String?
+val BdProfile.webApplicationsInScope: Boolean?
     get() = webApplicationsInScope().orElse(null)
 
+/** app-service. */
+val BdProfileBlockResponse.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BdProfileBlockResponse.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** block-response-body. */
+val BdProfileBlockResponse.blockResponseBody: String?
+    get() = blockResponseBody().orElse(null)
+
+/** block-response-code. */
+val BdProfileBlockResponse.blockResponseCode: NumberOrWord?
+    get() = blockResponseCode().orElse(null)
+
+/** block-response-content-type. */
+val BdProfileBlockResponse.blockResponseContentType: String?
+    get() = blockResponseContentType().orElse(null)
+
+/** any-method. */
+val BdProfileMobileProtectedEndpoint.anyMethod: Boolean?
+    get() = anyMethod().orElse(null)
+
+/** app-service. */
+val BdProfileMobileProtectedEndpoint.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BdProfileMobileProtectedEndpoint.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** block-response-name. */
+val BdProfileMobileProtectedEndpoint.blockResponseName: String?
+    get() = blockResponseName().orElse(null)
+
+/** check-mobile-request-identifier. */
+val BdProfileMobileProtectedEndpoint.checkMobileRequestIdentifier:
+    BdProfileMobileProtectedEndpoint.CheckMobileRequestIdentifier?
+    get() = checkMobileRequestIdentifier().orElse(null)
+
+/** endpoint. */
+val BdProfileMobileProtectedEndpoint.endpoint: String?
+    get() = endpoint().orElse(null)
+
+/** get. */
+val BdProfileMobileProtectedEndpoint.get: Boolean?
+    get() = get().orElse(null)
+
+/** host. */
+val BdProfileMobileProtectedEndpoint.host: String?
+    get() = host().orElse(null)
+
+/** mitigation-action. */
+val BdProfileMobileProtectedEndpoint.mitigationAction:
+    BdProfileMobileProtectedEndpoint.MitigationAction?
+    get() = mitigationAction().orElse(null)
+
+/** post. */
+val BdProfileMobileProtectedEndpoint.post: Boolean?
+    get() = post().orElse(null)
+
+/** any-method. */
+val BdProfileProtectedEndpoint.anyMethod: Boolean?
+    get() = anyMethod().orElse(null)
+
+/** app-service. */
+val BdProfileProtectedEndpoint.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BdProfileProtectedEndpoint.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** block-response-name. */
+val BdProfileProtectedEndpoint.blockResponseName: String?
+    get() = blockResponseName().orElse(null)
+
+/** endpoint. */
+val BdProfileProtectedEndpoint.endpoint: String?
+    get() = endpoint().orElse(null)
+
+/** get-document. */
+val BdProfileProtectedEndpoint.getDocument: Boolean?
+    get() = getDocument().orElse(null)
+
+/** get-xhr-or-fetch. */
+val BdProfileProtectedEndpoint.getXhrOrFetch: Boolean?
+    get() = getXhrOrFetch().orElse(null)
+
+/** host. */
+val BdProfileProtectedEndpoint.host: String?
+    get() = host().orElse(null)
+
+/** mitigation-action. */
+val BdProfileProtectedEndpoint.mitigationAction: BdProfileProtectedEndpoint.MitigationAction?
+    get() = mitigationAction().orElse(null)
+
+/** post. */
+val BdProfileProtectedEndpoint.post: Boolean?
+    get() = post().orElse(null)
+
+/** put. */
+val BdProfileProtectedEndpoint.put: Boolean?
+    get() = put().orElse(null)
+
+/** redirect-response-name. */
+val BdProfileProtectedEndpoint.redirectResponseName: String?
+    get() = redirectResponseName().orElse(null)
+
+/** app-service. */
+val BdProfileRedirectResponse.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BdProfileRedirectResponse.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** redirect-path. */
+val BdProfileRedirectResponse.redirectPath: String?
+    get() = redirectPath().orElse(null)
+
+/** redirect-response-code. */
+val BdProfileRedirectResponse.redirectResponseCode: NumberOrWord?
+    get() = redirectResponseCode().orElse(null)
+
 /** add-connecting-ip. */
-val CsdProfile.addConnectingIp: String?
+val CsdProfile.addConnectingIp: Boolean?
     get() = addConnectingIp().orElse(null)
+
+/** api-domain-pool. */
+val CsdProfile.apiDomainPool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = apiDomainPool().orElse(null)
+
+/** The link of [apiDomainPool], with the name of its target. It does not follow the link. */
+val CsdProfile.apiDomainPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = apiDomainPoolLink().orElse(null)
 
 /** api-hostname. */
 val CsdProfile.apiHostname: String?
     get() = apiHostname().orElse(null)
 
+/** api-ivs-ssl. */
+val CsdProfile.apiIvsSsl: io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl?
+    get() = apiIvsSsl().orElse(null)
+
+/** The link of [apiIvsSsl], with the name of its target. It does not follow the link. */
+val CsdProfile.apiIvsSslLink: Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>?
+    get() = apiIvsSslLink().orElse(null)
+
+/** api-js-path. */
+val CsdProfile.apiJsPath: String?
+    get() = apiJsPath().orElse(null)
+
 /** api-proxy-destination. */
 val CsdProfile.apiProxyDestination: String?
     get() = apiProxyDestination().orElse(null)
+
+/** app-service. */
+val CsdProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val CsdProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** connecting-ip-header. */
 val CsdProfile.connectingIpHeader: String?
     get() = connectingIpHeader().orElse(null)
 
+/** customer-id. */
+val CsdProfile.customerId: String?
+    get() = customerId().orElse(null)
+
+/** defaults-from. */
+val CsdProfile.defaultsFrom: CsdProfile?
+    get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val CsdProfile.defaultsFromLink: Link<CsdProfile>?
+    get() = defaultsFromLink().orElse(null)
+
+/** description. */
+val CsdProfile.description: String?
+    get() = description().orElse(null)
+
 /** gui-advanced. */
 val CsdProfile.guiAdvanced: String?
     get() = guiAdvanced().orElse(null)
 
+/** irules. */
+val CsdProfile.irules: Links<io.github.bitwisecook.bigip.model.ltm.Rule>
+    get() = irules()
+
+/** js-inject-exclude-paths. */
+val CsdProfile.jsInjectExcludePaths: List<String>?
+    get() = jsInjectExcludePaths().orElse(null)
+
 /** js-inject-exclude-paths-enable. */
-val CsdProfile.jsInjectExcludePathsEnable: String?
+val CsdProfile.jsInjectExcludePathsEnable: Boolean?
     get() = jsInjectExcludePathsEnable().orElse(null)
 
+/** js-inject-include-paths. */
+val CsdProfile.jsInjectIncludePaths: List<String>?
+    get() = jsInjectIncludePaths().orElse(null)
+
 /** js-inject-include-paths-enable. */
-val CsdProfile.jsInjectIncludePathsEnable: String?
+val CsdProfile.jsInjectIncludePathsEnable: Boolean?
     get() = jsInjectIncludePathsEnable().orElse(null)
 
 /** js-inject-location. */
-val CsdProfile.jsInjectLocation: String?
+val CsdProfile.jsInjectLocation: CsdProfile.JsInjectLocation?
     get() = jsInjectLocation().orElse(null)
 
 /** js-inject-script-attribute. */
-val CsdProfile.jsInjectScriptAttribute: String?
+val CsdProfile.jsInjectScriptAttribute: CsdProfile.JsInjectScriptAttribute?
     get() = jsInjectScriptAttribute().orElse(null)
+
+/** proxy-pool. */
+val CsdProfile.proxyPool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = proxyPool().orElse(null)
+
+/** The link of [proxyPool], with the name of its target. It does not follow the link. */
+val CsdProfile.proxyPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = proxyPoolLink().orElse(null)
+
+/** proxy-username. */
+val CsdProfile.proxyUsername: String?
+    get() = proxyUsername().orElse(null)
+
+/** telemetry-domain-pool. */
+val CsdProfile.telemetryDomainPool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = telemetryDomainPool().orElse(null)
+
+/** The link of [telemetryDomainPool], with the name of its target. It does not follow the link. */
+val CsdProfile.telemetryDomainPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = telemetryDomainPoolLink().orElse(null)
 
 /** telemetry-hostname. */
 val CsdProfile.telemetryHostname: String?
     get() = telemetryHostname().orElse(null)
+
+/** telemetry-ivs-ssl. */
+val CsdProfile.telemetryIvsSsl: io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl?
+    get() = telemetryIvsSsl().orElse(null)
+
+/** The link of [telemetryIvsSsl], with the name of its target. It does not follow the link. */
+val CsdProfile.telemetryIvsSslLink: Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>?
+    get() = telemetryIvsSslLink().orElse(null)
 
 /** telemetry-path. */
 val CsdProfile.telemetryPath: String?
@@ -395,9 +972,9 @@ val CsdProfile.telemetryProxyDestination: String?
     get() = telemetryProxyDestination().orElse(null)
 
 /** use-proxy-server. */
-val CsdProfile.useProxyServer: String?
+val CsdProfile.useProxyServer: Boolean?
     get() = useProxyServer().orElse(null)
 
 /** use-sni. */
-val CsdProfile.useSni: String?
+val CsdProfile.useSni: Boolean?
     get() = useSni().orElse(null)

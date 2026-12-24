@@ -8,14 +8,16 @@
 
 use std::{fmt::Write as _, path::PathBuf};
 
-use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{
+    Access, Field, Interface, Item, Kind, Language, Module, Shape, constant_name,
+};
 
 use crate::Files;
 
 const C: Language = Language::C;
 
 /// The files of the folder that are not generated, or that hold more than one module.
-const OWN: &[&str] = &["kinds", "catalogue"];
+const OWN: &[&str] = &["kinds", "types", "catalogue"];
 
 const HEADER: &str = "// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>\n\
                       // SPDX-License-Identifier: MIT\n\
@@ -49,6 +51,7 @@ pub(crate) fn files(interface: &Interface) -> Files {
     }
     every.push_str("\n#endif\n");
     files.insert(PathBuf::from("catalogue.h"), every);
+    files.insert(PathBuf::from("types.h"), types_file(interface));
     files
 }
 
@@ -80,49 +83,31 @@ pub(crate) fn part<'i>(interface: &'i Interface, field: &Field) -> Option<&'i Ki
     field.to.first().and_then(|id| interface.kind(id))
 }
 
-/// The helper of `kinds.h` that reads a form, and the C type of its value.
-fn reader(form: Form) -> (&'static str, &'static str) {
-    match form {
-        Form::Integer => ("integer", "int64_t *"),
-        Form::Flag => ("flag", "bool *"),
-        Form::Links | Form::List => ("links", "bigip_names *"),
-        Form::Address
-        | Form::Endpoint
-        | Form::Link
-        | Form::Parts
-        | Form::Text
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => ("text", "const char **"),
-    }
-}
-
-/// The helper of `kinds.h` that sets a form, and the C parameters of its value.
-fn writer(form: Form) -> (&'static str, &'static str, &'static str) {
-    match form {
-        Form::Integer => ("integer", "int64_t value", "value"),
-        Form::Flag => ("flag", "bool value", "value"),
-        Form::Links | Form::List => (
-            "links",
-            "const char *const *names, size_t count",
-            "names, count",
-        ),
-        Form::Address
-        | Form::Endpoint
-        | Form::Link
-        | Form::Parts
-        | Form::Text
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => ("text", "const char *value", "value"),
-    }
-}
-
 /// A C string literal. Catalogue names have no quote or backslash.
 fn quote(text: &str) -> String {
     format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""))
+}
+
+/// The struct of each kind. A link leads to a kind of another module, so one
+/// header has them all.
+fn types_file(interface: &Interface) -> String {
+    let mut out = String::from(HEADER);
+    out.push_str(
+        "#ifndef TCL_LSP_BIGIP_BINDING_MODEL_TYPES_H\n\
+         #define TCL_LSP_BIGIP_BINDING_MODEL_TYPES_H\n\n#include \"kinds.h\"\n\n\
+         /**\n * @file\n * The struct of each kind. The header of its module has its functions. A link can lead to a kind\n \
+         * of another module, so the structs are in one header.\n */\n\n",
+    );
+    for kind in interface.modules.iter().flat_map(|module| &module.kinds) {
+        let class = kind.class(C);
+        out.push_str(&block_doc(&kind.doc()));
+        let _ = writeln!(
+            out,
+            "typedef struct {class} {{\n    bigip_object object; /**< The object, for the functions of each kind. */\n}} {class};\n"
+        );
+    }
+    out.push_str("#endif\n");
+    out
 }
 
 fn module_file(interface: &Interface, module: &Module) -> String {
@@ -133,40 +118,116 @@ fn module_file(interface: &Interface, module: &Module) -> String {
     let mut out = String::from(HEADER);
     let _ = write!(
         out,
-        "#ifndef {guard}\n#define {guard}\n\n#include \"kinds.h\"\n\n\
+        "#ifndef {guard}\n#define {guard}\n\n#include \"types.h\"\n\n\
          #ifdef __cplusplus\nextern \"C\" {{\n#endif\n\n\
-         /**\n * @file\n * The kinds of the module `{}`: a struct that reads each kind from an observation, and an\n \
-         * edit struct for each kind that the library can manage. kinds.h has the rules.\n */\n\n",
+         /**\n * @file\n * The kinds of the module `{}`: the functions that read each kind, and an edit struct for\n \
+         * each kind that the library can manage. kinds.h has the rules.\n */\n\n",
         module.name
     );
-    // The types first, because a kind names the types of its parts.
     for kind in &module.kinds {
-        let class = kind.class(C);
-        out.push_str(&block_doc(&kind.doc()));
-        let _ = writeln!(
-            out,
-            "typedef struct {class} {{\n    const bigip_observation *observation; /**< The observation, which its view lends. */\n}} {class};"
-        );
+        words(&mut out, module, kind);
         if kind.access == Access::Manage {
+            let class = kind.class(C);
             let _ = writeln!(
                 out,
-                "/** The changes to one `{}` in a transaction. */\ntypedef struct {class}_edit {{\n    bigip_edit edit; /**< Where the changes go. */\n}} {class}_edit;",
+                "/** The changes to one `{}` in a transaction. */\ntypedef struct {class}_edit {{\n    bigip_edit edit; /**< Where the changes go. */\n}} {class}_edit;\n",
                 kind.id
             );
         }
-        out.push('\n');
     }
     for kind in &module.kinds {
-        reads(&mut out, interface, kind);
+        reads(&mut out, interface, module, kind);
         if kind.access == Access::Manage {
-            edits(&mut out, interface, kind);
+            edits(&mut out, interface, module, kind);
         }
     }
     let _ = write!(out, "#ifdef __cplusplus\n}}\n#endif\n#endif\n");
     out
 }
 
-fn reads(out: &mut String, interface: &Interface, kind: &Kind) {
+/// The enum of the words of each field, with its text both ways.
+fn words(out: &mut String, module: &Module, kind: &Kind) {
+    for field in &kind.fields {
+        let Some(class) = module.words_class(C, kind, field) else {
+            continue;
+        };
+        let upper = class.to_uppercase();
+        let _ = writeln!(
+            out,
+            "/** The words of `{}` of `{}`. */\ntypedef enum {class} {{\n    \
+             {upper}_UNRECOGNISED = 0, /**< A word that this version does not know. */",
+            field.label, kind.id
+        );
+        for word in &field.words.known {
+            let _ = writeln!(out, "    {upper}_{}, /**< `{word}` */", constant_name(word));
+        }
+        let texts: Vec<String> = field.words.known.iter().map(|word| quote(word)).collect();
+        let count = texts.len();
+        let _ = writeln!(
+            out,
+            "}} {class};\n\n\
+             static const char *const {class}_words[] = {{{}}};\n\n\
+             /** The word of a value, or NULL for {upper}_UNRECOGNISED. */\n\
+             static inline const char *{class}_text({class} value) {{\n    \
+             return (int) value > 0 && (int) value <= {count} ? {class}_words[(int) value - 1] : NULL;\n}}\n\n\
+             /** The value of a word, or {upper}_UNRECOGNISED. */\n\
+             static inline {class} {class}_from(const char *text) {{\n    \
+             return ({class}) bigip_model_word(text, {class}_words, {count});\n}}\n",
+            texts.join(", ")
+        );
+    }
+}
+
+/// The struct of the target of a link, and the expression that gives its
+/// object.
+fn target(interface: &Interface, field: Option<&Field>) -> (String, &'static str) {
+    let kind = field.and_then(|field| match &*field.to {
+        [id] => interface.kind(id),
+        _ => None,
+    });
+    kind.map_or_else(
+        || ("bigip_object".into(), "target"),
+        |kind| (kind.class(C), "&target->object"),
+    )
+}
+
+/// The link field of the entries of a field of links with settings.
+fn through<'i>(interface: &'i Interface, field: &Field) -> Option<&'i Field> {
+    let through = field.through.as_deref()?;
+    let entry = part(interface, field)?;
+    entry.fields.iter().find(|field| *field.id == *through)
+}
+
+/// One getter: its documentation, its name, its parameters after the object,
+/// and the function of `kinds.h` with its arguments between the object and the
+/// error.
+struct Getter<'g> {
+    doc: &'g str,
+    name: &'g str,
+    parameters: &'g str,
+    call: &'g str,
+    arguments: &'g str,
+}
+
+impl Getter<'_> {
+    fn write(&self, out: &mut String, class: &str) {
+        let Self {
+            doc,
+            name,
+            parameters,
+            call,
+            arguments,
+        } = self;
+        let _ = writeln!(
+            out,
+            "/** {} */\nstatic inline bigip_got {class}_{name}({class} object, {parameters}, bigip_error **error) {{\n    \
+             return bigip_model_{call}(object.object, {arguments}, error);\n}}",
+            line_doc(doc)
+        );
+    }
+}
+
+fn reads(out: &mut String, interface: &Interface, module: &Module, kind: &Kind) {
     let class = kind.class(C);
     let upper = class.to_uppercase();
     let id = quote(&kind.id);
@@ -174,9 +235,9 @@ fn reads(out: &mut String, interface: &Interface, kind: &Kind) {
         out,
         "// {}\n\n/** The kind `{}`. */\n#define {upper}_KIND {id}\n\
          /** The access to `{}`: `{}`. */\n#define {upper}_ACCESS \"{}\"\n\
-         /** True, and the object, if the observation has the kind `{}`. */\n\
-         static inline bool {class}_of(const bigip_observation *observation, {class} *object) {{\n    \
-         return bigip_model_of(observation, {id}, &object->observation);\n}}",
+         /** True, and the struct, if an object has the kind `{}`. */\n\
+         static inline bool {class}_of(bigip_object any, {class} *object) {{\n    \
+         return bigip_model_of(any, {id}, &object->object);\n}}",
         kind.id,
         kind.id,
         kind.id,
@@ -184,40 +245,320 @@ fn reads(out: &mut String, interface: &Interface, kind: &Kind) {
         kind.access.as_str(),
         kind.id
     );
-    for field in &kind.fields {
-        let name = field.name(C);
-        let field_id = quote(&field.id);
-        if field.form == Form::Parts {
-            let Some(part) = part(interface, field) else {
-                continue;
-            };
-            let part_class = part.class(C);
-            let part_id = quote(&part.id);
-            let _ = writeln!(
-                out,
-                "/** {} The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */\n\
-                 static inline bigip_got {class}_get_{name}({class} object, const char *name, {part_class} *part) {{\n    \
-                 return bigip_model_part(object.observation, {part_id}, name, &part->observation);\n}}\n\
-                 /** The next part of `{}` from a cursor that starts at 0, or false after the last. */\n\
-                 static inline bool {class}_next_{name}({class} object, size_t *cursor, const char **name, {part_class} *part) {{\n    \
-                 return bigip_model_next_part(object.observation, {part_id}, cursor, name, &part->observation);\n}}",
-                line_doc(&field.doc()),
-                field.id
-            );
-            continue;
-        }
-        let (helper, value) = reader(field.form);
+    // A part is in its object, and not in the list of a view.
+    if kind.part_of.is_none() {
         let _ = writeln!(
             out,
-            "/** {} */\nstatic inline bigip_got {class}_get_{name}({class} object, {value}value) {{\n    \
-             return bigip_model_{helper}(object.observation, {field_id}, value);\n}}",
-            line_doc(&field.doc())
+            "/** The `{}` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of the only\n \
+             * object of its kind is NULL. */\n\
+             static inline bigip_got {class}_find(const bigip_view *view, const char *name, {class} *object, bigip_error **error) {{\n    \
+             return bigip_model_find(view, {id}, name, &object->object, error);\n}}\n\
+             /** The next `{}` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */\n\
+             static inline bigip_got {class}_next(const bigip_view *view, size_t *cursor, {class} *object, bigip_error **error) {{\n    \
+             return bigip_model_next(view, {id}, cursor, &object->object, error);\n}}",
+            kind.id, kind.id
         );
+    }
+    for field in &kind.fields {
+        getters(out, interface, module, kind, field);
+    }
+    match &*kind.id {
+        "sys/file/ssl-cert" => {
+            let _ = writeln!(
+                out,
+                "/** Whether a key belongs to the certificate: both have the same public key. It fails if the source does\n \
+                 * not give one of the two public keys, such as for a key with a passphrase. */\n\
+                 static inline bigip_result {class}_matches({class} certificate, bigip_sys_file_ssl_key key, bool *matches, bigip_error **error) {{\n    \
+                 return bigip_view_is_pair(certificate.object.view, bigip_object_ref(certificate.object), key.object.view, bigip_object_ref(key.object), matches, error);\n}}"
+            );
+        }
+        "ltm/pool/members" => {
+            let _ = writeln!(
+                out,
+                "/** The address and the port of the member, or BIGIP_GOT_EMPTY if the source does not give its address. */\n\
+                 static inline bigip_got {class}_get_endpoint({class} object, const bigip_endpoint **value, bigip_error **error) {{\n    \
+                 return bigip_model_member_endpoint(object.object, value, error);\n}}"
+            );
+        }
+        _ => {}
     }
     out.push('\n');
 }
 
-fn edits(out: &mut String, interface: &Interface, kind: &Kind) {
+/// The function of `kinds.h` that reads a shape, and the C type of its value.
+fn reader(shape: Shape) -> Option<(&'static str, &'static str)> {
+    Some(match shape {
+        Shape::Text => ("text", "const char **"),
+        Shape::Integer => ("integer", "int64_t *"),
+        Shape::IntegerOrWord => ("integer_or_word", "bigip_number_or_word *"),
+        Shape::Flag | Shape::Switch(..) => ("flag", "bool *"),
+        Shape::Time => ("time", "time_t *"),
+        Shape::Address => ("address", "const bigip_endpoint **"),
+        Shape::Endpoint => ("endpoint", "const bigip_endpoint **"),
+        Shape::Network => ("network", "const bigip_network **"),
+        Shape::Monitors => ("monitors", "const bigip_monitor_policy **"),
+        Shape::List(Item::Text) => ("texts", "bigip_texts *"),
+        Shape::List(Item::Integer) => ("numbers", "bigip_numbers *"),
+        Shape::List(Item::Address) => ("addresses", "bigip_addresses *"),
+        Shape::List(Item::Network) => ("networks", "bigip_networks *"),
+        Shape::Words
+        | Shape::Link
+        | Shape::LinkOrWord
+        | Shape::Links
+        | Shape::Attachments
+        | Shape::Parts => return None,
+    })
+}
+
+fn getters(out: &mut String, interface: &Interface, module: &Module, kind: &Kind, field: &Field) {
+    let class = kind.class(C);
+    let name = field.name(C);
+    let id = quote(&field.id);
+    let label = &field.label;
+    let doc = field.doc();
+    let mut getter = |doc: &str, name: &str, parameters: &str, call: &str, arguments: &str| {
+        Getter {
+            doc,
+            name,
+            parameters,
+            call,
+            arguments,
+        }
+        .write(out, &class);
+    };
+    if let Some((call, value)) = reader(field.shape()) {
+        let doc = match module.words_class(C, kind, field) {
+            Some(words) => format!("{doc} `{words}_from()` gives the value of each word."),
+            None => doc,
+        };
+        getter(
+            &doc,
+            &format!("get_{name}"),
+            &format!("{value}value"),
+            call,
+            &format!("{id}, value"),
+        );
+        if field.shape() == Shape::Monitors {
+            getter(
+                &format!(
+                    "The next monitor of `{label}`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last."
+                ),
+                &format!("next_{name}"),
+                "size_t *cursor, bigip_object *target",
+                "next_link",
+                &format!("{id}, NULL, NULL, cursor, target"),
+            );
+        }
+        return;
+    }
+    match field.shape() {
+        Shape::Words => {
+            getter(
+                &format!("The word of `{label}`, also one that this version does not know."),
+                &format!("get_{name}_text"),
+                "const char **value",
+                "text",
+                &format!("{id}, value"),
+            );
+            let words = module.words_class(C, kind, field).unwrap_or_default();
+            let _ = writeln!(
+                out,
+                "/** {} */\nstatic inline bigip_got {class}_get_{name}({class} object, {words} *value, bigip_error **error) {{\n    \
+                 const char *text = NULL;\n    \
+                 const bigip_got got = {class}_get_{name}_text(object, &text, error);\n    \
+                 if (got == BIGIP_GOT_VALUE) *value = {words}_from(text);\n    return got;\n}}",
+                line_doc(&doc)
+            );
+        }
+        Shape::Link | Shape::LinkOrWord => {
+            let (to, object) = target(interface, Some(field));
+            let (call, word) = if field.shape() == Shape::Link {
+                ("link", "")
+            } else {
+                (
+                    "link_or_word",
+                    " It gives BIGIP_GOT_WORD for a word in place of the link.",
+                )
+            };
+            getter(
+                &format!("{doc}{word}"),
+                &format!("get_{name}"),
+                &format!("{to} *target"),
+                call,
+                &format!("{id}, {object}"),
+            );
+            let or_word = if word.is_empty() {
+                ""
+            } else {
+                ", or the word in its place"
+            };
+            getter(
+                &format!("The full path that `{label}` gives{or_word}."),
+                &format!("get_{name}_name"),
+                "const char **value",
+                &format!("{call}_name"),
+                &format!("{id}, value"),
+            );
+        }
+        Shape::Links | Shape::Attachments => links_getters(&mut getter, interface, field, &name),
+        Shape::Parts => part_getters(&mut getter, interface, field, &name, &doc),
+        _ => {}
+    }
+}
+
+type Get<'g> = dyn FnMut(&str, &str, &str, &str, &str) + 'g;
+
+fn links_getters(getter: &mut Get<'_>, interface: &Interface, field: &Field, name: &str) {
+    let id = quote(&field.id);
+    // The entries are named after the targets of their link.
+    let link = match field.shape() {
+        Shape::Links => Some(field),
+        _ => through(interface, field),
+    };
+    let through = field.through.as_deref().map_or("NULL".into(), quote);
+    let (to, object) = target(interface, link);
+    getter(
+        &format!(
+            "{} It gives the links, with the name of each target. bigip_links_count() counts them.",
+            field.doc()
+        ),
+        &format!("get_{name}"),
+        "const bigip_links **value",
+        "links",
+        &format!("{id}, {through}, value"),
+    );
+    let next = format!(
+        "The next target of `{}`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.",
+        field.label
+    );
+    if to == "bigip_object" {
+        getter(
+            &format!("{next} Give a kind to get only its objects, or NULL."),
+            &format!("next_{name}"),
+            "const char *kind, size_t *cursor, bigip_object *target",
+            "next_link",
+            &format!("{id}, {through}, kind, cursor, target"),
+        );
+    } else {
+        getter(
+            &next,
+            &format!("next_{name}"),
+            &format!("size_t *cursor, {to} *target"),
+            "next_link",
+            &format!("{id}, {through}, NULL, cursor, {object}"),
+        );
+    }
+    if field.shape() == Shape::Attachments {
+        part_getters(
+            getter,
+            interface,
+            field,
+            &format!("{name}_entries"),
+            &format!("The links of `{}` with the settings of each.", field.label),
+        );
+    }
+}
+
+fn part_getters(getter: &mut Get<'_>, interface: &Interface, field: &Field, name: &str, doc: &str) {
+    let Some(part) = part(interface, field) else {
+        return;
+    };
+    let (class, kind, id) = (part.class(C), quote(&part.id), quote(&field.id));
+    getter(
+        &format!("{doc} This gives the part of a name, or BIGIP_GOT_EMPTY if there is none."),
+        &format!("get_{name}"),
+        &format!("const char *name, {class} *part"),
+        "part",
+        &format!("{id}, {kind}, name, &part->object"),
+    );
+    getter(
+        &format!(
+            "The next part of `{}`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.",
+            field.label
+        ),
+        &format!("next_{name}"),
+        &format!("size_t *cursor, {class} *part"),
+        "next_part",
+        &format!("{id}, {kind}, cursor, &part->object"),
+    );
+}
+
+/// The setters of a field: the end of the name, the function of `kinds.h`, the
+/// C parameters of its value and the arguments.
+fn writers(
+    module: &Module,
+    kind: &Kind,
+    field: &Field,
+) -> Vec<(&'static str, &'static str, String, String)> {
+    let one = |call, parameter: &str| ("", call, parameter.to_owned(), "value".to_owned());
+    if field.secret {
+        return vec![one("secret", "const bigip_secret_token *value")];
+    }
+    match field.shape() {
+        Shape::Integer => vec![one("integer", "int64_t value")],
+        Shape::IntegerOrWord => vec![
+            one("integer", "int64_t value"),
+            ("_word", "text", "const char *word".into(), "word".into()),
+        ],
+        Shape::Time => vec![(
+            "",
+            "integer",
+            "time_t value".into(),
+            "(int64_t) value".into(),
+        )],
+        Shape::Flag => vec![one("flag", "bool value")],
+        Shape::Switch(on, off) => vec![(
+            "",
+            "text",
+            "bool value".into(),
+            format!("value ? {} : {}", quote(on), quote(off)),
+        )],
+        Shape::Words => {
+            let words = module.words_class(C, kind, field).unwrap_or_default();
+            let mut writers = vec![(
+                "",
+                "word",
+                format!("{words} value"),
+                format!("{words}_text(value)"),
+            )];
+            if !field.words.closed {
+                let text = ("_text", "text", "const char *word".into(), "word".into());
+                writers.push(text);
+            }
+            writers
+        }
+        Shape::Links | Shape::List(_) => vec![(
+            "",
+            "texts",
+            "const char *const *values, size_t count".into(),
+            "values, count".into(),
+        )],
+        Shape::Text
+        | Shape::Address
+        | Shape::Endpoint
+        | Shape::Network
+        | Shape::Link
+        | Shape::LinkOrWord
+        | Shape::Attachments
+        | Shape::Parts
+        | Shape::Monitors => vec![one("text", "const char *value")],
+    }
+}
+
+/// What the text of a setter is.
+fn setter_doc(field: &Field, end: &str) -> &'static str {
+    match (field.shape(), end) {
+        (_, "_text") => " The word can be one that this version does not know.",
+        (_, "_word") => " It takes a word in place of the number.",
+        (Shape::Link, _) => " Give the full path of the target.",
+        (Shape::LinkOrWord, _) => " Give the full path of the target, or a word.",
+        (Shape::Links, _) => " Give the full path of each target.",
+        (Shape::Network, _) => " BIG-IP keeps the text as you write it.",
+        _ => "",
+    }
+}
+
+fn edits(out: &mut String, interface: &Interface, module: &Module, kind: &Kind) {
     let class = kind.class(C);
     let id = quote(&kind.id);
     let _ = writeln!(
@@ -230,7 +571,7 @@ fn edits(out: &mut String, interface: &Interface, kind: &Kind) {
     for field in kind.fields.iter().filter(|f| f.editable()) {
         let name = field.name(C);
         let field_id = quote(&field.id);
-        if field.form == Form::Parts {
+        if matches!(field.shape(), Shape::Parts | Shape::Attachments) {
             let Some(part) = part(interface, field).filter(|p| p.access == Access::Manage) else {
                 continue;
             };
@@ -244,17 +585,23 @@ fn edits(out: &mut String, interface: &Interface, kind: &Kind) {
             );
             continue;
         }
-        let (helper, parameters, arguments) = writer(field.form);
-        let clear = field.clear_name(C);
+        for (end, call, parameters, arguments) in writers(module, kind, field) {
+            let _ = writeln!(
+                out,
+                "/** Sets `{}`.{} */\n\
+                 static inline bigip_result {class}_set_{name}{end}({class}_edit edit, {parameters}, bigip_error **error) {{\n    \
+                 return bigip_model_set_{call}(&edit.edit, {field_id}, {arguments}, error);\n}}",
+                field.label,
+                setter_doc(field, end)
+            );
+        }
         let _ = writeln!(
             out,
-            "/** Sets `{}`. */\n\
-             static inline bigip_result {class}_set_{name}({class}_edit edit, {parameters}, bigip_error **error) {{\n    \
-             return bigip_model_set_{helper}(&edit.edit, {field_id}, {arguments}, error);\n}}\n\
-             /** Gives `{}` back its default. */\n\
-             static inline bigip_result {class}_{clear}({class}_edit edit, bigip_error **error) {{\n    \
+            "/** Gives `{}` back its default. */\n\
+             static inline bigip_result {class}_{}({class}_edit edit, bigip_error **error) {{\n    \
              return bigip_model_clear(&edit.edit, {field_id}, error);\n}}",
-            field.label, field.label
+            field.label,
+            field.clear_name(C)
         );
     }
     out.push('\n');

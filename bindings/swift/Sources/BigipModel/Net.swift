@@ -155,17 +155,52 @@ extension Net {
 
     /// net/address-list.
     ///
-    /// Kind `net/address-list`. Access: refer.
+    /// Kind `net/address-list`. Access: read.
     public struct AddressList: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/address-list"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("address-lists") }
+        }
+
+        /// addresses.
+        public var addresses: [BigipModel.ValueOrText<BigipModel.Address>]? {
+            get throws(BigipErrors.BigipError) { try _values("addresses") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// fqdns.
+        public var fqdns: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("geo") }
         }
     }
 
@@ -185,8 +220,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -195,8 +235,8 @@ extension Net {
         }
 
         /// ip-address.
-        public var ipAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip-address") }
+        public var ipAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("ip-address") }
         }
 
         /// mac-address.
@@ -205,8 +245,13 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
     }
 
@@ -226,8 +271,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -236,18 +286,18 @@ extension Net {
         }
 
         /// dynamic. Default: `disabled`.
-        public var dynamic: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("dynamic") }
+        public var dynamic: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("dynamic") }
         }
 
         /// ip-tos. Default: `255`.
-        public var ipTos: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip-tos") }
+        public var ipTos: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("ip-tos") }
         }
 
         /// link-qos. Default: `255`.
-        public var linkQos: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("link-qos") }
+        public var linkQos: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("link-qos") }
         }
 
         /// log-period. Default: `2048`.
@@ -256,8 +306,13 @@ extension Net {
         }
 
         /// log-publisher.
-        public var logPublisher: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("log-publisher") }
+        public var logPublisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try logPublisherLink?.target }
+        }
+
+        /// The link of `logPublisher`, with the name of its target. It does not follow the link.
+        public var logPublisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("log-publisher") }
         }
 
         /// max-rate. Default: `0`.
@@ -276,13 +331,18 @@ extension Net {
         }
 
         /// measure. Default: `disabled`.
-        public var measure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measure") }
+        public var measure: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("measure") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// traffic-priority-map.
@@ -307,8 +367,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -317,8 +382,13 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// priority-classes.
@@ -329,17 +399,27 @@ extension Net {
 
     /// net/bwc/priority-group/priority-classes.
     ///
-    /// Kind `net/bwc/priority-group/priority-classes`. Access: refer.
+    /// Kind `net/bwc/priority-group/priority-classes`. Access: read.
     public struct BwcPriorityGroupPriorityClass: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/bwc/priority-group/priority-classes"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// weight-percentage.
+        public var weightPercentage: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("weight-percentage") }
         }
     }
 
@@ -359,8 +439,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// flow-id. Default: `5`.
@@ -369,24 +454,49 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
     }
 
     /// net/bwc/traffic-group.
     ///
-    /// Kind `net/bwc/traffic-group`. Access: refer.
+    /// Kind `net/bwc/traffic-group`. Access: read.
     public struct BwcTrafficGroup: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/bwc/traffic-group"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// dynamic.
+        public var dynamic: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("dynamic") }
         }
     }
 
@@ -478,18 +588,23 @@ extension Net {
         }
 
         /// default-map-8021p.
-        public var defaultMap8021p: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("default-map-8021p") }
+        public var defaultMap8021p: BigipModel.Links<BigipModel.Net.CosMap8021p> {
+            get throws(BigipErrors.BigipError) { try _links("default-map-8021p") }
         }
 
         /// default-map-dscp.
-        public var defaultMapDscp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("default-map-dscp") }
+        public var defaultMapDscp: BigipModel.Links<BigipModel.Net.CosMapDscp> {
+            get throws(BigipErrors.BigipError) { try _links("default-map-dscp") }
         }
 
         /// default-traffic-priority.
-        public var defaultTrafficPriority: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("default-traffic-priority") }
+        public var defaultTrafficPriority: BigipModel.Net.CosTrafficPriority? {
+            get throws(BigipErrors.BigipError) { try defaultTrafficPriorityLink?.target }
+        }
+
+        /// The link of `defaultTrafficPriority`, with the name of its target. It does not follow the link.
+        public var defaultTrafficPriorityLink: BigipModel.Link<BigipModel.Net.CosTrafficPriority>? {
+            get throws(BigipErrors.BigipError) { try _link("default-traffic-priority") }
         }
 
         /// feature-disabled. Default: `false`.
@@ -503,8 +618,38 @@ extension Net {
         }
 
         /// precedence. Default: `8021p-only`.
-        public var precedence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("precedence") }
+        public var precedence: Precedence? {
+            get throws(BigipErrors.BigipError) { try _word("precedence") }
+        }
+
+        /// The words of `precedence`.
+        public enum Precedence: BigipModel.Word {
+            /// `dscp-only`
+            case dscpOnly
+            /// `8021p-only`
+            case n8021pOnly
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "dscp-only": self = .dscpOnly
+                case "8021p-only": self = .n8021pOnly
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dscpOnly: "dscp-only"
+                case .n8021pOnly: "8021p-only"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -524,13 +669,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// traffic-priority.
-        public var trafficPriority: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("traffic-priority") }
+        public var trafficPriority: BigipModel.Net.CosTrafficPriority? {
+            get throws(BigipErrors.BigipError) { try trafficPriorityLink?.target }
+        }
+
+        /// The link of `trafficPriority`, with the name of its target. It does not follow the link.
+        public var trafficPriorityLink: BigipModel.Link<BigipModel.Net.CosTrafficPriority>? {
+            get throws(BigipErrors.BigipError) { try _link("traffic-priority") }
         }
 
         /// value. Default: `0`.
@@ -555,13 +710,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// traffic-priority.
-        public var trafficPriority: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("traffic-priority") }
+        public var trafficPriority: BigipModel.Net.CosTrafficPriority? {
+            get throws(BigipErrors.BigipError) { try trafficPriorityLink?.target }
+        }
+
+        /// The link of `trafficPriority`, with the name of its target. It does not follow the link.
+        public var trafficPriorityLink: BigipModel.Link<BigipModel.Net.CosTrafficPriority>? {
+            get throws(BigipErrors.BigipError) { try _link("traffic-priority") }
         }
 
         /// value. Default: `0`.
@@ -586,13 +751,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// weight.
         public var weight: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("weight") }
+        }
+
+        /// buffer.
+        public var buffer: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("buffer") }
         }
     }
 
@@ -617,18 +792,108 @@ extension Net {
         }
 
         /// icmp-hash. Default: `icmp`.
-        public var icmpHash: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("icmp-hash") }
+        public var icmpHash: IcmpHash? {
+            get throws(BigipErrors.BigipError) { try _word("icmp-hash") }
         }
 
         /// round-robin-mode. Default: `global`.
-        public var roundRobinMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("round-robin-mode") }
+        public var roundRobinMode: RoundRobinMode? {
+            get throws(BigipErrors.BigipError) { try _word("round-robin-mode") }
         }
 
-        /// icmp-monitor-priority.
-        public var icmpMonitorPriority: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("icmp-monitor-priority") }
+        /// icmp-monitor-priority. Default: `normal`.
+        public var icmpMonitorPriority: IcmpMonitorPriority? {
+            get throws(BigipErrors.BigipError) { try _word("icmp-monitor-priority") }
+        }
+
+        /// The words of `icmp-hash`.
+        public enum IcmpHash: BigipModel.Word {
+            /// `icmp`
+            case icmp
+            /// `ipicmp`
+            case ipicmp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "icmp": self = .icmp
+                case "ipicmp": self = .ipicmp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .icmp: "icmp"
+                case .ipicmp: "ipicmp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `round-robin-mode`.
+        public enum RoundRobinMode: BigipModel.Word {
+            /// `global`
+            case global
+            /// `local`
+            case local
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "global": self = .global
+                case "local": self = .local
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .global: "global"
+                case .local: "local"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `icmp-monitor-priority`.
+        public enum IcmpMonitorPriority: BigipModel.Word {
+            /// `high`
+            case high
+            /// `normal`
+            case normal
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "high": self = .high
+                case "normal": self = .normal
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .high: "high"
+                case .normal: "normal"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -648,13 +913,18 @@ extension Net {
         }
 
         /// answer-default-zones. Default: `no`.
-        public var answerDefaultZones: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("answer-default-zones") }
+        public var answerDefaultZones: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("answer-default-zones") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// cache-size. Default: `5767168`.
@@ -673,13 +943,18 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// randomize-query-name-case. Default: `yes`.
-        public var randomizeQueryNameCase: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("randomize-query-name-case") }
+        public var randomizeQueryNameCase: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("randomize-query-name-case") }
         }
 
         /// route-domain.
@@ -695,6 +970,152 @@ extension Net {
         /// type. Default: `cache-resolver`.
         public var type: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("type") }
+        }
+
+        /// use-ipv4. Default: `yes`.
+        public var useIpv4: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-ipv4") }
+        }
+
+        /// use-ipv6. Default: `yes`.
+        public var useIpv6: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-ipv6") }
+        }
+
+        /// use-tcp. Default: `yes`.
+        public var useTcp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-tcp") }
+        }
+
+        /// use-udp. Default: `yes`.
+        public var useUdp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-udp") }
+        }
+
+        /// create.
+        public var create: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("create") }
+        }
+
+        /// modify.
+        public var modify: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("modify") }
+        }
+
+        /// nameserver-min-rtt. Default: `50`.
+        public var nameserverMinRtt: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("nameserver-min-rtt") }
+        }
+
+        /// nameserver-ttl. Unit: seconds. Default: `900`.
+        public var nameserverTtl: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("nameserver-ttl") }
+        }
+
+        /// outbound-msg-retry. Default: `5`.
+        public var outboundMsgRetry: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("outbound-msg-retry") }
+        }
+
+        /// prefetch. Default: `no`.
+        public var prefetch: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("prefetch") }
+        }
+
+        /// qname-minimisation. Default: `no`.
+        public var qnameMinimisation: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("qname-minimisation") }
+        }
+    }
+
+    /// net/dns-validating-resolver.
+    ///
+    /// Kind `net/dns-validating-resolver`. Access: read.
+    public struct DnsValidatingResolver: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/dns-validating-resolver"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// answer-default-zones. Default: `no`.
+        public var answerDefaultZones: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("answer-default-zones") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// cache-size. Default: `5767168`.
+        public var cacheSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("cache-size") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// forward-zones.
+        public var forwardZones: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("forward-zones") }
+        }
+
+        /// nameserver-min-rtt. Default: `50`.
+        public var nameserverMinRtt: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("nameserver-min-rtt") }
+        }
+
+        /// nameserver-ttl. Default: `900`.
+        public var nameserverTtl: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("nameserver-ttl") }
+        }
+
+        /// outbound-msg-retry. Default: `5`.
+        public var outboundMsgRetry: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("outbound-msg-retry") }
+        }
+
+        /// prefetch. Default: `no`.
+        public var prefetch: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("prefetch") }
+        }
+
+        /// prefetch-key. Default: `yes`.
+        public var prefetchKey: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("prefetch-key") }
+        }
+
+        /// qname-minimisation. Default: `no`.
+        public var qnameMinimisation: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("qname-minimisation") }
+        }
+
+        /// randomize-query-name-case. Default: `yes`.
+        public var randomizeQueryNameCase: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("randomize-query-name-case") }
+        }
+
+        /// route-domain.
+        public var routeDomain: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("route-domain") }
+        }
+
+        /// trust-anchors.
+        public var trustAnchors: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("trust-anchors") }
         }
 
         /// use-ipv4. Default: `yes`.
@@ -716,47 +1137,6 @@ extension Net {
         public var useUdp: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("use-udp") }
         }
-
-        /// nameserver-min-rtt.
-        public var nameserverMinRtt: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("nameserver-min-rtt") }
-        }
-
-        /// nameserver-ttl.
-        public var nameserverTtl: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("nameserver-ttl") }
-        }
-
-        /// outbound-msg-retry.
-        public var outboundMsgRetry: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("outbound-msg-retry") }
-        }
-
-        /// prefetch.
-        public var prefetch: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prefetch") }
-        }
-
-        /// qname-minimisation.
-        public var qnameMinimisation: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("qname-minimisation") }
-        }
-    }
-
-    /// net/dns-validating-resolver.
-    ///
-    /// Kind `net/dns-validating-resolver`. Access: refer.
-    public struct DnsValidatingResolver: BigipModel.TypedObject {
-        public typealias Object = Self
-        public static let kind = "net/dns-validating-resolver"
-        public static let access = BigipModel.KindAccess.refer
-        public let view: BigipAdaptor.View
-        public let observation: BigipAdaptor.Observation
-
-        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
-            self.view = view
-            self.observation = observation
-        }
     }
 
     /// net/f5optics.
@@ -775,8 +1155,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// slot.
@@ -801,13 +1186,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// records.
@@ -818,17 +1213,47 @@ extension Net {
 
     /// net/fdb/tunnel/records.
     ///
-    /// Kind `net/fdb/tunnel/records`. Access: refer.
+    /// Kind `net/fdb/tunnel/records`. Access: read.
     public struct FdbTunnelRecord: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/fdb/tunnel/records"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// endpoint.
+        public var endpoint: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("endpoint") }
+        }
+
+        /// endpoints.
+        public var endpoints: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("endpoints") }
+        }
+
+        /// replicators.
+        public var replicators: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("replicators") }
         }
     }
 
@@ -848,13 +1273,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
     }
 
@@ -906,13 +1341,13 @@ extension Net {
         }
 
         /// bundle. Default: `not-supported`.
-        public var bundle: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("bundle") }
+        public var bundle: Bundle? {
+            get throws(BigipErrors.BigipError) { try _word("bundle") }
         }
 
         /// bundle-speed. Default: `not-supported`.
-        public var bundleSpeed: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("bundle-speed") }
+        public var bundleSpeed: BundleSpeed? {
+            get throws(BigipErrors.BigipError) { try _word("bundle-speed") }
         }
 
         /// description.
@@ -931,18 +1366,18 @@ extension Net {
         }
 
         /// flow-control. Default: `tx-rx`.
-        public var flowControl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("flow-control") }
+        public var flowControl: FlowControl? {
+            get throws(BigipErrors.BigipError) { try _word("flow-control") }
         }
 
         /// force-gigabit-fiber. Default: `disabled`.
-        public var forceGigabitFiber: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("force-gigabit-fiber") }
+        public var forceGigabitFiber: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("force-gigabit-fiber") }
         }
 
         /// forward-error-correction. Default: `not-supported`.
-        public var forwardErrorCorrection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("forward-error-correction") }
+        public var forwardErrorCorrection: ForwardErrorCorrection? {
+            get throws(BigipErrors.BigipError) { try _word("forward-error-correction") }
         }
 
         /// if-alias.
@@ -956,8 +1391,8 @@ extension Net {
         }
 
         /// lldp-admin. Default: `txonly`.
-        public var lldpAdmin: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("lldp-admin") }
+        public var lldpAdmin: LldpAdmin? {
+            get throws(BigipErrors.BigipError) { try _word("lldp-admin") }
         }
 
         /// lldp-tlvmap. Default: `130943`.
@@ -981,8 +1416,8 @@ extension Net {
         }
 
         /// media-fixed. Default: `auto`.
-        public var mediaFixed: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("media-fixed") }
+        public var mediaFixed: MediaFixed? {
+            get throws(BigipErrors.BigipError) { try _word("media-fixed") }
         }
 
         /// media-max. Default: `none`.
@@ -991,8 +1426,8 @@ extension Net {
         }
 
         /// media-sfp. Default: `auto`.
-        public var mediaSfp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("media-sfp") }
+        public var mediaSfp: MediaSfp? {
+            get throws(BigipErrors.BigipError) { try _word("media-sfp") }
         }
 
         /// module-description.
@@ -1006,13 +1441,13 @@ extension Net {
         }
 
         /// port-fwd-mode. Default: `l3`.
-        public var portFwdMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("port-fwd-mode") }
+        public var portFwdMode: PortFwdMode? {
+            get throws(BigipErrors.BigipError) { try _word("port-fwd-mode") }
         }
 
         /// prefer-port. Default: `sfp`.
-        public var preferPort: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prefer-port") }
+        public var preferPort: PreferPort? {
+            get throws(BigipErrors.BigipError) { try _word("prefer-port") }
         }
 
         /// qinq-ethertype. Default: `0x8100`.
@@ -1026,23 +1461,23 @@ extension Net {
         }
 
         /// stp. Default: `enabled`.
-        public var stp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("stp") }
+        public var stp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("stp") }
         }
 
         /// stp-auto-edge-port. Default: `enabled`.
-        public var stpAutoEdgePort: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("stp-auto-edge-port") }
+        public var stpAutoEdgePort: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("stp-auto-edge-port") }
         }
 
         /// stp-edge-port. Default: `true`.
-        public var stpEdgePort: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("stp-edge-port") }
+        public var stpEdgePort: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("stp-edge-port") }
         }
 
         /// stp-link-type. Default: `auto`.
-        public var stpLinkType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("stp-link-type") }
+        public var stpLinkType: StpLinkType? {
+            get throws(BigipErrors.BigipError) { try _word("stp-link-type") }
         }
 
         /// stp-reset. Default: `false`.
@@ -1070,14 +1505,359 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("vendor-revision") }
         }
 
-        /// lacp-port-priority.
+        /// lacp-port-priority. Default: `32786`.
         public var lacpPortPriority: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("lacp-port-priority") }
         }
 
-        /// link-traps-enabled.
-        public var linkTrapsEnabled: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("link-traps-enabled") }
+        /// link-traps-enabled. Default: `true`.
+        public var linkTrapsEnabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("link-traps-enabled") }
+        }
+
+        /// span-mode.
+        public var spanMode: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("span-mode") }
+        }
+
+        /// The words of `bundle`.
+        public enum Bundle: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// `not-supported`
+            case notSupported
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                case "not-supported": self = .notSupported
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .notSupported: "not-supported"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `bundle-speed`.
+        public enum BundleSpeed: BigipModel.Word {
+            /// `100G`
+            case n100g
+            /// `40G`
+            case n40g
+            /// `not-supported`
+            case notSupported
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "100G": self = .n100g
+                case "40G": self = .n40g
+                case "not-supported": self = .notSupported
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .n100g: "100G"
+                case .n40g: "40G"
+                case .notSupported: "not-supported"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `flow-control`.
+        public enum FlowControl: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `rx`
+            case rx
+            /// `tx`
+            case tx
+            /// `tx-rx`
+            case txRx
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "rx": self = .rx
+                case "tx": self = .tx
+                case "tx-rx": self = .txRx
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .rx: "rx"
+                case .tx: "tx"
+                case .txRx: "tx-rx"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `forward-error-correction`.
+        public enum ForwardErrorCorrection: BigipModel.Word {
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// `not-supported`
+            case notSupported
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                case "not-supported": self = .notSupported
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .notSupported: "not-supported"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `lldp-admin`.
+        public enum LldpAdmin: BigipModel.Word {
+            /// `disable`
+            case disable
+            /// `rxonly`
+            case rxonly
+            /// `txonly`
+            case txonly
+            /// `txrx`
+            case txrx
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disable": self = .disable
+                case "rxonly": self = .rxonly
+                case "txonly": self = .txonly
+                case "txrx": self = .txrx
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disable: "disable"
+                case .rxonly: "rxonly"
+                case .txonly: "txonly"
+                case .txrx: "txrx"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `media-fixed`.
+        public enum MediaFixed: BigipModel.Word {
+            /// `auto`
+            case auto
+            /// `no-phy`
+            case noPhy
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "auto": self = .auto
+                case "no-phy": self = .noPhy
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .auto: "auto"
+                case .noPhy: "no-phy"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `media-sfp`.
+        public enum MediaSfp: BigipModel.Word {
+            /// `auto`
+            case auto
+            /// `none`
+            case none_
+            /// `no-phy`
+            case noPhy
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "auto": self = .auto
+                case "none": self = .none_
+                case "no-phy": self = .noPhy
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .auto: "auto"
+                case .none_: "none"
+                case .noPhy: "no-phy"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `port-fwd-mode`.
+        public enum PortFwdMode: BigipModel.Word {
+            /// `l3`
+            case l3
+            /// `passive`
+            case passive
+            /// `virtual-wire`
+            case virtualWire
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "l3": self = .l3
+                case "passive": self = .passive
+                case "virtual-wire": self = .virtualWire
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .l3: "l3"
+                case .passive: "passive"
+                case .virtualWire: "virtual-wire"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `prefer-port`.
+        public enum PreferPort: BigipModel.Word {
+            /// `fixed`
+            case fixed
+            /// `sfp`
+            case sfp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "fixed": self = .fixed
+                case "sfp": self = .sfp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .fixed: "fixed"
+                case .sfp: "sfp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `stp-link-type`.
+        public enum StpLinkType: BigipModel.Word {
+            /// `auto`
+            case auto
+            /// `p2p`
+            case p2p
+            /// `shared`
+            case shared
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "auto": self = .auto
+                case "p2p": self = .p2p
+                case "shared": self = .shared
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .auto: "auto"
+                case .p2p: "p2p"
+                case .shared: "shared"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1131,17 +1911,102 @@ extension Net {
 
     /// net/ipsec/access-ipsec.
     ///
-    /// Kind `net/ipsec/access-ipsec`. Access: refer.
+    /// Kind `net/ipsec/access-ipsec`. Access: read.
     public struct IpsecAccessIpsec: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/ipsec/access-ipsec"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// ike-phase2-auth-algorithm.
+        public var ikePhase2AuthAlgorithm: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("ike-phase2-auth-algorithm") }
+        }
+
+        /// ike-phase2-encrypt-algorithm.
+        public var ikePhase2EncryptAlgorithm: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("ike-phase2-encrypt-algorithm") }
+        }
+
+        /// ike-phase2-lifetime. Default: `480`.
+        public var ikePhase2Lifetime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ike-phase2-lifetime") }
+        }
+
+        /// ike-phase2-lifetime-kilobytes. Default: `0`.
+        public var ikePhase2LifetimeKilobytes: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ike-phase2-lifetime-kilobytes") }
+        }
+
+        /// ipcomp. Default: `none`.
+        public var ipcomp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ipcomp") }
+        }
+
+        /// lifetime. Default: `1440`.
+        public var lifetime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("lifetime") }
+        }
+
+        /// my-cert-file.
+        public var myCertFile: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("my-cert-file") }
+        }
+
+        /// my-cert-key-file.
+        public var myCertKeyFile: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("my-cert-key-file") }
+        }
+
+        /// nat-traversal. Default: `force`.
+        public var natTraversal: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("nat-traversal") }
+        }
+
+        /// phase1-auth-method. Default: `rsa-signature`.
+        public var phase1AuthMethod: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("phase1-auth-method") }
+        }
+
+        /// phase1-encrypt-algorithm.
+        public var phase1EncryptAlgorithm: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("phase1-encrypt-algorithm") }
+        }
+
+        /// phase1-hash-algorithm.
+        public var phase1HashAlgorithm: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("phase1-hash-algorithm") }
+        }
+
+        /// phase1-perfect-forward-secrecy.
+        public var phase1PerfectForwardSecrecy: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("phase1-perfect-forward-secrecy") }
+        }
+
+        /// phase1-prf.
+        public var phase1Prf: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("phase1-prf") }
         }
     }
 
@@ -1176,8 +2041,8 @@ extension Net {
         }
 
         /// log-level. Default: `info`.
-        public var logLevel: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("log-level") }
+        public var logLevel: LogLevel? {
+            get throws(BigipErrors.BigipError) { try _word("log-level") }
         }
 
         /// log-publisher.
@@ -1193,6 +2058,52 @@ extension Net {
         /// natt-keep-alive. Default: `0`.
         public var nattKeepAlive: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("natt-keep-alive") }
+        }
+
+        /// The words of `log-level`.
+        public enum LogLevel: BigipModel.Word {
+            /// `error`
+            case error
+            /// `warning`
+            case warning
+            /// `notify`
+            case notify
+            /// `info`
+            case info
+            /// `debug`
+            case debug
+            /// `debug2`
+            case debug2
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "error": self = .error
+                case "warning": self = .warning
+                case "notify": self = .notify
+                case "info": self = .info
+                case "debug": self = .debug
+                case "debug2": self = .debug2
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .error: "error"
+                case .warning: "warning"
+                case .notify: "notify"
+                case .info: "info"
+                case .debug: "debug"
+                case .debug2: "debug2"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1212,18 +2123,33 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// ca-cert-file.
-        public var caCertFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ca-cert-file") }
+        public var caCertFile: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try caCertFileLink?.target }
+        }
+
+        /// The link of `caCertFile`, with the name of its target. It does not follow the link.
+        public var caCertFileLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("ca-cert-file") }
         }
 
         /// crl-file.
-        public var crlFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("crl-file") }
+        public var crlFile: BigipModel.Sys.FileSslCrl? {
+            get throws(BigipErrors.BigipError) { try crlFileLink?.target }
+        }
+
+        /// The link of `crlFile`, with the name of its target. It does not follow the link.
+        public var crlFileLink: BigipModel.Link<BigipModel.Sys.FileSslCrl>? {
+            get throws(BigipErrors.BigipError) { try _link("crl-file") }
         }
 
         /// description.
@@ -1237,8 +2163,8 @@ extension Net {
         }
 
         /// generate-policy. Default: `off`.
-        public var generatePolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("generate-policy") }
+        public var generatePolicy: GeneratePolicy? {
+            get throws(BigipErrors.BigipError) { try _word("generate-policy") }
         }
 
         /// lifetime. Default: `1440`.
@@ -1247,8 +2173,8 @@ extension Net {
         }
 
         /// mode. Default: `main`.
-        public var mode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mode") }
+        public var mode: Mode? {
+            get throws(BigipErrors.BigipError) { try _word("mode") }
         }
 
         /// my-cert-file.
@@ -1277,8 +2203,8 @@ extension Net {
         }
 
         /// my-id-type. Default: `address`.
-        public var myIdType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("my-id-type") }
+        public var myIdType: MyIdType? {
+            get throws(BigipErrors.BigipError) { try _word("my-id-type") }
         }
 
         /// my-id-value.
@@ -1287,28 +2213,33 @@ extension Net {
         }
 
         /// nat-traversal. Default: `off`.
-        public var natTraversal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("nat-traversal") }
+        public var natTraversal: NatTraversal? {
+            get throws(BigipErrors.BigipError) { try _word("nat-traversal") }
         }
 
         /// passive. Default: `false`.
-        public var passive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("passive") }
+        public var passive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("passive") }
         }
 
         /// peers-cert-file.
-        public var peersCertFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("peers-cert-file") }
+        public var peersCertFile: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try peersCertFileLink?.target }
+        }
+
+        /// The link of `peersCertFile`, with the name of its target. It does not follow the link.
+        public var peersCertFileLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("peers-cert-file") }
         }
 
         /// peers-cert-type. Default: `none`.
-        public var peersCertType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("peers-cert-type") }
+        public var peersCertType: PeersCertType? {
+            get throws(BigipErrors.BigipError) { try _word("peers-cert-type") }
         }
 
         /// peers-id-type. Default: `address`.
-        public var peersIdType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("peers-id-type") }
+        public var peersIdType: PeersIdType? {
+            get throws(BigipErrors.BigipError) { try _word("peers-id-type") }
         }
 
         /// peers-id-value.
@@ -1317,23 +2248,23 @@ extension Net {
         }
 
         /// phase1-auth-method. Default: `rsa-signature`.
-        public var phase1AuthMethod: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("phase1-auth-method") }
+        public var phase1AuthMethod: Phase1AuthMethod? {
+            get throws(BigipErrors.BigipError) { try _word("phase1-auth-method") }
         }
 
         /// phase1-encrypt-algorithm. Default: `3des`.
-        public var phase1EncryptAlgorithm: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("phase1-encrypt-algorithm") }
+        public var phase1EncryptAlgorithm: Phase1EncryptAlgorithm? {
+            get throws(BigipErrors.BigipError) { try _word("phase1-encrypt-algorithm") }
         }
 
         /// phase1-hash-algorithm. Default: `sha256`.
-        public var phase1HashAlgorithm: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("phase1-hash-algorithm") }
+        public var phase1HashAlgorithm: Phase1HashAlgorithm? {
+            get throws(BigipErrors.BigipError) { try _word("phase1-hash-algorithm") }
         }
 
         /// phase1-perfect-forward-secrecy. Default: `modp1024`.
-        public var phase1PerfectForwardSecrecy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("phase1-perfect-forward-secrecy") }
+        public var phase1PerfectForwardSecrecy: Phase1PerfectForwardSecrecy? {
+            get throws(BigipErrors.BigipError) { try _word("phase1-perfect-forward-secrecy") }
         }
 
         /// preshared-key.
@@ -1347,18 +2278,18 @@ extension Net {
         }
 
         /// prf. Default: `sha256`.
-        public var prf: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prf") }
+        public var prf: Prf? {
+            get throws(BigipErrors.BigipError) { try _word("prf") }
         }
 
         /// proxy-support. Default: `enabled`.
-        public var proxySupport: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("proxy-support") }
+        public var proxySupport: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("proxy-support") }
         }
 
         /// remote-address.
-        public var remoteAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("remote-address") }
+        public var remoteAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("remote-address") }
         }
 
         /// replay-window-size. Default: `64`.
@@ -1367,18 +2298,18 @@ extension Net {
         }
 
         /// state. Default: `enabled`.
-        public var state: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("state") }
+        public var state: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("state") }
         }
 
         /// traffic-selector.
-        public var trafficSelector: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("traffic-selector") }
+        public var trafficSelector: BigipModel.Links<BigipModel.Net.IpsecTrafficSelector> {
+            get throws(BigipErrors.BigipError) { try _links("traffic-selector") }
         }
 
         /// verify-cert. Default: `false`.
-        public var verifyCert: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("verify-cert") }
+        public var verifyCert: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("verify-cert") }
         }
 
         /// version. Default: `v1`.
@@ -1386,59 +2317,84 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _words("version") }
         }
 
+        /// access-policy-template.
+        public var accessPolicyTemplate: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("access-policy-template") }
+        }
+
+        /// address-list.
+        public var addressList: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("address-list") }
+        }
+
+        /// debug-payloads.
+        public var debugPayloads: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("debug-payloads") }
+        }
+
+        /// ip-macro.
+        public var ipMacro: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ip-macro") }
+        }
+
         /// ip4-dhcp.
-        public var ip4Dhcp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip4-dhcp") }
+        public var ip4Dhcp: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("ip4-dhcp") }
         }
 
         /// ip4-dns.
-        public var ip4Dns: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip4-dns") }
+        public var ip4Dns: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("ip4-dns") }
         }
 
         /// ip6-dhcp.
-        public var ip6Dhcp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip6-dhcp") }
+        public var ip6Dhcp: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("ip6-dhcp") }
         }
 
         /// ip6-dns.
-        public var ip6Dns: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip6-dns") }
+        public var ip6Dns: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("ip6-dns") }
         }
 
-        /// is-access-ipsec.
+        /// is-access-ipsec. Default: `false`.
         public var isAccessIpsec: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("is-access-ipsec") }
         }
 
-        /// local-port.
+        /// local-port. Default: `0`.
         public var localPort: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("local-port") }
         }
 
-        /// ocsp-ha-reauth.
+        /// ocsp-cert-validator.
+        public var ocspCertValidator: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ocsp-cert-validator") }
+        }
+
+        /// ocsp-ha-reauth. Unit: minutes. Default: `0`.
         public var ocspHaReauth: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ocsp-ha-reauth") }
         }
 
-        /// ocsp-jitter-percent.
+        /// ocsp-jitter-percent. Unit: percent. Default: `10`.
         public var ocspJitterPercent: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ocsp-jitter-percent") }
         }
 
-        /// ocsp-lifetime.
+        /// ocsp-lifetime. Unit: minutes. Default: `0`.
         public var ocspLifetime: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ocsp-lifetime") }
         }
 
-        /// ocsp-reauth-fail-open.
-        public var ocspReauthFailOpen: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ocsp-reauth-fail-open") }
+        /// ocsp-reauth-fail-open. Default: `false`.
+        public var ocspReauthFailOpen: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ocsp-reauth-fail-open") }
         }
 
         /// peer-dynamic-ip.
-        public var peerDynamicIp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("peer-dynamic-ip") }
+        public var peerDynamicIp: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("peer-dynamic-ip") }
         }
 
         /// phase1-encrypt-algorithms.
@@ -1461,9 +2417,459 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _texts("prfs") }
         }
 
-        /// remote-port.
+        /// remote-port. Default: `0`.
         public var remotePort: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("remote-port") }
+        }
+
+        /// The words of `generate-policy`.
+        public enum GeneratePolicy: BigipModel.Word {
+            /// `off`
+            case off
+            /// `on`
+            case on
+            /// `unique`
+            case unique
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "off": self = .off
+                case "on": self = .on
+                case "unique": self = .unique
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .off: "off"
+                case .on: "on"
+                case .unique: "unique"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `mode`.
+        public enum Mode: BigipModel.Word {
+            /// `main`
+            case main
+            /// `aggressive`
+            case aggressive
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "main": self = .main
+                case "aggressive": self = .aggressive
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .main: "main"
+                case .aggressive: "aggressive"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `my-id-type`.
+        public enum MyIdType: BigipModel.Word {
+            /// `address`
+            case address
+            /// `asn1dn`
+            case asn1dn
+            /// `fqdn`
+            case fqdn
+            /// `keyid-tag`
+            case keyidTag
+            /// `user-fqdn`
+            case userFqdn
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "address": self = .address
+                case "asn1dn": self = .asn1dn
+                case "fqdn": self = .fqdn
+                case "keyid-tag": self = .keyidTag
+                case "user-fqdn": self = .userFqdn
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .address: "address"
+                case .asn1dn: "asn1dn"
+                case .fqdn: "fqdn"
+                case .keyidTag: "keyid-tag"
+                case .userFqdn: "user-fqdn"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `nat-traversal`.
+        public enum NatTraversal: BigipModel.Word {
+            /// `on`
+            case on
+            /// `off`
+            case off
+            /// `force`
+            case force
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "on": self = .on
+                case "off": self = .off
+                case "force": self = .force
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .on: "on"
+                case .off: "off"
+                case .force: "force"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `peers-cert-type`.
+        public enum PeersCertType: BigipModel.Word {
+            /// `certfile`
+            case certfile
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "certfile": self = .certfile
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .certfile: "certfile"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `peers-id-type`.
+        public enum PeersIdType: BigipModel.Word {
+            /// `address`
+            case address
+            /// `asn1dn`
+            case asn1dn
+            /// `fqdn`
+            case fqdn
+            /// `keyid-tag`
+            case keyidTag
+            /// `user-fqdn`
+            case userFqdn
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "address": self = .address
+                case "asn1dn": self = .asn1dn
+                case "fqdn": self = .fqdn
+                case "keyid-tag": self = .keyidTag
+                case "user-fqdn": self = .userFqdn
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .address: "address"
+                case .asn1dn: "asn1dn"
+                case .fqdn: "fqdn"
+                case .keyidTag: "keyid-tag"
+                case .userFqdn: "user-fqdn"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `phase1-auth-method`.
+        public enum Phase1AuthMethod: BigipModel.Word {
+            /// `pre-shared-key`
+            case preSharedKey
+            /// `rsa-signature`
+            case rsaSignature
+            /// `dss`
+            case dss
+            /// `ecdsa-256`
+            case ecdsa256
+            /// `ecdsa-384`
+            case ecdsa384
+            /// `ecdsa-521`
+            case ecdsa521
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "pre-shared-key": self = .preSharedKey
+                case "rsa-signature": self = .rsaSignature
+                case "dss": self = .dss
+                case "ecdsa-256": self = .ecdsa256
+                case "ecdsa-384": self = .ecdsa384
+                case "ecdsa-521": self = .ecdsa521
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .preSharedKey: "pre-shared-key"
+                case .rsaSignature: "rsa-signature"
+                case .dss: "dss"
+                case .ecdsa256: "ecdsa-256"
+                case .ecdsa384: "ecdsa-384"
+                case .ecdsa521: "ecdsa-521"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `phase1-encrypt-algorithm`.
+        public enum Phase1EncryptAlgorithm: BigipModel.Word {
+            /// `3des`
+            case n3des
+            /// `aes`
+            case aes
+            /// `blowfish`
+            case blowfish
+            /// `camellia`
+            case camellia
+            /// `cast128`
+            case cast128
+            /// `des`
+            case des
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "3des": self = .n3des
+                case "aes": self = .aes
+                case "blowfish": self = .blowfish
+                case "camellia": self = .camellia
+                case "cast128": self = .cast128
+                case "des": self = .des
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .n3des: "3des"
+                case .aes: "aes"
+                case .blowfish: "blowfish"
+                case .camellia: "camellia"
+                case .cast128: "cast128"
+                case .des: "des"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `phase1-hash-algorithm`.
+        public enum Phase1HashAlgorithm: BigipModel.Word {
+            /// `md5`
+            case md5
+            /// `sha1`
+            case sha1
+            /// `sha256`
+            case sha256
+            /// `sha384`
+            case sha384
+            /// `sha512`
+            case sha512
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "md5": self = .md5
+                case "sha1": self = .sha1
+                case "sha256": self = .sha256
+                case "sha384": self = .sha384
+                case "sha512": self = .sha512
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .md5: "md5"
+                case .sha1: "sha1"
+                case .sha256: "sha256"
+                case .sha384: "sha384"
+                case .sha512: "sha512"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `phase1-perfect-forward-secrecy`.
+        public enum Phase1PerfectForwardSecrecy: BigipModel.Word {
+            /// `modp768`
+            case modp768
+            /// `modp1024`
+            case modp1024
+            /// `modp1536`
+            case modp1536
+            /// `modp2048`
+            case modp2048
+            /// `modp3072`
+            case modp3072
+            /// `modp4096`
+            case modp4096
+            /// `modp6144`
+            case modp6144
+            /// `modp8192`
+            case modp8192
+            /// `ecp256`
+            case ecp256
+            /// `ecp384`
+            case ecp384
+            /// `ecp521`
+            case ecp521
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "modp768": self = .modp768
+                case "modp1024": self = .modp1024
+                case "modp1536": self = .modp1536
+                case "modp2048": self = .modp2048
+                case "modp3072": self = .modp3072
+                case "modp4096": self = .modp4096
+                case "modp6144": self = .modp6144
+                case "modp8192": self = .modp8192
+                case "ecp256": self = .ecp256
+                case "ecp384": self = .ecp384
+                case "ecp521": self = .ecp521
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .modp768: "modp768"
+                case .modp1024: "modp1024"
+                case .modp1536: "modp1536"
+                case .modp2048: "modp2048"
+                case .modp3072: "modp3072"
+                case .modp4096: "modp4096"
+                case .modp6144: "modp6144"
+                case .modp8192: "modp8192"
+                case .ecp256: "ecp256"
+                case .ecp384: "ecp384"
+                case .ecp521: "ecp521"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `prf`.
+        public enum Prf: BigipModel.Word {
+            /// `sha1`
+            case sha1
+            /// `sha256`
+            case sha256
+            /// `sha384`
+            case sha384
+            /// `sha512`
+            case sha512
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "sha1": self = .sha1
+                case "sha256": self = .sha256
+                case "sha384": self = .sha384
+                case "sha512": self = .sha512
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .sha1: "sha1"
+                case .sha256: "sha256"
+                case .sha384: "sha384"
+                case .sha512: "sha512"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
 
         /// The words of `version`.
@@ -1549,8 +2955,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -1559,13 +2970,13 @@ extension Net {
         }
 
         /// ike-phase2-auth-algorithm. Default: `aes-gcm128`.
-        public var ikePhase2AuthAlgorithm: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ike-phase2-auth-algorithm") }
+        public var ikePhase2AuthAlgorithm: IkePhase2AuthAlgorithm? {
+            get throws(BigipErrors.BigipError) { try _word("ike-phase2-auth-algorithm") }
         }
 
         /// ike-phase2-encrypt-algorithm. Default: `aes-gcm128`.
-        public var ikePhase2EncryptAlgorithm: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ike-phase2-encrypt-algorithm") }
+        public var ikePhase2EncryptAlgorithm: IkePhase2EncryptAlgorithm? {
+            get throws(BigipErrors.BigipError) { try _word("ike-phase2-encrypt-algorithm") }
         }
 
         /// ike-phase2-lifetime. Default: `1440`.
@@ -1579,23 +2990,28 @@ extension Net {
         }
 
         /// ike-phase2-perfect-forward-secrecy. Default: `none`.
-        public var ikePhase2PerfectForwardSecrecy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ike-phase2-perfect-forward-secrecy") }
+        public var ikePhase2PerfectForwardSecrecy: IkePhase2PerfectForwardSecrecy? {
+            get throws(BigipErrors.BigipError) { try _word("ike-phase2-perfect-forward-secrecy") }
         }
 
         /// ipcomp. Default: `none`.
-        public var ipcomp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ipcomp") }
+        public var ipcomp: Ipcomp? {
+            get throws(BigipErrors.BigipError) { try _word("ipcomp") }
         }
 
         /// mode. Default: `transport`.
-        public var mode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mode") }
+        public var mode: Mode? {
+            get throws(BigipErrors.BigipError) { try _word("mode") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// protocol. Default: `esp`.
@@ -1604,13 +3020,13 @@ extension Net {
         }
 
         /// tunnel-local-address.
-        public var tunnelLocalAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tunnel-local-address") }
+        public var tunnelLocalAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("tunnel-local-address") }
         }
 
         /// tunnel-remote-address.
-        public var tunnelRemoteAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tunnel-remote-address") }
+        public var tunnelRemoteAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("tunnel-remote-address") }
         }
 
         /// ike-phase2-auth-algorithms.
@@ -1628,9 +3044,263 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _texts("ike-phase2-perfect-forward-secrecies") }
         }
 
-        /// is-access-ipsec.
+        /// is-access-ipsec. Default: `false`.
         public var isAccessIpsec: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("is-access-ipsec") }
+        }
+
+        /// The words of `ike-phase2-auth-algorithm`.
+        public enum IkePhase2AuthAlgorithm: BigipModel.Word {
+            /// `aes-gcm128`
+            case aesGcm128
+            /// `aes-gcm192`
+            case aesGcm192
+            /// `aes-gcm256`
+            case aesGcm256
+            /// `aes-gmac128`
+            case aesGmac128
+            /// `aes-gmac192`
+            case aesGmac192
+            /// `aes-gmac256`
+            case aesGmac256
+            /// `sha1`
+            case sha1
+            /// `sha256`
+            case sha256
+            /// `sha384`
+            case sha384
+            /// `sha512`
+            case sha512
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "aes-gcm128": self = .aesGcm128
+                case "aes-gcm192": self = .aesGcm192
+                case "aes-gcm256": self = .aesGcm256
+                case "aes-gmac128": self = .aesGmac128
+                case "aes-gmac192": self = .aesGmac192
+                case "aes-gmac256": self = .aesGmac256
+                case "sha1": self = .sha1
+                case "sha256": self = .sha256
+                case "sha384": self = .sha384
+                case "sha512": self = .sha512
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .aesGcm128: "aes-gcm128"
+                case .aesGcm192: "aes-gcm192"
+                case .aesGcm256: "aes-gcm256"
+                case .aesGmac128: "aes-gmac128"
+                case .aesGmac192: "aes-gmac192"
+                case .aesGmac256: "aes-gmac256"
+                case .sha1: "sha1"
+                case .sha256: "sha256"
+                case .sha384: "sha384"
+                case .sha512: "sha512"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `ike-phase2-encrypt-algorithm`.
+        public enum IkePhase2EncryptAlgorithm: BigipModel.Word {
+            /// `3des`
+            case n3des
+            /// `aes128`
+            case aes128
+            /// `aes192`
+            case aes192
+            /// `aes256`
+            case aes256
+            /// `null`
+            case null
+            /// `aes-gcm128`
+            case aesGcm128
+            /// `aes-gcm192`
+            case aesGcm192
+            /// `aes-gcm256`
+            case aesGcm256
+            /// `aes-gmac128`
+            case aesGmac128
+            /// `aes-gmac192`
+            case aesGmac192
+            /// `aes-gmac256`
+            case aesGmac256
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "3des": self = .n3des
+                case "aes128": self = .aes128
+                case "aes192": self = .aes192
+                case "aes256": self = .aes256
+                case "null": self = .null
+                case "aes-gcm128": self = .aesGcm128
+                case "aes-gcm192": self = .aesGcm192
+                case "aes-gcm256": self = .aesGcm256
+                case "aes-gmac128": self = .aesGmac128
+                case "aes-gmac192": self = .aesGmac192
+                case "aes-gmac256": self = .aesGmac256
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .n3des: "3des"
+                case .aes128: "aes128"
+                case .aes192: "aes192"
+                case .aes256: "aes256"
+                case .null: "null"
+                case .aesGcm128: "aes-gcm128"
+                case .aesGcm192: "aes-gcm192"
+                case .aesGcm256: "aes-gcm256"
+                case .aesGmac128: "aes-gmac128"
+                case .aesGmac192: "aes-gmac192"
+                case .aesGmac256: "aes-gmac256"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `ike-phase2-perfect-forward-secrecy`.
+        public enum IkePhase2PerfectForwardSecrecy: BigipModel.Word {
+            /// `modp768`
+            case modp768
+            /// `modp1024`
+            case modp1024
+            /// `modp1536`
+            case modp1536
+            /// `modp2048`
+            case modp2048
+            /// `modp3072`
+            case modp3072
+            /// `modp4096`
+            case modp4096
+            /// `modp6144`
+            case modp6144
+            /// `modp8192`
+            case modp8192
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "modp768": self = .modp768
+                case "modp1024": self = .modp1024
+                case "modp1536": self = .modp1536
+                case "modp2048": self = .modp2048
+                case "modp3072": self = .modp3072
+                case "modp4096": self = .modp4096
+                case "modp6144": self = .modp6144
+                case "modp8192": self = .modp8192
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .modp768: "modp768"
+                case .modp1024: "modp1024"
+                case .modp1536: "modp1536"
+                case .modp2048: "modp2048"
+                case .modp3072: "modp3072"
+                case .modp4096: "modp4096"
+                case .modp6144: "modp6144"
+                case .modp8192: "modp8192"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `ipcomp`.
+        public enum Ipcomp: BigipModel.Word {
+            /// `deflate`
+            case deflate
+            /// `none`
+            case none_
+            /// `null`
+            case null
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "deflate": self = .deflate
+                case "none": self = .none_
+                case "null": self = .null
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .deflate: "deflate"
+                case .none_: "none"
+                case .null: "null"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `mode`.
+        public enum Mode: BigipModel.Word {
+            /// `transport`
+            case transport
+            /// `tunnel`
+            case tunnel
+            /// `interface`
+            case interface
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "transport": self = .transport
+                case "tunnel": self = .tunnel
+                case "interface": self = .interface
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .transport: "transport"
+                case .tunnel: "tunnel"
+                case .interface: "interface"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1691,8 +3361,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// auth-algorithm. Default: `sha1`.
@@ -1716,13 +3391,13 @@ extension Net {
         }
 
         /// destination-address.
-        public var destinationAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination-address") }
+        public var destinationAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("destination-address") }
         }
 
         /// encrypt-algorithm. Default: `3des`.
-        public var encryptAlgorithm: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("encrypt-algorithm") }
+        public var encryptAlgorithm: EncryptAlgorithm? {
+            get throws(BigipErrors.BigipError) { try _word("encrypt-algorithm") }
         }
 
         /// encrypt-key.
@@ -1736,8 +3411,13 @@ extension Net {
         }
 
         /// ipsec-policy.
-        public var ipsecPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ipsec-policy") }
+        public var ipsecPolicy: BigipModel.Net.IpsecIpsecPolicy? {
+            get throws(BigipErrors.BigipError) { try ipsecPolicyLink?.target }
+        }
+
+        /// The link of `ipsecPolicy`, with the name of its target. It does not follow the link.
+        public var ipsecPolicyLink: BigipModel.Link<BigipModel.Net.IpsecIpsecPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("ipsec-policy") }
         }
 
         /// protocol. Default: `esp`.
@@ -1746,13 +3426,55 @@ extension Net {
         }
 
         /// source-address.
-        public var sourceAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("source-address") }
+        public var sourceAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("source-address") }
         }
 
         /// spi.
         public var spi: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("spi") }
+        }
+
+        /// The words of `encrypt-algorithm`.
+        public enum EncryptAlgorithm: BigipModel.Word {
+            /// `3des`
+            case n3des
+            /// `aes128`
+            case aes128
+            /// `aes192`
+            case aes192
+            /// `aes256`
+            case aes256
+            /// `null`
+            case null
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "3des": self = .n3des
+                case "aes128": self = .aes128
+                case "aes192": self = .aes192
+                case "aes256": self = .aes256
+                case "null": self = .null
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .n3des: "3des"
+                case .aes128: "aes128"
+                case .aes192: "aes192"
+                case .aes256: "aes256"
+                case .null: "null"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1777,8 +3499,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -1787,8 +3514,8 @@ extension Net {
         }
 
         /// destination-address.
-        public var destinationAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination-address") }
+        public var destinationAddress: BigipModel.IPNetwork? {
+            get throws(BigipErrors.BigipError) { try _network("destination-address") }
         }
 
         /// destination-port.
@@ -1797,8 +3524,8 @@ extension Net {
         }
 
         /// direction. Default: `both`.
-        public var direction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("direction") }
+        public var direction: Direction? {
+            get throws(BigipErrors.BigipError) { try _word("direction") }
         }
 
         /// ip-protocol. Default: `255`.
@@ -1822,13 +3549,18 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// source-address.
-        public var sourceAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("source-address") }
+        public var sourceAddress: BigipModel.IPNetwork? {
+            get throws(BigipErrors.BigipError) { try _network("source-address") }
         }
 
         /// source-port.
@@ -1836,9 +3568,43 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("source-port") }
         }
 
-        /// is-access-ipsec.
+        /// is-access-ipsec. Default: `false`.
         public var isAccessIpsec: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("is-access-ipsec") }
+        }
+
+        /// The words of `direction`.
+        public enum Direction: BigipModel.Word {
+            /// `both`
+            case both
+            /// `in`
+            case in_
+            /// `out`
+            case out
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "both": self = .both
+                case "in": self = .in_
+                case "out": self = .out
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .both: "both"
+                case .in_: "in"
+                case .out: "out"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1860,11 +3626,11 @@ extension Net {
 
     /// net/ipv6-subscriber-prefix-length.
     ///
-    /// Kind `net/ipv6-subscriber-prefix-length`. Access: refer.
+    /// Kind `net/ipv6-subscriber-prefix-length`. Access: read.
     public struct Ipv6SubscriberPrefixLength: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/ipv6-subscriber-prefix-length"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -1872,21 +3638,31 @@ extension Net {
             self.view = view
             self.observation = observation
         }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
     }
 
     /// net/lacp-globals.
     ///
-    /// Kind `net/lacp-globals`. Access: refer.
+    /// Kind `net/lacp-globals`. Access: read.
     public struct LacpGlobals: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/lacp-globals"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// system-priority. Default: `32768`.
+        public var systemPriority: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("system-priority") }
         }
     }
 
@@ -2009,8 +3785,8 @@ extension Net {
         }
 
         /// rate-limit. Default: `enabled`.
-        public var rateLimit: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rate-limit") }
+        public var rateLimit: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("rate-limit") }
         }
 
         /// route-lookup-timeout. Default: `2`.
@@ -2035,8 +3811,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -2045,8 +3826,8 @@ extension Net {
         }
 
         /// ip-address.
-        public var ipAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip-address") }
+        public var ipAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("ip-address") }
         }
 
         /// mac-address.
@@ -2055,8 +3836,13 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
     }
 
@@ -2076,13 +3862,18 @@ extension Net {
         }
 
         /// action.
-        public var action: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("action") }
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// bwc-policy.
@@ -2096,8 +3887,8 @@ extension Net {
         }
 
         /// logging. Default: `disabled`.
-        public var logging: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("logging") }
+        public var logging: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("logging") }
         }
 
         /// order. Default: `0`.
@@ -2106,8 +3897,13 @@ extension Net {
         }
 
         /// rate-class.
-        public var rateClass: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rate-class") }
+        public var rateClass: BigipModel.Net.RateShapingClass? {
+            get throws(BigipErrors.BigipError) { try rateClassLink?.target }
+        }
+
+        /// The link of `rateClass`, with the name of its target. It does not follow the link.
+        public var rateClassLink: BigipModel.Link<BigipModel.Net.RateShapingClass>? {
+            get throws(BigipErrors.BigipError) { try _link("rate-class") }
         }
 
         /// rule.
@@ -2116,8 +3912,51 @@ extension Net {
         }
 
         /// vlan.
-        public var vlan: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("vlan") }
+        public var vlan: BigipModel.Net.Vlan? {
+            get throws(BigipErrors.BigipError) { try vlanLink?.target }
+        }
+
+        /// The link of `vlan`, with the name of its target. It does not follow the link.
+        public var vlanLink: BigipModel.Link<BigipModel.Net.Vlan>? {
+            get throws(BigipErrors.BigipError) { try _link("vlan") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `accept`
+            case accept
+            /// `continue`
+            case continue_
+            /// `discard`
+            case discard
+            /// `reject`
+            case reject
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "accept": self = .accept
+                case "continue": self = .continue_
+                case "discard": self = .discard
+                case "reject": self = .reject
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .accept: "accept"
+                case .continue_: "continue"
+                case .discard: "discard"
+                case .reject: "reject"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2142,18 +3981,52 @@ extension Net {
         }
 
         /// ip-addresses.
-        public var ipAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip-addresses") }
+        public var ipAddresses: [BigipModel.ValueOrText<BigipModel.Address>]? {
+            get throws(BigipErrors.BigipError) { try _values("ip-addresses") }
         }
 
         /// mac-addresses.
-        public var macAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mac-addresses") }
+        public var macAddresses: [MacAddresses]? {
+            get throws(BigipErrors.BigipError) { try _words("mac-addresses") }
         }
 
         /// vlans.
-        public var vlans: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("vlans") }
+        public var vlans: BigipModel.Links<BigipModel.Net.Vlan> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// The words of `mac-addresses`.
+        public enum MacAddresses: BigipModel.Word {
+            /// `add`
+            case add
+            /// `delete`
+            case delete
+            /// `replace-all-with`
+            case replaceAllWith
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "add": self = .add
+                case "delete": self = .delete
+                case "replace-all-with": self = .replaceAllWith
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .add: "add"
+                case .delete: "delete"
+                case .replaceAllWith: "replace-all-with"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2250,17 +4123,37 @@ extension Net {
 
     /// net/port-list.
     ///
-    /// Kind `net/port-list`. Access: refer.
+    /// Kind `net/port-list`. Access: read.
     public struct PortList: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/port-list"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// port-lists.
+        public var portLists: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("port-lists") }
         }
     }
 
@@ -2280,8 +4173,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// interfaces.
@@ -2306,8 +4204,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// ceiling. Default: `296`.
@@ -2326,13 +4229,13 @@ extension Net {
         }
 
         /// direction. Default: `any`.
-        public var direction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("direction") }
+        public var direction: Direction? {
+            get throws(BigipErrors.BigipError) { try _word("direction") }
         }
 
         /// drop-policy. Default: `tail`.
-        public var dropPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drop-policy") }
+        public var dropPolicy: DropPolicy? {
+            get throws(BigipErrors.BigipError) { try _word("drop-policy") }
         }
 
         /// max-burst. Default: `0`.
@@ -2341,13 +4244,18 @@ extension Net {
         }
 
         /// parent.
-        public var parentValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("parent") }
+        public var parentValue: BigipModel.Net.RateShapingClass? {
+            get throws(BigipErrors.BigipError) { try parentValueLink?.target }
+        }
+
+        /// The link of `parentValue`, with the name of its target. It does not follow the link.
+        public var parentValueLink: BigipModel.Link<BigipModel.Net.RateShapingClass>? {
+            get throws(BigipErrors.BigipError) { try _link("parent") }
         }
 
         /// queue. Default: `sfq`.
-        public var queue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("queue") }
+        public var queue: Queue? {
+            get throws(BigipErrors.BigipError) { try _word("queue") }
         }
 
         /// rate. Default: `0`.
@@ -2363,6 +4271,104 @@ extension Net {
         /// shaping-policy.
         public var shapingPolicy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("shaping-policy") }
+        }
+
+        /// The words of `direction`.
+        public enum Direction: BigipModel.Word {
+            /// `any`
+            case any_
+            /// `to-client`
+            case toClient
+            /// `to-server`
+            case toServer
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "any": self = .any_
+                case "to-client": self = .toClient
+                case "to-server": self = .toServer
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .any_: "any"
+                case .toClient: "to-client"
+                case .toServer: "to-server"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `drop-policy`.
+        public enum DropPolicy: BigipModel.Word {
+            /// `fred`
+            case fred
+            /// `red`
+            case red
+            /// `tail`
+            case tail
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "fred": self = .fred
+                case "red": self = .red
+                case "tail": self = .tail
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .fred: "fred"
+                case .red: "red"
+                case .tail: "tail"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `queue`.
+        public enum Queue: BigipModel.Word {
+            /// `pfifp`
+            case pfifp
+            /// `sfq`
+            case sfq
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "pfifp": self = .pfifp
+                case "sfq": self = .sfq
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .pfifp: "pfifp"
+                case .sfq: "sfq"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2387,8 +4393,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// committed-burst-size.
@@ -2428,8 +4439,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// average-packet-size. Default: `0`.
@@ -2483,8 +4499,42 @@ extension Net {
         }
 
         /// type. Default: `tail`.
-        public var type: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("type") }
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `fred`
+            case fred
+            /// `red`
+            case red
+            /// `tail`
+            case tail
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "fred": self = .fred
+                case "red": self = .red
+                case "tail": self = .tail
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .fred: "fred"
+                case .red: "red"
+                case .tail: "tail"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2504,8 +4554,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -2539,8 +4594,38 @@ extension Net {
         }
 
         /// type.
-        public var type: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("type") }
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `pfifo`
+            case pfifo
+            /// `sfq`
+            case sfq
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "pfifo": self = .pfifo
+                case "sfq": self = .sfq
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .pfifo: "pfifo"
+                case .sfq: "sfq"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2560,8 +4645,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// ceiling-percentage. Default: `0`.
@@ -2575,8 +4665,13 @@ extension Net {
         }
 
         /// drop-policy.
-        public var dropPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drop-policy") }
+        public var dropPolicy: BigipModel.Net.RateShapingDropPolicy? {
+            get throws(BigipErrors.BigipError) { try dropPolicyLink?.target }
+        }
+
+        /// The link of `dropPolicy`, with the name of its target. It does not follow the link.
+        public var dropPolicyLink: BigipModel.Link<BigipModel.Net.RateShapingDropPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("drop-policy") }
         }
 
         /// max-burst. Default: `0`.
@@ -2585,8 +4680,13 @@ extension Net {
         }
 
         /// queue.
-        public var queue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("queue") }
+        public var queue: BigipModel.Net.RateShapingQueue? {
+            get throws(BigipErrors.BigipError) { try queueLink?.target }
+        }
+
+        /// The link of `queue`, with the name of its target. It does not follow the link.
+        public var queueLink: BigipModel.Link<BigipModel.Net.RateShapingQueue>? {
+            get throws(BigipErrors.BigipError) { try _link("queue") }
         }
 
         /// rate-percentage. Default: `0`.
@@ -2611,8 +4711,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// blackhole.
@@ -2626,8 +4731,8 @@ extension Net {
         }
 
         /// gw.
-        public var gw: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("gw") }
+        public var gw: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("gw") }
         }
 
         /// tm-interface.
@@ -2641,18 +4746,33 @@ extension Net {
         }
 
         /// network.
-        public var network: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("network") }
+        public var network: BigipModel.IPNetwork? {
+            get throws(BigipErrors.BigipError) { try _network("network") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// pool.
-        public var pool: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("pool") }
+        public var pool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// interface.
+        public var interface: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("interface") }
         }
     }
 
@@ -2672,13 +4792,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// bwc-policy.
-        public var bwcPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("bwc-policy") }
+        public var bwcPolicy: BigipModel.Net.BwcPolicy? {
+            get throws(BigipErrors.BigipError) { try bwcPolicyLink?.target }
+        }
+
+        /// The link of `bwcPolicy`, with the name of its target. It does not follow the link.
+        public var bwcPolicyLink: BigipModel.Link<BigipModel.Net.BwcPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("bwc-policy") }
         }
 
         /// connection-limit. Default: `0`.
@@ -2692,18 +4822,33 @@ extension Net {
         }
 
         /// flow-eviction-policy.
-        public var flowEvictionPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("flow-eviction-policy") }
+        public var flowEvictionPolicy: BigipModel.Ltm.EvictionPolicy? {
+            get throws(BigipErrors.BigipError) { try flowEvictionPolicyLink?.target }
+        }
+
+        /// The link of `flowEvictionPolicy`, with the name of its target. It does not follow the link.
+        public var flowEvictionPolicyLink: BigipModel.Link<BigipModel.Ltm.EvictionPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("flow-eviction-policy") }
         }
 
         /// fw-enforced-policy.
-        public var fwEnforcedPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-enforced-policy") }
+        public var fwEnforcedPolicy: BigipModel.Security.FirewallPolicy? {
+            get throws(BigipErrors.BigipError) { try fwEnforcedPolicyLink?.target }
+        }
+
+        /// The link of `fwEnforcedPolicy`, with the name of its target. It does not follow the link.
+        public var fwEnforcedPolicyLink: BigipModel.Link<BigipModel.Security.FirewallPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("fw-enforced-policy") }
         }
 
         /// fw-staged-policy.
-        public var fwStagedPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-staged-policy") }
+        public var fwStagedPolicy: BigipModel.Security.FirewallPolicy? {
+            get throws(BigipErrors.BigipError) { try fwStagedPolicyLink?.target }
+        }
+
+        /// The link of `fwStagedPolicy`, with the name of its target. It does not follow the link.
+        public var fwStagedPolicyLink: BigipModel.Link<BigipModel.Security.FirewallPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("fw-staged-policy") }
         }
 
         /// id.
@@ -2717,28 +4862,48 @@ extension Net {
         }
 
         /// parent.
-        public var parentValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("parent") }
+        public var parentValue: BigipModel.Net.RouteDomain? {
+            get throws(BigipErrors.BigipError) { try parentValueLink?.target }
+        }
+
+        /// The link of `parentValue`, with the name of its target. It does not follow the link.
+        public var parentValueLink: BigipModel.Link<BigipModel.Net.RouteDomain>? {
+            get throws(BigipErrors.BigipError) { try _link("parent") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// security-nat-policy.
-        public var securityNatPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("security-nat-policy") }
+        public var securityNatPolicy: BigipModel.Security.NatPolicy? {
+            get throws(BigipErrors.BigipError) { try securityNatPolicyLink?.target }
+        }
+
+        /// The link of `securityNatPolicy`, with the name of its target. It does not follow the link.
+        public var securityNatPolicyLink: BigipModel.Link<BigipModel.Security.NatPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("security-nat-policy") }
         }
 
         /// service-policy.
-        public var servicePolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("service-policy") }
+        public var servicePolicy: BigipModel.Net.ServicePolicy? {
+            get throws(BigipErrors.BigipError) { try servicePolicyLink?.target }
+        }
+
+        /// The link of `servicePolicy`, with the name of its target. It does not follow the link.
+        public var servicePolicyLink: BigipModel.Link<BigipModel.Net.ServicePolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("service-policy") }
         }
 
         /// strict. Default: `enabled`.
-        public var strict: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("strict") }
+        public var strict: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("strict") }
         }
 
         /// throughput-capacity.
@@ -2775,6 +4940,16 @@ extension Net {
         public var vlans: BigipModel.Links<BigipModel.Net.TunnelsTunnel> {
             get throws(BigipErrors.BigipError) { try _links("vlans") }
         }
+
+        /// routing-protocol.
+        public var routingProtocol: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("routing-protocol") }
+        }
+
+        /// security-packet-filter-policy.
+        public var securityPacketFilterPolicy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("security-packet-filter-policy") }
+        }
     }
 
     /// net/route-domain/fw-active.
@@ -2798,8 +4973,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -2884,8 +5064,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -2970,8 +5155,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -3051,8 +5241,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -3102,8 +5297,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// current-hop-limit.
@@ -3157,8 +5357,13 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// reachable-time. Default: `0`.
@@ -3172,8 +5377,8 @@ extension Net {
         }
 
         /// router-lifetime. Default: `65535`.
-        public var routerLifetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("router-lifetime") }
+        public var routerLifetime: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("router-lifetime") }
         }
 
         /// unmanaged. Default: `false`.
@@ -3182,8 +5387,13 @@ extension Net {
         }
 
         /// vlan.
-        public var vlan: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("vlan") }
+        public var vlan: BigipModel.Net.Vlan? {
+            get throws(BigipErrors.BigipError) { try vlanLink?.target }
+        }
+
+        /// The link of `vlan`, with the name of its target. It does not follow the link.
+        public var vlanLink: BigipModel.Link<BigipModel.Net.Vlan>? {
+            get throws(BigipErrors.BigipError) { try _link("vlan") }
         }
 
         /// prefixes.
@@ -3208,8 +5418,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// autonomous. Default: `true`.
@@ -3243,8 +5458,8 @@ extension Net {
         }
 
         /// prefix.
-        public var prefix: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prefix") }
+        public var prefix: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("prefix") }
         }
 
         /// prefix-length.
@@ -3260,27 +5475,57 @@ extension Net {
 
     /// net/routing/access-list.
     ///
-    /// Kind `net/routing/access-list`. Access: refer.
+    /// Kind `net/routing/access-list`. Access: read.
     public struct RoutingAccessList: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/access-list"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// entries.
+        public var entries: BigipModel.Parts<BigipModel.Net.RoutingAccessListEntry> {
+            get throws(BigipErrors.BigipError) { try _parts("entries") }
+        }
+
+        /// route-domain.
+        public var routeDomain: BigipModel.Net.RouteDomain? {
+            get throws(BigipErrors.BigipError) { try routeDomainLink?.target }
+        }
+
+        /// The link of `routeDomain`, with the name of its target. It does not follow the link.
+        public var routeDomainLink: BigipModel.Link<BigipModel.Net.RouteDomain>? {
+            get throws(BigipErrors.BigipError) { try _link("route-domain") }
         }
     }
 
     /// net/routing/access-list/entries.
     ///
-    /// Kind `net/routing/access-list/entries`. Access: refer.
+    /// Kind `net/routing/access-list/entries`. Access: read.
     public struct RoutingAccessListEntry: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/access-list/entries"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -3288,21 +5533,66 @@ extension Net {
             self.view = view
             self.observation = observation
         }
+
+        /// action.
+        public var action: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("action") }
+        }
+
+        /// destination.
+        public var destination: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("destination") }
+        }
+
+        /// exact-match.
+        public var exactMatch: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("exact-match") }
+        }
+
+        /// source.
+        public var source: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("source") }
+        }
     }
 
     /// net/routing/as-path.
     ///
-    /// Kind `net/routing/as-path`. Access: refer.
+    /// Kind `net/routing/as-path`. Access: read.
     public struct RoutingAsPath: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/as-path"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// entries.
+        public var entries: BigipModel.Parts<BigipModel.Net.RoutingAsPathEntry> {
+            get throws(BigipErrors.BigipError) { try _parts("entries") }
+        }
+
+        /// route-domain.
+        public var routeDomain: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("route-domain") }
         }
     }
 
@@ -3324,219 +5614,814 @@ extension Net {
 
     /// net/routing/bfd.
     ///
-    /// Kind `net/routing/bfd`. Access: refer.
+    /// Kind `net/routing/bfd`. Access: read.
     public struct RoutingBfd: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/bfd"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// gtsm. Default: `disabled`.
+        public var gtsm: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("gtsm") }
+        }
+
+        /// gtsm-ttl. Default: `255`.
+        public var gtsmTtl: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("gtsm-ttl") }
+        }
+
+        /// multihop-peer.
+        public var multihopPeer: BigipModel.Parts<BigipModel.Net.RoutingBfdMultihopPeer> {
+            get throws(BigipErrors.BigipError) { try _parts("multihop-peer") }
+        }
+
+        /// notification. Default: `disabled`.
+        public var notification: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("notification") }
+        }
+
+        /// route-domain.
+        public var routeDomain: BigipModel.Net.RouteDomain? {
+            get throws(BigipErrors.BigipError) { try routeDomainLink?.target }
+        }
+
+        /// The link of `routeDomain`, with the name of its target. It does not follow the link.
+        public var routeDomainLink: BigipModel.Link<BigipModel.Net.RouteDomain>? {
+            get throws(BigipErrors.BigipError) { try _link("route-domain") }
+        }
+
+        /// slow-timer. Default: `1000`.
+        public var slowTimer: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("slow-timer") }
+        }
+
+        /// vlan.
+        public var vlan: BigipModel.Parts<BigipModel.Net.RoutingBfdVlan> {
+            get throws(BigipErrors.BigipError) { try _parts("vlan") }
         }
     }
 
     /// net/routing/bfd/multihop-peer.
     ///
-    /// Kind `net/routing/bfd/multihop-peer`. Access: refer.
+    /// Kind `net/routing/bfd/multihop-peer`. Access: read.
     public struct RoutingBfdMultihopPeer: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/bfd/multihop-peer"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// interval.
+        public var interval: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("interval") }
+        }
+
+        /// minrx.
+        public var minrx: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("minrx") }
+        }
+
+        /// multiplier.
+        public var multiplier: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("multiplier") }
         }
     }
 
     /// net/routing/bfd/vlan.
     ///
-    /// Kind `net/routing/bfd/vlan`. Access: refer.
+    /// Kind `net/routing/bfd/vlan`. Access: read.
     public struct RoutingBfdVlan: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/bfd/vlan"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// enabled.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// interval.
+        public var interval: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("interval") }
+        }
+
+        /// minrx.
+        public var minrx: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("minrx") }
+        }
+
+        /// multiplier.
+        public var multiplier: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("multiplier") }
         }
     }
 
     /// net/routing/bgp.
     ///
-    /// Kind `net/routing/bgp`. Access: refer.
+    /// Kind `net/routing/bgp`. Access: read.
     public struct RoutingBgp: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/bgp"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// allow-infinite-hold-time. Default: `enabled`.
+        public var allowInfiniteHoldTime: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("allow-infinite-hold-time") }
+        }
+
+        /// always-compare-med. Default: `disabled`.
+        public var alwaysCompareMed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("always-compare-med") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// client-to-client-reflection. Default: `enabled`.
+        public var clientToClientReflection: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("client-to-client-reflection") }
+        }
+
+        /// cluster-id.
+        public var clusterId: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("cluster-id") }
+        }
+
+        /// default-local-preference. Default: `100`.
+        public var defaultLocalPreference: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("default-local-preference") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// deterministic-med. Default: `disabled`.
+        public var deterministicMed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("deterministic-med") }
+        }
+
+        /// distance.
+        public var distance: BigipModel.Parts<BigipModel.Net.RoutingBgpDistance> {
+            get throws(BigipErrors.BigipError) { try _parts("distance") }
+        }
+
+        /// enabled. Default: `true`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// enforce-first-as. Default: `disabled`.
+        public var enforceFirstAs: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enforce-first-as") }
+        }
+
+        /// fast-external-failover. Default: `enabled`.
+        public var fastExternalFailover: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("fast-external-failover") }
+        }
+
+        /// hold-time. Default: `90`.
+        public var holdTime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("hold-time") }
+        }
+
+        /// keep-alive. Default: `30`.
+        public var keepAlive: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("keep-alive") }
+        }
+
+        /// local-as. Default: `0`.
+        public var localAs: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("local-as") }
+        }
+
+        /// log-neighbor-changes. Default: `disabled`.
+        public var logNeighborChanges: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("log-neighbor-changes") }
+        }
+
+        /// neighbor.
+        public var neighbor: BigipModel.Parts<BigipModel.Net.RoutingBgpNeighbor> {
+            get throws(BigipErrors.BigipError) { try _parts("neighbor") }
+        }
+
+        /// network.
+        public var network: BigipModel.Parts<BigipModel.Net.RoutingBgpNetwork> {
+            get throws(BigipErrors.BigipError) { try _parts("network") }
+        }
+
+        /// peer-group.
+        public var peerGroup: BigipModel.Parts<BigipModel.Net.RoutingBgpPeerGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("peer-group") }
+        }
+
+        /// profile.
+        public var profile: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("profile") }
+        }
+
+        /// route-domain.
+        public var routeDomain: BigipModel.Net.RouteDomain? {
+            get throws(BigipErrors.BigipError) { try routeDomainLink?.target }
+        }
+
+        /// The link of `routeDomain`, with the name of its target. It does not follow the link.
+        public var routeDomainLink: BigipModel.Link<BigipModel.Net.RouteDomain>? {
+            get throws(BigipErrors.BigipError) { try _link("route-domain") }
+        }
+
+        /// router-id.
+        public var routerId: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("router-id") }
+        }
+
+        /// scan-time. Default: `60`.
+        public var scanTime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("scan-time") }
+        }
+
+        /// synchronization. Default: `disabled`.
+        public var synchronization: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("synchronization") }
+        }
+
+        /// update-delay. Default: `120`.
+        public var updateDelay: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("update-delay") }
+        }
+
+        /// view. Default: `disabled`.
+        public var viewValue: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("view") }
         }
     }
 
     /// net/routing/bgp/distance.
     ///
-    /// Kind `net/routing/bgp/distance`. Access: refer.
+    /// Kind `net/routing/bgp/distance`. Access: read.
     public struct RoutingBgpDistance: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/bgp/distance"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// access-list.
+        public var accessList: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try accessListLink?.target }
+        }
+
+        /// The link of `accessList`, with the name of its target. It does not follow the link.
+        public var accessListLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("access-list") }
+        }
+
+        /// distance.
+        public var distance: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("distance") }
         }
     }
 
     /// net/routing/bgp/neighbor.
     ///
-    /// Kind `net/routing/bgp/neighbor`. Access: refer.
+    /// Kind `net/routing/bgp/neighbor`. Access: read.
     public struct RoutingBgpNeighbor: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/bgp/neighbor"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// advertisement-interval.
+        public var advertisementInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("advertisement-interval") }
+        }
+
+        /// allow-infinite-hold-time.
+        public var allowInfiniteHoldTime: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("allow-infinite-hold-time") }
+        }
+
+        /// as-origination-interval.
+        public var asOriginationInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("as-origination-interval") }
+        }
+
+        /// collide-established.
+        public var collideEstablished: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("collide-established") }
+        }
+
+        /// connect-timer.
+        public var connectTimer: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("connect-timer") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// ebgp-multihop.
+        public var ebgpMultihop: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ebgp-multihop") }
+        }
+
+        /// enabled.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// enforce-multihop.
+        public var enforceMultihop: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enforce-multihop") }
+        }
+
+        /// fall-over.
+        public var fallOver: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("fall-over") }
+        }
+
+        /// hold-time.
+        public var holdTime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("hold-time") }
+        }
+
+        /// keep-alive.
+        public var keepAlive: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("keep-alive") }
+        }
+
+        /// local-as.
+        public var localAs: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("local-as") }
+        }
+
+        /// passive.
+        public var passive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("passive") }
+        }
+
+        /// peer-group.
+        public var peerGroup: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("peer-group") }
+        }
+
+        /// port.
+        public var port: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("port") }
+        }
+
+        /// remote-as.
+        public var remoteAs: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("remote-as") }
+        }
+
+        /// restart-time.
+        public var restartTime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("restart-time") }
+        }
+
+        /// update-source.
+        public var updateSource: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("update-source") }
+        }
+
+        /// version.
+        public var version: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("version") }
+        }
+
+        /// vlan.
+        public var vlan: BigipModel.Net.Vlan? {
+            get throws(BigipErrors.BigipError) { try vlanLink?.target }
+        }
+
+        /// The link of `vlan`, with the name of its target. It does not follow the link.
+        public var vlanLink: BigipModel.Link<BigipModel.Net.Vlan>? {
+            get throws(BigipErrors.BigipError) { try _link("vlan") }
         }
     }
 
     /// net/routing/bgp/network.
     ///
-    /// Kind `net/routing/bgp/network`. Access: refer.
+    /// Kind `net/routing/bgp/network`. Access: read.
     public struct RoutingBgpNetwork: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/bgp/network"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// backdoor.
+        public var backdoor: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("backdoor") }
+        }
+
+        /// route-map.
+        public var routeMap: BigipModel.Net.RoutingRouteMap? {
+            get throws(BigipErrors.BigipError) { try routeMapLink?.target }
+        }
+
+        /// The link of `routeMap`, with the name of its target. It does not follow the link.
+        public var routeMapLink: BigipModel.Link<BigipModel.Net.RoutingRouteMap>? {
+            get throws(BigipErrors.BigipError) { try _link("route-map") }
         }
     }
 
     /// net/routing/bgp/peer-group.
     ///
-    /// Kind `net/routing/bgp/peer-group`. Access: refer.
+    /// Kind `net/routing/bgp/peer-group`. Access: read.
     public struct RoutingBgpPeerGroup: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/bgp/peer-group"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// advertisement-interval.
+        public var advertisementInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("advertisement-interval") }
+        }
+
+        /// allow-infinite-hold-time.
+        public var allowInfiniteHoldTime: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("allow-infinite-hold-time") }
+        }
+
+        /// as-origination-interval.
+        public var asOriginationInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("as-origination-interval") }
+        }
+
+        /// collide-established.
+        public var collideEstablished: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("collide-established") }
+        }
+
+        /// connect-timer.
+        public var connectTimer: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("connect-timer") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// ebgp-multihop.
+        public var ebgpMultihop: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ebgp-multihop") }
+        }
+
+        /// enabled.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// enforce-multihop.
+        public var enforceMultihop: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enforce-multihop") }
+        }
+
+        /// fall-over.
+        public var fallOver: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("fall-over") }
+        }
+
+        /// hold-time.
+        public var holdTime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("hold-time") }
+        }
+
+        /// keep-alive.
+        public var keepAlive: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("keep-alive") }
+        }
+
+        /// local-as.
+        public var localAs: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("local-as") }
+        }
+
+        /// passive.
+        public var passive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("passive") }
+        }
+
+        /// port.
+        public var port: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("port") }
+        }
+
+        /// remote-as.
+        public var remoteAs: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("remote-as") }
+        }
+
+        /// restart-time.
+        public var restartTime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("restart-time") }
+        }
+
+        /// update-source.
+        public var updateSource: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("update-source") }
+        }
+
+        /// version.
+        public var version: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("version") }
         }
     }
 
     /// net/routing/community-list.
     ///
-    /// Kind `net/routing/community-list`. Access: refer.
+    /// Kind `net/routing/community-list`. Access: read.
     public struct RoutingCommunityList: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/community-list"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// entries.
+        public var entries: BigipModel.Parts<BigipModel.Net.RoutingCommunityListEntry> {
+            get throws(BigipErrors.BigipError) { try _parts("entries") }
+        }
+
+        /// route-domain.
+        public var routeDomain: BigipModel.Net.RouteDomain? {
+            get throws(BigipErrors.BigipError) { try routeDomainLink?.target }
+        }
+
+        /// The link of `routeDomain`, with the name of its target. It does not follow the link.
+        public var routeDomainLink: BigipModel.Link<BigipModel.Net.RouteDomain>? {
+            get throws(BigipErrors.BigipError) { try _link("route-domain") }
+        }
+
+        /// type. Default: `standard`.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 
     /// net/routing/community-list/entries.
     ///
-    /// Kind `net/routing/community-list/entries`. Access: refer.
+    /// Kind `net/routing/community-list/entries`. Access: read.
     public struct RoutingCommunityListEntry: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/community-list/entries"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// action.
+        public var action: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("action") }
+        }
+
+        /// regex.
+        public var regex: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("regex") }
         }
     }
 
     /// net/routing/debug.
     ///
-    /// Kind `net/routing/debug`. Access: refer.
+    /// Kind `net/routing/debug`. Access: read.
     public struct RoutingDebug: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/debug"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// bfd.
+        public var bfd: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("bfd") }
+        }
+
+        /// bgp.
+        public var bgp: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("bgp") }
+        }
+
+        /// nsm.
+        public var nsm: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("nsm") }
+        }
+
+        /// route-domain.
+        public var routeDomain: BigipModel.Net.RouteDomain? {
+            get throws(BigipErrors.BigipError) { try routeDomainLink?.target }
+        }
+
+        /// The link of `routeDomain`, with the name of its target. It does not follow the link.
+        public var routeDomainLink: BigipModel.Link<BigipModel.Net.RouteDomain>? {
+            get throws(BigipErrors.BigipError) { try _link("route-domain") }
         }
     }
 
     /// net/routing/extcommunity-list.
     ///
-    /// Kind `net/routing/extcommunity-list`. Access: refer.
+    /// Kind `net/routing/extcommunity-list`. Access: read.
     public struct RoutingExtcommunityList: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/extcommunity-list"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// entries.
+        public var entries: BigipModel.Parts<BigipModel.Net.RoutingExtcommunityListEntry> {
+            get throws(BigipErrors.BigipError) { try _parts("entries") }
+        }
+
+        /// route-domain.
+        public var routeDomain: BigipModel.Net.RouteDomain? {
+            get throws(BigipErrors.BigipError) { try routeDomainLink?.target }
+        }
+
+        /// The link of `routeDomain`, with the name of its target. It does not follow the link.
+        public var routeDomainLink: BigipModel.Link<BigipModel.Net.RouteDomain>? {
+            get throws(BigipErrors.BigipError) { try _link("route-domain") }
+        }
+
+        /// type. Default: `standard`.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 
     /// net/routing/extcommunity-list/entries.
     ///
-    /// Kind `net/routing/extcommunity-list/entries`. Access: refer.
+    /// Kind `net/routing/extcommunity-list/entries`. Access: read.
     public struct RoutingExtcommunityListEntry: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/extcommunity-list/entries"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// action.
+        public var action: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("action") }
+        }
+
+        /// regex.
+        public var regex: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("regex") }
+        }
+
+        /// rt.
+        public var rt: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("rt") }
+        }
+
+        /// soo.
+        public var soo: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("soo") }
         }
     }
 
     /// net/routing/prefix-list.
     ///
-    /// Kind `net/routing/prefix-list`. Access: refer.
+    /// Kind `net/routing/prefix-list`. Access: read.
     public struct RoutingPrefixList: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/prefix-list"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -3544,21 +6429,66 @@ extension Net {
             self.view = view
             self.observation = observation
         }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// entries.
+        public var entries: BigipModel.Parts<BigipModel.Net.RoutingPrefixListEntry> {
+            get throws(BigipErrors.BigipError) { try _parts("entries") }
+        }
+
+        /// route-domain.
+        public var routeDomain: BigipModel.Net.RouteDomain? {
+            get throws(BigipErrors.BigipError) { try routeDomainLink?.target }
+        }
+
+        /// The link of `routeDomain`, with the name of its target. It does not follow the link.
+        public var routeDomainLink: BigipModel.Link<BigipModel.Net.RouteDomain>? {
+            get throws(BigipErrors.BigipError) { try _link("route-domain") }
+        }
     }
 
     /// net/routing/prefix-list/entries.
     ///
-    /// Kind `net/routing/prefix-list/entries`. Access: refer.
+    /// Kind `net/routing/prefix-list/entries`. Access: read.
     public struct RoutingPrefixListEntry: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/prefix-list/entries"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// action.
+        public var action: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("action") }
+        }
+
+        /// prefix.
+        public var prefix: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("prefix") }
+        }
+
+        /// prefix-len-range.
+        public var prefixLenRange: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("prefix-len-range") }
         }
     }
 
@@ -3578,13 +6508,23 @@ extension Net {
         }
 
         /// adj-out.
-        public var adjOut: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("adj-out") }
+        public var adjOut: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("adj-out") }
         }
 
         /// aggregate-nexthop-check.
-        public var aggregateNexthopCheck: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("aggregate-nexthop-check") }
+        public var aggregateNexthopCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("aggregate-nexthop-check") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// as-local-count.
@@ -3593,28 +6533,43 @@ extension Net {
         }
 
         /// bgp-multiple-instance.
-        public var bgpMultipleInstance: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("bgp-multiple-instance") }
+        public var bgpMultipleInstance: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("bgp-multiple-instance") }
+        }
+
+        /// defaults-from.
+        public var defaultsFrom: BigipModel.Net.RoutingProfileBgp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Net.RoutingProfileBgp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// extended-asn-cap.
-        public var extendedAsnCap: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("extended-asn-cap") }
+        public var extendedAsnCap: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("extended-asn-cap") }
         }
 
         /// router-id.
-        public var routerId: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("router-id") }
+        public var routerId: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("router-id") }
         }
     }
 
     /// net/routing/route-map.
     ///
-    /// Kind `net/routing/route-map`. Access: refer.
+    /// Kind `net/routing/route-map`. Access: read.
     public struct RoutingRouteMap: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/route-map"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -3622,21 +6577,56 @@ extension Net {
             self.view = view
             self.observation = observation
         }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// entries.
+        public var entries: BigipModel.Parts<BigipModel.Net.RoutingRouteMapEntry> {
+            get throws(BigipErrors.BigipError) { try _parts("entries") }
+        }
+
+        /// route-domain.
+        public var routeDomain: BigipModel.Net.RouteDomain? {
+            get throws(BigipErrors.BigipError) { try routeDomainLink?.target }
+        }
+
+        /// The link of `routeDomain`, with the name of its target. It does not follow the link.
+        public var routeDomainLink: BigipModel.Link<BigipModel.Net.RouteDomain>? {
+            get throws(BigipErrors.BigipError) { try _link("route-domain") }
+        }
     }
 
     /// net/routing/route-map/entries.
     ///
-    /// Kind `net/routing/route-map/entries`. Access: refer.
+    /// Kind `net/routing/route-map/entries`. Access: read.
     public struct RoutingRouteMapEntry: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/routing/route-map/entries"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// action.
+        public var action: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("action") }
         }
     }
 
@@ -3672,18 +6662,23 @@ extension Net {
         }
 
         /// address.
-        public var address: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("address") }
+        public var address: BigipModel.IPNetwork? {
+            get throws(BigipErrors.BigipError) { try _network("address") }
         }
 
         /// address-source. Default: `from-user`.
-        public var addressSource: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("address-source") }
+        public var addressSource: AddressSource? {
+            get throws(BigipErrors.BigipError) { try _word("address-source") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -3697,13 +6692,23 @@ extension Net {
         }
 
         /// fw-enforced-policy.
-        public var fwEnforcedPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-enforced-policy") }
+        public var fwEnforcedPolicy: BigipModel.Security.FirewallPolicy? {
+            get throws(BigipErrors.BigipError) { try fwEnforcedPolicyLink?.target }
+        }
+
+        /// The link of `fwEnforcedPolicy`, with the name of its target. It does not follow the link.
+        public var fwEnforcedPolicyLink: BigipModel.Link<BigipModel.Security.FirewallPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("fw-enforced-policy") }
         }
 
         /// fw-staged-policy.
-        public var fwStagedPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-staged-policy") }
+        public var fwStagedPolicy: BigipModel.Security.FirewallPolicy? {
+            get throws(BigipErrors.BigipError) { try fwStagedPolicyLink?.target }
+        }
+
+        /// The link of `fwStagedPolicy`, with the name of its target. It does not follow the link.
+        public var fwStagedPolicyLink: BigipModel.Link<BigipModel.Security.FirewallPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("fw-staged-policy") }
         }
 
         /// inherited-traffic-group.
@@ -3712,13 +6717,23 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// service-policy.
-        public var servicePolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("service-policy") }
+        public var servicePolicy: BigipModel.Net.ServicePolicy? {
+            get throws(BigipErrors.BigipError) { try servicePolicyLink?.target }
+        }
+
+        /// The link of `servicePolicy`, with the name of its target. It does not follow the link.
+        public var servicePolicyLink: BigipModel.Link<BigipModel.Net.ServicePolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("service-policy") }
         }
 
         /// traffic-group.
@@ -3765,6 +6780,41 @@ extension Net {
         public var undefined: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("undefined") }
         }
+
+        /// allow-service.
+        public var allowService: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("allow-service") }
+        }
+
+        /// The words of `address-source`.
+        public enum AddressSource: BigipModel.Word {
+            /// `from-management`
+            case fromManagement
+            /// `from-user`
+            case fromUser
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "from-management": self = .fromManagement
+                case "from-user": self = .fromUser
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .fromManagement: "from-management"
+                case .fromUser: "from-user"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// net/self-allow.
@@ -3809,8 +6859,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -3895,8 +6950,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -3981,8 +7041,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -4062,8 +7127,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -4072,18 +7142,33 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// port-misuse-policy.
-        public var portMisusePolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("port-misuse-policy") }
+        public var portMisusePolicy: BigipModel.Security.FirewallPortMisusePolicy? {
+            get throws(BigipErrors.BigipError) { try portMisusePolicyLink?.target }
+        }
+
+        /// The link of `portMisusePolicy`, with the name of its target. It does not follow the link.
+        public var portMisusePolicyLink: BigipModel.Link<BigipModel.Security.FirewallPortMisusePolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("port-misuse-policy") }
         }
 
         /// timer-policy.
-        public var timerPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("timer-policy") }
+        public var timerPolicy: BigipModel.Net.TimerPolicy? {
+            get throws(BigipErrors.BigipError) { try timerPolicyLink?.target }
+        }
+
+        /// The link of `timerPolicy`, with the name of its target. It does not follow the link.
+        public var timerPolicyLink: BigipModel.Link<BigipModel.Net.TimerPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("timer-policy") }
         }
     }
 
@@ -4105,43 +7190,163 @@ extension Net {
 
     /// net/sfc/chain.
     ///
-    /// Kind `net/sfc/chain`. Access: refer.
+    /// Kind `net/sfc/chain`. Access: read.
     public struct SfcChain: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/sfc/chain"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// chain-type. Default: `symmetric`.
+        public var chainType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("chain-type") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// enabled. Default: `true`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// hops.
+        public var hops: BigipModel.Parts<BigipModel.Net.SfcChainHop> {
+            get throws(BigipErrors.BigipError) { try _parts("hops") }
+        }
+
+        /// path-id. Default: `0`.
+        public var pathId: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("path-id") }
+        }
+
+        /// start-service-index. Default: `255`.
+        public var startServiceIndex: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("start-service-index") }
         }
     }
 
     /// net/sfc/chain/hops.
     ///
-    /// Kind `net/sfc/chain/hops`. Access: refer.
+    /// Kind `net/sfc/chain/hops`. Access: read.
     public struct SfcChainHop: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/sfc/chain/hops"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// hopkey.
+        public var hopkey: Hopkey? {
+            get throws(BigipErrors.BigipError) { try _word("hopkey") }
+        }
+
+        /// nexthop-endpoint-ip.
+        public var nexthopEndpointIp: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("nexthop-endpoint-ip") }
+        }
+
+        /// nexthop-service.
+        public var nexthopService: BigipModel.Net.SfcSf? {
+            get throws(BigipErrors.BigipError) { try nexthopServiceLink?.target }
+        }
+
+        /// The link of `nexthopService`, with the name of its target. It does not follow the link.
+        public var nexthopServiceLink: BigipModel.Link<BigipModel.Net.SfcSf>? {
+            get throws(BigipErrors.BigipError) { try _link("nexthop-service") }
+        }
+
+        /// service-index.
+        public var serviceIndex: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("service-index") }
+        }
+
+        /// source-interface.
+        public var sourceInterface: BigipModel.Net.Vlan? {
+            get throws(BigipErrors.BigipError) { try sourceInterfaceLink?.target }
+        }
+
+        /// The link of `sourceInterface`, with the name of its target. It does not follow the link.
+        public var sourceInterfaceLink: BigipModel.Link<BigipModel.Net.Vlan>? {
+            get throws(BigipErrors.BigipError) { try _link("source-interface") }
+        }
+
+        /// The words of `hopkey`.
+        public enum Hopkey: BigipModel.Word {
+            /// `service-index`
+            case serviceIndex
+            /// `interface`
+            case interface
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "service-index": self = .serviceIndex
+                case "interface": self = .interface
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .serviceIndex: "service-index"
+                case .interface: "interface"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// net/sfc/hop.
     ///
-    /// Kind `net/sfc/hop`. Access: refer.
+    /// Kind `net/sfc/hop`. Access: read.
     public struct SfcHop: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/sfc/hop"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -4149,21 +7354,111 @@ extension Net {
             self.view = view
             self.observation = observation
         }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// hopkey. Default: `service-index`.
+        public var hopkey: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("hopkey") }
+        }
+
+        /// nexthop-endpoint-ip. Default: `any6`.
+        public var nexthopEndpointIp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("nexthop-endpoint-ip") }
+        }
+
+        /// nexthop-service.
+        public var nexthopService: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("nexthop-service") }
+        }
+
+        /// service-index. Default: `0`.
+        public var serviceIndex: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("service-index") }
+        }
+
+        /// source-interface.
+        public var sourceInterface: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("source-interface") }
+        }
     }
 
     /// net/sfc/sf.
     ///
-    /// Kind `net/sfc/sf`. Access: refer.
+    /// Kind `net/sfc/sf`. Access: read.
     public struct SfcSf: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/sfc/sf"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// egress-interface.
+        public var egressInterface: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("egress-interface") }
+        }
+
+        /// ingress-interface.
+        public var ingressInterface: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ingress-interface") }
+        }
+
+        /// ip-address.
+        public var ipAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("ip-address") }
+        }
+
+        /// nsh-aware. Default: `disabled`.
+        public var nshAware: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("nsh-aware") }
+        }
+
+        /// pool-name.
+        public var poolName: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try poolNameLink?.target }
+        }
+
+        /// The link of `poolName`, with the name of its target. It does not follow the link.
+        public var poolNameLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool-name") }
+        }
+
+        /// virtual-name.
+        public var virtualName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("virtual-name") }
         }
     }
 
@@ -4183,8 +7478,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -4259,13 +7559,55 @@ extension Net {
         }
 
         /// mode. Default: `passthru`.
-        public var mode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mode") }
+        public var mode: Mode? {
+            get throws(BigipErrors.BigipError) { try _word("mode") }
         }
 
         /// transmit-hold. Default: `6`.
         public var transmitHold: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("transmit-hold") }
+        }
+
+        /// The words of `mode`.
+        public enum Mode: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `mstp`
+            case mstp
+            /// `passthru`
+            case passthru
+            /// `rstp`
+            case rstp
+            /// `stp`
+            case stp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "mstp": self = .mstp
+                case "passthru": self = .passthru
+                case "rstp": self = .rstp
+                case "stp": self = .stp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .mstp: "mstp"
+                case .passthru: "passthru"
+                case .rstp: "rstp"
+                case .stp: "stp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4285,8 +7627,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -4295,8 +7642,13 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
     }
 
@@ -4316,8 +7668,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// bandwidth. Default: `0`.
@@ -4336,8 +7693,8 @@ extension Net {
         }
 
         /// distribution-hash. Default: `src-dst-ipport`.
-        public var distributionHash: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("distribution-hash") }
+        public var distributionHash: DistributionHash? {
+            get throws(BigipErrors.BigipError) { try _word("distribution-hash") }
         }
 
         /// id. Default: `65535`.
@@ -4346,23 +7703,23 @@ extension Net {
         }
 
         /// lacp. Default: `disabled`.
-        public var lacp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("lacp") }
+        public var lacp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("lacp") }
         }
 
         /// lacp-mode. Default: `active`.
-        public var lacpMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("lacp-mode") }
+        public var lacpMode: LacpMode? {
+            get throws(BigipErrors.BigipError) { try _word("lacp-mode") }
         }
 
         /// lacp-timeout. Default: `long`.
-        public var lacpTimeout: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("lacp-timeout") }
+        public var lacpTimeout: LacpTimeout? {
+            get throws(BigipErrors.BigipError) { try _word("lacp-timeout") }
         }
 
         /// link-select-policy. Default: `auto`.
-        public var linkSelectPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("link-select-policy") }
+        public var linkSelectPolicy: LinkSelectPolicy? {
+            get throws(BigipErrors.BigipError) { try _word("link-select-policy") }
         }
 
         /// mac-address.
@@ -4381,8 +7738,8 @@ extension Net {
         }
 
         /// stp. Default: `enabled`.
-        public var stp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("stp") }
+        public var stp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("stp") }
         }
 
         /// stp-reset. Default: `false`.
@@ -4404,21 +7761,155 @@ extension Net {
         public var interfaces: BigipModel.Links<BigipModel.Net.Interface> {
             get throws(BigipErrors.BigipError) { try _links("interfaces") }
         }
+
+        /// The words of `distribution-hash`.
+        public enum DistributionHash: BigipModel.Word {
+            /// `dst-mac`
+            case dstMac
+            /// `src-dst-ipport`
+            case srcDstIpport
+            /// `src-dst-mac`
+            case srcDstMac
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "dst-mac": self = .dstMac
+                case "src-dst-ipport": self = .srcDstIpport
+                case "src-dst-mac": self = .srcDstMac
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dstMac: "dst-mac"
+                case .srcDstIpport: "src-dst-ipport"
+                case .srcDstMac: "src-dst-mac"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `lacp-mode`.
+        public enum LacpMode: BigipModel.Word {
+            /// `active`
+            case active
+            /// `passive`
+            case passive
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "active": self = .active
+                case "passive": self = .passive
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .active: "active"
+                case .passive: "passive"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `lacp-timeout`.
+        public enum LacpTimeout: BigipModel.Word {
+            /// `short`
+            case short
+            /// `long`
+            case long
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "short": self = .short
+                case "long": self = .long
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .short: "short"
+                case .long: "long"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `link-select-policy`.
+        public enum LinkSelectPolicy: BigipModel.Word {
+            /// `auto`
+            case auto
+            /// `maximum-bandwidth`
+            case maximumBandwidth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "auto": self = .auto
+                case "maximum-bandwidth": self = .maximumBandwidth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .auto: "auto"
+                case .maximumBandwidth: "maximum-bandwidth"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// net/tunnels/endpoint.
     ///
-    /// Kind `net/tunnels/endpoint`. Access: refer.
+    /// Kind `net/tunnels/endpoint`. Access: read.
     public struct TunnelsEndpoint: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "net/tunnels/endpoint"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// remote-address.
+        public var remoteAddress: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("remote-address") }
+        }
+
+        /// tunnel-name.
+        public var tunnelName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tunnel-name") }
         }
     }
 
@@ -4438,13 +7929,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Net.TunnelsEtherip? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Net.TunnelsEtherip>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -4453,8 +7954,13 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
     }
 
@@ -4474,8 +7980,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// decode-idle-timeout. Default: `1500`.
@@ -4494,8 +8005,13 @@ extension Net {
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Net.TunnelsFec? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Net.TunnelsFec>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -4514,18 +8030,23 @@ extension Net {
         }
 
         /// lzo. Default: `enabled`.
-        public var lzo: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("lzo") }
+        public var lzo: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("lzo") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// repair-adaptive. Default: `enabled`.
-        public var repairAdaptive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("repair-adaptive") }
+        public var repairAdaptive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("repair-adaptive") }
         }
 
         /// repair-packets. Default: `15`.
@@ -4534,8 +8055,8 @@ extension Net {
         }
 
         /// source-adaptive. Default: `enabled`.
-        public var sourceAdaptive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("source-adaptive") }
+        public var sourceAdaptive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("source-adaptive") }
         }
 
         /// source-packets. Default: `15`.
@@ -4581,13 +8102,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Net.TunnelsGeneve? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Net.TunnelsGeneve>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -4596,18 +8127,57 @@ extension Net {
         }
 
         /// flooding-type. Default: `multipoint`.
-        public var floodingType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("flooding-type") }
+        public var floodingType: FloodingType? {
+            get throws(BigipErrors.BigipError) { try _word("flooding-type") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// port. Default: `6081`.
         public var port: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("port") }
+        }
+
+        /// The words of `flooding-type`.
+        public enum FloodingType: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `multicast`
+            case multicast
+            /// `multipoint`
+            case multipoint
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "multicast": self = .multicast
+                case "multipoint": self = .multipoint
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .multicast: "multicast"
+                case .multipoint: "multipoint"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4627,8 +8197,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
@@ -4647,28 +8222,93 @@ extension Net {
         }
 
         /// encapsulation. Default: `standard`.
-        public var encapsulation: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("encapsulation") }
+        public var encapsulation: Encapsulation? {
+            get throws(BigipErrors.BigipError) { try _word("encapsulation") }
         }
 
         /// flooding-type. Default: `none`.
-        public var floodingType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("flooding-type") }
+        public var floodingType: FloodingType? {
+            get throws(BigipErrors.BigipError) { try _word("flooding-type") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
         }
 
-        /// rx-csum.
-        public var rxCsum: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rx-csum") }
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// tx-csum.
-        public var txCsum: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tx-csum") }
+        /// rx-csum. Default: `disabled`.
+        public var rxCsum: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("rx-csum") }
+        }
+
+        /// tx-csum. Default: `disabled`.
+        public var txCsum: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("tx-csum") }
+        }
+
+        /// The words of `encapsulation`.
+        public enum Encapsulation: BigipModel.Word {
+            /// `standard`
+            case standard
+            /// `nvgre`
+            case nvgre
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "standard": self = .standard
+                case "nvgre": self = .nvgre
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .standard: "standard"
+                case .nvgre: "nvgre"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `flooding-type`.
+        public enum FloodingType: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `multipoint`
+            case multipoint
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "multipoint": self = .multipoint
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .multipoint: "multipoint"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4688,8 +8328,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
@@ -4708,18 +8353,53 @@ extension Net {
         }
 
         /// ds-lite. Default: `disabled`.
-        public var dsLite: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ds-lite") }
+        public var dsLite: DsLite? {
+            get throws(BigipErrors.BigipError) { try _word("ds-lite") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// proto. Default: `IPv4`.
         public var proto: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("proto") }
+        }
+
+        /// The words of `ds-lite`.
+        public enum DsLite: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4739,13 +8419,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Net.TunnelsIpsec? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Net.TunnelsIpsec>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -4754,8 +8444,13 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// traffic-selector.
@@ -4785,18 +8480,28 @@ extension Net {
         }
 
         /// all-protocols-pass. Default: `disabled`.
-        public var allProtocolsPass: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("all-protocols-pass") }
+        public var allProtocolsPass: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("all-protocols-pass") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Net.TunnelsLw4o6? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Net.TunnelsLw4o6>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -4805,13 +8510,23 @@ extension Net {
         }
 
         /// lwtbl-file.
-        public var lwtblFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("lwtbl-file") }
+        public var lwtblFile: BigipModel.Sys.FileLwtunneltbl? {
+            get throws(BigipErrors.BigipError) { try lwtblFileLink?.target }
+        }
+
+        /// The link of `lwtblFile`, with the name of its target. It does not follow the link.
+        public var lwtblFileLink: BigipModel.Link<BigipModel.Sys.FileLwtunneltbl>? {
+            get throws(BigipErrors.BigipError) { try _link("lwtbl-file") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// psid-length. Default: `0`.
@@ -4836,13 +8551,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Net.TunnelsMap? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Net.TunnelsMap>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -4856,18 +8581,23 @@ extension Net {
         }
 
         /// ip4-prefix.
-        public var ip4Prefix: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip4-prefix") }
+        public var ip4Prefix: BigipModel.IPNetwork? {
+            get throws(BigipErrors.BigipError) { try _network("ip4-prefix") }
         }
 
         /// ip6-prefix.
-        public var ip6Prefix: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip6-prefix") }
+        public var ip6Prefix: BigipModel.IPNetwork? {
+            get throws(BigipErrors.BigipError) { try _network("ip6-prefix") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// port-offset. Default: `6`.
@@ -4892,13 +8622,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Net.TunnelsPpp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Net.TunnelsPpp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -4927,13 +8667,18 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// vj. Default: `disabled`.
-        public var vj: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("vj") }
+        public var vj: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("vj") }
         }
     }
 
@@ -4953,13 +8698,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Net.TunnelsTcpForward? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Net.TunnelsTcpForward>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -4968,8 +8723,13 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
     }
 
@@ -4990,13 +8750,18 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// auto-lasthop. Default: `default`.
-        public var autoLasthop: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("auto-lasthop") }
+        public var autoLasthop: AutoLasthop? {
+            get throws(BigipErrors.BigipError) { try _word("auto-lasthop") }
         }
 
         /// description.
@@ -5020,13 +8785,13 @@ extension Net {
         }
 
         /// local-address.
-        public var localAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("local-address") }
+        public var localAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("local-address") }
         }
 
         /// mode. Default: `bidirectional`.
-        public var mode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mode") }
+        public var mode: Mode? {
+            get throws(BigipErrors.BigipError) { try _word("mode") }
         }
 
         /// mtu. Default: `0`.
@@ -5035,8 +8800,13 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// profile.
@@ -5050,33 +8820,106 @@ extension Net {
         }
 
         /// remote-address.
-        public var remoteAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("remote-address") }
+        public var remoteAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("remote-address") }
         }
 
         /// secondary-address.
-        public var secondaryAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("secondary-address") }
+        public var secondaryAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("secondary-address") }
         }
 
         /// tos. Default: `65535`.
-        public var tos: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tos") }
+        public var tos: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("tos") }
         }
 
         /// traffic-group.
-        public var trafficGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("traffic-group") }
+        public var trafficGroup: BigipModel.Cm.TrafficGroup? {
+            get throws(BigipErrors.BigipError) { try trafficGroupLink?.target }
+        }
+
+        /// The link of `trafficGroup`, with the name of its target. It does not follow the link.
+        public var trafficGroupLink: BigipModel.Link<BigipModel.Cm.TrafficGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("traffic-group") }
         }
 
         /// transparent. Default: `disabled`.
-        public var transparent: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("transparent") }
+        public var transparent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("transparent") }
         }
 
         /// use-pmtu. Default: `enabled`.
-        public var usePmtu: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("use-pmtu") }
+        public var usePmtu: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-pmtu") }
+        }
+
+        /// The words of `auto-lasthop`.
+        public enum AutoLasthop: BigipModel.Word {
+            /// `default`
+            case default_
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "default": self = .default_
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .default_: "default"
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `mode`.
+        public enum Mode: BigipModel.Word {
+            /// `bidirectional`
+            case bidirectional
+            /// `inbound`
+            case inbound
+            /// `outbound`
+            case outbound
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bidirectional": self = .bidirectional
+                case "inbound": self = .inbound
+                case "outbound": self = .outbound
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bidirectional: "bidirectional"
+                case .inbound: "inbound"
+                case .outbound: "outbound"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5088,15 +8931,15 @@ extension Net {
         public init(_changes: BigipModel.Changes) { self._changes = _changes }
 
         /// app-service.
-        public var appService: Swift.String? {
+        public var appService: (any BigipModel.Named<BigipModel.Sys.ApplicationService>)? {
             get { _get("app-service") }
-            nonmutating set { _set("app-service", newValue) }
+            nonmutating set { _set("app-service", link: newValue) }
         }
 
         /// auto-lasthop. Default: `default`.
-        public var autoLasthop: Swift.String? {
+        public var autoLasthop: BigipModel.Net.TunnelsTunnel.AutoLasthop? {
             get { _get("auto-lasthop") }
-            nonmutating set { _set("auto-lasthop", newValue) }
+            nonmutating set { _set("auto-lasthop", word: newValue) }
         }
 
         /// description.
@@ -5124,15 +8967,15 @@ extension Net {
         }
 
         /// local-address.
-        public var localAddress: Swift.String? {
+        public var localAddress: BigipModel.Address? {
             get { _get("local-address") }
             nonmutating set { _set("local-address", newValue) }
         }
 
         /// mode. Default: `bidirectional`.
-        public var mode: Swift.String? {
+        public var mode: BigipModel.Net.TunnelsTunnel.Mode? {
             get { _get("mode") }
-            nonmutating set { _set("mode", newValue) }
+            nonmutating set { _set("mode", word: newValue) }
         }
 
         /// mtu. Default: `0`.
@@ -5142,9 +8985,9 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
+        public var tmPartition: (any BigipModel.Named<BigipModel.Auth.Partition>)? {
             get { _get("tm-partition") }
-            nonmutating set { _set("tm-partition", newValue) }
+            nonmutating set { _set("tm-partition", link: newValue) }
         }
 
         /// profile.
@@ -5163,39 +9006,39 @@ extension Net {
         }
 
         /// remote-address.
-        public var remoteAddress: Swift.String? {
+        public var remoteAddress: BigipModel.Address? {
             get { _get("remote-address") }
             nonmutating set { _set("remote-address", newValue) }
         }
 
         /// secondary-address.
-        public var secondaryAddress: Swift.String? {
+        public var secondaryAddress: BigipModel.Address? {
             get { _get("secondary-address") }
             nonmutating set { _set("secondary-address", newValue) }
         }
 
         /// tos. Default: `65535`.
-        public var tos: Swift.String? {
+        public var tos: BigipModel.NumberOrWord? {
             get { _get("tos") }
             nonmutating set { _set("tos", newValue) }
         }
 
         /// traffic-group.
-        public var trafficGroup: Swift.String? {
+        public var trafficGroup: (any BigipModel.Named<BigipModel.Cm.TrafficGroup>)? {
             get { _get("traffic-group") }
-            nonmutating set { _set("traffic-group", newValue) }
+            nonmutating set { _set("traffic-group", link: newValue) }
         }
 
         /// transparent. Default: `disabled`.
-        public var transparent: Swift.String? {
+        public var transparent: Swift.Bool? {
             get { _get("transparent") }
-            nonmutating set { _set("transparent", newValue) }
+            nonmutating set { _set("transparent", newValue, "enabled", "disabled") }
         }
 
         /// use-pmtu. Default: `enabled`.
-        public var usePmtu: Swift.String? {
+        public var usePmtu: Swift.Bool? {
             get { _get("use-pmtu") }
-            nonmutating set { _set("use-pmtu", newValue) }
+            nonmutating set { _set("use-pmtu", newValue, "enabled", "disabled") }
         }
     }
 
@@ -5215,13 +9058,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Net.TunnelsV6rd? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Net.TunnelsV6rd>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -5230,8 +9083,8 @@ extension Net {
         }
 
         /// ipv4prefix. Default: `0.0.0.0`.
-        public var ipv4prefix: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ipv4prefix") }
+        public var ipv4prefix: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("ipv4prefix") }
         }
 
         /// ipv4prefixlen. Default: `0`.
@@ -5240,13 +9093,18 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// v6rdprefix.
-        public var v6rdprefix: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("v6rdprefix") }
+        public var v6rdprefix: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("v6rdprefix") }
         }
 
         /// v6rdprefixlen. Default: `56`.
@@ -5271,8 +9129,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
@@ -5291,23 +9154,96 @@ extension Net {
         }
 
         /// encapsulation-type. Default: `vxlan`.
-        public var encapsulationType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("encapsulation-type") }
+        public var encapsulationType: EncapsulationType? {
+            get throws(BigipErrors.BigipError) { try _word("encapsulation-type") }
         }
 
         /// flooding-type. Default: `multicast`.
-        public var floodingType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("flooding-type") }
+        public var floodingType: FloodingType? {
+            get throws(BigipErrors.BigipError) { try _word("flooding-type") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// port. Default: `4789`.
         public var port: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("port") }
+        }
+
+        /// The words of `encapsulation-type`.
+        public enum EncapsulationType: BigipModel.Word {
+            /// `vxlan`
+            case vxlan
+            /// `vxlan-gpe`
+            case vxlanGpe
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "vxlan": self = .vxlan
+                case "vxlan-gpe": self = .vxlanGpe
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .vxlan: "vxlan"
+                case .vxlanGpe: "vxlan-gpe"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `flooding-type`.
+        public enum FloodingType: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `multicast`
+            case multicast
+            /// `multipoint`
+            case multipoint
+            /// `replicator`
+            case replicator
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "multicast": self = .multicast
+                case "multipoint": self = .multipoint
+                case "replicator": self = .replicator
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .multicast: "multicast"
+                case .multipoint: "multipoint"
+                case .replicator: "replicator"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5327,13 +9263,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Net.TunnelsWccp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Net.TunnelsWccp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -5342,23 +9288,58 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
         }
 
-        /// rx-csum.
-        public var rxCsum: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rx-csum") }
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// tx-csum.
-        public var txCsum: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tx-csum") }
+        /// rx-csum. Default: `disabled`.
+        public var rxCsum: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("rx-csum") }
         }
 
-        /// wccp-version.
-        public var wccpVersion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("wccp-version") }
+        /// tx-csum. Default: `disabled`.
+        public var txCsum: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("tx-csum") }
+        }
+
+        /// wccp-version. Default: `2`.
+        public var wccpVersion: WccpVersion? {
+            get throws(BigipErrors.BigipError) { try _word("wccp-version") }
+        }
+
+        /// The words of `wccp-version`.
+        public enum WccpVersion: BigipModel.Word {
+            /// `1`
+            case n1
+            /// `2`
+            case n2
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "1": self = .n1
+                case "2": self = .n2
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .n1: "1"
+                case .n2: "2"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5378,18 +9359,23 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// auto-lasthop. Default: `default`.
-        public var autoLasthop: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("auto-lasthop") }
+        public var autoLasthop: AutoLasthop? {
+            get throws(BigipErrors.BigipError) { try _word("auto-lasthop") }
         }
 
         /// cmp-hash. Default: `default`.
-        public var cmpHash: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cmp-hash") }
+        public var cmpHash: CmpHash? {
+            get throws(BigipErrors.BigipError) { try _word("cmp-hash") }
         }
 
         /// customer-tag.
@@ -5398,13 +9384,13 @@ extension Net {
         }
 
         /// dag-round-robin. Default: `disabled`.
-        public var dagRoundRobin: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("dag-round-robin") }
+        public var dagRoundRobin: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("dag-round-robin") }
         }
 
         /// dag-tunnel. Default: `outer`.
-        public var dagTunnel: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("dag-tunnel") }
+        public var dagTunnel: DagTunnel? {
+            get throws(BigipErrors.BigipError) { try _word("dag-tunnel") }
         }
 
         /// description.
@@ -5413,13 +9399,13 @@ extension Net {
         }
 
         /// failsafe. Default: `disabled`.
-        public var failsafe: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failsafe") }
+        public var failsafe: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("failsafe") }
         }
 
         /// failsafe-action. Default: `failover-restart-tm`.
-        public var failsafeAction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failsafe-action") }
+        public var failsafeAction: FailsafeAction? {
+            get throws(BigipErrors.BigipError) { try _word("failsafe-action") }
         }
 
         /// failsafe-timeout. Default: `90`.
@@ -5428,8 +9414,8 @@ extension Net {
         }
 
         /// hardware-syncookie. Default: `disabled`.
-        public var hardwareSyncookie: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("hardware-syncookie") }
+        public var hardwareSyncookie: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("hardware-syncookie") }
         }
 
         /// if-index. Default: `0`.
@@ -5438,8 +9424,8 @@ extension Net {
         }
 
         /// learning. Default: `enable-forward`.
-        public var learning: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("learning") }
+        public var learning: Learning? {
+            get throws(BigipErrors.BigipError) { try _word("learning") }
         }
 
         /// mtu. Default: `1500`.
@@ -5448,13 +9434,18 @@ extension Net {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// source-checking. Default: `disabled`.
-        public var sourceChecking: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("source-checking") }
+        public var sourceChecking: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("source-checking") }
         }
 
         /// syn-flood-rate-limit. Default: `1000`.
@@ -5468,8 +9459,8 @@ extension Net {
         }
 
         /// tag. Default: `0`.
-        public var tag: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("tag") }
+        public var tag: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("tag") }
         }
 
         /// interfaces.
@@ -5477,24 +9468,274 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("interfaces") }
         }
 
-        /// dag-adjustment.
-        public var dagAdjustment: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("dag-adjustment") }
+        /// dag-adjustment. Default: `xor-5mid-xor-5low`.
+        public var dagAdjustment: DagAdjustment? {
+            get throws(BigipErrors.BigipError) { try _word("dag-adjustment") }
         }
 
         /// fwd-mode.
-        public var fwdMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fwd-mode") }
+        public var fwdMode: FwdMode? {
+            get throws(BigipErrors.BigipError) { try _word("fwd-mode") }
         }
 
-        /// ipv6-prefix-len.
+        /// ipv6-prefix-len. Default: `128`.
         public var ipv6PrefixLen: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ipv6-prefix-len") }
         }
 
-        /// nti.
+        /// nti. Default: `0`.
         public var nti: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("nti") }
+        }
+
+        /// The words of `auto-lasthop`.
+        public enum AutoLasthop: BigipModel.Word {
+            /// `default`
+            case default_
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "default": self = .default_
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .default_: "default"
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `cmp-hash`.
+        public enum CmpHash: BigipModel.Word {
+            /// `default`
+            case default_
+            /// `dst-ip`
+            case dstIp
+            /// `src-ip`
+            case srcIp
+            /// `ipport`
+            case ipport
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "default": self = .default_
+                case "dst-ip": self = .dstIp
+                case "src-ip": self = .srcIp
+                case "ipport": self = .ipport
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .default_: "default"
+                case .dstIp: "dst-ip"
+                case .srcIp: "src-ip"
+                case .ipport: "ipport"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `dag-tunnel`.
+        public enum DagTunnel: BigipModel.Word {
+            /// `outer`
+            case outer
+            /// `inner`
+            case inner
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "outer": self = .outer
+                case "inner": self = .inner
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .outer: "outer"
+                case .inner: "inner"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `failsafe-action`.
+        public enum FailsafeAction: BigipModel.Word {
+            /// `failover`
+            case failover
+            /// `failover-restart-tm`
+            case failoverRestartTm
+            /// `reboot`
+            case reboot
+            /// `restart-all`
+            case restartAll
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "failover": self = .failover
+                case "failover-restart-tm": self = .failoverRestartTm
+                case "reboot": self = .reboot
+                case "restart-all": self = .restartAll
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .failover: "failover"
+                case .failoverRestartTm: "failover-restart-tm"
+                case .reboot: "reboot"
+                case .restartAll: "restart-all"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `learning`.
+        public enum Learning: BigipModel.Word {
+            /// `disable-drop`
+            case disableDrop
+            /// `disable-forward`
+            case disableForward
+            /// `enable-forward`
+            case enableForward
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disable-drop": self = .disableDrop
+                case "disable-forward": self = .disableForward
+                case "enable-forward": self = .enableForward
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disableDrop: "disable-drop"
+                case .disableForward: "disable-forward"
+                case .enableForward: "enable-forward"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `dag-adjustment`.
+        public enum DagAdjustment: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `bit-roll`
+            case bitRoll
+            /// `xor-5mid-xor-5low`
+            case xor5midXor5low
+            /// `nibble-roll`
+            case nibbleRoll
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "bit-roll": self = .bitRoll
+                case "xor-5mid-xor-5low": self = .xor5midXor5low
+                case "nibble-roll": self = .nibbleRoll
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .bitRoll: "bit-roll"
+                case .xor5midXor5low: "xor-5mid-xor-5low"
+                case .nibbleRoll: "nibble-roll"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `fwd-mode`.
+        public enum FwdMode: BigipModel.Word {
+            /// `l3`
+            case l3
+            /// `passive`
+            case passive
+            /// `virtual-wire`
+            case virtualWire
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "l3": self = .l3
+                case "passive": self = .passive
+                case "virtual-wire": self = .virtualWire
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .l3: "l3"
+                case .passive: "passive"
+                case .virtualWire: "virtual-wire"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5530,28 +9771,33 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// auto-lasthop. Default: `default`.
-        public var autoLasthop: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("auto-lasthop") }
+        public var autoLasthop: AutoLasthop? {
+            get throws(BigipErrors.BigipError) { try _word("auto-lasthop") }
         }
 
         /// bridge-in-standby. Default: `disabled`.
-        public var bridgeInStandby: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("bridge-in-standby") }
+        public var bridgeInStandby: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("bridge-in-standby") }
         }
 
         /// bridge-multicast. Default: `enabled`.
-        public var bridgeMulticast: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("bridge-multicast") }
+        public var bridgeMulticast: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("bridge-multicast") }
         }
 
         /// bridge-traffic. Default: `disabled`.
-        public var bridgeTraffic: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("bridge-traffic") }
+        public var bridgeTraffic: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("bridge-traffic") }
         }
 
         /// description.
@@ -5565,23 +9811,110 @@ extension Net {
         }
 
         /// migration-keepalive. Default: `disabled`.
-        public var migrationKeepalive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("migration-keepalive") }
+        public var migrationKeepalive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("migration-keepalive") }
         }
 
         /// mode. Default: `translucent`.
-        public var mode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mode") }
+        public var mode: Mode? {
+            get throws(BigipErrors.BigipError) { try _word("mode") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// members.
         public var members: BigipModel.Links<BigipModel.Net.TunnelsTunnel> {
             get throws(BigipErrors.BigipError) { try _links("members") }
+        }
+
+        /// proxy-excludes.
+        public var proxyExcludes: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("proxy-excludes") }
+        }
+
+        /// vwire-propagate-linkstatus. Default: `disabled`.
+        public var vwirePropagateLinkstatus: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("vwire-propagate-linkstatus") }
+        }
+
+        /// The words of `auto-lasthop`.
+        public enum AutoLasthop: BigipModel.Word {
+            /// `default`
+            case default_
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "default": self = .default_
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .default_: "default"
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `mode`.
+        public enum Mode: BigipModel.Word {
+            /// `opaque`
+            case opaque
+            /// `translucent`
+            case translucent
+            /// `transparent`
+            case transparent
+            /// `virtual-wire`
+            case virtualWire
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "opaque": self = .opaque
+                case "translucent": self = .translucent
+                case "transparent": self = .transparent
+                case "virtual-wire": self = .virtualWire
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .opaque: "opaque"
+                case .translucent: "translucent"
+                case .transparent: "transparent"
+                case .virtualWire: "virtual-wire"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5601,13 +9934,18 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// tag-mode. Default: `none`.
-        public var tagMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tag-mode") }
+        public var tagMode: TagMode? {
+            get throws(BigipErrors.BigipError) { try _word("tag-mode") }
         }
 
         /// tagged. Default: `false`.
@@ -5618,6 +9956,40 @@ extension Net {
         /// untagged. Default: `false`.
         public var untagged: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("untagged") }
+        }
+
+        /// The words of `tag-mode`.
+        public enum TagMode: BigipModel.Word {
+            /// `customer`
+            case customer
+            /// `double`
+            case double
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "customer": self = .customer
+                case "double": self = .double
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .customer: "customer"
+                case .double: "double"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5637,8 +10009,13 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// cache-timeout. Default: `10`.
@@ -5673,13 +10050,18 @@ extension Net {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// hash-fields.
-        public var hashFields: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("hash-fields") }
+        public var hashFields: HashFields? {
+            get throws(BigipErrors.BigipError) { try _word("hash-fields") }
         }
 
         /// password.
@@ -5688,8 +10070,8 @@ extension Net {
         }
 
         /// port-type. Default: `none`.
-        public var portType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("port-type") }
+        public var portType: PortType? {
+            get throws(BigipErrors.BigipError) { try _word("port-type") }
         }
 
         /// ports.
@@ -5703,43 +10085,291 @@ extension Net {
         }
 
         /// protocol. Default: `tcp`.
-        public var protocol_: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("protocol") }
+        public var protocol_: ProtocolObject? {
+            get throws(BigipErrors.BigipError) { try _word("protocol") }
         }
 
         /// redirection-method. Default: `gre`.
-        public var redirectionMethod: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("redirection-method") }
+        public var redirectionMethod: RedirectionMethod? {
+            get throws(BigipErrors.BigipError) { try _word("redirection-method") }
         }
 
         /// return-method. Default: `gre`.
-        public var returnMethod: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("return-method") }
+        public var returnMethod: ReturnMethod? {
+            get throws(BigipErrors.BigipError) { try _word("return-method") }
         }
 
         /// routers.
-        public var routers: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("routers") }
+        public var routers: [BigipModel.ValueOrText<BigipModel.Address>]? {
+            get throws(BigipErrors.BigipError) { try _values("routers") }
         }
 
         /// traffic-assign. Default: `hash`.
-        public var trafficAssign: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("traffic-assign") }
+        public var trafficAssign: TrafficAssign? {
+            get throws(BigipErrors.BigipError) { try _word("traffic-assign") }
         }
 
         /// tunnel-local-address.
-        public var tunnelLocalAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tunnel-local-address") }
+        public var tunnelLocalAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("tunnel-local-address") }
         }
 
         /// tunnel-remote-addresses.
-        public var tunnelRemoteAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tunnel-remote-addresses") }
+        public var tunnelRemoteAddresses: [BigipModel.ValueOrText<BigipModel.Address>]? {
+            get throws(BigipErrors.BigipError) { try _values("tunnel-remote-addresses") }
         }
 
         /// weight. Default: `50`.
         public var weight: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("weight") }
+        }
+
+        /// alt-hash-fields.
+        public var altHashFields: AltHashFields? {
+            get throws(BigipErrors.BigipError) { try _word("alt-hash-fields") }
+        }
+
+        /// custom-mask.
+        public var customMask: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("custom-mask") }
+        }
+
+        /// The words of `hash-fields`.
+        public enum HashFields: BigipModel.Word {
+            /// `dest-ip`
+            case destIp
+            /// `dest-port`
+            case destPort
+            /// `src-ip`
+            case srcIp
+            /// `src-port`
+            case srcPort
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "dest-ip": self = .destIp
+                case "dest-port": self = .destPort
+                case "src-ip": self = .srcIp
+                case "src-port": self = .srcPort
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .destIp: "dest-ip"
+                case .destPort: "dest-port"
+                case .srcIp: "src-ip"
+                case .srcPort: "src-port"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `port-type`.
+        public enum PortType: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `dest`
+            case dest
+            /// `source`
+            case source
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "dest": self = .dest
+                case "source": self = .source
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .dest: "dest"
+                case .source: "source"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `protocol`.
+        public enum ProtocolObject: BigipModel.Word {
+            /// `tcp`
+            case tcp
+            /// `udp`
+            case udp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "tcp": self = .tcp
+                case "udp": self = .udp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .tcp: "tcp"
+                case .udp: "udp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `redirection-method`.
+        public enum RedirectionMethod: BigipModel.Word {
+            /// `gre`
+            case gre
+            /// `l2`
+            case l2
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "gre": self = .gre
+                case "l2": self = .l2
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .gre: "gre"
+                case .l2: "l2"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `return-method`.
+        public enum ReturnMethod: BigipModel.Word {
+            /// `gre`
+            case gre
+            /// `l2`
+            case l2
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "gre": self = .gre
+                case "l2": self = .l2
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .gre: "gre"
+                case .l2: "l2"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `traffic-assign`.
+        public enum TrafficAssign: BigipModel.Word {
+            /// `hash`
+            case hashValue_
+            /// `mask`
+            case mask
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "hash": self = .hashValue_
+                case "mask": self = .mask
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .hashValue_: "hash"
+                case .mask: "mask"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `alt-hash-fields`.
+        public enum AltHashFields: BigipModel.Word {
+            /// `dest-ip`
+            case destIp
+            /// `dest-port`
+            case destPort
+            /// `src-ip`
+            case srcIp
+            /// `src-port`
+            case srcPort
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "dest-ip": self = .destIp
+                case "dest-port": self = .destPort
+                case "src-ip": self = .srcIp
+                case "src-port": self = .srcPort
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .destIp: "dest-ip"
+                case .destPort: "dest-port"
+                case .srcIp: "src-ip"
+                case .srcPort: "src-port"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 }

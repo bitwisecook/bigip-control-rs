@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 
@@ -62,34 +63,56 @@ public final class FileSslCertEdit extends Edit {
     }
 
     /**
-     * Sets: app-service.
+     * Sets: Certificate of the issuer.
      *
      * @param value the value
      * @return this edit
      */
-    public FileSslCertEdit setAppService(String value) {
-        change("app-service", value);
+    public FileSslCertEdit setIssuerCert(Named<FileSslCert> value) {
+        change("issuer-cert", value);
         return this;
     }
 
     /**
-     * Clears <code>app-service</code>: the field takes its default.
+     * Clears <code>issuer-cert</code>: the field takes its default.
      *
      * @return this edit
      */
-    public FileSslCertEdit clearAppService() {
-        clearField("app-service");
+    public FileSslCertEdit clearIssuerCert() {
+        clearField("issuer-cert");
         return this;
     }
 
     /**
-     * Sets: cert-validation-options. Default: <code>0</code>.
+     * Sets: Validators of the status.
      *
      * @param value the value
      * @return this edit
      */
-    public FileSslCertEdit setCertValidationOptions(String value) {
-        change("cert-validation-options", value);
+    public FileSslCertEdit setCertValidators(List<? extends Named<CryptoCertValidatorOcsp>> value) {
+        change("cert-validators", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cert-validators</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearCertValidators() {
+        clearField("cert-validators");
+        return this;
+    }
+
+    /**
+     * Sets: Validation of the status. Default: <code>none</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public FileSslCertEdit setCertValidationOptions(
+            List<ValueOrText<FileSslCert.CertValidationOptions>> value) {
+        changeList("cert-validation-options", value);
         return this;
     }
 
@@ -104,128 +127,44 @@ public final class FileSslCertEdit extends Edit {
     }
 
     /**
-     * Sets: checksum.
+     * Sets: Source of the file.
      *
      * @param value the value
      * @return this edit
      */
-    public FileSslCertEdit setChecksum(String value) {
-        change("checksum", value);
+    public FileSslCertEdit setSourcePath(String value) {
+        change("source-path", value);
         return this;
     }
 
     /**
-     * Clears <code>checksum</code>: the field takes its default.
+     * Clears <code>source-path</code>: the field takes its default.
      *
      * @return this edit
      */
-    public FileSslCertEdit clearChecksum() {
-        clearField("checksum");
+    public FileSslCertEdit clearSourcePath() {
+        clearField("source-path");
         return this;
     }
 
     /**
-     * Sets: create-time.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setCreateTime(String value) {
-        change("create-time", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>create-time</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearCreateTime() {
-        clearField("create-time");
-        return this;
-    }
-
-    /**
-     * Sets: created-by.
+     * Sets: app-service.
      *
      * @param value the value
      * @return this edit
      */
-    public FileSslCertEdit setCreatedBy(String value) {
-        change("created-by", value);
+    public FileSslCertEdit setAppService(Named<ApplicationService> value) {
+        change("app-service", value);
         return this;
     }
 
     /**
-     * Clears <code>created-by</code>: the field takes its default.
+     * Clears <code>app-service</code>: the field takes its default.
      *
      * @return this edit
      */
-    public FileSslCertEdit clearCreatedBy() {
-        clearField("created-by");
-        return this;
-    }
-
-    /**
-     * Sets: email.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setEmail(String value) {
-        change("email", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>email</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearEmail() {
-        clearField("email");
-        return this;
-    }
-
-    /**
-     * Sets: expiration-string.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setExpirationString(String value) {
-        change("expiration-string", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>expiration-string</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearExpirationString() {
-        clearField("expiration-string");
-        return this;
-    }
-
-    /**
-     * Sets: is-bundle. Default: <code>false</code>.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setIsBundle(String value) {
-        change("is-bundle", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>is-bundle</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearIsBundle() {
-        clearField("is-bundle");
+    public FileSslCertEdit clearAppService() {
+        clearField("app-service");
         return this;
     }
 
@@ -251,75 +190,13 @@ public final class FileSslCertEdit extends Edit {
     }
 
     /**
-     * Sets: issuer-cert.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setIssuerCert(String value) {
-        change("issuer-cert", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>issuer-cert</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearIssuerCert() {
-        clearField("issuer-cert");
-        return this;
-    }
-
-    /**
-     * Sets: last-update-time.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setLastUpdateTime(String value) {
-        change("last-update-time", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>last-update-time</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearLastUpdateTime() {
-        clearField("last-update-time");
-        return this;
-    }
-
-    /**
-     * Sets: mode. Default: <code>0</code>.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setMode(long value) {
-        change("mode", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>mode</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearMode() {
-        clearField("mode");
-        return this;
-    }
-
-    /**
      * Sets: tm-partition.
      *
      * @param value the value
      * @return this edit
      */
-    public FileSslCertEdit setTmPartition(String value) {
+    public FileSslCertEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -331,134 +208,6 @@ public final class FileSslCertEdit extends Edit {
      */
     public FileSslCertEdit clearTmPartition() {
         clearField("tm-partition");
-        return this;
-    }
-
-    /**
-     * Sets: revision. Default: <code>0</code>.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setRevision(long value) {
-        change("revision", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>revision</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearRevision() {
-        clearField("revision");
-        return this;
-    }
-
-    /**
-     * Sets: size.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setSize(long value) {
-        change("size", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>size</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearSize() {
-        clearField("size");
-        return this;
-    }
-
-    /**
-     * Sets: source-path.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setSourcePath(String value) {
-        change("source-path", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>source-path</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearSourcePath() {
-        clearField("source-path");
-        return this;
-    }
-
-    /**
-     * Sets: updated-by.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setUpdatedBy(String value) {
-        change("updated-by", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>updated-by</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearUpdatedBy() {
-        clearField("updated-by");
-        return this;
-    }
-
-    /**
-     * Sets: version.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setVersion(long value) {
-        change("version", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>version</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearVersion() {
-        clearField("version");
-        return this;
-    }
-
-    /**
-     * Sets: cert-validators.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FileSslCertEdit setCertValidators(
-            List<? extends Named<io.github.bitwisecook.bigip.model.ltm.ProfileOcspStaplingParams>>
-                    value) {
-        change("cert-validators", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>cert-validators</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FileSslCertEdit clearCertValidators() {
-        clearField("cert-validators");
         return this;
     }
 }

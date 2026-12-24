@@ -27,6 +27,7 @@ import io.github.bitwisecook.bigip.model.ltm.Pool
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit
 import io.github.bitwisecook.bigip.model.ltm.PoolMember
 import io.github.bitwisecook.bigip.transport.FixtureDevice
+import io.github.bitwisecook.bigip.model.ValueOrText
 import kotlinx.coroutines.runBlocking
 
 const val POOL = "/P/checkout"
@@ -62,7 +63,7 @@ suspend fun checkout(device: Device): Pool {
 suspend fun aClassReadsTypedProperties() = withDevice { _, device ->
     val pool = checkout(device)
     check(pool.name == POOL && pool.kind == "ltm/pool")
-    check(pool.loadBalancingMode == "round-robin") { "${pool.loadBalancingMode}" }
+    check(pool.loadBalancingMode == ValueOrText.of(Pool.LoadBalancingMode.ROUND_ROBIN)) { "${pool.loadBalancingMode}" }
     check(pool.description == null)
     check(pool.members.keys.toList() == listOf(WEB1, WEB2)) { "${pool.members}" }
     val web1: PoolMember = pool.members.getValue(WEB1)
@@ -70,7 +71,7 @@ suspend fun aClassReadsTypedProperties() = withDevice { _, device ->
     check(ratio == 2L && pool.members.getValue(WEB2).ratio == 3L)
     check(web1.nodeLink?.name == "/P/web1") { "${web1.nodeLink}" }
     val any: BigipObject = pool
-    check(when (any) { is Pool -> any.loadBalancingMode; else -> null } == "round-robin")
+    check(when (any) { is Pool -> any.loadBalancingMode; else -> null }.toString() == "round-robin")
 }
 
 suspend fun aFieldThatTheLoadDidNotReadIsAnErrorNotNull() = withDevice { _, device ->

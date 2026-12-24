@@ -14,6 +14,13 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
+namespace bigip::model::auth {
+class Partition;
+}
+namespace bigip::model::sys {
+class ApplicationService;
+}
+
 /** The kinds of the module `wam`. */
 namespace bigip::model::wam {
 
@@ -53,6 +60,17 @@ class Wam : public ::bigip::model::Typed<Wam> {
         : ::bigip::model::Typed<Wam>(::std::move(view), observation) {}
 };
 
+/** The words of `ad-insertion-order` of `wam/ad-policy`. A field gives them as a bigip::model::Word. */
+enum class AdPolicyAdInsertionOrder {
+    random,      /**< `random` */
+    sequential,  /**< `sequential` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AdPolicyAdInsertionOrder) noexcept {
+    return {{"random", "sequential"}};
+}
+
 /**
  * wam/ad-policy.
  *
@@ -68,14 +86,88 @@ class AdPolicy : public ::bigip::model::Typed<AdPolicy> {
     AdPolicy(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AdPolicy>(::std::move(view), observation) {}
     /** ad-insertion-order. Default: `sequential`. */
-    ::std::optional<::std::string> ad_insertion_order() const { return text_("ad-insertion-order"); }
+    ::std::optional<::bigip::model::Word<AdPolicyAdInsertionOrder>> ad_insertion_order() const {
+        return word_<AdPolicyAdInsertionOrder>("ad-insertion-order");
+    }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `info-header` of `wam/application`. A field gives them as a bigip::model::Word. */
+enum class ApplicationInfoHeader {
+    none,        /**< `none` */
+    standard,    /**< `standard` */
+    debug,       /**< `debug` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ApplicationInfoHeader) noexcept {
+    return {{"none", "standard", "debug"}};
+}
+
+/** The words of `multibox` of `wam/application`. A field gives them as a bigip::model::Word. */
+enum class ApplicationMultibox {
+    disabled,    /**< `disabled` */
+    farm,        /**< `farm` */
+    symmetric,   /**< `symmetric` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ApplicationMultibox) noexcept {
+    return {{"disabled", "farm", "symmetric"}};
+}
+
+/** The words of `roi-report-collect-statistics` of `wam/application`. A field gives them as a bigip::model::Word. */
+enum class ApplicationRoiReportCollectStatistics {
+    caching_bytes_saved,      /**< `caching-bytes-saved` */
+    client_ibred_links,       /**< `client-ibred-links` */
+    compression_bytes_saved,  /**< `compression-bytes-saved` */
+    icc_refed_links,          /**< `icc-refed-links` */
+    inlined_links,            /**< `inlined-links` */
+    caching_requests_saved,   /**< `caching-requests-saved` */
+    client_ibred_links_recd,  /**< `client-ibred-links-recd` */
+    icc_inlined_links,        /**< `icc-inlined-links` */
+    image_opt_bytes_saved,    /**< `image-opt-bytes-saved` */
+    minification_bytes_saved, /**< `minification-bytes-saved` */
+    unrecognised              /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10> catalogue_words(ApplicationRoiReportCollectStatistics) noexcept {
+    return {{"caching-bytes-saved", "client-ibred-links", "compression-bytes-saved", "icc-refed-links", "inlined-links",
+             "caching-requests-saved", "client-ibred-links-recd", "icc-inlined-links", "image-opt-bytes-saved",
+             "minification-bytes-saved"}};
+}
+
+/** The words of `roi-report-frequency` of `wam/application`. A field gives them as a bigip::model::Word. */
+enum class ApplicationRoiReportFrequency {
+    every_month, /**< `every-month` */
+    every_week,  /**< `every-week` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ApplicationRoiReportFrequency) noexcept {
+    return {{"every-month", "every-week"}};
+}
+
+/** The words of `send-metadata` of `wam/application`. A field gives them as a bigip::model::Word. */
+enum class ApplicationSendMetadata {
+    never,        /**< `never` */
+    always,       /**< `always` */
+    uncompressed, /**< `uncompressed` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ApplicationSendMetadata) noexcept {
+    return {{"never", "always", "uncompressed"}};
+}
 
 /**
  * wam/application.
@@ -92,11 +184,13 @@ class Application : public ::bigip::model::Typed<Application> {
     Application(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Application>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** code. */
     ::std::optional<::std::string> code() const { return text_("code"); }
     /** collect-roi-statistics. Default: `disabled`. */
-    ::std::optional<::std::string> collect_roi_statistics() const { return text_("collect-roi-statistics"); }
+    ::std::optional<bool> collect_roi_statistics() const { return flag_("collect-roi-statistics"); }
     /** content-expiration-time. */
     ::std::optional<::std::string> content_expiration_time() const { return text_("content-expiration-time"); }
     /** description. */
@@ -110,13 +204,19 @@ class Application : public ::bigip::model::Typed<Application> {
     /** ibr-prefix. Default: `;wa`. */
     ::std::optional<::std::string> ibr_prefix() const { return text_("ibr-prefix"); }
     /** info-header. Default: `none`. */
-    ::std::optional<::std::string> info_header() const { return text_("info-header"); }
+    ::std::optional<::bigip::model::Word<ApplicationInfoHeader>> info_header() const {
+        return word_<ApplicationInfoHeader>("info-header");
+    }
     /** multibox. Default: `disabled`. */
-    ::std::optional<::std::string> multibox() const { return text_("multibox"); }
+    ::std::optional<::bigip::model::Word<ApplicationMultibox>> multibox() const {
+        return word_<ApplicationMultibox>("multibox");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** perf-monitor. */
-    ::std::optional<::std::string> perf_monitor() const { return text_("perf-monitor"); }
+    ::std::optional<bool> perf_monitor() const { return flag_("perf-monitor"); }
     /** perf-monitor-data-retention-period. Default: `30`. */
     ::std::optional<::std::int64_t> perf_monitor_data_retention_period() const {
         return integer_("perf-monitor-data-retention-period");
@@ -126,13 +226,18 @@ class Application : public ::bigip::model::Typed<Application> {
     /** predefined. Default: `no`. */
     ::std::optional<::std::string> predefined() const { return text_("predefined"); }
     /** roi-report-collect-statistics. */
-    ::std::optional<::std::string> roi_report_collect_statistics() const {
-        return text_("roi-report-collect-statistics");
+    ::std::optional<::std::vector<::bigip::model::Word<ApplicationRoiReportCollectStatistics>>>
+    roi_report_collect_statistics() const {
+        return list_<::bigip::model::Word<ApplicationRoiReportCollectStatistics>>("roi-report-collect-statistics");
     }
     /** roi-report-email-addresses. */
-    ::std::optional<::std::string> roi_report_email_addresses() const { return text_("roi-report-email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> roi_report_email_addresses() const {
+        return list_<::std::string>("roi-report-email-addresses");
+    }
     /** roi-report-frequency. Default: `every-month`. */
-    ::std::optional<::std::string> roi_report_frequency() const { return text_("roi-report-frequency"); }
+    ::std::optional<::bigip::model::Word<ApplicationRoiReportFrequency>> roi_report_frequency() const {
+        return word_<ApplicationRoiReportFrequency>("roi-report-frequency");
+    }
     /** roi-report-name. Default: `wam_roi_report`. */
     ::std::optional<::std::string> roi_report_name() const { return text_("roi-report-name"); }
     /** roi-report-next-time. */
@@ -140,24 +245,45 @@ class Application : public ::bigip::model::Typed<Application> {
     /** roi-report-smtp-config. */
     ::std::optional<::std::string> roi_report_smtp_config() const { return text_("roi-report-smtp-config"); }
     /** send-metadata. Default: `always`. */
-    ::std::optional<::std::string> send_metadata() const { return text_("send-metadata"); }
+    ::std::optional<::bigip::model::Word<ApplicationSendMetadata>> send_metadata() const {
+        return word_<ApplicationSendMetadata>("send-metadata");
+    }
 };
 
 /**
  * wam/domain/list.
  *
- * Kind `wam/domain/list`. Access: refer.
+ * Kind `wam/domain/list`. Access: read.
  */
 class DomainList : public ::bigip::model::Typed<DomainList> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wam/domain/list";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     DomainList(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DomainList>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** domains. */
+    ::std::optional<::std::vector<::std::string>> domains() const { return list_<::std::string>("domains"); }
 };
+
+/** The words of `compression` of `wam/object-type`. A field gives them as a bigip::model::Word. */
+enum class ObjectTypeCompression {
+    disabled,          /**< `disabled` */
+    policy_controlled, /**< `policy-controlled` */
+    unrecognised       /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ObjectTypeCompression) noexcept {
+    return {{"disabled", "policy-controlled"}};
+}
 
 /**
  * wam/object-type.
@@ -174,21 +300,27 @@ class ObjectType : public ::bigip::model::Typed<ObjectType> {
     ObjectType(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ObjectType>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** code. */
     ::std::optional<::std::string> code() const { return text_("code"); }
     /** compression. */
-    ::std::optional<::std::string> compression() const { return text_("compression"); }
+    ::std::optional<::bigip::model::Word<ObjectTypeCompression>> compression() const {
+        return word_<ObjectTypeCompression>("compression");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** group. */
     ::std::optional<::std::string> group() const { return text_("group"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined. Default: `no`. */
     ::std::optional<::std::string> predefined() const { return text_("predefined"); }
     /** symmetric-compression. */
-    ::std::optional<::std::string> symmetric_compression() const { return text_("symmetric-compression"); }
+    ::std::optional<bool> symmetric_compression() const { return flag_("symmetric-compression"); }
 };
 
 /**
@@ -206,9 +338,11 @@ class Policy : public ::bigip::model::Typed<Policy> {
     Policy(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Policy>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** code. */
-    ::std::optional<::std::string> code() const { return text_("code"); }
+    ::std::optional<::std::int64_t> code() const { return integer_("code"); }
     /** copy-from. */
     ::std::optional<::std::string> copy_from() const { return text_("copy-from"); }
     /** description. */
@@ -216,7 +350,9 @@ class Policy : public ::bigip::model::Typed<Policy> {
     /** hints. Default: `0`. */
     ::std::optional<::std::string> hints() const { return text_("hints"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined. Default: `no`. */
     ::std::optional<::std::string> predefined() const { return text_("predefined"); }
     /** publish-build. */
@@ -230,6 +366,438 @@ class Policy : public ::bigip::model::Typed<Policy> {
     /** nodes. */
     ::std::optional<::std::string> nodes() const { return text_("nodes"); }
 };
+
+/** The words of `arg-direction` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesArgDirection {
+    left_to_right, /**< `left-to-right` */
+    right_to_left, /**< `right-to-left` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesArgDirection) noexcept {
+    return {{"left-to-right", "right-to-left"}};
+}
+
+/** The words of `assembly-compression` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyCompression {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyCompression) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-compression-ows` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyCompressionOws {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyCompressionOws) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-concatenation` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyConcatenation {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyConcatenation) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-css-inlining` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyCssInlining {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyCssInlining) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-css-reorder` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyCssReorder {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyCssReorder) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-dns-prefetch` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyDnsPrefetch {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyDnsPrefetch) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-dns-prefetch-https-automatic` of `wam/policy/nodes`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyNodesAssemblyDnsPrefetchHttpsAutomatic {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyDnsPrefetchHttpsAutomatic) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-dns-prefetch-https-enable` of `wam/policy/nodes`. A field gives them as a bigip::model::Word.
+ */
+enum class PolicyNodesAssemblyDnsPrefetchHttpsEnable {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyDnsPrefetchHttpsEnable) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-ibr` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyIbr {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyIbr) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-icc-force` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyIccForce {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyIccForce) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-image-inlining` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyImageInlining {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyImageInlining) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-intelligent-client-cache` of `wam/policy/nodes`. A field gives them as a bigip::model::Word.
+ */
+enum class PolicyNodesAssemblyIntelligentClientCache {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyIntelligentClientCache) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-js-inlining` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyJsInlining {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyJsInlining) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-js-reorder` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyJsReorder {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyJsReorder) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-minification` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyMinification {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyMinification) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-multiconnect` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyMulticonnect {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyMulticonnect) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-on-proxies` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyOnProxies {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyOnProxies) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `assembly-pdf-linearization` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesAssemblyPdfLinearization {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesAssemblyPdfLinearization) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `cache-complete-only` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesCacheCompleteOnly {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesCacheCompleteOnly) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `cache-mode` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesCacheMode {
+    memory_and_disk, /**< `memory-and-disk` */
+    memory_only,     /**< `memory-only` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesCacheMode) noexcept {
+    return {{"memory-and-disk", "memory-only"}};
+}
+
+/** The words of `cache-priority` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesCachePriority {
+    low,         /**< `low` */
+    medium,      /**< `medium` */
+    high,        /**< `high` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyNodesCachePriority) noexcept {
+    return {{"low", "medium", "high"}};
+}
+
+/** The words of `coherency` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesCoherency {
+    blade,       /**< `blade` */
+    cluster,     /**< `cluster` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesCoherency) noexcept {
+    return {{"blade", "cluster"}};
+}
+
+/** The words of `factor` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesFactor {
+    preserve,    /**< `preserve` */
+    n1x1,        /**< `1x1` */
+    n2x1,        /**< `2x1` */
+    n1x2,        /**< `1x2` */
+    n2x2,        /**< `2x2` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(PolicyNodesFactor) noexcept {
+    return {{"preserve", "1x1", "2x1", "1x2", "2x2"}};
+}
+
+/** The words of `jpeg-strip-exif` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesJpegStripExif {
+    no,          /**< `no` */
+    yes,         /**< `yes` */
+    if_safe,     /**< `if-safe` */
+    make_safe,   /**< `make-safe` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(PolicyNodesJpegStripExif) noexcept {
+    return {{"no", "yes", "if-safe", "make-safe"}};
+}
+
+/** The words of `lifetime-honor-ows-values` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesLifetimeHonorOwsValues {
+    all_values,       /**< `all-values` */
+    no_cache,         /**< `no-cache` */
+    no_store,         /**< `no-store` */
+    no_transform,     /**< `no-transform` */
+    max_age,          /**< `max-age` */
+    must_revalidate,  /**< `must-revalidate` */
+    private_,         /**< `private` */
+    proxy_revalidate, /**< `proxy-revalidate` */
+    s_maxage,         /**< `s-maxage` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 9> catalogue_words(PolicyNodesLifetimeHonorOwsValues) noexcept {
+    return {{"all-values", "no-cache", "no-store", "no-transform", "max-age", "must-revalidate", "private",
+             "proxy-revalidate", "s-maxage"}};
+}
+
+/** The words of `lifetime-honor-request-values` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesLifetimeHonorRequestValues {
+    all_values,   /**< `all-values` */
+    no_cache,     /**< `no-cache` */
+    no_store,     /**< `no-store` */
+    no_transform, /**< `no-transform` */
+    max_age,      /**< `max-age` */
+    max_stale,    /**< `max-stale` */
+    min_fresh,    /**< `min-fresh` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7> catalogue_words(PolicyNodesLifetimeHonorRequestValues) noexcept {
+    return {{"all-values", "no-cache", "no-store", "no-transform", "max-age", "max-stale", "min-fresh"}};
+}
+
+/** The words of `lifetime-preserve-response-values` of `wam/policy/nodes`. A field gives them as a bigip::model::Word.
+ */
+enum class PolicyNodesLifetimePreserveResponseValues {
+    all_values,       /**< `all-values` */
+    no_cache,         /**< `no-cache` */
+    no_store,         /**< `no-store` */
+    no_transform,     /**< `no-transform` */
+    max_age,          /**< `max-age` */
+    must_revalidate,  /**< `must-revalidate` */
+    private_,         /**< `private` */
+    proxy_revalidate, /**< `proxy-revalidate` */
+    s_maxage,         /**< `s-maxage` */
+    custom_extension, /**< `custom-extension` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10> catalogue_words(PolicyNodesLifetimePreserveResponseValues) noexcept {
+    return {{"all-values", "no-cache", "no-store", "no-transform", "max-age", "must-revalidate", "private",
+             "proxy-revalidate", "s-maxage", "custom-extension"}};
+}
+
+/** The words of `none` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesNone {
+    proxy,          /**< `proxy` */
+    proxy_override, /**< `proxy-override` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesNone) noexcept {
+    return {{"proxy", "proxy-override"}};
+}
+
+/** The words of `optimize-image` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesOptimizeImage {
+    none,        /**< `none` */
+    to_jpeg,     /**< `to-jpeg` */
+    to_gif,      /**< `to-gif` */
+    to_png,      /**< `to-png` */
+    to_tiff,     /**< `to-tiff` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(PolicyNodesOptimizeImage) noexcept {
+    return {{"none", "to-jpeg", "to-gif", "to-png", "to-tiff"}};
+}
+
+/** The words of `options` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesOptions {
+    hidden,      /**< `hidden` */
+    nodelete,    /**< `nodelete` */
+    nowrite,     /**< `nowrite` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyNodesOptions) noexcept {
+    return {{"hidden", "nodelete", "nowrite"}};
+}
+
+/** The words of `request-queueing` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesRequestQueueing {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesRequestQueueing) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `video-optimization-fast-start` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesVideoOptimizationFastStart {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesVideoOptimizationFastStart) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `video-optimization-insert-ad` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesVideoOptimizationInsertAd {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesVideoOptimizationInsertAd) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `video-optimization-preroll-ad` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesVideoOptimizationPrerollAd {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesVideoOptimizationPrerollAd) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `viewstate-cache` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesViewstateCache {
+    yes,         /**< `yes` */
+    no,          /**< `no` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesViewstateCache) noexcept {
+    return {{"yes", "no"}};
+}
 
 /**
  * wam/policy/nodes.
@@ -257,6 +825,299 @@ class PolicyNodes : public ::bigip::model::Typed<PolicyNodes> {
     ::std::optional<::std::string> substitutions() const { return text_("substitutions"); }
     /** variation. */
     ::std::optional<::std::string> variation() const { return text_("variation"); }
+    /** always-proxy. */
+    ::std::optional<bool> always_proxy() const { return flag_("always-proxy"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** arg-alias. */
+    ::std::optional<::std::string> arg_alias() const { return text_("arg-alias"); }
+    /** arg-direction. */
+    ::std::optional<::bigip::model::Word<PolicyNodesArgDirection>> arg_direction() const {
+        return word_<PolicyNodesArgDirection>("arg-direction");
+    }
+    /** arg-name. */
+    ::std::optional<::std::string> arg_name() const { return text_("arg-name"); }
+    /** arg-ordinal. */
+    ::std::optional<::std::string> arg_ordinal() const { return text_("arg-ordinal"); }
+    /** assembly-compression. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyCompression>> assembly_compression() const {
+        return word_<PolicyNodesAssemblyCompression>("assembly-compression");
+    }
+    /** assembly-compression-ows. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyCompressionOws>> assembly_compression_ows() const {
+        return word_<PolicyNodesAssemblyCompressionOws>("assembly-compression-ows");
+    }
+    /** assembly-concatenation. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyConcatenation>> assembly_concatenation() const {
+        return word_<PolicyNodesAssemblyConcatenation>("assembly-concatenation");
+    }
+    /** assembly-concatenation-sets. */
+    ::std::optional<::std::string> assembly_concatenation_sets() const { return text_("assembly-concatenation-sets"); }
+    /** assembly-css-inlining. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyCssInlining>> assembly_css_inlining() const {
+        return word_<PolicyNodesAssemblyCssInlining>("assembly-css-inlining");
+    }
+    /** assembly-css-inlining-urls. */
+    ::std::optional<::std::string> assembly_css_inlining_urls() const { return text_("assembly-css-inlining-urls"); }
+    /** assembly-css-reorder. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyCssReorder>> assembly_css_reorder() const {
+        return word_<PolicyNodesAssemblyCssReorder>("assembly-css-reorder");
+    }
+    /** assembly-css-reorder-cache-size. */
+    ::std::optional<::std::int64_t> assembly_css_reorder_cache_size() const {
+        return integer_("assembly-css-reorder-cache-size");
+    }
+    /** assembly-css-reorder-urls. */
+    ::std::optional<::std::string> assembly_css_reorder_urls() const { return text_("assembly-css-reorder-urls"); }
+    /** assembly-dns-prefetch. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyDnsPrefetch>> assembly_dns_prefetch() const {
+        return word_<PolicyNodesAssemblyDnsPrefetch>("assembly-dns-prefetch");
+    }
+    /** assembly-dns-prefetch-domain-lists. */
+    ::std::optional<::std::vector<::std::string>> assembly_dns_prefetch_domain_lists() const {
+        return list_<::std::string>("assembly-dns-prefetch-domain-lists");
+    }
+    /** assembly-dns-prefetch-https-automatic. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyDnsPrefetchHttpsAutomatic>>
+    assembly_dns_prefetch_https_automatic() const {
+        return word_<PolicyNodesAssemblyDnsPrefetchHttpsAutomatic>("assembly-dns-prefetch-https-automatic");
+    }
+    /** assembly-dns-prefetch-https-enable. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyDnsPrefetchHttpsEnable>>
+    assembly_dns_prefetch_https_enable() const {
+        return word_<PolicyNodesAssemblyDnsPrefetchHttpsEnable>("assembly-dns-prefetch-https-enable");
+    }
+    /** assembly-ibr. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyIbr>> assembly_ibr() const {
+        return word_<PolicyNodesAssemblyIbr>("assembly-ibr");
+    }
+    /** assembly-icc-css-inlining-max-size. */
+    ::std::optional<::std::int64_t> assembly_icc_css_inlining_max_size() const {
+        return integer_("assembly-icc-css-inlining-max-size");
+    }
+    /** assembly-icc-force. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyIccForce>> assembly_icc_force() const {
+        return word_<PolicyNodesAssemblyIccForce>("assembly-icc-force");
+    }
+    /** assembly-icc-image-max-size. */
+    ::std::optional<::std::int64_t> assembly_icc_image_max_size() const {
+        return integer_("assembly-icc-image-max-size");
+    }
+    /** assembly-icc-js-inlining-max-size. */
+    ::std::optional<::std::int64_t> assembly_icc_js_inlining_max_size() const {
+        return integer_("assembly-icc-js-inlining-max-size");
+    }
+    /** assembly-icc-max-num-urls. */
+    ::std::optional<::std::int64_t> assembly_icc_max_num_urls() const { return integer_("assembly-icc-max-num-urls"); }
+    /** assembly-icc-min-client-expiry. */
+    ::std::optional<::std::int64_t> assembly_icc_min_client_expiry() const {
+        return integer_("assembly-icc-min-client-expiry");
+    }
+    /** assembly-image-inlining. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyImageInlining>> assembly_image_inlining() const {
+        return word_<PolicyNodesAssemblyImageInlining>("assembly-image-inlining");
+    }
+    /** assembly-image-inlining-max-size. */
+    ::std::optional<::std::int64_t> assembly_image_inlining_max_size() const {
+        return integer_("assembly-image-inlining-max-size");
+    }
+    /** assembly-image-inlining-urls. */
+    ::std::optional<::std::string> assembly_image_inlining_urls() const {
+        return text_("assembly-image-inlining-urls");
+    }
+    /** assembly-intelligent-client-cache. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyIntelligentClientCache>>
+    assembly_intelligent_client_cache() const {
+        return word_<PolicyNodesAssemblyIntelligentClientCache>("assembly-intelligent-client-cache");
+    }
+    /** assembly-js-inlining. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyJsInlining>> assembly_js_inlining() const {
+        return word_<PolicyNodesAssemblyJsInlining>("assembly-js-inlining");
+    }
+    /** assembly-js-inlining-urls. */
+    ::std::optional<::std::string> assembly_js_inlining_urls() const { return text_("assembly-js-inlining-urls"); }
+    /** assembly-js-reorder. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyJsReorder>> assembly_js_reorder() const {
+        return word_<PolicyNodesAssemblyJsReorder>("assembly-js-reorder");
+    }
+    /** assembly-js-reorder-cache-size. */
+    ::std::optional<::std::int64_t> assembly_js_reorder_cache_size() const {
+        return integer_("assembly-js-reorder-cache-size");
+    }
+    /** assembly-js-reorder-urls. */
+    ::std::optional<::std::string> assembly_js_reorder_urls() const { return text_("assembly-js-reorder-urls"); }
+    /** assembly-minification. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyMinification>> assembly_minification() const {
+        return word_<PolicyNodesAssemblyMinification>("assembly-minification");
+    }
+    /** assembly-multiconnect. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyMulticonnect>> assembly_multiconnect() const {
+        return word_<PolicyNodesAssemblyMulticonnect>("assembly-multiconnect");
+    }
+    /** assembly-on-proxies. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyOnProxies>> assembly_on_proxies() const {
+        return word_<PolicyNodesAssemblyOnProxies>("assembly-on-proxies");
+    }
+    /** assembly-pdf-linearization. */
+    ::std::optional<::bigip::model::Word<PolicyNodesAssemblyPdfLinearization>> assembly_pdf_linearization() const {
+        return word_<PolicyNodesAssemblyPdfLinearization>("assembly-pdf-linearization");
+    }
+    /** cache-complete-only. */
+    ::std::optional<::bigip::model::Word<PolicyNodesCacheCompleteOnly>> cache_complete_only() const {
+        return word_<PolicyNodesCacheCompleteOnly>("cache-complete-only");
+    }
+    /** cache-first-hit. */
+    ::std::optional<bool> cache_first_hit() const { return flag_("cache-first-hit"); }
+    /** cache-mode. */
+    ::std::optional<::bigip::model::Word<PolicyNodesCacheMode>> cache_mode() const {
+        return word_<PolicyNodesCacheMode>("cache-mode");
+    }
+    /** cache-priority. */
+    ::std::optional<::bigip::model::Word<PolicyNodesCachePriority>> cache_priority() const {
+        return word_<PolicyNodesCachePriority>("cache-priority");
+    }
+    /** cache-stand-in-period. */
+    ::std::optional<::std::int64_t> cache_stand_in_period() const { return integer_("cache-stand-in-period"); }
+    /** code. */
+    ::std::optional<::std::int64_t> code() const { return integer_("code"); }
+    /** coherency. */
+    ::std::optional<::bigip::model::Word<PolicyNodesCoherency>> coherency() const {
+        return word_<PolicyNodesCoherency>("coherency");
+    }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::wam::PolicyNodes> defaults_from() const {
+        return link_<::bigip::model::wam::PolicyNodes>("defaults-from");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** factor. */
+    ::std::optional<::bigip::model::Word<PolicyNodesFactor>> factor() const {
+        return word_<PolicyNodesFactor>("factor");
+    }
+    /** jpeg-progressive-encoding. */
+    ::std::optional<bool> jpeg_progressive_encoding() const { return flag_("jpeg-progressive-encoding"); }
+    /** jpeg-quality. */
+    ::std::optional<::std::int64_t> jpeg_quality() const { return integer_("jpeg-quality"); }
+    /** jpeg-quality-is-relative. */
+    ::std::optional<bool> jpeg_quality_is_relative() const { return flag_("jpeg-quality-is-relative"); }
+    /** jpeg-strip-exif. */
+    ::std::optional<::bigip::model::Word<PolicyNodesJpegStripExif>> jpeg_strip_exif() const {
+        return word_<PolicyNodesJpegStripExif>("jpeg-strip-exif");
+    }
+    /** jpeg-strip-keeps-copyright. */
+    ::std::optional<bool> jpeg_strip_keeps_copyright() const { return flag_("jpeg-strip-keeps-copyright"); }
+    /** jpegxr-quality. */
+    ::std::optional<::std::int64_t> jpegxr_quality() const { return integer_("jpegxr-quality"); }
+    /** lifetime-cache-control-extensions. */
+    ::std::optional<::std::vector<::std::string>> lifetime_cache_control_extensions() const {
+        return list_<::std::string>("lifetime-cache-control-extensions");
+    }
+    /** lifetime-cache-max-age. */
+    ::std::optional<::std::int64_t> lifetime_cache_max_age() const { return integer_("lifetime-cache-max-age"); }
+    /** lifetime-honor-ows. */
+    ::std::optional<bool> lifetime_honor_ows() const { return flag_("lifetime-honor-ows"); }
+    /** lifetime-honor-ows-values. */
+    ::std::optional<::std::vector<::bigip::model::Word<PolicyNodesLifetimeHonorOwsValues>>>
+    lifetime_honor_ows_values() const {
+        return list_<::bigip::model::Word<PolicyNodesLifetimeHonorOwsValues>>("lifetime-honor-ows-values");
+    }
+    /** lifetime-honor-request. */
+    ::std::optional<bool> lifetime_honor_request() const { return flag_("lifetime-honor-request"); }
+    /** lifetime-honor-request-values. */
+    ::std::optional<::std::vector<::bigip::model::Word<PolicyNodesLifetimeHonorRequestValues>>>
+    lifetime_honor_request_values() const {
+        return list_<::bigip::model::Word<PolicyNodesLifetimeHonorRequestValues>>("lifetime-honor-request-values");
+    }
+    /** lifetime-http-heuristic. */
+    ::std::optional<::std::string> lifetime_http_heuristic() const { return text_("lifetime-http-heuristic"); }
+    /** lifetime-insert-no-cache. */
+    ::std::optional<bool> lifetime_insert_no_cache() const { return flag_("lifetime-insert-no-cache"); }
+    /** lifetime-preserve-response. */
+    ::std::optional<bool> lifetime_preserve_response() const { return flag_("lifetime-preserve-response"); }
+    /** lifetime-preserve-response-values. */
+    ::std::optional<::std::vector<::bigip::model::Word<PolicyNodesLifetimePreserveResponseValues>>>
+    lifetime_preserve_response_values() const {
+        return list_<::bigip::model::Word<PolicyNodesLifetimePreserveResponseValues>>(
+            "lifetime-preserve-response-values");
+    }
+    /** lifetime-response-max-age. */
+    ::std::optional<::std::int64_t> lifetime_response_max_age() const { return integer_("lifetime-response-max-age"); }
+    /** lifetime-response-s-maxage. */
+    ::std::optional<::std::int64_t> lifetime_response_s_maxage() const {
+        return integer_("lifetime-response-s-maxage");
+    }
+    /** lifetime-stand-in-codes. */
+    ::std::optional<::std::vector<::std::string>> lifetime_stand_in_codes() const {
+        return list_<::std::string>("lifetime-stand-in-codes");
+    }
+    /** lifetime-use-heuristic. */
+    ::std::optional<bool> lifetime_use_heuristic() const { return flag_("lifetime-use-heuristic"); }
+    /** none. */
+    ::std::optional<::bigip::model::Word<PolicyNodesNone>> none() const { return word_<PolicyNodesNone>("none"); }
+    /** object-max-size. */
+    ::std::optional<::bigip::model::NumberOrWord> object_max_size() const { return number_("object-max-size"); }
+    /** object-min-size. */
+    ::std::optional<::bigip::model::NumberOrWord> object_min_size() const { return number_("object-min-size"); }
+    /** optimize-for-client. */
+    ::std::optional<bool> optimize_for_client() const { return flag_("optimize-for-client"); }
+    /** optimize-image. */
+    ::std::optional<::bigip::model::Word<PolicyNodesOptimizeImage>> optimize_image() const {
+        return word_<PolicyNodesOptimizeImage>("optimize-image");
+    }
+    /** options. */
+    ::std::optional<::std::vector<::bigip::model::Word<PolicyNodesOptions>>> options() const {
+        return list_<::bigip::model::Word<PolicyNodesOptions>>("options");
+    }
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** png-256-colors. */
+    ::std::optional<bool> png_256_colors() const { return flag_("png-256-colors"); }
+    /** request-queueing. */
+    ::std::optional<::bigip::model::Word<PolicyNodesRequestQueueing>> request_queueing() const {
+        return word_<PolicyNodesRequestQueueing>("request-queueing");
+    }
+    /** response-codes-cached. */
+    ::std::optional<::std::vector<::std::string>> response_codes_cached() const {
+        return list_<::std::string>("response-codes-cached");
+    }
+    /** value-case-sensitive. */
+    ::std::optional<bool> value_case_sensitive() const { return flag_("value-case-sensitive"); }
+    /** video-acceleration-ad-policy. */
+    ::std::optional<::std::string> video_acceleration_ad_policy() const {
+        return text_("video-acceleration-ad-policy");
+    }
+    /** video-optimization-ad-frequency. */
+    ::std::optional<::std::int64_t> video_optimization_ad_frequency() const {
+        return integer_("video-optimization-ad-frequency");
+    }
+    /** video-optimization-fast-start. */
+    ::std::optional<::bigip::model::Word<PolicyNodesVideoOptimizationFastStart>> video_optimization_fast_start() const {
+        return word_<PolicyNodesVideoOptimizationFastStart>("video-optimization-fast-start");
+    }
+    /** video-optimization-insert-ad. */
+    ::std::optional<::bigip::model::Word<PolicyNodesVideoOptimizationInsertAd>> video_optimization_insert_ad() const {
+        return word_<PolicyNodesVideoOptimizationInsertAd>("video-optimization-insert-ad");
+    }
+    /** video-optimization-max-bitrate. */
+    ::std::optional<::std::int64_t> video_optimization_max_bitrate() const {
+        return integer_("video-optimization-max-bitrate");
+    }
+    /** video-optimization-preroll-ad. */
+    ::std::optional<::bigip::model::Word<PolicyNodesVideoOptimizationPrerollAd>> video_optimization_preroll_ad() const {
+        return word_<PolicyNodesVideoOptimizationPrerollAd>("video-optimization-preroll-ad");
+    }
+    /** viewstate-cache. */
+    ::std::optional<::bigip::model::Word<PolicyNodesViewstateCache>> viewstate_cache() const {
+        return word_<PolicyNodesViewstateCache>("viewstate-cache");
+    }
+    /** viewstate-cache-size. */
+    ::std::optional<::std::int64_t> viewstate_cache_size() const { return integer_("viewstate-cache-size"); }
+    /** viewstate-tag. */
+    ::std::optional<::std::string> viewstate_tag() const { return text_("viewstate-tag"); }
+    /** webp-quality. */
+    ::std::optional<::std::int64_t> webp_quality() const { return integer_("webp-quality"); }
 };
 
 /**
@@ -274,11 +1135,13 @@ class PolicyNodesInvalidations : public ::bigip::model::Typed<PolicyNodesInvalid
     PolicyNodesInvalidations(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyNodesInvalidations>(::std::move(view), observation) {}
     /** active. */
-    ::std::optional<::std::string> active() const { return text_("active"); }
+    ::std::optional<bool> active() const { return flag_("active"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** broadcast. */
-    ::std::optional<::std::string> broadcast() const { return text_("broadcast"); }
+    ::std::optional<bool> broadcast() const { return flag_("broadcast"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** cache-content. */
@@ -286,6 +1149,32 @@ class PolicyNodesInvalidations : public ::bigip::model::Typed<PolicyNodesInvalid
     /** request. */
     ::std::optional<::std::string> request() const { return text_("request"); }
 };
+
+/** The words of `arg-direction` of `wam/policy/nodes/invalidations/cache-content`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyNodesInvalidationsCacheContentArgDirection {
+    left_to_right, /**< `left-to-right` */
+    right_to_left, /**< `right-to-left` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(PolicyNodesInvalidationsCacheContentArgDirection) noexcept {
+    return {{"left-to-right", "right-to-left"}};
+}
+
+/** The words of `request-data-direction` of `wam/policy/nodes/invalidations/cache-content`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyNodesInvalidationsCacheContentRequestDataDirection {
+    left_to_right, /**< `left-to-right` */
+    right_to_left, /**< `right-to-left` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(PolicyNodesInvalidationsCacheContentRequestDataDirection) noexcept {
+    return {{"left-to-right", "right-to-left"}};
+}
 
 /**
  * wam/policy/nodes/invalidations/cache-content.
@@ -302,11 +1191,15 @@ class PolicyNodesInvalidationsCacheContent : public ::bigip::model::Typed<Policy
     PolicyNodesInvalidationsCacheContent(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyNodesInvalidationsCacheContent>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** arg-alias. */
     ::std::optional<::std::string> arg_alias() const { return text_("arg-alias"); }
     /** arg-direction. Default: `left-to-right`. */
-    ::std::optional<::std::string> arg_direction() const { return text_("arg-direction"); }
+    ::std::optional<::bigip::model::Word<PolicyNodesInvalidationsCacheContentArgDirection>> arg_direction() const {
+        return word_<PolicyNodesInvalidationsCacheContentArgDirection>("arg-direction");
+    }
     /** arg-name. */
     ::std::optional<::std::string> arg_name() const { return text_("arg-name"); }
     /** arg-ordinal. Default: `0`. */
@@ -316,7 +1209,10 @@ class PolicyNodesInvalidationsCacheContent : public ::bigip::model::Typed<Policy
     /** request-data-alias. */
     ::std::optional<::std::string> request_data_alias() const { return text_("request-data-alias"); }
     /** request-data-direction. Default: `left-to-right`. */
-    ::std::optional<::std::string> request_data_direction() const { return text_("request-data-direction"); }
+    ::std::optional<::bigip::model::Word<PolicyNodesInvalidationsCacheContentRequestDataDirection>>
+    request_data_direction() const {
+        return word_<PolicyNodesInvalidationsCacheContentRequestDataDirection>("request-data-direction");
+    }
     /** request-data-name. */
     ::std::optional<::std::string> request_data_name() const { return text_("request-data-name"); }
     /** request-data-ordinal. Default: `0`. */
@@ -324,7 +1220,7 @@ class PolicyNodesInvalidationsCacheContent : public ::bigip::model::Typed<Policy
     /** request-data-type. Default: `undefined`. */
     ::std::optional<::std::string> request_data_type() const { return text_("request-data-type"); }
     /** value-case-sensitive. Default: `no`. */
-    ::std::optional<::std::string> value_case_sensitive() const { return text_("value-case-sensitive"); }
+    ::std::optional<bool> value_case_sensitive() const { return flag_("value-case-sensitive"); }
 };
 
 /**
@@ -342,7 +1238,9 @@ class PolicyNodesInvalidationsRequest : public ::bigip::model::Typed<PolicyNodes
     PolicyNodesInvalidationsRequest(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyNodesInvalidationsRequest>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** arg-alias. */
     ::std::optional<::std::string> arg_alias() const { return text_("arg-alias"); }
     /** arg-direction. Default: `left-to-right`. */
@@ -356,6 +1254,17 @@ class PolicyNodesInvalidationsRequest : public ::bigip::model::Typed<PolicyNodes
     /** value-case-sensitive. Default: `no`. */
     ::std::optional<::std::string> value_case_sensitive() const { return text_("value-case-sensitive"); }
 };
+
+/** The words of `arg-direction` of `wam/policy/nodes/matching`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesMatchingArgDirection {
+    left_to_right, /**< `left-to-right` */
+    right_to_left, /**< `right-to-left` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesMatchingArgDirection) noexcept {
+    return {{"left-to-right", "right-to-left"}};
+}
 
 /**
  * wam/policy/nodes/matching.
@@ -372,11 +1281,15 @@ class PolicyNodesMatching : public ::bigip::model::Typed<PolicyNodesMatching> {
     PolicyNodesMatching(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyNodesMatching>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** arg-alias. */
     ::std::optional<::std::string> arg_alias() const { return text_("arg-alias"); }
     /** arg-direction. Default: `left-to-right`. */
-    ::std::optional<::std::string> arg_direction() const { return text_("arg-direction"); }
+    ::std::optional<::bigip::model::Word<PolicyNodesMatchingArgDirection>> arg_direction() const {
+        return word_<PolicyNodesMatchingArgDirection>("arg-direction");
+    }
     /** arg-name. */
     ::std::optional<::std::string> arg_name() const { return text_("arg-name"); }
     /** arg-ordinal. Default: `0`. */
@@ -384,7 +1297,7 @@ class PolicyNodesMatching : public ::bigip::model::Typed<PolicyNodesMatching> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** value-case-sensitive. Default: `no`. */
-    ::std::optional<::std::string> value_case_sensitive() const { return text_("value-case-sensitive"); }
+    ::std::optional<bool> value_case_sensitive() const { return flag_("value-case-sensitive"); }
 };
 
 /**
@@ -402,7 +1315,9 @@ class PolicyNodesProxy : public ::bigip::model::Typed<PolicyNodesProxy> {
     PolicyNodesProxy(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyNodesProxy>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** arg-alias. */
     ::std::optional<::std::string> arg_alias() const { return text_("arg-alias"); }
     /** arg-direction. Default: `left-to-right`. */
@@ -432,7 +1347,9 @@ class PolicyNodesProxyOverride : public ::bigip::model::Typed<PolicyNodesProxyOv
     PolicyNodesProxyOverride(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyNodesProxyOverride>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** arg-alias. */
     ::std::optional<::std::string> arg_alias() const { return text_("arg-alias"); }
     /** arg-direction. Default: `left-to-right`. */
@@ -446,6 +1363,65 @@ class PolicyNodesProxyOverride : public ::bigip::model::Typed<PolicyNodesProxyOv
     /** value-case-sensitive. Default: `no`. */
     ::std::optional<::std::string> value_case_sensitive() const { return text_("value-case-sensitive"); }
 };
+
+/** The words of `dst-direction` of `wam/policy/nodes/substitutions`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesSubstitutionsDstDirection {
+    left_to_right, /**< `left-to-right` */
+    right_to_left, /**< `right-to-left` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesSubstitutionsDstDirection) noexcept {
+    return {{"left-to-right", "right-to-left"}};
+}
+
+/** The words of `dst-type` of `wam/policy/nodes/substitutions`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesSubstitutionsDstType {
+    query_param,         /**< `query-param` */
+    unnamed_query_param, /**< `unnamed-query-param` */
+    path_segment,        /**< `path-segment` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyNodesSubstitutionsDstType) noexcept {
+    return {{"query-param", "unnamed-query-param", "path-segment"}};
+}
+
+/** The words of `src-direction` of `wam/policy/nodes/substitutions`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesSubstitutionsSrcDirection {
+    left_to_right, /**< `left-to-right` */
+    right_to_left, /**< `right-to-left` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesSubstitutionsSrcDirection) noexcept {
+    return {{"left-to-right", "right-to-left"}};
+}
+
+/** The words of `src-type` of `wam/policy/nodes/substitutions`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesSubstitutionsSrcType {
+    randomizer,          /**< `randomizer` */
+    request_url,         /**< `request-url` */
+    query_param,         /**< `query-param` */
+    unnamed_query_param, /**< `unnamed-query-param` */
+    path_segment,        /**< `path-segment` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(PolicyNodesSubstitutionsSrcType) noexcept {
+    return {{"randomizer", "request-url", "query-param", "unnamed-query-param", "path-segment"}};
+}
+
+/** The words of `src-url` of `wam/policy/nodes/substitutions`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesSubstitutionsSrcUrl {
+    absolute,    /**< `absolute` */
+    relative,    /**< `relative` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesSubstitutionsSrcUrl) noexcept {
+    return {{"absolute", "relative"}};
+}
 
 /**
  * wam/policy/nodes/substitutions.
@@ -462,34 +1438,57 @@ class PolicyNodesSubstitutions : public ::bigip::model::Typed<PolicyNodesSubstit
     PolicyNodesSubstitutions(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyNodesSubstitutions>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dst-alias. */
     ::std::optional<::std::string> dst_alias() const { return text_("dst-alias"); }
     /** dst-direction. Default: `left-to-right`. */
-    ::std::optional<::std::string> dst_direction() const { return text_("dst-direction"); }
+    ::std::optional<::bigip::model::Word<PolicyNodesSubstitutionsDstDirection>> dst_direction() const {
+        return word_<PolicyNodesSubstitutionsDstDirection>("dst-direction");
+    }
     /** dst-name. */
     ::std::optional<::std::string> dst_name() const { return text_("dst-name"); }
     /** dst-ordinal. Default: `0`. */
     ::std::optional<::std::int64_t> dst_ordinal() const { return integer_("dst-ordinal"); }
     /** dst-type. */
-    ::std::optional<::std::string> dst_type() const { return text_("dst-type"); }
+    ::std::optional<::bigip::model::Word<PolicyNodesSubstitutionsDstType>> dst_type() const {
+        return word_<PolicyNodesSubstitutionsDstType>("dst-type");
+    }
     /** dst-urls. */
-    ::std::optional<::std::string> dst_urls() const { return text_("dst-urls"); }
+    ::std::optional<::std::vector<::std::string>> dst_urls() const { return list_<::std::string>("dst-urls"); }
     /** src-alias. */
     ::std::optional<::std::string> src_alias() const { return text_("src-alias"); }
     /** src-direction. Default: `left-to-right`. */
-    ::std::optional<::std::string> src_direction() const { return text_("src-direction"); }
+    ::std::optional<::bigip::model::Word<PolicyNodesSubstitutionsSrcDirection>> src_direction() const {
+        return word_<PolicyNodesSubstitutionsSrcDirection>("src-direction");
+    }
     /** src-name. */
     ::std::optional<::std::string> src_name() const { return text_("src-name"); }
     /** src-ordinal. Default: `0`. */
     ::std::optional<::std::int64_t> src_ordinal() const { return integer_("src-ordinal"); }
     /** src-type. */
-    ::std::optional<::std::string> src_type() const { return text_("src-type"); }
+    ::std::optional<::bigip::model::Word<PolicyNodesSubstitutionsSrcType>> src_type() const {
+        return word_<PolicyNodesSubstitutionsSrcType>("src-type");
+    }
     /** src-url. Default: `absolute`. */
-    ::std::optional<::std::string> src_url() const { return text_("src-url"); }
+    ::std::optional<::bigip::model::Word<PolicyNodesSubstitutionsSrcUrl>> src_url() const {
+        return word_<PolicyNodesSubstitutionsSrcUrl>("src-url");
+    }
 };
+
+/** The words of `arg-direction` of `wam/policy/nodes/variation`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesVariationArgDirection {
+    left_to_right, /**< `left-to-right` */
+    right_to_left, /**< `right-to-left` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesVariationArgDirection) noexcept {
+    return {{"left-to-right", "right-to-left"}};
+}
 
 /**
  * wam/policy/nodes/variation.
@@ -506,15 +1505,19 @@ class PolicyNodesVariation : public ::bigip::model::Typed<PolicyNodesVariation> 
     PolicyNodesVariation(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyNodesVariation>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** arg-alias. */
     ::std::optional<::std::string> arg_alias() const { return text_("arg-alias"); }
     /** arg-all. Default: `no`. */
-    ::std::optional<::std::string> arg_all() const { return text_("arg-all"); }
+    ::std::optional<bool> arg_all() const { return flag_("arg-all"); }
     /** arg-ambiguous-as-unnamed. Default: `no`. */
-    ::std::optional<::std::string> arg_ambiguous_as_unnamed() const { return text_("arg-ambiguous-as-unnamed"); }
+    ::std::optional<bool> arg_ambiguous_as_unnamed() const { return flag_("arg-ambiguous-as-unnamed"); }
     /** arg-direction. Default: `left-to-right`. */
-    ::std::optional<::std::string> arg_direction() const { return text_("arg-direction"); }
+    ::std::optional<::bigip::model::Word<PolicyNodesVariationArgDirection>> arg_direction() const {
+        return word_<PolicyNodesVariationArgDirection>("arg-direction");
+    }
     /** arg-name. */
     ::std::optional<::std::string> arg_name() const { return text_("arg-name"); }
     /** arg-ordinal. Default: `0`. */
@@ -522,8 +1525,19 @@ class PolicyNodesVariation : public ::bigip::model::Typed<PolicyNodesVariation> 
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** value-case-sensitive. Default: `no`. */
-    ::std::optional<::std::string> value_case_sensitive() const { return text_("value-case-sensitive"); }
+    ::std::optional<bool> value_case_sensitive() const { return flag_("value-case-sensitive"); }
 };
+
+/** The words of `type` of `wam/resource/concat-set`. A field gives them as a bigip::model::Word. */
+enum class ResourceConcatSetType {
+    css,         /**< `css` */
+    js,          /**< `js` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceConcatSetType) noexcept {
+    return {{"css", "js"}};
+}
 
 /**
  * wam/resource/concat-set.
@@ -540,13 +1554,19 @@ class ResourceConcatSet : public ::bigip::model::Typed<ResourceConcatSet> {
     ResourceConcatSet(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceConcatSet>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** members. */
     ::std::optional<::std::string> members() const { return text_("members"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** type. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<ResourceConcatSetType>> type() const {
+        return word_<ResourceConcatSetType>("type");
+    }
     /** url. */
     ::std::optional<::std::string> url() const { return text_("url"); }
 };
@@ -566,14 +1586,27 @@ class ResourceDomainList : public ::bigip::model::Typed<ResourceDomainList> {
     ResourceDomainList(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceDomainList>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** domains. */
-    ::std::optional<::std::string> domains() const { return text_("domains"); }
+    ::std::optional<::std::vector<::std::string>> domains() const { return list_<::std::string>("domains"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `type` of `wam/resource/url`. A field gives them as a bigip::model::Word. */
+enum class ResourceUrlType {
+    css,         /**< `css` */
+    js,          /**< `js` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ResourceUrlType) noexcept { return {{"css", "js"}}; }
 
 /**
  * wam/resource/url.
@@ -590,11 +1623,15 @@ class ResourceUrl : public ::bigip::model::Typed<ResourceUrl> {
     ResourceUrl(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceUrl>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** type. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<ResourceUrlType>> type() const { return word_<ResourceUrlType>("type"); }
     /** url. */
     ::std::optional<::std::string> url() const { return text_("url"); }
 };
@@ -614,7 +1651,9 @@ class RoiStatistics : public ::bigip::model::Typed<RoiStatistics> {
     RoiStatistics(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoiStatistics>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 } // namespace bigip::model::wam

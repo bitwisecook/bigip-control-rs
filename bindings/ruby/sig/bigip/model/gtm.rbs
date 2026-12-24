@@ -22,8 +22,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DatacenterLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # contact.
         def contact: () -> String?
@@ -43,13 +46,19 @@ module BigIP
         def location: () -> String?
 
         # prober-fallback. Default: <tt>any-available</tt>.
-        def prober_fallback: () -> String?
+        def prober_fallback: () -> (:any_available | :inside_datacenter | :outside_datacenter | :pool | :none | String)?
 
         # prober-pool.
-        def prober_pool: () -> String?
+        def prober_pool: () -> (::BigIP::Model::Gtm::ProberPool)?
 
         # prober-preference. Default: <tt>inside-datacenter</tt>.
-        def prober_preference: () -> String?
+        def prober_preference: () -> (:inside_datacenter | :outside_datacenter | :pool | String)?
+      end
+
+      # The state of each link of a <tt>gtm/datacenter</tt>.
+      class DatacenterLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def prober_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::ProberPool]
       end
 
       # gtm/distributed-app.
@@ -59,17 +68,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DistributedAppLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # dependency-level. Default: <tt>none</tt>.
-        def dependency_level: () -> String?
+        def dependency_level: () -> (:datacenter | :link | :none | :server | :wideip | String)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
         def persist_cidr_ipv4: () -> Integer?
@@ -78,10 +90,17 @@ module BigIP
         def persist_cidr_ipv6: () -> Integer?
 
         # persistence. Default: <tt>disabled</tt>.
-        def persistence: () -> String?
+        def persistence: () -> bool?
+        def persistence?: () -> bool
 
         # ttl-persistence. Default: <tt>3600</tt>.
         def ttl_persistence: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/distributed-app</tt>.
+      class DistributedAppLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/global-settings/general.
@@ -91,8 +110,12 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> GlobalSettingsGeneralLinks
+
         # auto-discovery. Default: <tt>yes</tt>.
-        def auto_discovery: () -> String?
+        def auto_discovery: () -> bool?
+        def auto_discovery?: () -> bool
 
         # auto-discovery-interval. Default: <tt>30</tt>.
         def auto_discovery_interval: () -> Integer?
@@ -101,31 +124,35 @@ module BigIP
         def automatic_configuration_save_timeout: () -> Integer?
 
         # cache-ldns-servers. Default: <tt>yes</tt>.
-        def cache_ldns_servers: () -> String?
+        def cache_ldns_servers: () -> bool?
+        def cache_ldns_servers?: () -> bool
 
         # domain-name-check. Default: <tt>allow-underscore</tt>.
-        def domain_name_check: () -> String?
+        def domain_name_check: () -> (:allow_underscore | :none | String)?
 
         # drain-persistent-requests. Default: <tt>yes</tt>.
-        def drain_persistent_requests: () -> String?
+        def drain_persistent_requests: () -> bool?
+        def drain_persistent_requests?: () -> bool
 
         # forward-status. Default: <tt>disabled</tt>.
         def forward_status: () -> String?
 
         # gtm-sets-recursion. Default: <tt>no</tt>.
-        def gtm_sets_recursion: () -> String?
+        def gtm_sets_recursion: () -> bool?
+        def gtm_sets_recursion?: () -> bool
 
         # heartbeat-interval. Default: <tt>10</tt>.
         def heartbeat_interval: () -> Integer?
 
         # monitor-disabled-objects. Default: <tt>no</tt>.
-        def monitor_disabled_objects: () -> String?
+        def monitor_disabled_objects: () -> bool?
+        def monitor_disabled_objects?: () -> bool
 
         # nethsm-timeout. Default: <tt>20</tt>.
         def nethsm_timeout: () -> Integer?
 
         # peer-leader.
-        def peer_leader: () -> String?
+        def peer_leader: () -> (::BigIP::Model::Gtm::Server)?
 
         # send-wildcard-rrs. Default: <tt>disabled</tt>.
         def send_wildcard_rrs: () -> String?
@@ -137,7 +164,8 @@ module BigIP
         def static_persist_cidr_ipv6: () -> Integer?
 
         # synchronization. Default: <tt>no</tt>.
-        def synchronization: () -> String?
+        def synchronization: () -> bool?
+        def synchronization?: () -> bool
 
         # synchronization-group-name. Default: <tt>default</tt>.
         def synchronization_group_name: () -> String?
@@ -149,13 +177,68 @@ module BigIP
         def synchronization_timeout: () -> Integer?
 
         # synchronize-zone-files. Default: <tt>no</tt>.
-        def synchronize_zone_files: () -> String?
+        def synchronize_zone_files: () -> bool?
+        def synchronize_zone_files?: () -> bool
 
         # synchronize-zone-files-timeout. Default: <tt>300</tt>.
         def synchronize_zone_files_timeout: () -> Integer?
 
         # virtuals-depend-on-server-state. Default: <tt>yes</tt>.
-        def virtuals_depend_on_server_state: () -> String?
+        def virtuals_depend_on_server_state: () -> bool?
+        def virtuals_depend_on_server_state?: () -> bool
+
+        # allow-nxdomain-override.
+        def allow_nxdomain_override: () -> (:enable | :disable | String)?
+
+        # ignore-ltm-rate-limit-modes.
+        def ignore_ltm_rate_limit_modes: () -> Array[:destination | :object | :object_destination | :object_source | :object_source_destination | :source | :source_destination | String]?
+
+        # iquery-cipher-list.
+        def iquery_cipher_list: () -> String?
+
+        # iquery-crl-validation-depth.
+        def iquery_crl_validation_depth: () -> (:full | :device | String)?
+
+        # iquery-minimum-tls-version.
+        def iquery_minimum_tls_version: () -> String?
+
+        # iquery-reverify-on-crl-becoming-active.
+        def iquery_reverify_on_crl_becoming_active: () -> bool?
+        def iquery_reverify_on_crl_becoming_active?: () -> bool
+
+        # iquery-reverify-on-crl-expiring.
+        def iquery_reverify_on_crl_expiring: () -> bool?
+        def iquery_reverify_on_crl_expiring?: () -> bool
+
+        # iquery-reverify-on-crl-file-update.
+        def iquery_reverify_on_crl_file_update: () -> bool?
+        def iquery_reverify_on_crl_file_update?: () -> bool
+
+        # iquery-use-expired-crls.
+        def iquery_use_expired_crls: () -> bool?
+        def iquery_use_expired_crls?: () -> bool
+
+        # iquery-use-not-yet-active-crls.
+        def iquery_use_not_yet_active_crls: () -> bool?
+        def iquery_use_not_yet_active_crls?: () -> bool
+
+        # iquery-use-revoked-certs.
+        def iquery_use_revoked_certs: () -> (:never | :existing | :always | String)?
+
+        # nsec3-types-bitmap-strict.
+        def nsec3_types_bitmap_strict: () -> (:enable | :disable | String)?
+
+        # topology-allow-zero-scores.
+        def topology_allow_zero_scores: () -> bool?
+        def topology_allow_zero_scores?: () -> bool
+
+        # wideip-zone-nameserver.
+        def wideip_zone_nameserver: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/global-settings/general</tt>.
+      class GlobalSettingsGeneralLinks < ::BigIP::Model::ObjectLinks
+        def peer_leader: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::Server]
       end
 
       # gtm/global-settings/load-balancing.
@@ -166,16 +249,18 @@ module BigIP
         ACCESS: String
 
         # failure-rcode. Default: <tt>noerror</tt>.
-        def failure_rcode: () -> String?
+        def failure_rcode: () -> (:noerror | :formerr | :servfail | :nxdomain | :notimpl | :refused | String)?
 
         # failure-rcode-response. Default: <tt>disabled</tt>.
-        def failure_rcode_response: () -> String?
+        def failure_rcode_response: () -> bool?
+        def failure_rcode_response?: () -> bool
 
         # failure-rcode-ttl. Default: <tt>0</tt>.
         def failure_rcode_ttl: () -> Integer?
 
         # ignore-path-ttl. Default: <tt>no</tt>.
-        def ignore_path_ttl: () -> String?
+        def ignore_path_ttl: () -> bool?
+        def ignore_path_ttl?: () -> bool
 
         # qos-factor-bps. Default: <tt>1000000</tt>.
         def qos_factor_bps: () -> Integer?
@@ -205,16 +290,23 @@ module BigIP
         def qos_factor_vs_score: () -> Integer?
 
         # respect-fallback-dependency. Default: <tt>no</tt>.
-        def respect_fallback_dependency: () -> String?
+        def respect_fallback_dependency: () -> bool?
+        def respect_fallback_dependency?: () -> bool
 
         # topology-allow-zero-scores. Default: <tt>yes</tt>.
         def topology_allow_zero_scores: () -> String?
 
         # topology-longest-match. Default: <tt>yes</tt>.
-        def topology_longest_match: () -> String?
+        def topology_longest_match: () -> bool?
+        def topology_longest_match?: () -> bool
 
         # verify-vs-availability. Default: <tt>yes</tt>.
-        def verify_vs_availability: () -> String?
+        def verify_vs_availability: () -> bool?
+        def verify_vs_availability?: () -> bool
+
+        # topology-prefer-edns0-client-subnet.
+        def topology_prefer_edns0_client_subnet: () -> bool?
+        def topology_prefer_edns0_client_subnet?: () -> bool
       end
 
       # gtm/global-settings/metrics.
@@ -255,7 +347,7 @@ module BigIP
         def metrics_caching: () -> Integer?
 
         # metrics-collection-protocols. Default: <tt>icmp</tt>.
-        def metrics_collection_protocols: () -> String?
+        def metrics_collection_protocols: () -> Array[:dns_dot | :dns_rev | :icmp | :tcp | :udp | String]?
 
         # path-ttl. Default: <tt>2400</tt>.
         def path_ttl: () -> Integer?
@@ -272,7 +364,7 @@ module BigIP
         ACCESS: String
 
         # addresses.
-        def addresses: () -> String?
+        def addresses: () -> Array[::BigIP::Address | String]?
       end
 
       # gtm/iquery.
@@ -298,14 +390,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LinkObjectLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # cost-segments.
         def cost_segments: () -> String?
 
         # datacenter.
-        def datacenter: () -> String?
+        def datacenter: () -> (::BigIP::Model::Gtm::Datacenter)?
 
         # description.
         def description: () -> String?
@@ -315,7 +410,8 @@ module BigIP
         def disabled?: () -> bool
 
         # duplex-billing. Default: <tt>enabled</tt>.
-        def duplex_billing: () -> String?
+        def duplex_billing: () -> bool?
+        def duplex_billing?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
@@ -325,25 +421,28 @@ module BigIP
         def limit_max_inbound_bps: () -> Integer?
 
         # limit-max-inbound-bps-status. Default: <tt>disabled</tt>.
-        def limit_max_inbound_bps_status: () -> String?
+        def limit_max_inbound_bps_status: () -> bool?
+        def limit_max_inbound_bps_status?: () -> bool
 
         # limit-max-outbound-bps.
         def limit_max_outbound_bps: () -> Integer?
 
         # limit-max-outbound-bps-status. Default: <tt>disabled</tt>.
-        def limit_max_outbound_bps_status: () -> String?
+        def limit_max_outbound_bps_status: () -> bool?
+        def limit_max_outbound_bps_status?: () -> bool
 
         # limit-max-total-bps.
         def limit_max_total_bps: () -> Integer?
 
         # limit-max-total-bps-status. Default: <tt>disabled</tt>.
-        def limit_max_total_bps_status: () -> String?
+        def limit_max_total_bps_status: () -> bool?
+        def limit_max_total_bps_status?: () -> bool
 
         # link-ratio. Default: <tt>1</tt>.
         def link_ratio: () -> Integer?
 
         # monitor.
-        def monitor: () -> String?
+        def monitor: () -> ::BigIP::Model::MonitorRule?
 
         # prepaid-segment.
         def prepaid_segment: () -> Integer?
@@ -352,10 +451,22 @@ module BigIP
         def service_provider: () -> String?
 
         # uplink-address.
-        def uplink_address: () -> String?
+        def uplink_address: () -> ::BigIP::Address?
 
         # weighting. Default: <tt>ratio</tt>.
-        def weighting: () -> String?
+        def weighting: () -> (:price | :ratio | String)?
+
+        # min.
+        def min: () -> Integer?
+
+        # of.
+        def of: () -> Array[String]?
+      end
+
+      # The state of each link of a <tt>gtm/link</tt>.
+      class LinkObjectLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def datacenter: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::Datacenter]
       end
 
       # gtm/listener.
@@ -369,16 +480,17 @@ module BigIP
         def links: () -> ListenerLinks
 
         # address.
-        def address: () -> String?
+        def address: () -> ::BigIP::Address?
 
         # advertise.
-        def advertise: () -> String?
+        def advertise: () -> bool?
+        def advertise?: () -> bool
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # auto-lasthop. Default: <tt>default</tt>.
-        def auto_lasthop: () -> String?
+        def auto_lasthop: () -> (:default | :enabled | :disabled | String)?
 
         # description.
         def description: () -> String?
@@ -392,34 +504,36 @@ module BigIP
         def enabled?: () -> bool
 
         # fallback-persistence.
-        def fallback_persistence: () -> String?
+        def fallback_persistence: () -> (::BigIP::Model::KindObject)?
 
         # ip-protocol.
-        def ip_protocol: () -> String?
+        def ip_protocol: () -> (:tcp | :udp | String)?
 
         # last-hop-pool.
-        def last_hop_pool: () -> String?
+        def last_hop_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # mask. Default: <tt>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</tt>.
-        def mask: () -> String?
+        def mask: () -> ::BigIP::Address?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # pool.
-        def pool: () -> String?
+        def pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # port.
         def port: () -> Integer?
 
         # source-port. Default: <tt>preserve</tt>.
-        def source_port: () -> String?
+        def source_port: () -> (:change | :preserve | :preserve_strict | String)?
 
         # translate-address. Default: <tt>enabled</tt>.
-        def translate_address: () -> String?
+        def translate_address: () -> bool?
+        def translate_address?: () -> bool
 
         # translate-port. Default: <tt>enabled</tt>.
-        def translate_port: () -> String?
+        def translate_port: () -> bool?
+        def translate_port?: () -> bool
 
         # vlans-disabled.
         def vlans_disabled: () -> bool?
@@ -436,45 +550,192 @@ module BigIP
         def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
 
         # vlans.
-        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel]
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
       end
 
       # The state of each link of a <tt>gtm/listener</tt>.
       class ListenerLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def fallback_persistence: () -> ::BigIP::Model::Link[::BigIP::Model::KindObject]
+        def last_hop_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]]
-        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
       end
 
       # gtm/listener-doh-proxy.
       #
-      # Kind <tt>gtm/listener-doh-proxy</tt>. Access: refer.
+      # Kind <tt>gtm/listener-doh-proxy</tt>. Access: read.
       class ListenerDohProxy < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ListenerDohProxyLinks
+
+        # address.
+        def address: () -> ::BigIP::Address?
+
+        # advertise.
+        def advertise: () -> bool?
+        def advertise?: () -> bool
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # auto-lasthop.
+        def auto_lasthop: () -> (:default | :enabled | :disabled | String)?
+
+        # description.
+        def description: () -> String?
+
+        # fallback-persistence.
+        def fallback_persistence: () -> (::BigIP::Model::KindObject)?
+
+        # last-hop-pool.
+        def last_hop_pool: () -> (::BigIP::Model::Ltm::Pool)?
+
+        # mask.
+        def mask: () -> ::BigIP::Address?
+
+        # persist.
+        def persist: () -> ::BigIP::Model::Links[::BigIP::Model::KindObject]
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Ltm::Pool)?
+
+        # port.
+        def port: () -> String?
+
+        # profiles.
+        def profiles: () -> Hash[String, ::BigIP::Model::Gtm::ListenerDohProxyProfile]
+
+        # rules.
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
+
+        # source-port.
+        def source_port: () -> (:change | :preserve | String)?
+
+        # translate-address.
+        def translate_address: () -> bool?
+        def translate_address?: () -> bool
+
+        # translate-port.
+        def translate_port: () -> bool?
+        def translate_port?: () -> bool
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+      end
+
+      # The state of each link of a <tt>gtm/listener-doh-proxy</tt>.
+      class ListenerDohProxyLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def fallback_persistence: () -> ::BigIP::Model::Link[::BigIP::Model::KindObject]
+        def last_hop_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def persist: () -> Array[::BigIP::Model::Link[::BigIP::Model::KindObject]]
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
       end
 
       # gtm/listener-doh-proxy/profiles.
       #
-      # Kind <tt>gtm/listener-doh-proxy/profiles</tt>. Access: refer.
+      # Kind <tt>gtm/listener-doh-proxy/profiles</tt>. Access: read.
       class ListenerDohProxyProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # context.
+        def context: () -> (:all | :clientside | :serverside | String)?
       end
 
       # gtm/listener-doh-server.
       #
-      # Kind <tt>gtm/listener-doh-server</tt>. Access: refer.
+      # Kind <tt>gtm/listener-doh-server</tt>. Access: read.
       class ListenerDohServer < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ListenerDohServerLinks
+
+        # address.
+        def address: () -> ::BigIP::Address?
+
+        # advertise.
+        def advertise: () -> bool?
+        def advertise?: () -> bool
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # auto-lasthop.
+        def auto_lasthop: () -> (:default | :enabled | :disabled | String)?
+
+        # description.
+        def description: () -> String?
+
+        # fallback-persistence.
+        def fallback_persistence: () -> (::BigIP::Model::KindObject)?
+
+        # last-hop-pool.
+        def last_hop_pool: () -> (::BigIP::Model::Ltm::Pool)?
+
+        # mask.
+        def mask: () -> ::BigIP::Address?
+
+        # persist.
+        def persist: () -> ::BigIP::Model::Links[::BigIP::Model::KindObject]
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Ltm::Pool)?
+
+        # port.
+        def port: () -> String?
+
+        # profiles.
+        def profiles: () -> Hash[String, ::BigIP::Model::Gtm::ListenerDohServerProfile]
+
+        # rules.
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
+
+        # source-port.
+        def source_port: () -> (:change | :preserve | String)?
+
+        # translate-address.
+        def translate_address: () -> bool?
+        def translate_address?: () -> bool
+
+        # translate-port.
+        def translate_port: () -> bool?
+        def translate_port?: () -> bool
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+      end
+
+      # The state of each link of a <tt>gtm/listener-doh-server</tt>.
+      class ListenerDohServerLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def fallback_persistence: () -> ::BigIP::Model::Link[::BigIP::Model::KindObject]
+        def last_hop_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def persist: () -> Array[::BigIP::Model::Link[::BigIP::Model::KindObject]]
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
       end
 
       # gtm/listener-doh-server/profiles.
       #
-      # Kind <tt>gtm/listener-doh-server/profiles</tt>. Access: refer.
+      # Kind <tt>gtm/listener-doh-server/profiles</tt>. Access: read.
       class ListenerDohServerProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # context.
+        def context: () -> (:all | :clientside | :serverside | String)?
       end
 
       # gtm/listener/profiles.
@@ -485,7 +746,7 @@ module BigIP
         ACCESS: String
 
         # context. Default: <tt>all</tt>.
-        def context: () -> String?
+        def context: () -> (:all | :clientside | :serverside | String)?
       end
 
       # gtm/monitor/bigip.
@@ -495,14 +756,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorBigipLinks
+
         # aggregate-dynamic-ratios. Default: <tt>none</tt>.
-        def aggregate_dynamic_ratios: () -> String?
+        def aggregate_dynamic_ratios: () -> (:average_members | :average_nodes | :none | :sum_members | :sum_nodes | String)?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorBigip)?
 
         # description.
         def description: () -> String?
@@ -511,16 +775,24 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # timeout.
         def timeout: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/bigip</tt>.
+      class MonitorBigipLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorBigip]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/bigip-link.
@@ -530,11 +802,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorBigipLinkLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorBigipLink)?
 
         # description.
         def description: () -> String?
@@ -543,16 +818,24 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # timeout.
         def timeout: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/bigip-link</tt>.
+      class MonitorBigipLinkLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorBigipLink]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/external.
@@ -562,14 +845,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorExternalLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # args.
         def args: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorExternal)?
 
         # description.
         def description: () -> String?
@@ -578,25 +864,34 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-timeout.
         def probe_timeout: () -> Integer?
 
         # run.
-        def run: () -> String?
+        def run: () -> (::BigIP::Model::Sys::FileExternalMonitor)?
 
         # timeout.
         def timeout: () -> Integer?
 
         # user-defined.
         def user_defined: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/external</tt>.
+      class MonitorExternalLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorExternal]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def run: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileExternalMonitor]
       end
 
       # gtm/monitor/firepass.
@@ -606,8 +901,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorFirepassLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # cipherlist.
         def cipherlist: () -> String?
@@ -616,7 +914,7 @@ module BigIP
         def concurrency_limit: () -> Integer?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorFirepass)?
 
         # description.
         def description: () -> String?
@@ -625,7 +923,8 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
@@ -634,7 +933,7 @@ module BigIP
         def max_load_average: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -649,6 +948,13 @@ module BigIP
         def username: () -> String?
       end
 
+      # The state of each link of a <tt>gtm/monitor/firepass</tt>.
+      class MonitorFirepassLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorFirepass]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # gtm/monitor/ftp.
       #
       # Kind <tt>gtm/monitor/ftp</tt>. Access: read.
@@ -656,14 +962,18 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorFtpLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorFtp)?
 
         # description.
         def description: () -> String?
@@ -675,7 +985,8 @@ module BigIP
         def filename: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
@@ -684,7 +995,7 @@ module BigIP
         def mode: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -699,6 +1010,13 @@ module BigIP
         def username: () -> String?
       end
 
+      # The state of each link of a <tt>gtm/monitor/ftp</tt>.
+      class MonitorFtpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorFtp]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # gtm/monitor/gateway-icmp.
       #
       # Kind <tt>gtm/monitor/gateway-icmp</tt>. Access: read.
@@ -706,11 +1024,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorGatewayIcmpLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorGatewayIcmp)?
 
         # description.
         def description: () -> String?
@@ -719,13 +1040,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-attempts.
         def probe_attempts: () -> Integer?
@@ -740,7 +1062,15 @@ module BigIP
         def timeout: () -> Integer?
 
         # transparent.
-        def transparent: () -> String?
+        def transparent: () -> bool?
+        def transparent?: () -> bool
+      end
+
+      # The state of each link of a <tt>gtm/monitor/gateway-icmp</tt>.
+      class MonitorGatewayIcmpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorGatewayIcmp]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/gtp.
@@ -750,11 +1080,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorGtpLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorGtp)?
 
         # description.
         def description: () -> String?
@@ -763,13 +1096,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-attempts.
         def probe_attempts: () -> Integer?
@@ -787,6 +1121,13 @@ module BigIP
         def timeout: () -> Integer?
       end
 
+      # The state of each link of a <tt>gtm/monitor/gtp</tt>.
+      class MonitorGtpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorGtp]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # gtm/monitor/http.
       #
       # Kind <tt>gtm/monitor/http</tt>. Access: read.
@@ -794,11 +1135,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorHttpLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorHttp)?
 
         # description.
         def description: () -> String?
@@ -807,13 +1151,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -825,7 +1170,8 @@ module BigIP
         def recv: () -> String?
 
         # reverse.
-        def reverse: () -> String?
+        def reverse: () -> bool?
+        def reverse?: () -> bool
 
         # send.
         def send_value: () -> String?
@@ -834,10 +1180,21 @@ module BigIP
         def timeout: () -> Integer?
 
         # transparent.
-        def transparent: () -> String?
+        def transparent: () -> bool?
+        def transparent?: () -> bool
 
         # username.
         def username: () -> String?
+
+        # recv-status-code.
+        def recv_status_code: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/http</tt>.
+      class MonitorHttpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorHttp]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/https.
@@ -847,20 +1204,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorHttpsLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # cert.
-        def cert: () -> String?
+        def cert: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # cipherlist.
         def cipherlist: () -> String?
 
         # compatibility.
-        def compatibility: () -> String?
+        def compatibility: () -> bool?
+        def compatibility?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorHttps)?
 
         # description.
         def description: () -> String?
@@ -869,16 +1230,17 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # key.
-        def key: () -> String?
+        def key: () -> (::BigIP::Model::Sys::FileSslKey)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -890,7 +1252,8 @@ module BigIP
         def recv: () -> String?
 
         # reverse.
-        def reverse: () -> String?
+        def reverse: () -> bool?
+        def reverse?: () -> bool
 
         # send.
         def send_value: () -> String?
@@ -899,10 +1262,26 @@ module BigIP
         def timeout: () -> Integer?
 
         # transparent.
-        def transparent: () -> String?
+        def transparent: () -> bool?
+        def transparent?: () -> bool
 
         # username.
         def username: () -> String?
+
+        # recv-status-code.
+        def recv_status_code: () -> String?
+
+        # sni-server-name.
+        def sni_server_name: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/https</tt>.
+      class MonitorHttpsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorHttps]
+        def key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/imap.
@@ -912,14 +1291,18 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorImapLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorImap)?
 
         # description.
         def description: () -> String?
@@ -931,13 +1314,14 @@ module BigIP
         def folder: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -950,6 +1334,17 @@ module BigIP
 
         # username.
         def username: () -> String?
+
+        # transparent.
+        def transparent: () -> bool?
+        def transparent?: () -> bool
+      end
+
+      # The state of each link of a <tt>gtm/monitor/imap</tt>.
+      class MonitorImapLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorImap]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/ldap.
@@ -959,20 +1354,25 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorLdapLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # base.
         def base: () -> String?
 
         # chase-referrals.
-        def chase_referrals: () -> String?
+        def chase_referrals: () -> bool?
+        def chase_referrals?: () -> bool
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorLdap)?
 
         # description.
         def description: () -> String?
@@ -984,16 +1384,18 @@ module BigIP
         def filter: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # mandatory-attributes.
-        def mandatory_attributes: () -> String?
+        def mandatory_attributes: () -> bool?
+        def mandatory_attributes?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -1002,13 +1404,20 @@ module BigIP
         def probe_timeout: () -> Integer?
 
         # security.
-        def security: () -> String?
+        def security: () -> (:none | :ssl | :tls | String)?
 
         # timeout.
         def timeout: () -> Integer?
 
         # username.
         def username: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/ldap</tt>.
+      class MonitorLdapLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorLdap]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/mssql.
@@ -1018,20 +1427,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorMssqlLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # count.
-        def count: () -> String?
+        def count: () -> (:n0 | :n1 | String)?
 
         # database.
         def database: () -> String?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorMssql)?
 
         # description.
         def description: () -> String?
@@ -1040,13 +1453,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -1071,6 +1485,13 @@ module BigIP
 
         # username.
         def username: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/mssql</tt>.
+      class MonitorMssqlLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorMssql]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/mysql.
@@ -1080,20 +1501,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorMysqlLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # count.
-        def count: () -> String?
+        def count: () -> (:n0 | :n1 | String)?
 
         # database.
         def database: () -> String?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorMysql)?
 
         # description.
         def description: () -> String?
@@ -1102,13 +1527,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -1135,6 +1561,13 @@ module BigIP
         def username: () -> String?
       end
 
+      # The state of each link of a <tt>gtm/monitor/mysql</tt>.
+      class MonitorMysqlLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorMysql]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # gtm/monitor/nntp.
       #
       # Kind <tt>gtm/monitor/nntp</tt>. Access: read.
@@ -1142,14 +1575,18 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorNntpLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorNntp)?
 
         # description.
         def description: () -> String?
@@ -1158,7 +1595,8 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
@@ -1167,7 +1605,7 @@ module BigIP
         def newsgroup: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -1182,6 +1620,13 @@ module BigIP
         def username: () -> String?
       end
 
+      # The state of each link of a <tt>gtm/monitor/nntp</tt>.
+      class MonitorNntpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorNntp]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # gtm/monitor/none.
       #
       # Kind <tt>gtm/monitor/none</tt>. Access: read.
@@ -1189,11 +1634,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorNoneLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorNone)?
 
         # destination.
         def destination: () -> String?
@@ -1205,7 +1653,7 @@ module BigIP
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-timeout.
         def probe_timeout: () -> Integer?
@@ -1220,6 +1668,13 @@ module BigIP
         def up_interval: () -> Integer?
       end
 
+      # The state of each link of a <tt>gtm/monitor/none</tt>.
+      class MonitorNoneLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorNone]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # gtm/monitor/oracle.
       #
       # Kind <tt>gtm/monitor/oracle</tt>. Access: read.
@@ -1227,20 +1682,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorOracleLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # count.
-        def count: () -> String?
+        def count: () -> (:n0 | :n1 | String)?
 
         # database.
         def database: () -> String?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorOracle)?
 
         # description.
         def description: () -> String?
@@ -1249,13 +1708,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -1280,6 +1740,13 @@ module BigIP
 
         # username.
         def username: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/oracle</tt>.
+      class MonitorOracleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorOracle]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/pop3.
@@ -1289,14 +1756,18 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorPop3Links
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorPop3)?
 
         # description.
         def description: () -> String?
@@ -1305,13 +1776,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -1326,6 +1798,13 @@ module BigIP
         def username: () -> String?
       end
 
+      # The state of each link of a <tt>gtm/monitor/pop3</tt>.
+      class MonitorPop3Links < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorPop3]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # gtm/monitor/postgresql.
       #
       # Kind <tt>gtm/monitor/postgresql</tt>. Access: read.
@@ -1333,20 +1812,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorPostgresqlLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # count.
-        def count: () -> String?
+        def count: () -> (:n0 | :n1 | String)?
 
         # database.
         def database: () -> String?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorPostgresql)?
 
         # description.
         def description: () -> String?
@@ -1355,13 +1838,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -1388,6 +1872,13 @@ module BigIP
         def username: () -> String?
       end
 
+      # The state of each link of a <tt>gtm/monitor/postgresql</tt>.
+      class MonitorPostgresqlLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorPostgresql]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # gtm/monitor/radius.
       #
       # Kind <tt>gtm/monitor/radius</tt>. Access: read.
@@ -1395,14 +1886,18 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorRadiusLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorRadius)?
 
         # description.
         def description: () -> String?
@@ -1411,16 +1906,17 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # nas-ip-address.
-        def nas_ip_address: () -> String?
+        def nas_ip_address: () -> ::BigIP::Address?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -1438,6 +1934,13 @@ module BigIP
         def username: () -> String?
       end
 
+      # The state of each link of a <tt>gtm/monitor/radius</tt>.
+      class MonitorRadiusLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorRadius]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # gtm/monitor/radius-accounting.
       #
       # Kind <tt>gtm/monitor/radius-accounting</tt>. Access: read.
@@ -1445,14 +1948,18 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorRadiusAccountingLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorRadiusAccounting)?
 
         # description.
         def description: () -> String?
@@ -1467,10 +1974,10 @@ module BigIP
         def interval: () -> Integer?
 
         # nas-ip-address.
-        def nas_ip_address: () -> String?
+        def nas_ip_address: () -> ::BigIP::Address?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-timeout.
         def probe_timeout: () -> Integer?
@@ -1483,6 +1990,24 @@ module BigIP
 
         # username.
         def username: () -> String?
+
+        # check-until-up.
+        def check_until_up: () -> bool?
+        def check_until_up?: () -> bool
+
+        # manual-resume.
+        def manual_resume: () -> bool?
+        def manual_resume?: () -> bool
+
+        # time-until-up.
+        def time_until_up: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/radius-accounting</tt>.
+      class MonitorRadiusAccountingLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorRadiusAccounting]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/real-server.
@@ -1492,17 +2017,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorRealServerLinks
+
         # agent.
         def agent: () -> String?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # tm-command.
         def tm_command: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorRealServer)?
 
         # description.
         def description: () -> String?
@@ -1511,7 +2039,8 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
@@ -1523,13 +2052,20 @@ module BigIP
         def metrics: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-timeout.
         def probe_timeout: () -> Integer?
 
         # timeout.
         def timeout: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/real-server</tt>.
+      class MonitorRealServerLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorRealServer]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/scripted.
@@ -1539,14 +2075,18 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorScriptedLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorScripted)?
 
         # description.
         def description: () -> String?
@@ -1558,19 +2098,27 @@ module BigIP
         def filename: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-timeout.
         def probe_timeout: () -> Integer?
 
         # timeout.
         def timeout: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/scripted</tt>.
+      class MonitorScriptedLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorScripted]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/sip.
@@ -1580,23 +2128,28 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorSipLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # cert.
-        def cert: () -> String?
+        def cert: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # cipherlist.
         def cipherlist: () -> String?
 
         # compatibility.
-        def compatibility: () -> String?
+        def compatibility: () -> bool?
+        def compatibility?: () -> bool
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorSip)?
 
         # description.
         def description: () -> String?
@@ -1605,28 +2158,29 @@ module BigIP
         def destination: () -> String?
 
         # filter.
-        def filter: () -> String?
+        def filter: () -> (:any | :none | :status | String)?
 
         # filter-neg.
-        def filter_neg: () -> String?
+        def filter_neg: () -> (:any | :none | :status | String)?
 
         # headers.
         def headers: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # key.
-        def key: () -> String?
+        def key: () -> (::BigIP::Model::Sys::FileSslKey)?
 
         # mode.
-        def mode: () -> String?
+        def mode: () -> (:sips | :tcp | :tls | :udp | String)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-timeout.
         def probe_timeout: () -> Integer?
@@ -1636,6 +2190,18 @@ module BigIP
 
         # timeout.
         def timeout: () -> Integer?
+
+        # username.
+        def username: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/sip</tt>.
+      class MonitorSipLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorSip]
+        def key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/smtp.
@@ -1645,14 +2211,18 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorSmtpLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorSmtp)?
 
         # description.
         def description: () -> String?
@@ -1664,19 +2234,27 @@ module BigIP
         def domain: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-timeout.
         def probe_timeout: () -> Integer?
 
         # timeout.
         def timeout: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/smtp</tt>.
+      class MonitorSmtpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorSmtp]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/snmp.
@@ -1686,14 +2264,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorSnmpLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # community.
         def community: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorSnmp)?
 
         # description.
         def description: () -> String?
@@ -1702,13 +2283,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # port.
         def port: () -> Integer?
@@ -1726,7 +2308,17 @@ module BigIP
         def timeout: () -> Integer?
 
         # version.
-        def version: () -> String?
+        def version: () -> (Integer | :none | String)?
+
+        # attempts.
+        def attempts: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/snmp</tt>.
+      class MonitorSnmpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorSnmp]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/snmp-link.
@@ -1736,14 +2328,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorSnmpLinkLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # community.
         def community: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorSnmpLink)?
 
         # description.
         def description: () -> String?
@@ -1752,16 +2347,17 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # port.
-        def port: () -> Integer?
+        def port: () -> (Integer | :none | String)?
 
         # probe-attempts.
         def probe_attempts: () -> Integer?
@@ -1776,7 +2372,17 @@ module BigIP
         def timeout: () -> Integer?
 
         # version.
-        def version: () -> String?
+        def version: () -> (Integer | :none | String)?
+
+        # attempts.
+        def attempts: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/snmp-link</tt>.
+      class MonitorSnmpLinkLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorSnmpLink]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/soap.
@@ -1786,14 +2392,18 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorSoapLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorSoap)?
 
         # description.
         def description: () -> String?
@@ -1802,10 +2412,12 @@ module BigIP
         def destination: () -> String?
 
         # expect-fault.
-        def expect_fault: () -> String?
+        def expect_fault: () -> bool?
+        def expect_fault?: () -> bool
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
@@ -1820,13 +2432,13 @@ module BigIP
         def parameter_name: () -> String?
 
         # parameter-type.
-        def parameter_type: () -> String?
+        def parameter_type: () -> (:bool | :long | String)?
 
         # parameter-value.
         def parameter_value: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -1838,7 +2450,7 @@ module BigIP
         def protocol: () -> String?
 
         # return-type.
-        def return_type: () -> String?
+        def return_type: () -> (:bool | :char | :double | :long | :short | String)?
 
         # return-value.
         def return_value: () -> String?
@@ -1856,6 +2468,13 @@ module BigIP
         def username: () -> String?
       end
 
+      # The state of each link of a <tt>gtm/monitor/soap</tt>.
+      class MonitorSoapLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorSoap]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # gtm/monitor/tcp.
       #
       # Kind <tt>gtm/monitor/tcp</tt>. Access: read.
@@ -1863,11 +2482,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorTcpLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorTcp)?
 
         # description.
         def description: () -> String?
@@ -1876,13 +2498,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-timeout.
         def probe_timeout: () -> Integer?
@@ -1891,7 +2514,8 @@ module BigIP
         def recv: () -> String?
 
         # reverse.
-        def reverse: () -> String?
+        def reverse: () -> bool?
+        def reverse?: () -> bool
 
         # send.
         def send_value: () -> String?
@@ -1900,7 +2524,15 @@ module BigIP
         def timeout: () -> Integer?
 
         # transparent.
-        def transparent: () -> String?
+        def transparent: () -> bool?
+        def transparent?: () -> bool
+      end
+
+      # The state of each link of a <tt>gtm/monitor/tcp</tt>.
+      class MonitorTcpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorTcp]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/tcp-half-open.
@@ -1910,11 +2542,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorTcpHalfOpenLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorTcpHalfOpen)?
 
         # description.
         def description: () -> String?
@@ -1923,13 +2558,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-attempts.
         def probe_attempts: () -> Integer?
@@ -1944,7 +2580,15 @@ module BigIP
         def timeout: () -> Integer?
 
         # transparent.
-        def transparent: () -> String?
+        def transparent: () -> bool?
+        def transparent?: () -> bool
+      end
+
+      # The state of each link of a <tt>gtm/monitor/tcp-half-open</tt>.
+      class MonitorTcpHalfOpenLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorTcpHalfOpen]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/udp.
@@ -1954,14 +2598,18 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorUdpLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorUdp)?
 
         # description.
         def description: () -> String?
@@ -1970,13 +2618,14 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-attempts.
         def probe_attempts: () -> Integer?
@@ -1988,7 +2637,8 @@ module BigIP
         def probe_timeout: () -> Integer?
 
         # reverse.
-        def reverse: () -> String?
+        def reverse: () -> bool?
+        def reverse?: () -> bool
 
         # send.
         def send_value: () -> String?
@@ -1997,7 +2647,18 @@ module BigIP
         def timeout: () -> Integer?
 
         # transparent.
-        def transparent: () -> String?
+        def transparent: () -> bool?
+        def transparent?: () -> bool
+
+        # recv.
+        def recv: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/udp</tt>.
+      class MonitorUdpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorUdp]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/wap.
@@ -2007,23 +2668,27 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorWapLinks
+
         # accounting-node.
         def accounting_node: () -> String?
 
         # accounting-port.
-        def accounting_port: () -> String?
+        def accounting_port: () -> (Integer | :none | String)?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # call-id.
         def call_id: () -> String?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorWap)?
 
         # description.
         def description: () -> String?
@@ -2032,16 +2697,17 @@ module BigIP
         def destination: () -> String?
 
         # framed-address.
-        def framed_address: () -> String?
+        def framed_address: () -> ::BigIP::Address?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # probe-timeout.
         def probe_timeout: () -> Integer?
@@ -2063,6 +2729,17 @@ module BigIP
 
         # timeout.
         def timeout: () -> Integer?
+
+        # check-until-up.
+        def check_until_up: () -> bool?
+        def check_until_up?: () -> bool
+      end
+
+      # The state of each link of a <tt>gtm/monitor/wap</tt>.
+      class MonitorWapLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorWap]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/monitor/wmi.
@@ -2072,17 +2749,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MonitorWmiLinks
+
         # agent.
         def agent: () -> String?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # tm-command.
         def tm_command: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Gtm::MonitorWmi)?
 
         # description.
         def description: () -> String?
@@ -2091,7 +2771,8 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> bool?
+        def ignore_down_response?: () -> bool
 
         # interval.
         def interval: () -> Integer?
@@ -2100,10 +2781,10 @@ module BigIP
         def method_value: () -> String?
 
         # metrics.
-        def metrics: () -> String?
+        def metrics: () -> (Integer | :none | String)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -2122,6 +2803,16 @@ module BigIP
 
         # username.
         def username: () -> String?
+
+        # command.
+        def command: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/monitor/wmi</tt>.
+      class MonitorWmiLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::MonitorWmi]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/path.
@@ -2165,11 +2856,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PoolALinks
+
         # alternate-mode. Default: <tt>round-robin</tt>.
-        def alternate_mode: () -> String?
+        def alternate_mode: () -> (:drop_packet | :fallback_ip | :global_availability | :none | :packet_rate | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2186,43 +2880,47 @@ module BigIP
         def enabled?: () -> bool
 
         # fallback-ip. Default: <tt>any</tt>.
-        def fallback_ip: () -> String?
+        def fallback_ip: () -> ::BigIP::Address?
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
-        def fallback_mode: () -> String?
+        def fallback_mode: () -> (:completion_rate | :cpu | :drop_packet | :fallback_ip | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :none | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # limit-max-bps.
         def limit_max_bps: () -> Integer?
 
         # limit-max-bps-status. Default: <tt>disabled</tt>.
-        def limit_max_bps_status: () -> String?
+        def limit_max_bps_status: () -> bool?
+        def limit_max_bps_status?: () -> bool
 
         # limit-max-connections.
         def limit_max_connections: () -> Integer?
 
         # limit-max-connections-status. Default: <tt>disabled</tt>.
-        def limit_max_connections_status: () -> String?
+        def limit_max_connections_status: () -> bool?
+        def limit_max_connections_status?: () -> bool
 
         # limit-max-pps.
         def limit_max_pps: () -> Integer?
 
         # limit-max-pps-status. Default: <tt>disabled</tt>.
-        def limit_max_pps_status: () -> String?
+        def limit_max_pps_status: () -> bool?
+        def limit_max_pps_status?: () -> bool
 
         # load-balancing-mode. Default: <tt>round-robin</tt>.
-        def load_balancing_mode: () -> String?
+        def load_balancing_mode: () -> (:completion_rate | :cpu | :drop_packet | :fallback_ip | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # manual-resume. Default: <tt>disabled</tt>.
-        def manual_resume: () -> String?
+        def manual_resume: () -> bool?
+        def manual_resume?: () -> bool
 
         # max-answers-returned. Default: <tt>1</tt>.
         def max_answers_returned: () -> Integer?
 
         # monitor.
-        def monitor: () -> String?
+        def monitor: () -> ::BigIP::Model::MonitorRule?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
         def qos_hit_ratio: () -> Integer?
@@ -2258,10 +2956,36 @@ module BigIP
         def `type`: () -> String?
 
         # verify-member-availability. Default: <tt>enabled</tt>.
-        def verify_member_availability: () -> String?
+        def verify_member_availability: () -> bool?
+        def verify_member_availability?: () -> bool
 
         # members.
         def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAMember]
+
+        # from.
+        def from: () -> Array[String]?
+
+        # min.
+        def min: () -> Integer?
+
+        # min-members-up-mode.
+        def min_members_up_mode: () -> (:off | :percent | String)?
+
+        # of.
+        def of: () -> Array[String]?
+
+        # ratio.
+        def ratio: () -> bool?
+        def ratio?: () -> bool
+
+        # require.
+        def require: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/pool/a</tt>.
+      class PoolALinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/pool/a/members.
@@ -2295,11 +3019,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PoolAaaaLinks
+
         # alternate-mode. Default: <tt>round-robin</tt>.
-        def alternate_mode: () -> String?
+        def alternate_mode: () -> (:drop_packet | :fallback_ip | :global_availability | :none | :packet_rate | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2316,43 +3043,47 @@ module BigIP
         def enabled?: () -> bool
 
         # fallback-ip. Default: <tt>any</tt>.
-        def fallback_ip: () -> String?
+        def fallback_ip: () -> ::BigIP::Address?
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
-        def fallback_mode: () -> String?
+        def fallback_mode: () -> (:completion_rate | :cpu | :drop_packet | :fallback_ip | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :none | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # limit-max-bps.
         def limit_max_bps: () -> Integer?
 
         # limit-max-bps-status. Default: <tt>disabled</tt>.
-        def limit_max_bps_status: () -> String?
+        def limit_max_bps_status: () -> bool?
+        def limit_max_bps_status?: () -> bool
 
         # limit-max-connections.
         def limit_max_connections: () -> Integer?
 
         # limit-max-connections-status. Default: <tt>disabled</tt>.
-        def limit_max_connections_status: () -> String?
+        def limit_max_connections_status: () -> bool?
+        def limit_max_connections_status?: () -> bool
 
         # limit-max-pps.
         def limit_max_pps: () -> Integer?
 
         # limit-max-pps-status. Default: <tt>disabled</tt>.
-        def limit_max_pps_status: () -> String?
+        def limit_max_pps_status: () -> bool?
+        def limit_max_pps_status?: () -> bool
 
         # load-balancing-mode. Default: <tt>round-robin</tt>.
-        def load_balancing_mode: () -> String?
+        def load_balancing_mode: () -> (:completion_rate | :cpu | :drop_packet | :fallback_ip | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # manual-resume. Default: <tt>disabled</tt>.
-        def manual_resume: () -> String?
+        def manual_resume: () -> bool?
+        def manual_resume?: () -> bool
 
         # max-answers-returned. Default: <tt>1</tt>.
         def max_answers_returned: () -> Integer?
 
         # monitor.
-        def monitor: () -> String?
+        def monitor: () -> ::BigIP::Model::MonitorRule?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
         def qos_hit_ratio: () -> Integer?
@@ -2388,10 +3119,33 @@ module BigIP
         def `type`: () -> String?
 
         # verify-member-availability. Default: <tt>enabled</tt>.
-        def verify_member_availability: () -> String?
+        def verify_member_availability: () -> bool?
+        def verify_member_availability?: () -> bool
 
         # members.
         def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAaaaMember]
+
+        # from.
+        def from: () -> Array[String]?
+
+        # min.
+        def min: () -> Integer?
+
+        # of.
+        def of: () -> Array[String]?
+
+        # ratio.
+        def ratio: () -> bool?
+        def ratio?: () -> bool
+
+        # require.
+        def require: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/pool/aaaa</tt>.
+      class PoolAaaaLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/pool/aaaa/members.
@@ -2425,11 +3179,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PoolCnameLinks
+
         # alternate-mode. Default: <tt>round-robin</tt>.
-        def alternate_mode: () -> String?
+        def alternate_mode: () -> (:drop_packet | :global_availability | :none | :packet_rate | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2446,16 +3203,17 @@ module BigIP
         def enabled?: () -> bool
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
-        def fallback_mode: () -> String?
+        def fallback_mode: () -> (:completion_rate | :cpu | :drop_packet | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :none | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # load-balancing-mode. Default: <tt>round-robin</tt>.
-        def load_balancing_mode: () -> String?
+        def load_balancing_mode: () -> (:completion_rate | :cpu | :drop_packet | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # manual-resume. Default: <tt>disabled</tt>.
-        def manual_resume: () -> String?
+        def manual_resume: () -> bool?
+        def manual_resume?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
         def qos_hit_ratio: () -> Integer?
@@ -2491,10 +3249,21 @@ module BigIP
         def `type`: () -> String?
 
         # verify-member-availability. Default: <tt>enabled</tt>.
-        def verify_member_availability: () -> String?
+        def verify_member_availability: () -> bool?
+        def verify_member_availability?: () -> bool
 
         # members.
         def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolCnameMember]
+
+        # ratio.
+        def ratio: () -> bool?
+        def ratio?: () -> bool
+      end
+
+      # The state of each link of a <tt>gtm/pool/cname</tt>.
+      class PoolCnameLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/pool/cname/members.
@@ -2525,8 +3294,79 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PoolHttpsLinks
+
+        # alternate-mode.
+        def alternate_mode: () -> (:drop_packet | :fallback_ip | :global_availability | :none | :packet_rate | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # fallback-mode.
+        def fallback_mode: () -> (:completion_rate | :cpu | :drop_packet | :fallback_ip | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :none | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
+
+        # load-balancing-mode.
+        def load_balancing_mode: () -> (:completion_rate | :cpu | :drop_packet | :fallback_ip | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
+
+        # manual-resume.
+        def manual_resume: () -> bool?
+        def manual_resume?: () -> bool
+
+        # max-answers-returned.
+        def max_answers_returned: () -> Integer?
+
+        # min-members-up-mode.
+        def min_members_up_mode: () -> (:off | :percent | String)?
+
+        # qos-hit-ratio.
+        def qos_hit_ratio: () -> Integer?
+
+        # qos-hops.
+        def qos_hops: () -> Integer?
+
+        # qos-kilobytes-second.
+        def qos_kilobytes_second: () -> Integer?
+
+        # qos-lcs.
+        def qos_lcs: () -> Integer?
+
+        # qos-packet-rate.
+        def qos_packet_rate: () -> Integer?
+
+        # qos-rtt.
+        def qos_rtt: () -> Integer?
+
+        # qos-topology.
+        def qos_topology: () -> Integer?
+
+        # qos-vs-capacity.
+        def qos_vs_capacity: () -> Integer?
+
+        # qos-vs-score.
+        def qos_vs_score: () -> Integer?
+
+        # ratio.
+        def ratio: () -> bool?
+        def ratio?: () -> bool
+
+        # ttl.
+        def ttl: () -> Integer?
+
+        # verify-member-availability.
+        def verify_member_availability: () -> bool?
+        def verify_member_availability?: () -> bool
+
         # members.
         def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolHttpsMember]
+      end
+
+      # The state of each link of a <tt>gtm/pool/https</tt>.
+      class PoolHttpsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/pool/https/members.
@@ -2557,11 +3397,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PoolMxLinks
+
         # alternate-mode. Default: <tt>round-robin</tt>.
-        def alternate_mode: () -> String?
+        def alternate_mode: () -> (:drop_packet | :global_availability | :none | :packet_rate | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2578,19 +3421,20 @@ module BigIP
         def enabled?: () -> bool
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
-        def fallback_mode: () -> String?
+        def fallback_mode: () -> (:completion_rate | :cpu | :drop_packet | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :none | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # load-balancing-mode. Default: <tt>round-robin</tt>.
-        def load_balancing_mode: () -> String?
+        def load_balancing_mode: () -> (:completion_rate | :cpu | :drop_packet | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # manual-resume. Default: <tt>disabled</tt>.
-        def manual_resume: () -> String?
+        def manual_resume: () -> bool?
+        def manual_resume?: () -> bool
 
         # max-answers-returned. Default: <tt>1</tt>.
         def max_answers_returned: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
         def qos_hit_ratio: () -> Integer?
@@ -2626,10 +3470,21 @@ module BigIP
         def `type`: () -> String?
 
         # verify-member-availability. Default: <tt>enabled</tt>.
-        def verify_member_availability: () -> String?
+        def verify_member_availability: () -> bool?
+        def verify_member_availability?: () -> bool
 
         # members.
         def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolMxMember]
+
+        # ratio.
+        def ratio: () -> bool?
+        def ratio?: () -> bool
+      end
+
+      # The state of each link of a <tt>gtm/pool/mx</tt>.
+      class PoolMxLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/pool/mx/members.
@@ -2660,11 +3515,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PoolNaptrLinks
+
         # alternate-mode. Default: <tt>round-robin</tt>.
-        def alternate_mode: () -> String?
+        def alternate_mode: () -> (:drop_packet | :global_availability | :none | :packet_rate | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2681,19 +3539,20 @@ module BigIP
         def enabled?: () -> bool
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
-        def fallback_mode: () -> String?
+        def fallback_mode: () -> (:completion_rate | :cpu | :drop_packet | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :none | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # load-balancing-mode. Default: <tt>round-robin</tt>.
-        def load_balancing_mode: () -> String?
+        def load_balancing_mode: () -> (:completion_rate | :cpu | :drop_packet | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # manual-resume. Default: <tt>disabled</tt>.
-        def manual_resume: () -> String?
+        def manual_resume: () -> bool?
+        def manual_resume?: () -> bool
 
         # max-answers-returned. Default: <tt>1</tt>.
         def max_answers_returned: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
         def qos_hit_ratio: () -> Integer?
@@ -2729,10 +3588,21 @@ module BigIP
         def `type`: () -> String?
 
         # verify-member-availability. Default: <tt>enabled</tt>.
-        def verify_member_availability: () -> String?
+        def verify_member_availability: () -> bool?
+        def verify_member_availability?: () -> bool
 
         # members.
         def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolNaptrMember]
+
+        # ratio.
+        def ratio: () -> bool?
+        def ratio?: () -> bool
+      end
+
+      # The state of each link of a <tt>gtm/pool/naptr</tt>.
+      class PoolNaptrLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/pool/naptr/members.
@@ -2763,11 +3633,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PoolSrvLinks
+
         # alternate-mode. Default: <tt>round-robin</tt>.
-        def alternate_mode: () -> String?
+        def alternate_mode: () -> (:drop_packet | :global_availability | :none | :packet_rate | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2784,19 +3657,20 @@ module BigIP
         def enabled?: () -> bool
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
-        def fallback_mode: () -> String?
+        def fallback_mode: () -> (:completion_rate | :cpu | :drop_packet | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :none | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # load-balancing-mode. Default: <tt>round-robin</tt>.
-        def load_balancing_mode: () -> String?
+        def load_balancing_mode: () -> (:completion_rate | :cpu | :drop_packet | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
 
         # manual-resume. Default: <tt>disabled</tt>.
-        def manual_resume: () -> String?
+        def manual_resume: () -> bool?
+        def manual_resume?: () -> bool
 
         # max-answers-returned. Default: <tt>1</tt>.
         def max_answers_returned: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
         def qos_hit_ratio: () -> Integer?
@@ -2832,10 +3706,21 @@ module BigIP
         def `type`: () -> String?
 
         # verify-member-availability. Default: <tt>enabled</tt>.
-        def verify_member_availability: () -> String?
+        def verify_member_availability: () -> bool?
+        def verify_member_availability?: () -> bool
 
         # members.
         def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSrvMember]
+
+        # ratio.
+        def ratio: () -> bool?
+        def ratio?: () -> bool
+      end
+
+      # The state of each link of a <tt>gtm/pool/srv</tt>.
+      class PoolSrvLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # gtm/pool/srv/members.
@@ -2866,8 +3751,79 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PoolSvcbLinks
+
+        # alternate-mode.
+        def alternate_mode: () -> (:drop_packet | :fallback_ip | :global_availability | :none | :packet_rate | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # fallback-mode.
+        def fallback_mode: () -> (:completion_rate | :cpu | :drop_packet | :fallback_ip | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :none | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
+
+        # load-balancing-mode.
+        def load_balancing_mode: () -> (:completion_rate | :cpu | :drop_packet | :fallback_ip | :fewest_hops | :global_availability | :kilobytes_per_second | :least_connections | :lowest_round_trip_time | :packet_rate | :quality_of_service | :ratio | :return_to_dns | :round_robin | :static_persistence | :topology | :virtual_server_capacity | :virtual_server_score | String)?
+
+        # manual-resume.
+        def manual_resume: () -> bool?
+        def manual_resume?: () -> bool
+
+        # max-answers-returned.
+        def max_answers_returned: () -> Integer?
+
+        # min-members-up-mode.
+        def min_members_up_mode: () -> (:off | :percent | String)?
+
+        # qos-hit-ratio.
+        def qos_hit_ratio: () -> Integer?
+
+        # qos-hops.
+        def qos_hops: () -> Integer?
+
+        # qos-kilobytes-second.
+        def qos_kilobytes_second: () -> Integer?
+
+        # qos-lcs.
+        def qos_lcs: () -> Integer?
+
+        # qos-packet-rate.
+        def qos_packet_rate: () -> Integer?
+
+        # qos-rtt.
+        def qos_rtt: () -> Integer?
+
+        # qos-topology.
+        def qos_topology: () -> Integer?
+
+        # qos-vs-capacity.
+        def qos_vs_capacity: () -> Integer?
+
+        # qos-vs-score.
+        def qos_vs_score: () -> Integer?
+
+        # ratio.
+        def ratio: () -> bool?
+        def ratio?: () -> bool
+
+        # ttl.
+        def ttl: () -> Integer?
+
+        # verify-member-availability.
+        def verify_member_availability: () -> bool?
+        def verify_member_availability?: () -> bool
+
         # members.
         def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSvcbMember]
+      end
+
+      # The state of each link of a <tt>gtm/pool/svcb</tt>.
+      class PoolSvcbLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/pool/svcb/members.
@@ -2898,8 +3854,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProberPoolLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2913,10 +3872,15 @@ module BigIP
         def enabled?: () -> bool
 
         # load-balancing-mode. Default: <tt>global-availability</tt>.
-        def load_balancing_mode: () -> String?
+        def load_balancing_mode: () -> (:global_availability | :round_robin | String)?
 
         # members.
         def members: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/prober-pool</tt>.
+      class ProberPoolLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/prober-pool/members.
@@ -2926,8 +3890,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProberPoolMemberLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2944,6 +3911,11 @@ module BigIP
         def order: () -> Integer?
       end
 
+      # The state of each link of a <tt>gtm/prober-pool/members</tt>.
+      class ProberPoolMemberLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # gtm/region.
       #
       # Kind <tt>gtm/region</tt>. Access: read.
@@ -2951,14 +3923,52 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> RegionLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # db-type. Default: <tt>user</tt>.
         def db_type: () -> String?
 
         # description.
         def description: () -> String?
+
+        # continent.
+        def continent: () -> (:africa | :antarctica | :asia | :australia | :europe | :unknown | String)?
+
+        # country.
+        def country: () -> String?
+
+        # datacenter.
+        def datacenter: () -> (::BigIP::Model::Gtm::Datacenter)?
+
+        # geoip-isp.
+        def geoip_isp: () -> String?
+
+        # isp.
+        def isp: () -> (:aol | :beijingcnc | :cnc | :chinatelecom | :comcast | :earthlink | :shanghaicnc | :shanghaitelecom | String)?
+
+        # not.
+        def not_: () -> (:continent | :country | :datacenter | :isp | :pool | :subnet | String)?
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Gtm::PoolA | ::BigIP::Model::Gtm::PoolAaaa | ::BigIP::Model::Gtm::PoolCname | ::BigIP::Model::Gtm::PoolHttps | ::BigIP::Model::Gtm::PoolMx | ::BigIP::Model::Gtm::PoolNaptr | ::BigIP::Model::Gtm::PoolSrv | ::BigIP::Model::Gtm::PoolSvcb)?
+
+        # region-name.
+        def region_name: () -> (::BigIP::Model::Gtm::Region)?
+
+        # state.
+        def state: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/region</tt>.
+      class RegionLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def datacenter: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::Datacenter]
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::PoolA | ::BigIP::Model::Gtm::PoolAaaa | ::BigIP::Model::Gtm::PoolCname | ::BigIP::Model::Gtm::PoolHttps | ::BigIP::Model::Gtm::PoolMx | ::BigIP::Model::Gtm::PoolNaptr | ::BigIP::Model::Gtm::PoolSrv | ::BigIP::Model::Gtm::PoolSvcb]
+        def region_name: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::Region]
       end
 
       # GTM iRule.
@@ -2968,22 +3978,31 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> RuleLinks
+
         def _edit: (::BigIP::Transaction tx) -> RuleEdit
 
         # Definition.
         def definition: () -> String?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # check.
         def check: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # when.
         def when_: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/rule</tt>.
+      class RuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # The changes to one <tt>gtm/rule</tt> in a transaction. Assign a field to set it, and call its
@@ -2997,7 +4016,7 @@ module BigIP
         def clear_definition: () -> self
 
         # app-service.
-        def app_service=: ((String | ::BigIP::Model::later) value) -> void
+        def app_service=: ((::BigIP::Model::Sys::ApplicationService | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
@@ -3007,7 +4026,7 @@ module BigIP
         def clear_check: () -> self
 
         # tm-partition.
-        def tm_partition=: ((String | ::BigIP::Model::later) value) -> void
+        def tm_partition=: ((::BigIP::Model::Auth::Partition | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>tm-partition</tt> its default.
         def clear_tm_partition: () -> self
 
@@ -3024,11 +4043,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ServerLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # datacenter.
-        def datacenter: () -> String?
+        def datacenter: () -> (::BigIP::Model::Gtm::Datacenter)?
 
         # description.
         def description: () -> String?
@@ -3042,73 +4064,107 @@ module BigIP
         def enabled?: () -> bool
 
         # expose-route-domains. Default: <tt>no</tt>.
-        def expose_route_domains: () -> String?
+        def expose_route_domains: () -> bool?
+        def expose_route_domains?: () -> bool
 
         # iq-allow-path. Default: <tt>yes</tt>.
-        def iq_allow_path: () -> String?
+        def iq_allow_path: () -> bool?
+        def iq_allow_path?: () -> bool
 
         # iq-allow-service-check. Default: <tt>yes</tt>.
-        def iq_allow_service_check: () -> String?
+        def iq_allow_service_check: () -> bool?
+        def iq_allow_service_check?: () -> bool
 
         # iq-allow-snmp. Default: <tt>yes</tt>.
-        def iq_allow_snmp: () -> String?
+        def iq_allow_snmp: () -> bool?
+        def iq_allow_snmp?: () -> bool
 
         # limit-cpu-usage.
         def limit_cpu_usage: () -> Integer?
 
         # limit-cpu-usage-status. Default: <tt>disabled</tt>.
-        def limit_cpu_usage_status: () -> String?
+        def limit_cpu_usage_status: () -> bool?
+        def limit_cpu_usage_status?: () -> bool
 
         # limit-max-bps.
         def limit_max_bps: () -> Integer?
 
         # limit-max-bps-status. Default: <tt>disabled</tt>.
-        def limit_max_bps_status: () -> String?
+        def limit_max_bps_status: () -> bool?
+        def limit_max_bps_status?: () -> bool
 
         # limit-max-connections.
         def limit_max_connections: () -> Integer?
 
         # limit-max-connections-status. Default: <tt>disabled</tt>.
-        def limit_max_connections_status: () -> String?
+        def limit_max_connections_status: () -> bool?
+        def limit_max_connections_status?: () -> bool
 
         # limit-max-pps.
         def limit_max_pps: () -> Integer?
 
         # limit-max-pps-status. Default: <tt>disabled</tt>.
-        def limit_max_pps_status: () -> String?
+        def limit_max_pps_status: () -> bool?
+        def limit_max_pps_status?: () -> bool
 
         # limit-mem-avail.
         def limit_mem_avail: () -> Integer?
 
         # limit-mem-avail-status. Default: <tt>disabled</tt>.
-        def limit_mem_avail_status: () -> String?
+        def limit_mem_avail_status: () -> bool?
+        def limit_mem_avail_status?: () -> bool
 
         # link-discovery. Default: <tt>disabled</tt>.
-        def link_discovery: () -> String?
+        def link_discovery: () -> (:disabled | :enabled | String)?
 
         # monitor.
-        def monitor: () -> String?
+        def monitor: () -> ::BigIP::Model::MonitorRule?
 
         # prober-fallback. Default: <tt>inherit</tt>.
-        def prober_fallback: () -> String?
+        def prober_fallback: () -> (:inherit | :any_available | :inside_datacenter | :outside_datacenter | :pool | :none | String)?
 
         # prober-pool.
-        def prober_pool: () -> String?
+        def prober_pool: () -> (::BigIP::Model::Gtm::ProberPool)?
 
         # prober-preference. Default: <tt>inherit</tt>.
-        def prober_preference: () -> String?
+        def prober_preference: () -> (:inherit | :inside_datacenter | :outside_datacenter | :pool | String)?
 
         # product. Default: <tt>single-bigip</tt>.
         def product: () -> String?
 
         # virtual-server-discovery. Default: <tt>disabled</tt>.
-        def virtual_server_discovery: () -> String?
+        def virtual_server_discovery: () -> (:disabled | :enabled | String)?
 
         # devices.
         def devices: () -> Hash[String, ::BigIP::Model::Gtm::ServerDevice]
 
         # virtual-servers.
         def virtual_servers: () -> Hash[String, ::BigIP::Model::Gtm::ServerVirtualServer]
+
+        # from.
+        def from: () -> Array[String]?
+
+        # iquery-cipher-list.
+        def iquery_cipher_list: () -> String?
+
+        # iquery-minimum-tls-version.
+        def iquery_minimum_tls_version: () -> String?
+
+        # min.
+        def min: () -> Integer?
+
+        # of.
+        def of: () -> Array[String]?
+
+        # require.
+        def require: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/server</tt>.
+      class ServerLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def datacenter: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::Datacenter]
+        def prober_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::ProberPool]
       end
 
       # gtm/server/devices.
@@ -3132,14 +4188,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ServerVirtualServerLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::Endpoint?
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
@@ -3150,37 +4209,46 @@ module BigIP
         def enabled?: () -> bool
 
         # explicit-link-name.
-        def explicit_link_name: () -> String?
+        def explicit_link_name: () -> (::BigIP::Model::Gtm::LinkObject)?
 
         # limit-max-bps.
         def limit_max_bps: () -> Integer?
 
         # limit-max-bps-status. Default: <tt>disabled</tt>.
-        def limit_max_bps_status: () -> String?
+        def limit_max_bps_status: () -> bool?
+        def limit_max_bps_status?: () -> bool
 
         # limit-max-connections.
         def limit_max_connections: () -> Integer?
 
         # limit-max-connections-status. Default: <tt>disabled</tt>.
-        def limit_max_connections_status: () -> String?
+        def limit_max_connections_status: () -> bool?
+        def limit_max_connections_status?: () -> bool
 
         # limit-max-pps.
         def limit_max_pps: () -> Integer?
 
         # limit-max-pps-status. Default: <tt>disabled</tt>.
-        def limit_max_pps_status: () -> String?
+        def limit_max_pps_status: () -> bool?
+        def limit_max_pps_status?: () -> bool
 
         # ltm-name.
         def ltm_name: () -> String?
 
         # monitor.
-        def monitor: () -> String?
+        def monitor: () -> ::BigIP::Model::MonitorRule?
 
         # translation-address.
-        def translation_address: () -> String?
+        def translation_address: () -> ::BigIP::Address?
 
         # translation-port. Default: <tt>0</tt>.
         def translation_port: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/server/virtual-servers</tt>.
+      class ServerVirtualServerLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def explicit_link_name: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::LinkObject]
       end
 
       # gtm/topology.
@@ -3190,8 +4258,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TopologyLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -3201,6 +4272,11 @@ module BigIP
 
         # score. Default: <tt>1</tt>.
         def score: () -> Integer?
+      end
+
+      # The state of each link of a <tt>gtm/topology</tt>.
+      class TopologyLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/traffic.
@@ -3222,7 +4298,7 @@ module BigIP
         def links: () -> WideipALinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -3236,10 +4312,11 @@ module BigIP
         def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
-        def failure_rcode: () -> String?
+        def failure_rcode: () -> (:formerr | :noerror | :notimpl | :nxdomain | :refused | :servfail | String)?
 
         # failure-rcode-response. Default: <tt>disabled</tt>.
-        def failure_rcode_response: () -> String?
+        def failure_rcode_response: () -> bool?
+        def failure_rcode_response?: () -> bool
 
         # failure-rcode-ttl. Default: <tt>0</tt>.
         def failure_rcode_ttl: () -> Integer?
@@ -3251,10 +4328,11 @@ module BigIP
         def load_balancing_decision_log_verbosity: () -> String?
 
         # minimal-response. Default: <tt>enabled</tt>.
-        def minimal_response: () -> String?
+        def minimal_response: () -> bool?
+        def minimal_response?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
         def persist_cidr_ipv4: () -> Integer?
@@ -3263,10 +4341,11 @@ module BigIP
         def persist_cidr_ipv6: () -> Integer?
 
         # persistence. Default: <tt>disabled</tt>.
-        def persistence: () -> String?
+        def persistence: () -> bool?
+        def persistence?: () -> bool
 
         # pool-lb-mode. Default: <tt>round-robin</tt>.
-        def pool_lb_mode: () -> String?
+        def pool_lb_mode: () -> (:global_availability | :ratio | :round_robin | :topology | String)?
 
         # ttl-persistence. Default: <tt>3600</tt>.
         def ttl_persistence: () -> Integer?
@@ -3280,12 +4359,21 @@ module BigIP
         # rules.
         def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
+        # aliases.
+        def aliases: () -> String?
+
+        # topology-prefer-edns0-client-subnet.
+        def topology_prefer_edns0_client_subnet: () -> bool?
+        def topology_prefer_edns0_client_subnet?: () -> bool
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAPool]
       end
 
       # The state of each link of a <tt>gtm/wideip/a</tt>.
       class WideipALinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
@@ -3314,7 +4402,7 @@ module BigIP
         def links: () -> WideipAaaaLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -3328,10 +4416,11 @@ module BigIP
         def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
-        def failure_rcode: () -> String?
+        def failure_rcode: () -> (:formerr | :noerror | :notimpl | :nxdomain | :refused | :servfail | String)?
 
         # failure-rcode-response. Default: <tt>disabled</tt>.
-        def failure_rcode_response: () -> String?
+        def failure_rcode_response: () -> bool?
+        def failure_rcode_response?: () -> bool
 
         # failure-rcode-ttl. Default: <tt>0</tt>.
         def failure_rcode_ttl: () -> Integer?
@@ -3343,10 +4432,11 @@ module BigIP
         def load_balancing_decision_log_verbosity: () -> String?
 
         # minimal-response. Default: <tt>enabled</tt>.
-        def minimal_response: () -> String?
+        def minimal_response: () -> bool?
+        def minimal_response?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
         def persist_cidr_ipv4: () -> Integer?
@@ -3355,10 +4445,11 @@ module BigIP
         def persist_cidr_ipv6: () -> Integer?
 
         # persistence. Default: <tt>disabled</tt>.
-        def persistence: () -> String?
+        def persistence: () -> bool?
+        def persistence?: () -> bool
 
         # pool-lb-mode. Default: <tt>round-robin</tt>.
-        def pool_lb_mode: () -> String?
+        def pool_lb_mode: () -> (:global_availability | :ratio | :round_robin | :topology | String)?
 
         # ttl-persistence. Default: <tt>3600</tt>.
         def ttl_persistence: () -> Integer?
@@ -3372,12 +4463,21 @@ module BigIP
         # rules.
         def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
+        # aliases.
+        def aliases: () -> String?
+
+        # topology-prefer-edns0-client-subnet.
+        def topology_prefer_edns0_client_subnet: () -> bool?
+        def topology_prefer_edns0_client_subnet?: () -> bool
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAaaaPool]
       end
 
       # The state of each link of a <tt>gtm/wideip/aaaa</tt>.
       class WideipAaaaLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
@@ -3406,7 +4506,7 @@ module BigIP
         def links: () -> WideipCnameLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -3420,10 +4520,11 @@ module BigIP
         def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
-        def failure_rcode: () -> String?
+        def failure_rcode: () -> (:formerr | :noerror | :notimpl | :nxdomain | :refused | :servfail | String)?
 
         # failure-rcode-response. Default: <tt>disabled</tt>.
-        def failure_rcode_response: () -> String?
+        def failure_rcode_response: () -> bool?
+        def failure_rcode_response?: () -> bool
 
         # failure-rcode-ttl. Default: <tt>0</tt>.
         def failure_rcode_ttl: () -> Integer?
@@ -3435,10 +4536,11 @@ module BigIP
         def load_balancing_decision_log_verbosity: () -> String?
 
         # minimal-response. Default: <tt>enabled</tt>.
-        def minimal_response: () -> String?
+        def minimal_response: () -> bool?
+        def minimal_response?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
         def persist_cidr_ipv4: () -> Integer?
@@ -3447,10 +4549,11 @@ module BigIP
         def persist_cidr_ipv6: () -> Integer?
 
         # persistence. Default: <tt>disabled</tt>.
-        def persistence: () -> String?
+        def persistence: () -> bool?
+        def persistence?: () -> bool
 
         # pool-lb-mode. Default: <tt>round-robin</tt>.
-        def pool_lb_mode: () -> String?
+        def pool_lb_mode: () -> (:global_availability | :ratio | :round_robin | :topology | String)?
 
         # ttl-persistence. Default: <tt>3600</tt>.
         def ttl_persistence: () -> Integer?
@@ -3464,12 +4567,21 @@ module BigIP
         # rules.
         def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
+        # aliases.
+        def aliases: () -> String?
+
+        # topology-prefer-edns0-client-subnet.
+        def topology_prefer_edns0_client_subnet: () -> bool?
+        def topology_prefer_edns0_client_subnet?: () -> bool
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipCnamePool]
       end
 
       # The state of each link of a <tt>gtm/wideip/cname</tt>.
       class WideipCnameLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
@@ -3494,8 +4606,69 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> WideipHttpsLinks
+
+        # aliases.
+        def aliases: () -> String?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # failure-rcode.
+        def failure_rcode: () -> (:formerr | :noerror | :notimpl | :nxdomain | :refused | :servfail | String)?
+
+        # failure-rcode-response.
+        def failure_rcode_response: () -> bool?
+        def failure_rcode_response?: () -> bool
+
+        # failure-rcode-ttl.
+        def failure_rcode_ttl: () -> Integer?
+
+        # last-resort-pool.
+        def last_resort_pool: () -> String?
+
+        # load-balancing-decision-log-verbosity.
+        def load_balancing_decision_log_verbosity: () -> (:pool_member_selection | :pool_member_traversal | :pool_selection | :pool_traversal | :none | String)?
+
+        # minimal-response.
+        def minimal_response: () -> bool?
+        def minimal_response?: () -> bool
+
+        # persist-cidr-ipv4.
+        def persist_cidr_ipv4: () -> Integer?
+
+        # persist-cidr-ipv6.
+        def persist_cidr_ipv6: () -> Integer?
+
+        # persistence.
+        def persistence: () -> bool?
+        def persistence?: () -> bool
+
+        # pool-lb-mode.
+        def pool_lb_mode: () -> (:global_availability | :ratio | :round_robin | :topology | String)?
+
+        # rules.
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
+
+        # topology-prefer-edns0-client-subnet.
+        def topology_prefer_edns0_client_subnet: () -> bool?
+        def topology_prefer_edns0_client_subnet?: () -> bool
+
+        # ttl-persistence.
+        def ttl_persistence: () -> Integer?
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipHttpsPool]
+      end
+
+      # The state of each link of a <tt>gtm/wideip/https</tt>.
+      class WideipHttpsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
       # gtm/wideip/https/pools.
@@ -3523,7 +4696,7 @@ module BigIP
         def links: () -> WideipMxLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -3537,10 +4710,11 @@ module BigIP
         def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
-        def failure_rcode: () -> String?
+        def failure_rcode: () -> (:formerr | :noerror | :notimpl | :nxdomain | :refused | :servfail | String)?
 
         # failure-rcode-response. Default: <tt>disabled</tt>.
-        def failure_rcode_response: () -> String?
+        def failure_rcode_response: () -> bool?
+        def failure_rcode_response?: () -> bool
 
         # failure-rcode-ttl. Default: <tt>0</tt>.
         def failure_rcode_ttl: () -> Integer?
@@ -3552,10 +4726,11 @@ module BigIP
         def load_balancing_decision_log_verbosity: () -> String?
 
         # minimal-response. Default: <tt>enabled</tt>.
-        def minimal_response: () -> String?
+        def minimal_response: () -> bool?
+        def minimal_response?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
         def persist_cidr_ipv4: () -> Integer?
@@ -3564,10 +4739,11 @@ module BigIP
         def persist_cidr_ipv6: () -> Integer?
 
         # persistence. Default: <tt>disabled</tt>.
-        def persistence: () -> String?
+        def persistence: () -> bool?
+        def persistence?: () -> bool
 
         # pool-lb-mode. Default: <tt>round-robin</tt>.
-        def pool_lb_mode: () -> String?
+        def pool_lb_mode: () -> (:global_availability | :ratio | :round_robin | :topology | String)?
 
         # ttl-persistence. Default: <tt>3600</tt>.
         def ttl_persistence: () -> Integer?
@@ -3581,12 +4757,21 @@ module BigIP
         # rules.
         def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
+        # aliases.
+        def aliases: () -> String?
+
+        # topology-prefer-edns0-client-subnet.
+        def topology_prefer_edns0_client_subnet: () -> bool?
+        def topology_prefer_edns0_client_subnet?: () -> bool
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipMxPool]
       end
 
       # The state of each link of a <tt>gtm/wideip/mx</tt>.
       class WideipMxLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
@@ -3615,7 +4800,7 @@ module BigIP
         def links: () -> WideipNaptrLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -3629,10 +4814,11 @@ module BigIP
         def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
-        def failure_rcode: () -> String?
+        def failure_rcode: () -> (:formerr | :noerror | :notimpl | :nxdomain | :refused | :servfail | String)?
 
         # failure-rcode-response. Default: <tt>disabled</tt>.
-        def failure_rcode_response: () -> String?
+        def failure_rcode_response: () -> bool?
+        def failure_rcode_response?: () -> bool
 
         # failure-rcode-ttl. Default: <tt>0</tt>.
         def failure_rcode_ttl: () -> Integer?
@@ -3644,10 +4830,11 @@ module BigIP
         def load_balancing_decision_log_verbosity: () -> String?
 
         # minimal-response. Default: <tt>enabled</tt>.
-        def minimal_response: () -> String?
+        def minimal_response: () -> bool?
+        def minimal_response?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
         def persist_cidr_ipv4: () -> Integer?
@@ -3656,10 +4843,11 @@ module BigIP
         def persist_cidr_ipv6: () -> Integer?
 
         # persistence. Default: <tt>disabled</tt>.
-        def persistence: () -> String?
+        def persistence: () -> bool?
+        def persistence?: () -> bool
 
         # pool-lb-mode. Default: <tt>round-robin</tt>.
-        def pool_lb_mode: () -> String?
+        def pool_lb_mode: () -> (:global_availability | :ratio | :round_robin | :topology | String)?
 
         # ttl-persistence. Default: <tt>3600</tt>.
         def ttl_persistence: () -> Integer?
@@ -3673,12 +4861,21 @@ module BigIP
         # rules.
         def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
+        # aliases.
+        def aliases: () -> String?
+
+        # topology-prefer-edns0-client-subnet.
+        def topology_prefer_edns0_client_subnet: () -> bool?
+        def topology_prefer_edns0_client_subnet?: () -> bool
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipNaptrPool]
       end
 
       # The state of each link of a <tt>gtm/wideip/naptr</tt>.
       class WideipNaptrLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
@@ -3707,7 +4904,7 @@ module BigIP
         def links: () -> WideipSrvLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -3721,10 +4918,11 @@ module BigIP
         def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
-        def failure_rcode: () -> String?
+        def failure_rcode: () -> (:formerr | :noerror | :notimpl | :nxdomain | :refused | :servfail | String)?
 
         # failure-rcode-response. Default: <tt>disabled</tt>.
-        def failure_rcode_response: () -> String?
+        def failure_rcode_response: () -> bool?
+        def failure_rcode_response?: () -> bool
 
         # failure-rcode-ttl. Default: <tt>0</tt>.
         def failure_rcode_ttl: () -> Integer?
@@ -3736,10 +4934,11 @@ module BigIP
         def load_balancing_decision_log_verbosity: () -> String?
 
         # minimal-response. Default: <tt>enabled</tt>.
-        def minimal_response: () -> String?
+        def minimal_response: () -> bool?
+        def minimal_response?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
         def persist_cidr_ipv4: () -> Integer?
@@ -3748,10 +4947,11 @@ module BigIP
         def persist_cidr_ipv6: () -> Integer?
 
         # persistence. Default: <tt>disabled</tt>.
-        def persistence: () -> String?
+        def persistence: () -> bool?
+        def persistence?: () -> bool
 
         # pool-lb-mode. Default: <tt>round-robin</tt>.
-        def pool_lb_mode: () -> String?
+        def pool_lb_mode: () -> (:global_availability | :ratio | :round_robin | :topology | String)?
 
         # ttl-persistence. Default: <tt>3600</tt>.
         def ttl_persistence: () -> Integer?
@@ -3765,12 +4965,21 @@ module BigIP
         # rules.
         def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
+        # aliases.
+        def aliases: () -> String?
+
+        # topology-prefer-edns0-client-subnet.
+        def topology_prefer_edns0_client_subnet: () -> bool?
+        def topology_prefer_edns0_client_subnet?: () -> bool
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSrvPool]
       end
 
       # The state of each link of a <tt>gtm/wideip/srv</tt>.
       class WideipSrvLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
@@ -3795,8 +5004,69 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> WideipSvcbLinks
+
+        # aliases.
+        def aliases: () -> String?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # failure-rcode.
+        def failure_rcode: () -> (:formerr | :noerror | :notimpl | :nxdomain | :refused | :servfail | String)?
+
+        # failure-rcode-response.
+        def failure_rcode_response: () -> bool?
+        def failure_rcode_response?: () -> bool
+
+        # failure-rcode-ttl.
+        def failure_rcode_ttl: () -> Integer?
+
+        # last-resort-pool.
+        def last_resort_pool: () -> String?
+
+        # load-balancing-decision-log-verbosity.
+        def load_balancing_decision_log_verbosity: () -> (:pool_member_selection | :pool_member_traversal | :pool_selection | :pool_traversal | :none | String)?
+
+        # minimal-response.
+        def minimal_response: () -> bool?
+        def minimal_response?: () -> bool
+
+        # persist-cidr-ipv4.
+        def persist_cidr_ipv4: () -> Integer?
+
+        # persist-cidr-ipv6.
+        def persist_cidr_ipv6: () -> Integer?
+
+        # persistence.
+        def persistence: () -> bool?
+        def persistence?: () -> bool
+
+        # pool-lb-mode.
+        def pool_lb_mode: () -> (:global_availability | :ratio | :round_robin | :topology | String)?
+
+        # rules.
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
+
+        # topology-prefer-edns0-client-subnet.
+        def topology_prefer_edns0_client_subnet: () -> bool?
+        def topology_prefer_edns0_client_subnet?: () -> bool
+
+        # ttl-persistence.
+        def ttl_persistence: () -> Integer?
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSvcbPool]
+      end
+
+      # The state of each link of a <tt>gtm/wideip/svcb</tt>.
+      class WideipSvcbLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
       # gtm/wideip/svcb/pools.

@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,8 +46,8 @@ public final class MonitorDns extends TypedObject implements Named<MonitorDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> acceptRcode() {
-        return readText("accept-rcode");
+    public Optional<AcceptRcode> acceptRcode() {
+        return readWord("accept-rcode", AcceptRcode.values());
     }
 
     /**
@@ -55,8 +57,8 @@ public final class MonitorDns extends TypedObject implements Named<MonitorDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> adaptive() {
-        return readText("adaptive");
+    public Optional<Boolean> adaptive() {
+        return readFlag("adaptive");
     }
 
     /**
@@ -66,8 +68,8 @@ public final class MonitorDns extends TypedObject implements Named<MonitorDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> adaptiveDivergenceType() {
-        return readText("adaptive-divergence-type");
+    public Optional<AdaptiveDivergenceType> adaptiveDivergenceType() {
+        return readWord("adaptive-divergence-type", AdaptiveDivergenceType.values());
     }
 
     /**
@@ -110,30 +112,54 @@ public final class MonitorDns extends TypedObject implements Named<MonitorDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> answerContains() {
-        return readText("answer-contains");
+    public Optional<AnswerContains> answerContains() {
+        return readWord("answer-contains", AnswerContains.values());
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<MonitorDns> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<MonitorDns>> defaultsFromLink() {
+        return readLink("defaults-from", MonitorDns.class);
     }
 
     /**
@@ -176,19 +202,30 @@ public final class MonitorDns extends TypedObject implements Named<MonitorDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> manualResume() {
-        return readText("manual-resume");
+    public Optional<Boolean> manualResume() {
+        return readFlag("manual-resume");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -209,8 +246,8 @@ public final class MonitorDns extends TypedObject implements Named<MonitorDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> qtype() {
-        return readText("qtype");
+    public Optional<Qtype> qtype() {
+        return readWord("qtype", Qtype.values());
     }
 
     /**
@@ -231,8 +268,8 @@ public final class MonitorDns extends TypedObject implements Named<MonitorDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> reverse() {
-        return readText("reverse");
+    public Optional<Boolean> reverse() {
+        return readFlag("reverse");
     }
 
     /**
@@ -264,8 +301,8 @@ public final class MonitorDns extends TypedObject implements Named<MonitorDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> transparent() {
-        return readText("transparent");
+    public Optional<Boolean> transparent() {
+        return readFlag("transparent");
     }
 
     /**
@@ -277,5 +314,91 @@ public final class MonitorDns extends TypedObject implements Named<MonitorDns> {
      */
     public OptionalLong upInterval() {
         return readInteger("up-interval");
+    }
+
+    /** The words of <code>accept-rcode</code>. */
+    public enum AcceptRcode implements Word {
+        /** <code>no-error</code>. */
+        NO_ERROR("no-error"),
+        /** <code>anything</code>. */
+        ANYTHING("anything"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AcceptRcode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>adaptive-divergence-type</code>. */
+    public enum AdaptiveDivergenceType implements Word {
+        /** <code>relative</code>. */
+        RELATIVE("relative"),
+        /** <code>absolute</code>. */
+        ABSOLUTE("absolute"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AdaptiveDivergenceType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>answer-contains</code>. */
+    public enum AnswerContains implements Word {
+        /** <code>query-type</code>. */
+        QUERY_TYPE("query-type"),
+        /** <code>any-type</code>. */
+        ANY_TYPE("any-type"),
+        /** <code>anything</code>. */
+        ANYTHING("anything"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AnswerContains(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>qtype</code>. */
+    public enum Qtype implements Word {
+        /** <code>a</code>. */
+        A("a"),
+        /** <code>aaaa</code>. */
+        AAAA("aaaa"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Qtype(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

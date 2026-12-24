@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.MonitorRule;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Target;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 
@@ -216,7 +218,7 @@ public final class PoolMemberEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PoolMemberEdit setSession(String value) {
+    public PoolMemberEdit setSession(PoolMember.Session value) {
         change("session", value);
         return this;
     }
@@ -232,12 +234,35 @@ public final class PoolMemberEdit extends Edit {
     }
 
     /**
+     * Sets: Session. Default: <code>user-enabled</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PoolMemberEdit setSession(ValueOrText<PoolMember.Session> value) {
+        change("session", value);
+        return this;
+    }
+
+    /**
+     * Sets: Session. Default: <code>user-enabled</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PoolMemberEdit setSession(String value) {
+        change("session", value);
+        return this;
+    }
+
+    /**
      * Sets: app-service.
      *
      * @param value the value
      * @return this edit
      */
-    public PoolMemberEdit setAppService(String value) {
+    public PoolMemberEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -279,8 +304,8 @@ public final class PoolMemberEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PoolMemberEdit setInheritProfile(String value) {
-        change("inherit-profile", value);
+    public PoolMemberEdit setInheritProfile(boolean value) {
+        change("inherit-profile", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -300,8 +325,8 @@ public final class PoolMemberEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PoolMemberEdit setLogging(String value) {
-        change("logging", value);
+    public PoolMemberEdit setLogging(boolean value) {
+        change("logging", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -321,7 +346,7 @@ public final class PoolMemberEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PoolMemberEdit setState(String value) {
+    public PoolMemberEdit setState(PoolMember.State value) {
         change("state", value);
         return this;
     }
@@ -333,6 +358,28 @@ public final class PoolMemberEdit extends Edit {
      */
     public PoolMemberEdit clearState() {
         clearField("state");
+        return this;
+    }
+
+    /**
+     * Sets: state.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PoolMemberEdit setState(ValueOrText<PoolMember.State> value) {
+        change("state", value);
+        return this;
+    }
+
+    /**
+     * Sets: state.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PoolMemberEdit setState(String value) {
+        change("state", value);
         return this;
     }
 
@@ -360,12 +407,29 @@ public final class PoolMemberEdit extends Edit {
     /**
      * Sets: profiles.
      *
-     * @param value the value
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
      * @return this edit
      */
-    public PoolMemberEdit setProfiles(
-            List<? extends Named<io.github.bitwisecook.bigip.model.net.TunnelsGre>> value) {
-        change("profiles", value);
+    public PoolMemberEdit setProfiles(List<? extends Target> value) {
+        change(
+                "profiles",
+                value,
+                "net/tunnels/endpoint",
+                "net/tunnels/etherip",
+                "net/tunnels/fec",
+                "net/tunnels/fec-stat",
+                "net/tunnels/geneve",
+                "net/tunnels/gre",
+                "net/tunnels/ipip",
+                "net/tunnels/ipsec",
+                "net/tunnels/lw4o6",
+                "net/tunnels/map",
+                "net/tunnels/ppp",
+                "net/tunnels/tcp-forward",
+                "net/tunnels/tunnel",
+                "net/tunnels/v6rd",
+                "net/tunnels/vxlan",
+                "net/tunnels/wccp");
         return this;
     }
 

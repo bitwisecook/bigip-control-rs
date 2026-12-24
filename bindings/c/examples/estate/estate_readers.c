@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: MIT
 
+// Compare the plan of an application with the configuration of a device, and show the steps.
+//
+// The program reads an SCF file in place of the device. It does not connect to a device.
+//
+//   ./estate_readers manifest.json snapshot.scf east
+
 #include "../connect.h"
 
 static uint8_t *read_manifest(const char *path, size_t *size) {
@@ -29,9 +35,11 @@ static void print_object(bigip_plan_object id) {
 
 int main(int argc, char **argv) {
     if (argc != 3 && argc != 4) stop("usage: estate-readers MANIFEST.json SNAPSHOT.scf [AUTHORITY]");
+    // Read the manifest. It has the objects that the application needs on each device.
     const char *authority = argc == 4 ? argv[3] : "east";
     size_t size;
     uint8_t *manifest = read_manifest(argv[1], &size);
+    // Open the file as the device with the name from the manifest.
     bigip_error *error = NULL;
     bigip_connection *connection = NULL;
     bigip_driver *snapshot = NULL;
@@ -41,11 +49,13 @@ int main(int argc, char **argv) {
     bigip_drivers *drivers = bigip_drivers_new();
     check(bigip_drivers_add(drivers, authority, snapshot, &error), &error);
     bigip_driver_free(snapshot);
+    // Read the objects of the plan, and compare them with the manifest.
     bigip_estate_preview *preview = NULL;
     check(bigip_drivers_preview(drivers, NULL, (bigip_bytes){manifest, size}, NULL, &preview, &error), &error);
     bigip_drivers_free(drivers);
     free(manifest);
 
+    // Show what each object needs: a new object, a change, or nothing.
     size_t count;
     if (!bigip_fixture_preview_count(preview, &count)) stop("cannot read preview steps");
     const char *actions[] = {"invalid", "create", "update", "already_satisfied", "blocked"};
@@ -56,6 +66,7 @@ int main(int argc, char **argv) {
         print_object(step.object);
         fputc('\n', stdout);
     }
+    // A diagnostic tells why the library cannot plan an object.
     if (!bigip_estate_preview_diagnostic_count(preview, &count)) stop("cannot read diagnostics");
     for (size_t index = 0; index < count; ++index) {
         bigip_preview_diagnostic diagnostic;

@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_VCMP_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_VCMP_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,99 +14,77 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `vcmp`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `vcmp`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
 
-/**
- * vcmp.
- *
- * Kind `vcmp`. Access: refer.
- */
-typedef struct bigip_vcmp {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_vcmp;
+/** The words of `management-ip` of `vcmp/guest`. */
+typedef enum bigip_vcmp_guest_management_ip {
+    BIGIP_VCMP_GUEST_MANAGEMENT_IP_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_VCMP_GUEST_MANAGEMENT_IP_IP_ADDRESS_NETMASK,   /**< `ip-address/netmask` */
+    BIGIP_VCMP_GUEST_MANAGEMENT_IP_IP_ADDRESS_PREFIXLEN, /**< `ip-address/prefixlen` */
+} bigip_vcmp_guest_management_ip;
 
-/**
- * vcmp/global.
- *
- * Kind `vcmp/global`. Access: refer.
- */
-typedef struct bigip_vcmp_global {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_vcmp_global;
+static const char *const bigip_vcmp_guest_management_ip_words[] = {"ip-address/netmask",
+                                                                   "ip-address/prefixlen"};
 
-/**
- * vcmp/guest.
- *
- * Kind `vcmp/guest`. Access: read.
- */
-typedef struct bigip_vcmp_guest {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_vcmp_guest;
+/** The word of a value, or NULL for BIGIP_VCMP_GUEST_MANAGEMENT_IP_UNRECOGNISED. */
+static inline const char *
+bigip_vcmp_guest_management_ip_text(bigip_vcmp_guest_management_ip value) {
+    return (int)value > 0 && (int)value <= 2 ? bigip_vcmp_guest_management_ip_words[(int)value - 1]
+                                             : NULL;
+}
 
-/**
- * vcmp/health/ha-status.
- *
- * Kind `vcmp/health/ha-status`. Access: refer.
- */
-typedef struct bigip_vcmp_health_ha_status {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_vcmp_health_ha_status;
+/** The value of a word, or BIGIP_VCMP_GUEST_MANAGEMENT_IP_UNRECOGNISED. */
+static inline bigip_vcmp_guest_management_ip bigip_vcmp_guest_management_ip_from(const char *text) {
+    return (bigip_vcmp_guest_management_ip)bigip_model_word(
+        text, bigip_vcmp_guest_management_ip_words, 2);
+}
 
-/**
- * vcmp/health/module-provision.
- *
- * Kind `vcmp/health/module-provision`. Access: refer.
- */
-typedef struct bigip_vcmp_health_module_provision {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_vcmp_health_module_provision;
+/** The words of `management-network` of `vcmp/guest`. */
+typedef enum bigip_vcmp_guest_management_network {
+    BIGIP_VCMP_GUEST_MANAGEMENT_NETWORK_UNRECOGNISED =
+        0,                                        /**< A word that this version does not know. */
+    BIGIP_VCMP_GUEST_MANAGEMENT_NETWORK_BRIDGED,  /**< `bridged` */
+    BIGIP_VCMP_GUEST_MANAGEMENT_NETWORK_ISOLATED, /**< `isolated` */
+} bigip_vcmp_guest_management_network;
 
-/**
- * vcmp/health/prompt.
- *
- * Kind `vcmp/health/prompt`. Access: refer.
- */
-typedef struct bigip_vcmp_health_prompt {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_vcmp_health_prompt;
+static const char *const bigip_vcmp_guest_management_network_words[] = {"bridged", "isolated"};
 
-/**
- * vcmp/health/software.
- *
- * Kind `vcmp/health/software`. Access: refer.
- */
-typedef struct bigip_vcmp_health_software {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_vcmp_health_software;
+/** The word of a value, or NULL for BIGIP_VCMP_GUEST_MANAGEMENT_NETWORK_UNRECOGNISED. */
+static inline const char *
+bigip_vcmp_guest_management_network_text(bigip_vcmp_guest_management_network value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_vcmp_guest_management_network_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * vcmp/traffic-profile.
- *
- * Kind `vcmp/traffic-profile`. Access: read.
- */
-typedef struct bigip_vcmp_traffic_profile {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_vcmp_traffic_profile;
+/** The value of a word, or BIGIP_VCMP_GUEST_MANAGEMENT_NETWORK_UNRECOGNISED. */
+static inline bigip_vcmp_guest_management_network
+bigip_vcmp_guest_management_network_from(const char *text) {
+    return (bigip_vcmp_guest_management_network)bigip_model_word(
+        text, bigip_vcmp_guest_management_network_words, 2);
+}
 
-/**
- * vcmp/virtual-disk.
- *
- * Kind `vcmp/virtual-disk`. Access: read.
- */
-typedef struct bigip_vcmp_virtual_disk {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_vcmp_virtual_disk;
+/** The words of `state` of `vcmp/guest`. */
+typedef enum bigip_vcmp_guest_state {
+    BIGIP_VCMP_GUEST_STATE_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_VCMP_GUEST_STATE_CONFIGURED,       /**< `configured` */
+    BIGIP_VCMP_GUEST_STATE_PROVISIONED,      /**< `provisioned` */
+    BIGIP_VCMP_GUEST_STATE_DEPLOYED,         /**< `deployed` */
+} bigip_vcmp_guest_state;
 
-/**
- * vcmp/virtual-disk-template.
- *
- * Kind `vcmp/virtual-disk-template`. Access: read.
- */
-typedef struct bigip_vcmp_virtual_disk_template {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_vcmp_virtual_disk_template;
+static const char *const bigip_vcmp_guest_state_words[] = {"configured", "provisioned", "deployed"};
+
+/** The word of a value, or NULL for BIGIP_VCMP_GUEST_STATE_UNRECOGNISED. */
+static inline const char *bigip_vcmp_guest_state_text(bigip_vcmp_guest_state value) {
+    return (int)value > 0 && (int)value <= 3 ? bigip_vcmp_guest_state_words[(int)value - 1] : NULL;
+}
+
+/** The value of a word, or BIGIP_VCMP_GUEST_STATE_UNRECOGNISED. */
+static inline bigip_vcmp_guest_state bigip_vcmp_guest_state_from(const char *text) {
+    return (bigip_vcmp_guest_state)bigip_model_word(text, bigip_vcmp_guest_state_words, 3);
+}
 
 // vcmp
 
@@ -114,9 +92,21 @@ typedef struct bigip_vcmp_virtual_disk_template {
 #define BIGIP_VCMP_KIND "vcmp"
 /** The access to `vcmp`: `refer`. */
 #define BIGIP_VCMP_ACCESS "refer"
-/** True, and the object, if the observation has the kind `vcmp`. */
-static inline bool bigip_vcmp_of(const bigip_observation *observation, bigip_vcmp *object) {
-    return bigip_model_of(observation, "vcmp", &object->observation);
+/** True, and the struct, if an object has the kind `vcmp`. */
+static inline bool bigip_vcmp_of(bigip_object any, bigip_vcmp *object) {
+    return bigip_model_of(any, "vcmp", &object->object);
+}
+/** The `vcmp` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of the
+ * only object of its kind is NULL. */
+static inline bigip_got bigip_vcmp_find(const bigip_view *view, const char *name,
+                                        bigip_vcmp *object, bigip_error **error) {
+    return bigip_model_find(view, "vcmp", name, &object->object, error);
+}
+/** The next `vcmp` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_vcmp_next(const bigip_view *view, size_t *cursor, bigip_vcmp *object,
+                                        bigip_error **error) {
+    return bigip_model_next(view, "vcmp", cursor, &object->object, error);
 }
 
 // vcmp/global
@@ -125,10 +115,21 @@ static inline bool bigip_vcmp_of(const bigip_observation *observation, bigip_vcm
 #define BIGIP_VCMP_GLOBAL_KIND "vcmp/global"
 /** The access to `vcmp/global`: `refer`. */
 #define BIGIP_VCMP_GLOBAL_ACCESS "refer"
-/** True, and the object, if the observation has the kind `vcmp/global`. */
-static inline bool bigip_vcmp_global_of(const bigip_observation *observation,
-                                        bigip_vcmp_global *object) {
-    return bigip_model_of(observation, "vcmp/global", &object->observation);
+/** True, and the struct, if an object has the kind `vcmp/global`. */
+static inline bool bigip_vcmp_global_of(bigip_object any, bigip_vcmp_global *object) {
+    return bigip_model_of(any, "vcmp/global", &object->object);
+}
+/** The `vcmp/global` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of
+ * the only object of its kind is NULL. */
+static inline bigip_got bigip_vcmp_global_find(const bigip_view *view, const char *name,
+                                               bigip_vcmp_global *object, bigip_error **error) {
+    return bigip_model_find(view, "vcmp/global", name, &object->object, error);
+}
+/** The next `vcmp/global` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_vcmp_global_next(const bigip_view *view, size_t *cursor,
+                                               bigip_vcmp_global *object, bigip_error **error) {
+    return bigip_model_next(view, "vcmp/global", cursor, &object->object, error);
 }
 
 // vcmp/guest
@@ -137,104 +138,170 @@ static inline bool bigip_vcmp_global_of(const bigip_observation *observation,
 #define BIGIP_VCMP_GUEST_KIND "vcmp/guest"
 /** The access to `vcmp/guest`: `read`. */
 #define BIGIP_VCMP_GUEST_ACCESS "read"
-/** True, and the object, if the observation has the kind `vcmp/guest`. */
-static inline bool bigip_vcmp_guest_of(const bigip_observation *observation,
-                                       bigip_vcmp_guest *object) {
-    return bigip_model_of(observation, "vcmp/guest", &object->observation);
+/** True, and the struct, if an object has the kind `vcmp/guest`. */
+static inline bool bigip_vcmp_guest_of(bigip_object any, bigip_vcmp_guest *object) {
+    return bigip_model_of(any, "vcmp/guest", &object->object);
+}
+/** The `vcmp/guest` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of
+ * the only object of its kind is NULL. */
+static inline bigip_got bigip_vcmp_guest_find(const bigip_view *view, const char *name,
+                                              bigip_vcmp_guest *object, bigip_error **error) {
+    return bigip_model_find(view, "vcmp/guest", name, &object->object, error);
+}
+/** The next `vcmp/guest` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_vcmp_guest_next(const bigip_view *view, size_t *cursor,
+                                              bigip_vcmp_guest *object, bigip_error **error) {
+    return bigip_model_next(view, "vcmp/guest", cursor, &object->object, error);
 }
 /** allowed-slots. */
-static inline bigip_got bigip_vcmp_guest_get_allowed_slots(bigip_vcmp_guest object,
-                                                           int64_t *value) {
-    return bigip_model_integer(object.observation, "allowed-slots", value);
+static inline bigip_got bigip_vcmp_guest_get_allowed_slots(bigip_vcmp_guest object, int64_t *value,
+                                                           bigip_error **error) {
+    return bigip_model_integer(object.object, "allowed-slots", value, error);
 }
 /** app-service. */
 static inline bigip_got bigip_vcmp_guest_get_app_service(bigip_vcmp_guest object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                         bigip_sys_application_service *target,
+                                                         bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_vcmp_guest_get_app_service_name(bigip_vcmp_guest object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** assigned-slots. */
-static inline bigip_got bigip_vcmp_guest_get_assigned_slots(bigip_vcmp_guest object,
-                                                            int64_t *value) {
-    return bigip_model_integer(object.observation, "assigned-slots", value);
+static inline bigip_got bigip_vcmp_guest_get_assigned_slots(bigip_vcmp_guest object, int64_t *value,
+                                                            bigip_error **error) {
+    return bigip_model_integer(object.object, "assigned-slots", value, error);
 }
 /** boot-priority. Default: `65535`. */
-static inline bigip_got bigip_vcmp_guest_get_boot_priority(bigip_vcmp_guest object,
-                                                           int64_t *value) {
-    return bigip_model_integer(object.observation, "boot-priority", value);
+static inline bigip_got bigip_vcmp_guest_get_boot_priority(bigip_vcmp_guest object, int64_t *value,
+                                                           bigip_error **error) {
+    return bigip_model_integer(object.object, "boot-priority", value, error);
 }
 /** cores-per-slot. Default: `0`. */
-static inline bigip_got bigip_vcmp_guest_get_cores_per_slot(bigip_vcmp_guest object,
-                                                            int64_t *value) {
-    return bigip_model_integer(object.observation, "cores-per-slot", value);
+static inline bigip_got bigip_vcmp_guest_get_cores_per_slot(bigip_vcmp_guest object, int64_t *value,
+                                                            bigip_error **error) {
+    return bigip_model_integer(object.object, "cores-per-slot", value, error);
 }
 /** hostname. */
-static inline bigip_got bigip_vcmp_guest_get_hostname(bigip_vcmp_guest object, const char **value) {
-    return bigip_model_text(object.observation, "hostname", value);
+static inline bigip_got bigip_vcmp_guest_get_hostname(bigip_vcmp_guest object, const char **value,
+                                                      bigip_error **error) {
+    return bigip_model_text(object.object, "hostname", value, error);
 }
 /** initial-hotfix. */
 static inline bigip_got bigip_vcmp_guest_get_initial_hotfix(bigip_vcmp_guest object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "initial-hotfix", value);
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "initial-hotfix", value, error);
 }
 /** initial-image. */
 static inline bigip_got bigip_vcmp_guest_get_initial_image(bigip_vcmp_guest object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "initial-image", value);
+                                                           const char **value,
+                                                           bigip_error **error) {
+    return bigip_model_text(object.object, "initial-image", value, error);
 }
 /** management-gw. */
 static inline bigip_got bigip_vcmp_guest_get_management_gw(bigip_vcmp_guest object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "management-gw", value);
+                                                           const bigip_endpoint **value,
+                                                           bigip_error **error) {
+    return bigip_model_address(object.object, "management-gw", value, error);
+}
+/** The word of `management-ip`, also one that this version does not know. */
+static inline bigip_got bigip_vcmp_guest_get_management_ip_text(bigip_vcmp_guest object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_text(object.object, "management-ip", value, error);
 }
 /** management-ip. */
 static inline bigip_got bigip_vcmp_guest_get_management_ip(bigip_vcmp_guest object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "management-ip", value);
+                                                           bigip_vcmp_guest_management_ip *value,
+                                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_vcmp_guest_get_management_ip_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_vcmp_guest_management_ip_from(text);
+    return got;
+}
+/** The word of `management-network`, also one that this version does not know. */
+static inline bigip_got bigip_vcmp_guest_get_management_network_text(bigip_vcmp_guest object,
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_text(object.object, "management-network", value, error);
 }
 /** management-network. Default: `bridged`. */
-static inline bigip_got bigip_vcmp_guest_get_management_network(bigip_vcmp_guest object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "management-network", value);
+static inline bigip_got bigip_vcmp_guest_get_management_network(
+    bigip_vcmp_guest object, bigip_vcmp_guest_management_network *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_vcmp_guest_get_management_network_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_vcmp_guest_management_network_from(text);
+    return got;
 }
 /** min-slots. Default: `1`. */
-static inline bigip_got bigip_vcmp_guest_get_min_slots(bigip_vcmp_guest object, int64_t *value) {
-    return bigip_model_integer(object.observation, "min-slots", value);
+static inline bigip_got bigip_vcmp_guest_get_min_slots(bigip_vcmp_guest object, int64_t *value,
+                                                       bigip_error **error) {
+    return bigip_model_integer(object.object, "min-slots", value, error);
 }
 /** preferred-slots. */
 static inline bigip_got bigip_vcmp_guest_get_preferred_slots(bigip_vcmp_guest object,
-                                                             int64_t *value) {
-    return bigip_model_integer(object.observation, "preferred-slots", value);
+                                                             int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "preferred-slots", value, error);
 }
 /** slots. Default: `1`. */
-static inline bigip_got bigip_vcmp_guest_get_slots(bigip_vcmp_guest object, int64_t *value) {
-    return bigip_model_integer(object.observation, "slots", value);
+static inline bigip_got bigip_vcmp_guest_get_slots(bigip_vcmp_guest object, int64_t *value,
+                                                   bigip_error **error) {
+    return bigip_model_integer(object.object, "slots", value, error);
 }
 /** ssl-mode. Default: `shared`. */
-static inline bigip_got bigip_vcmp_guest_get_ssl_mode(bigip_vcmp_guest object, const char **value) {
-    return bigip_model_text(object.observation, "ssl-mode", value);
+static inline bigip_got bigip_vcmp_guest_get_ssl_mode(bigip_vcmp_guest object, const char **value,
+                                                      bigip_error **error) {
+    return bigip_model_text(object.object, "ssl-mode", value, error);
+}
+/** The word of `state`, also one that this version does not know. */
+static inline bigip_got bigip_vcmp_guest_get_state_text(bigip_vcmp_guest object, const char **value,
+                                                        bigip_error **error) {
+    return bigip_model_text(object.object, "state", value, error);
 }
 /** state. Default: `configured`. */
-static inline bigip_got bigip_vcmp_guest_get_state(bigip_vcmp_guest object, const char **value) {
-    return bigip_model_text(object.observation, "state", value);
+static inline bigip_got bigip_vcmp_guest_get_state(bigip_vcmp_guest object,
+                                                   bigip_vcmp_guest_state *value,
+                                                   bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_vcmp_guest_get_state_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_vcmp_guest_state_from(text);
+    return got;
 }
 /** sym-unit-key. */
 static inline bigip_got bigip_vcmp_guest_get_sym_unit_key(bigip_vcmp_guest object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "sym-unit-key", value);
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "sym-unit-key", value, error);
 }
 /** traffic-profile. */
 static inline bigip_got bigip_vcmp_guest_get_traffic_profile(bigip_vcmp_guest object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "traffic-profile", value);
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "traffic-profile", value, error);
 }
 /** virtual-disk. */
 static inline bigip_got bigip_vcmp_guest_get_virtual_disk(bigip_vcmp_guest object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "virtual-disk", value);
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "virtual-disk", value, error);
 }
-/** vlans. */
-static inline bigip_got bigip_vcmp_guest_get_vlans(bigip_vcmp_guest object, bigip_names *value) {
-    return bigip_model_links(object.observation, "vlans", value);
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_vcmp_guest_get_vlans(bigip_vcmp_guest object,
+                                                   const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_vcmp_guest_next_vlans(bigip_vcmp_guest object, size_t *cursor,
+                                                    bigip_net_vlan *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, NULL, cursor, &target->object,
+                                 error);
 }
 
 // vcmp/health/ha-status
@@ -243,10 +310,24 @@ static inline bigip_got bigip_vcmp_guest_get_vlans(bigip_vcmp_guest object, bigi
 #define BIGIP_VCMP_HEALTH_HA_STATUS_KIND "vcmp/health/ha-status"
 /** The access to `vcmp/health/ha-status`: `refer`. */
 #define BIGIP_VCMP_HEALTH_HA_STATUS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `vcmp/health/ha-status`. */
-static inline bool bigip_vcmp_health_ha_status_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `vcmp/health/ha-status`. */
+static inline bool bigip_vcmp_health_ha_status_of(bigip_object any,
                                                   bigip_vcmp_health_ha_status *object) {
-    return bigip_model_of(observation, "vcmp/health/ha-status", &object->observation);
+    return bigip_model_of(any, "vcmp/health/ha-status", &object->object);
+}
+/** The `vcmp/health/ha-status` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_vcmp_health_ha_status_find(const bigip_view *view, const char *name,
+                                                         bigip_vcmp_health_ha_status *object,
+                                                         bigip_error **error) {
+    return bigip_model_find(view, "vcmp/health/ha-status", name, &object->object, error);
+}
+/** The next `vcmp/health/ha-status` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_vcmp_health_ha_status_next(const bigip_view *view, size_t *cursor,
+                                                         bigip_vcmp_health_ha_status *object,
+                                                         bigip_error **error) {
+    return bigip_model_next(view, "vcmp/health/ha-status", cursor, &object->object, error);
 }
 
 // vcmp/health/module-provision
@@ -255,11 +336,27 @@ static inline bool bigip_vcmp_health_ha_status_of(const bigip_observation *obser
 #define BIGIP_VCMP_HEALTH_MODULE_PROVISION_KIND "vcmp/health/module-provision"
 /** The access to `vcmp/health/module-provision`: `refer`. */
 #define BIGIP_VCMP_HEALTH_MODULE_PROVISION_ACCESS "refer"
-/** True, and the object, if the observation has the kind `vcmp/health/module-provision`. */
+/** True, and the struct, if an object has the kind `vcmp/health/module-provision`. */
 static inline bool
-bigip_vcmp_health_module_provision_of(const bigip_observation *observation,
+bigip_vcmp_health_module_provision_of(bigip_object any,
                                       bigip_vcmp_health_module_provision *object) {
-    return bigip_model_of(observation, "vcmp/health/module-provision", &object->observation);
+    return bigip_model_of(any, "vcmp/health/module-provision", &object->object);
+}
+/** The `vcmp/health/module-provision` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_vcmp_health_module_provision_find(const bigip_view *view, const char *name,
+                                        bigip_vcmp_health_module_provision *object,
+                                        bigip_error **error) {
+    return bigip_model_find(view, "vcmp/health/module-provision", name, &object->object, error);
+}
+/** The next `vcmp/health/module-provision` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_vcmp_health_module_provision_next(const bigip_view *view, size_t *cursor,
+                                        bigip_vcmp_health_module_provision *object,
+                                        bigip_error **error) {
+    return bigip_model_next(view, "vcmp/health/module-provision", cursor, &object->object, error);
 }
 
 // vcmp/health/prompt
@@ -268,10 +365,23 @@ bigip_vcmp_health_module_provision_of(const bigip_observation *observation,
 #define BIGIP_VCMP_HEALTH_PROMPT_KIND "vcmp/health/prompt"
 /** The access to `vcmp/health/prompt`: `refer`. */
 #define BIGIP_VCMP_HEALTH_PROMPT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `vcmp/health/prompt`. */
-static inline bool bigip_vcmp_health_prompt_of(const bigip_observation *observation,
-                                               bigip_vcmp_health_prompt *object) {
-    return bigip_model_of(observation, "vcmp/health/prompt", &object->observation);
+/** True, and the struct, if an object has the kind `vcmp/health/prompt`. */
+static inline bool bigip_vcmp_health_prompt_of(bigip_object any, bigip_vcmp_health_prompt *object) {
+    return bigip_model_of(any, "vcmp/health/prompt", &object->object);
+}
+/** The `vcmp/health/prompt` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_vcmp_health_prompt_find(const bigip_view *view, const char *name,
+                                                      bigip_vcmp_health_prompt *object,
+                                                      bigip_error **error) {
+    return bigip_model_find(view, "vcmp/health/prompt", name, &object->object, error);
+}
+/** The next `vcmp/health/prompt` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_vcmp_health_prompt_next(const bigip_view *view, size_t *cursor,
+                                                      bigip_vcmp_health_prompt *object,
+                                                      bigip_error **error) {
+    return bigip_model_next(view, "vcmp/health/prompt", cursor, &object->object, error);
 }
 
 // vcmp/health/software
@@ -280,10 +390,24 @@ static inline bool bigip_vcmp_health_prompt_of(const bigip_observation *observat
 #define BIGIP_VCMP_HEALTH_SOFTWARE_KIND "vcmp/health/software"
 /** The access to `vcmp/health/software`: `refer`. */
 #define BIGIP_VCMP_HEALTH_SOFTWARE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `vcmp/health/software`. */
-static inline bool bigip_vcmp_health_software_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `vcmp/health/software`. */
+static inline bool bigip_vcmp_health_software_of(bigip_object any,
                                                  bigip_vcmp_health_software *object) {
-    return bigip_model_of(observation, "vcmp/health/software", &object->observation);
+    return bigip_model_of(any, "vcmp/health/software", &object->object);
+}
+/** The `vcmp/health/software` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_vcmp_health_software_find(const bigip_view *view, const char *name,
+                                                        bigip_vcmp_health_software *object,
+                                                        bigip_error **error) {
+    return bigip_model_find(view, "vcmp/health/software", name, &object->object, error);
+}
+/** The next `vcmp/health/software` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_vcmp_health_software_next(const bigip_view *view, size_t *cursor,
+                                                        bigip_vcmp_health_software *object,
+                                                        bigip_error **error) {
+    return bigip_model_next(view, "vcmp/health/software", cursor, &object->object, error);
 }
 
 // vcmp/traffic-profile
@@ -292,21 +416,41 @@ static inline bool bigip_vcmp_health_software_of(const bigip_observation *observ
 #define BIGIP_VCMP_TRAFFIC_PROFILE_KIND "vcmp/traffic-profile"
 /** The access to `vcmp/traffic-profile`: `read`. */
 #define BIGIP_VCMP_TRAFFIC_PROFILE_ACCESS "read"
-/** True, and the object, if the observation has the kind `vcmp/traffic-profile`. */
-static inline bool bigip_vcmp_traffic_profile_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `vcmp/traffic-profile`. */
+static inline bool bigip_vcmp_traffic_profile_of(bigip_object any,
                                                  bigip_vcmp_traffic_profile *object) {
-    return bigip_model_of(observation, "vcmp/traffic-profile", &object->observation);
+    return bigip_model_of(any, "vcmp/traffic-profile", &object->object);
+}
+/** The `vcmp/traffic-profile` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_vcmp_traffic_profile_find(const bigip_view *view, const char *name,
+                                                        bigip_vcmp_traffic_profile *object,
+                                                        bigip_error **error) {
+    return bigip_model_find(view, "vcmp/traffic-profile", name, &object->object, error);
+}
+/** The next `vcmp/traffic-profile` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_vcmp_traffic_profile_next(const bigip_view *view, size_t *cursor,
+                                                        bigip_vcmp_traffic_profile *object,
+                                                        bigip_error **error) {
+    return bigip_model_next(view, "vcmp/traffic-profile", cursor, &object->object, error);
 }
 /** app-service. */
+static inline bigip_got bigip_vcmp_traffic_profile_get_app_service(
+    bigip_vcmp_traffic_profile object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
 static inline bigip_got
-bigip_vcmp_traffic_profile_get_app_service(bigip_vcmp_traffic_profile object, const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+bigip_vcmp_traffic_profile_get_app_service_name(bigip_vcmp_traffic_profile object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** color-policer. */
 static inline bigip_got
-bigip_vcmp_traffic_profile_get_color_policer(bigip_vcmp_traffic_profile object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "color-policer", value);
+bigip_vcmp_traffic_profile_get_color_policer(bigip_vcmp_traffic_profile object, const char **value,
+                                             bigip_error **error) {
+    return bigip_model_text(object.object, "color-policer", value, error);
 }
 
 // vcmp/virtual-disk
@@ -315,15 +459,29 @@ bigip_vcmp_traffic_profile_get_color_policer(bigip_vcmp_traffic_profile object,
 #define BIGIP_VCMP_VIRTUAL_DISK_KIND "vcmp/virtual-disk"
 /** The access to `vcmp/virtual-disk`: `read`. */
 #define BIGIP_VCMP_VIRTUAL_DISK_ACCESS "read"
-/** True, and the object, if the observation has the kind `vcmp/virtual-disk`. */
-static inline bool bigip_vcmp_virtual_disk_of(const bigip_observation *observation,
-                                              bigip_vcmp_virtual_disk *object) {
-    return bigip_model_of(observation, "vcmp/virtual-disk", &object->observation);
+/** True, and the struct, if an object has the kind `vcmp/virtual-disk`. */
+static inline bool bigip_vcmp_virtual_disk_of(bigip_object any, bigip_vcmp_virtual_disk *object) {
+    return bigip_model_of(any, "vcmp/virtual-disk", &object->object);
+}
+/** The `vcmp/virtual-disk` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_vcmp_virtual_disk_find(const bigip_view *view, const char *name,
+                                                     bigip_vcmp_virtual_disk *object,
+                                                     bigip_error **error) {
+    return bigip_model_find(view, "vcmp/virtual-disk", name, &object->object, error);
+}
+/** The next `vcmp/virtual-disk` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_vcmp_virtual_disk_next(const bigip_view *view, size_t *cursor,
+                                                     bigip_vcmp_virtual_disk *object,
+                                                     bigip_error **error) {
+    return bigip_model_next(view, "vcmp/virtual-disk", cursor, &object->object, error);
 }
 /** operating-system. Default: `unknown`. */
 static inline bigip_got bigip_vcmp_virtual_disk_get_operating_system(bigip_vcmp_virtual_disk object,
-                                                                     const char **value) {
-    return bigip_model_text(object.observation, "operating-system", value);
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_text(object.object, "operating-system", value, error);
 }
 
 // vcmp/virtual-disk-template
@@ -332,22 +490,38 @@ static inline bigip_got bigip_vcmp_virtual_disk_get_operating_system(bigip_vcmp_
 #define BIGIP_VCMP_VIRTUAL_DISK_TEMPLATE_KIND "vcmp/virtual-disk-template"
 /** The access to `vcmp/virtual-disk-template`: `read`. */
 #define BIGIP_VCMP_VIRTUAL_DISK_TEMPLATE_ACCESS "read"
-/** True, and the object, if the observation has the kind `vcmp/virtual-disk-template`. */
-static inline bool bigip_vcmp_virtual_disk_template_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `vcmp/virtual-disk-template`. */
+static inline bool bigip_vcmp_virtual_disk_template_of(bigip_object any,
                                                        bigip_vcmp_virtual_disk_template *object) {
-    return bigip_model_of(observation, "vcmp/virtual-disk-template", &object->observation);
+    return bigip_model_of(any, "vcmp/virtual-disk-template", &object->object);
+}
+/** The `vcmp/virtual-disk-template` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_vcmp_virtual_disk_template_find(const bigip_view *view, const char *name,
+                                      bigip_vcmp_virtual_disk_template *object,
+                                      bigip_error **error) {
+    return bigip_model_find(view, "vcmp/virtual-disk-template", name, &object->object, error);
+}
+/** The next `vcmp/virtual-disk-template` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_vcmp_virtual_disk_template_next(const bigip_view *view, size_t *cursor,
+                                      bigip_vcmp_virtual_disk_template *object,
+                                      bigip_error **error) {
+    return bigip_model_next(view, "vcmp/virtual-disk-template", cursor, &object->object, error);
 }
 /** iso-version. */
 static inline bigip_got
 bigip_vcmp_virtual_disk_template_get_iso_version(bigip_vcmp_virtual_disk_template object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "iso-version", value);
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "iso-version", value, error);
 }
 /** operating-system. Default: `unknown`. */
 static inline bigip_got
 bigip_vcmp_virtual_disk_template_get_operating_system(bigip_vcmp_virtual_disk_template object,
-                                                      const char **value) {
-    return bigip_model_text(object.observation, "operating-system", value);
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "operating-system", value, error);
 }
 
 #ifdef __cplusplus

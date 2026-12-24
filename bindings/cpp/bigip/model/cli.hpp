@@ -14,9 +14,14 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
-namespace bigip::model::sys {
-class FileSslKey;
+namespace bigip::model::auth {
+class Partition;
 }
+namespace bigip::model::sys {
+class ApplicationService;
+class FileSslKey;
+class Folder;
+} // namespace bigip::model::sys
 
 /** The kinds of the module `cli`. */
 namespace bigip::model::cli {
@@ -86,9 +91,17 @@ class AliasPrivate : public ::bigip::model::Typed<AliasPrivate> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** user. */
     ::std::optional<::std::string> user() const { return text_("user"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** command. */
+    ::std::optional<::std::string> command() const { return text_("command"); }
 };
 
 /**
@@ -110,7 +123,15 @@ class AliasShared : public ::bigip::model::Typed<AliasShared> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** command. */
+    ::std::optional<::std::string> command() const { return text_("command"); }
 };
 
 /**
@@ -128,7 +149,7 @@ class GlobalSettings : public ::bigip::model::Typed<GlobalSettings> {
     GlobalSettings(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<GlobalSettings>(::std::move(view), observation) {}
     /** audit. */
-    ::std::optional<::std::string> audit() const { return text_("audit"); }
+    ::std::optional<bool> audit() const { return flag_("audit"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** idle-timeout. Default: `0`. */
@@ -155,6 +176,58 @@ class History : public ::bigip::model::Typed<History> {
         : ::bigip::model::Typed<History>(::std::move(view), observation) {}
 };
 
+/** The words of `editor` of `cli/preference`. A field gives them as a bigip::model::Word. */
+enum class PreferenceEditor {
+    nano,        /**< `nano` */
+    vi,          /**< `vi` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PreferenceEditor) noexcept { return {{"nano", "vi"}}; }
+
+/** The words of `keymap` of `cli/preference`. A field gives them as a bigip::model::Word. */
+enum class PreferenceKeymap {
+    default_,    /**< `default` */
+    emacs,       /**< `emacs` */
+    vi,          /**< `vi` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PreferenceKeymap) noexcept {
+    return {{"default", "emacs", "vi"}};
+}
+
+/** The words of `stat-units` of `cli/preference`. A field gives them as a bigip::model::Word. */
+enum class PreferenceStatUnits {
+    default_,    /**< `default` */
+    exa,         /**< `exa` */
+    gig,         /**< `gig` */
+    kil,         /**< `kil` */
+    meg,         /**< `meg` */
+    peta,        /**< `peta` */
+    raw,         /**< `raw` */
+    tera,        /**< `tera` */
+    yotta,       /**< `yotta` */
+    zetta,       /**< `zetta` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10> catalogue_words(PreferenceStatUnits) noexcept {
+    return {{"default", "exa", "gig", "kil", "meg", "peta", "raw", "tera", "yotta", "zetta"}};
+}
+
+/** The words of `warn` of `cli/preference`. A field gives them as a bigip::model::Word. */
+enum class PreferenceWarn {
+    bell,        /**< `bell` */
+    disabled,    /**< `disabled` */
+    visual_bell, /**< `visual-bell` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PreferenceWarn) noexcept {
+    return {{"bell", "disabled", "visual-bell"}};
+}
+
 /**
  * cli/preference.
  *
@@ -170,48 +243,85 @@ class Preference : public ::bigip::model::Typed<Preference> {
     Preference(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Preference>(::std::move(view), observation) {}
     /** alias-path. */
-    ::std::optional<::std::string> alias_path() const { return text_("alias-path"); }
+    ::bigip::model::Links<::bigip::model::sys::Folder> alias_path() const {
+        return links_<::bigip::model::sys::Folder>("alias-path");
+    }
     /** confirm-edit. Default: `enabled`. */
-    ::std::optional<::std::string> confirm_edit() const { return text_("confirm-edit"); }
+    ::std::optional<bool> confirm_edit() const { return flag_("confirm-edit"); }
     /** display-threshold. Default: `100`. */
     ::std::optional<::std::int64_t> display_threshold() const { return integer_("display-threshold"); }
     /** editor. Default: `vi`. */
-    ::std::optional<::std::string> editor() const { return text_("editor"); }
-    /** history-date-time. */
-    ::std::optional<::std::string> history_date_time() const { return text_("history-date-time"); }
+    ::std::optional<::bigip::model::Word<PreferenceEditor>> editor() const { return word_<PreferenceEditor>("editor"); }
+    /** history-date-time. Default: `disabled`. */
+    ::std::optional<bool> history_date_time() const { return flag_("history-date-time"); }
     /** history-file-size. Default: `10000`. */
     ::std::optional<::std::int64_t> history_file_size() const { return integer_("history-file-size"); }
     /** history-size. Default: `500`. */
     ::std::optional<::std::int64_t> history_size() const { return integer_("history-size"); }
     /** keymap. Default: `default`. */
-    ::std::optional<::std::string> keymap() const { return text_("keymap"); }
+    ::std::optional<::bigip::model::Word<PreferenceKeymap>> keymap() const { return word_<PreferenceKeymap>("keymap"); }
     /** list-all-properties. Default: `disabled`. */
-    ::std::optional<::std::string> list_all_properties() const { return text_("list-all-properties"); }
+    ::std::optional<bool> list_all_properties() const { return flag_("list-all-properties"); }
     /** pager. Default: `enabled`. */
-    ::std::optional<::std::string> pager() const { return text_("pager"); }
+    ::std::optional<bool> pager() const { return flag_("pager"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** prompt. */
     ::std::optional<::std::vector<::std::string>> prompt() const { return list_<::std::string>("prompt"); }
     /** show-aliases. Default: `enabled`. */
-    ::std::optional<::std::string> show_aliases() const { return text_("show-aliases"); }
+    ::std::optional<bool> show_aliases() const { return flag_("show-aliases"); }
     /** show-imported-versions. Default: `disabled`. */
     ::std::optional<::std::string> show_imported_versions() const { return text_("show-imported-versions"); }
     /** stat-units. Default: `default`. */
-    ::std::optional<::std::string> stat_units() const { return text_("stat-units"); }
+    ::std::optional<::bigip::model::Word<PreferenceStatUnits>> stat_units() const {
+        return word_<PreferenceStatUnits>("stat-units");
+    }
     /** suppress-warnings. Default: `none`. */
-    ::std::optional<::std::string> suppress_warnings() const { return text_("suppress-warnings"); }
+    ::std::optional<::std::vector<::std::string>> suppress_warnings() const {
+        return list_<::std::string>("suppress-warnings");
+    }
     /** table-indent-width. Default: `2`. */
     ::std::optional<::std::int64_t> table_indent_width() const { return integer_("table-indent-width"); }
     /** tcl-syntax-highlighting. Default: `disabled`. */
-    ::std::optional<::std::string> tcl_syntax_highlighting() const { return text_("tcl-syntax-highlighting"); }
+    ::std::optional<bool> tcl_syntax_highlighting() const { return flag_("tcl-syntax-highlighting"); }
     /** user. */
     ::std::optional<::std::string> user() const { return text_("user"); }
     /** video. Default: `enabled`. */
-    ::std::optional<::std::string> video() const { return text_("video"); }
+    ::std::optional<bool> video() const { return flag_("video"); }
     /** warn. Default: `bell`. */
-    ::std::optional<::std::string> warn() const { return text_("warn"); }
+    ::std::optional<::bigip::model::Word<PreferenceWarn>> warn() const { return word_<PreferenceWarn>("warn"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
+
+/** The words of `total-signing-status` of `cli/script`. A field gives them as a bigip::model::Word. */
+enum class ScriptTotalSigningStatus {
+    checksum,        /**< `checksum` */
+    init,            /**< `init` */
+    not_all_signed,  /**< `not-all-signed` */
+    one_cert_signed, /**< `one-cert-signed` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ScriptTotalSigningStatus) noexcept {
+    return {{"checksum", "init", "not-all-signed", "one-cert-signed"}};
+}
+
+/** The words of `verification-status` of `cli/script`. A field gives them as a bigip::model::Word. */
+enum class ScriptVerificationStatus {
+    checksum_verified,  /**< `checksum-verified` */
+    none,               /**< `none` */
+    signature_verified, /**< `signature-verified` */
+    unrecognised        /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ScriptVerificationStatus) noexcept {
+    return {{"checksum-verified", "none", "signature-verified"}};
+}
 
 /**
  * tmsh script.
@@ -236,27 +346,35 @@ class Script : public ::bigip::model::Typed<Script> {
     /** Signature is not checked. Default: `false`. */
     ::std::optional<bool> ignore_verification() const { return flag_("ignore-verification"); }
     /** Signing status. Default: `init`. The device sets it. */
-    ::std::optional<::std::string> total_signing_status() const { return text_("total-signing-status"); }
+    ::std::optional<::bigip::model::Word<ScriptTotalSigningStatus>> total_signing_status() const {
+        return word_<ScriptTotalSigningStatus>("total-signing-status");
+    }
     /** Result of the signature check. Default: `none`. The device sets it. */
-    ::std::optional<::std::string> verification_status() const { return text_("verification-status"); }
-    /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::std::optional<::bigip::model::Word<ScriptVerificationStatus>> verification_status() const {
+        return word_<ScriptVerificationStatus>("verification-status");
+    }
+    /** Application service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** Checksum of the script. */
+    ::std::optional<::std::string> script_checksum() const { return text_("script-checksum"); }
+    /** Signature of the script. */
+    ::std::optional<::std::string> script_signature() const { return text_("script-signature"); }
+    /** Key that signed the script. The device sets it. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> signing_key() const {
+        return link_<::bigip::model::sys::FileSslKey>("signing-key");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** proc. */
     ::std::optional<::std::string> proc() const { return text_("proc"); }
     /** public-cert. */
     ::std::optional<::std::string> public_cert() const { return text_("public-cert"); }
-    /** script-checksum. */
-    ::std::optional<::std::string> script_checksum() const { return text_("script-checksum"); }
-    /** script-signature. */
-    ::std::optional<::std::string> script_signature() const { return text_("script-signature"); }
     /** signing-action. Default: `none`. */
     ::std::optional<::std::string> signing_action() const { return text_("signing-action"); }
-    /** signing-key. */
-    ::bigip::model::Link<::bigip::model::sys::FileSslKey> signing_key() const {
-        return link_<::bigip::model::sys::FileSslKey>("signing-key");
-    }
 };
 
 /**
@@ -304,9 +422,9 @@ class ScriptEdit : public ::bigip::model::Edit {
         unset_("ignore-verification");
         return *this;
     }
-    /** app-service. */
-    ScriptEdit &app_service(::std::string_view value) {
-        assign_("app-service", ::bigip::Value(value));
+    /** Application service. */
+    ScriptEdit &app_service(const ::bigip::model::Named<::bigip::model::sys::ApplicationService> &target) {
+        assign_("app-service", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `app-service` back its default. */
@@ -314,9 +432,29 @@ class ScriptEdit : public ::bigip::model::Edit {
         unset_("app-service");
         return *this;
     }
+    /** Checksum of the script. */
+    ScriptEdit &script_checksum(::std::string_view value) {
+        assign_("script-checksum", ::bigip::Value(value));
+        return *this;
+    }
+    /** Gives `script-checksum` back its default. */
+    ScriptEdit &clear_script_checksum() {
+        unset_("script-checksum");
+        return *this;
+    }
+    /** Signature of the script. */
+    ScriptEdit &script_signature(::std::string_view value) {
+        assign_("script-signature", ::bigip::Value(value));
+        return *this;
+    }
+    /** Gives `script-signature` back its default. */
+    ScriptEdit &clear_script_signature() {
+        unset_("script-signature");
+        return *this;
+    }
     /** tm-partition. */
-    ScriptEdit &tm_partition(::std::string_view value) {
-        assign_("tm-partition", ::bigip::Value(value));
+    ScriptEdit &tm_partition(const ::bigip::model::Named<::bigip::model::auth::Partition> &target) {
+        assign_("tm-partition", ::bigip::Value(target.name()));
         return *this;
     }
     /** Gives `tm-partition` back its default. */
@@ -344,26 +482,6 @@ class ScriptEdit : public ::bigip::model::Edit {
         unset_("public-cert");
         return *this;
     }
-    /** script-checksum. */
-    ScriptEdit &script_checksum(::std::string_view value) {
-        assign_("script-checksum", ::bigip::Value(value));
-        return *this;
-    }
-    /** Gives `script-checksum` back its default. */
-    ScriptEdit &clear_script_checksum() {
-        unset_("script-checksum");
-        return *this;
-    }
-    /** script-signature. */
-    ScriptEdit &script_signature(::std::string_view value) {
-        assign_("script-signature", ::bigip::Value(value));
-        return *this;
-    }
-    /** Gives `script-signature` back its default. */
-    ScriptEdit &clear_script_signature() {
-        unset_("script-signature");
-        return *this;
-    }
     /** signing-action. Default: `none`. */
     ScriptEdit &signing_action(::std::string_view value) {
         assign_("signing-action", ::bigip::Value(value));
@@ -372,16 +490,6 @@ class ScriptEdit : public ::bigip::model::Edit {
     /** Gives `signing-action` back its default. */
     ScriptEdit &clear_signing_action() {
         unset_("signing-action");
-        return *this;
-    }
-    /** signing-key. */
-    ScriptEdit &signing_key(const ::bigip::model::Named<::bigip::model::sys::FileSslKey> &target) {
-        assign_("signing-key", ::bigip::Value(target.name()));
-        return *this;
-    }
-    /** Gives `signing-key` back its default. */
-    ScriptEdit &clear_signing_key() {
-        unset_("signing-key");
         return *this;
     }
 };

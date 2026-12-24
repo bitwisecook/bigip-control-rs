@@ -61,6 +61,31 @@ extension ApiProtection {
             self.observation = observation
         }
 
+        /// access-profile.
+        public var accessProfile: BigipModel.Apm.ProfileAccess? {
+            get throws(BigipErrors.BigipError) { try accessProfileLink?.target }
+        }
+
+        /// The link of `accessProfile`, with the name of its target. It does not follow the link.
+        public var accessProfileLink: BigipModel.Link<BigipModel.Apm.ProfileAccess>? {
+            get throws(BigipErrors.BigipError) { try _link("access-profile") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// base-path.
+        public var basePath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("base-path") }
+        }
+
         /// black-white-lists.
         public var blackWhiteLists: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionBlackWhiteList> {
             get throws(BigipErrors.BigipError) { try _parts("black-white-lists") }
@@ -71,9 +96,49 @@ extension ApiProtection {
             get throws(BigipErrors.BigipError) { try _text("create-security-policy") }
         }
 
+        /// default-response.
+        public var defaultResponse: BigipModel.ApiProtection.Response? {
+            get throws(BigipErrors.BigipError) { try defaultResponseLink?.target }
+        }
+
+        /// The link of `defaultResponse`, with the name of its target. It does not follow the link.
+        public var defaultResponseLink: BigipModel.Link<BigipModel.ApiProtection.Response>? {
+            get throws(BigipErrors.BigipError) { try _link("default-response") }
+        }
+
+        /// default-server.
+        public var defaultServer: BigipModel.ApiProtection.Server? {
+            get throws(BigipErrors.BigipError) { try defaultServerLink?.target }
+        }
+
+        /// The link of `defaultServer`, with the name of its target. It does not follow the link.
+        public var defaultServerLink: BigipModel.Link<BigipModel.ApiProtection.Server>? {
+            get throws(BigipErrors.BigipError) { try _link("default-server") }
+        }
+
+        /// defaults-from.
+        public var defaultsFrom: BigipModel.LinkOrWord<BigipModel.ApiProtection.ProfileApiprotection>? {
+            get throws(BigipErrors.BigipError) { try _linkOrWord("defaults-from") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
         /// dns-mode.
         public var dnsMode: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("dns-mode") }
+        }
+
+        /// dns-resolver.
+        public var dnsResolver: BigipModel.Net.DnsResolver? {
+            get throws(BigipErrors.BigipError) { try dnsResolverLink?.target }
+        }
+
+        /// The link of `dnsResolver`, with the name of its target. It does not follow the link.
+        public var dnsResolverLink: BigipModel.Link<BigipModel.Net.DnsResolver>? {
+            get throws(BigipErrors.BigipError) { try _link("dns-resolver") }
         }
 
         /// last-generated-path-id.
@@ -86,9 +151,24 @@ extension ApiProtection {
             get throws(BigipErrors.BigipError) { try _integer("max-concurrent-subsessions") }
         }
 
+        /// openapi-version.
+        public var openapiVersion: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("openapi-version") }
+        }
+
         /// paths.
         public var paths: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionPath> {
             get throws(BigipErrors.BigipError) { try _parts("paths") }
+        }
+
+        /// per-request-policy.
+        public var perRequestPolicy: BigipModel.Apm.PolicyAccessPolicy? {
+            get throws(BigipErrors.BigipError) { try perRequestPolicyLink?.target }
+        }
+
+        /// The link of `perRequestPolicy`, with the name of its target. It does not follow the link.
+        public var perRequestPolicyLink: BigipModel.Link<BigipModel.Apm.PolicyAccessPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("per-request-policy") }
         }
 
         /// rate-limiting-configs.
@@ -119,8 +199,8 @@ extension ApiProtection {
         }
 
         /// use-pool.
-        public var usePool: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("use-pool") }
+        public var usePool: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-pool") }
         }
     }
 
@@ -142,17 +222,62 @@ extension ApiProtection {
 
     /// api-protection/profile/apiprotection/paths.
     ///
-    /// Kind `api-protection/profile/apiprotection/paths`. Access: refer.
+    /// Kind `api-protection/profile/apiprotection/paths`. Access: read.
     public struct ProfileApiprotectionPath: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "api-protection/profile/apiprotection/paths"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// active.
+        public var active: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("active") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// method.
+        public var method: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("method") }
+        }
+
+        /// path-id.
+        public var pathId: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("path-id") }
+        }
+
+        /// server.
+        public var server: BigipModel.ApiProtection.Server? {
+            get throws(BigipErrors.BigipError) { try serverLink?.target }
+        }
+
+        /// The link of `server`, with the name of its target. It does not follow the link.
+        public var serverLink: BigipModel.Link<BigipModel.ApiProtection.Server>? {
+            get throws(BigipErrors.BigipError) { try _link("server") }
+        }
+
+        /// uri.
+        public var uri: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("uri") }
         }
     }
 
@@ -222,17 +347,67 @@ extension ApiProtection {
 
     /// api-protection/rate-limiting-config.
     ///
-    /// Kind `api-protection/rate-limiting-config`. Access: refer.
+    /// Kind `api-protection/rate-limiting-config`. Access: read.
     public struct RateLimitingConfig: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "api-protection/rate-limiting-config"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// enable-quota. Default: `true`.
+        public var enableQuota: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("enable-quota") }
+        }
+
+        /// enable-spike-limit. Default: `true`.
+        public var enableSpikeLimit: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("enable-spike-limit") }
+        }
+
+        /// keys.
+        public var keys: BigipModel.Parts<BigipModel.ApiProtection.RateLimitingConfigKey> {
+            get throws(BigipErrors.BigipError) { try _parts("keys") }
+        }
+
+        /// max-quota-requests.
+        public var maxQuotaRequests: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("max-quota-requests") }
+        }
+
+        /// max-spike-requests.
+        public var maxSpikeRequests: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("max-spike-requests") }
+        }
+
+        /// quota-interval. Default: `1`.
+        public var quotaInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("quota-interval") }
+        }
+
+        /// spike-interval. Default: `10`.
+        public var spikeInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("spike-interval") }
         }
     }
 
@@ -254,43 +429,103 @@ extension ApiProtection {
 
     /// api-protection/rate-limiting-key.
     ///
-    /// Kind `api-protection/rate-limiting-key`. Access: refer.
+    /// Kind `api-protection/rate-limiting-key`. Access: read.
     public struct RateLimitingKey: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "api-protection/rate-limiting-key"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// key-name.
+        public var keyName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("key-name") }
+        }
+
+        /// key-value.
+        public var keyValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("key-value") }
         }
     }
 
     /// api-protection/response.
     ///
-    /// Kind `api-protection/response`. Access: refer.
+    /// Kind `api-protection/response`. Access: read.
     public struct Response: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "api-protection/response"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// body.
+        public var body: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("body") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// headers.
+        public var headers: BigipModel.Parts<BigipModel.ApiProtection.ResponseHeader> {
+            get throws(BigipErrors.BigipError) { try _parts("headers") }
+        }
+
+        /// status-code.
+        public var statusCode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("status-code") }
+        }
+
+        /// status-string.
+        public var statusString: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("status-string") }
         }
     }
 
     /// api-protection/response/headers.
     ///
-    /// Kind `api-protection/response/headers`. Access: refer.
+    /// Kind `api-protection/response/headers`. Access: read.
     public struct ResponseHeader: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "api-protection/response/headers"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -298,21 +533,71 @@ extension ApiProtection {
             self.view = view
             self.observation = observation
         }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// header-name.
+        public var headerName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("header-name") }
+        }
+
+        /// header-value.
+        public var headerValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("header-value") }
+        }
     }
 
     /// api-protection/server.
     ///
-    /// Kind `api-protection/server`. Access: refer.
+    /// Kind `api-protection/server`. Access: read.
     public struct Server: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "api-protection/server"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// serverssl-profile.
+        public var serversslProfile: BigipModel.Ltm.ProfileServerSsl? {
+            get throws(BigipErrors.BigipError) { try serversslProfileLink?.target }
+        }
+
+        /// The link of `serversslProfile`, with the name of its target. It does not follow the link.
+        public var serversslProfileLink: BigipModel.Link<BigipModel.Ltm.ProfileServerSsl>? {
+            get throws(BigipErrors.BigipError) { try _link("serverssl-profile") }
+        }
+
+        /// url.
+        public var url: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("url") }
         }
     }
 }

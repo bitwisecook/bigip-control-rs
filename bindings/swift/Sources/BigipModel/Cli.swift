@@ -89,13 +89,33 @@ extension Cli {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// user.
         public var user: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("user") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// command.
+        public var command: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("command") }
         }
     }
 
@@ -125,8 +145,28 @@ extension Cli {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// command.
+        public var command: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("command") }
         }
     }
 
@@ -146,8 +186,8 @@ extension Cli {
         }
 
         /// audit.
-        public var audit: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("audit") }
+        public var audit: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("audit") }
         }
 
         /// description.
@@ -203,13 +243,13 @@ extension Cli {
         }
 
         /// alias-path.
-        public var aliasPath: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("alias-path") }
+        public var aliasPath: BigipModel.Links<BigipModel.Sys.Folder> {
+            get throws(BigipErrors.BigipError) { try _links("alias-path") }
         }
 
         /// confirm-edit. Default: `enabled`.
-        public var confirmEdit: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("confirm-edit") }
+        public var confirmEdit: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("confirm-edit") }
         }
 
         /// display-threshold. Default: `100`.
@@ -218,13 +258,13 @@ extension Cli {
         }
 
         /// editor. Default: `vi`.
-        public var editor: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("editor") }
+        public var editor: Editor? {
+            get throws(BigipErrors.BigipError) { try _word("editor") }
         }
 
-        /// history-date-time.
-        public var historyDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("history-date-time") }
+        /// history-date-time. Default: `disabled`.
+        public var historyDateTime: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("history-date-time") }
         }
 
         /// history-file-size. Default: `10000`.
@@ -238,23 +278,28 @@ extension Cli {
         }
 
         /// keymap. Default: `default`.
-        public var keymap: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("keymap") }
+        public var keymap: Keymap? {
+            get throws(BigipErrors.BigipError) { try _word("keymap") }
         }
 
         /// list-all-properties. Default: `disabled`.
-        public var listAllProperties: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("list-all-properties") }
+        public var listAllProperties: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("list-all-properties") }
         }
 
         /// pager. Default: `enabled`.
-        public var pager: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("pager") }
+        public var pager: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("pager") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// prompt.
@@ -263,8 +308,8 @@ extension Cli {
         }
 
         /// show-aliases. Default: `enabled`.
-        public var showAliases: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("show-aliases") }
+        public var showAliases: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("show-aliases") }
         }
 
         /// show-imported-versions. Default: `disabled`.
@@ -273,13 +318,13 @@ extension Cli {
         }
 
         /// stat-units. Default: `default`.
-        public var statUnits: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("stat-units") }
+        public var statUnits: StatUnits? {
+            get throws(BigipErrors.BigipError) { try _word("stat-units") }
         }
 
         /// suppress-warnings. Default: `none`.
-        public var suppressWarnings: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("suppress-warnings") }
+        public var suppressWarnings: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("suppress-warnings") }
         }
 
         /// table-indent-width. Default: `2`.
@@ -288,8 +333,8 @@ extension Cli {
         }
 
         /// tcl-syntax-highlighting. Default: `disabled`.
-        public var tclSyntaxHighlighting: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tcl-syntax-highlighting") }
+        public var tclSyntaxHighlighting: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("tcl-syntax-highlighting") }
         }
 
         /// user.
@@ -298,13 +343,183 @@ extension Cli {
         }
 
         /// video. Default: `enabled`.
-        public var video: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("video") }
+        public var video: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("video") }
         }
 
         /// warn. Default: `bell`.
-        public var warn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("warn") }
+        public var warn: Warn? {
+            get throws(BigipErrors.BigipError) { try _word("warn") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// The words of `editor`.
+        public enum Editor: BigipModel.Word {
+            /// `nano`
+            case nano
+            /// `vi`
+            case vi
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "nano": self = .nano
+                case "vi": self = .vi
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .nano: "nano"
+                case .vi: "vi"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `keymap`.
+        public enum Keymap: BigipModel.Word {
+            /// `default`
+            case default_
+            /// `emacs`
+            case emacs
+            /// `vi`
+            case vi
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "default": self = .default_
+                case "emacs": self = .emacs
+                case "vi": self = .vi
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .default_: "default"
+                case .emacs: "emacs"
+                case .vi: "vi"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `stat-units`.
+        public enum StatUnits: BigipModel.Word {
+            /// `default`
+            case default_
+            /// `exa`
+            case exa
+            /// `gig`
+            case gig
+            /// `kil`
+            case kil
+            /// `meg`
+            case meg
+            /// `peta`
+            case peta
+            /// `raw`
+            case raw
+            /// `tera`
+            case tera
+            /// `yotta`
+            case yotta
+            /// `zetta`
+            case zetta
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "default": self = .default_
+                case "exa": self = .exa
+                case "gig": self = .gig
+                case "kil": self = .kil
+                case "meg": self = .meg
+                case "peta": self = .peta
+                case "raw": self = .raw
+                case "tera": self = .tera
+                case "yotta": self = .yotta
+                case "zetta": self = .zetta
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .default_: "default"
+                case .exa: "exa"
+                case .gig: "gig"
+                case .kil: "kil"
+                case .meg: "meg"
+                case .peta: "peta"
+                case .raw: "raw"
+                case .tera: "tera"
+                case .yotta: "yotta"
+                case .zetta: "zetta"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `warn`.
+        public enum Warn: BigipModel.Word {
+            /// `bell`
+            case bell
+            /// `disabled`
+            case disabled
+            /// `visual-bell`
+            case visualBell
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bell": self = .bell
+                case "disabled": self = .disabled
+                case "visual-bell": self = .visualBell
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bell: "bell"
+                case .disabled: "disabled"
+                case .visualBell: "visual-bell"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -340,23 +555,53 @@ extension Cli {
         }
 
         /// Signing status. Default: `init`. The device sets it.
-        public var totalSigningStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("total-signing-status") }
+        public var totalSigningStatus: TotalSigningStatus? {
+            get throws(BigipErrors.BigipError) { try _word("total-signing-status") }
         }
 
         /// Result of the signature check. Default: `none`. The device sets it.
-        public var verificationStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("verification-status") }
+        public var verificationStatus: VerificationStatus? {
+            get throws(BigipErrors.BigipError) { try _word("verification-status") }
         }
 
-        /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        /// Application service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// Checksum of the script.
+        public var scriptChecksum: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("script-checksum") }
+        }
+
+        /// Signature of the script.
+        public var scriptSignature: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("script-signature") }
+        }
+
+        /// Key that signed the script. The device sets it.
+        public var signingKey: BigipModel.Sys.FileSslKey? {
+            get throws(BigipErrors.BigipError) { try signingKeyLink?.target }
+        }
+
+        /// The link of `signingKey`, with the name of its target. It does not follow the link.
+        public var signingKeyLink: BigipModel.Link<BigipModel.Sys.FileSslKey>? {
+            get throws(BigipErrors.BigipError) { try _link("signing-key") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// proc.
@@ -369,29 +614,81 @@ extension Cli {
             get throws(BigipErrors.BigipError) { try _text("public-cert") }
         }
 
-        /// script-checksum.
-        public var scriptChecksum: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("script-checksum") }
-        }
-
-        /// script-signature.
-        public var scriptSignature: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("script-signature") }
-        }
-
         /// signing-action. Default: `none`.
         public var signingAction: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("signing-action") }
         }
 
-        /// signing-key.
-        public var signingKey: BigipModel.Sys.FileSslKey? {
-            get throws(BigipErrors.BigipError) { try signingKeyLink?.target }
+        /// The words of `total-signing-status`.
+        public enum TotalSigningStatus: BigipModel.Word {
+            /// `checksum`
+            case checksum
+            /// `init`
+            case init_
+            /// `not-all-signed`
+            case notAllSigned
+            /// `one-cert-signed`
+            case oneCertSigned
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "checksum": self = .checksum
+                case "init": self = .init_
+                case "not-all-signed": self = .notAllSigned
+                case "one-cert-signed": self = .oneCertSigned
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .checksum: "checksum"
+                case .init_: "init"
+                case .notAllSigned: "not-all-signed"
+                case .oneCertSigned: "one-cert-signed"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
 
-        /// The link of `signingKey`, with the name of its target. It does not follow the link.
-        public var signingKeyLink: BigipModel.Link<BigipModel.Sys.FileSslKey>? {
-            get throws(BigipErrors.BigipError) { try _link("signing-key") }
+        /// The words of `verification-status`.
+        public enum VerificationStatus: BigipModel.Word {
+            /// `checksum-verified`
+            case checksumVerified
+            /// `none`
+            case none_
+            /// `signature-verified`
+            case signatureVerified
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "checksum-verified": self = .checksumVerified
+                case "none": self = .none_
+                case "signature-verified": self = .signatureVerified
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .checksumVerified: "checksum-verified"
+                case .none_: "none"
+                case .signatureVerified: "signature-verified"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -420,16 +717,28 @@ extension Cli {
             nonmutating set { _set("ignore-verification", newValue, "true", "false") }
         }
 
-        /// app-service.
-        public var appService: Swift.String? {
+        /// Application service.
+        public var appService: (any BigipModel.Named<BigipModel.Sys.ApplicationService>)? {
             get { _get("app-service") }
-            nonmutating set { _set("app-service", newValue) }
+            nonmutating set { _set("app-service", link: newValue) }
+        }
+
+        /// Checksum of the script.
+        public var scriptChecksum: Swift.String? {
+            get { _get("script-checksum") }
+            nonmutating set { _set("script-checksum", newValue) }
+        }
+
+        /// Signature of the script.
+        public var scriptSignature: Swift.String? {
+            get { _get("script-signature") }
+            nonmutating set { _set("script-signature", newValue) }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
+        public var tmPartition: (any BigipModel.Named<BigipModel.Auth.Partition>)? {
             get { _get("tm-partition") }
-            nonmutating set { _set("tm-partition", newValue) }
+            nonmutating set { _set("tm-partition", link: newValue) }
         }
 
         /// proc.
@@ -444,28 +753,10 @@ extension Cli {
             nonmutating set { _set("public-cert", newValue) }
         }
 
-        /// script-checksum.
-        public var scriptChecksum: Swift.String? {
-            get { _get("script-checksum") }
-            nonmutating set { _set("script-checksum", newValue) }
-        }
-
-        /// script-signature.
-        public var scriptSignature: Swift.String? {
-            get { _get("script-signature") }
-            nonmutating set { _set("script-signature", newValue) }
-        }
-
         /// signing-action. Default: `none`.
         public var signingAction: Swift.String? {
             get { _get("signing-action") }
             nonmutating set { _set("signing-action", newValue) }
-        }
-
-        /// signing-key.
-        public var signingKey: (any BigipModel.Named<BigipModel.Sys.FileSslKey>)? {
-            get { _get("signing-key") }
-            nonmutating set { _set("signing-key", link: newValue) }
         }
     }
 

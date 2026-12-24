@@ -18,7 +18,7 @@ that you use.
 
 | Rust name | Role | Available through other bindings |
 | --- | --- | --- |
-| [access](../crates/adaptor/src/access.rs) | The roles of an account, and what they let it see and change | Rust, Python, Go, Java, Kotlin, Swift, Ruby and C. |
+| [access](../crates/adaptor/src/access.rs) | The roles of an account, and what they let it see and change | Rust, Python, Go, Java, Kotlin, Swift, Ruby, C++ and C. |
 | [allocation](../crates/execution/src/allocation.rs) | Reservations of an external allocator, such as an address, with a commit and a release | Rust and Python. |
 | [application](../crates/orchestrator/src/application.rs) | Blue/green and canary stages, and the state of a rollout | All bindings can plan stages. |
 | [driver::archive](../crates/drivers/archive/src/lib.rs) | Read-only SCF, UCS and QKView | All bindings give observations from an archive. |
@@ -104,7 +104,7 @@ have an address that is not resolved.
   Convert a decimal counter from the profiler to `bigint` before you calculate
   with it. [TypeScript source](js/index.mts)
 - **Tcl** has TclOO drivers and clients, which use a C extension and the shared
-  Rust library. Loaded views are typed dictionaries. Estate, release and
+  Rust library. A loaded view gives TclOO objects with a method for each field. Estate, release and
   profile results are TclOO records. Collections are Tcl lists of handles, and
   dictionaries with names as keys. [Tcl API](tcl/docs/index.md)
 - **C and C++** use the Rust parser for destinations. C returns the bytes of an

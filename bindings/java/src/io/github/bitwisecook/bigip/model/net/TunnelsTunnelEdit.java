@@ -6,8 +6,10 @@
 package io.github.bitwisecook.bigip.model.net;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.Target;
 
 /**
@@ -45,7 +47,8 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public TunnelsTunnelEdit setAppService(String value) {
+    public TunnelsTunnelEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -66,7 +69,7 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public TunnelsTunnelEdit setAutoLasthop(String value) {
+    public TunnelsTunnelEdit setAutoLasthop(TunnelsTunnel.AutoLasthop value) {
         change("auto-lasthop", value);
         return this;
     }
@@ -171,7 +174,7 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public TunnelsTunnelEdit setLocalAddress(String value) {
+    public TunnelsTunnelEdit setLocalAddress(Address value) {
         change("local-address", value);
         return this;
     }
@@ -192,7 +195,7 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public TunnelsTunnelEdit setMode(String value) {
+    public TunnelsTunnelEdit setMode(TunnelsTunnel.Mode value) {
         change("mode", value);
         return this;
     }
@@ -234,7 +237,8 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public TunnelsTunnelEdit setTmPartition(String value) {
+    public TunnelsTunnelEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -294,7 +298,7 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public TunnelsTunnelEdit setRemoteAddress(String value) {
+    public TunnelsTunnelEdit setRemoteAddress(Address value) {
         change("remote-address", value);
         return this;
     }
@@ -315,7 +319,7 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public TunnelsTunnelEdit setSecondaryAddress(String value) {
+    public TunnelsTunnelEdit setSecondaryAddress(Address value) {
         change("secondary-address", value);
         return this;
     }
@@ -336,7 +340,7 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public TunnelsTunnelEdit setTos(String value) {
+    public TunnelsTunnelEdit setTos(NumberOrWord value) {
         change("tos", value);
         return this;
     }
@@ -352,12 +356,24 @@ public final class TunnelsTunnelEdit extends Edit {
     }
 
     /**
+     * Sets: tos. Default: <code>65535</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public TunnelsTunnelEdit setTos(long value) {
+        change("tos", value);
+        return this;
+    }
+
+    /**
      * Sets: traffic-group.
      *
      * @param value the value
      * @return this edit
      */
-    public TunnelsTunnelEdit setTrafficGroup(String value) {
+    public TunnelsTunnelEdit setTrafficGroup(
+            Named<io.github.bitwisecook.bigip.model.cm.TrafficGroup> value) {
         change("traffic-group", value);
         return this;
     }
@@ -378,8 +394,8 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public TunnelsTunnelEdit setTransparent(String value) {
-        change("transparent", value);
+    public TunnelsTunnelEdit setTransparent(boolean value) {
+        change("transparent", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -399,8 +415,8 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public TunnelsTunnelEdit setUsePmtu(String value) {
-        change("use-pmtu", value);
+    public TunnelsTunnelEdit setUsePmtu(boolean value) {
+        change("use-pmtu", value ? "enabled" : "disabled");
         return this;
     }
 

@@ -22,9 +22,18 @@ import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.asm.ActionItems
 import io.github.bitwisecook.bigip.model.asm.AdvancedSettings
 import io.github.bitwisecook.bigip.model.asm.AttackTypes
+import io.github.bitwisecook.bigip.model.asm.Certificates
+import io.github.bitwisecook.bigip.model.asm.EventsBotDefenseEvents
+import io.github.bitwisecook.bigip.model.asm.EventsBotIncidents
+import io.github.bitwisecook.bigip.model.asm.EventsBruteForceAttacks
+import io.github.bitwisecook.bigip.model.asm.EventsIncidents
+import io.github.bitwisecook.bigip.model.asm.EventsRequests
 import io.github.bitwisecook.bigip.model.asm.FileContentDetectionFormats
 import io.github.bitwisecook.bigip.model.asm.HttpMethods
+import io.github.bitwisecook.bigip.model.asm.HttpclassAsm
 import io.github.bitwisecook.bigip.model.asm.IncidentTypes
+import io.github.bitwisecook.bigip.model.asm.MonitorsBruteForceLoginPages
+import io.github.bitwisecook.bigip.model.asm.MonitorsPolicyBuilderCentralConfigurationAddresses
 import io.github.bitwisecook.bigip.model.asm.OwaspPolicyScore
 import io.github.bitwisecook.bigip.model.asm.OwaspPolicySetting
 import io.github.bitwisecook.bigip.model.asm.Policy
@@ -39,6 +48,7 @@ import io.github.bitwisecook.bigip.model.asm.PolicyCsrfUrl
 import io.github.bitwisecook.bigip.model.asm.PolicyCsrfUrlEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyDeceptionResponsePage
 import io.github.bitwisecook.bigip.model.asm.PolicyDeceptionResponsePageEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyDiffs
 import io.github.bitwisecook.bigip.model.asm.PolicyDisallowedGeolocation
 import io.github.bitwisecook.bigip.model.asm.PolicyDisallowedGeolocationEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyEdit
@@ -48,6 +58,7 @@ import io.github.bitwisecook.bigip.model.asm.PolicyFlow
 import io.github.bitwisecook.bigip.model.asm.PolicyFlowEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyFlowParameter
 import io.github.bitwisecook.bigip.model.asm.PolicyFlowParameterEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyGroups
 import io.github.bitwisecook.bigip.model.asm.PolicyHeader
 import io.github.bitwisecook.bigip.model.asm.PolicyHeaderEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyHostName
@@ -87,8 +98,10 @@ import io.github.bitwisecook.bigip.model.asm.PolicyWebsocketUrl
 import io.github.bitwisecook.bigip.model.asm.PolicyWebsocketUrlEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyXmlProfile
 import io.github.bitwisecook.bigip.model.asm.PolicyXmlProfileEdit
+import io.github.bitwisecook.bigip.model.asm.PredefinedPolicy
 import io.github.bitwisecook.bigip.model.asm.Refinements
 import io.github.bitwisecook.bigip.model.asm.ResponseCodes
+import io.github.bitwisecook.bigip.model.asm.SavedFilters
 import io.github.bitwisecook.bigip.model.asm.Sections
 import io.github.bitwisecook.bigip.model.asm.ServerTechnologies
 import io.github.bitwisecook.bigip.model.asm.SignatureSets
@@ -101,8 +114,40 @@ import io.github.bitwisecook.bigip.model.asm.SignaturesEdit
 import io.github.bitwisecook.bigip.model.asm.SubViolationsEvasions
 import io.github.bitwisecook.bigip.model.asm.SubViolationsHttpProtocols
 import io.github.bitwisecook.bigip.model.asm.SubViolationsWebServicesSecurities
+import io.github.bitwisecook.bigip.model.asm.Tags
+import io.github.bitwisecook.bigip.model.asm.TasksApiProtectionProfileConfig
 import io.github.bitwisecook.bigip.model.asm.TasksApplyPolicy
+import io.github.bitwisecook.bigip.model.asm.TasksApplyServerTechnologies
+import io.github.bitwisecook.bigip.model.asm.TasksAssociateIdlFilesToGraphqlProfile
+import io.github.bitwisecook.bigip.model.asm.TasksAssociateJsonValidationFilesToJsonProfile
+import io.github.bitwisecook.bigip.model.asm.TasksAssociateXmlValidationFilesToXmlProfile
 import io.github.bitwisecook.bigip.model.asm.TasksBulk
+import io.github.bitwisecook.bigip.model.asm.TasksCheckSignatures
+import io.github.bitwisecook.bigip.model.asm.TasksCheckThreatCampaigns
+import io.github.bitwisecook.bigip.model.asm.TasksExportDataProtection
+import io.github.bitwisecook.bigip.model.asm.TasksExportPolicy
+import io.github.bitwisecook.bigip.model.asm.TasksExportPolicyTemplate
+import io.github.bitwisecook.bigip.model.asm.TasksExportRequests
+import io.github.bitwisecook.bigip.model.asm.TasksExportSignatures
+import io.github.bitwisecook.bigip.model.asm.TasksExportSuggestions
+import io.github.bitwisecook.bigip.model.asm.TasksExportToFile
+import io.github.bitwisecook.bigip.model.asm.TasksGetVulnerabilityAssessmentSubscriptions
+import io.github.bitwisecook.bigip.model.asm.TasksImportCertificate
+import io.github.bitwisecook.bigip.model.asm.TasksImportDataProtection
+import io.github.bitwisecook.bigip.model.asm.TasksImportOpenApi
+import io.github.bitwisecook.bigip.model.asm.TasksImportPolicy
+import io.github.bitwisecook.bigip.model.asm.TasksImportPolicyTemplate
+import io.github.bitwisecook.bigip.model.asm.TasksImportVulnerabilities
+import io.github.bitwisecook.bigip.model.asm.TasksInitiateVulnerabilityAssessment
+import io.github.bitwisecook.bigip.model.asm.TasksPolicyDiff
+import io.github.bitwisecook.bigip.model.asm.TasksPolicyMerge
+import io.github.bitwisecook.bigip.model.asm.TasksResolveVulnerabilities
+import io.github.bitwisecook.bigip.model.asm.TasksTerminateVulnerabilityAssessment
+import io.github.bitwisecook.bigip.model.asm.TasksUpdateEnforcer
+import io.github.bitwisecook.bigip.model.asm.TasksUpdateSignatures
+import io.github.bitwisecook.bigip.model.asm.TasksUpdateThreatCampaigns
+import io.github.bitwisecook.bigip.model.asm.ThreatCampaignStatuses
+import io.github.bitwisecook.bigip.model.asm.ThreatCampaigns
 import io.github.bitwisecook.bigip.model.asm.Violations
 import io.github.bitwisecook.bigip.model.asm.VirtualServerProfiles
 
@@ -118,31 +163,47 @@ val ActionItems.id: String?
 val ActionItems.message: String?
     get() = message().orElse(null)
 
-/** severity. */
+/** severity. Default: `low`. */
 val ActionItems.severity: String?
     get() = severity().orElse(null)
 
-/** type. */
+/** severity-enums. */
+val ActionItems.severityEnums: List<String>?
+    get() = severityEnums().orElse(null)
+
+/** type. Default: `policy-summary`. */
 val ActionItems.type: String?
     get() = type().orElse(null)
 
-/** format. */
+/** type-enums. */
+val ActionItems.typeEnums: List<String>?
+    get() = typeEnums().orElse(null)
+
+/** format. Default: `string`. */
 val AdvancedSettings.format: String?
     get() = format().orElse(null)
+
+/** format-enums. */
+val AdvancedSettings.formatEnums: List<String>?
+    get() = formatEnums().orElse(null)
 
 /** id. */
 val AdvancedSettings.id: String?
     get() = id().orElse(null)
 
-/** is-user-defined. */
+/** is-user-defined. Default: `true`. */
 val AdvancedSettings.isUserDefined: Boolean?
     get() = isUserDefined().orElse(null)
 
-/** max-value. */
+/** is-user-defined-enums. */
+val AdvancedSettings.isUserDefinedEnums: List<String>?
+    get() = isUserDefinedEnums().orElse(null)
+
+/** max-value. Default: `1000000000`. */
 val AdvancedSettings.maxValue: Long?
     get() = maxValue().orNull()
 
-/** min-value. */
+/** min-value. Default: `0`. */
 val AdvancedSettings.minValue: Long?
     get() = minValue().orNull()
 
@@ -158,6 +219,842 @@ val AttackTypes.description: String?
 val AttackTypes.id: String?
     get() = id().orElse(null)
 
+/** certificate-type. Default: `client`. */
+val Certificates.certificateType: String?
+    get() = certificateType().orElse(null)
+
+/** certificate-type-enums. */
+val Certificates.certificateTypeEnums: List<String>?
+    get() = certificateTypeEnums().orElse(null)
+
+/** contents. */
+val Certificates.contents: String?
+    get() = contents().orElse(null)
+
+/** expiration-datetime. */
+val Certificates.expirationDatetime: String?
+    get() = expirationDatetime().orElse(null)
+
+/** id. */
+val Certificates.id: String?
+    get() = id().orElse(null)
+
+/** is-referenced. Default: `false`. */
+val Certificates.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val Certificates.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** actual-mitigation-action. */
+val EventsBotDefenseEvents.actualMitigationAction: String?
+    get() = actualMitigationAction().orElse(null)
+
+/** actual-mitigation-action-reason. */
+val EventsBotDefenseEvents.actualMitigationActionReason: String?
+    get() = actualMitigationActionReason().orElse(null)
+
+/** actual-verification-action-reason. */
+val EventsBotDefenseEvents.actualVerificationActionReason: String?
+    get() = actualVerificationActionReason().orElse(null)
+
+/** additional-signatures. */
+val EventsBotDefenseEvents.additionalSignatures: String?
+    get() = additionalSignatures().orElse(null)
+
+/** anomaly. */
+val EventsBotDefenseEvents.anomaly: List<String>?
+    get() = anomaly().orElse(null)
+
+/** anomaly-categories. */
+val EventsBotDefenseEvents.anomalyCategories: List<String>?
+    get() = anomalyCategories().orElse(null)
+
+/** bot-name. */
+val EventsBotDefenseEvents.botName: String?
+    get() = botName().orElse(null)
+
+/** bot-signature. */
+val EventsBotDefenseEvents.botSignature: String?
+    get() = botSignature().orElse(null)
+
+/** bot-signature-category. */
+val EventsBotDefenseEvents.botSignatureCategory: String?
+    get() = botSignatureCategory().orElse(null)
+
+/** browser-actual-verification-action. */
+val EventsBotDefenseEvents.browserActualVerificationAction: String?
+    get() = browserActualVerificationAction().orElse(null)
+
+/** browser-configured-verification-action. */
+val EventsBotDefenseEvents.browserConfiguredVerificationAction: String?
+    get() = browserConfiguredVerificationAction().orElse(null)
+
+/** browser-verification-status. */
+val EventsBotDefenseEvents.browserVerificationStatus: String?
+    get() = browserVerificationStatus().orElse(null)
+
+/** captcha-status. */
+val EventsBotDefenseEvents.captchaStatus: String?
+    get() = captchaStatus().orElse(null)
+
+/** challenge-failure-reason. */
+val EventsBotDefenseEvents.challengeFailureReason: String?
+    get() = challengeFailureReason().orElse(null)
+
+/** classification. */
+val EventsBotDefenseEvents.classification: String?
+    get() = classification().orElse(null)
+
+/** client-ip. */
+val EventsBotDefenseEvents.clientIp: String?
+    get() = clientIp().orElse(null)
+
+/** configured-mitigation-action. */
+val EventsBotDefenseEvents.configuredMitigationAction: String?
+    get() = configuredMitigationAction().orElse(null)
+
+/** configured-mitigation-action-reason. */
+val EventsBotDefenseEvents.configuredMitigationActionReason: String?
+    get() = configuredMitigationActionReason().orElse(null)
+
+/** country-code. */
+val EventsBotDefenseEvents.countryCode: String?
+    get() = countryCode().orElse(null)
+
+/** destination-ip. */
+val EventsBotDefenseEvents.destinationIp: String?
+    get() = destinationIp().orElse(null)
+
+/** destination-port. Default: `0`. */
+val EventsBotDefenseEvents.destinationPort: Long?
+    get() = destinationPort().orNull()
+
+/** device-id. */
+val EventsBotDefenseEvents.deviceId: String?
+    get() = deviceId().orElse(null)
+
+/** device-id-action. */
+val EventsBotDefenseEvents.deviceIdAction: String?
+    get() = deviceIdAction().orElse(null)
+
+/** device-id-status. */
+val EventsBotDefenseEvents.deviceIdStatus: String?
+    get() = deviceIdStatus().orElse(null)
+
+/** enforced-by. */
+val EventsBotDefenseEvents.enforcedBy: String?
+    get() = enforcedBy().orElse(null)
+
+/** headless-browser-js-signatures. */
+val EventsBotDefenseEvents.headlessBrowserJsSignatures: String?
+    get() = headlessBrowserJsSignatures().orElse(null)
+
+/** host-name. */
+val EventsBotDefenseEvents.hostName: String?
+    get() = hostName().orElse(null)
+
+/** http-method. */
+val EventsBotDefenseEvents.httpMethod: String?
+    get() = httpMethod().orElse(null)
+
+/** http-protocol-info. */
+val EventsBotDefenseEvents.httpProtocolInfo: String?
+    get() = httpProtocolInfo().orElse(null)
+
+/** http-request. */
+val EventsBotDefenseEvents.httpRequest: String?
+    get() = httpRequest().orElse(null)
+
+/** id. */
+val EventsBotDefenseEvents.id: String?
+    get() = id().orElse(null)
+
+/** is-human-behaviour. Default: `false`. */
+val EventsBotDefenseEvents.isHumanBehaviour: Boolean?
+    get() = isHumanBehaviour().orElse(null)
+
+/** is-mobile-app. Default: `false`. */
+val EventsBotDefenseEvents.isMobileApp: Boolean?
+    get() = isMobileApp().orElse(null)
+
+/** is-mobile-device-debugger-enabled. Default: `false`. */
+val EventsBotDefenseEvents.isMobileDeviceDebuggerEnabled: Boolean?
+    get() = isMobileDeviceDebuggerEnabled().orElse(null)
+
+/** is-visible. Default: `true`. */
+val EventsBotDefenseEvents.isVisible: Boolean?
+    get() = isVisible().orElse(null)
+
+/** is-visible-enums. */
+val EventsBotDefenseEvents.isVisibleEnums: List<String>?
+    get() = isVisibleEnums().orElse(null)
+
+/** microservice-matched-wildcard-host. */
+val EventsBotDefenseEvents.microserviceMatchedWildcardHost: String?
+    get() = microserviceMatchedWildcardHost().orElse(null)
+
+/** microservice-matched-wildcard-url. */
+val EventsBotDefenseEvents.microserviceMatchedWildcardUrl: String?
+    get() = microserviceMatchedWildcardUrl().orElse(null)
+
+/** microservice-name. */
+val EventsBotDefenseEvents.microserviceName: String?
+    get() = microserviceName().orElse(null)
+
+/** microservice-type. */
+val EventsBotDefenseEvents.microserviceType: String?
+    get() = microserviceType().orElse(null)
+
+/** mobile-app-display-name. */
+val EventsBotDefenseEvents.mobileAppDisplayName: String?
+    get() = mobileAppDisplayName().orElse(null)
+
+/** mobile-app-emulation-mode. */
+val EventsBotDefenseEvents.mobileAppEmulationMode: String?
+    get() = mobileAppEmulationMode().orElse(null)
+
+/** mobile-app-jailbroken-rooted. */
+val EventsBotDefenseEvents.mobileAppJailbrokenRooted: String?
+    get() = mobileAppJailbrokenRooted().orElse(null)
+
+/** mobile-app-version. */
+val EventsBotDefenseEvents.mobileAppVersion: String?
+    get() = mobileAppVersion().orElse(null)
+
+/** mobile-device-debugger-mode. */
+val EventsBotDefenseEvents.mobileDeviceDebuggerMode: String?
+    get() = mobileDeviceDebuggerMode().orElse(null)
+
+/** mobile-device-debugger-mode-enums. */
+val EventsBotDefenseEvents.mobileDeviceDebuggerModeEnums: List<String>?
+    get() = mobileDeviceDebuggerModeEnums().orElse(null)
+
+/** mobile-human-behavior-mode. */
+val EventsBotDefenseEvents.mobileHumanBehaviorMode: String?
+    get() = mobileHumanBehaviorMode().orElse(null)
+
+/** mobile-human-behavior-mode-enums. */
+val EventsBotDefenseEvents.mobileHumanBehaviorModeEnums: List<String>?
+    get() = mobileHumanBehaviorModeEnums().orElse(null)
+
+/** mobile-imei. */
+val EventsBotDefenseEvents.mobileImei: String?
+    get() = mobileImei().orElse(null)
+
+/** mobile-os-id. */
+val EventsBotDefenseEvents.mobileOsId: String?
+    get() = mobileOsId().orElse(null)
+
+/** previous-initiated-action. */
+val EventsBotDefenseEvents.previousInitiatedAction: String?
+    get() = previousInitiatedAction().orElse(null)
+
+/** previous-initiated-action-status. */
+val EventsBotDefenseEvents.previousInitiatedActionStatus: String?
+    get() = previousInitiatedActionStatus().orElse(null)
+
+/** previous-request-datetime. */
+val EventsBotDefenseEvents.previousRequestDatetime: String?
+    get() = previousRequestDatetime().orElse(null)
+
+/** previous-support-id. */
+val EventsBotDefenseEvents.previousSupportId: String?
+    get() = previousSupportId().orElse(null)
+
+/** primary-anomaly-category. */
+val EventsBotDefenseEvents.primaryAnomalyCategory: String?
+    get() = primaryAnomalyCategory().orElse(null)
+
+/** profile-name. */
+val EventsBotDefenseEvents.profileName: String?
+    get() = profileName().orElse(null)
+
+/** reason. */
+val EventsBotDefenseEvents.reason: String?
+    get() = reason().orElse(null)
+
+/** request-datetime. */
+val EventsBotDefenseEvents.requestDatetime: String?
+    get() = requestDatetime().orElse(null)
+
+/** request-status. */
+val EventsBotDefenseEvents.requestStatus: String?
+    get() = requestStatus().orElse(null)
+
+/** request-uri. */
+val EventsBotDefenseEvents.requestUri: String?
+    get() = requestUri().orElse(null)
+
+/** schema. Default: `http`. */
+val EventsBotDefenseEvents.schema: String?
+    get() = schema().orElse(null)
+
+/** session-id. */
+val EventsBotDefenseEvents.sessionId: String?
+    get() = sessionId().orElse(null)
+
+/** slot. Default: `0`. */
+val EventsBotDefenseEvents.slot: Long?
+    get() = slot().orNull()
+
+/** source-port. Default: `0`. */
+val EventsBotDefenseEvents.sourcePort: Long?
+    get() = sourcePort().orNull()
+
+/** support-id. */
+val EventsBotDefenseEvents.supportId: String?
+    get() = supportId().orElse(null)
+
+/** virtual-server-name. */
+val EventsBotDefenseEvents.virtualServerName: String?
+    get() = virtualServerName().orElse(null)
+
+/** anomaly. */
+val EventsBotIncidents.anomaly: List<String>?
+    get() = anomaly().orElse(null)
+
+/** anomaly-categories. */
+val EventsBotIncidents.anomalyCategories: List<String>?
+    get() = anomalyCategories().orElse(null)
+
+/** bot-defense-event-references. */
+val EventsBotIncidents.botDefenseEventReferences: List<String>?
+    get() = botDefenseEventReferences().orElse(null)
+
+/** bot-incident-id. */
+val EventsBotIncidents.botIncidentId: String?
+    get() = botIncidentId().orElse(null)
+
+/** bot-incident-status. Default: `0`. */
+val EventsBotIncidents.botIncidentStatus: String?
+    get() = botIncidentStatus().orElse(null)
+
+/** bot-incident-status-enums. */
+val EventsBotIncidents.botIncidentStatusEnums: List<String>?
+    get() = botIncidentStatusEnums().orElse(null)
+
+/** bot-name. */
+val EventsBotIncidents.botName: String?
+    get() = botName().orElse(null)
+
+/** bot-profile. */
+val EventsBotIncidents.botProfile: String?
+    get() = botProfile().orElse(null)
+
+/** bot-signature. */
+val EventsBotIncidents.botSignature: String?
+    get() = botSignature().orElse(null)
+
+/** bot-signature-category. */
+val EventsBotIncidents.botSignatureCategory: String?
+    get() = botSignatureCategory().orElse(null)
+
+/** client-class. */
+val EventsBotIncidents.clientClass: String?
+    get() = clientClass().orElse(null)
+
+/** duration-in-seconds. Default: `0`. */
+val EventsBotIncidents.durationInSeconds: Long?
+    get() = durationInSeconds().orNull()
+
+/** first-request-datetime. */
+val EventsBotIncidents.firstRequestDatetime: String?
+    get() = firstRequestDatetime().orElse(null)
+
+/** id. */
+val EventsBotIncidents.id: String?
+    get() = id().orElse(null)
+
+/** incident-name. */
+val EventsBotIncidents.incidentName: String?
+    get() = incidentName().orElse(null)
+
+/** last-request-datetime. */
+val EventsBotIncidents.lastRequestDatetime: String?
+    get() = lastRequestDatetime().orElse(null)
+
+/** request-count. Default: `0`. */
+val EventsBotIncidents.requestCount: Long?
+    get() = requestCount().orNull()
+
+/** source. */
+val EventsBotIncidents.source: String?
+    get() = source().orElse(null)
+
+/** top-i-ps. */
+val EventsBotIncidents.topIPs: List<String>?
+    get() = topIPs().orElse(null)
+
+/** virtual-server-name. */
+val EventsBotIncidents.virtualServerName: String?
+    get() = virtualServerName().orElse(null)
+
+/** anomaly-attack-type. Default: `brute-force-attack`. */
+val EventsBruteForceAttacks.anomalyAttackType: String?
+    get() = anomalyAttackType().orElse(null)
+
+/** anomaly-attack-type-enums. */
+val EventsBruteForceAttacks.anomalyAttackTypeEnums: List<String>?
+    get() = anomalyAttackTypeEnums().orElse(null)
+
+/** attack-status. Default: `started`. */
+val EventsBruteForceAttacks.attackStatus: String?
+    get() = attackStatus().orElse(null)
+
+/** attack-status-enums. */
+val EventsBruteForceAttacks.attackStatusEnums: List<String>?
+    get() = attackStatusEnums().orElse(null)
+
+/** current-mitigation. Default: `alarm`. */
+val EventsBruteForceAttacks.currentMitigation: String?
+    get() = currentMitigation().orElse(null)
+
+/** current-mitigation-enums. */
+val EventsBruteForceAttacks.currentMitigationEnums: List<String>?
+    get() = currentMitigationEnums().orElse(null)
+
+/** detected-failed-logins. Default: `0`. */
+val EventsBruteForceAttacks.detectedFailedLogins: Long?
+    get() = detectedFailedLogins().orNull()
+
+/** detected-login-attempts. Default: `0`. */
+val EventsBruteForceAttacks.detectedLoginAttempts: Long?
+    get() = detectedLoginAttempts().orNull()
+
+/** detection-mode. Default: `number-of-failed-logins-increased`. */
+val EventsBruteForceAttacks.detectionMode: String?
+    get() = detectionMode().orElse(null)
+
+/** detection-mode-enums. */
+val EventsBruteForceAttacks.detectionModeEnums: List<String>?
+    get() = detectionModeEnums().orElse(null)
+
+/** failed-logins-threshold. Default: `0`. */
+val EventsBruteForceAttacks.failedLoginsThreshold: Long?
+    get() = failedLoginsThreshold().orNull()
+
+/** id. Default: `0`. */
+val EventsBruteForceAttacks.id: String?
+    get() = id().orElse(null)
+
+/** is-read. Default: `false`. */
+val EventsBruteForceAttacks.isRead: Boolean?
+    get() = isRead().orElse(null)
+
+/** login-page-protocol. Default: `http`. */
+val EventsBruteForceAttacks.loginPageProtocol: String?
+    get() = loginPageProtocol().orElse(null)
+
+/** login-page-protocol-enums. */
+val EventsBruteForceAttacks.loginPageProtocolEnums: List<String>?
+    get() = loginPageProtocolEnums().orElse(null)
+
+/** login-page-url. */
+val EventsBruteForceAttacks.loginPageUrl: String?
+    get() = loginPageUrl().orElse(null)
+
+/** mitigation-end-time. */
+val EventsBruteForceAttacks.mitigationEndTime: String?
+    get() = mitigationEndTime().orElse(null)
+
+/** mitigation-start-time. */
+val EventsBruteForceAttacks.mitigationStartTime: String?
+    get() = mitigationStartTime().orElse(null)
+
+/** normal-failed-logins. Default: `0`. */
+val EventsBruteForceAttacks.normalFailedLogins: Long?
+    get() = normalFailedLogins().orNull()
+
+/** normal-login-attempts. Default: `0`. */
+val EventsBruteForceAttacks.normalLoginAttempts: Long?
+    get() = normalLoginAttempts().orNull()
+
+/** total-blocking-page-challenges. Default: `0`. */
+val EventsBruteForceAttacks.totalBlockingPageChallenges: Long?
+    get() = totalBlockingPageChallenges().orNull()
+
+/** total-captcha-challenges. Default: `0`. */
+val EventsBruteForceAttacks.totalCaptchaChallenges: Long?
+    get() = totalCaptchaChallenges().orNull()
+
+/** total-client-side-integrity-challenges. Default: `0`. */
+val EventsBruteForceAttacks.totalClientSideIntegrityChallenges: Long?
+    get() = totalClientSideIntegrityChallenges().orNull()
+
+/** total-drops. Default: `0`. */
+val EventsBruteForceAttacks.totalDrops: Long?
+    get() = totalDrops().orNull()
+
+/** total-mitigated-login-attempts. Default: `0`. */
+val EventsBruteForceAttacks.totalMitigatedLoginAttempts: Long?
+    get() = totalMitigatedLoginAttempts().orNull()
+
+/** total-passed-captcha-challenges. Default: `0`. */
+val EventsBruteForceAttacks.totalPassedCaptchaChallenges: Long?
+    get() = totalPassedCaptchaChallenges().orNull()
+
+/** total-passed-client-side-integrity-challenges. Default: `0`. */
+val EventsBruteForceAttacks.totalPassedClientSideIntegrityChallenges: Long?
+    get() = totalPassedClientSideIntegrityChallenges().orNull()
+
+/** total-successful-mitigations. Default: `0`. */
+val EventsBruteForceAttacks.totalSuccessfulMitigations: Long?
+    get() = totalSuccessfulMitigations().orNull()
+
+/** virtual-server-name. */
+val EventsBruteForceAttacks.virtualServerName: String?
+    get() = virtualServerName().orElse(null)
+
+/** average-violation-rating. Default: `0`. */
+val EventsIncidents.averageViolationRating: Long?
+    get() = averageViolationRating().orNull()
+
+/** client-ip. */
+val EventsIncidents.clientIp: String?
+    get() = clientIp().orElse(null)
+
+/** description. */
+val EventsIncidents.description: String?
+    get() = description().orElse(null)
+
+/** device-id. */
+val EventsIncidents.deviceId: String?
+    get() = deviceId().orElse(null)
+
+/** duration-in-seconds. Default: `0`. */
+val EventsIncidents.durationInSeconds: Long?
+    get() = durationInSeconds().orNull()
+
+/** first-request-datetime. */
+val EventsIncidents.firstRequestDatetime: String?
+    get() = firstRequestDatetime().orElse(null)
+
+/** geolocation-country-code. */
+val EventsIncidents.geolocationCountryCode: String?
+    get() = geolocationCountryCode().orElse(null)
+
+/** id. */
+val EventsIncidents.id: String?
+    get() = id().orElse(null)
+
+/** incident-severity. Default: `0`. */
+val EventsIncidents.incidentSeverity: String?
+    get() = incidentSeverity().orElse(null)
+
+/** incident-severity-enums. */
+val EventsIncidents.incidentSeverityEnums: List<String>?
+    get() = incidentSeverityEnums().orElse(null)
+
+/** incident-status. Default: `0`. */
+val EventsIncidents.incidentStatus: String?
+    get() = incidentStatus().orElse(null)
+
+/** incident-status-enums. */
+val EventsIncidents.incidentStatusEnums: List<String>?
+    get() = incidentStatusEnums().orElse(null)
+
+/** incident-subtype. */
+val EventsIncidents.incidentSubtype: String?
+    get() = incidentSubtype().orElse(null)
+
+/** is-read. Default: `false`. */
+val EventsIncidents.isRead: Boolean?
+    get() = isRead().orElse(null)
+
+/** last-request-datetime. */
+val EventsIncidents.lastRequestDatetime: String?
+    get() = lastRequestDatetime().orElse(null)
+
+/** request-count. Default: `0`. */
+val EventsIncidents.requestCount: Long?
+    get() = requestCount().orNull()
+
+/** request-references. */
+val EventsIncidents.requestReferences: List<String>?
+    get() = requestReferences().orElse(null)
+
+/** requests-blocked-percent. Default: `0`. */
+val EventsIncidents.requestsBlockedPercent: Long?
+    get() = requestsBlockedPercent().orNull()
+
+/** virtual-server-name. */
+val EventsIncidents.virtualServerName: String?
+    get() = virtualServerName().orElse(null)
+
+/** accept-status. Default: `none`. */
+val EventsRequests.acceptStatus: String?
+    get() = acceptStatus().orElse(null)
+
+/** accept-status-enums. */
+val EventsRequests.acceptStatusEnums: List<String>?
+    get() = acceptStatusEnums().orElse(null)
+
+/** authentication-type. Default: `request-body`. */
+val EventsRequests.authenticationType: String?
+    get() = authenticationType().orElse(null)
+
+/** authentication-type-enums. */
+val EventsRequests.authenticationTypeEnums: List<String>?
+    get() = authenticationTypeEnums().orElse(null)
+
+/** blocking-exception-reason. Default: `hostname`. */
+val EventsRequests.blockingExceptionReason: String?
+    get() = blockingExceptionReason().orElse(null)
+
+/** blocking-exception-reason-enums. */
+val EventsRequests.blockingExceptionReasonEnums: List<String>?
+    get() = blockingExceptionReasonEnums().orElse(null)
+
+/** captcha-result. Default: `captcha-expired`. */
+val EventsRequests.captchaResult: String?
+    get() = captchaResult().orElse(null)
+
+/** captcha-result-enums. */
+val EventsRequests.captchaResultEnums: List<String>?
+    get() = captchaResultEnums().orElse(null)
+
+/** challenge-failure-reason. Default: `none`. */
+val EventsRequests.challengeFailureReason: String?
+    get() = challengeFailureReason().orElse(null)
+
+/** challenge-failure-reason-enums. */
+val EventsRequests.challengeFailureReasonEnums: List<String>?
+    get() = challengeFailureReasonEnums().orElse(null)
+
+/** client-ip. */
+val EventsRequests.clientIp: String?
+    get() = clientIp().orElse(null)
+
+/** client-ip-intelligence. */
+val EventsRequests.clientIpIntelligence: List<String>?
+    get() = clientIpIntelligence().orElse(null)
+
+/** client-port. Default: `0`. */
+val EventsRequests.clientPort: Long?
+    get() = clientPort().orNull()
+
+/** client-type. Default: `bot`. */
+val EventsRequests.clientType: String?
+    get() = clientType().orElse(null)
+
+/** client-type-enums. */
+val EventsRequests.clientTypeEnums: List<String>?
+    get() = clientTypeEnums().orElse(null)
+
+/** comment. */
+val EventsRequests.comment: String?
+    get() = comment().orElse(null)
+
+/** comment-base64-encoded. Default: `false`. */
+val EventsRequests.commentBase64Encoded: Boolean?
+    get() = commentBase64Encoded().orElse(null)
+
+/** device-id. */
+val EventsRequests.deviceId: String?
+    get() = deviceId().orElse(null)
+
+/** direction. Default: `serverToClient`. */
+val EventsRequests.direction: String?
+    get() = direction().orElse(null)
+
+/** direction-enums. */
+val EventsRequests.directionEnums: List<String>?
+    get() = directionEnums().orElse(null)
+
+/** enforced-by. Default: `application-security-policy`. */
+val EventsRequests.enforcedBy: String?
+    get() = enforcedBy().orElse(null)
+
+/** enforced-by-enums. */
+val EventsRequests.enforcedByEnums: List<String>?
+    get() = enforcedByEnums().orElse(null)
+
+/** enforcement-action. Default: `none`. */
+val EventsRequests.enforcementAction: String?
+    get() = enforcementAction().orElse(null)
+
+/** enforcement-action-enums. */
+val EventsRequests.enforcementActionEnums: List<String>?
+    get() = enforcementActionEnums().orElse(null)
+
+/** geolocation-country-code. */
+val EventsRequests.geolocationCountryCode: String?
+    get() = geolocationCountryCode().orElse(null)
+
+/** host. */
+val EventsRequests.host: String?
+    get() = host().orElse(null)
+
+/** id. */
+val EventsRequests.id: String?
+    get() = id().orElse(null)
+
+/** injected-deception-traps. */
+val EventsRequests.injectedDeceptionTraps: List<String>?
+    get() = injectedDeceptionTraps().orElse(null)
+
+/** is-read. Default: `false`. */
+val EventsRequests.isRead: Boolean?
+    get() = isRead().orElse(null)
+
+/** is-visible. Default: `true`. */
+val EventsRequests.isVisible: Boolean?
+    get() = isVisible().orElse(null)
+
+/** is-visible-enums. */
+val EventsRequests.isVisibleEnums: List<String>?
+    get() = isVisibleEnums().orElse(null)
+
+/** login-result. Default: `failed`. */
+val EventsRequests.loginResult: String?
+    get() = loginResult().orElse(null)
+
+/** login-result-enums. */
+val EventsRequests.loginResultEnums: List<String>?
+    get() = loginResultEnums().orElse(null)
+
+/** matched-logging-profile. Default: `true`. */
+val EventsRequests.matchedLoggingProfile: Boolean?
+    get() = matchedLoggingProfile().orElse(null)
+
+/** matched-microservice. */
+val EventsRequests.matchedMicroservice: String?
+    get() = matchedMicroservice().orElse(null)
+
+/** max-request-cookie-length. Default: `0`. */
+val EventsRequests.maxRequestCookieLength: Long?
+    get() = maxRequestCookieLength().orNull()
+
+/** max-request-header-length. Default: `0`. */
+val EventsRequests.maxRequestHeaderLength: Long?
+    get() = maxRequestHeaderLength().orNull()
+
+/** method. Default: `GET`. */
+val EventsRequests.method: String?
+    get() = method().orElse(null)
+
+/** method-enums. */
+val EventsRequests.methodEnums: List<String>?
+    get() = methodEnums().orElse(null)
+
+/** microservice-host-name. */
+val EventsRequests.microserviceHostName: String?
+    get() = microserviceHostName().orElse(null)
+
+/** microservice-url. */
+val EventsRequests.microserviceUrl: String?
+    get() = microserviceUrl().orElse(null)
+
+/** mobile-app-name. */
+val EventsRequests.mobileAppName: String?
+    get() = mobileAppName().orElse(null)
+
+/** mobile-app-version. */
+val EventsRequests.mobileAppVersion: String?
+    get() = mobileAppVersion().orElse(null)
+
+/** operation-id. */
+val EventsRequests.operationId: String?
+    get() = operationId().orElse(null)
+
+/** protocol-info. */
+val EventsRequests.protocolInfo: String?
+    get() = protocolInfo().orElse(null)
+
+/** request-content-type. */
+val EventsRequests.requestContentType: String?
+    get() = requestContentType().orElse(null)
+
+/** request-datetime. */
+val EventsRequests.requestDatetime: String?
+    get() = requestDatetime().orElse(null)
+
+/** request-status. Default: `legal`. */
+val EventsRequests.requestStatus: String?
+    get() = requestStatus().orElse(null)
+
+/** request-status-enums. */
+val EventsRequests.requestStatusEnums: List<String>?
+    get() = requestStatusEnums().orElse(null)
+
+/** response-code. Default: `0`. */
+val EventsRequests.responseCode: Long?
+    get() = responseCode().orNull()
+
+/** response-content-type. */
+val EventsRequests.responseContentType: String?
+    get() = responseContentType().orElse(null)
+
+/** response-datetime. */
+val EventsRequests.responseDatetime: String?
+    get() = responseDatetime().orElse(null)
+
+/** schema. Default: `http`. */
+val EventsRequests.schema: String?
+    get() = schema().orElse(null)
+
+/** schema-enums. */
+val EventsRequests.schemaEnums: List<String>?
+    get() = schemaEnums().orElse(null)
+
+/** server-ip. */
+val EventsRequests.serverIp: String?
+    get() = serverIp().orElse(null)
+
+/** server-port. Default: `0`. */
+val EventsRequests.serverPort: Long?
+    get() = serverPort().orNull()
+
+/** session-awareness-data. */
+val EventsRequests.sessionAwarenessData: List<String>?
+    get() = sessionAwarenessData().orElse(null)
+
+/** session-id. */
+val EventsRequests.sessionId: String?
+    get() = sessionId().orElse(null)
+
+/** signatures-cves. */
+val EventsRequests.signaturesCves: List<String>?
+    get() = signaturesCves().orElse(null)
+
+/** slot. Default: `0`. */
+val EventsRequests.slot: Long?
+    get() = slot().orNull()
+
+/** suggestion-references. */
+val EventsRequests.suggestionReferences: List<String>?
+    get() = suggestionReferences().orElse(null)
+
+/** tag-references. */
+val EventsRequests.tagReferences: List<String>?
+    get() = tagReferences().orElse(null)
+
+/** url. */
+val EventsRequests.url: String?
+    get() = url().orElse(null)
+
+/** username. */
+val EventsRequests.username: String?
+    get() = username().orElse(null)
+
+/** violations. */
+val EventsRequests.violations: List<String>?
+    get() = violations().orElse(null)
+
+/** virtual-server-name. */
+val EventsRequests.virtualServerName: String?
+    get() = virtualServerName().orElse(null)
+
+/** web-socket-message-type. Default: `continuation`. */
+val EventsRequests.webSocketMessageType: String?
+    get() = webSocketMessageType().orElse(null)
+
+/** web-socket-message-type-enums. */
+val EventsRequests.webSocketMessageTypeEnums: List<String>?
+    get() = webSocketMessageTypeEnums().orElse(null)
+
 /** format-type. */
 val FileContentDetectionFormats.formatType: String?
     get() = formatType().orElse(null)
@@ -166,21 +1063,53 @@ val FileContentDetectionFormats.formatType: String?
 val FileContentDetectionFormats.id: String?
     get() = id().orElse(null)
 
-/** default-act-as. */
+/** default-act-as. Default: `GET`. */
 val HttpMethods.defaultActAs: String?
     get() = defaultActAs().orElse(null)
+
+/** default-act-as-enums. */
+val HttpMethods.defaultActAsEnums: List<String>?
+    get() = defaultActAsEnums().orElse(null)
 
 /** id. */
 val HttpMethods.id: String?
     get() = id().orElse(null)
 
-/** is-user-defined. */
+/** is-user-defined. Default: `false`. */
 val HttpMethods.isUserDefined: Boolean?
     get() = isUserDefined().orElse(null)
+
+/** is-user-defined-enums. */
+val HttpMethods.isUserDefinedEnums: List<String>?
+    get() = isUserDefinedEnums().orElse(null)
 
 /** method-name. */
 val HttpMethods.methodName: String?
     get() = methodName().orElse(null)
+
+/** active-policy-name. */
+val HttpclassAsm.activePolicyName: String?
+    get() = activePolicyName().orElse(null)
+
+/** app-service. */
+val HttpclassAsm.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val HttpclassAsm.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** language. */
+val HttpclassAsm.language: String?
+    get() = language().orElse(null)
+
+/** predefined-policy. */
+val HttpclassAsm.predefinedPolicy: PredefinedPolicy?
+    get() = predefinedPolicy().orElse(null)
+
+/** The link of [predefinedPolicy], with the name of its target. It does not follow the link. */
+val HttpclassAsm.predefinedPolicyLink: Link<PredefinedPolicy>?
+    get() = predefinedPolicyLink().orElse(null)
 
 /** display-name. */
 val IncidentTypes.displayName: String?
@@ -190,11 +1119,63 @@ val IncidentTypes.displayName: String?
 val IncidentTypes.id: String?
     get() = id().orElse(null)
 
+/** failed-logins-count. Default: `0`. */
+val MonitorsBruteForceLoginPages.failedLoginsCount: Long?
+    get() = failedLoginsCount().orNull()
+
+/** failed-logins-threshold. Default: `0`. */
+val MonitorsBruteForceLoginPages.failedLoginsThreshold: Long?
+    get() = failedLoginsThreshold().orNull()
+
+/** id. */
+val MonitorsBruteForceLoginPages.id: String?
+    get() = id().orElse(null)
+
+/** login-page-protocol. Default: `http`. */
+val MonitorsBruteForceLoginPages.loginPageProtocol: String?
+    get() = loginPageProtocol().orElse(null)
+
+/** login-page-protocol-enums. */
+val MonitorsBruteForceLoginPages.loginPageProtocolEnums: List<String>?
+    get() = loginPageProtocolEnums().orElse(null)
+
+/** login-page-url. */
+val MonitorsBruteForceLoginPages.loginPageUrl: String?
+    get() = loginPageUrl().orElse(null)
+
+/** login-stress. Default: `0`. */
+val MonitorsBruteForceLoginPages.loginStress: Long?
+    get() = loginStress().orNull()
+
+/** virtual-server-name. */
+val MonitorsBruteForceLoginPages.virtualServerName: String?
+    get() = virtualServerName().orElse(null)
+
+/** id. */
+val MonitorsPolicyBuilderCentralConfigurationAddresses.id: String?
+    get() = id().orElse(null)
+
+/** ip-address. */
+val MonitorsPolicyBuilderCentralConfigurationAddresses.ipAddress: String?
+    get() = ipAddress().orElse(null)
+
+/** is-connected. Default: `false`. */
+val MonitorsPolicyBuilderCentralConfigurationAddresses.isConnected: Boolean?
+    get() = isConnected().orElse(null)
+
+/** port. Default: `0`. */
+val MonitorsPolicyBuilderCentralConfigurationAddresses.port: Long?
+    get() = port().orNull()
+
 /** error-message. */
 val OwaspPolicyScore.errorMessage: String?
     get() = errorMessage().orElse(null)
 
-/** last-update-micros. */
+/** expiration-micros. Default: `9223372036854775807`. */
+val OwaspPolicyScore.expirationMicros: Long?
+    get() = expirationMicros().orNull()
+
+/** last-update-micros. Default: `9223372036854775807`. */
 val OwaspPolicyScore.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
@@ -202,15 +1183,27 @@ val OwaspPolicyScore.lastUpdateMicros: Long?
 val OwaspPolicyScore.policyId: String?
     get() = policyId().orElse(null)
 
-/** policy-score. */
+/** policy-score. Default: `2147483647`. */
 val OwaspPolicyScore.policyScore: Long?
     get() = policyScore().orNull()
 
-/** signature-staging-enabled. */
+/** signature-staging-enabled. Default: `false`. */
 val OwaspPolicyScore.signatureStagingEnabled: Boolean?
     get() = signatureStagingEnabled().orElse(null)
 
-/** last-update-micros. */
+/** enforced-properties. */
+val OwaspPolicySetting.enforcedProperties: List<String>?
+    get() = enforcedProperties().orElse(null)
+
+/** expiration-micros. Default: `9223372036854775807`. */
+val OwaspPolicySetting.expirationMicros: Long?
+    get() = expirationMicros().orNull()
+
+/** ignored-properties. */
+val OwaspPolicySetting.ignoredProperties: List<String>?
+    get() = ignoredProperties().orElse(null)
+
+/** last-update-micros. Default: `9223372036854775807`. */
 val OwaspPolicySetting.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
@@ -1390,6 +2383,26 @@ val PolicyEdit.sections: PartsEdit<PolicySectionEdit>
 val PolicyBuildingDisallowedFiletypes.id: String?
     get() = id().orElse(null)
 
+/** id. */
+val PolicyDiffs.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val PolicyDiffs.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** id. */
+val PolicyGroups.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val PolicyGroups.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** policy-references. */
+val PolicyGroups.policyReferences: List<String>?
+    get() = policyReferences().orElse(null)
+
 /** description. */
 val PolicyTemplates.description: String?
     get() = description().orElse(null)
@@ -1398,17 +2411,29 @@ val PolicyTemplates.description: String?
 val PolicyTemplates.id: String?
     get() = id().orElse(null)
 
-/** is-deprecated. */
+/** is-deprecated. Default: `false`. */
 val PolicyTemplates.isDeprecated: Boolean?
     get() = isDeprecated().orElse(null)
 
-/** policy-type. */
+/** last-update-micros. Default: `0`. */
+val PolicyTemplates.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** policy-type. Default: `security`. */
 val PolicyTemplates.policyType: String?
     get() = policyType().orElse(null)
 
-/** template-type. */
+/** policy-type-enums. */
+val PolicyTemplates.policyTypeEnums: List<String>?
+    get() = policyTypeEnums().orElse(null)
+
+/** template-type. Default: `user-defined`. */
 val PolicyTemplates.templateType: String?
     get() = templateType().orElse(null)
+
+/** template-type-enums. */
+val PolicyTemplates.templateTypeEnums: List<String>?
+    get() = templateTypeEnums().orElse(null)
 
 /** title. */
 val PolicyTemplates.title: String?
@@ -4694,6 +5719,10 @@ val Refinements.groupName: String?
 val Refinements.id: String?
     get() = id().orElse(null)
 
+/** risk. */
+val Refinements.risk: String?
+    get() = risk().orElse(null)
+
 /** title. */
 val Refinements.title: String?
     get() = title().orElse(null)
@@ -4701,6 +5730,22 @@ val Refinements.title: String?
 /** id. */
 val ResponseCodes.id: String?
     get() = id().orElse(null)
+
+/** filter. */
+val SavedFilters.filter: String?
+    get() = filter().orElse(null)
+
+/** filter-kind. */
+val SavedFilters.filterKind: String?
+    get() = filterKind().orElse(null)
+
+/** id. */
+val SavedFilters.id: String?
+    get() = id().orElse(null)
+
+/** order-by. */
+val SavedFilters.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** description. */
 val Sections.description: String?
@@ -4718,19 +5763,23 @@ val Sections.id: String?
 val Sections.inheritanceExceptions: String?
     get() = inheritanceExceptions().orElse(null)
 
-/** is-inheritable. */
+/** is-inheritable. Default: `false`. */
 val Sections.isInheritable: Boolean?
     get() = isInheritable().orElse(null)
 
-/** section-type. */
+/** section-type. Default: `server-technologies`. */
 val Sections.sectionType: String?
     get() = sectionType().orElse(null)
+
+/** section-type-enums. */
+val Sections.sectionTypeEnums: List<String>?
+    get() = sectionTypeEnums().orElse(null)
 
 /** description. */
 val ServerTechnologies.description: String?
     get() = description().orElse(null)
 
-/** has-deception-responses. */
+/** has-deception-responses. Default: `false`. */
 val ServerTechnologies.hasDeceptionResponses: Boolean?
     get() = hasDeceptionResponses().orElse(null)
 
@@ -4738,7 +5787,7 @@ val ServerTechnologies.hasDeceptionResponses: Boolean?
 val ServerTechnologies.id: String?
     get() = id().orElse(null)
 
-/** is-learnable. */
+/** is-learnable. Default: `false`. */
 val ServerTechnologies.isLearnable: Boolean?
     get() = isLearnable().orElse(null)
 
@@ -4936,15 +5985,15 @@ var SignatureSetsEdit.signatures: String
         setSignatures(value)
     }
 
-/** bot-sigs-added. */
+/** bot-sigs-added. Default: `0`. */
 val SignatureStatuses.botSigsAdded: Long?
     get() = botSigsAdded().orNull()
 
-/** bot-sigs-deleted. */
+/** bot-sigs-deleted. Default: `0`. */
 val SignatureStatuses.botSigsDeleted: Long?
     get() = botSigsDeleted().orNull()
 
-/** bot-sigs-updated. */
+/** bot-sigs-updated. Default: `0`. */
 val SignatureStatuses.botSigsUpdated: Long?
     get() = botSigsUpdated().orNull()
 
@@ -4952,7 +6001,7 @@ val SignatureStatuses.botSigsUpdated: Long?
 val SignatureStatuses.id: String?
     get() = id().orElse(null)
 
-/** is-user-defined. */
+/** is-user-defined. Default: `false`. */
 val SignatureStatuses.isUserDefined: Boolean?
     get() = isUserDefined().orElse(null)
 
@@ -4960,43 +6009,47 @@ val SignatureStatuses.isUserDefined: Boolean?
 val SignatureStatuses.loadTime: String?
     get() = loadTime().orElse(null)
 
+/** modified-signatures. */
+val SignatureStatuses.modifiedSignatures: List<String>?
+    get() = modifiedSignatures().orElse(null)
+
 /** readme. */
 val SignatureStatuses.readme: String?
     get() = readme().orElse(null)
 
-/** server-technologies-added. */
+/** server-technologies-added. Default: `0`. */
 val SignatureStatuses.serverTechnologiesAdded: Long?
     get() = serverTechnologiesAdded().orNull()
 
-/** server-technologies-deleted. */
+/** server-technologies-deleted. Default: `0`. */
 val SignatureStatuses.serverTechnologiesDeleted: Long?
     get() = serverTechnologiesDeleted().orNull()
 
-/** server-technologies-updated. */
+/** server-technologies-updated. Default: `0`. */
 val SignatureStatuses.serverTechnologiesUpdated: Long?
     get() = serverTechnologiesUpdated().orNull()
 
-/** sigs-added. */
+/** sigs-added. Default: `0`. */
 val SignatureStatuses.sigsAdded: Long?
     get() = sigsAdded().orNull()
 
-/** sigs-deleted. */
+/** sigs-deleted. Default: `0`. */
 val SignatureStatuses.sigsDeleted: Long?
     get() = sigsDeleted().orNull()
 
-/** sigs-total. */
+/** sigs-total. Default: `0`. */
 val SignatureStatuses.sigsTotal: Long?
     get() = sigsTotal().orNull()
 
-/** sigs-updated. */
+/** sigs-updated. Default: `0`. */
 val SignatureStatuses.sigsUpdated: Long?
     get() = sigsUpdated().orNull()
 
-/** sigs-updated-major. */
+/** sigs-updated-major. Default: `0`. */
 val SignatureStatuses.sigsUpdatedMajor: Long?
     get() = sigsUpdatedMajor().orNull()
 
-/** sigs-updated-minor. */
+/** sigs-updated-minor. Default: `0`. */
 val SignatureStatuses.sigsUpdatedMinor: Long?
     get() = sigsUpdatedMinor().orNull()
 
@@ -5004,15 +6057,31 @@ val SignatureStatuses.sigsUpdatedMinor: Long?
 val SignatureStatuses.tag: String?
     get() = tag().orElse(null)
 
+/** tag-policy. */
+val SignatureStatuses.tagPolicy: String?
+    get() = tagPolicy().orElse(null)
+
 /** timestamp. */
 val SignatureStatuses.timestamp: String?
     get() = timestamp().orElse(null)
+
+/** update-mode. Default: `Scheduled`. */
+val SignatureStatuses.updateMode: String?
+    get() = updateMode().orElse(null)
+
+/** update-mode-enums. */
+val SignatureStatuses.updateModeEnums: List<String>?
+    get() = updateModeEnums().orElse(null)
+
+/** updated-by. */
+val SignatureStatuses.updatedBy: String?
+    get() = updatedBy().orElse(null)
 
 /** display-name. */
 val SignatureSystemGroups.displayName: String?
     get() = displayName().orElse(null)
 
-/** display-order. */
+/** display-order. Default: `0`. */
 val SignatureSystemGroups.displayOrder: Long?
     get() = displayOrder().orNull()
 
@@ -5140,7 +6209,7 @@ var SignaturesEdit.rule: String
         setRule(value)
     }
 
-/** allow-microservice-override. */
+/** allow-microservice-override. Default: `true`. */
 val SubViolationsEvasions.allowMicroserviceOverride: Boolean?
     get() = allowMicroserviceOverride().orElse(null)
 
@@ -5164,7 +6233,7 @@ val SubViolationsEvasions.id: String?
 val SubViolationsEvasions.risk: String?
     get() = risk().orElse(null)
 
-/** allow-microservice-override. */
+/** allow-microservice-override. Default: `true`. */
 val SubViolationsHttpProtocols.allowMicroserviceOverride: Boolean?
     get() = allowMicroserviceOverride().orElse(null)
 
@@ -5208,6 +6277,42 @@ val SubViolationsWebServicesSecurities.id: String?
 val SubViolationsWebServicesSecurities.risk: String?
     get() = risk().orElse(null)
 
+/** id. */
+val Tags.id: String?
+    get() = id().orElse(null)
+
+/** end-time. */
+val TasksApiProtectionProfileConfig.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksApiProtectionProfileConfig.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** id. */
+val TasksApiProtectionProfileConfig.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksApiProtectionProfileConfig.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** policy-name. */
+val TasksApiProtectionProfileConfig.policyName: String?
+    get() = policyName().orElse(null)
+
+/** start-time. */
+val TasksApiProtectionProfileConfig.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksApiProtectionProfileConfig.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksApiProtectionProfileConfig.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
 /** end-time. */
 val TasksApplyPolicy.endTime: String?
     get() = endTime().orElse(null)
@@ -5224,13 +6329,169 @@ val TasksApplyPolicy.id: String?
 val TasksApplyPolicy.startTime: String?
     get() = startTime().orElse(null)
 
-/** status. */
+/** status. Default: `NEW`. */
 val TasksApplyPolicy.status: String?
     get() = status().orElse(null)
+
+/** status-enums. */
+val TasksApplyPolicy.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksApplyServerTechnologies.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksApplyServerTechnologies.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** get-messages-only. Default: `false`. */
+val TasksApplyServerTechnologies.getMessagesOnly: Boolean?
+    get() = getMessagesOnly().orElse(null)
+
+/** id. */
+val TasksApplyServerTechnologies.id: String?
+    get() = id().orElse(null)
+
+/** include-implied-server-technologies. Default: `true`. */
+val TasksApplyServerTechnologies.includeImpliedServerTechnologies: Boolean?
+    get() = includeImpliedServerTechnologies().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksApplyServerTechnologies.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** server-technology-references. */
+val TasksApplyServerTechnologies.serverTechnologyReferences: List<String>?
+    get() = serverTechnologyReferences().orElse(null)
+
+/** start-time. */
+val TasksApplyServerTechnologies.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksApplyServerTechnologies.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksApplyServerTechnologies.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksAssociateIdlFilesToGraphqlProfile.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksAssociateIdlFilesToGraphqlProfile.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** id. */
+val TasksAssociateIdlFilesToGraphqlProfile.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksAssociateIdlFilesToGraphqlProfile.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksAssociateIdlFilesToGraphqlProfile.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksAssociateIdlFilesToGraphqlProfile.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksAssociateIdlFilesToGraphqlProfile.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksAssociateJsonValidationFilesToJsonProfile.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksAssociateJsonValidationFilesToJsonProfile.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** follow-schema-links. Default: `true`. */
+val TasksAssociateJsonValidationFilesToJsonProfile.followSchemaLinks: Boolean?
+    get() = followSchemaLinks().orElse(null)
+
+/** id. */
+val TasksAssociateJsonValidationFilesToJsonProfile.id: String?
+    get() = id().orElse(null)
+
+/** json-validation-files. */
+val TasksAssociateJsonValidationFilesToJsonProfile.jsonValidationFiles: List<String>?
+    get() = jsonValidationFiles().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksAssociateJsonValidationFilesToJsonProfile.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksAssociateJsonValidationFilesToJsonProfile.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksAssociateJsonValidationFilesToJsonProfile.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksAssociateJsonValidationFilesToJsonProfile.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksAssociateXmlValidationFilesToXmlProfile.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksAssociateXmlValidationFilesToXmlProfile.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** follow-schema-links. Default: `true`. */
+val TasksAssociateXmlValidationFilesToXmlProfile.followSchemaLinks: Boolean?
+    get() = followSchemaLinks().orElse(null)
+
+/** id. */
+val TasksAssociateXmlValidationFilesToXmlProfile.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksAssociateXmlValidationFilesToXmlProfile.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksAssociateXmlValidationFilesToXmlProfile.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksAssociateXmlValidationFilesToXmlProfile.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksAssociateXmlValidationFilesToXmlProfile.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** xml-validation-files. */
+val TasksAssociateXmlValidationFilesToXmlProfile.xmlValidationFiles: List<String>?
+    get() = xmlValidationFiles().orElse(null)
+
+/** asm-bulk-deploy-file. */
+val TasksBulk.asmBulkDeployFile: String?
+    get() = asmBulkDeployFile().orElse(null)
+
+/** bulk-deploy-file. */
+val TasksBulk.bulkDeployFile: String?
+    get() = bulkDeployFile().orElse(null)
 
 /** end-time. */
 val TasksBulk.endTime: String?
     get() = endTime().orElse(null)
+
+/** errors. */
+val TasksBulk.errors: List<String>?
+    get() = errors().orElse(null)
 
 /** execution-start-time. */
 val TasksBulk.executionStartTime: String?
@@ -5244,25 +6505,1237 @@ val TasksBulk.id: String?
 val TasksBulk.startTime: String?
     get() = startTime().orElse(null)
 
-/** status. */
+/** status. Default: `NEW`. */
 val TasksBulk.status: String?
     get() = status().orElse(null)
 
-/** timeout-seconds. */
+/** status-enums. */
+val TasksBulk.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** timeout-seconds. Default: `0`. */
 val TasksBulk.timeoutSeconds: Long?
     get() = timeoutSeconds().orNull()
 
-/** transaction. */
+/** transaction. Default: `true`. */
 val TasksBulk.transaction: Boolean?
     get() = transaction().orElse(null)
 
-/** allow-session-tracking. */
+/** end-time. */
+val TasksCheckSignatures.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksCheckSignatures.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** id. */
+val TasksCheckSignatures.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksCheckSignatures.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksCheckSignatures.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksCheckSignatures.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksCheckSignatures.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksCheckThreatCampaigns.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksCheckThreatCampaigns.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** id. */
+val TasksCheckThreatCampaigns.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksCheckThreatCampaigns.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksCheckThreatCampaigns.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksCheckThreatCampaigns.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksCheckThreatCampaigns.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksExportDataProtection.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksExportDataProtection.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** filename. */
+val TasksExportDataProtection.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val TasksExportDataProtection.id: String?
+    get() = id().orElse(null)
+
+/** inline. Default: `false`. */
+val TasksExportDataProtection.inline: Boolean?
+    get() = inline().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksExportDataProtection.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksExportDataProtection.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksExportDataProtection.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksExportDataProtection.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksExportPolicy.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksExportPolicy.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** export-suggestions. Default: `false`. */
+val TasksExportPolicy.exportSuggestions: Boolean?
+    get() = exportSuggestions().orElse(null)
+
+/** filename. */
+val TasksExportPolicy.filename: String?
+    get() = filename().orElse(null)
+
+/** format. Default: `xml`. */
+val TasksExportPolicy.format: String?
+    get() = format().orElse(null)
+
+/** format-enums. */
+val TasksExportPolicy.formatEnums: List<String>?
+    get() = formatEnums().orElse(null)
+
+/** id. */
+val TasksExportPolicy.id: String?
+    get() = id().orElse(null)
+
+/** include-vulnerability-assessment-configuration-and-data. Default: `true`. */
+val TasksExportPolicy.includeVulnerabilityAssessmentConfigurationAndData: Boolean?
+    get() = includeVulnerabilityAssessmentConfigurationAndData().orElse(null)
+
+/** inline. Default: `false`. */
+val TasksExportPolicy.inline: Boolean?
+    get() = inline().orElse(null)
+
+/** is-base64. Default: `false`. */
+val TasksExportPolicy.isBase64: Boolean?
+    get() = isBase64().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksExportPolicy.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** minimal. Default: `false`. */
+val TasksExportPolicy.minimal: Boolean?
+    get() = minimal().orElse(null)
+
+/** start-time. */
+val TasksExportPolicy.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksExportPolicy.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksExportPolicy.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksExportPolicyTemplate.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksExportPolicyTemplate.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** filename. */
+val TasksExportPolicyTemplate.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val TasksExportPolicyTemplate.id: String?
+    get() = id().orElse(null)
+
+/** inline. Default: `false`. */
+val TasksExportPolicyTemplate.inline: Boolean?
+    get() = inline().orElse(null)
+
+/** is-base64. Default: `false`. */
+val TasksExportPolicyTemplate.isBase64: Boolean?
+    get() = isBase64().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksExportPolicyTemplate.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksExportPolicyTemplate.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksExportPolicyTemplate.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksExportPolicyTemplate.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksExportRequests.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksExportRequests.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** filename. */
+val TasksExportRequests.filename: String?
+    get() = filename().orElse(null)
+
+/** filter. */
+val TasksExportRequests.filter: String?
+    get() = filter().orElse(null)
+
+/** id. */
+val TasksExportRequests.id: String?
+    get() = id().orElse(null)
+
+/** inline. Default: `false`. */
+val TasksExportRequests.inline: Boolean?
+    get() = inline().orElse(null)
+
+/** is-base64. Default: `false`. */
+val TasksExportRequests.isBase64: Boolean?
+    get() = isBase64().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksExportRequests.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** order-by. */
+val TasksExportRequests.orderBy: String?
+    get() = orderBy().orElse(null)
+
+/** start-time. */
+val TasksExportRequests.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksExportRequests.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksExportRequests.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksExportSignatures.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksExportSignatures.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** filename. */
+val TasksExportSignatures.filename: String?
+    get() = filename().orElse(null)
+
+/** format. Default: `xml`. */
+val TasksExportSignatures.format: String?
+    get() = format().orElse(null)
+
+/** format-enums. */
+val TasksExportSignatures.formatEnums: List<String>?
+    get() = formatEnums().orElse(null)
+
+/** id. */
+val TasksExportSignatures.id: String?
+    get() = id().orElse(null)
+
+/** inline. Default: `false`. */
+val TasksExportSignatures.inline: Boolean?
+    get() = inline().orElse(null)
+
+/** is-base64. Default: `false`. */
+val TasksExportSignatures.isBase64: Boolean?
+    get() = isBase64().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksExportSignatures.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** signatures-filter. */
+val TasksExportSignatures.signaturesFilter: String?
+    get() = signaturesFilter().orElse(null)
+
+/** start-time. */
+val TasksExportSignatures.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksExportSignatures.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksExportSignatures.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** tag. */
+val TasksExportSignatures.tag: String?
+    get() = tag().orElse(null)
+
+/** end-time. */
+val TasksExportSuggestions.endTime: String?
+    get() = endTime().orElse(null)
+
+/** filename. */
+val TasksExportSuggestions.filename: String?
+    get() = filename().orElse(null)
+
+/** filter. */
+val TasksExportSuggestions.filter: String?
+    get() = filter().orElse(null)
+
+/** id. */
+val TasksExportSuggestions.id: String?
+    get() = id().orElse(null)
+
+/** inline. Default: `false`. */
+val TasksExportSuggestions.inline: Boolean?
+    get() = inline().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksExportSuggestions.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksExportSuggestions.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksExportSuggestions.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksExportSuggestions.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksExportToFile.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksExportToFile.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** filename. */
+val TasksExportToFile.filename: String?
+    get() = filename().orElse(null)
+
+/** filter. */
+val TasksExportToFile.filter: String?
+    get() = filter().orElse(null)
+
+/** id. */
+val TasksExportToFile.id: String?
+    get() = id().orElse(null)
+
+/** inline. Default: `false`. */
+val TasksExportToFile.inline: Boolean?
+    get() = inline().orElse(null)
+
+/** is-base64. Default: `false`. */
+val TasksExportToFile.isBase64: Boolean?
+    get() = isBase64().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksExportToFile.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** order-by. */
+val TasksExportToFile.orderBy: String?
+    get() = orderBy().orElse(null)
+
+/** rest-path. */
+val TasksExportToFile.restPath: String?
+    get() = restPath().orElse(null)
+
+/** rest-path-enums. */
+val TasksExportToFile.restPathEnums: List<String>?
+    get() = restPathEnums().orElse(null)
+
+/** start-time. */
+val TasksExportToFile.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksExportToFile.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksExportToFile.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksGetVulnerabilityAssessmentSubscriptions.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksGetVulnerabilityAssessmentSubscriptions.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** id. */
+val TasksGetVulnerabilityAssessmentSubscriptions.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksGetVulnerabilityAssessmentSubscriptions.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksGetVulnerabilityAssessmentSubscriptions.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksGetVulnerabilityAssessmentSubscriptions.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksGetVulnerabilityAssessmentSubscriptions.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** certificate-name. */
+val TasksImportCertificate.certificateName: String?
+    get() = certificateName().orElse(null)
+
+/** certificate-type. Default: `client`. */
+val TasksImportCertificate.certificateType: String?
+    get() = certificateType().orElse(null)
+
+/** certificate-type-enums. */
+val TasksImportCertificate.certificateTypeEnums: List<String>?
+    get() = certificateTypeEnums().orElse(null)
+
+/** end-time. */
+val TasksImportCertificate.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksImportCertificate.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** file. */
+val TasksImportCertificate.file: String?
+    get() = file().orElse(null)
+
+/** filename. */
+val TasksImportCertificate.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val TasksImportCertificate.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksImportCertificate.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** save-expired-or-untrusted-certificate. Default: `false`. */
+val TasksImportCertificate.saveExpiredOrUntrustedCertificate: Boolean?
+    get() = saveExpiredOrUntrustedCertificate().orElse(null)
+
+/** start-time. */
+val TasksImportCertificate.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksImportCertificate.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksImportCertificate.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** algorithm-selection. */
+val TasksImportDataProtection.algorithmSelection: List<String>?
+    get() = algorithmSelection().orElse(null)
+
+/** end-time. */
+val TasksImportDataProtection.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksImportDataProtection.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** file. */
+val TasksImportDataProtection.file: String?
+    get() = file().orElse(null)
+
+/** filename. */
+val TasksImportDataProtection.filename: String?
+    get() = filename().orElse(null)
+
+/** grace-accepting-interval-in-minutes. Default: `2880`. */
+val TasksImportDataProtection.graceAcceptingIntervalInMinutes: Long?
+    get() = graceAcceptingIntervalInMinutes().orNull()
+
+/** grace-signing-interval-in-minutes. Default: `30`. */
+val TasksImportDataProtection.graceSigningIntervalInMinutes: Long?
+    get() = graceSigningIntervalInMinutes().orNull()
+
+/** id. */
+val TasksImportDataProtection.id: String?
+    get() = id().orElse(null)
+
+/** import-text. */
+val TasksImportDataProtection.importText: String?
+    get() = importText().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksImportDataProtection.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksImportDataProtection.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksImportDataProtection.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksImportDataProtection.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** api-content-format. Default: `json`. */
+val TasksImportOpenApi.apiContentFormat: String?
+    get() = apiContentFormat().orElse(null)
+
+/** api-content-format-enums. */
+val TasksImportOpenApi.apiContentFormatEnums: List<String>?
+    get() = apiContentFormatEnums().orElse(null)
+
+/** api-type. Default: `swagger`. */
+val TasksImportOpenApi.apiType: String?
+    get() = apiType().orElse(null)
+
+/** api-type-enums. */
+val TasksImportOpenApi.apiTypeEnums: List<String>?
+    get() = apiTypeEnums().orElse(null)
+
+/** application-language. Default: `utf-8`. */
+val TasksImportOpenApi.applicationLanguage: String?
+    get() = applicationLanguage().orElse(null)
+
+/** application-language-enums. */
+val TasksImportOpenApi.applicationLanguageEnums: List<String>?
+    get() = applicationLanguageEnums().orElse(null)
+
+/** end-time. */
+val TasksImportOpenApi.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksImportOpenApi.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** file. */
+val TasksImportOpenApi.file: String?
+    get() = file().orElse(null)
+
+/** filename. */
+val TasksImportOpenApi.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val TasksImportOpenApi.id: String?
+    get() = id().orElse(null)
+
+/** is-base64. Default: `false`. */
+val TasksImportOpenApi.isBase64: Boolean?
+    get() = isBase64().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksImportOpenApi.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** policy-description. */
+val TasksImportOpenApi.policyDescription: String?
+    get() = policyDescription().orElse(null)
+
+/** policy-name. */
+val TasksImportOpenApi.policyName: String?
+    get() = policyName().orElse(null)
+
+/** start-time. */
+val TasksImportOpenApi.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksImportOpenApi.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksImportOpenApi.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** username. */
+val TasksImportOpenApi.username: String?
+    get() = username().orElse(null)
+
+/** application-language-enums. */
+val TasksImportPolicy.applicationLanguageEnums: List<String>?
+    get() = applicationLanguageEnums().orElse(null)
+
+/** end-time. */
+val TasksImportPolicy.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksImportPolicy.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** file. */
+val TasksImportPolicy.file: String?
+    get() = file().orElse(null)
+
+/** filename. */
+val TasksImportPolicy.filename: String?
+    get() = filename().orElse(null)
+
+/** get-policy-attributes-only. Default: `false`. */
+val TasksImportPolicy.getPolicyAttributesOnly: Boolean?
+    get() = getPolicyAttributesOnly().orElse(null)
+
+/** id. */
+val TasksImportPolicy.id: String?
+    get() = id().orElse(null)
+
+/** is-base64. Default: `false`. */
+val TasksImportPolicy.isBase64: Boolean?
+    get() = isBase64().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksImportPolicy.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** policy-description. */
+val TasksImportPolicy.policyDescription: String?
+    get() = policyDescription().orElse(null)
+
+/** policy-type. Default: `parent`. */
+val TasksImportPolicy.policyType: String?
+    get() = policyType().orElse(null)
+
+/** policy-type-enums. */
+val TasksImportPolicy.policyTypeEnums: List<String>?
+    get() = policyTypeEnums().orElse(null)
+
+/** retain-inheritance-settings. Default: `false`. */
+val TasksImportPolicy.retainInheritanceSettings: Boolean?
+    get() = retainInheritanceSettings().orElse(null)
+
+/** start-time. */
+val TasksImportPolicy.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksImportPolicy.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksImportPolicy.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** description. */
+val TasksImportPolicyTemplate.description: String?
+    get() = description().orElse(null)
+
+/** end-time. */
+val TasksImportPolicyTemplate.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksImportPolicyTemplate.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** file. */
+val TasksImportPolicyTemplate.file: String?
+    get() = file().orElse(null)
+
+/** filename. */
+val TasksImportPolicyTemplate.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val TasksImportPolicyTemplate.id: String?
+    get() = id().orElse(null)
+
+/** is-base64. Default: `false`. */
+val TasksImportPolicyTemplate.isBase64: Boolean?
+    get() = isBase64().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksImportPolicyTemplate.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksImportPolicyTemplate.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksImportPolicyTemplate.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksImportPolicyTemplate.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** title. */
+val TasksImportPolicyTemplate.title: String?
+    get() = title().orElse(null)
+
+/** domain-names. */
+val TasksImportVulnerabilities.domainNames: List<String>?
+    get() = domainNames().orElse(null)
+
+/** end-time. */
+val TasksImportVulnerabilities.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksImportVulnerabilities.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** file. */
+val TasksImportVulnerabilities.file: String?
+    get() = file().orElse(null)
+
+/** filename. */
+val TasksImportVulnerabilities.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val TasksImportVulnerabilities.id: String?
+    get() = id().orElse(null)
+
+/** import-all-domain-names. Default: `false`. */
+val TasksImportVulnerabilities.importAllDomainNames: Boolean?
+    get() = importAllDomainNames().orElse(null)
+
+/** is-base64. Default: `false`. */
+val TasksImportVulnerabilities.isBase64: Boolean?
+    get() = isBase64().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksImportVulnerabilities.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** only-get-domain-names. Default: `false`. */
+val TasksImportVulnerabilities.onlyGetDomainNames: Boolean?
+    get() = onlyGetDomainNames().orElse(null)
+
+/** scan-id. */
+val TasksImportVulnerabilities.scanId: String?
+    get() = scanId().orElse(null)
+
+/** start-time. */
+val TasksImportVulnerabilities.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksImportVulnerabilities.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksImportVulnerabilities.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** subscription-id. */
+val TasksImportVulnerabilities.subscriptionId: String?
+    get() = subscriptionId().orElse(null)
+
+/** end-time. */
+val TasksInitiateVulnerabilityAssessment.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksInitiateVulnerabilityAssessment.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** id. */
+val TasksInitiateVulnerabilityAssessment.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksInitiateVulnerabilityAssessment.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksInitiateVulnerabilityAssessment.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksInitiateVulnerabilityAssessment.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksInitiateVulnerabilityAssessment.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** subscription-id. */
+val TasksInitiateVulnerabilityAssessment.subscriptionId: String?
+    get() = subscriptionId().orElse(null)
+
+/** end-time. */
+val TasksPolicyDiff.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksPolicyDiff.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** id. */
+val TasksPolicyDiff.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksPolicyDiff.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksPolicyDiff.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksPolicyDiff.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksPolicyDiff.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** add-missing-entities-to-first. Default: `false`. */
+val TasksPolicyMerge.addMissingEntitiesToFirst: Boolean?
+    get() = addMissingEntitiesToFirst().orElse(null)
+
+/** add-missing-entities-to-second. Default: `false`. */
+val TasksPolicyMerge.addMissingEntitiesToSecond: Boolean?
+    get() = addMissingEntitiesToSecond().orElse(null)
+
+/** end-time. */
+val TasksPolicyMerge.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksPolicyMerge.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** handle-common-entities. Default: `ignore`. */
+val TasksPolicyMerge.handleCommonEntities: String?
+    get() = handleCommonEntities().orElse(null)
+
+/** handle-common-entities-enums. */
+val TasksPolicyMerge.handleCommonEntitiesEnums: List<String>?
+    get() = handleCommonEntitiesEnums().orElse(null)
+
+/** id. */
+val TasksPolicyMerge.id: String?
+    get() = id().orElse(null)
+
+/** item-filter. */
+val TasksPolicyMerge.itemFilter: String?
+    get() = itemFilter().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksPolicyMerge.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksPolicyMerge.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksPolicyMerge.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksPolicyMerge.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksResolveVulnerabilities.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksResolveVulnerabilities.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** get-pre-resolve-messages. Default: `false`. */
+val TasksResolveVulnerabilities.getPreResolveMessages: Boolean?
+    get() = getPreResolveMessages().orElse(null)
+
+/** id. */
+val TasksResolveVulnerabilities.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksResolveVulnerabilities.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** stage-vulnerabilities. Default: `false`. */
+val TasksResolveVulnerabilities.stageVulnerabilities: Boolean?
+    get() = stageVulnerabilities().orElse(null)
+
+/** start-time. */
+val TasksResolveVulnerabilities.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksResolveVulnerabilities.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksResolveVulnerabilities.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** vulnerability-references. */
+val TasksResolveVulnerabilities.vulnerabilityReferences: List<String>?
+    get() = vulnerabilityReferences().orElse(null)
+
+/** end-time. */
+val TasksTerminateVulnerabilityAssessment.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksTerminateVulnerabilityAssessment.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** id. */
+val TasksTerminateVulnerabilityAssessment.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksTerminateVulnerabilityAssessment.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksTerminateVulnerabilityAssessment.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksTerminateVulnerabilityAssessment.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksTerminateVulnerabilityAssessment.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** end-time. */
+val TasksUpdateEnforcer.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksUpdateEnforcer.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** id. */
+val TasksUpdateEnforcer.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksUpdateEnforcer.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksUpdateEnforcer.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksUpdateEnforcer.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksUpdateEnforcer.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** allow-older-timestamp. Default: `false`. */
+val TasksUpdateSignatures.allowOlderTimestamp: Boolean?
+    get() = allowOlderTimestamp().orElse(null)
+
+/** end-time. */
+val TasksUpdateSignatures.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksUpdateSignatures.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** file. */
+val TasksUpdateSignatures.file: String?
+    get() = file().orElse(null)
+
+/** filename. */
+val TasksUpdateSignatures.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val TasksUpdateSignatures.id: String?
+    get() = id().orElse(null)
+
+/** is-base64. Default: `false`. */
+val TasksUpdateSignatures.isBase64: Boolean?
+    get() = isBase64().orElse(null)
+
+/** is-user-defined. Default: `false`. */
+val TasksUpdateSignatures.isUserDefined: Boolean?
+    get() = isUserDefined().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksUpdateSignatures.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksUpdateSignatures.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksUpdateSignatures.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksUpdateSignatures.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** allow-older-timestamp. Default: `false`. */
+val TasksUpdateThreatCampaigns.allowOlderTimestamp: Boolean?
+    get() = allowOlderTimestamp().orElse(null)
+
+/** end-time. */
+val TasksUpdateThreatCampaigns.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksUpdateThreatCampaigns.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** file. */
+val TasksUpdateThreatCampaigns.file: String?
+    get() = file().orElse(null)
+
+/** filename. */
+val TasksUpdateThreatCampaigns.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val TasksUpdateThreatCampaigns.id: String?
+    get() = id().orElse(null)
+
+/** is-base64. Default: `false`. */
+val TasksUpdateThreatCampaigns.isBase64: Boolean?
+    get() = isBase64().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val TasksUpdateThreatCampaigns.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** start-time. */
+val TasksUpdateThreatCampaigns.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. Default: `NEW`. */
+val TasksUpdateThreatCampaigns.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val TasksUpdateThreatCampaigns.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** id. */
+val ThreatCampaignStatuses.id: String?
+    get() = id().orElse(null)
+
+/** load-time. */
+val ThreatCampaignStatuses.loadTime: String?
+    get() = loadTime().orElse(null)
+
+/** modified-threat-campaigns. */
+val ThreatCampaignStatuses.modifiedThreatCampaigns: List<String>?
+    get() = modifiedThreatCampaigns().orElse(null)
+
+/** threat-campaigns-added. Default: `0`. */
+val ThreatCampaignStatuses.threatCampaignsAdded: Long?
+    get() = threatCampaignsAdded().orNull()
+
+/** threat-campaigns-deleted. Default: `0`. */
+val ThreatCampaignStatuses.threatCampaignsDeleted: Long?
+    get() = threatCampaignsDeleted().orNull()
+
+/** threat-campaigns-total. Default: `0`. */
+val ThreatCampaignStatuses.threatCampaignsTotal: Long?
+    get() = threatCampaignsTotal().orNull()
+
+/** threat-campaigns-updated. Default: `0`. */
+val ThreatCampaignStatuses.threatCampaignsUpdated: Long?
+    get() = threatCampaignsUpdated().orNull()
+
+/** timestamp. */
+val ThreatCampaignStatuses.timestamp: String?
+    get() = timestamp().orElse(null)
+
+/** update-mode. Default: `Scheduled`. */
+val ThreatCampaignStatuses.updateMode: String?
+    get() = updateMode().orElse(null)
+
+/** update-mode-enums. */
+val ThreatCampaignStatuses.updateModeEnums: List<String>?
+    get() = updateModeEnums().orElse(null)
+
+/** updated-by. */
+val ThreatCampaignStatuses.updatedBy: String?
+    get() = updatedBy().orElse(null)
+
+/** collateral-damage. */
+val ThreatCampaigns.collateralDamage: String?
+    get() = collateralDamage().orElse(null)
+
+/** description. */
+val ThreatCampaigns.description: String?
+    get() = description().orElse(null)
+
+/** display-name. */
+val ThreatCampaigns.displayName: String?
+    get() = displayName().orElse(null)
+
+/** first-observed. */
+val ThreatCampaigns.firstObserved: String?
+    get() = firstObserved().orElse(null)
+
+/** id. */
+val ThreatCampaigns.id: String?
+    get() = id().orElse(null)
+
+/** intent. */
+val ThreatCampaigns.intent: String?
+    get() = intent().orElse(null)
+
+/** last-observed. */
+val ThreatCampaigns.lastObserved: String?
+    get() = lastObserved().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val ThreatCampaigns.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** malwares. */
+val ThreatCampaigns.malwares: List<String>?
+    get() = malwares().orElse(null)
+
+/** payload-analysis. */
+val ThreatCampaigns.payloadAnalysis: String?
+    get() = payloadAnalysis().orElse(null)
+
+/** payload-tactics. */
+val ThreatCampaigns.payloadTactics: String?
+    get() = payloadTactics().orElse(null)
+
+/** prevention. */
+val ThreatCampaigns.prevention: String?
+    get() = prevention().orElse(null)
+
+/** references. */
+val ThreatCampaigns.references: List<String>?
+    get() = references().orElse(null)
+
+/** remediation. */
+val ThreatCampaigns.remediation: String?
+    get() = remediation().orElse(null)
+
+/** risk. Default: `high`. */
+val ThreatCampaigns.risk: String?
+    get() = risk().orElse(null)
+
+/** risk-enums. */
+val ThreatCampaigns.riskEnums: List<String>?
+    get() = riskEnums().orElse(null)
+
+/** source-datetime. */
+val ThreatCampaigns.sourceDatetime: String?
+    get() = sourceDatetime().orElse(null)
+
+/** status. Default: `active`. */
+val ThreatCampaigns.status: String?
+    get() = status().orElse(null)
+
+/** status-enums. */
+val ThreatCampaigns.statusEnums: List<String>?
+    get() = statusEnums().orElse(null)
+
+/** system. */
+val ThreatCampaigns.system: List<String>?
+    get() = system().orElse(null)
+
+/** target-info. */
+val ThreatCampaigns.targetInfo: String?
+    get() = targetInfo().orElse(null)
+
+/** threat-actor-description. */
+val ThreatCampaigns.threatActorDescription: String?
+    get() = threatActorDescription().orElse(null)
+
+/** threat-actor-name. */
+val ThreatCampaigns.threatActorName: String?
+    get() = threatActorName().orElse(null)
+
+/** allow-session-tracking. Default: `true`. */
 val Violations.allowSessionTracking: Boolean?
     get() = allowSessionTracking().orElse(null)
 
-/** allow-violation-access. */
+/** allow-session-tracking-enums. */
+val Violations.allowSessionTrackingEnums: List<String>?
+    get() = allowSessionTrackingEnums().orElse(null)
+
+/** allow-violation-access. Default: `true`. */
 val Violations.allowViolationAccess: Boolean?
     get() = allowViolationAccess().orElse(null)
+
+/** deleted-datetime. */
+val Violations.deletedDatetime: String?
+    get() = deletedDatetime().orElse(null)
 
 /** description. */
 val Violations.description: String?
@@ -5276,7 +7749,11 @@ val Violations.examples: String?
 val Violations.id: String?
     get() = id().orElse(null)
 
-/** is-user-defined. */
+/** is-deleted. Default: `false`. */
+val Violations.isDeleted: Boolean?
+    get() = isDeleted().orElse(null)
+
+/** is-user-defined. Default: `false`. */
 val Violations.isUserDefined: Boolean?
     get() = isUserDefined().orElse(null)
 
@@ -5284,17 +7761,25 @@ val Violations.isUserDefined: Boolean?
 val Violations.risk: String?
     get() = risk().orElse(null)
 
-/** severity. */
+/** severity. Default: `emergency`. */
 val Violations.severity: String?
     get() = severity().orElse(null)
+
+/** severity-enums. */
+val Violations.severityEnums: List<String>?
+    get() = severityEnums().orElse(null)
 
 /** title. */
 val Violations.title: String?
     get() = title().orElse(null)
 
-/** type. */
+/** type. Default: `none`. */
 val Violations.type: String?
     get() = type().orElse(null)
+
+/** type-enums. */
+val Violations.typeEnums: List<String>?
+    get() = typeEnums().orElse(null)
 
 /** id. */
 val VirtualServerProfiles.id: String?
@@ -5304,9 +7789,13 @@ val VirtualServerProfiles.id: String?
 val VirtualServerProfiles.profileName: String?
     get() = profileName().orElse(null)
 
-/** profile-type. */
+/** profile-type. Default: `ipip`. */
 val VirtualServerProfiles.profileType: String?
     get() = profileType().orElse(null)
+
+/** profile-type-enums. */
+val VirtualServerProfiles.profileTypeEnums: List<String>?
+    get() = profileTypeEnums().orElse(null)
 
 /** virtual-server-name. */
 val VirtualServerProfiles.virtualServerName: String?

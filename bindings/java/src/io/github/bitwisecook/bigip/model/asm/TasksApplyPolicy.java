@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -81,7 +82,7 @@ public final class TasksApplyPolicy extends TypedObject implements Named<TasksAp
     }
 
     /**
-     * status.
+     * status. Default: <code>NEW</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -89,5 +90,16 @@ public final class TasksApplyPolicy extends TypedObject implements Named<TasksAp
      */
     public Optional<String> status() {
         return readText("status");
+    }
+
+    /**
+     * status-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> statusEnums() {
+        return readList("status-enums", text -> text);
     }
 }

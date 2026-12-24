@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -37,7 +38,7 @@ public final class Violations extends TypedObject implements Named<Violations> {
     }
 
     /**
-     * allow-session-tracking.
+     * allow-session-tracking. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -48,7 +49,18 @@ public final class Violations extends TypedObject implements Named<Violations> {
     }
 
     /**
-     * allow-violation-access.
+     * allow-session-tracking-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> allowSessionTrackingEnums() {
+        return readList("allow-session-tracking-enums", text -> text);
+    }
+
+    /**
+     * allow-violation-access. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -56,6 +68,17 @@ public final class Violations extends TypedObject implements Named<Violations> {
      */
     public Optional<Boolean> allowViolationAccess() {
         return readFlag("allow-violation-access");
+    }
+
+    /**
+     * deleted-datetime.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deletedDatetime() {
+        return readText("deleted-datetime");
     }
 
     /**
@@ -92,7 +115,18 @@ public final class Violations extends TypedObject implements Named<Violations> {
     }
 
     /**
-     * is-user-defined.
+     * is-deleted. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isDeleted() {
+        return readFlag("is-deleted");
+    }
+
+    /**
+     * is-user-defined. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -114,7 +148,7 @@ public final class Violations extends TypedObject implements Named<Violations> {
     }
 
     /**
-     * severity.
+     * severity. Default: <code>emergency</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -122,6 +156,17 @@ public final class Violations extends TypedObject implements Named<Violations> {
      */
     public Optional<String> severity() {
         return readText("severity");
+    }
+
+    /**
+     * severity-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> severityEnums() {
+        return readList("severity-enums", text -> text);
     }
 
     /**
@@ -136,7 +181,7 @@ public final class Violations extends TypedObject implements Named<Violations> {
     }
 
     /**
-     * type.
+     * type. Default: <code>none</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -144,5 +189,16 @@ public final class Violations extends TypedObject implements Named<Violations> {
      */
     public Optional<String> type() {
         return readText("type");
+    }
+
+    /**
+     * type-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> typeEnums() {
+        return readList("type-enums", text -> text);
     }
 }

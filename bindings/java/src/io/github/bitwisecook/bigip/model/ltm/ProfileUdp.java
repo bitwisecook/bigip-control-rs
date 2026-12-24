@@ -10,7 +10,9 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -45,19 +47,32 @@ public final class ProfileUdp extends TypedObject implements Named<ProfileUdp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowNoPayload() {
-        return readText("allow-no-payload");
+    public Optional<Boolean> allowNoPayload() {
+        return readFlag("allow-no-payload");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -89,8 +104,8 @@ public final class ProfileUdp extends TypedObject implements Named<ProfileUdp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> datagramLoadBalancing() {
-        return readText("datagram-load-balancing");
+    public Optional<Boolean> datagramLoadBalancing() {
+        return readFlag("datagram-load-balancing");
     }
 
     /**
@@ -133,8 +148,8 @@ public final class ProfileUdp extends TypedObject implements Named<ProfileUdp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> idleTimeout() {
-        return readText("idle-timeout");
+    public Optional<NumberOrWord> idleTimeout() {
+        return readNumberOrWord("idle-timeout");
     }
 
     /**
@@ -144,8 +159,8 @@ public final class ProfileUdp extends TypedObject implements Named<ProfileUdp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipDfMode() {
-        return readText("ip-df-mode");
+    public Optional<IpDfMode> ipDfMode() {
+        return readWord("ip-df-mode", IpDfMode.values());
     }
 
     /**
@@ -155,8 +170,8 @@ public final class ProfileUdp extends TypedObject implements Named<ProfileUdp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipTosToClient() {
-        return readText("ip-tos-to-client");
+    public Optional<NumberOrWord> ipTosToClient() {
+        return readNumberOrWord("ip-tos-to-client");
     }
 
     /**
@@ -166,8 +181,8 @@ public final class ProfileUdp extends TypedObject implements Named<ProfileUdp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipTtlMode() {
-        return readText("ip-ttl-mode");
+    public Optional<IpTtlMode> ipTtlMode() {
+        return readWord("ip-ttl-mode", IpTtlMode.values());
     }
 
     /**
@@ -199,8 +214,8 @@ public final class ProfileUdp extends TypedObject implements Named<ProfileUdp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> linkQosToClient() {
-        return readText("link-qos-to-client");
+    public Optional<NumberOrWord> linkQosToClient() {
+        return readNumberOrWord("link-qos-to-client");
     }
 
     /**
@@ -210,19 +225,30 @@ public final class ProfileUdp extends TypedObject implements Named<ProfileUdp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> noChecksum() {
-        return readText("no-checksum");
+    public Optional<Boolean> noChecksum() {
+        return readFlag("no-checksum");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -232,8 +258,8 @@ public final class ProfileUdp extends TypedObject implements Named<ProfileUdp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> proxyMss() {
-        return readText("proxy-mss");
+    public Optional<Boolean> proxyMss() {
+        return readFlag("proxy-mss");
     }
 
     /**
@@ -245,5 +271,55 @@ public final class ProfileUdp extends TypedObject implements Named<ProfileUdp> {
      */
     public OptionalLong sendBufferSize() {
         return readInteger("send-buffer-size");
+    }
+
+    /** The words of <code>ip-df-mode</code>. */
+    public enum IpDfMode implements Word {
+        /** <code>pmtu</code>. */
+        PMTU("pmtu"),
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>set</code>. */
+        SET("set"),
+        /** <code>clear</code>. */
+        CLEAR("clear"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IpDfMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ip-ttl-mode</code>. */
+    public enum IpTtlMode implements Word {
+        /** <code>proxy</code>. */
+        PROXY("proxy"),
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>decrement</code>. */
+        DECREMENT("decrement"),
+        /** <code>set</code>. */
+        SET("set"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IpTtlMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

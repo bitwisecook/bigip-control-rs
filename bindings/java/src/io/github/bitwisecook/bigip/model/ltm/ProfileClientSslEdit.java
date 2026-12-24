@@ -8,7 +8,10 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.PartsEdit;
+import io.github.bitwisecook.bigip.model.Target;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 
 import java.util.List;
@@ -345,7 +348,8 @@ public final class ProfileClientSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setC3dDropUnknownOcspStatus(String value) {
+    public ProfileClientSslEdit setC3dDropUnknownOcspStatus(
+            ProfileClientSsl.C3dDropUnknownOcspStatus value) {
         change("c3d-drop-unknown-ocsp-status", value);
         return this;
     }
@@ -357,6 +361,29 @@ public final class ProfileClientSslEdit extends Edit {
      */
     public ProfileClientSslEdit clearC3dDropUnknownOcspStatus() {
         clearField("c3d-drop-unknown-ocsp-status");
+        return this;
+    }
+
+    /**
+     * Sets: Unknown OCSP status of a delegated certificate.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileClientSslEdit setC3dDropUnknownOcspStatus(
+            ValueOrText<ProfileClientSsl.C3dDropUnknownOcspStatus> value) {
+        change("c3d-drop-unknown-ocsp-status", value);
+        return this;
+    }
+
+    /**
+     * Sets: Unknown OCSP status of a delegated certificate.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileClientSslEdit setC3dDropUnknownOcspStatus(String value) {
+        change("c3d-drop-unknown-ocsp-status", value);
         return this;
     }
 
@@ -494,7 +521,7 @@ public final class ProfileClientSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setData0rtt(String value) {
+    public ProfileClientSslEdit setData0rtt(ProfileClientSsl.Data0rtt value) {
         change("data-0rtt", value);
         return this;
     }
@@ -601,7 +628,7 @@ public final class ProfileClientSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setLogSslC3dEvents(String value) {
+    public ProfileClientSslEdit setLogSslC3dEvents(ProfileClientSsl.LogSslC3dEvents value) {
         change("log-ssl-c3d-events", value);
         return this;
     }
@@ -617,12 +644,36 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
+     * Sets: Log level of delegation events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileClientSslEdit setLogSslC3dEvents(
+            ValueOrText<ProfileClientSsl.LogSslC3dEvents> value) {
+        change("log-ssl-c3d-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: Log level of delegation events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileClientSslEdit setLogSslC3dEvents(String value) {
+        change("log-ssl-c3d-events", value);
+        return this;
+    }
+
+    /**
      * Sets: Log level of client authentication events.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setLogSslClientAuthenticationEvents(String value) {
+    public ProfileClientSslEdit setLogSslClientAuthenticationEvents(
+            ProfileClientSsl.LogSslClientAuthenticationEvents value) {
         change("log-ssl-client-authentication-events", value);
         return this;
     }
@@ -638,12 +689,36 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
+     * Sets: Log level of client authentication events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileClientSslEdit setLogSslClientAuthenticationEvents(
+            ValueOrText<ProfileClientSsl.LogSslClientAuthenticationEvents> value) {
+        change("log-ssl-client-authentication-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: Log level of client authentication events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileClientSslEdit setLogSslClientAuthenticationEvents(String value) {
+        change("log-ssl-client-authentication-events", value);
+        return this;
+    }
+
+    /**
      * Sets: Log level of forward proxy events.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setLogSslForwardProxyEvents(String value) {
+    public ProfileClientSslEdit setLogSslForwardProxyEvents(
+            ProfileClientSsl.LogSslForwardProxyEvents value) {
         change("log-ssl-forward-proxy-events", value);
         return this;
     }
@@ -659,12 +734,36 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
+     * Sets: Log level of forward proxy events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileClientSslEdit setLogSslForwardProxyEvents(
+            ValueOrText<ProfileClientSsl.LogSslForwardProxyEvents> value) {
+        change("log-ssl-forward-proxy-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: Log level of forward proxy events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileClientSslEdit setLogSslForwardProxyEvents(String value) {
+        change("log-ssl-forward-proxy-events", value);
+        return this;
+    }
+
+    /**
      * Sets: Log level of handshake events.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setLogSslHandshakeEvents(String value) {
+    public ProfileClientSslEdit setLogSslHandshakeEvents(
+            ProfileClientSsl.LogSslHandshakeEvents value) {
         change("log-ssl-handshake-events", value);
         return this;
     }
@@ -676,6 +775,29 @@ public final class ProfileClientSslEdit extends Edit {
      */
     public ProfileClientSslEdit clearLogSslHandshakeEvents() {
         clearField("log-ssl-handshake-events");
+        return this;
+    }
+
+    /**
+     * Sets: Log level of handshake events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileClientSslEdit setLogSslHandshakeEvents(
+            ValueOrText<ProfileClientSsl.LogSslHandshakeEvents> value) {
+        change("log-ssl-handshake-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: Log level of handshake events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileClientSslEdit setLogSslHandshakeEvents(String value) {
+        change("log-ssl-handshake-events", value);
         return this;
     }
 
@@ -1189,8 +1311,8 @@ public final class ProfileClientSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setSslC3d(String value) {
-        change("ssl-c3d", value);
+    public ProfileClientSslEdit setSslC3d(boolean value) {
+        change("ssl-c3d", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1252,8 +1374,8 @@ public final class ProfileClientSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setSslForwardProxyVerifiedHandshake(String value) {
-        change("ssl-forward-proxy-verified-handshake", value);
+    public ProfileClientSslEdit setSslForwardProxyVerifiedHandshake(boolean value) {
+        change("ssl-forward-proxy-verified-handshake", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1273,7 +1395,7 @@ public final class ProfileClientSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setSslSignHash(String value) {
+    public ProfileClientSslEdit setSslSignHash(ProfileClientSsl.SslSignHash value) {
         change("ssl-sign-hash", value);
         return this;
     }
@@ -1378,7 +1500,7 @@ public final class ProfileClientSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setAlertTimeout(String value) {
+    public ProfileClientSslEdit setAlertTimeout(NumberOrWord value) {
         change("alert-timeout", value);
         return this;
     }
@@ -1394,12 +1516,24 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
+     * Sets: alert-timeout.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileClientSslEdit setAlertTimeout(long value) {
+        change("alert-timeout", value);
+        return this;
+    }
+
+    /**
      * Sets: app-service.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setAppService(String value) {
+    public ProfileClientSslEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -1420,7 +1554,8 @@ public final class ProfileClientSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setCrlFile(String value) {
+    public ProfileClientSslEdit setCrlFile(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslCrl> value) {
         change("crl-file", value);
         return this;
     }
@@ -1459,11 +1594,15 @@ public final class ProfileClientSslEdit extends Edit {
     /**
      * Sets: destination-ip-blacklist.
      *
-     * @param value the value
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
      * @return this edit
      */
-    public ProfileClientSslEdit setDestinationIpBlacklist(String value) {
-        change("destination-ip-blacklist", value);
+    public ProfileClientSslEdit setDestinationIpBlacklist(Target value) {
+        change(
+                "destination-ip-blacklist",
+                value,
+                "ltm/data-group/external",
+                "ltm/data-group/internal");
         return this;
     }
 
@@ -1480,11 +1619,15 @@ public final class ProfileClientSslEdit extends Edit {
     /**
      * Sets: destination-ip-whitelist.
      *
-     * @param value the value
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
      * @return this edit
      */
-    public ProfileClientSslEdit setDestinationIpWhitelist(String value) {
-        change("destination-ip-whitelist", value);
+    public ProfileClientSslEdit setDestinationIpWhitelist(Target value) {
+        change(
+                "destination-ip-whitelist",
+                value,
+                "ltm/data-group/external",
+                "ltm/data-group/internal");
         return this;
     }
 
@@ -1501,11 +1644,11 @@ public final class ProfileClientSslEdit extends Edit {
     /**
      * Sets: hostname-blacklist.
      *
-     * @param value the value
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
      * @return this edit
      */
-    public ProfileClientSslEdit setHostnameBlacklist(String value) {
-        change("hostname-blacklist", value);
+    public ProfileClientSslEdit setHostnameBlacklist(Target value) {
+        change("hostname-blacklist", value, "ltm/data-group/external", "ltm/data-group/internal");
         return this;
     }
 
@@ -1522,11 +1665,11 @@ public final class ProfileClientSslEdit extends Edit {
     /**
      * Sets: hostname-whitelist.
      *
-     * @param value the value
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
      * @return this edit
      */
-    public ProfileClientSslEdit setHostnameWhitelist(String value) {
-        change("hostname-whitelist", value);
+    public ProfileClientSslEdit setHostnameWhitelist(Target value) {
+        change("hostname-whitelist", value, "ltm/data-group/external", "ltm/data-group/internal");
         return this;
     }
 
@@ -1546,7 +1689,8 @@ public final class ProfileClientSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setTmPartition(String value) {
+    public ProfileClientSslEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -1588,7 +1732,8 @@ public final class ProfileClientSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setProxyCaCert(String value) {
+    public ProfileClientSslEdit setProxyCaCert(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslCert> value) {
         change("proxy-ca-cert", value);
         return this;
     }
@@ -1609,7 +1754,8 @@ public final class ProfileClientSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileClientSslEdit setProxyCaKey(String value) {
+    public ProfileClientSslEdit setProxyCaKey(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslKey> value) {
         change("proxy-ca-key", value);
         return this;
     }
@@ -1648,11 +1794,11 @@ public final class ProfileClientSslEdit extends Edit {
     /**
      * Sets: source-ip-blacklist.
      *
-     * @param value the value
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
      * @return this edit
      */
-    public ProfileClientSslEdit setSourceIpBlacklist(String value) {
-        change("source-ip-blacklist", value);
+    public ProfileClientSslEdit setSourceIpBlacklist(Target value) {
+        change("source-ip-blacklist", value, "ltm/data-group/external", "ltm/data-group/internal");
         return this;
     }
 
@@ -1669,11 +1815,11 @@ public final class ProfileClientSslEdit extends Edit {
     /**
      * Sets: source-ip-whitelist.
      *
-     * @param value the value
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
      * @return this edit
      */
-    public ProfileClientSslEdit setSourceIpWhitelist(String value) {
-        change("source-ip-whitelist", value);
+    public ProfileClientSslEdit setSourceIpWhitelist(Target value) {
+        change("source-ip-whitelist", value, "ltm/data-group/external", "ltm/data-group/internal");
         return this;
     }
 
@@ -1684,6 +1830,50 @@ public final class ProfileClientSslEdit extends Edit {
      */
     public ProfileClientSslEdit clearSourceIpWhitelist() {
         clearField("source-ip-whitelist");
+        return this;
+    }
+
+    /**
+     * Sets: c3d-client-fallback-cert.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileClientSslEdit setC3dClientFallbackCert(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslCert> value) {
+        change("c3d-client-fallback-cert", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-client-fallback-cert</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileClientSslEdit clearC3dClientFallbackCert() {
+        clearField("c3d-client-fallback-cert");
+        return this;
+    }
+
+    /**
+     * Sets: c3d-ocsp.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileClientSslEdit setC3dOcsp(
+            Named<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorOcsp> value) {
+        change("c3d-ocsp", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-ocsp</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileClientSslEdit clearC3dOcsp() {
+        clearField("c3d-ocsp");
         return this;
     }
 

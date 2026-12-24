@@ -37,15 +37,25 @@ impl<'v> AdPolicy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ad_insertion_order(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ad-insertion-order")
+    pub fn ad_insertion_order(&self) -> Result<Option<AdPolicyAdInsertionOrder>, Error> {
+        self.0.word("ad-insertion-order")
     }
 
     /// app-service.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -61,8 +71,26 @@ impl<'v> AdPolicy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+}
+
+words! {
+    /// The words of `ad-insertion-order` of `wam/ad-policy`.
+    AdPolicyAdInsertionOrder {
+        Random = "random",
+        Sequential = "sequential",
     }
 }
 
@@ -78,7 +106,17 @@ impl<'v> Application<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -94,8 +132,8 @@ impl<'v> Application<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn collect_roi_statistics(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("collect-roi-statistics")
+    pub fn collect_roi_statistics(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("collect-roi-statistics")
     }
 
     /// content-expiration-time.
@@ -150,23 +188,33 @@ impl<'v> Application<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn info_header(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("info-header")
+    pub fn info_header(&self) -> Result<Option<ApplicationInfoHeader>, Error> {
+        self.0.word("info-header")
     }
 
     /// multibox. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn multibox(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("multibox")
+    pub fn multibox(&self) -> Result<Option<ApplicationMultibox>, Error> {
+        self.0.word("multibox")
     }
 
     /// tm-partition.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -174,8 +222,8 @@ impl<'v> Application<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn perf_monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("perf-monitor")
+    pub fn perf_monitor(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("perf-monitor")
     }
 
     /// perf-monitor-data-retention-period. Default: `30`.
@@ -206,24 +254,26 @@ impl<'v> Application<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn roi_report_collect_statistics(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("roi-report-collect-statistics")
+    pub fn roi_report_collect_statistics(
+        &self,
+    ) -> Result<Option<Vec<ApplicationRoiReportCollectStatistics>>, Error> {
+        self.0.words("roi-report-collect-statistics")
     }
 
     /// roi-report-email-addresses.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn roi_report_email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("roi-report-email-addresses")
+    pub fn roi_report_email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("roi-report-email-addresses")
     }
 
     /// roi-report-frequency. Default: `every-month`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn roi_report_frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("roi-report-frequency")
+    pub fn roi_report_frequency(&self) -> Result<Option<ApplicationRoiReportFrequency>, Error> {
+        self.0.word("roi-report-frequency")
     }
 
     /// roi-report-name. Default: `wam_roi_report`.
@@ -254,16 +304,103 @@ impl<'v> Application<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn send_metadata(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("send-metadata")
+    pub fn send_metadata(&self) -> Result<Option<ApplicationSendMetadata>, Error> {
+        self.0.word("send-metadata")
+    }
+}
+
+words! {
+    /// The words of `info-header` of `wam/application`.
+    ApplicationInfoHeader {
+        None = "none",
+        Standard = "standard",
+        Debug = "debug",
+    }
+}
+
+words! {
+    /// The words of `multibox` of `wam/application`.
+    ApplicationMultibox {
+        Disabled = "disabled",
+        Farm = "farm",
+        Symmetric = "symmetric",
+    }
+}
+
+words! {
+    /// The words of `roi-report-collect-statistics` of `wam/application`.
+    ApplicationRoiReportCollectStatistics {
+        CachingBytesSaved = "caching-bytes-saved",
+        ClientIbredLinks = "client-ibred-links",
+        CompressionBytesSaved = "compression-bytes-saved",
+        IccRefedLinks = "icc-refed-links",
+        InlinedLinks = "inlined-links",
+        CachingRequestsSaved = "caching-requests-saved",
+        ClientIbredLinksRecd = "client-ibred-links-recd",
+        IccInlinedLinks = "icc-inlined-links",
+        ImageOptBytesSaved = "image-opt-bytes-saved",
+        MinificationBytesSaved = "minification-bytes-saved",
+    }
+}
+
+words! {
+    /// The words of `roi-report-frequency` of `wam/application`.
+    ApplicationRoiReportFrequency {
+        EveryMonth = "every-month",
+        EveryWeek = "every-week",
+    }
+}
+
+words! {
+    /// The words of `send-metadata` of `wam/application`.
+    ApplicationSendMetadata {
+        Never = "never",
+        Always = "always",
+        Uncompressed = "uncompressed",
     }
 }
 
 read_kind! {
     /// wam/domain/list.
     ///
-    /// Kind `wam/domain/list`. Access: refer.
-    DomainList, "wam/domain/list", Refer
+    /// Kind `wam/domain/list`. Access: read.
+    DomainList, "wam/domain/list", Read
+}
+
+impl<'v> DomainList<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// domains.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn domains(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("domains")
+    }
 }
 
 read_kind! {
@@ -278,7 +415,17 @@ impl<'v> ObjectType<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -294,8 +441,8 @@ impl<'v> ObjectType<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn compression(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("compression")
+    pub fn compression(&self) -> Result<Option<ObjectTypeCompression>, Error> {
+        self.0.word("compression")
     }
 
     /// description.
@@ -318,7 +465,17 @@ impl<'v> ObjectType<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -334,8 +491,16 @@ impl<'v> ObjectType<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn symmetric_compression(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("symmetric-compression")
+    pub fn symmetric_compression(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("symmetric-compression")
+    }
+}
+
+words! {
+    /// The words of `compression` of `wam/object-type`.
+    ObjectTypeCompression {
+        Disabled = "disabled",
+        PolicyControlled = "policy-controlled",
     }
 }
 
@@ -351,7 +516,17 @@ impl<'v> Policy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -359,8 +534,8 @@ impl<'v> Policy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn code(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("code")
+    pub fn code(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("code")
     }
 
     /// copy-from.
@@ -391,7 +566,17 @@ impl<'v> Policy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -499,6 +684,1089 @@ impl<'v> PolicyNodes<'v> {
     pub fn variation(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("variation")
     }
+
+    /// always-proxy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn always_proxy(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("always-proxy")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// arg-alias.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn arg_alias(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("arg-alias")
+    }
+
+    /// arg-direction.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn arg_direction(&self) -> Result<Option<PolicyNodesArgDirection>, Error> {
+        self.0.word("arg-direction")
+    }
+
+    /// arg-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn arg_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("arg-name")
+    }
+
+    /// arg-ordinal.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn arg_ordinal(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("arg-ordinal")
+    }
+
+    /// assembly-compression.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_compression(&self) -> Result<Option<PolicyNodesAssemblyCompression>, Error> {
+        self.0.word("assembly-compression")
+    }
+
+    /// assembly-compression-ows.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_compression_ows(
+        &self,
+    ) -> Result<Option<PolicyNodesAssemblyCompressionOws>, Error> {
+        self.0.word("assembly-compression-ows")
+    }
+
+    /// assembly-concatenation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_concatenation(
+        &self,
+    ) -> Result<Option<PolicyNodesAssemblyConcatenation>, Error> {
+        self.0.word("assembly-concatenation")
+    }
+
+    /// assembly-concatenation-sets.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_concatenation_sets(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("assembly-concatenation-sets")
+    }
+
+    /// assembly-css-inlining.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_css_inlining(&self) -> Result<Option<PolicyNodesAssemblyCssInlining>, Error> {
+        self.0.word("assembly-css-inlining")
+    }
+
+    /// assembly-css-inlining-urls.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_css_inlining_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("assembly-css-inlining-urls")
+    }
+
+    /// assembly-css-reorder.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_css_reorder(&self) -> Result<Option<PolicyNodesAssemblyCssReorder>, Error> {
+        self.0.word("assembly-css-reorder")
+    }
+
+    /// assembly-css-reorder-cache-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_css_reorder_cache_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("assembly-css-reorder-cache-size")
+    }
+
+    /// assembly-css-reorder-urls.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_css_reorder_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("assembly-css-reorder-urls")
+    }
+
+    /// assembly-dns-prefetch.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_dns_prefetch(&self) -> Result<Option<PolicyNodesAssemblyDnsPrefetch>, Error> {
+        self.0.word("assembly-dns-prefetch")
+    }
+
+    /// assembly-dns-prefetch-domain-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_dns_prefetch_domain_lists(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("assembly-dns-prefetch-domain-lists")
+    }
+
+    /// assembly-dns-prefetch-https-automatic.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_dns_prefetch_https_automatic(
+        &self,
+    ) -> Result<Option<PolicyNodesAssemblyDnsPrefetchHttpsAutomatic>, Error> {
+        self.0.word("assembly-dns-prefetch-https-automatic")
+    }
+
+    /// assembly-dns-prefetch-https-enable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_dns_prefetch_https_enable(
+        &self,
+    ) -> Result<Option<PolicyNodesAssemblyDnsPrefetchHttpsEnable>, Error> {
+        self.0.word("assembly-dns-prefetch-https-enable")
+    }
+
+    /// assembly-ibr.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_ibr(&self) -> Result<Option<PolicyNodesAssemblyIbr>, Error> {
+        self.0.word("assembly-ibr")
+    }
+
+    /// assembly-icc-css-inlining-max-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_icc_css_inlining_max_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("assembly-icc-css-inlining-max-size")
+    }
+
+    /// assembly-icc-force.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_icc_force(&self) -> Result<Option<PolicyNodesAssemblyIccForce>, Error> {
+        self.0.word("assembly-icc-force")
+    }
+
+    /// assembly-icc-image-max-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_icc_image_max_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("assembly-icc-image-max-size")
+    }
+
+    /// assembly-icc-js-inlining-max-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_icc_js_inlining_max_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("assembly-icc-js-inlining-max-size")
+    }
+
+    /// assembly-icc-max-num-urls.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_icc_max_num_urls(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("assembly-icc-max-num-urls")
+    }
+
+    /// assembly-icc-min-client-expiry.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_icc_min_client_expiry(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("assembly-icc-min-client-expiry")
+    }
+
+    /// assembly-image-inlining.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_image_inlining(
+        &self,
+    ) -> Result<Option<PolicyNodesAssemblyImageInlining>, Error> {
+        self.0.word("assembly-image-inlining")
+    }
+
+    /// assembly-image-inlining-max-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_image_inlining_max_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("assembly-image-inlining-max-size")
+    }
+
+    /// assembly-image-inlining-urls.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_image_inlining_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("assembly-image-inlining-urls")
+    }
+
+    /// assembly-intelligent-client-cache.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_intelligent_client_cache(
+        &self,
+    ) -> Result<Option<PolicyNodesAssemblyIntelligentClientCache>, Error> {
+        self.0.word("assembly-intelligent-client-cache")
+    }
+
+    /// assembly-js-inlining.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_js_inlining(&self) -> Result<Option<PolicyNodesAssemblyJsInlining>, Error> {
+        self.0.word("assembly-js-inlining")
+    }
+
+    /// assembly-js-inlining-urls.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_js_inlining_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("assembly-js-inlining-urls")
+    }
+
+    /// assembly-js-reorder.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_js_reorder(&self) -> Result<Option<PolicyNodesAssemblyJsReorder>, Error> {
+        self.0.word("assembly-js-reorder")
+    }
+
+    /// assembly-js-reorder-cache-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_js_reorder_cache_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("assembly-js-reorder-cache-size")
+    }
+
+    /// assembly-js-reorder-urls.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_js_reorder_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("assembly-js-reorder-urls")
+    }
+
+    /// assembly-minification.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_minification(&self) -> Result<Option<PolicyNodesAssemblyMinification>, Error> {
+        self.0.word("assembly-minification")
+    }
+
+    /// assembly-multiconnect.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_multiconnect(&self) -> Result<Option<PolicyNodesAssemblyMulticonnect>, Error> {
+        self.0.word("assembly-multiconnect")
+    }
+
+    /// assembly-on-proxies.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_on_proxies(&self) -> Result<Option<PolicyNodesAssemblyOnProxies>, Error> {
+        self.0.word("assembly-on-proxies")
+    }
+
+    /// assembly-pdf-linearization.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assembly_pdf_linearization(
+        &self,
+    ) -> Result<Option<PolicyNodesAssemblyPdfLinearization>, Error> {
+        self.0.word("assembly-pdf-linearization")
+    }
+
+    /// cache-complete-only.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cache_complete_only(&self) -> Result<Option<PolicyNodesCacheCompleteOnly>, Error> {
+        self.0.word("cache-complete-only")
+    }
+
+    /// cache-first-hit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cache_first_hit(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("cache-first-hit")
+    }
+
+    /// cache-mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cache_mode(&self) -> Result<Option<PolicyNodesCacheMode>, Error> {
+        self.0.word("cache-mode")
+    }
+
+    /// cache-priority.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cache_priority(&self) -> Result<Option<PolicyNodesCachePriority>, Error> {
+        self.0.word("cache-priority")
+    }
+
+    /// cache-stand-in-period.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cache_stand_in_period(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("cache-stand-in-period")
+    }
+
+    /// code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn code(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("code")
+    }
+
+    /// coherency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn coherency(&self) -> Result<Option<PolicyNodesCoherency>, Error> {
+        self.0.word("coherency")
+    }
+
+    /// defaults-from.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn defaults_from(&self) -> Result<Option<PolicyNodes<'v>>, Error> {
+        self.0.link("defaults-from")
+    }
+
+    /// The full path of the target of [`defaults_from`](Self::defaults_from), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn defaults_from_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("defaults-from")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// factor.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn factor(&self) -> Result<Option<PolicyNodesFactor>, Error> {
+        self.0.word("factor")
+    }
+
+    /// jpeg-progressive-encoding.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jpeg_progressive_encoding(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("jpeg-progressive-encoding")
+    }
+
+    /// jpeg-quality.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jpeg_quality(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("jpeg-quality")
+    }
+
+    /// jpeg-quality-is-relative.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jpeg_quality_is_relative(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("jpeg-quality-is-relative")
+    }
+
+    /// jpeg-strip-exif.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jpeg_strip_exif(&self) -> Result<Option<PolicyNodesJpegStripExif>, Error> {
+        self.0.word("jpeg-strip-exif")
+    }
+
+    /// jpeg-strip-keeps-copyright.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jpeg_strip_keeps_copyright(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("jpeg-strip-keeps-copyright")
+    }
+
+    /// jpegxr-quality.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jpegxr_quality(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("jpegxr-quality")
+    }
+
+    /// lifetime-cache-control-extensions.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_cache_control_extensions(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("lifetime-cache-control-extensions")
+    }
+
+    /// lifetime-cache-max-age.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_cache_max_age(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("lifetime-cache-max-age")
+    }
+
+    /// lifetime-honor-ows.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_honor_ows(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("lifetime-honor-ows")
+    }
+
+    /// lifetime-honor-ows-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_honor_ows_values(
+        &self,
+    ) -> Result<Option<Vec<PolicyNodesLifetimeHonorOwsValues>>, Error> {
+        self.0.words("lifetime-honor-ows-values")
+    }
+
+    /// lifetime-honor-request.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_honor_request(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("lifetime-honor-request")
+    }
+
+    /// lifetime-honor-request-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_honor_request_values(
+        &self,
+    ) -> Result<Option<Vec<PolicyNodesLifetimeHonorRequestValues>>, Error> {
+        self.0.words("lifetime-honor-request-values")
+    }
+
+    /// lifetime-http-heuristic.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_http_heuristic(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("lifetime-http-heuristic")
+    }
+
+    /// lifetime-insert-no-cache.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_insert_no_cache(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("lifetime-insert-no-cache")
+    }
+
+    /// lifetime-preserve-response.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_preserve_response(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("lifetime-preserve-response")
+    }
+
+    /// lifetime-preserve-response-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_preserve_response_values(
+        &self,
+    ) -> Result<Option<Vec<PolicyNodesLifetimePreserveResponseValues>>, Error> {
+        self.0.words("lifetime-preserve-response-values")
+    }
+
+    /// lifetime-response-max-age.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_response_max_age(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("lifetime-response-max-age")
+    }
+
+    /// lifetime-response-s-maxage.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_response_s_maxage(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("lifetime-response-s-maxage")
+    }
+
+    /// lifetime-stand-in-codes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_stand_in_codes(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("lifetime-stand-in-codes")
+    }
+
+    /// lifetime-use-heuristic.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lifetime_use_heuristic(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("lifetime-use-heuristic")
+    }
+
+    /// none.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn none(&self) -> Result<Option<PolicyNodesNone>, Error> {
+        self.0.word("none")
+    }
+
+    /// object-max-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn object_max_size(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("object-max-size")
+    }
+
+    /// object-min-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn object_min_size(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("object-min-size")
+    }
+
+    /// optimize-for-client.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn optimize_for_client(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("optimize-for-client")
+    }
+
+    /// optimize-image.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn optimize_image(&self) -> Result<Option<PolicyNodesOptimizeImage>, Error> {
+        self.0.word("optimize-image")
+    }
+
+    /// options.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn options(&self) -> Result<Option<Vec<PolicyNodesOptions>>, Error> {
+        self.0.words("options")
+    }
+
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// png-256-colors.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn png_256_colors(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("png-256-colors")
+    }
+
+    /// request-queueing.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_queueing(&self) -> Result<Option<PolicyNodesRequestQueueing>, Error> {
+        self.0.word("request-queueing")
+    }
+
+    /// response-codes-cached.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_codes_cached(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("response-codes-cached")
+    }
+
+    /// value-case-sensitive.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value_case_sensitive(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("value-case-sensitive")
+    }
+
+    /// video-acceleration-ad-policy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn video_acceleration_ad_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("video-acceleration-ad-policy")
+    }
+
+    /// video-optimization-ad-frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn video_optimization_ad_frequency(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("video-optimization-ad-frequency")
+    }
+
+    /// video-optimization-fast-start.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn video_optimization_fast_start(
+        &self,
+    ) -> Result<Option<PolicyNodesVideoOptimizationFastStart>, Error> {
+        self.0.word("video-optimization-fast-start")
+    }
+
+    /// video-optimization-insert-ad.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn video_optimization_insert_ad(
+        &self,
+    ) -> Result<Option<PolicyNodesVideoOptimizationInsertAd>, Error> {
+        self.0.word("video-optimization-insert-ad")
+    }
+
+    /// video-optimization-max-bitrate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn video_optimization_max_bitrate(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("video-optimization-max-bitrate")
+    }
+
+    /// video-optimization-preroll-ad.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn video_optimization_preroll_ad(
+        &self,
+    ) -> Result<Option<PolicyNodesVideoOptimizationPrerollAd>, Error> {
+        self.0.word("video-optimization-preroll-ad")
+    }
+
+    /// viewstate-cache.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn viewstate_cache(&self) -> Result<Option<PolicyNodesViewstateCache>, Error> {
+        self.0.word("viewstate-cache")
+    }
+
+    /// viewstate-cache-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn viewstate_cache_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("viewstate-cache-size")
+    }
+
+    /// viewstate-tag.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn viewstate_tag(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("viewstate-tag")
+    }
+
+    /// webp-quality.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn webp_quality(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("webp-quality")
+    }
+}
+
+words! {
+    /// The words of `arg-direction` of `wam/policy/nodes`.
+    PolicyNodesArgDirection {
+        LeftToRight = "left-to-right",
+        RightToLeft = "right-to-left",
+    }
+}
+
+words! {
+    /// The words of `assembly-compression` of `wam/policy/nodes`.
+    PolicyNodesAssemblyCompression {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-compression-ows` of `wam/policy/nodes`.
+    PolicyNodesAssemblyCompressionOws {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-concatenation` of `wam/policy/nodes`.
+    PolicyNodesAssemblyConcatenation {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-css-inlining` of `wam/policy/nodes`.
+    PolicyNodesAssemblyCssInlining {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-css-reorder` of `wam/policy/nodes`.
+    PolicyNodesAssemblyCssReorder {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-dns-prefetch` of `wam/policy/nodes`.
+    PolicyNodesAssemblyDnsPrefetch {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-dns-prefetch-https-automatic` of `wam/policy/nodes`.
+    PolicyNodesAssemblyDnsPrefetchHttpsAutomatic {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-dns-prefetch-https-enable` of `wam/policy/nodes`.
+    PolicyNodesAssemblyDnsPrefetchHttpsEnable {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-ibr` of `wam/policy/nodes`.
+    PolicyNodesAssemblyIbr {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-icc-force` of `wam/policy/nodes`.
+    PolicyNodesAssemblyIccForce {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-image-inlining` of `wam/policy/nodes`.
+    PolicyNodesAssemblyImageInlining {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-intelligent-client-cache` of `wam/policy/nodes`.
+    PolicyNodesAssemblyIntelligentClientCache {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-js-inlining` of `wam/policy/nodes`.
+    PolicyNodesAssemblyJsInlining {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-js-reorder` of `wam/policy/nodes`.
+    PolicyNodesAssemblyJsReorder {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-minification` of `wam/policy/nodes`.
+    PolicyNodesAssemblyMinification {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-multiconnect` of `wam/policy/nodes`.
+    PolicyNodesAssemblyMulticonnect {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-on-proxies` of `wam/policy/nodes`.
+    PolicyNodesAssemblyOnProxies {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `assembly-pdf-linearization` of `wam/policy/nodes`.
+    PolicyNodesAssemblyPdfLinearization {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `cache-complete-only` of `wam/policy/nodes`.
+    PolicyNodesCacheCompleteOnly {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `cache-mode` of `wam/policy/nodes`.
+    PolicyNodesCacheMode {
+        MemoryAndDisk = "memory-and-disk",
+        MemoryOnly = "memory-only",
+    }
+}
+
+words! {
+    /// The words of `cache-priority` of `wam/policy/nodes`.
+    PolicyNodesCachePriority {
+        Low = "low",
+        Medium = "medium",
+        High = "high",
+    }
+}
+
+words! {
+    /// The words of `coherency` of `wam/policy/nodes`.
+    PolicyNodesCoherency {
+        Blade = "blade",
+        Cluster = "cluster",
+    }
+}
+
+words! {
+    /// The words of `factor` of `wam/policy/nodes`.
+    PolicyNodesFactor {
+        Preserve = "preserve",
+        N1x1 = "1x1",
+        N2x1 = "2x1",
+        N1x2 = "1x2",
+        N2x2 = "2x2",
+    }
+}
+
+words! {
+    /// The words of `jpeg-strip-exif` of `wam/policy/nodes`.
+    PolicyNodesJpegStripExif {
+        No = "no",
+        Yes = "yes",
+        IfSafe = "if-safe",
+        MakeSafe = "make-safe",
+    }
+}
+
+words! {
+    /// The words of `lifetime-honor-ows-values` of `wam/policy/nodes`.
+    PolicyNodesLifetimeHonorOwsValues {
+        AllValues = "all-values",
+        NoCache = "no-cache",
+        NoStore = "no-store",
+        NoTransform = "no-transform",
+        MaxAge = "max-age",
+        MustRevalidate = "must-revalidate",
+        Private = "private",
+        ProxyRevalidate = "proxy-revalidate",
+        SMaxage = "s-maxage",
+    }
+}
+
+words! {
+    /// The words of `lifetime-honor-request-values` of `wam/policy/nodes`.
+    PolicyNodesLifetimeHonorRequestValues {
+        AllValues = "all-values",
+        NoCache = "no-cache",
+        NoStore = "no-store",
+        NoTransform = "no-transform",
+        MaxAge = "max-age",
+        MaxStale = "max-stale",
+        MinFresh = "min-fresh",
+    }
+}
+
+words! {
+    /// The words of `lifetime-preserve-response-values` of `wam/policy/nodes`.
+    PolicyNodesLifetimePreserveResponseValues {
+        AllValues = "all-values",
+        NoCache = "no-cache",
+        NoStore = "no-store",
+        NoTransform = "no-transform",
+        MaxAge = "max-age",
+        MustRevalidate = "must-revalidate",
+        Private = "private",
+        ProxyRevalidate = "proxy-revalidate",
+        SMaxage = "s-maxage",
+        CustomExtension = "custom-extension",
+    }
+}
+
+words! {
+    /// The words of `none` of `wam/policy/nodes`.
+    PolicyNodesNone {
+        Proxy = "proxy",
+        ProxyOverride = "proxy-override",
+    }
+}
+
+words! {
+    /// The words of `optimize-image` of `wam/policy/nodes`.
+    PolicyNodesOptimizeImage {
+        None = "none",
+        ToJpeg = "to-jpeg",
+        ToGif = "to-gif",
+        ToPng = "to-png",
+        ToTiff = "to-tiff",
+    }
+}
+
+words! {
+    /// The words of `options` of `wam/policy/nodes`.
+    PolicyNodesOptions {
+        Hidden = "hidden",
+        Nodelete = "nodelete",
+        Nowrite = "nowrite",
+    }
+}
+
+words! {
+    /// The words of `request-queueing` of `wam/policy/nodes`.
+    PolicyNodesRequestQueueing {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `video-optimization-fast-start` of `wam/policy/nodes`.
+    PolicyNodesVideoOptimizationFastStart {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `video-optimization-insert-ad` of `wam/policy/nodes`.
+    PolicyNodesVideoOptimizationInsertAd {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `video-optimization-preroll-ad` of `wam/policy/nodes`.
+    PolicyNodesVideoOptimizationPrerollAd {
+        Enable = "enable",
+        Disable = "disable",
+    }
+}
+
+words! {
+    /// The words of `viewstate-cache` of `wam/policy/nodes`.
+    PolicyNodesViewstateCache {
+        Yes = "yes",
+        No = "no",
+    }
 }
 
 read_kind! {
@@ -513,15 +1781,25 @@ impl<'v> PolicyNodesInvalidations<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn active(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("active")
+    pub fn active(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("active")
     }
 
     /// app-service.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -529,8 +1807,8 @@ impl<'v> PolicyNodesInvalidations<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn broadcast(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("broadcast")
+    pub fn broadcast(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("broadcast")
     }
 
     /// description.
@@ -570,7 +1848,17 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -586,8 +1874,10 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn arg_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("arg-direction")
+    pub fn arg_direction(
+        &self,
+    ) -> Result<Option<PolicyNodesInvalidationsCacheContentArgDirection>, Error> {
+        self.0.word("arg-direction")
     }
 
     /// arg-name.
@@ -626,8 +1916,10 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn request_data_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("request-data-direction")
+    pub fn request_data_direction(
+        &self,
+    ) -> Result<Option<PolicyNodesInvalidationsCacheContentRequestDataDirection>, Error> {
+        self.0.word("request-data-direction")
     }
 
     /// request-data-name.
@@ -658,8 +1950,24 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("value-case-sensitive")
+    pub fn value_case_sensitive(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("value-case-sensitive")
+    }
+}
+
+words! {
+    /// The words of `arg-direction` of `wam/policy/nodes/invalidations/cache-content`.
+    PolicyNodesInvalidationsCacheContentArgDirection {
+        LeftToRight = "left-to-right",
+        RightToLeft = "right-to-left",
+    }
+}
+
+words! {
+    /// The words of `request-data-direction` of `wam/policy/nodes/invalidations/cache-content`.
+    PolicyNodesInvalidationsCacheContentRequestDataDirection {
+        LeftToRight = "left-to-right",
+        RightToLeft = "right-to-left",
     }
 }
 
@@ -675,7 +1983,17 @@ impl<'v> PolicyNodesInvalidationsRequest<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -740,7 +2058,17 @@ impl<'v> PolicyNodesMatching<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -756,8 +2084,8 @@ impl<'v> PolicyNodesMatching<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn arg_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("arg-direction")
+    pub fn arg_direction(&self) -> Result<Option<PolicyNodesMatchingArgDirection>, Error> {
+        self.0.word("arg-direction")
     }
 
     /// arg-name.
@@ -788,8 +2116,16 @@ impl<'v> PolicyNodesMatching<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("value-case-sensitive")
+    pub fn value_case_sensitive(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("value-case-sensitive")
+    }
+}
+
+words! {
+    /// The words of `arg-direction` of `wam/policy/nodes/matching`.
+    PolicyNodesMatchingArgDirection {
+        LeftToRight = "left-to-right",
+        RightToLeft = "right-to-left",
     }
 }
 
@@ -805,7 +2141,17 @@ impl<'v> PolicyNodesProxy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -870,7 +2216,17 @@ impl<'v> PolicyNodesProxyOverride<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -935,7 +2291,17 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -959,8 +2325,8 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn dst_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("dst-direction")
+    pub fn dst_direction(&self) -> Result<Option<PolicyNodesSubstitutionsDstDirection>, Error> {
+        self.0.word("dst-direction")
     }
 
     /// dst-name.
@@ -983,16 +2349,16 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn dst_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("dst-type")
+    pub fn dst_type(&self) -> Result<Option<PolicyNodesSubstitutionsDstType>, Error> {
+        self.0.word("dst-type")
     }
 
     /// dst-urls.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn dst_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("dst-urls")
+    pub fn dst_urls(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("dst-urls")
     }
 
     /// src-alias.
@@ -1007,8 +2373,8 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn src_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("src-direction")
+    pub fn src_direction(&self) -> Result<Option<PolicyNodesSubstitutionsSrcDirection>, Error> {
+        self.0.word("src-direction")
     }
 
     /// src-name.
@@ -1031,16 +2397,60 @@ impl<'v> PolicyNodesSubstitutions<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn src_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("src-type")
+    pub fn src_type(&self) -> Result<Option<PolicyNodesSubstitutionsSrcType>, Error> {
+        self.0.word("src-type")
     }
 
     /// src-url. Default: `absolute`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn src_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("src-url")
+    pub fn src_url(&self) -> Result<Option<PolicyNodesSubstitutionsSrcUrl>, Error> {
+        self.0.word("src-url")
+    }
+}
+
+words! {
+    /// The words of `dst-direction` of `wam/policy/nodes/substitutions`.
+    PolicyNodesSubstitutionsDstDirection {
+        LeftToRight = "left-to-right",
+        RightToLeft = "right-to-left",
+    }
+}
+
+words! {
+    /// The words of `dst-type` of `wam/policy/nodes/substitutions`.
+    PolicyNodesSubstitutionsDstType {
+        QueryParam = "query-param",
+        UnnamedQueryParam = "unnamed-query-param",
+        PathSegment = "path-segment",
+    }
+}
+
+words! {
+    /// The words of `src-direction` of `wam/policy/nodes/substitutions`.
+    PolicyNodesSubstitutionsSrcDirection {
+        LeftToRight = "left-to-right",
+        RightToLeft = "right-to-left",
+    }
+}
+
+words! {
+    /// The words of `src-type` of `wam/policy/nodes/substitutions`.
+    PolicyNodesSubstitutionsSrcType {
+        Randomizer = "randomizer",
+        RequestUrl = "request-url",
+        QueryParam = "query-param",
+        UnnamedQueryParam = "unnamed-query-param",
+        PathSegment = "path-segment",
+    }
+}
+
+words! {
+    /// The words of `src-url` of `wam/policy/nodes/substitutions`.
+    PolicyNodesSubstitutionsSrcUrl {
+        Absolute = "absolute",
+        Relative = "relative",
     }
 }
 
@@ -1056,7 +2466,17 @@ impl<'v> PolicyNodesVariation<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -1072,24 +2492,24 @@ impl<'v> PolicyNodesVariation<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn arg_all(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("arg-all")
+    pub fn arg_all(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("arg-all")
     }
 
     /// arg-ambiguous-as-unnamed. Default: `no`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn arg_ambiguous_as_unnamed(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("arg-ambiguous-as-unnamed")
+    pub fn arg_ambiguous_as_unnamed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("arg-ambiguous-as-unnamed")
     }
 
     /// arg-direction. Default: `left-to-right`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn arg_direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("arg-direction")
+    pub fn arg_direction(&self) -> Result<Option<PolicyNodesVariationArgDirection>, Error> {
+        self.0.word("arg-direction")
     }
 
     /// arg-name.
@@ -1120,8 +2540,16 @@ impl<'v> PolicyNodesVariation<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("value-case-sensitive")
+    pub fn value_case_sensitive(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("value-case-sensitive")
+    }
+}
+
+words! {
+    /// The words of `arg-direction` of `wam/policy/nodes/variation`.
+    PolicyNodesVariationArgDirection {
+        LeftToRight = "left-to-right",
+        RightToLeft = "right-to-left",
     }
 }
 
@@ -1137,7 +2565,17 @@ impl<'v> ResourceConcatSet<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -1153,7 +2591,17 @@ impl<'v> ResourceConcatSet<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -1161,8 +2609,8 @@ impl<'v> ResourceConcatSet<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    pub fn type_(&self) -> Result<Option<ResourceConcatSetType>, Error> {
+        self.0.word("type")
     }
 
     /// url.
@@ -1171,6 +2619,14 @@ impl<'v> ResourceConcatSet<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("url")
+    }
+}
+
+words! {
+    /// The words of `type` of `wam/resource/concat-set`.
+    ResourceConcatSetType {
+        Css = "css",
+        Js = "js",
     }
 }
 
@@ -1186,7 +2642,17 @@ impl<'v> ResourceDomainList<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -1202,15 +2668,25 @@ impl<'v> ResourceDomainList<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn domains(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("domains")
+    pub fn domains(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("domains")
     }
 
     /// tm-partition.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 }
@@ -1227,7 +2703,17 @@ impl<'v> ResourceUrl<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -1235,7 +2721,17 @@ impl<'v> ResourceUrl<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -1243,8 +2739,8 @@ impl<'v> ResourceUrl<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    pub fn type_(&self) -> Result<Option<ResourceUrlType>, Error> {
+        self.0.word("type")
     }
 
     /// url.
@@ -1253,6 +2749,14 @@ impl<'v> ResourceUrl<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("url")
+    }
+}
+
+words! {
+    /// The words of `type` of `wam/resource/url`.
+    ResourceUrlType {
+        Css = "css",
+        Js = "js",
     }
 }
 
@@ -1268,7 +2772,17 @@ impl<'v> RoiStatistics<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 }

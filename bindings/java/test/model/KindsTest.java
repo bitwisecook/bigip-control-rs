@@ -29,6 +29,7 @@ import io.github.bitwisecook.bigip.model.ltm.Virtual;
 import io.github.bitwisecook.bigip.model.ltm.VirtualEdit;
 import io.github.bitwisecook.bigip.transport.Connection;
 import io.github.bitwisecook.bigip.transport.FixtureDevice;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 public class KindsTest {
     static final String POOL = "/P/checkout";
@@ -93,7 +94,7 @@ public class KindsTest {
             var view = device.load(key);
             var pool = view.get(Pool.class, POOL);
             assert pool.name().equals(POOL) && pool.ref().equals(key);
-            assert pool.loadBalancingMode().equals(Optional.of("round-robin")) : pool.loadBalancingMode();
+            assert pool.loadBalancingMode().equals(Optional.of(ValueOrText.of(Pool.LoadBalancingMode.ROUND_ROBIN))) : pool.loadBalancingMode();
             assert pool.description().isEmpty();
             assert List.copyOf(pool.members().keySet()).equals(List.of(WEB1, WEB2)) : pool.members();
             PoolMember web1 = pool.members().get(WEB1);
@@ -111,7 +112,7 @@ public class KindsTest {
                 case Pool p -> p.loadBalancingMode().orElseThrow();
                 default -> "other";
             };
-            assert mode.equals("round-robin");
+            assert mode.toString().equals("round-robin");
         }
     }
 

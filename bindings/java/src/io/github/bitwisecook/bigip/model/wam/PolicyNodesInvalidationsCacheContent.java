@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.wam;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -41,12 +43,25 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -67,8 +82,8 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> argDirection() {
-        return readText("arg-direction");
+    public Optional<ArgDirection> argDirection() {
+        return readWord("arg-direction", ArgDirection.values());
     }
 
     /**
@@ -122,8 +137,8 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> requestDataDirection() {
-        return readText("request-data-direction");
+    public Optional<RequestDataDirection> requestDataDirection() {
+        return readWord("request-data-direction", RequestDataDirection.values());
     }
 
     /**
@@ -166,7 +181,49 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> valueCaseSensitive() {
-        return readText("value-case-sensitive");
+    public Optional<Boolean> valueCaseSensitive() {
+        return readFlag("value-case-sensitive");
+    }
+
+    /** The words of <code>arg-direction</code>. */
+    public enum ArgDirection implements Word {
+        /** <code>left-to-right</code>. */
+        LEFT_TO_RIGHT("left-to-right"),
+        /** <code>right-to-left</code>. */
+        RIGHT_TO_LEFT("right-to-left"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ArgDirection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>request-data-direction</code>. */
+    public enum RequestDataDirection implements Word {
+        /** <code>left-to-right</code>. */
+        LEFT_TO_RIGHT("left-to-right"),
+        /** <code>right-to-left</code>. */
+        RIGHT_TO_LEFT("right-to-left"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RequestDataDirection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

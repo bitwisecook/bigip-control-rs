@@ -8,13 +8,17 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * analytics/asm-violation/scheduled-report.
  *
- * <p>Kind <code>analytics/asm-violation/scheduled-report</code>. Access: refer.
+ * <p>Kind <code>analytics/asm-violation/scheduled-report</code>. Access: read.
  */
 public final class AsmViolationScheduledReport extends TypedObject
         implements Named<AsmViolationScheduledReport> {
@@ -22,7 +26,7 @@ public final class AsmViolationScheduledReport extends TypedObject
     public static final String KIND = "analytics/asm-violation/scheduled-report";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +37,133 @@ public final class AsmViolationScheduledReport extends TypedObject
      */
     public AsmViolationScheduledReport(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * device-group.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deviceGroup() {
+        return readText("device-group");
+    }
+
+    /**
+     * first-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> firstTime() {
+        return readText("first-time");
+    }
+
+    /**
+     * frequency.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Frequency> frequency() {
+        return readWord("frequency", Frequency.values());
+    }
+
+    /**
+     * include-total. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> includeTotal() {
+        return readFlag("include-total");
+    }
+
+    /**
+     * predefined-report-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> predefinedReportName() {
+        return readText("predefined-report-name");
+    }
+
+    /**
+     * smtp-config.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfig() {
+        return smtpConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfig}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>> smtpConfigLink() {
+        return readLink("smtp-config", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
+    }
+
+    /** The words of <code>frequency</code>. */
+    public enum Frequency implements Word {
+        /** <code>every-6-hours</code>. */
+        EVERY_6_HOURS("every-6-hours"),
+        /** <code>every-12-hours</code>. */
+        EVERY_12_HOURS("every-12-hours"),
+        /** <code>every-24-hours</code>. */
+        EVERY_24_HOURS("every-24-hours"),
+        /** <code>every-week</code>. */
+        EVERY_WEEK("every-week"),
+        /** <code>every-month</code>. */
+        EVERY_MONTH("every-month"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Frequency(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

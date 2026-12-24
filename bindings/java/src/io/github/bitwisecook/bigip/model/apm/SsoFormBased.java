@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -39,23 +42,47 @@ public final class SsoFormBased extends TypedObject implements Named<SsoFormBase
     /**
      * apm-log-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> apmLogConfig() {
-        return readText("apm-log-config");
+    public Optional<LogSetting> apmLogConfig() {
+        return apmLogConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #apmLogConfig}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<LogSetting>> apmLogConfigLink() {
+        return readLink("apm-log-config", LogSetting.class);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -87,8 +114,8 @@ public final class SsoFormBased extends TypedObject implements Named<SsoFormBase
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> formMethod() {
-        return readText("form-method");
+    public Optional<FormMethod> formMethod() {
+        return readWord("form-method", FormMethod.values());
     }
 
     /**
@@ -127,23 +154,45 @@ public final class SsoFormBased extends TypedObject implements Named<SsoFormBase
     /**
      * oam-server.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> oamServer() {
-        return readText("oam-server");
+    public Optional<AaaOam> oamServer() {
+        return oamServerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #oamServer}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaOam>> oamServerLink() {
+        return readLink("oam-server", AaaOam.class);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -164,8 +213,8 @@ public final class SsoFormBased extends TypedObject implements Named<SsoFormBase
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> passwordSource() {
-        return readText("password-source");
+    public Optional<ValueOrText<PasswordSource>> passwordSource() {
+        return readOpenWord("password-source", PasswordSource.values());
     }
 
     /**
@@ -186,8 +235,8 @@ public final class SsoFormBased extends TypedObject implements Named<SsoFormBase
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> successMatchType() {
-        return readText("success-match-type");
+    public Optional<SuccessMatchType> successMatchType() {
+        return readWord("success-match-type", SuccessMatchType.values());
     }
 
     /**
@@ -208,7 +257,133 @@ public final class SsoFormBased extends TypedObject implements Named<SsoFormBase
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> usernameSource() {
-        return readText("username-source");
+    public Optional<ValueOrText<UsernameSource>> usernameSource() {
+        return readOpenWord("username-source", UsernameSource.values());
+    }
+
+    /**
+     * ephemeral-auth-auth-config.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ephemeralAuthAuthConfig() {
+        return readText("ephemeral-auth-auth-config");
+    }
+
+    /**
+     * external-access-management.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ExternalAccessManagement>> externalAccessManagement() {
+        return readOpenWord("external-access-management", ExternalAccessManagement.values());
+    }
+
+    /** The words of <code>form-method</code>. */
+    public enum FormMethod implements Word {
+        /** <code>get</code>. */
+        GET("get"),
+        /** <code>post</code>. */
+        POST("post"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FormMethod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>password-source</code>. */
+    public enum PasswordSource implements Word {
+        /** <code>session.sso.token.last.password</code>. */
+        SESSION_SSO_TOKEN_LAST_PASSWORD("session.sso.token.last.password"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        PasswordSource(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>success-match-type</code>. */
+    public enum SuccessMatchType implements Word {
+        /** <code>cookie</code>. */
+        COOKIE("cookie"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>url</code>. */
+        URL("url"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SuccessMatchType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>username-source</code>. */
+    public enum UsernameSource implements Word {
+        /** <code>session.sso.token.last.username</code>. */
+        SESSION_SSO_TOKEN_LAST_USERNAME("session.sso.token.last.username"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        UsernameSource(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>external-access-management</code>. */
+    public enum ExternalAccessManagement implements Word {
+        /** <code>oam</code>. */
+        OAM("oam"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        ExternalAccessManagement(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

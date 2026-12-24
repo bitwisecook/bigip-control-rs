@@ -9,6 +9,7 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * asm.
@@ -38,10 +39,14 @@ export class ActionItems extends $kinds.KindObject<
   get id(): string | null;
   /** message. */
   get message(): string | null;
-  /** severity. */
+  /** severity. Default: `low`. */
   get severity(): string | null;
-  /** type. */
+  /** severity-enums. */
+  get severityEnums(): readonly string[] | null;
+  /** type. Default: `policy-summary`. */
   get type(): string | null;
+  /** type-enums. */
+  get typeEnums(): readonly string[] | null;
 }
 
 /**
@@ -54,15 +59,19 @@ export class AdvancedSettings extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/advanced-settings";
   static readonly ACCESS: "read";
-  /** format. */
+  /** format. Default: `string`. */
   get format(): string | null;
+  /** format-enums. */
+  get formatEnums(): readonly string[] | null;
   /** id. */
   get id(): string | null;
-  /** is-user-defined. */
+  /** is-user-defined. Default: `true`. */
   get isUserDefined(): boolean | null;
-  /** max-value. */
+  /** is-user-defined-enums. */
+  get isUserDefinedEnums(): readonly string[] | null;
+  /** max-value. Default: `1000000000`. */
   get maxValue(): number | null;
-  /** min-value. */
+  /** min-value. Default: `0`. */
   get minValue(): number | null;
   /** units. */
   get units(): string | null;
@@ -87,13 +96,27 @@ export class AttackTypes extends $kinds.KindObject<
 /**
  * asm/certificates.
  *
- * Kind `asm/certificates`. Access: refer.
+ * Kind `asm/certificates`. Access: read.
  */
 export class Certificates extends $kinds.KindObject<
   "asm/certificates"
 > {
   static readonly KIND: "asm/certificates";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** certificate-type. Default: `client`. */
+  get certificateType(): string | null;
+  /** certificate-type-enums. */
+  get certificateTypeEnums(): readonly string[] | null;
+  /** contents. */
+  get contents(): string | null;
+  /** expiration-datetime. */
+  get expirationDatetime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-referenced. Default: `false`. */
+  get isReferenced(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
 }
 
 /**
@@ -111,61 +134,465 @@ export class DeviceSync extends $kinds.KindObject<
 /**
  * asm/events/bot-defense-events.
  *
- * Kind `asm/events/bot-defense-events`. Access: refer.
+ * Kind `asm/events/bot-defense-events`. Access: read.
  */
 export class EventsBotDefenseEvents extends $kinds.KindObject<
   "asm/events/bot-defense-events"
 > {
   static readonly KIND: "asm/events/bot-defense-events";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** actual-mitigation-action. */
+  get actualMitigationAction(): string | null;
+  /** actual-mitigation-action-reason. */
+  get actualMitigationActionReason(): string | null;
+  /** actual-verification-action-reason. */
+  get actualVerificationActionReason(): string | null;
+  /** additional-signatures. */
+  get additionalSignatures(): string | null;
+  /** anomaly. */
+  get anomaly(): readonly string[] | null;
+  /** anomaly-categories. */
+  get anomalyCategories(): readonly string[] | null;
+  /** bot-name. */
+  get botName(): string | null;
+  /** bot-signature. */
+  get botSignature(): string | null;
+  /** bot-signature-category. */
+  get botSignatureCategory(): string | null;
+  /** browser-actual-verification-action. */
+  get browserActualVerificationAction(): string | null;
+  /** browser-configured-verification-action. */
+  get browserConfiguredVerificationAction(): string | null;
+  /** browser-verification-status. */
+  get browserVerificationStatus(): string | null;
+  /** captcha-status. */
+  get captchaStatus(): string | null;
+  /** challenge-failure-reason. */
+  get challengeFailureReason(): string | null;
+  /** classification. */
+  get classification(): string | null;
+  /** client-ip. */
+  get clientIp(): string | null;
+  /** configured-mitigation-action. */
+  get configuredMitigationAction(): string | null;
+  /** configured-mitigation-action-reason. */
+  get configuredMitigationActionReason(): string | null;
+  /** country-code. */
+  get countryCode(): string | null;
+  /** destination-ip. */
+  get destinationIp(): string | null;
+  /** destination-port. Default: `0`. */
+  get destinationPort(): number | null;
+  /** device-id. */
+  get deviceId(): string | null;
+  /** device-id-action. */
+  get deviceIdAction(): string | null;
+  /** device-id-status. */
+  get deviceIdStatus(): string | null;
+  /** enforced-by. */
+  get enforcedBy(): string | null;
+  /** headless-browser-js-signatures. */
+  get headlessBrowserJsSignatures(): string | null;
+  /** host-name. */
+  get hostName(): string | null;
+  /** http-method. */
+  get httpMethod(): string | null;
+  /** http-protocol-info. */
+  get httpProtocolInfo(): string | null;
+  /** http-request. */
+  get httpRequest(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-human-behaviour. Default: `false`. */
+  get isHumanBehaviour(): boolean | null;
+  /** is-mobile-app. Default: `false`. */
+  get isMobileApp(): boolean | null;
+  /** is-mobile-device-debugger-enabled. Default: `false`. */
+  get isMobileDeviceDebuggerEnabled(): boolean | null;
+  /** is-visible. Default: `true`. */
+  get isVisible(): boolean | null;
+  /** is-visible-enums. */
+  get isVisibleEnums(): readonly string[] | null;
+  /** microservice-matched-wildcard-host. */
+  get microserviceMatchedWildcardHost(): string | null;
+  /** microservice-matched-wildcard-url. */
+  get microserviceMatchedWildcardUrl(): string | null;
+  /** microservice-name. */
+  get microserviceName(): string | null;
+  /** microservice-type. */
+  get microserviceType(): string | null;
+  /** mobile-app-display-name. */
+  get mobileAppDisplayName(): string | null;
+  /** mobile-app-emulation-mode. */
+  get mobileAppEmulationMode(): string | null;
+  /** mobile-app-jailbroken-rooted. */
+  get mobileAppJailbrokenRooted(): string | null;
+  /** mobile-app-version. */
+  get mobileAppVersion(): string | null;
+  /** mobile-device-debugger-mode. */
+  get mobileDeviceDebuggerMode(): string | null;
+  /** mobile-device-debugger-mode-enums. */
+  get mobileDeviceDebuggerModeEnums(): readonly string[] | null;
+  /** mobile-human-behavior-mode. */
+  get mobileHumanBehaviorMode(): string | null;
+  /** mobile-human-behavior-mode-enums. */
+  get mobileHumanBehaviorModeEnums(): readonly string[] | null;
+  /** mobile-imei. */
+  get mobileImei(): string | null;
+  /** mobile-os-id. */
+  get mobileOsId(): string | null;
+  /** previous-initiated-action. */
+  get previousInitiatedAction(): string | null;
+  /** previous-initiated-action-status. */
+  get previousInitiatedActionStatus(): string | null;
+  /** previous-request-datetime. */
+  get previousRequestDatetime(): string | null;
+  /** previous-support-id. */
+  get previousSupportId(): string | null;
+  /** primary-anomaly-category. */
+  get primaryAnomalyCategory(): string | null;
+  /** profile-name. */
+  get profileName(): string | null;
+  /** reason. */
+  get reason(): string | null;
+  /** request-datetime. */
+  get requestDatetime(): string | null;
+  /** request-status. */
+  get requestStatus(): string | null;
+  /** request-uri. */
+  get requestUri(): string | null;
+  /** schema. Default: `http`. */
+  get schema(): string | null;
+  /** session-id. */
+  get sessionId(): string | null;
+  /** slot. Default: `0`. */
+  get slot(): number | null;
+  /** source-port. Default: `0`. */
+  get sourcePort(): number | null;
+  /** support-id. */
+  get supportId(): string | null;
+  /** virtual-server-name. */
+  get virtualServerName(): string | null;
 }
 
 /**
  * asm/events/bot-incidents.
  *
- * Kind `asm/events/bot-incidents`. Access: refer.
+ * Kind `asm/events/bot-incidents`. Access: read.
  */
 export class EventsBotIncidents extends $kinds.KindObject<
   "asm/events/bot-incidents"
 > {
   static readonly KIND: "asm/events/bot-incidents";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** anomaly. */
+  get anomaly(): readonly string[] | null;
+  /** anomaly-categories. */
+  get anomalyCategories(): readonly string[] | null;
+  /** bot-defense-event-references. */
+  get botDefenseEventReferences(): readonly string[] | null;
+  /** bot-incident-id. */
+  get botIncidentId(): string | null;
+  /** bot-incident-status. Default: `0`. */
+  get botIncidentStatus(): string | null;
+  /** bot-incident-status-enums. */
+  get botIncidentStatusEnums(): readonly string[] | null;
+  /** bot-name. */
+  get botName(): string | null;
+  /** bot-profile. */
+  get botProfile(): string | null;
+  /** bot-signature. */
+  get botSignature(): string | null;
+  /** bot-signature-category. */
+  get botSignatureCategory(): string | null;
+  /** client-class. */
+  get clientClass(): string | null;
+  /** duration-in-seconds. Default: `0`. */
+  get durationInSeconds(): number | null;
+  /** first-request-datetime. */
+  get firstRequestDatetime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** incident-name. */
+  get incidentName(): string | null;
+  /** last-request-datetime. */
+  get lastRequestDatetime(): string | null;
+  /** request-count. Default: `0`. */
+  get requestCount(): number | null;
+  /** source. */
+  get source(): string | null;
+  /** top-i-ps. */
+  get topIPs(): readonly string[] | null;
+  /** virtual-server-name. */
+  get virtualServerName(): string | null;
 }
 
 /**
  * asm/events/brute-force-attacks.
  *
- * Kind `asm/events/brute-force-attacks`. Access: refer.
+ * Kind `asm/events/brute-force-attacks`. Access: read.
  */
 export class EventsBruteForceAttacks extends $kinds.KindObject<
   "asm/events/brute-force-attacks"
 > {
   static readonly KIND: "asm/events/brute-force-attacks";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** anomaly-attack-type. Default: `brute-force-attack`. */
+  get anomalyAttackType(): string | null;
+  /** anomaly-attack-type-enums. */
+  get anomalyAttackTypeEnums(): readonly string[] | null;
+  /** attack-status. Default: `started`. */
+  get attackStatus(): string | null;
+  /** attack-status-enums. */
+  get attackStatusEnums(): readonly string[] | null;
+  /** current-mitigation. Default: `alarm`. */
+  get currentMitigation(): string | null;
+  /** current-mitigation-enums. */
+  get currentMitigationEnums(): readonly string[] | null;
+  /** detected-failed-logins. Default: `0`. */
+  get detectedFailedLogins(): number | null;
+  /** detected-login-attempts. Default: `0`. */
+  get detectedLoginAttempts(): number | null;
+  /** detection-mode. Default: `number-of-failed-logins-increased`. */
+  get detectionMode(): string | null;
+  /** detection-mode-enums. */
+  get detectionModeEnums(): readonly string[] | null;
+  /** failed-logins-threshold. Default: `0`. */
+  get failedLoginsThreshold(): number | null;
+  /** id. Default: `0`. */
+  get id(): string | null;
+  /** is-read. Default: `false`. */
+  get isRead(): boolean | null;
+  /** login-page-protocol. Default: `http`. */
+  get loginPageProtocol(): string | null;
+  /** login-page-protocol-enums. */
+  get loginPageProtocolEnums(): readonly string[] | null;
+  /** login-page-url. */
+  get loginPageUrl(): string | null;
+  /** mitigation-end-time. */
+  get mitigationEndTime(): string | null;
+  /** mitigation-start-time. */
+  get mitigationStartTime(): string | null;
+  /** normal-failed-logins. Default: `0`. */
+  get normalFailedLogins(): number | null;
+  /** normal-login-attempts. Default: `0`. */
+  get normalLoginAttempts(): number | null;
+  /** total-blocking-page-challenges. Default: `0`. */
+  get totalBlockingPageChallenges(): number | null;
+  /** total-captcha-challenges. Default: `0`. */
+  get totalCaptchaChallenges(): number | null;
+  /** total-client-side-integrity-challenges. Default: `0`. */
+  get totalClientSideIntegrityChallenges(): number | null;
+  /** total-drops. Default: `0`. */
+  get totalDrops(): number | null;
+  /** total-mitigated-login-attempts. Default: `0`. */
+  get totalMitigatedLoginAttempts(): number | null;
+  /** total-passed-captcha-challenges. Default: `0`. */
+  get totalPassedCaptchaChallenges(): number | null;
+  /** total-passed-client-side-integrity-challenges. Default: `0`. */
+  get totalPassedClientSideIntegrityChallenges(): number | null;
+  /** total-successful-mitigations. Default: `0`. */
+  get totalSuccessfulMitigations(): number | null;
+  /** virtual-server-name. */
+  get virtualServerName(): string | null;
 }
 
 /**
  * asm/events/incidents.
  *
- * Kind `asm/events/incidents`. Access: refer.
+ * Kind `asm/events/incidents`. Access: read.
  */
 export class EventsIncidents extends $kinds.KindObject<
   "asm/events/incidents"
 > {
   static readonly KIND: "asm/events/incidents";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** average-violation-rating. Default: `0`. */
+  get averageViolationRating(): number | null;
+  /** client-ip. */
+  get clientIp(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** device-id. */
+  get deviceId(): string | null;
+  /** duration-in-seconds. Default: `0`. */
+  get durationInSeconds(): number | null;
+  /** first-request-datetime. */
+  get firstRequestDatetime(): string | null;
+  /** geolocation-country-code. */
+  get geolocationCountryCode(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** incident-severity. Default: `0`. */
+  get incidentSeverity(): string | null;
+  /** incident-severity-enums. */
+  get incidentSeverityEnums(): readonly string[] | null;
+  /** incident-status. Default: `0`. */
+  get incidentStatus(): string | null;
+  /** incident-status-enums. */
+  get incidentStatusEnums(): readonly string[] | null;
+  /** incident-subtype. */
+  get incidentSubtype(): string | null;
+  /** is-read. Default: `false`. */
+  get isRead(): boolean | null;
+  /** last-request-datetime. */
+  get lastRequestDatetime(): string | null;
+  /** request-count. Default: `0`. */
+  get requestCount(): number | null;
+  /** request-references. */
+  get requestReferences(): readonly string[] | null;
+  /** requests-blocked-percent. Default: `0`. */
+  get requestsBlockedPercent(): number | null;
+  /** virtual-server-name. */
+  get virtualServerName(): string | null;
 }
 
 /**
  * asm/events/requests.
  *
- * Kind `asm/events/requests`. Access: refer.
+ * Kind `asm/events/requests`. Access: read.
  */
 export class EventsRequests extends $kinds.KindObject<
   "asm/events/requests"
 > {
   static readonly KIND: "asm/events/requests";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** accept-status. Default: `none`. */
+  get acceptStatus(): string | null;
+  /** accept-status-enums. */
+  get acceptStatusEnums(): readonly string[] | null;
+  /** authentication-type. Default: `request-body`. */
+  get authenticationType(): string | null;
+  /** authentication-type-enums. */
+  get authenticationTypeEnums(): readonly string[] | null;
+  /** blocking-exception-reason. Default: `hostname`. */
+  get blockingExceptionReason(): string | null;
+  /** blocking-exception-reason-enums. */
+  get blockingExceptionReasonEnums(): readonly string[] | null;
+  /** captcha-result. Default: `captcha-expired`. */
+  get captchaResult(): string | null;
+  /** captcha-result-enums. */
+  get captchaResultEnums(): readonly string[] | null;
+  /** challenge-failure-reason. Default: `none`. */
+  get challengeFailureReason(): string | null;
+  /** challenge-failure-reason-enums. */
+  get challengeFailureReasonEnums(): readonly string[] | null;
+  /** client-ip. */
+  get clientIp(): string | null;
+  /** client-ip-intelligence. */
+  get clientIpIntelligence(): readonly string[] | null;
+  /** client-port. Default: `0`. */
+  get clientPort(): number | null;
+  /** client-type. Default: `bot`. */
+  get clientType(): string | null;
+  /** client-type-enums. */
+  get clientTypeEnums(): readonly string[] | null;
+  /** comment. */
+  get comment(): string | null;
+  /** comment-base64-encoded. Default: `false`. */
+  get commentBase64Encoded(): boolean | null;
+  /** device-id. */
+  get deviceId(): string | null;
+  /** direction. Default: `serverToClient`. */
+  get direction(): string | null;
+  /** direction-enums. */
+  get directionEnums(): readonly string[] | null;
+  /** enforced-by. Default: `application-security-policy`. */
+  get enforcedBy(): string | null;
+  /** enforced-by-enums. */
+  get enforcedByEnums(): readonly string[] | null;
+  /** enforcement-action. Default: `none`. */
+  get enforcementAction(): string | null;
+  /** enforcement-action-enums. */
+  get enforcementActionEnums(): readonly string[] | null;
+  /** geolocation-country-code. */
+  get geolocationCountryCode(): string | null;
+  /** host. */
+  get host(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** injected-deception-traps. */
+  get injectedDeceptionTraps(): readonly string[] | null;
+  /** is-read. Default: `false`. */
+  get isRead(): boolean | null;
+  /** is-visible. Default: `true`. */
+  get isVisible(): boolean | null;
+  /** is-visible-enums. */
+  get isVisibleEnums(): readonly string[] | null;
+  /** login-result. Default: `failed`. */
+  get loginResult(): string | null;
+  /** login-result-enums. */
+  get loginResultEnums(): readonly string[] | null;
+  /** matched-logging-profile. Default: `true`. */
+  get matchedLoggingProfile(): boolean | null;
+  /** matched-microservice. */
+  get matchedMicroservice(): string | null;
+  /** max-request-cookie-length. Default: `0`. */
+  get maxRequestCookieLength(): number | null;
+  /** max-request-header-length. Default: `0`. */
+  get maxRequestHeaderLength(): number | null;
+  /** method. Default: `GET`. */
+  get method(): string | null;
+  /** method-enums. */
+  get methodEnums(): readonly string[] | null;
+  /** microservice-host-name. */
+  get microserviceHostName(): string | null;
+  /** microservice-url. */
+  get microserviceUrl(): string | null;
+  /** mobile-app-name. */
+  get mobileAppName(): string | null;
+  /** mobile-app-version. */
+  get mobileAppVersion(): string | null;
+  /** operation-id. */
+  get operationId(): string | null;
+  /** protocol-info. */
+  get protocolInfo(): string | null;
+  /** request-content-type. */
+  get requestContentType(): string | null;
+  /** request-datetime. */
+  get requestDatetime(): string | null;
+  /** request-status. Default: `legal`. */
+  get requestStatus(): string | null;
+  /** request-status-enums. */
+  get requestStatusEnums(): readonly string[] | null;
+  /** response-code. Default: `0`. */
+  get responseCode(): number | null;
+  /** response-content-type. */
+  get responseContentType(): string | null;
+  /** response-datetime. */
+  get responseDatetime(): string | null;
+  /** schema. Default: `http`. */
+  get schema(): string | null;
+  /** schema-enums. */
+  get schemaEnums(): readonly string[] | null;
+  /** server-ip. */
+  get serverIp(): string | null;
+  /** server-port. Default: `0`. */
+  get serverPort(): number | null;
+  /** session-awareness-data. */
+  get sessionAwarenessData(): readonly string[] | null;
+  /** session-id. */
+  get sessionId(): string | null;
+  /** signatures-cves. */
+  get signaturesCves(): readonly string[] | null;
+  /** slot. Default: `0`. */
+  get slot(): number | null;
+  /** suggestion-references. */
+  get suggestionReferences(): readonly string[] | null;
+  /** tag-references. */
+  get tagReferences(): readonly string[] | null;
+  /** url. */
+  get url(): string | null;
+  /** username. */
+  get username(): string | null;
+  /** violations. */
+  get violations(): readonly string[] | null;
+  /** virtual-server-name. */
+  get virtualServerName(): string | null;
+  /** web-socket-message-type. Default: `continuation`. */
+  get webSocketMessageType(): string | null;
+  /** web-socket-message-type-enums. */
+  get webSocketMessageTypeEnums(): readonly string[] | null;
 }
 
 /**
@@ -230,12 +657,16 @@ export class HttpMethods extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/http-methods";
   static readonly ACCESS: "read";
-  /** default-act-as. */
+  /** default-act-as. Default: `GET`. */
   get defaultActAs(): string | null;
+  /** default-act-as-enums. */
+  get defaultActAsEnums(): readonly string[] | null;
   /** id. */
   get id(): string | null;
-  /** is-user-defined. */
+  /** is-user-defined. Default: `false`. */
   get isUserDefined(): boolean | null;
+  /** is-user-defined-enums. */
+  get isUserDefinedEnums(): readonly string[] | null;
   /** method-name. */
   get methodName(): string | null;
 }
@@ -243,13 +674,25 @@ export class HttpMethods extends $kinds.KindObject<
 /**
  * asm/httpclass-asm.
  *
- * Kind `asm/httpclass-asm`. Access: refer.
+ * Kind `asm/httpclass-asm`. Access: read.
  */
 export class HttpclassAsm extends $kinds.KindObject<
   "asm/httpclass-asm"
 > {
   static readonly KIND: "asm/httpclass-asm";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** active-policy-name. */
+  get activePolicyName(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** language. */
+  get language(): string | null;
+  /** predefined-policy. */
+  get predefinedPolicy(): PredefinedPolicy | null;
+  /** The full path that `predefinedPolicy` gives, also if the load did not read the object. */
+  get predefinedPolicyName(): string | null;
 }
 
 /**
@@ -271,19 +714,35 @@ export class IncidentTypes extends $kinds.KindObject<
 /**
  * asm/monitors/brute-force-login-pages.
  *
- * Kind `asm/monitors/brute-force-login-pages`. Access: refer.
+ * Kind `asm/monitors/brute-force-login-pages`. Access: read.
  */
 export class MonitorsBruteForceLoginPages extends $kinds.KindObject<
   "asm/monitors/brute-force-login-pages"
 > {
   static readonly KIND: "asm/monitors/brute-force-login-pages";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** failed-logins-count. Default: `0`. */
+  get failedLoginsCount(): number | null;
+  /** failed-logins-threshold. Default: `0`. */
+  get failedLoginsThreshold(): number | null;
+  /** id. */
+  get id(): string | null;
+  /** login-page-protocol. Default: `http`. */
+  get loginPageProtocol(): string | null;
+  /** login-page-protocol-enums. */
+  get loginPageProtocolEnums(): readonly string[] | null;
+  /** login-page-url. */
+  get loginPageUrl(): string | null;
+  /** login-stress. Default: `0`. */
+  get loginStress(): number | null;
+  /** virtual-server-name. */
+  get virtualServerName(): string | null;
 }
 
 /**
  * asm/monitors/policy-builder/central-configuration-addresses.
  *
- * Kind `asm/monitors/policy-builder/central-configuration-addresses`. Access: refer.
+ * Kind `asm/monitors/policy-builder/central-configuration-addresses`. Access: read.
  */
 export class MonitorsPolicyBuilderCentralConfigurationAddresses
   extends $kinds.KindObject<
@@ -291,7 +750,15 @@ export class MonitorsPolicyBuilderCentralConfigurationAddresses
   > {
   static readonly KIND:
     "asm/monitors/policy-builder/central-configuration-addresses";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** id. */
+  get id(): string | null;
+  /** ip-address. */
+  get ipAddress(): string | null;
+  /** is-connected. Default: `false`. */
+  get isConnected(): boolean | null;
+  /** port. Default: `0`. */
+  get port(): number | null;
 }
 
 /**
@@ -306,13 +773,15 @@ export class OwaspPolicyScore extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** error-message. */
   get errorMessage(): string | null;
-  /** last-update-micros. */
+  /** expiration-micros. Default: `9223372036854775807`. */
+  get expirationMicros(): number | null;
+  /** last-update-micros. Default: `9223372036854775807`. */
   get lastUpdateMicros(): number | null;
   /** policy-id. */
   get policyId(): string | null;
-  /** policy-score. */
+  /** policy-score. Default: `2147483647`. */
   get policyScore(): number | null;
-  /** signature-staging-enabled. */
+  /** signature-staging-enabled. Default: `false`. */
   get signatureStagingEnabled(): boolean | null;
 }
 
@@ -326,7 +795,13 @@ export class OwaspPolicySetting extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/owasp/policy-setting";
   static readonly ACCESS: "read";
-  /** last-update-micros. */
+  /** enforced-properties. */
+  get enforcedProperties(): readonly string[] | null;
+  /** expiration-micros. Default: `9223372036854775807`. */
+  get expirationMicros(): number | null;
+  /** ignored-properties. */
+  get ignoredProperties(): readonly string[] | null;
+  /** last-update-micros. Default: `9223372036854775807`. */
   get lastUpdateMicros(): number | null;
   /** policy-id. */
   get policyId(): string | null;
@@ -1235,25 +1710,35 @@ export class PolicyBuildingDisallowedFiletypes extends $kinds.KindObject<
 /**
  * asm/policy-diffs.
  *
- * Kind `asm/policy-diffs`. Access: refer.
+ * Kind `asm/policy-diffs`. Access: read.
  */
 export class PolicyDiffs extends $kinds.KindObject<
   "asm/policy-diffs"
 > {
   static readonly KIND: "asm/policy-diffs";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
 }
 
 /**
  * asm/policy-groups.
  *
- * Kind `asm/policy-groups`. Access: refer.
+ * Kind `asm/policy-groups`. Access: read.
  */
 export class PolicyGroups extends $kinds.KindObject<
   "asm/policy-groups"
 > {
   static readonly KIND: "asm/policy-groups";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** policy-references. */
+  get policyReferences(): readonly string[] | null;
 }
 
 /**
@@ -1270,12 +1755,18 @@ export class PolicyTemplates extends $kinds.KindObject<
   get description(): string | null;
   /** id. */
   get id(): string | null;
-  /** is-deprecated. */
+  /** is-deprecated. Default: `false`. */
   get isDeprecated(): boolean | null;
-  /** policy-type. */
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** policy-type. Default: `security`. */
   get policyType(): string | null;
-  /** template-type. */
+  /** policy-type-enums. */
+  get policyTypeEnums(): readonly string[] | null;
+  /** template-type. Default: `user-defined`. */
   get templateType(): string | null;
+  /** template-type-enums. */
+  get templateTypeEnums(): readonly string[] | null;
   /** title. */
   get title(): string | null;
 }
@@ -3292,6 +3783,8 @@ export class Refinements extends $kinds.KindObject<
   get groupName(): string | null;
   /** id. */
   get id(): string | null;
+  /** risk. */
+  get risk(): string | null;
   /** title. */
   get title(): string | null;
 }
@@ -3325,13 +3818,21 @@ export class ResponseCodes extends $kinds.KindObject<
 /**
  * asm/saved-filters.
  *
- * Kind `asm/saved-filters`. Access: refer.
+ * Kind `asm/saved-filters`. Access: read.
  */
 export class SavedFilters extends $kinds.KindObject<
   "asm/saved-filters"
 > {
   static readonly KIND: "asm/saved-filters";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** filter. */
+  get filter(): string | null;
+  /** filter-kind. */
+  get filterKind(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** order-by. */
+  get orderBy(): string | null;
 }
 
 /**
@@ -3352,10 +3853,12 @@ export class Sections extends $kinds.KindObject<
   get id(): string | null;
   /** inheritance-exceptions. */
   get inheritanceExceptions(): string | null;
-  /** is-inheritable. */
+  /** is-inheritable. Default: `false`. */
   get isInheritable(): boolean | null;
-  /** section-type. */
+  /** section-type. Default: `server-technologies`. */
   get sectionType(): string | null;
+  /** section-type-enums. */
+  get sectionTypeEnums(): readonly string[] | null;
 }
 
 /**
@@ -3370,11 +3873,11 @@ export class ServerTechnologies extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
-  /** has-deception-responses. */
+  /** has-deception-responses. Default: `false`. */
   get hasDeceptionResponses(): boolean | null;
   /** id. */
   get id(): string | null;
-  /** is-learnable. */
+  /** is-learnable. Default: `false`. */
   get isLearnable(): boolean | null;
   /** logo-file-name. */
   get logoFileName(): string | null;
@@ -3483,42 +3986,52 @@ export class SignatureStatuses extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/signature-statuses";
   static readonly ACCESS: "read";
-  /** bot-sigs-added. */
+  /** bot-sigs-added. Default: `0`. */
   get botSigsAdded(): number | null;
-  /** bot-sigs-deleted. */
+  /** bot-sigs-deleted. Default: `0`. */
   get botSigsDeleted(): number | null;
-  /** bot-sigs-updated. */
+  /** bot-sigs-updated. Default: `0`. */
   get botSigsUpdated(): number | null;
   /** id. */
   get id(): string | null;
-  /** is-user-defined. */
+  /** is-user-defined. Default: `false`. */
   get isUserDefined(): boolean | null;
   /** load-time. */
   get loadTime(): string | null;
+  /** modified-signatures. */
+  get modifiedSignatures(): readonly string[] | null;
   /** readme. */
   get readme(): string | null;
-  /** server-technologies-added. */
+  /** server-technologies-added. Default: `0`. */
   get serverTechnologiesAdded(): number | null;
-  /** server-technologies-deleted. */
+  /** server-technologies-deleted. Default: `0`. */
   get serverTechnologiesDeleted(): number | null;
-  /** server-technologies-updated. */
+  /** server-technologies-updated. Default: `0`. */
   get serverTechnologiesUpdated(): number | null;
-  /** sigs-added. */
+  /** sigs-added. Default: `0`. */
   get sigsAdded(): number | null;
-  /** sigs-deleted. */
+  /** sigs-deleted. Default: `0`. */
   get sigsDeleted(): number | null;
-  /** sigs-total. */
+  /** sigs-total. Default: `0`. */
   get sigsTotal(): number | null;
-  /** sigs-updated. */
+  /** sigs-updated. Default: `0`. */
   get sigsUpdated(): number | null;
-  /** sigs-updated-major. */
+  /** sigs-updated-major. Default: `0`. */
   get sigsUpdatedMajor(): number | null;
-  /** sigs-updated-minor. */
+  /** sigs-updated-minor. Default: `0`. */
   get sigsUpdatedMinor(): number | null;
   /** tag. */
   get tag(): string | null;
+  /** tag-policy. */
+  get tagPolicy(): string | null;
   /** timestamp. */
   get timestamp(): string | null;
+  /** update-mode. Default: `Scheduled`. */
+  get updateMode(): string | null;
+  /** update-mode-enums. */
+  get updateModeEnums(): readonly string[] | null;
+  /** updated-by. */
+  get updatedBy(): string | null;
 }
 
 /**
@@ -3533,7 +4046,7 @@ export class SignatureSystemGroups extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** display-name. */
   get displayName(): string | null;
-  /** display-order. */
+  /** display-order. Default: `0`. */
   get displayOrder(): number | null;
   /** id. */
   get id(): string | null;
@@ -3632,7 +4145,7 @@ export class SubViolationsEvasions extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/sub-violations/evasions";
   static readonly ACCESS: "read";
-  /** allow-microservice-override. */
+  /** allow-microservice-override. Default: `true`. */
   get allowMicroserviceOverride(): boolean | null;
   /** description. */
   get description(): string | null;
@@ -3656,7 +4169,7 @@ export class SubViolationsHttpProtocols extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/sub-violations/http-protocols";
   static readonly ACCESS: "read";
-  /** allow-microservice-override. */
+  /** allow-microservice-override. Default: `true`. */
   get allowMicroserviceOverride(): boolean | null;
   /** description. */
   get description(): string | null;
@@ -3695,25 +4208,43 @@ export class SubViolationsWebServicesSecurities extends $kinds.KindObject<
 /**
  * asm/tags.
  *
- * Kind `asm/tags`. Access: refer.
+ * Kind `asm/tags`. Access: read.
  */
 export class Tags extends $kinds.KindObject<
   "asm/tags"
 > {
   static readonly KIND: "asm/tags";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** id. */
+  get id(): string | null;
 }
 
 /**
  * asm/tasks/api-protection-profile-config.
  *
- * Kind `asm/tasks/api-protection-profile-config`. Access: refer.
+ * Kind `asm/tasks/api-protection-profile-config`. Access: read.
  */
 export class TasksApiProtectionProfileConfig extends $kinds.KindObject<
   "asm/tasks/api-protection-profile-config"
 > {
   static readonly KIND: "asm/tasks/api-protection-profile-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** policy-name. */
+  get policyName(): string | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
@@ -3734,38 +4265,74 @@ export class TasksApplyPolicy extends $kinds.KindObject<
   get id(): string | null;
   /** start-time. */
   get startTime(): string | null;
-  /** status. */
+  /** status. Default: `NEW`. */
   get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/apply-server-technologies.
  *
- * Kind `asm/tasks/apply-server-technologies`. Access: refer.
+ * Kind `asm/tasks/apply-server-technologies`. Access: read.
  */
 export class TasksApplyServerTechnologies extends $kinds.KindObject<
   "asm/tasks/apply-server-technologies"
 > {
   static readonly KIND: "asm/tasks/apply-server-technologies";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** get-messages-only. Default: `false`. */
+  get getMessagesOnly(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** include-implied-server-technologies. Default: `true`. */
+  get includeImpliedServerTechnologies(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** server-technology-references. */
+  get serverTechnologyReferences(): readonly string[] | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/associate-idl-files-to-graphql-profile.
  *
- * Kind `asm/tasks/associate-idl-files-to-graphql-profile`. Access: refer.
+ * Kind `asm/tasks/associate-idl-files-to-graphql-profile`. Access: read.
  */
 export class TasksAssociateIdlFilesToGraphqlProfile extends $kinds.KindObject<
   "asm/tasks/associate-idl-files-to-graphql-profile"
 > {
   static readonly KIND: "asm/tasks/associate-idl-files-to-graphql-profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/associate-json-validation-files-to-json-profile.
  *
- * Kind `asm/tasks/associate-json-validation-files-to-json-profile`. Access: refer.
+ * Kind `asm/tasks/associate-json-validation-files-to-json-profile`. Access: read.
  */
 export class TasksAssociateJsonValidationFilesToJsonProfile
   extends $kinds.KindObject<
@@ -3773,13 +4340,31 @@ export class TasksAssociateJsonValidationFilesToJsonProfile
   > {
   static readonly KIND:
     "asm/tasks/associate-json-validation-files-to-json-profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** follow-schema-links. Default: `true`. */
+  get followSchemaLinks(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** json-validation-files. */
+  get jsonValidationFiles(): readonly string[] | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/associate-xml-validation-files-to-xml-profile.
  *
- * Kind `asm/tasks/associate-xml-validation-files-to-xml-profile`. Access: refer.
+ * Kind `asm/tasks/associate-xml-validation-files-to-xml-profile`. Access: read.
  */
 export class TasksAssociateXmlValidationFilesToXmlProfile
   extends $kinds.KindObject<
@@ -3787,7 +4372,25 @@ export class TasksAssociateXmlValidationFilesToXmlProfile
   > {
   static readonly KIND:
     "asm/tasks/associate-xml-validation-files-to-xml-profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** follow-schema-links. Default: `true`. */
+  get followSchemaLinks(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
+  /** xml-validation-files. */
+  get xmlValidationFiles(): readonly string[] | null;
 }
 
 /**
@@ -3800,333 +4403,941 @@ export class TasksBulk extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/bulk";
   static readonly ACCESS: "read";
+  /** asm-bulk-deploy-file. */
+  get asmBulkDeployFile(): string | null;
+  /** bulk-deploy-file. */
+  get bulkDeployFile(): string | null;
   /** end-time. */
   get endTime(): string | null;
+  /** errors. */
+  get errors(): readonly string[] | null;
   /** execution-start-time. */
   get executionStartTime(): string | null;
   /** id. */
   get id(): string | null;
   /** start-time. */
   get startTime(): string | null;
-  /** status. */
+  /** status. Default: `NEW`. */
   get status(): string | null;
-  /** timeout-seconds. */
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
+  /** timeout-seconds. Default: `0`. */
   get timeoutSeconds(): number | null;
-  /** transaction. */
+  /** transaction. Default: `true`. */
   get transaction(): boolean | null;
 }
 
 /**
  * asm/tasks/check-signatures.
  *
- * Kind `asm/tasks/check-signatures`. Access: refer.
+ * Kind `asm/tasks/check-signatures`. Access: read.
  */
 export class TasksCheckSignatures extends $kinds.KindObject<
   "asm/tasks/check-signatures"
 > {
   static readonly KIND: "asm/tasks/check-signatures";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/check-threat-campaigns.
  *
- * Kind `asm/tasks/check-threat-campaigns`. Access: refer.
+ * Kind `asm/tasks/check-threat-campaigns`. Access: read.
  */
 export class TasksCheckThreatCampaigns extends $kinds.KindObject<
   "asm/tasks/check-threat-campaigns"
 > {
   static readonly KIND: "asm/tasks/check-threat-campaigns";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/export-data-protection.
  *
- * Kind `asm/tasks/export-data-protection`. Access: refer.
+ * Kind `asm/tasks/export-data-protection`. Access: read.
  */
 export class TasksExportDataProtection extends $kinds.KindObject<
   "asm/tasks/export-data-protection"
 > {
   static readonly KIND: "asm/tasks/export-data-protection";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** inline. Default: `false`. */
+  get inline(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/export-policy.
  *
- * Kind `asm/tasks/export-policy`. Access: refer.
+ * Kind `asm/tasks/export-policy`. Access: read.
  */
 export class TasksExportPolicy extends $kinds.KindObject<
   "asm/tasks/export-policy"
 > {
   static readonly KIND: "asm/tasks/export-policy";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** export-suggestions. Default: `false`. */
+  get exportSuggestions(): boolean | null;
+  /** filename. */
+  get filename(): string | null;
+  /** format. Default: `xml`. */
+  get format(): string | null;
+  /** format-enums. */
+  get formatEnums(): readonly string[] | null;
+  /** id. */
+  get id(): string | null;
+  /** include-vulnerability-assessment-configuration-and-data. Default: `true`. */
+  get includeVulnerabilityAssessmentConfigurationAndData(): boolean | null;
+  /** inline. Default: `false`. */
+  get inline(): boolean | null;
+  /** is-base64. Default: `false`. */
+  get isBase64(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** minimal. Default: `false`. */
+  get minimal(): boolean | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/export-policy-template.
  *
- * Kind `asm/tasks/export-policy-template`. Access: refer.
+ * Kind `asm/tasks/export-policy-template`. Access: read.
  */
 export class TasksExportPolicyTemplate extends $kinds.KindObject<
   "asm/tasks/export-policy-template"
 > {
   static readonly KIND: "asm/tasks/export-policy-template";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** inline. Default: `false`. */
+  get inline(): boolean | null;
+  /** is-base64. Default: `false`. */
+  get isBase64(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/export-requests.
  *
- * Kind `asm/tasks/export-requests`. Access: refer.
+ * Kind `asm/tasks/export-requests`. Access: read.
  */
 export class TasksExportRequests extends $kinds.KindObject<
   "asm/tasks/export-requests"
 > {
   static readonly KIND: "asm/tasks/export-requests";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** filter. */
+  get filter(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** inline. Default: `false`. */
+  get inline(): boolean | null;
+  /** is-base64. Default: `false`. */
+  get isBase64(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** order-by. */
+  get orderBy(): string | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/export-signatures.
  *
- * Kind `asm/tasks/export-signatures`. Access: refer.
+ * Kind `asm/tasks/export-signatures`. Access: read.
  */
 export class TasksExportSignatures extends $kinds.KindObject<
   "asm/tasks/export-signatures"
 > {
   static readonly KIND: "asm/tasks/export-signatures";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** format. Default: `xml`. */
+  get format(): string | null;
+  /** format-enums. */
+  get formatEnums(): readonly string[] | null;
+  /** id. */
+  get id(): string | null;
+  /** inline. Default: `false`. */
+  get inline(): boolean | null;
+  /** is-base64. Default: `false`. */
+  get isBase64(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** signatures-filter. */
+  get signaturesFilter(): string | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
+  /** tag. */
+  get tag(): string | null;
 }
 
 /**
  * asm/tasks/export-suggestions.
  *
- * Kind `asm/tasks/export-suggestions`. Access: refer.
+ * Kind `asm/tasks/export-suggestions`. Access: read.
  */
 export class TasksExportSuggestions extends $kinds.KindObject<
   "asm/tasks/export-suggestions"
 > {
   static readonly KIND: "asm/tasks/export-suggestions";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** filter. */
+  get filter(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** inline. Default: `false`. */
+  get inline(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/export-to-file.
  *
- * Kind `asm/tasks/export-to-file`. Access: refer.
+ * Kind `asm/tasks/export-to-file`. Access: read.
  */
 export class TasksExportToFile extends $kinds.KindObject<
   "asm/tasks/export-to-file"
 > {
   static readonly KIND: "asm/tasks/export-to-file";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** filter. */
+  get filter(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** inline. Default: `false`. */
+  get inline(): boolean | null;
+  /** is-base64. Default: `false`. */
+  get isBase64(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** order-by. */
+  get orderBy(): string | null;
+  /** rest-path. */
+  get restPath(): string | null;
+  /** rest-path-enums. */
+  get restPathEnums(): readonly string[] | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/get-vulnerability-assessment-subscriptions.
  *
- * Kind `asm/tasks/get-vulnerability-assessment-subscriptions`. Access: refer.
+ * Kind `asm/tasks/get-vulnerability-assessment-subscriptions`. Access: read.
  */
 export class TasksGetVulnerabilityAssessmentSubscriptions
   extends $kinds.KindObject<
     "asm/tasks/get-vulnerability-assessment-subscriptions"
   > {
   static readonly KIND: "asm/tasks/get-vulnerability-assessment-subscriptions";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/import-certificate.
  *
- * Kind `asm/tasks/import-certificate`. Access: refer.
+ * Kind `asm/tasks/import-certificate`. Access: read.
  */
 export class TasksImportCertificate extends $kinds.KindObject<
   "asm/tasks/import-certificate"
 > {
   static readonly KIND: "asm/tasks/import-certificate";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** certificate-name. */
+  get certificateName(): string | null;
+  /** certificate-type. Default: `client`. */
+  get certificateType(): string | null;
+  /** certificate-type-enums. */
+  get certificateTypeEnums(): readonly string[] | null;
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** file. */
+  get file(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** save-expired-or-untrusted-certificate. Default: `false`. */
+  get saveExpiredOrUntrustedCertificate(): boolean | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/import-data-protection.
  *
- * Kind `asm/tasks/import-data-protection`. Access: refer.
+ * Kind `asm/tasks/import-data-protection`. Access: read.
  */
 export class TasksImportDataProtection extends $kinds.KindObject<
   "asm/tasks/import-data-protection"
 > {
   static readonly KIND: "asm/tasks/import-data-protection";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** algorithm-selection. */
+  get algorithmSelection(): readonly string[] | null;
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** file. */
+  get file(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** grace-accepting-interval-in-minutes. Default: `2880`. */
+  get graceAcceptingIntervalInMinutes(): number | null;
+  /** grace-signing-interval-in-minutes. Default: `30`. */
+  get graceSigningIntervalInMinutes(): number | null;
+  /** id. */
+  get id(): string | null;
+  /** import-text. */
+  get importText(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/import-open-api.
  *
- * Kind `asm/tasks/import-open-api`. Access: refer.
+ * Kind `asm/tasks/import-open-api`. Access: read.
  */
 export class TasksImportOpenApi extends $kinds.KindObject<
   "asm/tasks/import-open-api"
 > {
   static readonly KIND: "asm/tasks/import-open-api";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** api-content-format. Default: `json`. */
+  get apiContentFormat(): string | null;
+  /** api-content-format-enums. */
+  get apiContentFormatEnums(): readonly string[] | null;
+  /** api-type. Default: `swagger`. */
+  get apiType(): string | null;
+  /** api-type-enums. */
+  get apiTypeEnums(): readonly string[] | null;
+  /** application-language. Default: `utf-8`. */
+  get applicationLanguage(): string | null;
+  /** application-language-enums. */
+  get applicationLanguageEnums(): readonly string[] | null;
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** file. */
+  get file(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-base64. Default: `false`. */
+  get isBase64(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** policy-description. */
+  get policyDescription(): string | null;
+  /** policy-name. */
+  get policyName(): string | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
+  /** username. */
+  get username(): string | null;
 }
 
 /**
  * asm/tasks/import-policy.
  *
- * Kind `asm/tasks/import-policy`. Access: refer.
+ * Kind `asm/tasks/import-policy`. Access: read.
  */
 export class TasksImportPolicy extends $kinds.KindObject<
   "asm/tasks/import-policy"
 > {
   static readonly KIND: "asm/tasks/import-policy";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** application-language-enums. */
+  get applicationLanguageEnums(): readonly string[] | null;
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** file. */
+  get file(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** get-policy-attributes-only. Default: `false`. */
+  get getPolicyAttributesOnly(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** is-base64. Default: `false`. */
+  get isBase64(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** policy-description. */
+  get policyDescription(): string | null;
+  /** policy-type. Default: `parent`. */
+  get policyType(): string | null;
+  /** policy-type-enums. */
+  get policyTypeEnums(): readonly string[] | null;
+  /** retain-inheritance-settings. Default: `false`. */
+  get retainInheritanceSettings(): boolean | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/import-policy-template.
  *
- * Kind `asm/tasks/import-policy-template`. Access: refer.
+ * Kind `asm/tasks/import-policy-template`. Access: read.
  */
 export class TasksImportPolicyTemplate extends $kinds.KindObject<
   "asm/tasks/import-policy-template"
 > {
   static readonly KIND: "asm/tasks/import-policy-template";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** file. */
+  get file(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-base64. Default: `false`. */
+  get isBase64(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
+  /** title. */
+  get title(): string | null;
 }
 
 /**
  * asm/tasks/import-vulnerabilities.
  *
- * Kind `asm/tasks/import-vulnerabilities`. Access: refer.
+ * Kind `asm/tasks/import-vulnerabilities`. Access: read.
  */
 export class TasksImportVulnerabilities extends $kinds.KindObject<
   "asm/tasks/import-vulnerabilities"
 > {
   static readonly KIND: "asm/tasks/import-vulnerabilities";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** domain-names. */
+  get domainNames(): readonly string[] | null;
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** file. */
+  get file(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** import-all-domain-names. Default: `false`. */
+  get importAllDomainNames(): boolean | null;
+  /** is-base64. Default: `false`. */
+  get isBase64(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** only-get-domain-names. Default: `false`. */
+  get onlyGetDomainNames(): boolean | null;
+  /** scan-id. */
+  get scanId(): string | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
+  /** subscription-id. */
+  get subscriptionId(): string | null;
 }
 
 /**
  * asm/tasks/initiate-vulnerability-assessment.
  *
- * Kind `asm/tasks/initiate-vulnerability-assessment`. Access: refer.
+ * Kind `asm/tasks/initiate-vulnerability-assessment`. Access: read.
  */
 export class TasksInitiateVulnerabilityAssessment extends $kinds.KindObject<
   "asm/tasks/initiate-vulnerability-assessment"
 > {
   static readonly KIND: "asm/tasks/initiate-vulnerability-assessment";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
+  /** subscription-id. */
+  get subscriptionId(): string | null;
 }
 
 /**
  * asm/tasks/policy-diff.
  *
- * Kind `asm/tasks/policy-diff`. Access: refer.
+ * Kind `asm/tasks/policy-diff`. Access: read.
  */
 export class TasksPolicyDiff extends $kinds.KindObject<
   "asm/tasks/policy-diff"
 > {
   static readonly KIND: "asm/tasks/policy-diff";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/policy-merge.
  *
- * Kind `asm/tasks/policy-merge`. Access: refer.
+ * Kind `asm/tasks/policy-merge`. Access: read.
  */
 export class TasksPolicyMerge extends $kinds.KindObject<
   "asm/tasks/policy-merge"
 > {
   static readonly KIND: "asm/tasks/policy-merge";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** add-missing-entities-to-first. Default: `false`. */
+  get addMissingEntitiesToFirst(): boolean | null;
+  /** add-missing-entities-to-second. Default: `false`. */
+  get addMissingEntitiesToSecond(): boolean | null;
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** handle-common-entities. Default: `ignore`. */
+  get handleCommonEntities(): string | null;
+  /** handle-common-entities-enums. */
+  get handleCommonEntitiesEnums(): readonly string[] | null;
+  /** id. */
+  get id(): string | null;
+  /** item-filter. */
+  get itemFilter(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/resolve-vulnerabilities.
  *
- * Kind `asm/tasks/resolve-vulnerabilities`. Access: refer.
+ * Kind `asm/tasks/resolve-vulnerabilities`. Access: read.
  */
 export class TasksResolveVulnerabilities extends $kinds.KindObject<
   "asm/tasks/resolve-vulnerabilities"
 > {
   static readonly KIND: "asm/tasks/resolve-vulnerabilities";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** get-pre-resolve-messages. Default: `false`. */
+  get getPreResolveMessages(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** stage-vulnerabilities. Default: `false`. */
+  get stageVulnerabilities(): boolean | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
+  /** vulnerability-references. */
+  get vulnerabilityReferences(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/terminate-vulnerability-assessment.
  *
- * Kind `asm/tasks/terminate-vulnerability-assessment`. Access: refer.
+ * Kind `asm/tasks/terminate-vulnerability-assessment`. Access: read.
  */
 export class TasksTerminateVulnerabilityAssessment extends $kinds.KindObject<
   "asm/tasks/terminate-vulnerability-assessment"
 > {
   static readonly KIND: "asm/tasks/terminate-vulnerability-assessment";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/update-enforcer.
  *
- * Kind `asm/tasks/update-enforcer`. Access: refer.
+ * Kind `asm/tasks/update-enforcer`. Access: read.
  */
 export class TasksUpdateEnforcer extends $kinds.KindObject<
   "asm/tasks/update-enforcer"
 > {
   static readonly KIND: "asm/tasks/update-enforcer";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/update-signatures.
  *
- * Kind `asm/tasks/update-signatures`. Access: refer.
+ * Kind `asm/tasks/update-signatures`. Access: read.
  */
 export class TasksUpdateSignatures extends $kinds.KindObject<
   "asm/tasks/update-signatures"
 > {
   static readonly KIND: "asm/tasks/update-signatures";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** allow-older-timestamp. Default: `false`. */
+  get allowOlderTimestamp(): boolean | null;
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** file. */
+  get file(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-base64. Default: `false`. */
+  get isBase64(): boolean | null;
+  /** is-user-defined. Default: `false`. */
+  get isUserDefined(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/tasks/update-threat-campaigns.
  *
- * Kind `asm/tasks/update-threat-campaigns`. Access: refer.
+ * Kind `asm/tasks/update-threat-campaigns`. Access: read.
  */
 export class TasksUpdateThreatCampaigns extends $kinds.KindObject<
   "asm/tasks/update-threat-campaigns"
 > {
   static readonly KIND: "asm/tasks/update-threat-campaigns";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** allow-older-timestamp. Default: `false`. */
+  get allowOlderTimestamp(): boolean | null;
+  /** end-time. */
+  get endTime(): string | null;
+  /** execution-start-time. */
+  get executionStartTime(): string | null;
+  /** file. */
+  get file(): string | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-base64. Default: `false`. */
+  get isBase64(): boolean | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** start-time. */
+  get startTime(): string | null;
+  /** status. Default: `NEW`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
 }
 
 /**
  * asm/threat-campaign-statuses.
  *
- * Kind `asm/threat-campaign-statuses`. Access: refer.
+ * Kind `asm/threat-campaign-statuses`. Access: read.
  */
 export class ThreatCampaignStatuses extends $kinds.KindObject<
   "asm/threat-campaign-statuses"
 > {
   static readonly KIND: "asm/threat-campaign-statuses";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** id. */
+  get id(): string | null;
+  /** load-time. */
+  get loadTime(): string | null;
+  /** modified-threat-campaigns. */
+  get modifiedThreatCampaigns(): readonly string[] | null;
+  /** threat-campaigns-added. Default: `0`. */
+  get threatCampaignsAdded(): number | null;
+  /** threat-campaigns-deleted. Default: `0`. */
+  get threatCampaignsDeleted(): number | null;
+  /** threat-campaigns-total. Default: `0`. */
+  get threatCampaignsTotal(): number | null;
+  /** threat-campaigns-updated. Default: `0`. */
+  get threatCampaignsUpdated(): number | null;
+  /** timestamp. */
+  get timestamp(): string | null;
+  /** update-mode. Default: `Scheduled`. */
+  get updateMode(): string | null;
+  /** update-mode-enums. */
+  get updateModeEnums(): readonly string[] | null;
+  /** updated-by. */
+  get updatedBy(): string | null;
 }
 
 /**
  * asm/threat-campaigns.
  *
- * Kind `asm/threat-campaigns`. Access: refer.
+ * Kind `asm/threat-campaigns`. Access: read.
  */
 export class ThreatCampaigns extends $kinds.KindObject<
   "asm/threat-campaigns"
 > {
   static readonly KIND: "asm/threat-campaigns";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** collateral-damage. */
+  get collateralDamage(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** display-name. */
+  get displayName(): string | null;
+  /** first-observed. */
+  get firstObserved(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** intent. */
+  get intent(): string | null;
+  /** last-observed. */
+  get lastObserved(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** malwares. */
+  get malwares(): readonly string[] | null;
+  /** payload-analysis. */
+  get payloadAnalysis(): string | null;
+  /** payload-tactics. */
+  get payloadTactics(): string | null;
+  /** prevention. */
+  get prevention(): string | null;
+  /** references. */
+  get references(): readonly string[] | null;
+  /** remediation. */
+  get remediation(): string | null;
+  /** risk. Default: `high`. */
+  get risk(): string | null;
+  /** risk-enums. */
+  get riskEnums(): readonly string[] | null;
+  /** source-datetime. */
+  get sourceDatetime(): string | null;
+  /** status. Default: `active`. */
+  get status(): string | null;
+  /** status-enums. */
+  get statusEnums(): readonly string[] | null;
+  /** system. */
+  get system(): readonly string[] | null;
+  /** target-info. */
+  get targetInfo(): string | null;
+  /** threat-actor-description. */
+  get threatActorDescription(): string | null;
+  /** threat-actor-name. */
+  get threatActorName(): string | null;
 }
 
 /**
@@ -4139,26 +5350,36 @@ export class Violations extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/violations";
   static readonly ACCESS: "read";
-  /** allow-session-tracking. */
+  /** allow-session-tracking. Default: `true`. */
   get allowSessionTracking(): boolean | null;
-  /** allow-violation-access. */
+  /** allow-session-tracking-enums. */
+  get allowSessionTrackingEnums(): readonly string[] | null;
+  /** allow-violation-access. Default: `true`. */
   get allowViolationAccess(): boolean | null;
+  /** deleted-datetime. */
+  get deletedDatetime(): string | null;
   /** description. */
   get description(): string | null;
   /** examples. */
   get examples(): string | null;
   /** id. */
   get id(): string | null;
-  /** is-user-defined. */
+  /** is-deleted. Default: `false`. */
+  get isDeleted(): boolean | null;
+  /** is-user-defined. Default: `false`. */
   get isUserDefined(): boolean | null;
   /** risk. */
   get risk(): string | null;
-  /** severity. */
+  /** severity. Default: `emergency`. */
   get severity(): string | null;
+  /** severity-enums. */
+  get severityEnums(): readonly string[] | null;
   /** title. */
   get title(): string | null;
-  /** type. */
+  /** type. Default: `none`. */
   get type(): string | null;
+  /** type-enums. */
+  get typeEnums(): readonly string[] | null;
 }
 
 /**
@@ -4175,8 +5396,10 @@ export class VirtualServerProfiles extends $kinds.KindObject<
   get id(): string | null;
   /** profile-name. */
   get profileName(): string | null;
-  /** profile-type. */
+  /** profile-type. Default: `ipip`. */
   get profileType(): string | null;
+  /** profile-type-enums. */
+  get profileTypeEnums(): readonly string[] | null;
   /** virtual-server-name. */
   get virtualServerName(): string | null;
 }

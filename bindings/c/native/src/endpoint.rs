@@ -46,6 +46,24 @@ impl TryFrom<Destination> for Endpoint {
 }
 
 impl Endpoint {
+    pub fn parse(source: &str) -> Result<Self> {
+        Destination::parse(source)?.try_into()
+    }
+
+    /// An address without a port, such as `10.0.0.1%5` or `any6`.
+    pub fn address(source: &str) -> Option<Self> {
+        let address: bigip_control::model::Address = source.parse().ok()?;
+        let domain = address.route_domain.map(|id| RouteDomain { id });
+        let ip = Destination::parse(&address.ip.to_string()).ok()?.address;
+        Self::new(ip, None, domain, None).ok()
+    }
+
+    /// The endpoint of a configured pool member.
+    pub fn member(name: &str, address: Option<&str>) -> Option<Self> {
+        let endpoint = bigip_control::projection::resolve_pool_member_endpoint(name, address)?;
+        Self::from_member(endpoint).ok()
+    }
+
     fn new(
         address: Address,
         folder: Option<Folder>,
@@ -97,7 +115,7 @@ pub unsafe extern "C" fn bigip_endpoint_parse(
             return Err("missing endpoint".into());
         }
         // SAFETY: the caller passes a readable C string.
-        Destination::parse(unsafe { string(source) }?)?.try_into()
+        Endpoint::parse(unsafe { string(source) }?)
     })
 }
 
@@ -121,8 +139,7 @@ pub unsafe extern "C" fn bigip_pool_member_endpoint(
         // SAFETY: the caller passes a readable string for a non-null address.
         Some(unsafe { string(address) }.ok()?)
     };
-    let endpoint = bigip_control::projection::resolve_pool_member_endpoint(name, address)?;
-    Endpoint::from_member(endpoint).ok().map(Box::new)
+    Endpoint::member(name, address).map(Box::new)
 }
 
 /// Releases an endpoint. Null is safe.

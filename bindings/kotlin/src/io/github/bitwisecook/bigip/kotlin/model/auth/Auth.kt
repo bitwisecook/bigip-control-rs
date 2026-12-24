@@ -11,7 +11,9 @@
 package io.github.bitwisecook.bigip.kotlin.model.auth
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.auth.ApmAuth
 import io.github.bitwisecook.bigip.model.auth.CertLdap
 import io.github.bitwisecook.bigip.model.auth.Ldap
@@ -29,8 +31,12 @@ import io.github.bitwisecook.bigip.model.auth.Tacacs
 import io.github.bitwisecook.bigip.model.auth.User
 
 /** app-service. */
-val ApmAuth.appService: String?
+val ApmAuth.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ApmAuth.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** debug. Default: `disabled`. */
 val ApmAuth.debug: String?
@@ -41,16 +47,28 @@ val ApmAuth.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val ApmAuth.tmPartition: String?
+val ApmAuth.tmPartition: Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ApmAuth.tmPartitionLink: Link<Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** profile-access. */
-val ApmAuth.profileAccess: String?
+val ApmAuth.profileAccess: io.github.bitwisecook.bigip.model.apm.ProfileAccess?
     get() = profileAccess().orElse(null)
 
+/** The link of [profileAccess], with the name of its target. It does not follow the link. */
+val ApmAuth.profileAccessLink: Link<io.github.bitwisecook.bigip.model.apm.ProfileAccess>?
+    get() = profileAccessLink().orElse(null)
+
 /** app-service. */
-val CertLdap.appService: String?
+val CertLdap.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val CertLdap.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** bind-dn. */
 val CertLdap.bindDn: String?
@@ -65,15 +83,15 @@ val CertLdap.bindTimeout: Long?
     get() = bindTimeout().orNull()
 
 /** check-host-attr. Default: `disabled`. */
-val CertLdap.checkHostAttr: String?
+val CertLdap.checkHostAttr: Boolean?
     get() = checkHostAttr().orElse(null)
 
 /** check-roles-group. Default: `disabled`. */
-val CertLdap.checkRolesGroup: String?
+val CertLdap.checkRolesGroup: Boolean?
     get() = checkRolesGroup().orElse(null)
 
 /** debug. Default: `disabled`. */
-val CertLdap.debug: String?
+val CertLdap.debug: Boolean?
     get() = debug().orElse(null)
 
 /** description. */
@@ -89,11 +107,11 @@ val CertLdap.idleTimeout: Long?
     get() = idleTimeout().orNull()
 
 /** ignore-auth-info-unavail. Default: `no`. */
-val CertLdap.ignoreAuthInfoUnavail: String?
+val CertLdap.ignoreAuthInfoUnavail: Boolean?
     get() = ignoreAuthInfoUnavail().orElse(null)
 
 /** ignore-unknown-user. Default: `disabled`. */
-val CertLdap.ignoreUnknownUser: String?
+val CertLdap.ignoreUnknownUser: Boolean?
     get() = ignoreUnknownUser().orElse(null)
 
 /** login-attribute. */
@@ -109,15 +127,19 @@ val CertLdap.loginName: String?
     get() = loginName().orElse(null)
 
 /** tm-partition. */
-val CertLdap.tmPartition: String?
+val CertLdap.tmPartition: Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val CertLdap.tmPartitionLink: Link<Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** port. Default: `389`. */
 val CertLdap.port: Long?
     get() = port().orNull()
 
 /** scope. Default: `sub`. */
-val CertLdap.scope: String?
+val CertLdap.scope: CertLdap.Scope?
     get() = scope().orElse(null)
 
 /** search-base-dn. */
@@ -129,19 +151,23 @@ val CertLdap.searchTimeout: Long?
     get() = searchTimeout().orNull()
 
 /** servers. */
-val CertLdap.servers: String?
+val CertLdap.servers: List<String>?
     get() = servers().orElse(null)
 
 /** ssl. Default: `disabled`. */
-val CertLdap.ssl: String?
+val CertLdap.ssl: ValueOrText<CertLdap.Ssl>?
     get() = ssl().orElse(null)
 
 /** ssl-ca-cert-file. */
-val CertLdap.sslCaCertFile: String?
+val CertLdap.sslCaCertFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = sslCaCertFile().orElse(null)
 
+/** The link of [sslCaCertFile], with the name of its target. It does not follow the link. */
+val CertLdap.sslCaCertFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = sslCaCertFileLink().orElse(null)
+
 /** ssl-check-peer. Default: `disabled`. */
-val CertLdap.sslCheckPeer: String?
+val CertLdap.sslCheckPeer: Boolean?
     get() = sslCheckPeer().orElse(null)
 
 /** ssl-ciphers. */
@@ -149,15 +175,23 @@ val CertLdap.sslCiphers: String?
     get() = sslCiphers().orElse(null)
 
 /** ssl-client-cert. */
-val CertLdap.sslClientCert: String?
+val CertLdap.sslClientCert: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = sslClientCert().orElse(null)
 
+/** The link of [sslClientCert], with the name of its target. It does not follow the link. */
+val CertLdap.sslClientCertLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = sslClientCertLink().orElse(null)
+
 /** ssl-client-key. */
-val CertLdap.sslClientKey: String?
+val CertLdap.sslClientKey: io.github.bitwisecook.bigip.model.sys.FileSslKey?
     get() = sslClientKey().orElse(null)
 
+/** The link of [sslClientKey], with the name of its target. It does not follow the link. */
+val CertLdap.sslClientKeyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = sslClientKeyLink().orElse(null)
+
 /** ssl-cname-field. Default: `subjectname-cn`. */
-val CertLdap.sslCnameField: String?
+val CertLdap.sslCnameField: ValueOrText<CertLdap.SslCnameField>?
     get() = sslCnameField().orElse(null)
 
 /** ssl-cname-otheroid. */
@@ -165,7 +199,7 @@ val CertLdap.sslCnameOtheroid: String?
     get() = sslCnameOtheroid().orElse(null)
 
 /** sso. Default: `off`. */
-val CertLdap.sso: String?
+val CertLdap.sso: CertLdap.Sso?
     get() = sso().orElse(null)
 
 /** version. Default: `3`. */
@@ -173,12 +207,20 @@ val CertLdap.version: Long?
     get() = version().orNull()
 
 /** warnings. Default: `enabled`. */
-val CertLdap.warnings: String?
+val CertLdap.warnings: Boolean?
     get() = warnings().orElse(null)
 
+/** referrals. Default: `yes`. */
+val CertLdap.referrals: Boolean?
+    get() = referrals().orElse(null)
+
 /** app-service. */
-val Ldap.appService: String?
+val Ldap.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Ldap.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** bind-dn. */
 val Ldap.bindDn: String?
@@ -193,15 +235,15 @@ val Ldap.bindTimeout: Long?
     get() = bindTimeout().orNull()
 
 /** check-host-attr. Default: `disabled`. */
-val Ldap.checkHostAttr: String?
+val Ldap.checkHostAttr: Boolean?
     get() = checkHostAttr().orElse(null)
 
 /** check-roles-group. Default: `disabled`. */
-val Ldap.checkRolesGroup: String?
+val Ldap.checkRolesGroup: Boolean?
     get() = checkRolesGroup().orElse(null)
 
 /** debug. Default: `disabled`. */
-val Ldap.debug: String?
+val Ldap.debug: Boolean?
     get() = debug().orElse(null)
 
 /** description. */
@@ -225,11 +267,11 @@ val Ldap.idleTimeout: Long?
     get() = idleTimeout().orNull()
 
 /** ignore-auth-info-unavail. Default: `no`. */
-val Ldap.ignoreAuthInfoUnavail: String?
+val Ldap.ignoreAuthInfoUnavail: Boolean?
     get() = ignoreAuthInfoUnavail().orElse(null)
 
 /** ignore-unknown-user. Default: `disabled`. */
-val Ldap.ignoreUnknownUser: String?
+val Ldap.ignoreUnknownUser: Boolean?
     get() = ignoreUnknownUser().orElse(null)
 
 /** login-attribute. */
@@ -237,15 +279,19 @@ val Ldap.loginAttribute: String?
     get() = loginAttribute().orElse(null)
 
 /** tm-partition. */
-val Ldap.tmPartition: String?
+val Ldap.tmPartition: Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val Ldap.tmPartitionLink: Link<Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** port. Default: `389`. */
 val Ldap.port: Long?
     get() = port().orNull()
 
 /** scope. Default: `sub`. */
-val Ldap.scope: String?
+val Ldap.scope: Ldap.Scope?
     get() = scope().orElse(null)
 
 /** search-base-dn. */
@@ -257,19 +303,23 @@ val Ldap.searchTimeout: Long?
     get() = searchTimeout().orNull()
 
 /** servers. */
-val Ldap.servers: String?
+val Ldap.servers: List<String>?
     get() = servers().orElse(null)
 
 /** ssl. Default: `disabled`. */
-val Ldap.ssl: String?
+val Ldap.ssl: ValueOrText<Ldap.Ssl>?
     get() = ssl().orElse(null)
 
 /** ssl-ca-cert-file. */
-val Ldap.sslCaCertFile: String?
+val Ldap.sslCaCertFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = sslCaCertFile().orElse(null)
 
+/** The link of [sslCaCertFile], with the name of its target. It does not follow the link. */
+val Ldap.sslCaCertFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = sslCaCertFileLink().orElse(null)
+
 /** ssl-check-peer. Default: `disabled`. */
-val Ldap.sslCheckPeer: String?
+val Ldap.sslCheckPeer: Boolean?
     get() = sslCheckPeer().orElse(null)
 
 /** ssl-ciphers. */
@@ -277,12 +327,20 @@ val Ldap.sslCiphers: String?
     get() = sslCiphers().orElse(null)
 
 /** ssl-client-cert. */
-val Ldap.sslClientCert: String?
+val Ldap.sslClientCert: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = sslClientCert().orElse(null)
 
+/** The link of [sslClientCert], with the name of its target. It does not follow the link. */
+val Ldap.sslClientCertLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = sslClientCertLink().orElse(null)
+
 /** ssl-client-key. */
-val Ldap.sslClientKey: String?
+val Ldap.sslClientKey: io.github.bitwisecook.bigip.model.sys.FileSslKey?
     get() = sslClientKey().orElse(null)
+
+/** The link of [sslClientKey], with the name of its target. It does not follow the link. */
+val Ldap.sslClientKeyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = sslClientKeyLink().orElse(null)
 
 /** user-template. */
 val Ldap.userTemplate: String?
@@ -293,12 +351,28 @@ val Ldap.version: Long?
     get() = version().orNull()
 
 /** warnings. Default: `enabled`. */
-val Ldap.warnings: String?
+val Ldap.warnings: Boolean?
     get() = warnings().orElse(null)
 
+/** group-member-attr. */
+val Ldap.groupMemberAttr: String?
+    get() = groupMemberAttr().orElse(null)
+
+/** include. */
+val Ldap.include: String?
+    get() = include().orElse(null)
+
+/** referrals. Default: `yes`. */
+val Ldap.referrals: Boolean?
+    get() = referrals().orElse(null)
+
 /** tm-partition. */
-val LoginFailures.tmPartition: String?
+val LoginFailures.tmPartition: Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val LoginFailures.tmPartitionLink: Link<Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** default-route-domain. Default: `0`. */
 val Partition.defaultRouteDomain: Long?
@@ -309,8 +383,12 @@ val Partition.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val Password.tmPartition: String?
+val Password.tmPartition: Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val Password.tmPartitionLink: Link<Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** description. */
 val PasswordPolicy.description: String?
@@ -341,7 +419,7 @@ val PasswordPolicy.passwordMemory: Long?
     get() = passwordMemory().orNull()
 
 /** policy-enforcement. */
-val PasswordPolicy.policyEnforcement: String?
+val PasswordPolicy.policyEnforcement: Boolean?
     get() = policyEnforcement().orElse(null)
 
 /** required-lowercase. */
@@ -360,24 +438,28 @@ val PasswordPolicy.requiredSpecial: Long?
 val PasswordPolicy.requiredUppercase: Long?
     get() = requiredUppercase().orNull()
 
-/** lockout-duration. */
+/** lockout-duration. Unit: seconds. Default: `0`. */
 val PasswordPolicy.lockoutDuration: Long?
     get() = lockoutDuration().orNull()
 
 /** accounting-bug. Default: `disabled`. */
-val Radius.accountingBug: String?
+val Radius.accountingBug: Boolean?
     get() = accountingBug().orElse(null)
 
 /** app-service. */
-val Radius.appService: String?
+val Radius.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Radius.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** client-id. */
 val Radius.clientId: String?
     get() = clientId().orElse(null)
 
 /** debug. Default: `disabled`. */
-val Radius.debug: String?
+val Radius.debug: Boolean?
     get() = debug().orElse(null)
 
 /** description. */
@@ -385,15 +467,19 @@ val Radius.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val Radius.tmPartition: String?
+val Radius.tmPartition: Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val Radius.tmPartitionLink: Link<Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** retries. Default: `3`. */
 val Radius.retries: Long?
     get() = retries().orNull()
 
 /** service-type. Default: `authenticate-only`. */
-val Radius.serviceType: String?
+val Radius.serviceType: ValueOrText<Radius.ServiceType>?
     get() = serviceType().orElse(null)
 
 /** servers. */
@@ -401,16 +487,24 @@ val Radius.servers: Links<RadiusServer>
     get() = servers()
 
 /** app-service. */
-val RadiusServer.appService: String?
+val RadiusServer.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val RadiusServer.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val RadiusServer.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val RadiusServer.tmPartition: String?
+val RadiusServer.tmPartition: Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val RadiusServer.tmPartitionLink: Link<Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** port. Default: `1812`. */
 val RadiusServer.port: Long?
@@ -441,11 +535,11 @@ val RemoteRoleRoleInfo.attribute: String?
     get() = attribute().orElse(null)
 
 /** console. */
-val RemoteRoleRoleInfo.console: String?
+val RemoteRoleRoleInfo.console: RemoteRoleRoleInfo.Console?
     get() = console().orElse(null)
 
 /** deny. */
-val RemoteRoleRoleInfo.deny: String?
+val RemoteRoleRoleInfo.deny: Boolean?
     get() = deny().orElse(null)
 
 /** description. */
@@ -457,19 +551,23 @@ val RemoteRoleRoleInfo.lineOrder: Long?
     get() = lineOrder().orNull()
 
 /** role. */
-val RemoteRoleRoleInfo.role: String?
+val RemoteRoleRoleInfo.role: RemoteRoleRoleInfo.Role?
     get() = role().orElse(null)
 
 /** user-partition. */
-val RemoteRoleRoleInfo.userPartition: String?
+val RemoteRoleRoleInfo.userPartition: Partition?
     get() = userPartition().orElse(null)
+
+/** The link of [userPartition], with the name of its target. It does not follow the link. */
+val RemoteRoleRoleInfo.userPartitionLink: Link<Partition>?
+    get() = userPartitionLink().orElse(null)
 
 /** default-partition. */
 val RemoteUser.defaultPartition: String?
     get() = defaultPartition().orElse(null)
 
 /** default-role. */
-val RemoteUser.defaultRole: String?
+val RemoteUser.defaultRole: ValueOrText<RemoteUser.DefaultRole>?
     get() = defaultRole().orElse(null)
 
 /** description. */
@@ -477,7 +575,7 @@ val RemoteUser.description: String?
     get() = description().orElse(null)
 
 /** remote-console-access. */
-val RemoteUser.remoteConsoleAccess: String?
+val RemoteUser.remoteConsoleAccess: RemoteUser.RemoteConsoleAccess?
     get() = remoteConsoleAccess().orElse(null)
 
 /** description. */
@@ -485,27 +583,31 @@ val Source.description: String?
     get() = description().orElse(null)
 
 /** fallback. */
-val Source.fallback: String?
+val Source.fallback: Boolean?
     get() = fallback().orElse(null)
 
 /** type. */
-val Source.type: String?
+val Source.type: Source.Type?
     get() = type().orElse(null)
 
 /** accounting. Default: `send-to-first-server`. */
-val Tacacs.accounting: String?
+val Tacacs.accounting: Tacacs.Accounting?
     get() = accounting().orElse(null)
 
 /** app-service. */
-val Tacacs.appService: String?
+val Tacacs.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Tacacs.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** authentication. Default: `use-first-server`. */
-val Tacacs.authentication: String?
+val Tacacs.authentication: Tacacs.Authentication?
     get() = authentication().orElse(null)
 
 /** debug. Default: `disabled`. */
-val Tacacs.debug: String?
+val Tacacs.debug: Boolean?
     get() = debug().orElse(null)
 
 /** description. */
@@ -513,12 +615,16 @@ val Tacacs.description: String?
     get() = description().orElse(null)
 
 /** encryption. Default: `enabled`. */
-val Tacacs.encryption: String?
+val Tacacs.encryption: Boolean?
     get() = encryption().orElse(null)
 
 /** tm-partition. */
-val Tacacs.tmPartition: String?
+val Tacacs.tmPartition: Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val Tacacs.tmPartitionLink: Link<Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** protocol. */
 val Tacacs.protocol: String?
@@ -529,7 +635,7 @@ val Tacacs.secret: String?
     get() = secret().orElse(null)
 
 /** servers. */
-val Tacacs.servers: String?
+val Tacacs.servers: List<String>?
     get() = servers().orElse(null)
 
 /** service. */
@@ -549,8 +655,12 @@ val User.encryptedPassword: String?
     get() = encryptedPassword().orElse(null)
 
 /** tm-partition. */
-val User.tmPartition: String?
+val User.tmPartition: Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val User.tmPartitionLink: Link<Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** password. */
 val User.password: String?
@@ -561,9 +671,13 @@ val User.promptForPassword: Boolean?
     get() = promptForPassword().orElse(null)
 
 /** shell. */
-val User.shell: String?
+val User.shell: ValueOrText<User.Shell>?
     get() = shell().orElse(null)
 
-/** session-limit. */
+/** session-limit. Default: `0`. */
 val User.sessionLimit: Long?
     get() = sessionLimit().orNull()
+
+/** where. */
+val User.where: String?
+    get() = where().orElse(null)

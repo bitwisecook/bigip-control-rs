@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: MIT
 
+// Compare two declarations of an application, and make sure that the device can take the change.
+//
+// The Declarative API of BIG-IP 21.1 holds all the objects of an application in one declaration. The
+// program reads the device, and changes nothing. Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD.
+//
+//   ./declared /Common/shop
+
 #include "../connect.h"
 
 static void print_text(bigip_bytes text) {
@@ -12,6 +19,8 @@ static void print_member(bigip_declared_member member) {
     print_text(member.name);
 }
 
+// Compares two declarations with one pool. The properties of an object are JSON text. This step does
+// not connect to the device.
 static const bigip_declared_plan *plan_shop(const char *application, char **error) {
     const bigip_declared_resource before = {"tm:ltm:pool",
         "{\"name\": \"web\", \"description\": \"before\", \"members\": [{\"name\": \"192.0.2.10:80\"}]}", NULL};
@@ -22,6 +31,7 @@ static const bigip_declared_plan *plan_shop(const char *application, char **erro
     return bigip_declared_plan_new(&previous, &desired, error, NULL);
 }
 
+// Reads the applications of the device, and shows its identity.
 static void print_applications(const bigip_driver *driver, const bigip_providers *providers) {
     bigip_error *error = NULL;
     bigip_declared_list *list = NULL;
@@ -43,6 +53,7 @@ static void print_applications(const bigip_driver *driver, const bigip_providers
     bigip_declared_list_free(list);
 }
 
+// Reads the objects of the application. It has none if the device does not have the application.
 static void print_objects(const bigip_driver *driver, const bigip_providers *providers, const char *application) {
     bigip_error *error = NULL;
     bigip_declared_read *read = NULL;
@@ -57,7 +68,9 @@ static void print_objects(const bigip_driver *driver, const bigip_providers *pro
     bigip_declared_read_free(read);
 }
 
+// Compares the plan with the device.
 static void print_check(const bigip_driver *driver, const bigip_providers *providers, const bigip_declared_plan *plan) {
+    // Show each object that the plan changes, with the names of its properties.
     bigip_declared_change change;
     for (size_t i = 0; bigip_declared_plan_change(plan, i, &change); ++i) {
         print_member(change.resource);
@@ -68,6 +81,7 @@ static void print_check(const bigip_driver *driver, const bigip_providers *provi
         }
         putchar('\n');
     }
+    // A blocker is a reason why the device cannot take the plan.
     bigip_error *error = NULL;
     bigip_declared_check *result = NULL;
     check(bigip_driver_check_declared(driver, providers, plan, NULL, &result, &error), &error);
@@ -78,6 +92,7 @@ static void print_check(const bigip_driver *driver, const bigip_providers *provi
         print_text(blocker.message);
         putchar('\n');
     }
+    // Show the properties that the device did not confirm, for example because it does not give them.
     const bigip_declared_comparison *comparison = bigip_declared_check_comparison(result);
     bigip_declared_unconfirmed doubt;
     for (size_t i = 0; bigip_declared_comparison_unconfirmed(comparison, i, &doubt); ++i) {
@@ -94,11 +109,13 @@ int main(int argc, char **argv) {
     char *problem = NULL;
     const bigip_declared_plan *plan = plan_shop(argv[1], &problem);
     if (!plan) stop(problem ? problem : "Cannot plan the application");
+    // Open the driver. The library asks the providers for the password at each login.
     bigip_driver *driver = open_rest();
     bigip_providers *providers = open_providers();
     print_applications(driver, providers);
     print_objects(driver, providers, argv[1]);
     print_check(driver, providers, plan);
+    // Free each object that the program made. The caller owns every result of a call.
     bigip_providers_free(providers);
     bigip_driver_free(driver);
     bigip_declared_plan_free(plan);

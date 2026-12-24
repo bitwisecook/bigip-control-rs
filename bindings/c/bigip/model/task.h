@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_TASK_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_TASK_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,270 +14,9 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `task`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `task`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
-
-/**
- * task/apm/epsec/epsec-package.
- *
- * Kind `task/apm/epsec/epsec-package`. Access: refer.
- */
-typedef struct bigip_task_apm_epsec_epsec_package {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_apm_epsec_epsec_package;
-
-/**
- * task/cli/script.
- *
- * Kind `task/cli/script`. Access: refer.
- */
-typedef struct bigip_task_cli_script {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_cli_script;
-
-/**
- * task/cm/add-to-trust.
- *
- * Kind `task/cm/add-to-trust`. Access: refer.
- */
-typedef struct bigip_task_cm_add_to_trust {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_cm_add_to_trust;
-
-/**
- * task/cm/config-sync.
- *
- * Kind `task/cm/config-sync`. Access: refer.
- */
-typedef struct bigip_task_cm_config_sync {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_cm_config_sync;
-
-/**
- * task/cm/remove-from-trust.
- *
- * Kind `task/cm/remove-from-trust`. Access: refer.
- */
-typedef struct bigip_task_cm_remove_from_trust {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_cm_remove_from_trust;
-
-/**
- * task/ilx/plugin.
- *
- * Kind `task/ilx/plugin`. Access: refer.
- */
-typedef struct bigip_task_ilx_plugin {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_ilx_plugin;
-
-/**
- * task/ltm/classification/signatures.
- *
- * Kind `task/ltm/classification/signatures`. Access: refer.
- */
-typedef struct bigip_task_ltm_classification_signatures {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_ltm_classification_signatures;
-
-/**
- * task/ltm/classification/update-signatures.
- *
- * Kind `task/ltm/classification/update-signatures`. Access: refer.
- */
-typedef struct bigip_task_ltm_classification_update_signatures {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_ltm_classification_update_signatures;
-
-/**
- * task/ltm/classification/urldb-feed-list.
- *
- * Kind `task/ltm/classification/urldb-feed-list`. Access: refer.
- */
-typedef struct bigip_task_ltm_classification_urldb_feed_list {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_ltm_classification_urldb_feed_list;
-
-/**
- * task/ltm/dns/dns-express-db.
- *
- * Kind `task/ltm/dns/dns-express-db`. Access: refer.
- */
-typedef struct bigip_task_ltm_dns_dns_express_db {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_ltm_dns_dns_express_db;
-
-/**
- * task/ltm/rule-profiler.
- *
- * Kind `task/ltm/rule-profiler`. Access: refer.
- */
-typedef struct bigip_task_ltm_rule_profiler {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_ltm_rule_profiler;
-
-/**
- * task/ltm/tacdb/customdb.
- *
- * Kind `task/ltm/tacdb/customdb`. Access: refer.
- */
-typedef struct bigip_task_ltm_tacdb_customdb {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_ltm_tacdb_customdb;
-
-/**
- * task/pem/subscribers.
- *
- * Kind `task/pem/subscribers`. Access: refer.
- */
-typedef struct bigip_task_pem_subscribers {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_pem_subscribers;
-
-/**
- * task/security/anti-fraud/engine-update.
- *
- * Kind `task/security/anti-fraud/engine-update`. Access: refer.
- */
-typedef struct bigip_task_security_anti_fraud_engine_update {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_security_anti_fraud_engine_update;
-
-/**
- * task/security/anti-fraud/signatures-update.
- *
- * Kind `task/security/anti-fraud/signatures-update`. Access: refer.
- */
-typedef struct bigip_task_security_anti_fraud_signatures_update {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_security_anti_fraud_signatures_update;
-
-/**
- * task/security/firewall/fqdn-entity.
- *
- * Kind `task/security/firewall/fqdn-entity`. Access: refer.
- */
-typedef struct bigip_task_security_firewall_fqdn_entity {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_security_firewall_fqdn_entity;
-
-/**
- * task/security/ip-intelligence/feed-list.
- *
- * Kind `task/security/ip-intelligence/feed-list`. Access: refer.
- */
-typedef struct bigip_task_security_ip_intelligence_feed_list {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_security_ip_intelligence_feed_list;
-
-/**
- * task/sys/classification-signature.
- *
- * Kind `task/sys/classification-signature`. Access: refer.
- */
-typedef struct bigip_task_sys_classification_signature {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_sys_classification_signature;
-
-/**
- * task/sys/config.
- *
- * Kind `task/sys/config`. Access: refer.
- */
-typedef struct bigip_task_sys_config {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_sys_config;
-
-/**
- * task/sys/failover.
- *
- * Kind `task/sys/failover`. Access: refer.
- */
-typedef struct bigip_task_sys_failover {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_sys_failover;
-
-/**
- * task/sys/geoip.
- *
- * Kind `task/sys/geoip`. Access: refer.
- */
-typedef struct bigip_task_sys_geoip {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_sys_geoip;
-
-/**
- * task/sys/rollback.
- *
- * Kind `task/sys/rollback`. Access: refer.
- */
-typedef struct bigip_task_sys_rollback {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_sys_rollback;
-
-/**
- * task/sys/ucs.
- *
- * Kind `task/sys/ucs`. Access: refer.
- */
-typedef struct bigip_task_sys_ucs {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_sys_ucs;
-
-/**
- * task/util/ihealth.
- *
- * Kind `task/util/ihealth`. Access: refer.
- */
-typedef struct bigip_task_util_ihealth {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_util_ihealth;
-
-/**
- * task/util/qkcloud.
- *
- * Kind `task/util/qkcloud`. Access: refer.
- */
-typedef struct bigip_task_util_qkcloud {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_util_qkcloud;
-
-/**
- * task/vcmp/guest.
- *
- * Kind `task/vcmp/guest`. Access: refer.
- */
-typedef struct bigip_task_vcmp_guest {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_vcmp_guest;
-
-/**
- * task/wam/policy.
- *
- * Kind `task/wam/policy`. Access: refer.
- */
-typedef struct bigip_task_wam_policy {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_wam_policy;
-
-/**
- * task/wom/diagnose-conn.
- *
- * Kind `task/wom/diagnose-conn`. Access: refer.
- */
-typedef struct bigip_task_wom_diagnose_conn {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_wom_diagnose_conn;
-
-/**
- * task/wom/verify-config.
- *
- * Kind `task/wom/verify-config`. Access: refer.
- */
-typedef struct bigip_task_wom_verify_config {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_task_wom_verify_config;
 
 // task/apm/epsec/epsec-package
 
@@ -285,11 +24,27 @@ typedef struct bigip_task_wom_verify_config {
 #define BIGIP_TASK_APM_EPSEC_EPSEC_PACKAGE_KIND "task/apm/epsec/epsec-package"
 /** The access to `task/apm/epsec/epsec-package`: `refer`. */
 #define BIGIP_TASK_APM_EPSEC_EPSEC_PACKAGE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/apm/epsec/epsec-package`. */
+/** True, and the struct, if an object has the kind `task/apm/epsec/epsec-package`. */
 static inline bool
-bigip_task_apm_epsec_epsec_package_of(const bigip_observation *observation,
+bigip_task_apm_epsec_epsec_package_of(bigip_object any,
                                       bigip_task_apm_epsec_epsec_package *object) {
-    return bigip_model_of(observation, "task/apm/epsec/epsec-package", &object->observation);
+    return bigip_model_of(any, "task/apm/epsec/epsec-package", &object->object);
+}
+/** The `task/apm/epsec/epsec-package` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_task_apm_epsec_epsec_package_find(const bigip_view *view, const char *name,
+                                        bigip_task_apm_epsec_epsec_package *object,
+                                        bigip_error **error) {
+    return bigip_model_find(view, "task/apm/epsec/epsec-package", name, &object->object, error);
+}
+/** The next `task/apm/epsec/epsec-package` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_task_apm_epsec_epsec_package_next(const bigip_view *view, size_t *cursor,
+                                        bigip_task_apm_epsec_epsec_package *object,
+                                        bigip_error **error) {
+    return bigip_model_next(view, "task/apm/epsec/epsec-package", cursor, &object->object, error);
 }
 
 // task/cli/script
@@ -298,10 +53,23 @@ bigip_task_apm_epsec_epsec_package_of(const bigip_observation *observation,
 #define BIGIP_TASK_CLI_SCRIPT_KIND "task/cli/script"
 /** The access to `task/cli/script`: `refer`. */
 #define BIGIP_TASK_CLI_SCRIPT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/cli/script`. */
-static inline bool bigip_task_cli_script_of(const bigip_observation *observation,
-                                            bigip_task_cli_script *object) {
-    return bigip_model_of(observation, "task/cli/script", &object->observation);
+/** True, and the struct, if an object has the kind `task/cli/script`. */
+static inline bool bigip_task_cli_script_of(bigip_object any, bigip_task_cli_script *object) {
+    return bigip_model_of(any, "task/cli/script", &object->object);
+}
+/** The `task/cli/script` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_cli_script_find(const bigip_view *view, const char *name,
+                                                   bigip_task_cli_script *object,
+                                                   bigip_error **error) {
+    return bigip_model_find(view, "task/cli/script", name, &object->object, error);
+}
+/** The next `task/cli/script` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_task_cli_script_next(const bigip_view *view, size_t *cursor,
+                                                   bigip_task_cli_script *object,
+                                                   bigip_error **error) {
+    return bigip_model_next(view, "task/cli/script", cursor, &object->object, error);
 }
 
 // task/cm/add-to-trust
@@ -310,10 +78,24 @@ static inline bool bigip_task_cli_script_of(const bigip_observation *observation
 #define BIGIP_TASK_CM_ADD_TO_TRUST_KIND "task/cm/add-to-trust"
 /** The access to `task/cm/add-to-trust`: `refer`. */
 #define BIGIP_TASK_CM_ADD_TO_TRUST_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/cm/add-to-trust`. */
-static inline bool bigip_task_cm_add_to_trust_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `task/cm/add-to-trust`. */
+static inline bool bigip_task_cm_add_to_trust_of(bigip_object any,
                                                  bigip_task_cm_add_to_trust *object) {
-    return bigip_model_of(observation, "task/cm/add-to-trust", &object->observation);
+    return bigip_model_of(any, "task/cm/add-to-trust", &object->object);
+}
+/** The `task/cm/add-to-trust` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_cm_add_to_trust_find(const bigip_view *view, const char *name,
+                                                        bigip_task_cm_add_to_trust *object,
+                                                        bigip_error **error) {
+    return bigip_model_find(view, "task/cm/add-to-trust", name, &object->object, error);
+}
+/** The next `task/cm/add-to-trust` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_task_cm_add_to_trust_next(const bigip_view *view, size_t *cursor,
+                                                        bigip_task_cm_add_to_trust *object,
+                                                        bigip_error **error) {
+    return bigip_model_next(view, "task/cm/add-to-trust", cursor, &object->object, error);
 }
 
 // task/cm/config-sync
@@ -322,10 +104,24 @@ static inline bool bigip_task_cm_add_to_trust_of(const bigip_observation *observ
 #define BIGIP_TASK_CM_CONFIG_SYNC_KIND "task/cm/config-sync"
 /** The access to `task/cm/config-sync`: `refer`. */
 #define BIGIP_TASK_CM_CONFIG_SYNC_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/cm/config-sync`. */
-static inline bool bigip_task_cm_config_sync_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `task/cm/config-sync`. */
+static inline bool bigip_task_cm_config_sync_of(bigip_object any,
                                                 bigip_task_cm_config_sync *object) {
-    return bigip_model_of(observation, "task/cm/config-sync", &object->observation);
+    return bigip_model_of(any, "task/cm/config-sync", &object->object);
+}
+/** The `task/cm/config-sync` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_cm_config_sync_find(const bigip_view *view, const char *name,
+                                                       bigip_task_cm_config_sync *object,
+                                                       bigip_error **error) {
+    return bigip_model_find(view, "task/cm/config-sync", name, &object->object, error);
+}
+/** The next `task/cm/config-sync` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_task_cm_config_sync_next(const bigip_view *view, size_t *cursor,
+                                                       bigip_task_cm_config_sync *object,
+                                                       bigip_error **error) {
+    return bigip_model_next(view, "task/cm/config-sync", cursor, &object->object, error);
 }
 
 // task/cm/remove-from-trust
@@ -334,10 +130,24 @@ static inline bool bigip_task_cm_config_sync_of(const bigip_observation *observa
 #define BIGIP_TASK_CM_REMOVE_FROM_TRUST_KIND "task/cm/remove-from-trust"
 /** The access to `task/cm/remove-from-trust`: `refer`. */
 #define BIGIP_TASK_CM_REMOVE_FROM_TRUST_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/cm/remove-from-trust`. */
-static inline bool bigip_task_cm_remove_from_trust_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `task/cm/remove-from-trust`. */
+static inline bool bigip_task_cm_remove_from_trust_of(bigip_object any,
                                                       bigip_task_cm_remove_from_trust *object) {
-    return bigip_model_of(observation, "task/cm/remove-from-trust", &object->observation);
+    return bigip_model_of(any, "task/cm/remove-from-trust", &object->object);
+}
+/** The `task/cm/remove-from-trust` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_task_cm_remove_from_trust_find(const bigip_view *view, const char *name,
+                                     bigip_task_cm_remove_from_trust *object, bigip_error **error) {
+    return bigip_model_find(view, "task/cm/remove-from-trust", name, &object->object, error);
+}
+/** The next `task/cm/remove-from-trust` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_task_cm_remove_from_trust_next(const bigip_view *view, size_t *cursor,
+                                     bigip_task_cm_remove_from_trust *object, bigip_error **error) {
+    return bigip_model_next(view, "task/cm/remove-from-trust", cursor, &object->object, error);
 }
 
 // task/ilx/plugin
@@ -346,10 +156,23 @@ static inline bool bigip_task_cm_remove_from_trust_of(const bigip_observation *o
 #define BIGIP_TASK_ILX_PLUGIN_KIND "task/ilx/plugin"
 /** The access to `task/ilx/plugin`: `refer`. */
 #define BIGIP_TASK_ILX_PLUGIN_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/ilx/plugin`. */
-static inline bool bigip_task_ilx_plugin_of(const bigip_observation *observation,
-                                            bigip_task_ilx_plugin *object) {
-    return bigip_model_of(observation, "task/ilx/plugin", &object->observation);
+/** True, and the struct, if an object has the kind `task/ilx/plugin`. */
+static inline bool bigip_task_ilx_plugin_of(bigip_object any, bigip_task_ilx_plugin *object) {
+    return bigip_model_of(any, "task/ilx/plugin", &object->object);
+}
+/** The `task/ilx/plugin` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_ilx_plugin_find(const bigip_view *view, const char *name,
+                                                   bigip_task_ilx_plugin *object,
+                                                   bigip_error **error) {
+    return bigip_model_find(view, "task/ilx/plugin", name, &object->object, error);
+}
+/** The next `task/ilx/plugin` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_task_ilx_plugin_next(const bigip_view *view, size_t *cursor,
+                                                   bigip_task_ilx_plugin *object,
+                                                   bigip_error **error) {
+    return bigip_model_next(view, "task/ilx/plugin", cursor, &object->object, error);
 }
 
 // task/ltm/classification/signatures
@@ -358,11 +181,29 @@ static inline bool bigip_task_ilx_plugin_of(const bigip_observation *observation
 #define BIGIP_TASK_LTM_CLASSIFICATION_SIGNATURES_KIND "task/ltm/classification/signatures"
 /** The access to `task/ltm/classification/signatures`: `refer`. */
 #define BIGIP_TASK_LTM_CLASSIFICATION_SIGNATURES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/ltm/classification/signatures`. */
+/** True, and the struct, if an object has the kind `task/ltm/classification/signatures`. */
 static inline bool
-bigip_task_ltm_classification_signatures_of(const bigip_observation *observation,
+bigip_task_ltm_classification_signatures_of(bigip_object any,
                                             bigip_task_ltm_classification_signatures *object) {
-    return bigip_model_of(observation, "task/ltm/classification/signatures", &object->observation);
+    return bigip_model_of(any, "task/ltm/classification/signatures", &object->object);
+}
+/** The `task/ltm/classification/signatures` of a full name, or BIGIP_GOT_EMPTY if the device does
+ * not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_task_ltm_classification_signatures_find(const bigip_view *view, const char *name,
+                                              bigip_task_ltm_classification_signatures *object,
+                                              bigip_error **error) {
+    return bigip_model_find(view, "task/ltm/classification/signatures", name, &object->object,
+                            error);
+}
+/** The next `task/ltm/classification/signatures` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_task_ltm_classification_signatures_next(const bigip_view *view, size_t *cursor,
+                                              bigip_task_ltm_classification_signatures *object,
+                                              bigip_error **error) {
+    return bigip_model_next(view, "task/ltm/classification/signatures", cursor, &object->object,
+                            error);
 }
 
 // task/ltm/classification/update-signatures
@@ -372,12 +213,26 @@ bigip_task_ltm_classification_signatures_of(const bigip_observation *observation
     "task/ltm/classification/update-signatures"
 /** The access to `task/ltm/classification/update-signatures`: `refer`. */
 #define BIGIP_TASK_LTM_CLASSIFICATION_UPDATE_SIGNATURES_ACCESS "refer"
-/** True, and the object, if the observation has the kind
- * `task/ltm/classification/update-signatures`. */
+/** True, and the struct, if an object has the kind `task/ltm/classification/update-signatures`. */
 static inline bool bigip_task_ltm_classification_update_signatures_of(
-    const bigip_observation *observation, bigip_task_ltm_classification_update_signatures *object) {
-    return bigip_model_of(observation, "task/ltm/classification/update-signatures",
-                          &object->observation);
+    bigip_object any, bigip_task_ltm_classification_update_signatures *object) {
+    return bigip_model_of(any, "task/ltm/classification/update-signatures", &object->object);
+}
+/** The `task/ltm/classification/update-signatures` of a full name, or BIGIP_GOT_EMPTY if the device
+ * does not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_ltm_classification_update_signatures_find(
+    const bigip_view *view, const char *name,
+    bigip_task_ltm_classification_update_signatures *object, bigip_error **error) {
+    return bigip_model_find(view, "task/ltm/classification/update-signatures", name,
+                            &object->object, error);
+}
+/** The next `task/ltm/classification/update-signatures` of the view, from a cursor that starts at
+ * 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_task_ltm_classification_update_signatures_next(
+    const bigip_view *view, size_t *cursor, bigip_task_ltm_classification_update_signatures *object,
+    bigip_error **error) {
+    return bigip_model_next(view, "task/ltm/classification/update-signatures", cursor,
+                            &object->object, error);
 }
 
 // task/ltm/classification/urldb-feed-list
@@ -386,12 +241,26 @@ static inline bool bigip_task_ltm_classification_update_signatures_of(
 #define BIGIP_TASK_LTM_CLASSIFICATION_URLDB_FEED_LIST_KIND "task/ltm/classification/urldb-feed-list"
 /** The access to `task/ltm/classification/urldb-feed-list`: `refer`. */
 #define BIGIP_TASK_LTM_CLASSIFICATION_URLDB_FEED_LIST_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/ltm/classification/urldb-feed-list`.
- */
+/** True, and the struct, if an object has the kind `task/ltm/classification/urldb-feed-list`. */
 static inline bool bigip_task_ltm_classification_urldb_feed_list_of(
-    const bigip_observation *observation, bigip_task_ltm_classification_urldb_feed_list *object) {
-    return bigip_model_of(observation, "task/ltm/classification/urldb-feed-list",
-                          &object->observation);
+    bigip_object any, bigip_task_ltm_classification_urldb_feed_list *object) {
+    return bigip_model_of(any, "task/ltm/classification/urldb-feed-list", &object->object);
+}
+/** The `task/ltm/classification/urldb-feed-list` of a full name, or BIGIP_GOT_EMPTY if the device
+ * does not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_ltm_classification_urldb_feed_list_find(
+    const bigip_view *view, const char *name, bigip_task_ltm_classification_urldb_feed_list *object,
+    bigip_error **error) {
+    return bigip_model_find(view, "task/ltm/classification/urldb-feed-list", name, &object->object,
+                            error);
+}
+/** The next `task/ltm/classification/urldb-feed-list` of the view, from a cursor that starts at 0,
+ * or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_task_ltm_classification_urldb_feed_list_next(
+    const bigip_view *view, size_t *cursor, bigip_task_ltm_classification_urldb_feed_list *object,
+    bigip_error **error) {
+    return bigip_model_next(view, "task/ltm/classification/urldb-feed-list", cursor,
+                            &object->object, error);
 }
 
 // task/ltm/dns/dns-express-db
@@ -400,10 +269,26 @@ static inline bool bigip_task_ltm_classification_urldb_feed_list_of(
 #define BIGIP_TASK_LTM_DNS_DNS_EXPRESS_DB_KIND "task/ltm/dns/dns-express-db"
 /** The access to `task/ltm/dns/dns-express-db`: `refer`. */
 #define BIGIP_TASK_LTM_DNS_DNS_EXPRESS_DB_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/ltm/dns/dns-express-db`. */
-static inline bool bigip_task_ltm_dns_dns_express_db_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `task/ltm/dns/dns-express-db`. */
+static inline bool bigip_task_ltm_dns_dns_express_db_of(bigip_object any,
                                                         bigip_task_ltm_dns_dns_express_db *object) {
-    return bigip_model_of(observation, "task/ltm/dns/dns-express-db", &object->observation);
+    return bigip_model_of(any, "task/ltm/dns/dns-express-db", &object->object);
+}
+/** The `task/ltm/dns/dns-express-db` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_task_ltm_dns_dns_express_db_find(const bigip_view *view, const char *name,
+                                       bigip_task_ltm_dns_dns_express_db *object,
+                                       bigip_error **error) {
+    return bigip_model_find(view, "task/ltm/dns/dns-express-db", name, &object->object, error);
+}
+/** The next `task/ltm/dns/dns-express-db` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_task_ltm_dns_dns_express_db_next(const bigip_view *view, size_t *cursor,
+                                       bigip_task_ltm_dns_dns_express_db *object,
+                                       bigip_error **error) {
+    return bigip_model_next(view, "task/ltm/dns/dns-express-db", cursor, &object->object, error);
 }
 
 // task/ltm/rule-profiler
@@ -412,10 +297,24 @@ static inline bool bigip_task_ltm_dns_dns_express_db_of(const bigip_observation 
 #define BIGIP_TASK_LTM_RULE_PROFILER_KIND "task/ltm/rule-profiler"
 /** The access to `task/ltm/rule-profiler`: `refer`. */
 #define BIGIP_TASK_LTM_RULE_PROFILER_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/ltm/rule-profiler`. */
-static inline bool bigip_task_ltm_rule_profiler_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `task/ltm/rule-profiler`. */
+static inline bool bigip_task_ltm_rule_profiler_of(bigip_object any,
                                                    bigip_task_ltm_rule_profiler *object) {
-    return bigip_model_of(observation, "task/ltm/rule-profiler", &object->observation);
+    return bigip_model_of(any, "task/ltm/rule-profiler", &object->object);
+}
+/** The `task/ltm/rule-profiler` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_ltm_rule_profiler_find(const bigip_view *view, const char *name,
+                                                          bigip_task_ltm_rule_profiler *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "task/ltm/rule-profiler", name, &object->object, error);
+}
+/** The next `task/ltm/rule-profiler` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_task_ltm_rule_profiler_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_task_ltm_rule_profiler *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "task/ltm/rule-profiler", cursor, &object->object, error);
 }
 
 // task/ltm/tacdb/customdb
@@ -424,10 +323,24 @@ static inline bool bigip_task_ltm_rule_profiler_of(const bigip_observation *obse
 #define BIGIP_TASK_LTM_TACDB_CUSTOMDB_KIND "task/ltm/tacdb/customdb"
 /** The access to `task/ltm/tacdb/customdb`: `refer`. */
 #define BIGIP_TASK_LTM_TACDB_CUSTOMDB_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/ltm/tacdb/customdb`. */
-static inline bool bigip_task_ltm_tacdb_customdb_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `task/ltm/tacdb/customdb`. */
+static inline bool bigip_task_ltm_tacdb_customdb_of(bigip_object any,
                                                     bigip_task_ltm_tacdb_customdb *object) {
-    return bigip_model_of(observation, "task/ltm/tacdb/customdb", &object->observation);
+    return bigip_model_of(any, "task/ltm/tacdb/customdb", &object->object);
+}
+/** The `task/ltm/tacdb/customdb` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_ltm_tacdb_customdb_find(const bigip_view *view, const char *name,
+                                                           bigip_task_ltm_tacdb_customdb *object,
+                                                           bigip_error **error) {
+    return bigip_model_find(view, "task/ltm/tacdb/customdb", name, &object->object, error);
+}
+/** The next `task/ltm/tacdb/customdb` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_task_ltm_tacdb_customdb_next(const bigip_view *view, size_t *cursor,
+                                                           bigip_task_ltm_tacdb_customdb *object,
+                                                           bigip_error **error) {
+    return bigip_model_next(view, "task/ltm/tacdb/customdb", cursor, &object->object, error);
 }
 
 // task/pem/subscribers
@@ -436,10 +349,24 @@ static inline bool bigip_task_ltm_tacdb_customdb_of(const bigip_observation *obs
 #define BIGIP_TASK_PEM_SUBSCRIBERS_KIND "task/pem/subscribers"
 /** The access to `task/pem/subscribers`: `refer`. */
 #define BIGIP_TASK_PEM_SUBSCRIBERS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/pem/subscribers`. */
-static inline bool bigip_task_pem_subscribers_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `task/pem/subscribers`. */
+static inline bool bigip_task_pem_subscribers_of(bigip_object any,
                                                  bigip_task_pem_subscribers *object) {
-    return bigip_model_of(observation, "task/pem/subscribers", &object->observation);
+    return bigip_model_of(any, "task/pem/subscribers", &object->object);
+}
+/** The `task/pem/subscribers` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_pem_subscribers_find(const bigip_view *view, const char *name,
+                                                        bigip_task_pem_subscribers *object,
+                                                        bigip_error **error) {
+    return bigip_model_find(view, "task/pem/subscribers", name, &object->object, error);
+}
+/** The next `task/pem/subscribers` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_task_pem_subscribers_next(const bigip_view *view, size_t *cursor,
+                                                        bigip_task_pem_subscribers *object,
+                                                        bigip_error **error) {
+    return bigip_model_next(view, "task/pem/subscribers", cursor, &object->object, error);
 }
 
 // task/security/anti-fraud/engine-update
@@ -448,12 +375,26 @@ static inline bool bigip_task_pem_subscribers_of(const bigip_observation *observ
 #define BIGIP_TASK_SECURITY_ANTI_FRAUD_ENGINE_UPDATE_KIND "task/security/anti-fraud/engine-update"
 /** The access to `task/security/anti-fraud/engine-update`: `refer`. */
 #define BIGIP_TASK_SECURITY_ANTI_FRAUD_ENGINE_UPDATE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/security/anti-fraud/engine-update`.
- */
+/** True, and the struct, if an object has the kind `task/security/anti-fraud/engine-update`. */
 static inline bool bigip_task_security_anti_fraud_engine_update_of(
-    const bigip_observation *observation, bigip_task_security_anti_fraud_engine_update *object) {
-    return bigip_model_of(observation, "task/security/anti-fraud/engine-update",
-                          &object->observation);
+    bigip_object any, bigip_task_security_anti_fraud_engine_update *object) {
+    return bigip_model_of(any, "task/security/anti-fraud/engine-update", &object->object);
+}
+/** The `task/security/anti-fraud/engine-update` of a full name, or BIGIP_GOT_EMPTY if the device
+ * does not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_security_anti_fraud_engine_update_find(
+    const bigip_view *view, const char *name, bigip_task_security_anti_fraud_engine_update *object,
+    bigip_error **error) {
+    return bigip_model_find(view, "task/security/anti-fraud/engine-update", name, &object->object,
+                            error);
+}
+/** The next `task/security/anti-fraud/engine-update` of the view, from a cursor that starts at 0,
+ * or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_task_security_anti_fraud_engine_update_next(
+    const bigip_view *view, size_t *cursor, bigip_task_security_anti_fraud_engine_update *object,
+    bigip_error **error) {
+    return bigip_model_next(view, "task/security/anti-fraud/engine-update", cursor, &object->object,
+                            error);
 }
 
 // task/security/anti-fraud/signatures-update
@@ -463,13 +404,26 @@ static inline bool bigip_task_security_anti_fraud_engine_update_of(
     "task/security/anti-fraud/signatures-update"
 /** The access to `task/security/anti-fraud/signatures-update`: `refer`. */
 #define BIGIP_TASK_SECURITY_ANTI_FRAUD_SIGNATURES_UPDATE_ACCESS "refer"
-/** True, and the object, if the observation has the kind
- * `task/security/anti-fraud/signatures-update`. */
+/** True, and the struct, if an object has the kind `task/security/anti-fraud/signatures-update`. */
 static inline bool bigip_task_security_anti_fraud_signatures_update_of(
-    const bigip_observation *observation,
-    bigip_task_security_anti_fraud_signatures_update *object) {
-    return bigip_model_of(observation, "task/security/anti-fraud/signatures-update",
-                          &object->observation);
+    bigip_object any, bigip_task_security_anti_fraud_signatures_update *object) {
+    return bigip_model_of(any, "task/security/anti-fraud/signatures-update", &object->object);
+}
+/** The `task/security/anti-fraud/signatures-update` of a full name, or BIGIP_GOT_EMPTY if the
+ * device does not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_security_anti_fraud_signatures_update_find(
+    const bigip_view *view, const char *name,
+    bigip_task_security_anti_fraud_signatures_update *object, bigip_error **error) {
+    return bigip_model_find(view, "task/security/anti-fraud/signatures-update", name,
+                            &object->object, error);
+}
+/** The next `task/security/anti-fraud/signatures-update` of the view, from a cursor that starts at
+ * 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_task_security_anti_fraud_signatures_update_next(
+    const bigip_view *view, size_t *cursor,
+    bigip_task_security_anti_fraud_signatures_update *object, bigip_error **error) {
+    return bigip_model_next(view, "task/security/anti-fraud/signatures-update", cursor,
+                            &object->object, error);
 }
 
 // task/security/firewall/fqdn-entity
@@ -478,11 +432,29 @@ static inline bool bigip_task_security_anti_fraud_signatures_update_of(
 #define BIGIP_TASK_SECURITY_FIREWALL_FQDN_ENTITY_KIND "task/security/firewall/fqdn-entity"
 /** The access to `task/security/firewall/fqdn-entity`: `refer`. */
 #define BIGIP_TASK_SECURITY_FIREWALL_FQDN_ENTITY_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/security/firewall/fqdn-entity`. */
+/** True, and the struct, if an object has the kind `task/security/firewall/fqdn-entity`. */
 static inline bool
-bigip_task_security_firewall_fqdn_entity_of(const bigip_observation *observation,
+bigip_task_security_firewall_fqdn_entity_of(bigip_object any,
                                             bigip_task_security_firewall_fqdn_entity *object) {
-    return bigip_model_of(observation, "task/security/firewall/fqdn-entity", &object->observation);
+    return bigip_model_of(any, "task/security/firewall/fqdn-entity", &object->object);
+}
+/** The `task/security/firewall/fqdn-entity` of a full name, or BIGIP_GOT_EMPTY if the device does
+ * not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_task_security_firewall_fqdn_entity_find(const bigip_view *view, const char *name,
+                                              bigip_task_security_firewall_fqdn_entity *object,
+                                              bigip_error **error) {
+    return bigip_model_find(view, "task/security/firewall/fqdn-entity", name, &object->object,
+                            error);
+}
+/** The next `task/security/firewall/fqdn-entity` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_task_security_firewall_fqdn_entity_next(const bigip_view *view, size_t *cursor,
+                                              bigip_task_security_firewall_fqdn_entity *object,
+                                              bigip_error **error) {
+    return bigip_model_next(view, "task/security/firewall/fqdn-entity", cursor, &object->object,
+                            error);
 }
 
 // task/security/ip-intelligence/feed-list
@@ -491,12 +463,26 @@ bigip_task_security_firewall_fqdn_entity_of(const bigip_observation *observation
 #define BIGIP_TASK_SECURITY_IP_INTELLIGENCE_FEED_LIST_KIND "task/security/ip-intelligence/feed-list"
 /** The access to `task/security/ip-intelligence/feed-list`: `refer`. */
 #define BIGIP_TASK_SECURITY_IP_INTELLIGENCE_FEED_LIST_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/security/ip-intelligence/feed-list`.
- */
+/** True, and the struct, if an object has the kind `task/security/ip-intelligence/feed-list`. */
 static inline bool bigip_task_security_ip_intelligence_feed_list_of(
-    const bigip_observation *observation, bigip_task_security_ip_intelligence_feed_list *object) {
-    return bigip_model_of(observation, "task/security/ip-intelligence/feed-list",
-                          &object->observation);
+    bigip_object any, bigip_task_security_ip_intelligence_feed_list *object) {
+    return bigip_model_of(any, "task/security/ip-intelligence/feed-list", &object->object);
+}
+/** The `task/security/ip-intelligence/feed-list` of a full name, or BIGIP_GOT_EMPTY if the device
+ * does not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_security_ip_intelligence_feed_list_find(
+    const bigip_view *view, const char *name, bigip_task_security_ip_intelligence_feed_list *object,
+    bigip_error **error) {
+    return bigip_model_find(view, "task/security/ip-intelligence/feed-list", name, &object->object,
+                            error);
+}
+/** The next `task/security/ip-intelligence/feed-list` of the view, from a cursor that starts at 0,
+ * or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_task_security_ip_intelligence_feed_list_next(
+    const bigip_view *view, size_t *cursor, bigip_task_security_ip_intelligence_feed_list *object,
+    bigip_error **error) {
+    return bigip_model_next(view, "task/security/ip-intelligence/feed-list", cursor,
+                            &object->object, error);
 }
 
 // task/sys/classification-signature
@@ -505,11 +491,29 @@ static inline bool bigip_task_security_ip_intelligence_feed_list_of(
 #define BIGIP_TASK_SYS_CLASSIFICATION_SIGNATURE_KIND "task/sys/classification-signature"
 /** The access to `task/sys/classification-signature`: `refer`. */
 #define BIGIP_TASK_SYS_CLASSIFICATION_SIGNATURE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/sys/classification-signature`. */
+/** True, and the struct, if an object has the kind `task/sys/classification-signature`. */
 static inline bool
-bigip_task_sys_classification_signature_of(const bigip_observation *observation,
+bigip_task_sys_classification_signature_of(bigip_object any,
                                            bigip_task_sys_classification_signature *object) {
-    return bigip_model_of(observation, "task/sys/classification-signature", &object->observation);
+    return bigip_model_of(any, "task/sys/classification-signature", &object->object);
+}
+/** The `task/sys/classification-signature` of a full name, or BIGIP_GOT_EMPTY if the device does
+ * not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_task_sys_classification_signature_find(const bigip_view *view, const char *name,
+                                             bigip_task_sys_classification_signature *object,
+                                             bigip_error **error) {
+    return bigip_model_find(view, "task/sys/classification-signature", name, &object->object,
+                            error);
+}
+/** The next `task/sys/classification-signature` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_task_sys_classification_signature_next(const bigip_view *view, size_t *cursor,
+                                             bigip_task_sys_classification_signature *object,
+                                             bigip_error **error) {
+    return bigip_model_next(view, "task/sys/classification-signature", cursor, &object->object,
+                            error);
 }
 
 // task/sys/config
@@ -518,10 +522,23 @@ bigip_task_sys_classification_signature_of(const bigip_observation *observation,
 #define BIGIP_TASK_SYS_CONFIG_KIND "task/sys/config"
 /** The access to `task/sys/config`: `refer`. */
 #define BIGIP_TASK_SYS_CONFIG_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/sys/config`. */
-static inline bool bigip_task_sys_config_of(const bigip_observation *observation,
-                                            bigip_task_sys_config *object) {
-    return bigip_model_of(observation, "task/sys/config", &object->observation);
+/** True, and the struct, if an object has the kind `task/sys/config`. */
+static inline bool bigip_task_sys_config_of(bigip_object any, bigip_task_sys_config *object) {
+    return bigip_model_of(any, "task/sys/config", &object->object);
+}
+/** The `task/sys/config` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_sys_config_find(const bigip_view *view, const char *name,
+                                                   bigip_task_sys_config *object,
+                                                   bigip_error **error) {
+    return bigip_model_find(view, "task/sys/config", name, &object->object, error);
+}
+/** The next `task/sys/config` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_task_sys_config_next(const bigip_view *view, size_t *cursor,
+                                                   bigip_task_sys_config *object,
+                                                   bigip_error **error) {
+    return bigip_model_next(view, "task/sys/config", cursor, &object->object, error);
 }
 
 // task/sys/failover
@@ -530,10 +547,23 @@ static inline bool bigip_task_sys_config_of(const bigip_observation *observation
 #define BIGIP_TASK_SYS_FAILOVER_KIND "task/sys/failover"
 /** The access to `task/sys/failover`: `refer`. */
 #define BIGIP_TASK_SYS_FAILOVER_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/sys/failover`. */
-static inline bool bigip_task_sys_failover_of(const bigip_observation *observation,
-                                              bigip_task_sys_failover *object) {
-    return bigip_model_of(observation, "task/sys/failover", &object->observation);
+/** True, and the struct, if an object has the kind `task/sys/failover`. */
+static inline bool bigip_task_sys_failover_of(bigip_object any, bigip_task_sys_failover *object) {
+    return bigip_model_of(any, "task/sys/failover", &object->object);
+}
+/** The `task/sys/failover` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_sys_failover_find(const bigip_view *view, const char *name,
+                                                     bigip_task_sys_failover *object,
+                                                     bigip_error **error) {
+    return bigip_model_find(view, "task/sys/failover", name, &object->object, error);
+}
+/** The next `task/sys/failover` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_task_sys_failover_next(const bigip_view *view, size_t *cursor,
+                                                     bigip_task_sys_failover *object,
+                                                     bigip_error **error) {
+    return bigip_model_next(view, "task/sys/failover", cursor, &object->object, error);
 }
 
 // task/sys/geoip
@@ -542,10 +572,23 @@ static inline bool bigip_task_sys_failover_of(const bigip_observation *observati
 #define BIGIP_TASK_SYS_GEOIP_KIND "task/sys/geoip"
 /** The access to `task/sys/geoip`: `refer`. */
 #define BIGIP_TASK_SYS_GEOIP_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/sys/geoip`. */
-static inline bool bigip_task_sys_geoip_of(const bigip_observation *observation,
-                                           bigip_task_sys_geoip *object) {
-    return bigip_model_of(observation, "task/sys/geoip", &object->observation);
+/** True, and the struct, if an object has the kind `task/sys/geoip`. */
+static inline bool bigip_task_sys_geoip_of(bigip_object any, bigip_task_sys_geoip *object) {
+    return bigip_model_of(any, "task/sys/geoip", &object->object);
+}
+/** The `task/sys/geoip` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_sys_geoip_find(const bigip_view *view, const char *name,
+                                                  bigip_task_sys_geoip *object,
+                                                  bigip_error **error) {
+    return bigip_model_find(view, "task/sys/geoip", name, &object->object, error);
+}
+/** The next `task/sys/geoip` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_task_sys_geoip_next(const bigip_view *view, size_t *cursor,
+                                                  bigip_task_sys_geoip *object,
+                                                  bigip_error **error) {
+    return bigip_model_next(view, "task/sys/geoip", cursor, &object->object, error);
 }
 
 // task/sys/rollback
@@ -554,10 +597,23 @@ static inline bool bigip_task_sys_geoip_of(const bigip_observation *observation,
 #define BIGIP_TASK_SYS_ROLLBACK_KIND "task/sys/rollback"
 /** The access to `task/sys/rollback`: `refer`. */
 #define BIGIP_TASK_SYS_ROLLBACK_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/sys/rollback`. */
-static inline bool bigip_task_sys_rollback_of(const bigip_observation *observation,
-                                              bigip_task_sys_rollback *object) {
-    return bigip_model_of(observation, "task/sys/rollback", &object->observation);
+/** True, and the struct, if an object has the kind `task/sys/rollback`. */
+static inline bool bigip_task_sys_rollback_of(bigip_object any, bigip_task_sys_rollback *object) {
+    return bigip_model_of(any, "task/sys/rollback", &object->object);
+}
+/** The `task/sys/rollback` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_sys_rollback_find(const bigip_view *view, const char *name,
+                                                     bigip_task_sys_rollback *object,
+                                                     bigip_error **error) {
+    return bigip_model_find(view, "task/sys/rollback", name, &object->object, error);
+}
+/** The next `task/sys/rollback` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_task_sys_rollback_next(const bigip_view *view, size_t *cursor,
+                                                     bigip_task_sys_rollback *object,
+                                                     bigip_error **error) {
+    return bigip_model_next(view, "task/sys/rollback", cursor, &object->object, error);
 }
 
 // task/sys/ucs
@@ -566,10 +622,21 @@ static inline bool bigip_task_sys_rollback_of(const bigip_observation *observati
 #define BIGIP_TASK_SYS_UCS_KIND "task/sys/ucs"
 /** The access to `task/sys/ucs`: `refer`. */
 #define BIGIP_TASK_SYS_UCS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/sys/ucs`. */
-static inline bool bigip_task_sys_ucs_of(const bigip_observation *observation,
-                                         bigip_task_sys_ucs *object) {
-    return bigip_model_of(observation, "task/sys/ucs", &object->observation);
+/** True, and the struct, if an object has the kind `task/sys/ucs`. */
+static inline bool bigip_task_sys_ucs_of(bigip_object any, bigip_task_sys_ucs *object) {
+    return bigip_model_of(any, "task/sys/ucs", &object->object);
+}
+/** The `task/sys/ucs` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_sys_ucs_find(const bigip_view *view, const char *name,
+                                                bigip_task_sys_ucs *object, bigip_error **error) {
+    return bigip_model_find(view, "task/sys/ucs", name, &object->object, error);
+}
+/** The next `task/sys/ucs` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_task_sys_ucs_next(const bigip_view *view, size_t *cursor,
+                                                bigip_task_sys_ucs *object, bigip_error **error) {
+    return bigip_model_next(view, "task/sys/ucs", cursor, &object->object, error);
 }
 
 // task/util/ihealth
@@ -578,10 +645,23 @@ static inline bool bigip_task_sys_ucs_of(const bigip_observation *observation,
 #define BIGIP_TASK_UTIL_IHEALTH_KIND "task/util/ihealth"
 /** The access to `task/util/ihealth`: `refer`. */
 #define BIGIP_TASK_UTIL_IHEALTH_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/util/ihealth`. */
-static inline bool bigip_task_util_ihealth_of(const bigip_observation *observation,
-                                              bigip_task_util_ihealth *object) {
-    return bigip_model_of(observation, "task/util/ihealth", &object->observation);
+/** True, and the struct, if an object has the kind `task/util/ihealth`. */
+static inline bool bigip_task_util_ihealth_of(bigip_object any, bigip_task_util_ihealth *object) {
+    return bigip_model_of(any, "task/util/ihealth", &object->object);
+}
+/** The `task/util/ihealth` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_util_ihealth_find(const bigip_view *view, const char *name,
+                                                     bigip_task_util_ihealth *object,
+                                                     bigip_error **error) {
+    return bigip_model_find(view, "task/util/ihealth", name, &object->object, error);
+}
+/** The next `task/util/ihealth` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_task_util_ihealth_next(const bigip_view *view, size_t *cursor,
+                                                     bigip_task_util_ihealth *object,
+                                                     bigip_error **error) {
+    return bigip_model_next(view, "task/util/ihealth", cursor, &object->object, error);
 }
 
 // task/util/qkcloud
@@ -590,10 +670,23 @@ static inline bool bigip_task_util_ihealth_of(const bigip_observation *observati
 #define BIGIP_TASK_UTIL_QKCLOUD_KIND "task/util/qkcloud"
 /** The access to `task/util/qkcloud`: `refer`. */
 #define BIGIP_TASK_UTIL_QKCLOUD_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/util/qkcloud`. */
-static inline bool bigip_task_util_qkcloud_of(const bigip_observation *observation,
-                                              bigip_task_util_qkcloud *object) {
-    return bigip_model_of(observation, "task/util/qkcloud", &object->observation);
+/** True, and the struct, if an object has the kind `task/util/qkcloud`. */
+static inline bool bigip_task_util_qkcloud_of(bigip_object any, bigip_task_util_qkcloud *object) {
+    return bigip_model_of(any, "task/util/qkcloud", &object->object);
+}
+/** The `task/util/qkcloud` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_util_qkcloud_find(const bigip_view *view, const char *name,
+                                                     bigip_task_util_qkcloud *object,
+                                                     bigip_error **error) {
+    return bigip_model_find(view, "task/util/qkcloud", name, &object->object, error);
+}
+/** The next `task/util/qkcloud` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_task_util_qkcloud_next(const bigip_view *view, size_t *cursor,
+                                                     bigip_task_util_qkcloud *object,
+                                                     bigip_error **error) {
+    return bigip_model_next(view, "task/util/qkcloud", cursor, &object->object, error);
 }
 
 // task/vcmp/guest
@@ -602,10 +695,23 @@ static inline bool bigip_task_util_qkcloud_of(const bigip_observation *observati
 #define BIGIP_TASK_VCMP_GUEST_KIND "task/vcmp/guest"
 /** The access to `task/vcmp/guest`: `refer`. */
 #define BIGIP_TASK_VCMP_GUEST_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/vcmp/guest`. */
-static inline bool bigip_task_vcmp_guest_of(const bigip_observation *observation,
-                                            bigip_task_vcmp_guest *object) {
-    return bigip_model_of(observation, "task/vcmp/guest", &object->observation);
+/** True, and the struct, if an object has the kind `task/vcmp/guest`. */
+static inline bool bigip_task_vcmp_guest_of(bigip_object any, bigip_task_vcmp_guest *object) {
+    return bigip_model_of(any, "task/vcmp/guest", &object->object);
+}
+/** The `task/vcmp/guest` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_vcmp_guest_find(const bigip_view *view, const char *name,
+                                                   bigip_task_vcmp_guest *object,
+                                                   bigip_error **error) {
+    return bigip_model_find(view, "task/vcmp/guest", name, &object->object, error);
+}
+/** The next `task/vcmp/guest` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_task_vcmp_guest_next(const bigip_view *view, size_t *cursor,
+                                                   bigip_task_vcmp_guest *object,
+                                                   bigip_error **error) {
+    return bigip_model_next(view, "task/vcmp/guest", cursor, &object->object, error);
 }
 
 // task/wam/policy
@@ -614,10 +720,23 @@ static inline bool bigip_task_vcmp_guest_of(const bigip_observation *observation
 #define BIGIP_TASK_WAM_POLICY_KIND "task/wam/policy"
 /** The access to `task/wam/policy`: `refer`. */
 #define BIGIP_TASK_WAM_POLICY_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/wam/policy`. */
-static inline bool bigip_task_wam_policy_of(const bigip_observation *observation,
-                                            bigip_task_wam_policy *object) {
-    return bigip_model_of(observation, "task/wam/policy", &object->observation);
+/** True, and the struct, if an object has the kind `task/wam/policy`. */
+static inline bool bigip_task_wam_policy_of(bigip_object any, bigip_task_wam_policy *object) {
+    return bigip_model_of(any, "task/wam/policy", &object->object);
+}
+/** The `task/wam/policy` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_wam_policy_find(const bigip_view *view, const char *name,
+                                                   bigip_task_wam_policy *object,
+                                                   bigip_error **error) {
+    return bigip_model_find(view, "task/wam/policy", name, &object->object, error);
+}
+/** The next `task/wam/policy` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_task_wam_policy_next(const bigip_view *view, size_t *cursor,
+                                                   bigip_task_wam_policy *object,
+                                                   bigip_error **error) {
+    return bigip_model_next(view, "task/wam/policy", cursor, &object->object, error);
 }
 
 // task/wom/diagnose-conn
@@ -626,10 +745,24 @@ static inline bool bigip_task_wam_policy_of(const bigip_observation *observation
 #define BIGIP_TASK_WOM_DIAGNOSE_CONN_KIND "task/wom/diagnose-conn"
 /** The access to `task/wom/diagnose-conn`: `refer`. */
 #define BIGIP_TASK_WOM_DIAGNOSE_CONN_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/wom/diagnose-conn`. */
-static inline bool bigip_task_wom_diagnose_conn_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `task/wom/diagnose-conn`. */
+static inline bool bigip_task_wom_diagnose_conn_of(bigip_object any,
                                                    bigip_task_wom_diagnose_conn *object) {
-    return bigip_model_of(observation, "task/wom/diagnose-conn", &object->observation);
+    return bigip_model_of(any, "task/wom/diagnose-conn", &object->object);
+}
+/** The `task/wom/diagnose-conn` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_wom_diagnose_conn_find(const bigip_view *view, const char *name,
+                                                          bigip_task_wom_diagnose_conn *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "task/wom/diagnose-conn", name, &object->object, error);
+}
+/** The next `task/wom/diagnose-conn` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_task_wom_diagnose_conn_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_task_wom_diagnose_conn *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "task/wom/diagnose-conn", cursor, &object->object, error);
 }
 
 // task/wom/verify-config
@@ -638,10 +771,24 @@ static inline bool bigip_task_wom_diagnose_conn_of(const bigip_observation *obse
 #define BIGIP_TASK_WOM_VERIFY_CONFIG_KIND "task/wom/verify-config"
 /** The access to `task/wom/verify-config`: `refer`. */
 #define BIGIP_TASK_WOM_VERIFY_CONFIG_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/wom/verify-config`. */
-static inline bool bigip_task_wom_verify_config_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `task/wom/verify-config`. */
+static inline bool bigip_task_wom_verify_config_of(bigip_object any,
                                                    bigip_task_wom_verify_config *object) {
-    return bigip_model_of(observation, "task/wom/verify-config", &object->observation);
+    return bigip_model_of(any, "task/wom/verify-config", &object->object);
+}
+/** The `task/wom/verify-config` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_task_wom_verify_config_find(const bigip_view *view, const char *name,
+                                                          bigip_task_wom_verify_config *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "task/wom/verify-config", name, &object->object, error);
+}
+/** The next `task/wom/verify-config` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_task_wom_verify_config_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_task_wom_verify_config *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "task/wom/verify-config", cursor, &object->object, error);
 }
 
 #ifdef __cplusplus

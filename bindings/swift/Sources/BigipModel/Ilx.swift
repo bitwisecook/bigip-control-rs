@@ -57,6 +57,16 @@ extension Ilx {
         public var debugPortBlacklist: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("debug-port-blacklist") }
         }
+
+        /// log-publisher.
+        public var logPublisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try logPublisherLink?.target }
+        }
+
+        /// The link of `logPublisher`, with the name of its target. It does not follow the link.
+        public var logPublisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("log-publisher") }
+        }
     }
 
     /// ilx/node-version.
@@ -91,8 +101,13 @@ extension Ilx {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// cache-path.
@@ -126,13 +141,23 @@ extension Ilx {
         }
 
         /// log-publisher. Default: `/Common/local-db-publisher`.
-        public var logPublisher: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("log-publisher") }
+        public var logPublisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try logPublisherLink?.target }
+        }
+
+        /// The link of `logPublisher`, with the name of its target. It does not follow the link.
+        public var logPublisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("log-publisher") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// plugin-id. Default: `0`.
@@ -177,8 +202,13 @@ extension Ilx {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// command-arguments.
@@ -192,8 +222,8 @@ extension Ilx {
         }
 
         /// concurrency-mode. Default: `dedicated`.
-        public var concurrencyMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("concurrency-mode") }
+        public var concurrencyMode: ConcurrencyMode? {
+            get throws(BigipErrors.BigipError) { try _word("concurrency-mode") }
         }
 
         /// data-groups.
@@ -237,8 +267,8 @@ extension Ilx {
         }
 
         /// ilx-logging. Default: `disabled`.
-        public var ilxLogging: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ilx-logging") }
+        public var ilxLogging: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ilx-logging") }
         }
 
         /// max-restarts. Default: `5`.
@@ -254,6 +284,46 @@ extension Ilx {
         /// trace-level. Default: `0`.
         public var traceLevel: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("trace-level") }
+        }
+
+        /// log-publisher.
+        public var logPublisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try logPublisherLink?.target }
+        }
+
+        /// The link of `logPublisher`, with the name of its target. It does not follow the link.
+        public var logPublisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("log-publisher") }
+        }
+
+        /// The words of `concurrency-mode`.
+        public enum ConcurrencyMode: BigipModel.Word {
+            /// `dedicated`
+            case dedicated
+            /// `single`
+            case single
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "dedicated": self = .dedicated
+                case "single": self = .single
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dedicated: "dedicated"
+                case .single: "single"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -273,8 +343,13 @@ extension Ilx {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// staged-directory. The device sets it.
@@ -285,6 +360,66 @@ extension Ilx {
         /// version.
         public var version: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("version") }
+        }
+
+        /// archive.
+        public var archive: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("archive") }
+        }
+
+        /// ca-file.
+        public var caFile: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try caFileLink?.target }
+        }
+
+        /// The link of `caFile`, with the name of its target. It does not follow the link.
+        public var caFileLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("ca-file") }
+        }
+
+        /// certificate-verification.
+        public var certificateVerification: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("certificate-verification") }
+        }
+
+        /// extension.
+        public var extension_: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("extension") }
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// from-archive.
+        public var fromArchive: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("from-archive") }
+        }
+
+        /// from-plugin.
+        public var fromPlugin: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("from-plugin") }
+        }
+
+        /// from-uri.
+        public var fromUri: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("from-uri") }
+        }
+
+        /// from-workspace.
+        public var fromWorkspace: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("from-workspace") }
+        }
+
+        /// node-version.
+        public var nodeVersion: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("node-version") }
+        }
+
+        /// rule.
+        public var rule: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("rule") }
         }
     }
 }

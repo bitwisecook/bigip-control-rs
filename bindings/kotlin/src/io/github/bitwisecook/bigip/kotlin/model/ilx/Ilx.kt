@@ -11,6 +11,7 @@
 package io.github.bitwisecook.bigip.kotlin.model.ilx
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.ilx.GlobalSettings
 import io.github.bitwisecook.bigip.model.ilx.Plugin
 import io.github.bitwisecook.bigip.model.ilx.PluginExtension
@@ -20,9 +21,21 @@ import io.github.bitwisecook.bigip.model.ilx.Workspace
 val GlobalSettings.debugPortBlacklist: Long?
     get() = debugPortBlacklist().orNull()
 
+/** log-publisher. */
+val GlobalSettings.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = logPublisher().orElse(null)
+
+/** The link of [logPublisher], with the name of its target. It does not follow the link. */
+val GlobalSettings.logPublisherLink: Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = logPublisherLink().orElse(null)
+
 /** app-service. */
-val Plugin.appService: String?
+val Plugin.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Plugin.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** cache-path. */
 val Plugin.cachePath: String?
@@ -49,12 +62,20 @@ val Plugin.fromWorkspace: String?
     get() = fromWorkspace().orElse(null)
 
 /** log-publisher. Default: `/Common/local-db-publisher`. */
-val Plugin.logPublisher: String?
+val Plugin.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = logPublisher().orElse(null)
 
+/** The link of [logPublisher], with the name of its target. It does not follow the link. */
+val Plugin.logPublisherLink: Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = logPublisherLink().orElse(null)
+
 /** tm-partition. */
-val Plugin.tmPartition: String?
+val Plugin.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val Plugin.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** plugin-id. Default: `0`. */
 val Plugin.pluginId: Long?
@@ -77,8 +98,12 @@ val PluginExtension.allowedRouteDomains: String?
     get() = allowedRouteDomains().orElse(null)
 
 /** app-service. */
-val PluginExtension.appService: String?
+val PluginExtension.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PluginExtension.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** command-arguments. */
 val PluginExtension.commandArguments: String?
@@ -89,7 +114,7 @@ val PluginExtension.commandOptions: String?
     get() = commandOptions().orElse(null)
 
 /** concurrency-mode. Default: `dedicated`. */
-val PluginExtension.concurrencyMode: String?
+val PluginExtension.concurrencyMode: PluginExtension.ConcurrencyMode?
     get() = concurrencyMode().orElse(null)
 
 /** data-groups. */
@@ -125,7 +150,7 @@ val PluginExtension.heartbeatInterval: Long?
     get() = heartbeatInterval().orNull()
 
 /** ilx-logging. Default: `disabled`. */
-val PluginExtension.ilxLogging: String?
+val PluginExtension.ilxLogging: Boolean?
     get() = ilxLogging().orElse(null)
 
 /** max-restarts. Default: `5`. */
@@ -140,9 +165,22 @@ val PluginExtension.restartInterval: Long?
 val PluginExtension.traceLevel: Long?
     get() = traceLevel().orNull()
 
+/** log-publisher. */
+val PluginExtension.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = logPublisher().orElse(null)
+
+/** The link of [logPublisher], with the name of its target. It does not follow the link. */
+val PluginExtension.logPublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = logPublisherLink().orElse(null)
+
 /** tm-partition. */
-val Workspace.tmPartition: String?
+val Workspace.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val Workspace.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** staged-directory. The device sets it. */
 val Workspace.stagedDirectory: String?
@@ -151,3 +189,51 @@ val Workspace.stagedDirectory: String?
 /** version. */
 val Workspace.version: String?
     get() = version().orElse(null)
+
+/** archive. */
+val Workspace.archive: String?
+    get() = archive().orElse(null)
+
+/** ca-file. */
+val Workspace.caFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
+    get() = caFile().orElse(null)
+
+/** The link of [caFile], with the name of its target. It does not follow the link. */
+val Workspace.caFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = caFileLink().orElse(null)
+
+/** certificate-verification. */
+val Workspace.certificateVerification: Boolean?
+    get() = certificateVerification().orElse(null)
+
+/** extension. */
+val Workspace.extension: String?
+    get() = extension().orElse(null)
+
+/** file. */
+val Workspace.file: String?
+    get() = file().orElse(null)
+
+/** from-archive. */
+val Workspace.fromArchive: String?
+    get() = fromArchive().orElse(null)
+
+/** from-plugin. */
+val Workspace.fromPlugin: String?
+    get() = fromPlugin().orElse(null)
+
+/** from-uri. */
+val Workspace.fromUri: String?
+    get() = fromUri().orElse(null)
+
+/** from-workspace. */
+val Workspace.fromWorkspace: String?
+    get() = fromWorkspace().orElse(null)
+
+/** node-version. */
+val Workspace.nodeVersion: String?
+    get() = nodeVersion().orElse(null)
+
+/** rule. */
+val Workspace.rule: String?
+    get() = rule().orElse(null)

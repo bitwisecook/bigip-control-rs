@@ -10,11 +10,15 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * sys/turboflex/profile-config.
  *
- * <p>Kind <code>sys/turboflex/profile-config</code>. Access: refer.
+ * <p>Kind <code>sys/turboflex/profile-config</code>. Access: read.
  */
 public final class TurboflexProfileConfig extends TypedObject
         implements Named<TurboflexProfileConfig> {
@@ -22,7 +26,7 @@ public final class TurboflexProfileConfig extends TypedObject
     public static final String KIND = "sys/turboflex/profile-config";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +37,48 @@ public final class TurboflexProfileConfig extends TypedObject
      */
     public TurboflexProfileConfig(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * type. Default: <code>turboflex-adc</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>turboflex-adc</code>. */
+        TURBOFLEX_ADC("turboflex-adc"),
+        /** <code>turboflex-highspeed-layer4</code>. */
+        TURBOFLEX_HIGHSPEED_LAYER4("turboflex-highspeed-layer4"),
+        /** <code>turboflex-security</code>. */
+        TURBOFLEX_SECURITY("turboflex-security"),
+        /** <code>turboflex-base</code>. */
+        TURBOFLEX_BASE("turboflex-base"),
+        /** <code>turboflex-low-latency</code>. */
+        TURBOFLEX_LOW_LATENCY("turboflex-low-latency"),
+        /** <code>turboflex-dns</code>. */
+        TURBOFLEX_DNS("turboflex-dns"),
+        /** <code>turboflex-private-cloud</code>. */
+        TURBOFLEX_PRIVATE_CLOUD("turboflex-private-cloud"),
+        /** <code>turbofelx-asym-security</code>. */
+        TURBOFELX_ASYM_SECURITY("turbofelx-asym-security"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -1,7 +1,11 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# Reads a virtual server with its pool, monitors and iRules from an archive.
+# Show a virtual server with its pool, monitors and iRules from an archive, and then the DNS objects.
+#
+# The program reads an SCF, UCS or QKView file. It does not connect to a device.
+#
+#   tclsh archive.tcl ucs backup.ucs /Tenant/App
 
 source [file join [file dirname [info script]] .. connect.tcl]
 
@@ -9,45 +13,45 @@ if {$argc < 2} {error "usage: archive.tcl scf|ucs|qkview PATH ?FOLDER?"}
 lassign $argv format path folder
 if {$folder eq {}} {set folder /Tenant/App}
 
-# Shows the mode of a wide IP or a DNS pool, and the names of its pools or members.
-proc answers {object mode} {
-    puts [concat [lindex [dict get $object key] 0] [connect::value $object $mode] \
-        [lmap part [dict values [dict get $object parts]] {lindex [dict get $part key] 1}]]
-}
-
+# Open the archive as a device.
 set driver [::bigip::ArchiveDriver new [::bigip::Connection file $path] -format $format]
-set view [connect::load $driver -kind ltm/virtual -follow {default-pool.monitor rules}]
-set virtual [connect::get $view [list ltm/virtual $folder/checkout]]
-puts [connect::value $virtual destination]
-set poolName [connect::value $virtual default-pool]
-set pool [connect::get $view [list ltm/pool $poolName]]
-puts $poolName
-foreach name [connect::value $virtual rules] {
-    puts $name
-    puts [connect::value [connect::get $view [list ltm/rule $name]] code]
-}
-dict for {name member} [dict get $pool parts] {
-    puts "$name [connect::value $member node]"
+set device [connect::device $driver]
+
+# Load the virtual servers, and follow the links to the pools, their monitors and the iRules.
+# The steps after this one use the view.
+set view [$device load -kinds ltm::Virtual -follow {default_pool.monitor rules}]
+set server [$view get ltm::Virtual $folder/checkout]
+puts [[$server destination] text]
+
+# Follow the link to the pool, and show each iRule with its code.
+set pool [$server default_pool]
+puts [$pool name]
+foreach rule [$server rules] {
+    puts [$rule name]
+    puts [$rule definition]
 }
 
-set policy [::bigip::MonitorPolicy parse [connect::value $pool monitor]]
-puts [$policy mode]
-dict for {key monitor} [dict get $view objects] {
-    lassign $key kind name
-    # A monitor name does not tell its kind.
-    if {[string match ltm/monitor/* $kind] && $name in [$policy monitors]} {
-        puts [list [file tail $kind] [connect::value $monitor interval] [connect::value $monitor timeout]]
-    }
+# Show each member of the pool with its node. The names of a link do not need the node in the view.
+dict for {name member} [$pool members] {
+    puts "$name [$member names node]"
 }
 
-answers [connect::object $driver gtm/wideip/a $folder/checkout.example.test] pool-lb-mode
-dict for {key object} [dict get [connect::load $driver -kind gtm/pool/a] objects] {
-    if {[lindex $key 0] eq "gtm/pool/a"} {answers $object load-balancing-mode}
+# Show how the pool uses its monitors, and the times of each monitor in seconds.
+puts [[$pool monitor] mode]
+foreach link [$pool links monitor] {
+    set monitor [dict get $link object]
+    puts [list [file tail [$monitor kind]] [$monitor interval] [$monitor timeout]]
 }
 
-# A QKView can leave data out. Then the field is unread.
-set omitted [connect::get $view [list ltm/virtual $folder/without-rules]]
-set state [expr {[dict exists $omitted fields rules] ? [dict get $omitted fields rules state] : "unread"}]
-puts [expr {$state eq "unset" ? "no rules" : "rules are unread"}]
-$policy destroy
+# Load the DNS objects. A wide IP has pools, and a DNS pool has members.
+set dns [$device load -kinds {gtm::WideipA gtm::PoolA}]
+set name [$dns get gtm::WideipA $folder/checkout.example.test]
+puts [concat [$name kind] [$name pool_lb_mode] [dict keys [$name pools]]]
+foreach pool [$dns all gtm::PoolA] {
+    puts [concat [$pool kind] [$pool load_balancing_mode] [dict keys [$pool members]]]
+}
+
+# A QKView can leave data out. The state then tells that the field is not known.
+set omitted [$view get ltm::Virtual $folder/without-rules]
+puts [expr {[$omitted field_state rules] eq "unset" ? "no rules" : "rules are unread"}]
 $driver destroy

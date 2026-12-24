@@ -8,13 +8,19 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/protocol-inspection/signature.
  *
- * <p>Kind <code>security/protocol-inspection/signature</code>. Access: refer.
+ * <p>Kind <code>security/protocol-inspection/signature</code>. Access: read.
  */
 public final class ProtocolInspectionSignature extends TypedObject
         implements Named<ProtocolInspectionSignature> {
@@ -22,7 +28,7 @@ public final class ProtocolInspectionSignature extends TypedObject
     public static final String KIND = "security/protocol-inspection/signature";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +39,388 @@ public final class ProtocolInspectionSignature extends TypedObject
      */
     public ProtocolInspectionSignature(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * accuracy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Accuracy> accuracy() {
+        return readWord("accuracy", Accuracy.values());
+    }
+
+    /**
+     * action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Action> action() {
+        return readWord("action", Action.values());
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * attack-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> attackType() {
+        return readText("attack-type");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * direction.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Direction> direction() {
+        return readWord("direction", Direction.values());
+    }
+
+    /**
+     * documentation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> documentation() {
+        return readText("documentation");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong id() {
+        return readInteger("id");
+    }
+
+    /**
+     * last-updated.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> lastUpdated() {
+        return readText("last-updated");
+    }
+
+    /**
+     * log.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> log() {
+        return readFlag("log");
+    }
+
+    /**
+     * performance-impact.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PerformanceImpact> performanceImpact() {
+        return readWord("performance-impact", PerformanceImpact.values());
+    }
+
+    /**
+     * protocol.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Protocol>> protocol() {
+        return readOpenWord("protocol", Protocol.values());
+    }
+
+    /**
+     * reference-links.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> referenceLinks() {
+        return readText("reference-links");
+    }
+
+    /**
+     * references.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> references() {
+        return readText("references");
+    }
+
+    /**
+     * revision.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong revision() {
+        return readInteger("revision");
+    }
+
+    /**
+     * risk.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Risk> risk() {
+        return readWord("risk", Risk.values());
+    }
+
+    /**
+     * service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProtocolInspectionService> service() {
+        return serviceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #service}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProtocolInspectionService>> serviceLink() {
+        return readLink("service", ProtocolInspectionService.class);
+    }
+
+    /**
+     * sig.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sig() {
+        return readText("sig");
+    }
+
+    /**
+     * systems.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> systems() {
+        return readText("systems");
+    }
+
+    /**
+     * user-defined.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> userDefined() {
+        return readFlag("user-defined");
+    }
+
+    /** The words of <code>accuracy</code>. */
+    public enum Accuracy implements Word {
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** <code>low</code>. */
+        LOW("low"),
+        /** <code>medium</code>. */
+        MEDIUM("medium"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Accuracy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>accept</code>. */
+        ACCEPT("accept"),
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>reject</code>. */
+        REJECT("reject"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>direction</code>. */
+    public enum Direction implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>to-client</code>. */
+        TO_CLIENT("to-client"),
+        /** <code>to-server</code>. */
+        TO_SERVER("to-server"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Direction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>performance-impact</code>. */
+    public enum PerformanceImpact implements Word {
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** <code>low</code>. */
+        LOW("low"),
+        /** <code>medium</code>. */
+        MEDIUM("medium"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PerformanceImpact(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>protocol</code>. */
+    public enum Protocol implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        /** <code>udp</code>. */
+        UDP("udp"),
+        ;
+
+        private final String text;
+
+        Protocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>risk</code>. */
+    public enum Risk implements Word {
+        /** <code>critical</code>. */
+        CRITICAL("critical"),
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** <code>low</code>. */
+        LOW("low"),
+        /** <code>medium</code>. */
+        MEDIUM("medium"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Risk(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

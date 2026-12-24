@@ -22,44 +22,56 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AnalyticsSettingsLinks
+
         # collect-all-dos-statistic. Default: <tt>disabled</tt>.
         def collect_all_dos_statistic: () -> String?
 
         # collected-stats-external-logging.
-        def collected_stats_external_logging: () -> String?
+        def collected_stats_external_logging: () -> bool?
+        def collected_stats_external_logging?: () -> bool
 
         # collected-stats-internal-logging. Default: <tt>enabled</tt>.
-        def collected_stats_internal_logging: () -> String?
+        def collected_stats_internal_logging: () -> bool?
+        def collected_stats_internal_logging?: () -> bool
 
         # tm-name.
         def tm_name: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # publisher.
-        def publisher: () -> String?
+        def publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
-        # dns-collect-stats.
+        # dns-collect-stats. Default: <tt>enabled</tt>.
         def dns_collect_stats: () -> String?
 
-        # dosl3-collect-stats.
+        # dosl3-collect-stats. Default: <tt>enabled</tt>.
         def dosl3_collect_stats: () -> String?
 
-        # fw-acl-collect-stats.
+        # fw-acl-collect-stats. Default: <tt>enabled</tt>.
         def fw_acl_collect_stats: () -> String?
 
-        # fw-drops-collect-stats.
+        # fw-drops-collect-stats. Default: <tt>enabled</tt>.
         def fw_drops_collect_stats: () -> String?
 
-        # ip-reputation-collect-stats.
+        # ip-reputation-collect-stats. Default: <tt>enabled</tt>.
         def ip_reputation_collect_stats: () -> String?
 
-        # sip-collect-stats.
+        # sip-collect-stats. Default: <tt>enabled</tt>.
         def sip_collect_stats: () -> String?
+      end
+
+      # The state of each link of a <tt>security/analytics/settings</tt>.
+      class AnalyticsSettingsLinks < ::BigIP::Model::ObjectLinks
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # security/anti-fraud/engine-update.
@@ -68,6 +80,9 @@ module BigIP
       class AntiFraudEngineUpdate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> AntiFraudEngineUpdateLinks
 
         # current-version-create-datetime.
         def current_version_create_datetime: () -> String?
@@ -91,7 +106,7 @@ module BigIP
         def tm_name: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # progress-status. Default: <tt>none</tt>.
         def progress_status: () -> String?
@@ -103,6 +118,11 @@ module BigIP
         def readme: () -> String?
       end
 
+      # The state of each link of a <tt>security/anti-fraud/engine-update</tt>.
+      class AntiFraudEngineUpdateLinks < ::BigIP::Model::ObjectLinks
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # security/anti-fraud/profile.
       #
       # Kind <tt>security/anti-fraud/profile</tt>. Access: read.
@@ -110,8 +130,12 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AntiFraudProfileLinks
+
         # alert-client-side-caching. Default: <tt>enabled</tt>.
-        def alert_client_side_caching: () -> String?
+        def alert_client_side_caching: () -> bool?
+        def alert_client_side_caching?: () -> bool
 
         # alert-identifier.
         def alert_identifier: () -> String?
@@ -120,16 +144,16 @@ module BigIP
         def alert_path: () -> String?
 
         # alert-pool.
-        def alert_pool: () -> String?
+        def alert_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # alert-publisher.
-        def alert_publisher: () -> String?
+        def alert_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # alert-token-header. Default: <tt>Alert-Token</tt>.
         def alert_token_header: () -> String?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # before-load-function.
         def before_load_function: () -> String?
@@ -146,19 +170,20 @@ module BigIP
         def check_path_info: () -> String?
 
         # cloud-service-pool.
-        def cloud_service_pool: () -> String?
+        def cloud_service_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # config-location. Default: <tt>/UGZKSAIVUD/</tt>.
         def config_location: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Security::AntiFraudProfile)?
 
         # description.
         def description: () -> String?
 
         # encryption-staging-mode. Default: <tt>disabled</tt>.
-        def encryption_staging_mode: () -> String?
+        def encryption_staging_mode: () -> bool?
+        def encryption_staging_mode?: () -> bool
 
         # gui-type-bitmask. Default: <tt>30</tt>.
         def gui_type_bitmask: () -> Integer?
@@ -170,10 +195,10 @@ module BigIP
         def javascript_location: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # risk-engine-publisher.
-        def risk_engine_publisher: () -> String?
+        def risk_engine_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # suggested-username-header. Default: <tt>Ajax-Username</tt>.
         def suggested_username_header: () -> String?
@@ -186,6 +211,34 @@ module BigIP
 
         # users.
         def users: () -> String?
+
+        # dummy-alert-html-maximum-length.
+        def dummy_alert_html_maximum_length: () -> Integer?
+
+        # geolocation.
+        def geolocation: () -> bool?
+        def geolocation?: () -> bool
+
+        # javascript-grace-threshold.
+        def javascript_grace_threshold: () -> Integer?
+
+        # javascript-removal-location.
+        def javascript_removal_location: () -> String?
+
+        # local-syslog-publisher.
+        def local_syslog_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>security/anti-fraud/profile</tt>.
+      class AntiFraudProfileLinks < ::BigIP::Model::ObjectLinks
+        def alert_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def alert_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def cloud_service_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Security::AntiFraudProfile]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def risk_engine_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
+        def local_syslog_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # security/anti-fraud/profile/rules.
@@ -239,6 +292,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AntiFraudSignaturesUpdateLinks
+
         # current-version-create-datetime.
         def current_version_create_datetime: () -> String?
 
@@ -261,7 +317,7 @@ module BigIP
         def tm_name: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # progress-status. Default: <tt>none</tt>.
         def progress_status: () -> String?
@@ -273,7 +329,13 @@ module BigIP
         def readme: () -> String?
 
         # update-automatically. Default: <tt>disabled</tt>.
-        def update_automatically: () -> String?
+        def update_automatically: () -> bool?
+        def update_automatically?: () -> bool
+      end
+
+      # The state of each link of a <tt>security/anti-fraud/signatures-update</tt>.
+      class AntiFraudSignaturesUpdateLinks < ::BigIP::Model::ObjectLinks
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/blacklist-publisher/all-blacklist-publisher.
@@ -291,11 +353,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> BlacklistPublisherBlacklistPublisherStatsLinks
+
         # category-name.
-        def category_name: () -> String?
+        def category_name: () -> (::BigIP::Model::Security::BlacklistPublisherCategory)?
 
         # profile-name.
-        def profile_name: () -> String?
+        def profile_name: () -> (::BigIP::Model::Security::BlacklistPublisherProfile)?
+      end
+
+      # The state of each link of a <tt>security/blacklist-publisher/blacklist-publisher-stats</tt>.
+      class BlacklistPublisherBlacklistPublisherStatsLinks < ::BigIP::Model::ObjectLinks
+        def category_name: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BlacklistPublisherCategory]
+        def profile_name: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BlacklistPublisherProfile]
       end
 
       # security/blacklist-publisher/by-addr.
@@ -325,10 +396,10 @@ module BigIP
         def links: () -> BlacklistPublisherCategoryLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # profile-names.
         def profile_names: () -> ::BigIP::Model::Links[::BigIP::Model::Security::BlacklistPublisherProfile]
@@ -336,6 +407,8 @@ module BigIP
 
       # The state of each link of a <tt>security/blacklist-publisher/category</tt>.
       class BlacklistPublisherCategoryLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def profile_names: () -> Array[::BigIP::Model::Link[::BigIP::Model::Security::BlacklistPublisherProfile]]
       end
 
@@ -346,23 +419,46 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> BlacklistPublisherProfileLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # route-advertisement-nexthop.
-        def route_advertisement_nexthop: () -> String?
+        def route_advertisement_nexthop: () -> ::BigIP::Address?
 
         # route-domain.
-        def route_domain: () -> String?
+        def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
 
         # traffic-group. Default: <tt>none</tt>.
-        def traffic_group: () -> String?
+        def traffic_group: () -> (::BigIP::Model::Cm::TrafficGroup)?
+
+        # bgp-flowspec-advertisement-action.
+        def bgp_flowspec_advertisement_action: () -> (:drop | :rate_limit | :qos | String)?
+
+        # bgp-flowspec-dscp-value.
+        def bgp_flowspec_dscp_value: () -> Integer?
+
+        # bgp-flowspec-rate-limit.
+        def bgp_flowspec_rate_limit: () -> Integer?
+
+        # route-advertisement-nexthop-v6.
+        def route_advertisement_nexthop_v6: () -> ::BigIP::Address?
+      end
+
+      # The state of each link of a <tt>security/blacklist-publisher/profile</tt>.
+      class BlacklistPublisherProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
+        def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
       end
 
       # security/bot-defense/anomaly.
@@ -419,8 +515,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> BotDefenseAsmProfileLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # flags. Default: <tt>0</tt>.
         def flags: () -> Integer?
@@ -429,7 +528,7 @@ module BigIP
         def inject_javascript: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # send-brute-force-challenge. Default: <tt>disabled</tt>.
         def send_brute_force_challenge: () -> String?
@@ -448,6 +547,12 @@ module BigIP
 
         # persistent-data-validity-period.
         def persistent_data_validity_period: () -> Integer?
+      end
+
+      # The state of each link of a <tt>security/bot-defense/asm-profile</tt>.
+      class BotDefenseAsmProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/bot-defense/class.
@@ -533,6 +638,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> BotDefenseProfileLinks
+
         # allow-browser-access.
         def allow_browser_access: () -> String?
 
@@ -543,7 +651,11 @@ module BigIP
         def anomaly_overrides: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileAnomalyOverride]
 
         # api-access-strict-mitigation.
-        def api_access_strict_mitigation: () -> String?
+        def api_access_strict_mitigation: () -> bool?
+        def api_access_strict_mitigation?: () -> bool
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # browser-mitigation-action.
         def browser_mitigation_action: () -> String?
@@ -552,16 +664,23 @@ module BigIP
         def class_overrides: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileClassOverride]
 
         # cross-domain-requests.
-        def cross_domain_requests: () -> String?
+        def cross_domain_requests: () -> (:allow_all | :validate_bulk | :validate_upon_request | String)?
+
+        # defaults-from.
+        def defaults_from: () -> (::BigIP::Model::Security::BotDefenseProfile)?
+
+        # description.
+        def description: () -> String?
 
         # deviceid-mode.
-        def deviceid_mode: () -> String?
+        def deviceid_mode: () -> (:generate_after_access | :generate_before_access | :none | String)?
 
         # dos-attack-strict-mitigation.
-        def dos_attack_strict_mitigation: () -> String?
+        def dos_attack_strict_mitigation: () -> bool?
+        def dos_attack_strict_mitigation?: () -> bool
 
         # enforcement-mode.
-        def enforcement_mode: () -> String?
+        def enforcement_mode: () -> (:blocking | :transparent | String)?
 
         # enforcement-readiness-period.
         def enforcement_readiness_period: () -> Integer?
@@ -576,7 +695,11 @@ module BigIP
         def micro_services: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileMicroService]
 
         # perform-challenge-in-transparent.
-        def perform_challenge_in_transparent: () -> String?
+        def perform_challenge_in_transparent: () -> bool?
+        def perform_challenge_in_transparent?: () -> bool
+
+        # redirect-to-pool-name.
+        def redirect_to_pool_name: () -> String?
 
         # signature-category-overrides.
         def signature_category_overrides: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileSignatureCategoryOverride]
@@ -585,10 +708,12 @@ module BigIP
         def signature_overrides: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileSignatureOverride]
 
         # signature-staging-upon-update.
-        def signature_staging_upon_update: () -> String?
+        def signature_staging_upon_update: () -> bool?
+        def signature_staging_upon_update?: () -> bool
 
         # single-page-application.
-        def single_page_application: () -> String?
+        def single_page_application: () -> bool?
+        def single_page_application?: () -> bool
 
         # site-domains.
         def site_domains: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileSiteDomain]
@@ -597,18 +722,38 @@ module BigIP
         def staged_signatures: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileStagedSignature]
 
         # template.
-        def template: () -> String?
+        def template: () -> (:balanced | :relaxed | :strict | String)?
 
         # whitelist.
         def whitelist: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileWhitelist]
       end
 
+      # The state of each link of a <tt>security/bot-defense/profile</tt>.
+      class BotDefenseProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BotDefenseProfile]
+      end
+
       # security/bot-defense/profile/anomaly-category-overrides.
       #
-      # Kind <tt>security/bot-defense/profile/anomaly-category-overrides</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/profile/anomaly-category-overrides</tt>. Access: read.
       class BotDefenseProfileAnomalyCategoryOverride < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BotDefenseProfileAnomalyCategoryOverrideLinks
+
+        # action.
+        def action: () -> (:alarm | :block | :captcha | :none | :tcp_reset | :redirect_to_pool | :honeypot_page | String)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/bot-defense/profile/anomaly-category-overrides</tt>.
+      class BotDefenseProfileAnomalyCategoryOverrideLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/bot-defense/profile/anomaly-overrides.
@@ -619,7 +764,7 @@ module BigIP
         ACCESS: String
 
         # action.
-        def action: () -> String?
+        def action: () -> (:alarm | :block | :captcha | :none | :tcp_reset | :redirect_to_pool | :honeypot_page | String)?
       end
 
       # security/bot-defense/profile/class-overrides.
@@ -640,10 +785,51 @@ module BigIP
 
       # security/bot-defense/profile/micro-services.
       #
-      # Kind <tt>security/bot-defense/profile/micro-services</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/profile/micro-services</tt>. Access: read.
       class BotDefenseProfileMicroService < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BotDefenseProfileMicroServiceLinks
+
+        # action.
+        def action: () -> (:alarm | :block | :captcha | :none | :tcp_reset | :redirect_to_pool | :honeypot_page | String)?
+
+        # class-overrides.
+        def class_overrides: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileMicroServiceClassOverride]
+
+        # description.
+        def description: () -> String?
+
+        # detection-threshold.
+        def detection_threshold: () -> Integer?
+
+        # detection-time.
+        def detection_time: () -> Integer?
+
+        # enforcement-mode.
+        def enforcement_mode: () -> (:blocking | :profile_default | :transparent | String)?
+
+        # hostname.
+        def hostname: () -> String?
+
+        # match-order.
+        def match_order: () -> Integer?
+
+        # mitigation-time.
+        def mitigation_time: () -> Integer?
+
+        # type.
+        def `type`: () -> (::BigIP::Model::Security::BotDefenseMicroService)?
+
+        # urls.
+        def urls: () -> Hash[String, ::BigIP::Model::Security::BotDefenseProfileMicroServiceUrl]
+      end
+
+      # The state of each link of a <tt>security/bot-defense/profile/micro-services</tt>.
+      class BotDefenseProfileMicroServiceLinks < ::BigIP::Model::ObjectLinks
+        def `type`: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BotDefenseMicroService]
       end
 
       # security/bot-defense/profile/micro-services/class-overrides.
@@ -656,26 +842,41 @@ module BigIP
 
       # security/bot-defense/profile/micro-services/urls.
       #
-      # Kind <tt>security/bot-defense/profile/micro-services/urls</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/profile/micro-services/urls</tt>. Access: read.
       class BotDefenseProfileMicroServiceUrl < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # match-order.
+        def match_order: () -> Integer?
+
+        # url.
+        def url: () -> String?
       end
 
       # security/bot-defense/profile/signature-category-overrides.
       #
-      # Kind <tt>security/bot-defense/profile/signature-category-overrides</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/profile/signature-category-overrides</tt>. Access: read.
       class BotDefenseProfileSignatureCategoryOverride < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # action.
+        def action: () -> (:alarm | :block | :captcha | :none | :tcp_reset | :redirect_to_pool | :honeypot_page | String)?
       end
 
       # security/bot-defense/profile/signature-overrides.
       #
-      # Kind <tt>security/bot-defense/profile/signature-overrides</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/profile/signature-overrides</tt>. Access: read.
       class BotDefenseProfileSignatureOverride < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # action.
+        def action: () -> (:alarm | :block | :captcha | :none | :rate_limit | :tcp_reset | :redirect_to_pool | :honeypot_page | String)?
+
+        # rate-limit-tps.
+        def rate_limit_tps: () -> Integer?
       end
 
       # security/bot-defense/profile/site-domains.
@@ -702,16 +903,21 @@ module BigIP
         ACCESS: String
 
         # disable-mitigation.
-        def disable_mitigation: () -> String?
+        def disable_mitigation: () -> bool?
+        def disable_mitigation?: () -> bool
 
         # disable-verification.
-        def disable_verification: () -> String?
+        def disable_verification: () -> bool?
+        def disable_verification?: () -> bool
+
+        # geolocation.
+        def geolocation: () -> String?
 
         # match-order.
         def match_order: () -> Integer?
 
         # source-address.
-        def source_address: () -> String?
+        def source_address: () -> ::BigIP::Network?
 
         # url.
         def url: () -> String?
@@ -727,11 +933,23 @@ module BigIP
         # Each link of the object, with its state.
         def links: () -> BotDefenseSignatureLinks
 
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
         # category.
         def category: () -> (::BigIP::Model::Security::BotDefenseSignatureCategory)?
 
-        # risk.
-        def risk: () -> String?
+        # domains.
+        def domains: () -> Array[String]?
+
+        # risk. Default: <tt>medium</tt>.
+        def risk: () -> (:high | :low | :medium | :na | String)?
+
+        # rule.
+        def rule: () -> String?
+
+        # signature-references.
+        def signature_references: () -> String?
 
         # user-defined.
         def user_defined: () -> String?
@@ -739,6 +957,7 @@ module BigIP
 
       # The state of each link of a <tt>security/bot-defense/signature</tt>.
       class BotDefenseSignatureLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def category: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BotDefenseSignatureCategory]
       end
 
@@ -752,6 +971,12 @@ module BigIP
         # Each link of the object, with its state.
         def links: () -> BotDefenseSignatureCategoryLinks
 
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # class.
+        def class_value: () -> (::BigIP::Model::Security::BotDefenseClass)?
+
         # tm-class.
         def tm_class: () -> (::BigIP::Model::Security::BotDefenseClass)?
 
@@ -761,6 +986,8 @@ module BigIP
 
       # The state of each link of a <tt>security/bot-defense/signature-category</tt>.
       class BotDefenseSignatureCategoryLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def class_value: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BotDefenseClass]
         def tm_class: () -> ::BigIP::Model::Link[::BigIP::Model::Security::BotDefenseClass]
       end
 
@@ -788,11 +1015,31 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> CloudServicesApplicationLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # application-id.
+        def application_id: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # endpoints.
+        def endpoints: () -> Array[String]?
+
         # parameters.
         def parameters: () -> Hash[String, ::BigIP::Model::Security::CloudServicesApplicationParameter]
 
         # service-class.
         def service_class: () -> String?
+      end
+
+      # The state of each link of a <tt>security/cloud-services/application</tt>.
+      class CloudServicesApplicationLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/cloud-services/application-stats.
@@ -835,18 +1082,97 @@ module BigIP
 
       # security/cloud-services/connector.
       #
-      # Kind <tt>security/cloud-services/connector</tt>. Access: refer.
+      # Kind <tt>security/cloud-services/connector</tt>. Access: read.
       class CloudServicesConnector < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> CloudServicesConnectorLinks
+
+        # activation-note.
+        def activation_note: () -> String?
+
+        # activation-time.
+        def activation_time: () -> String?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # clientside-key.
+        def clientside_key: () -> String?
+
+        # clientside-url.
+        def clientside_url: () -> String?
+
+        # control-key.
+        def control_key: () -> String?
+
+        # control-url.
+        def control_url: () -> String?
+
+        # deployment-id.
+        def deployment_id: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # expiration-time.
+        def expiration_time: () -> String?
+
+        # params.
+        def params: () -> String?
+      end
+
+      # The state of each link of a <tt>security/cloud-services/connector</tt>.
+      class CloudServicesConnectorLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/cloud-services/endpoint.
       #
-      # Kind <tt>security/cloud-services/endpoint</tt>. Access: refer.
+      # Kind <tt>security/cloud-services/endpoint</tt>. Access: read.
       class CloudServicesEndpoint < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> CloudServicesEndpointLinks
+
+        # api.
+        def api: () -> Hash[String, ::BigIP::Model::Security::CloudServicesEndpointApi]
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # cache-size. Default: <tt>0</tt>.
+        def cache_size: () -> Integer?
+
+        # compression. Default: <tt>disabled</tt>.
+        def compression: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # dns-resolver.
+        def dns_resolver: () -> String?
+
+        # hostname.
+        def hostname: () -> String?
+
+        # max-connections. Default: <tt>0</tt>.
+        def max_connections: () -> Integer?
+
+        # service-class.
+        def service_class: () -> String?
+
+        # ssl-profile.
+        def ssl_profile: () -> String?
+      end
+
+      # The state of each link of a <tt>security/cloud-services/endpoint</tt>.
+      class CloudServicesEndpointLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/cloud-services/endpoint-stats.
@@ -872,6 +1198,12 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DatasyncBackgroundTasksLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
         # daily-start-time.
         def daily_start_time: () -> String?
 
@@ -882,6 +1214,11 @@ module BigIP
         def daily_start_time_must_be_before: () -> String?
       end
 
+      # The state of each link of a <tt>security/datasync/background-tasks</tt>.
+      class DatasyncBackgroundTasksLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # security/datasync/device-stats.
       #
       # Kind <tt>security/datasync/device-stats</tt>. Access: read.
@@ -889,17 +1226,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DatasyncDeviceStatsLinks
+
         # activation-epoch.
         def activation_epoch: () -> Integer?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # device.
         def device: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # profile-chksum.
         def profile_chksum: () -> Integer?
@@ -914,6 +1254,12 @@ module BigIP
         def table: () -> String?
       end
 
+      # The state of each link of a <tt>security/datasync/device-stats</tt>.
+      class DatasyncDeviceStatsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # security/datasync/global-profile.
       #
       # Kind <tt>security/datasync/global-profile</tt>. Access: read.
@@ -921,20 +1267,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DatasyncGlobalProfileLinks
+
         # activation-epoch. Default: <tt>2147483647</tt>.
-        def activation_epoch: () -> String?
+        def activation_epoch: () -> (Integer | :auto | String)?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # create-timestamp. Default: <tt>0</tt>.
         def create_timestamp: () -> Integer?
 
         # deactivation-epoch. Default: <tt>2147483647</tt>.
-        def deactivation_epoch: () -> String?
+        def deactivation_epoch: () -> (Integer | :deactivated | :always_active | String)?
 
         # grace-time. Default: <tt>2147483647</tt>.
-        def grace_time: () -> String?
+        def grace_time: () -> (Integer | :default | String)?
 
         # hash-alg. Default: <tt>default</tt>.
         def hash_alg: () -> String?
@@ -946,10 +1295,10 @@ module BigIP
         def master_key: () -> String?
 
         # max-rows. Default: <tt>2147483647</tt>.
-        def max_rows: () -> String?
+        def max_rows: () -> (Integer | :default | String)?
 
         # min-rows. Default: <tt>2147483647</tt>.
-        def min_rows: () -> String?
+        def min_rows: () -> (Integer | :default | String)?
 
         # mode-of-op. Default: <tt>default</tt>.
         def mode_of_op: () -> String?
@@ -958,25 +1307,31 @@ module BigIP
         def params: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # regen-interval. Default: <tt>2147483647</tt>.
-        def regen_interval: () -> String?
+        def regen_interval: () -> (Integer | :default | :none | String)?
 
         # regen-time-offset. Default: <tt>2147483647</tt>.
-        def regen_time_offset: () -> String?
+        def regen_time_offset: () -> (Integer | :default | String)?
 
         # rsa-bits. Default: <tt>2147483647</tt>.
-        def rsa_bits: () -> String?
+        def rsa_bits: () -> (Integer | :default | :none | String)?
 
         # rsa-exp. Default: <tt>default</tt>.
-        def rsa_exp: () -> String?
+        def rsa_exp: () -> (:none | :rsa_3 | :rsa_f4 | :default | String)?
 
         # scramble-alg. Default: <tt>default</tt>.
         def scramble_alg: () -> String?
 
         # table. Default: <tt>error</tt>.
         def table: () -> String?
+      end
+
+      # The state of each link of a <tt>security/datasync/global-profile</tt>.
+      class DatasyncGlobalProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/datasync/local-profile.
@@ -986,14 +1341,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DatasyncLocalProfileLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # buf-size.
         def buf_size: () -> Integer?
 
         # ds-area. Default: <tt>none</tt>.
-        def ds_area: () -> String?
+        def ds_area: () -> (:none | :asm | :fps | String)?
 
         # gen-pause-sec.
         def gen_pause_sec: () -> Integer?
@@ -1005,7 +1363,7 @@ module BigIP
         def keep_conf_files: () -> Integer?
 
         # max-gen-rows.
-        def max_gen_rows: () -> String?
+        def max_gen_rows: () -> (Integer | :infinite | String)?
 
         # min-cpu-percent.
         def min_cpu_percent: () -> Integer?
@@ -1014,13 +1372,18 @@ module BigIP
         def min_mem_mb: () -> Integer?
 
         # offline-until-gen.
-        def offline_until_gen: () -> String?
+        def offline_until_gen: () -> (:enable | :disable | :disabled | :enabled | String)?
 
         # rows-bulk.
         def rows_bulk: () -> Integer?
 
-        # max-iowait-percent.
+        # max-iowait-percent. Default: <tt>0</tt>.
         def max_iowait_percent: () -> Integer?
+      end
+
+      # The state of each link of a <tt>security/datasync/local-profile</tt>.
+      class DatasyncLocalProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/datasync/update-file.
@@ -1030,8 +1393,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DatasyncUpdateFileLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # cache-path.
         def cache_path: () -> String?
@@ -1058,7 +1424,7 @@ module BigIP
         def original_create_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # revision. Default: <tt>0</tt>.
         def revision: () -> Integer?
@@ -1071,6 +1437,12 @@ module BigIP
 
         # updated-by.
         def updated_by: () -> String?
+      end
+
+      # The state of each link of a <tt>security/datasync/update-file</tt>.
+      class DatasyncUpdateFileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/debug/drop-redirect-stats.
@@ -1091,10 +1463,20 @@ module BigIP
 
       # security/debug/register.
       #
-      # Kind <tt>security/debug/register</tt>. Access: refer.
+      # Kind <tt>security/debug/register</tt>. Access: read.
       class DebugRegister < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # match-ip-version.
+        def match_ip_version: () -> bool?
+        def match_ip_version?: () -> bool
+
+        # protocol.
+        def protocol: () -> String?
       end
 
       # security/device-id/attribute.
@@ -1104,11 +1486,22 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # collect.
-        def collect: () -> String?
+        # Each link of the object, with its state.
+        def links: () -> DeviceIdAttributeLinks
 
-        # id.
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # collect.
+        def collect: () -> Array[:enabled | :disabled | String]?
+
+        # id. Default: <tt>0</tt>.
         def id: () -> Integer?
+      end
+
+      # The state of each link of a <tt>security/device-id/attribute</tt>.
+      class DeviceIdAttributeLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/device/device-context.
@@ -1118,6 +1511,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DeviceDeviceContextLinks
+
         # description.
         def description: () -> String?
 
@@ -1125,10 +1521,15 @@ module BigIP
         def tm_name: () -> String?
 
         # nat-policy.
-        def nat_policy: () -> String?
+        def nat_policy: () -> (::BigIP::Model::Security::NatPolicy)?
 
         # nat-rules.
         def nat_rules: () -> String?
+      end
+
+      # The state of each link of a <tt>security/device/device-context</tt>.
+      class DeviceDeviceContextLinks < ::BigIP::Model::ObjectLinks
+        def nat_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::NatPolicy]
       end
 
       # security/device/device-context/nat-rules.
@@ -1138,8 +1539,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DeviceDeviceContextNatRulesLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/device/device-context/nat-rules</tt>.
+      class DeviceDeviceContextNatRulesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/dns/profile.
@@ -1149,20 +1558,29 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DnsProfileLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # header-opcode-exclusion.
         def header_opcode_exclusion: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # query-type-filter.
         def query_type_filter: () -> String?
 
         # query-type-inclusion. Default: <tt>no</tt>.
         def query_type_inclusion: () -> String?
+      end
+
+      # The state of each link of a <tt>security/dns/profile</tt>.
+      class DnsProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/dos/auto-thresholds/heavy-urls.
@@ -1223,18 +1641,63 @@ module BigIP
 
       # security/dos/autodos-file-object.
       #
-      # Kind <tt>security/dos/autodos-file-object</tt>. Access: refer.
+      # Kind <tt>security/dos/autodos-file-object</tt>. Access: read.
       class DosAutodosFileObject < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DosAutodosFileObjectLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # ca-file.
+        def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
+
+        # certificate-verification.
+        def certificate_verification: () -> bool?
+        def certificate_verification?: () -> bool
+
+        # source-path.
+        def source_path: () -> String?
+      end
+
+      # The state of each link of a <tt>security/dos/autodos-file-object</tt>.
+      class DosAutodosFileObjectLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
       # security/dos/behavioral-signature.
       #
-      # Kind <tt>security/dos/behavioral-signature</tt>. Access: refer.
+      # Kind <tt>security/dos/behavioral-signature</tt>. Access: read.
       class DosBehavioralSignature < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DosBehavioralSignatureLinks
+
+        # alias.
+        def alias_: () -> String?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # origin-vs.
+        def origin_vs: () -> String?
+
+        # shared. Default: <tt>enabled</tt>.
+        def shared: () -> String?
+
+        # status. Default: <tt>new</tt>.
+        def status: () -> (:approved | :new | :revoked | String)?
+      end
+
+      # The state of each link of a <tt>security/dos/behavioral-signature</tt>.
+      class DosBehavioralSignatureLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/dos/bot-signature.
@@ -1244,20 +1707,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosBotSignatureLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # category.
-        def category: () -> String?
+        def category: () -> (::BigIP::Model::Security::DosBotSignatureCategory)?
 
         # domains.
-        def domains: () -> String?
+        def domains: () -> Array[String]?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # risk. Default: <tt>medium</tt>.
-        def risk: () -> String?
+        def risk: () -> (:high | :low | :medium | String)?
 
         # rule.
         def rule: () -> String?
@@ -1269,6 +1735,13 @@ module BigIP
         def user_defined: () -> String?
       end
 
+      # The state of each link of a <tt>security/dos/bot-signature</tt>.
+      class DosBotSignatureLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def category: () -> ::BigIP::Model::Link[::BigIP::Model::Security::DosBotSignatureCategory]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # security/dos/bot-signature-category.
       #
       # Kind <tt>security/dos/bot-signature-category</tt>. Access: read.
@@ -1276,17 +1749,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosBotSignatureCategoryLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # type. Default: <tt>malicious</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:benign | :malicious | String)?
 
         # user-defined. Default: <tt>true</tt>.
         def user_defined: () -> String?
+      end
+
+      # The state of each link of a <tt>security/dos/bot-signature-category</tt>.
+      class DosBotSignatureCategoryLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/dos/device-config.
@@ -1296,17 +1778,30 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosDeviceConfigLinks
+
         # auto-threshold-sensitivity. Default: <tt>50</tt>.
         def auto_threshold_sensitivity: () -> Integer?
 
         # log-publisher.
-        def log_publisher: () -> String?
+        def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # threshold-sensitivity. Default: <tt>medium</tt>.
-        def threshold_sensitivity: () -> String?
+        def threshold_sensitivity: () -> (:low | :medium | :high | String)?
+
+        # ip-uncommon-protolist.
+        def ip_uncommon_protolist: () -> (::BigIP::Model::Security::DosIpUncommonProtolist)?
+      end
+
+      # The state of each link of a <tt>security/dos/device-config</tt>.
+      class DosDeviceConfigLinks < ::BigIP::Model::ObjectLinks
+        def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def ip_uncommon_protolist: () -> ::BigIP::Model::Link[::BigIP::Model::Security::DosIpUncommonProtolist]
       end
 
       # security/dos/dns-nxdomain-stat.
@@ -1319,18 +1814,112 @@ module BigIP
 
       # security/dos/dos-signature.
       #
-      # Kind <tt>security/dos/dos-signature</tt>. Access: refer.
+      # Kind <tt>security/dos/dos-signature</tt>. Access: read.
       class DosDosSignature < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DosDosSignatureLinks
+
+        # alias.
+        def alias_: () -> String?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # approval-state. Default: <tt>unapproved</tt>.
+        def approval_state: () -> (:unapproved | :manually_approved | String)?
+
+        # description.
+        def description: () -> String?
+
+        # family.
+        def family: () -> (:dns | :network | :http | :tls | String)?
+
+        # hardware-offload. Default: <tt>enabled</tt>.
+        def hardware_offload: () -> bool?
+        def hardware_offload?: () -> bool
+
+        # manual-detection-threshold. Default: <tt>infinite</tt>.
+        def manual_detection_threshold: () -> (Integer | :infinite | String)?
+
+        # manual-mitigation-threshold. Default: <tt>infinite</tt>.
+        def manual_mitigation_threshold: () -> (Integer | :infinite | String)?
+
+        # multiplier-mitigation-percentage. Default: <tt>inherited-default</tt>.
+        def multiplier_mitigation_percentage: () -> (Integer | :inherited_default | String)?
+
+        # origin. Default: <tt>user-defined</tt>.
+        def origin: () -> (:dynamic_bdos | :user_defined | String)?
+
+        # parent-context.
+        def parent_context: () -> String?
+
+        # parent-context-type. Default: <tt>unspecified</tt>.
+        def parent_context_type: () -> String?
+
+        # parent-profile.
+        def parent_profile: () -> String?
+
+        # predicates.
+        def predicates: () -> Array[String]?
+
+        # shareability-state. Default: <tt>not-shareable</tt>.
+        def shareability_state: () -> (:not_shareable | :fully_shareable | String)?
+
+        # state. Default: <tt>disabled</tt>.
+        def state: () -> (:disabled | :learn_only | :detect_only | :mitigate | String)?
+
+        # tags.
+        def tags: () -> Array[String]?
+
+        # threshold-mode. Default: <tt>manual</tt>.
+        def threshold_mode: () -> (:manual | :manual_multiplier_mitigation | :stress_based_mitigation | :fully_automatic | String)?
+
+        # type. Default: <tt>persistent</tt>.
+        def `type`: () -> (:dynamic | :persistent | String)?
+      end
+
+      # The state of each link of a <tt>security/dos/dos-signature</tt>.
+      class DosDosSignatureLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/dos/dynamic-signatures.
       #
-      # Kind <tt>security/dos/dynamic-signatures</tt>. Access: refer.
+      # Kind <tt>security/dos/dynamic-signatures</tt>. Access: read.
       class DosDynamicSignatures < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DosDynamicSignaturesLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # context-name.
+        def context_name: () -> String?
+
+        # detection-threshold. Default: <tt>0</tt>.
+        def detection_threshold: () -> Integer?
+
+        # enforce. Default: <tt>disabled</tt>.
+        def enforce: () -> bool?
+        def enforce?: () -> bool
+
+        # mitigation-threshold. Default: <tt>0</tt>.
+        def mitigation_threshold: () -> Integer?
+
+        # status. Default: <tt>enabled</tt>.
+        def status: () -> bool?
+        def status?: () -> bool
+      end
+
+      # The state of each link of a <tt>security/dos/dynamic-signatures</tt>.
+      class DosDynamicSignaturesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/dos/ip-uncommon-protolist.
@@ -1360,10 +1949,35 @@ module BigIP
 
       # security/dos/l4bdos-file-object.
       #
-      # Kind <tt>security/dos/l4bdos-file-object</tt>. Access: refer.
+      # Kind <tt>security/dos/l4bdos-file-object</tt>. Access: read.
       class DosL4bdosFileObject < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DosL4bdosFileObjectLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # ca-file.
+        def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
+
+        # certificate-verification.
+        def certificate_verification: () -> bool?
+        def certificate_verification?: () -> bool
+
+        # context-name.
+        def context_name: () -> String?
+
+        # source-path.
+        def source_path: () -> String?
+      end
+
+      # The state of each link of a <tt>security/dos/l4bdos-file-object</tt>.
+      class DosL4bdosFileObjectLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
       # security/dos/network-whitelist.
@@ -1373,11 +1987,19 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosNetworkWhitelistLinks
+
         # address-list.
-        def address_list: () -> String?
+        def address_list: () -> (::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList)?
 
         # description.
         def description: () -> String?
+      end
+
+      # The state of each link of a <tt>security/dos/network-whitelist</tt>.
+      class DosNetworkWhitelistLinks < ::BigIP::Model::ObjectLinks
+        def address_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
       end
 
       # security/dos/profile.
@@ -1387,23 +2009,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosProfileLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # http-whitelist.
-        def http_whitelist: () -> String?
+        def http_whitelist: () -> (::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # threshold-sensitivity. Default: <tt>medium</tt>.
         def threshold_sensitivity: () -> String?
 
         # whitelist.
-        def whitelist: () -> String?
+        def whitelist: () -> (::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList)?
 
         # application.
         def application: () -> String?
@@ -1423,11 +2048,22 @@ module BigIP
         # creation-user.
         def creation_user: () -> String?
 
+        # custom-signatures.
+        def custom_signatures: () -> Hash[String, ::BigIP::Model::Security::DosProfileCustomSignature]
+
         # last-modified-time.
         def last_modified_time: () -> String?
 
         # modify-user.
         def modify_user: () -> String?
+      end
+
+      # The state of each link of a <tt>security/dos/profile</tt>.
+      class DosProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def http_whitelist: () -> ::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def whitelist: () -> ::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
       end
 
       # security/dos/profile/application.
@@ -1437,25 +2073,65 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosProfileApplicationLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # single-page-application. Default: <tt>disabled</tt>.
-        def single_page_application: () -> String?
+        def single_page_application: () -> bool?
+        def single_page_application?: () -> bool
 
         # trigger-irule.
-        def trigger_irule: () -> String?
+        def trigger_irule: () -> bool?
+        def trigger_irule?: () -> bool
 
         # url-patterns.
         def url_patterns: () -> String?
+
+        # fastl4-acceleration-profile.
+        def fastl4_acceleration_profile: () -> (::BigIP::Model::Ltm::ProfileFastl4)?
+
+        # rtbh-duration-sec.
+        def rtbh_duration_sec: () -> Integer?
+
+        # rtbh-enable.
+        def rtbh_enable: () -> bool?
+        def rtbh_enable?: () -> bool
+
+        # scrubbing-duration-sec.
+        def scrubbing_duration_sec: () -> Integer?
+
+        # scrubbing-enable.
+        def scrubbing_enable: () -> bool?
+        def scrubbing_enable?: () -> bool
+      end
+
+      # The state of each link of a <tt>security/dos/profile/application</tt>.
+      class DosProfileApplicationLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def fastl4_acceleration_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileFastl4]
       end
 
       # security/dos/profile/custom-signatures.
       #
-      # Kind <tt>security/dos/profile/custom-signatures</tt>. Access: refer.
+      # Kind <tt>security/dos/profile/custom-signatures</tt>. Access: read.
       class DosProfileCustomSignature < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # manual-detection-threshold.
+        def manual_detection_threshold: () -> Integer?
+
+        # manual-mitigation-threshold.
+        def manual_mitigation_threshold: () -> Integer?
+
+        # state.
+        def state: () -> (:detect_only | :disabled | :learn_only | :mitigate | String)?
+
+        # threshold-mode.
+        def threshold_mode: () -> (:fully_automatic | :manual | :stress_based_mitigation | String)?
       end
 
       # security/dos/profile/dos-network.
@@ -1465,11 +2141,22 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosProfileDosNetworkLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # behavioral-analysis. Default: <tt>disabled</tt>.
         def behavioral_analysis: () -> String?
+
+        # multiplier-mitigation-percentage.
+        def multiplier_mitigation_percentage: () -> Integer?
+      end
+
+      # The state of each link of a <tt>security/dos/profile/dos-network</tt>.
+      class DosProfileDosNetworkLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/dos/profile/protocol-dns.
@@ -1479,8 +2166,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosProfileProtocolDnsLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # prot-err-atck-rate-incr. Default: <tt>500</tt>.
         def prot_err_atck_rate_incr: () -> Integer?
@@ -1495,6 +2185,11 @@ module BigIP
         def prot_err_attack_detection: () -> String?
       end
 
+      # The state of each link of a <tt>security/dos/profile/protocol-dns</tt>.
+      class DosProfileProtocolDnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # security/dos/profile/protocol-sip.
       #
       # Kind <tt>security/dos/profile/protocol-sip</tt>. Access: read.
@@ -1502,8 +2197,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosProfileProtocolSipLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # prot-err-atck-rate-increase. Default: <tt>500</tt>.
         def prot_err_atck_rate_increase: () -> Integer?
@@ -1516,6 +2214,14 @@ module BigIP
 
         # prot-err-attack-detection. Default: <tt>disabled</tt>.
         def prot_err_attack_detection: () -> String?
+
+        # multiplier-mitigation-percentage.
+        def multiplier_mitigation_percentage: () -> Integer?
+      end
+
+      # The state of each link of a <tt>security/dos/profile/protocol-sip</tt>.
+      class DosProfileProtocolSipLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/dos/spva-stats.
@@ -1545,7 +2251,7 @@ module BigIP
         def description: () -> String?
 
         # list-type.
-        def list_type: () -> String?
+        def list_type: () -> (:exclude_listed_ports | :include_listed_ports | String)?
       end
 
       # security/dos/virtual.
@@ -1563,14 +2269,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallAddressListLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>security/firewall/address-list</tt>.
+      class FirewallAddressListLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/firewall/config-change-log.
@@ -1580,11 +2295,19 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallConfigChangeLogLinks
+
         # log-changes. Default: <tt>automatic</tt>.
         def log_changes: () -> String?
 
         # log-publisher.
-        def log_publisher: () -> String?
+        def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>security/firewall/config-change-log</tt>.
+      class FirewallConfigChangeLogLinks < ::BigIP::Model::ObjectLinks
+        def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # security/firewall/config-entity-id.
@@ -1626,11 +2349,19 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallFqdnEntityLinks
+
         # id.
         def id: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>security/firewall/fqdn-entity</tt>.
+      class FirewallFqdnEntityLinks < ::BigIP::Model::ObjectLinks
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/firewall/fqdn-info.
@@ -1651,17 +2382,29 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallGlobalFqdnPolicyLinks
+
         # description.
         def description: () -> String?
 
         # dns-resolver.
-        def dns_resolver: () -> String?
+        def dns_resolver: () -> (::BigIP::Model::Net::DnsResolver)?
 
         # tm-name.
         def tm_name: () -> String?
 
         # refresh-interval. Default: <tt>60</tt>.
         def refresh_interval: () -> Integer?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/firewall/global-fqdn-policy</tt>.
+      class FirewallGlobalFqdnPolicyLinks < ::BigIP::Model::ObjectLinks
+        def dns_resolver: () -> ::BigIP::Model::Link[::BigIP::Model::Net::DnsResolver]
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/firewall/global-rules.
@@ -1671,20 +2414,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallGlobalRulesLinks
+
         # description.
         def description: () -> String?
 
         # enforced-policy.
-        def enforced_policy: () -> String?
+        def enforced_policy: () -> (::BigIP::Model::Security::FirewallPolicy)?
 
         # tm-name.
         def tm_name: () -> String?
 
         # service-policy.
-        def service_policy: () -> String?
+        def service_policy: () -> (::BigIP::Model::Net::ServicePolicy)?
 
         # staged-policy.
-        def staged_policy: () -> String?
+        def staged_policy: () -> (::BigIP::Model::Security::FirewallPolicy)?
 
         # active. The device sets it.
         def active: () -> String?
@@ -1696,6 +2442,13 @@ module BigIP
         def staged_policy_rules: () -> String?
       end
 
+      # The state of each link of a <tt>security/firewall/global-rules</tt>.
+      class FirewallGlobalRulesLinks < ::BigIP::Model::ObjectLinks
+        def enforced_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallPolicy]
+        def service_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Net::ServicePolicy]
+        def staged_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallPolicy]
+      end
+
       # security/firewall/global-rules/active.
       #
       # Kind <tt>security/firewall/global-rules/active</tt>. Access: read.
@@ -1703,8 +2456,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallGlobalRulesActiveLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/firewall/global-rules/active</tt>.
+      class FirewallGlobalRulesActiveLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/firewall/global-rules/enforced-policy-rules.
@@ -1714,8 +2475,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallGlobalRulesEnforcedPolicyRulesLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/firewall/global-rules/enforced-policy-rules</tt>.
+      class FirewallGlobalRulesEnforcedPolicyRulesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/firewall/global-rules/staged-policy-rules.
@@ -1725,8 +2494,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallGlobalRulesStagedPolicyRulesLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/firewall/global-rules/staged-policy-rules</tt>.
+      class FirewallGlobalRulesStagedPolicyRulesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/firewall/ipi-category-info.
@@ -1761,11 +2538,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallManagementIpRulesRulesLinks
+
         # action. Default: <tt>none</tt>.
         def action: () -> String?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # container-name.
         def container_name: () -> String?
@@ -1777,7 +2557,8 @@ module BigIP
         def ip_protocol: () -> String?
 
         # log. Default: <tt>no</tt>.
-        def log: () -> String?
+        def log: () -> bool?
+        def log?: () -> bool
 
         # place-after.
         def place_after: () -> String?
@@ -1786,13 +2567,23 @@ module BigIP
         def place_before: () -> String?
 
         # rule-list.
-        def rule_list: () -> String?
+        def rule_list: () -> (::BigIP::Model::Security::FirewallRuleList)?
 
         # schedule.
-        def schedule: () -> String?
+        def schedule: () -> (::BigIP::Model::Security::FirewallSchedule)?
 
         # status. Default: <tt>enabled</tt>.
-        def status: () -> String?
+        def status: () -> (:disabled | :enabled | :scheduled | String)?
+
+        # uuid.
+        def uuid: () -> (:none | :auto_generate | String)?
+      end
+
+      # The state of each link of a <tt>security/firewall/management-ip-rules/rules</tt>.
+      class FirewallManagementIpRulesRulesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def rule_list: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallRuleList]
+        def schedule: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallSchedule]
       end
 
       # security/firewall/matching-rule.
@@ -1850,13 +2641,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallPolicyLinks
+
         def _edit: (::BigIP::Transaction tx) -> FirewallPolicyEdit
 
         # Rules.
         def rules: () -> Hash[String, ::BigIP::Model::Security::FirewallPolicyRule]
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # copy-from.
         def copy_from: () -> String?
@@ -1865,7 +2659,13 @@ module BigIP
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>security/firewall/policy</tt>.
+      class FirewallPolicyLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # The changes to one <tt>security/firewall/policy</tt> in a transaction. Assign a field to set it, and call its
@@ -1877,7 +2677,7 @@ module BigIP
         def rules: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Security::FirewallPolicyRuleEdit]
 
         # app-service.
-        def app_service=: ((String | ::BigIP::Model::later) value) -> void
+        def app_service=: ((::BigIP::Model::Sys::ApplicationService | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
@@ -1892,7 +2692,7 @@ module BigIP
         def clear_description: () -> self
 
         # tm-partition.
-        def tm_partition=: ((String | ::BigIP::Model::later) value) -> void
+        def tm_partition=: ((::BigIP::Model::Auth::Partition | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>tm-partition</tt> its default.
         def clear_tm_partition: () -> self
       end
@@ -1916,7 +2716,7 @@ module BigIP
         def action: () -> String?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -1925,13 +2725,14 @@ module BigIP
         def ip_protocol: () -> String?
 
         # irule.
-        def irule: () -> String?
+        def irule: () -> (::BigIP::Model::Ltm::Rule)?
 
         # irule-sample-rate. Default: <tt>1</tt>.
         def irule_sample_rate: () -> Integer?
 
         # log. Default: <tt>no</tt>.
-        def log: () -> String?
+        def log: () -> bool?
+        def log?: () -> bool
 
         # place-after.
         def place_after: () -> String?
@@ -1940,24 +2741,30 @@ module BigIP
         def place_before: () -> String?
 
         # rule-list.
-        def rule_list: () -> String?
+        def rule_list: () -> (::BigIP::Model::Security::FirewallRuleList)?
 
         # schedule.
-        def schedule: () -> String?
+        def schedule: () -> (::BigIP::Model::Security::FirewallSchedule)?
 
         # service-policy.
-        def service_policy: () -> String?
+        def service_policy: () -> (::BigIP::Model::Net::ServicePolicy)?
 
         # status. Default: <tt>enabled</tt>.
-        def status: () -> String?
+        def status: () -> (:disabled | :enabled | :scheduled | String)?
 
         # virtual-server.
-        def virtual_server: () -> String?
+        def virtual_server: () -> (::BigIP::Model::Ltm::Virtual)?
       end
 
       # The state of each link of a <tt>security/firewall/policy/rules</tt>.
       class FirewallPolicyRuleLinks < ::BigIP::Model::ObjectLinks
         def source_address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Security::FirewallAddressList]]
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def irule: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]
+        def rule_list: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallRuleList]
+        def schedule: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallSchedule]
+        def service_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Net::ServicePolicy]
+        def virtual_server: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # The changes to one <tt>security/firewall/policy/rules</tt> in a transaction. Assign a field to set it, and call its
@@ -1976,7 +2783,7 @@ module BigIP
         def clear_action: () -> self
 
         # app-service.
-        def app_service=: ((String | ::BigIP::Model::later) value) -> void
+        def app_service=: ((::BigIP::Model::Sys::ApplicationService | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
@@ -1991,7 +2798,7 @@ module BigIP
         def clear_ip_protocol: () -> self
 
         # irule.
-        def irule=: ((String | ::BigIP::Model::later) value) -> void
+        def irule=: ((::BigIP::Model::Ltm::Rule | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>irule</tt> its default.
         def clear_irule: () -> self
 
@@ -2001,7 +2808,7 @@ module BigIP
         def clear_irule_sample_rate: () -> self
 
         # log. Default: <tt>no</tt>.
-        def log=: ((String | ::BigIP::Model::later) value) -> void
+        def log=: ((bool | ::BigIP::Model::later) value) -> void
         # Gives <tt>log</tt> its default.
         def clear_log: () -> self
 
@@ -2016,27 +2823,27 @@ module BigIP
         def clear_place_before: () -> self
 
         # rule-list.
-        def rule_list=: ((String | ::BigIP::Model::later) value) -> void
+        def rule_list=: ((::BigIP::Model::Security::FirewallRuleList | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>rule-list</tt> its default.
         def clear_rule_list: () -> self
 
         # schedule.
-        def schedule=: ((String | ::BigIP::Model::later) value) -> void
+        def schedule=: ((::BigIP::Model::Security::FirewallSchedule | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>schedule</tt> its default.
         def clear_schedule: () -> self
 
         # service-policy.
-        def service_policy=: ((String | ::BigIP::Model::later) value) -> void
+        def service_policy=: ((::BigIP::Model::Net::ServicePolicy | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>service-policy</tt> its default.
         def clear_service_policy: () -> self
 
         # status. Default: <tt>enabled</tt>.
-        def status=: ((String | ::BigIP::Model::later) value) -> void
+        def status=: ((:disabled | :enabled | :scheduled | ::BigIP::Model::later) value) -> void
         # Gives <tt>status</tt> its default.
         def clear_status: () -> self
 
         # virtual-server.
-        def virtual_server=: ((String | ::BigIP::Model::later) value) -> void
+        def virtual_server=: ((::BigIP::Model::Ltm::Virtual | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>virtual-server</tt> its default.
         def clear_virtual_server: () -> self
       end
@@ -2048,14 +2855,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallPortListLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>security/firewall/port-list</tt>.
+      class FirewallPortListLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/firewall/port-misuse-policy.
@@ -2065,20 +2881,31 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallPortMisusePolicyLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # drop-on-l7-mismatch. Default: <tt>yes</tt>.
-        def drop_on_l7_mismatch: () -> String?
+        def drop_on_l7_mismatch: () -> bool?
+        def drop_on_l7_mismatch?: () -> bool
 
         # log-on-l7-mismatch. Default: <tt>no</tt>.
-        def log_on_l7_mismatch: () -> String?
+        def log_on_l7_mismatch: () -> bool?
+        def log_on_l7_mismatch?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>security/firewall/port-misuse-policy</tt>.
+      class FirewallPortMisusePolicyLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/firewall/rule-list.
@@ -2088,17 +2915,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallRuleListLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # rules.
         def rules: () -> String?
+      end
+
+      # The state of each link of a <tt>security/firewall/rule-list</tt>.
+      class FirewallRuleListLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/firewall/rule-list/rules.
@@ -2108,11 +2944,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallRuleListRuleLinks
+
         # action. Default: <tt>none</tt>.
         def action: () -> String?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2121,13 +2960,14 @@ module BigIP
         def ip_protocol: () -> String?
 
         # irule.
-        def irule: () -> String?
+        def irule: () -> (::BigIP::Model::Ltm::Rule)?
 
         # irule-sample-rate. Default: <tt>1</tt>.
         def irule_sample_rate: () -> Integer?
 
         # log. Default: <tt>no</tt>.
-        def log: () -> String?
+        def log: () -> bool?
+        def log?: () -> bool
 
         # place-after.
         def place_after: () -> String?
@@ -2136,16 +2976,39 @@ module BigIP
         def place_before: () -> String?
 
         # schedule.
-        def schedule: () -> String?
+        def schedule: () -> (::BigIP::Model::Security::FirewallSchedule)?
 
         # service-policy.
-        def service_policy: () -> String?
+        def service_policy: () -> (::BigIP::Model::Net::ServicePolicy)?
 
         # status. Default: <tt>enabled</tt>.
-        def status: () -> String?
+        def status: () -> (:disabled | :enabled | :scheduled | String)?
 
         # virtual-server.
-        def virtual_server: () -> String?
+        def virtual_server: () -> (::BigIP::Model::Ltm::Virtual)?
+
+        # classification-policy.
+        def classification_policy: () -> String?
+
+        # ips-profile.
+        def ips_profile: () -> (::BigIP::Model::Security::ProtocolInspectionProfile)?
+
+        # rule-list.
+        def rule_list: () -> (::BigIP::Model::Security::FirewallRuleList)?
+
+        # uuid.
+        def uuid: () -> (:none | :auto_generate | String)?
+      end
+
+      # The state of each link of a <tt>security/firewall/rule-list/rules</tt>.
+      class FirewallRuleListRuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def irule: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]
+        def schedule: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallSchedule]
+        def service_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Net::ServicePolicy]
+        def virtual_server: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
+        def ips_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Security::ProtocolInspectionProfile]
+        def rule_list: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallRuleList]
       end
 
       # security/firewall/rule-stat.
@@ -2163,8 +3026,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallScheduleLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # daily-hour-end. Default: <tt>86400</tt>.
         def daily_hour_end: () -> String?
@@ -2185,7 +3051,13 @@ module BigIP
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>security/firewall/schedule</tt>.
+      class FirewallScheduleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/firewall/user-domain.
@@ -2195,8 +3067,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallUserDomainLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2205,7 +3080,16 @@ module BigIP
         def domain: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # ifmap-service.
+        def ifmap_service: () -> Array[String]?
+      end
+
+      # The state of each link of a <tt>security/firewall/user-domain</tt>.
+      class FirewallUserDomainLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/firewall/user-group-entity.
@@ -2215,14 +3099,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallUserGroupEntityLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # id.
         def id: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>security/firewall/user-group-entity</tt>.
+      class FirewallUserGroupEntityLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/firewall/user-list.
@@ -2232,14 +3125,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FirewallUserListLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>security/firewall/user-list</tt>.
+      class FirewallUserListLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/firewall/uuid-default-autogenerate.
@@ -2260,18 +3162,82 @@ module BigIP
 
       # security/flowspec-route-injector/profile.
       #
-      # Kind <tt>security/flowspec-route-injector/profile</tt>. Access: refer.
+      # Kind <tt>security/flowspec-route-injector/profile</tt>. Access: read.
       class FlowspecRouteInjectorProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> FlowspecRouteInjectorProfileLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # max-flowspec-routes-limit.
+        def max_flowspec_routes_limit: () -> Integer?
+
+        # neighbor.
+        def neighbor: () -> Hash[String, ::BigIP::Model::Security::FlowspecRouteInjectorProfileNeighbor]
+
+        # route-domain.
+        def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
+
+        # rules.
+        def rules: () -> Hash[String, ::BigIP::Model::Security::FlowspecRouteInjectorProfileRule]
+
+        # security-log-profile.
+        def security_log_profile: () -> String?
+      end
+
+      # The state of each link of a <tt>security/flowspec-route-injector/profile</tt>.
+      class FlowspecRouteInjectorProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
       end
 
       # security/flowspec-route-injector/profile/neighbor.
       #
-      # Kind <tt>security/flowspec-route-injector/profile/neighbor</tt>. Access: refer.
+      # Kind <tt>security/flowspec-route-injector/profile/neighbor</tt>. Access: read.
       class FlowspecRouteInjectorProfileNeighbor < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # adj-out.
+        def adj_out: () -> bool?
+        def adj_out?: () -> bool
+
+        # bgp-multiple-instance.
+        def bgp_multiple_instance: () -> bool?
+        def bgp_multiple_instance?: () -> bool
+
+        # extended-asn-cap.
+        def extended_asn_cap: () -> bool?
+        def extended_asn_cap?: () -> bool
+
+        # graceful-restart.
+        def graceful_restart: () -> bool?
+        def graceful_restart?: () -> bool
+
+        # graceful-restart-time.
+        def graceful_restart_time: () -> Integer?
+
+        # hold-time.
+        def hold_time: () -> Integer?
+
+        # local-address.
+        def local_address: () -> ::BigIP::Address?
+
+        # local-as.
+        def local_as: () -> Integer?
+
+        # remote-as.
+        def remote_as: () -> Integer?
+
+        # router-id.
+        def router_id: () -> ::BigIP::Address?
       end
 
       # security/flowspec-route-injector/profile/rules.
@@ -2289,8 +3255,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> HttpFileTypeLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/http/file-type</tt>.
+      class HttpFileTypeLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/http/mandatory-header.
@@ -2300,8 +3274,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> HttpMandatoryHeaderLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/http/mandatory-header</tt>.
+      class HttpMandatoryHeaderLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/http/profile.
@@ -2311,8 +3293,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> HttpProfileLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # case-insensitive. Default: <tt>true</tt>.
         def case_insensitive: () -> bool?
@@ -2323,13 +3308,20 @@ module BigIP
         def case_sensitive?: () -> bool
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Security::HttpProfile)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>security/http/profile</tt>.
+      class HttpProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Security::HttpProfile]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/ip-intelligence/blacklist-category.
@@ -2339,17 +3331,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpIntelligenceBlacklistCategoryLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # bl-match-direction. Default: <tt>source</tt>.
-        def bl_match_direction: () -> String?
+        def bl_match_direction: () -> (:destination | :source | :source_and_destination | String)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>security/ip-intelligence/blacklist-category</tt>.
+      class IpIntelligenceBlacklistCategoryLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/ip-intelligence/category.
@@ -2373,14 +3374,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpIntelligenceFeedListLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>security/ip-intelligence/feed-list</tt>.
+      class IpIntelligenceFeedListLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/ip-intelligence/fqdn-entity.
@@ -2398,17 +3408,30 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpIntelligenceGlobalPolicyLinks
+
         # description.
         def description: () -> String?
 
         # ip-intelligence-policy.
-        def ip_intelligence_policy: () -> String?
+        def ip_intelligence_policy: () -> (::BigIP::Model::Security::IpIntelligencePolicy)?
 
         # tm-name.
         def tm_name: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/ip-intelligence/global-policy</tt>.
+      class IpIntelligenceGlobalPolicyLinks < ::BigIP::Model::ObjectLinks
+        def ip_intelligence_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::IpIntelligencePolicy]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/ip-intelligence/info.
@@ -2418,14 +3441,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpIntelligenceInfoLinks
+
         # address.
         def address: () -> String?
 
         # route-domain.
-        def route_domain: () -> String?
+        def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
 
         # virtual-server.
-        def virtual_server: () -> String?
+        def virtual_server: () -> (::BigIP::Model::Ltm::Virtual)?
+      end
+
+      # The state of each link of a <tt>security/ip-intelligence/info</tt>.
+      class IpIntelligenceInfoLinks < ::BigIP::Model::ObjectLinks
+        def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
+        def virtual_server: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # security/ip-intelligence/policy.
@@ -2439,22 +3471,23 @@ module BigIP
         def links: () -> IpIntelligencePolicyLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # default-action. Default: <tt>drop</tt>.
-        def default_action: () -> String?
+        def default_action: () -> (:accept | :drop | String)?
 
         # default-log-blacklist-hit-only. Default: <tt>no</tt>.
-        def default_log_blacklist_hit_only: () -> String?
+        def default_log_blacklist_hit_only: () -> (:no | :yes | String)?
 
         # default-log-blacklist-whitelist-hit. Default: <tt>no</tt>.
-        def default_log_blacklist_whitelist_hit: () -> String?
+        def default_log_blacklist_whitelist_hit: () -> bool?
+        def default_log_blacklist_whitelist_hit?: () -> bool
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # feed-lists.
         def feed_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Security::IpIntelligenceFeedList]
@@ -2462,6 +3495,8 @@ module BigIP
 
       # The state of each link of a <tt>security/ip-intelligence/policy</tt>.
       class IpIntelligencePolicyLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def feed_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Security::IpIntelligenceFeedList]]
       end
 
@@ -2528,8 +3563,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LogNetworkStorageFieldLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/log/network-storage-field</tt>.
+      class LogNetworkStorageFieldLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/log/profile.
@@ -2539,26 +3582,30 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LogProfileLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # built-in. Default: <tt>disabled</tt>.
-        def built_in: () -> String?
+        def built_in: () -> bool?
+        def built_in?: () -> bool
 
         # description.
         def description: () -> String?
 
         # dos-network-publisher.
-        def dos_network_publisher: () -> String?
+        def dos_network_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # protocol-dns-dos-publisher.
-        def protocol_dns_dos_publisher: () -> String?
+        def protocol_dns_dos_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # protocol-sip-dos-publisher.
-        def protocol_sip_dos_publisher: () -> String?
+        def protocol_sip_dos_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # application.
         def application: () -> String?
@@ -2572,16 +3619,49 @@ module BigIP
         # protocol-sip.
         def protocol_sip: () -> String?
 
+        # antifraud.
+        def antifraud: () -> Hash[String, ::BigIP::Model::Security::LogProfileAntifraud]
+
         # hidden.
         def hidden: () -> String?
       end
 
+      # The state of each link of a <tt>security/log/profile</tt>.
+      class LogProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def dos_network_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def protocol_dns_dos_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
+        def protocol_sip_dos_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
+      end
+
       # security/log/profile/antifraud.
       #
-      # Kind <tt>security/log/profile/antifraud</tt>. Access: refer.
+      # Kind <tt>security/log/profile/antifraud</tt>. Access: read.
       class LogProfileAntifraud < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> LogProfileAntifraudLinks
+
+        # encode-fields.
+        def encode_fields: () -> ::BigIP::Model::Links[::BigIP::Model::Security::LogAntifraudStorageField]
+
+        # events.
+        def events: () -> Hash[String, ::BigIP::Model::Security::LogProfileAntifraudEvent]
+
+        # rate-limit-template.
+        def rate_limit_template: () -> String?
+
+        # remote-publisher.
+        def remote_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>security/log/profile/antifraud</tt>.
+      class LogProfileAntifraudLinks < ::BigIP::Model::ObjectLinks
+        def encode_fields: () -> Array[::BigIP::Model::Link[::BigIP::Model::Security::LogAntifraudStorageField]]
+        def remote_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # security/log/profile/antifraud/events.
@@ -2599,26 +3679,32 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LogProfileApplicationLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # facility. Default: <tt>local0</tt>.
-        def facility: () -> String?
+        def facility: () -> (:local0 | :local1 | :local2 | :local3 | :local4 | :local5 | :local6 | :local7 | String)?
 
         # guarantee-logging. Default: <tt>disabled</tt>.
-        def guarantee_logging: () -> String?
+        def guarantee_logging: () -> bool?
+        def guarantee_logging?: () -> bool
 
         # guarantee-response-logging. Default: <tt>disabled</tt>.
-        def guarantee_response_logging: () -> String?
+        def guarantee_response_logging: () -> bool?
+        def guarantee_response_logging?: () -> bool
 
         # local-storage. Default: <tt>enabled</tt>.
-        def local_storage: () -> String?
+        def local_storage: () -> bool?
+        def local_storage?: () -> bool
 
         # logic-operation. Default: <tt>or</tt>.
-        def logic_operation: () -> String?
+        def logic_operation: () -> (:and | :or | String)?
 
         # maximum-entry-length. Default: <tt>2k</tt>.
-        def maximum_entry_length: () -> String?
+        def maximum_entry_length: () -> (:n1k | :n2k | :n10k | :n64k | String)?
 
         # maximum-header-size. Default: <tt>0</tt>.
         def maximum_header_size: () -> String?
@@ -2630,16 +3716,17 @@ module BigIP
         def maximum_request_size: () -> String?
 
         # protocol. Default: <tt>tcp</tt>.
-        def protocol: () -> String?
+        def protocol: () -> (:udp | :tcp | :tcp_rfc3195 | String)?
 
         # remote-storage. Default: <tt>none</tt>.
-        def remote_storage: () -> String?
+        def remote_storage: () -> (:none | :remote | :splunk | :arcsight | String)?
 
         # report-anomalies. Default: <tt>disabled</tt>.
-        def report_anomalies: () -> String?
+        def report_anomalies: () -> bool?
+        def report_anomalies?: () -> bool
 
         # response-logging. Default: <tt>none</tt>.
-        def response_logging: () -> String?
+        def response_logging: () -> (:none | :illegal | :all | String)?
 
         # filter-gui-config-level.
         def filter_gui_config_level: () -> String?
@@ -2654,6 +3741,11 @@ module BigIP
         def report_challenge_failure_messages: () -> String?
       end
 
+      # The state of each link of a <tt>security/log/profile/application</tt>.
+      class LogProfileApplicationLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # security/log/profile/network.
       #
       # Kind <tt>security/log/profile/network</tt>. Access: read.
@@ -2661,11 +3753,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LogProfileNetworkLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # publisher.
-        def publisher: () -> String?
+        def publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>security/log/profile/network</tt>.
+      class LogProfileNetworkLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # security/log/profile/protocol-dns.
@@ -2675,11 +3776,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LogProfileProtocolDnsLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # publisher.
-        def publisher: () -> String?
+        def publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>security/log/profile/protocol-dns</tt>.
+      class LogProfileProtocolDnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # security/log/profile/protocol-sip.
@@ -2689,11 +3799,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LogProfileProtocolSipLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # publisher.
-        def publisher: () -> String?
+        def publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>security/log/profile/protocol-sip</tt>.
+      class LogProfileProtocolSipLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # security/log/protocol-dns-storage-field.
@@ -2703,8 +3822,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LogProtocolDnsStorageFieldLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/log/protocol-dns-storage-field</tt>.
+      class LogProtocolDnsStorageFieldLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/log/protocol-sip-storage-field.
@@ -2714,8 +3841,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LogProtocolSipStorageFieldLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/log/protocol-sip-storage-field</tt>.
+      class LogProtocolSipStorageFieldLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/log/remote-format.
@@ -2725,11 +3860,19 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LogRemoteFormatLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # format.
         def format: () -> String?
+      end
+
+      # The state of each link of a <tt>security/log/remote-format</tt>.
+      class LogRemoteFormatLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/log/storage-field.
@@ -2739,8 +3882,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LogStorageFieldLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # format. Default: <tt>s</tt>.
         def format: () -> String?
@@ -2750,6 +3896,11 @@ module BigIP
 
         # id.
         def id: () -> Integer?
+      end
+
+      # The state of each link of a <tt>security/log/storage-field</tt>.
+      class LogStorageFieldLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/malicious-sources/device-ids.
@@ -2775,17 +3926,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> NatDestinationTranslationLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # type.
-        def `type`: () -> String?
+        def `type`: () -> (:static_nat | :static_pat | String)?
+      end
+
+      # The state of each link of a <tt>security/nat/destination-translation</tt>.
+      class NatDestinationTranslationLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/nat/pba-debug.
@@ -2803,17 +3963,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> NatPolicyLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # rules.
         def rules: () -> String?
+      end
+
+      # The state of each link of a <tt>security/nat/policy</tt>.
+      class NatPolicyLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/nat/policy/rules.
@@ -2823,8 +3992,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> NatPolicyRuleLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2833,7 +4005,7 @@ module BigIP
         def ip_protocol: () -> String?
 
         # log-profile.
-        def log_profile: () -> String?
+        def log_profile: () -> (::BigIP::Model::Security::LogProfile)?
 
         # place-after.
         def place_after: () -> String?
@@ -2842,7 +4014,14 @@ module BigIP
         def place_before: () -> String?
 
         # status. Default: <tt>enabled</tt>.
-        def status: () -> String?
+        def status: () -> bool?
+        def status?: () -> bool
+      end
+
+      # The state of each link of a <tt>security/nat/policy/rules</tt>.
+      class NatPolicyRuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def log_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Security::LogProfile]
       end
 
       # security/nat/source-translation.
@@ -2856,7 +4035,7 @@ module BigIP
         def links: () -> NatSourceTranslationLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # client-connection-limit. Default: <tt>0</tt>.
         def client_connection_limit: () -> Integer?
@@ -2873,57 +4052,107 @@ module BigIP
         def egress_interfaces_enabled?: () -> bool
 
         # hairpin-mode. Default: <tt>disabled</tt>.
-        def hairpin_mode: () -> String?
+        def hairpin_mode: () -> bool?
+        def hairpin_mode?: () -> bool
 
         # icmp-echo. Default: <tt>disabled</tt>.
-        def icmp_echo: () -> String?
+        def icmp_echo: () -> bool?
+        def icmp_echo?: () -> bool
 
         # inbound-mode. Default: <tt>none</tt>.
-        def inbound_mode: () -> String?
+        def inbound_mode: () -> (:endpoint_independent_filtering | :explicit | :none | String)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # pat-mode. Default: <tt>napt</tt>.
-        def pat_mode: () -> String?
+        def pat_mode: () -> (:deterministic | :napt | :pba | String)?
 
         # route-advertisement. Default: <tt>disabled</tt>.
-        def route_advertisement: () -> String?
+        def route_advertisement: () -> bool?
+        def route_advertisement?: () -> bool
 
         # type.
-        def `type`: () -> String?
+        def `type`: () -> (:dynamic_pat | :static_nat | :static_pat | String)?
 
         # egress-interfaces.
         def egress_interfaces: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel]
+
+        # eif-timeout.
+        def eif_timeout: () -> Integer?
+
+        # exclude-address-lists.
+        def exclude_address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # exclude-addresses.
+        def exclude_addresses: () -> Array[::BigIP::Network | String]?
+
+        # proxy-arp.
+        def proxy_arp: () -> bool?
+        def proxy_arp?: () -> bool
       end
 
       # The state of each link of a <tt>security/nat/source-translation</tt>.
       class NatSourceTranslationLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def egress_interfaces: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel]]
+        def exclude_address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
       end
 
       # security/packet-filter/default-rules.
       #
-      # Kind <tt>security/packet-filter/default-rules</tt>. Access: refer.
+      # Kind <tt>security/packet-filter/default-rules</tt>. Access: read.
       class PacketFilterDefaultRules < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PacketFilterDefaultRulesLinks
+
+        # policy.
+        def policy: () -> (::BigIP::Model::Security::PacketFilterPolicy)?
+      end
+
+      # The state of each link of a <tt>security/packet-filter/default-rules</tt>.
+      class PacketFilterDefaultRulesLinks < ::BigIP::Model::ObjectLinks
+        def policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::PacketFilterPolicy]
       end
 
       # security/packet-filter/policy.
       #
-      # Kind <tt>security/packet-filter/policy</tt>. Access: refer.
+      # Kind <tt>security/packet-filter/policy</tt>. Access: read.
       class PacketFilterPolicy < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # rules.
+        def rules: () -> Hash[String, ::BigIP::Model::Security::PacketFilterPolicyRule]
       end
 
       # security/packet-filter/policy/rules.
       #
-      # Kind <tt>security/packet-filter/policy/rules</tt>. Access: refer.
+      # Kind <tt>security/packet-filter/policy/rules</tt>. Access: read.
       class PacketFilterPolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # action.
+        def action: () -> (:accept | :drop | String)?
+
+        # description.
+        def description: () -> String?
+
+        # log.
+        def log: () -> bool?
+        def log?: () -> bool
+
+        # status.
+        def status: () -> bool?
+        def status?: () -> bool
       end
 
       # security/packet-filter/rule-stat.
@@ -3072,10 +4301,30 @@ module BigIP
 
       # security/protocol-inspection/common-config.
       #
-      # Kind <tt>security/protocol-inspection/common-config</tt>. Access: refer.
+      # Kind <tt>security/protocol-inspection/common-config</tt>. Access: read.
       class ProtocolInspectionCommonConfig < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProtocolInspectionCommonConfigLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # compliance.
+        def compliance: () -> Array[String]?
+
+        # description.
+        def description: () -> String?
+
+        # service.
+        def service: () -> Array[String]?
+      end
+
+      # The state of each link of a <tt>security/protocol-inspection/common-config</tt>.
+      class ProtocolInspectionCommonConfigLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/protocol-inspection/common-config-compliance-meta.
@@ -3144,10 +4393,56 @@ module BigIP
 
       # security/protocol-inspection/profile.
       #
-      # Kind <tt>security/protocol-inspection/profile</tt>. Access: refer.
+      # Kind <tt>security/protocol-inspection/profile</tt>. Access: read.
       class ProtocolInspectionProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProtocolInspectionProfileLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # auto-add-new-inspections.
+        def auto_add_new_inspections: () -> String?
+
+        # auto-publish-suggestion.
+        def auto_publish_suggestion: () -> String?
+
+        # avr-stat-collect.
+        def avr_stat_collect: () -> String?
+
+        # common-config.
+        def common_config: () -> (::BigIP::Model::Security::ProtocolInspectionCommonConfig)?
+
+        # common-config-merge-type.
+        def common_config_merge_type: () -> String?
+
+        # compliance-enable.
+        def compliance_enable: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> (::BigIP::Model::Security::ProtocolInspectionProfile)?
+
+        # description.
+        def description: () -> String?
+
+        # services.
+        def services: () -> Array[String]?
+
+        # signature-enable.
+        def signature_enable: () -> String?
+
+        # staging-period.
+        def staging_period: () -> Integer?
+      end
+
+      # The state of each link of a <tt>security/protocol-inspection/profile</tt>.
+      class ProtocolInspectionProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def common_config: () -> ::BigIP::Model::Link[::BigIP::Model::Security::ProtocolInspectionCommonConfig]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Security::ProtocolInspectionProfile]
       end
 
       # security/protocol-inspection/profile-status.
@@ -3192,10 +4487,81 @@ module BigIP
 
       # security/protocol-inspection/signature.
       #
-      # Kind <tt>security/protocol-inspection/signature</tt>. Access: refer.
+      # Kind <tt>security/protocol-inspection/signature</tt>. Access: read.
       class ProtocolInspectionSignature < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProtocolInspectionSignatureLinks
+
+        # accuracy.
+        def accuracy: () -> (:high | :low | :medium | String)?
+
+        # action.
+        def action: () -> (:accept | :drop | :reject | String)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # attack-type.
+        def attack_type: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # direction.
+        def direction: () -> (:any | :to_client | :to_server | String)?
+
+        # documentation.
+        def documentation: () -> String?
+
+        # id.
+        def id: () -> Integer?
+
+        # last-updated.
+        def last_updated: () -> String?
+
+        # log.
+        def log: () -> bool?
+        def log?: () -> bool
+
+        # performance-impact.
+        def performance_impact: () -> (:high | :low | :medium | String)?
+
+        # protocol.
+        def protocol: () -> (:any | :tcp | :udp | String)?
+
+        # reference-links.
+        def reference_links: () -> String?
+
+        # references.
+        def references: () -> String?
+
+        # revision.
+        def revision: () -> Integer?
+
+        # risk.
+        def risk: () -> (:critical | :high | :low | :medium | String)?
+
+        # service.
+        def service: () -> (::BigIP::Model::Security::ProtocolInspectionService)?
+
+        # sig.
+        def sig: () -> String?
+
+        # systems.
+        def systems: () -> String?
+
+        # user-defined.
+        def user_defined: () -> bool?
+        def user_defined?: () -> bool
+      end
+
+      # The state of each link of a <tt>security/protocol-inspection/signature</tt>.
+      class ProtocolInspectionSignatureLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def service: () -> ::BigIP::Model::Link[::BigIP::Model::Security::ProtocolInspectionService]
       end
 
       # security/protocol-inspection/staging.
@@ -3248,10 +4614,33 @@ module BigIP
 
       # security/scrubber/profile.
       #
-      # Kind <tt>security/scrubber/profile</tt>. Access: refer.
+      # Kind <tt>security/scrubber/profile</tt>. Access: read.
       class ScrubberProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ScrubberProfileLinks
+
+        # advertisement-ttl.
+        def advertisement_ttl: () -> Integer?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # limit.
+        def limit: () -> String?
+
+        # scrubber-netflow-protected-server.
+        def scrubber_netflow_protected_server: () -> Hash[String, ::BigIP::Model::Security::ScrubberProfileScrubberNetflowProtectedServer]
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>security/scrubber/profile</tt>.
+      class ScrubberProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/scrubber/profile/scrubber-categories.
@@ -3264,10 +4653,46 @@ module BigIP
 
       # security/scrubber/profile/scrubber-netflow-protected-server.
       #
-      # Kind <tt>security/scrubber/profile/scrubber-netflow-protected-server</tt>. Access: refer.
+      # Kind <tt>security/scrubber/profile/scrubber-netflow-protected-server</tt>. Access: read.
       class ScrubberProfileScrubberNetflowProtectedServer < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ScrubberProfileScrubberNetflowProtectedServerLinks
+
+        # advertisement-method.
+        def advertisement_method: () -> (:bgp_flowspec_method | :bgp_method | :none_method | :silverline_method | String)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # bgp-flowspec-advertisement-action.
+        def bgp_flowspec_advertisement_action: () -> (:drop | :redirect | :rate_limit | :qos | String)?
+
+        # bgp-flowspec-dscp-value.
+        def bgp_flowspec_dscp_value: () -> Integer?
+
+        # bgp-flowspec-rate-limit.
+        def bgp_flowspec_rate_limit: () -> Integer?
+
+        # blacklist-category.
+        def blacklist_category: () -> (::BigIP::Model::Security::IpIntelligenceBlacklistCategory)?
+
+        # next-hop.
+        def next_hop: () -> ::BigIP::Address?
+
+        # next-hop-v6.
+        def next_hop_v6: () -> ::BigIP::Address?
+
+        # route-domain-name.
+        def route_domain_name: () -> String?
+      end
+
+      # The state of each link of a <tt>security/scrubber/profile/scrubber-netflow-protected-server</tt>.
+      class ScrubberProfileScrubberNetflowProtectedServerLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def blacklist_category: () -> ::BigIP::Model::Link[::BigIP::Model::Security::IpIntelligenceBlacklistCategory]
       end
 
       # security/scrubber/profile/scrubber-rt-domain.
@@ -3304,18 +4729,61 @@ module BigIP
 
       # security/shared-objects/address-list.
       #
-      # Kind <tt>security/shared-objects/address-list</tt>. Access: refer.
+      # Kind <tt>security/shared-objects/address-list</tt>. Access: read.
       class SharedObjectsAddressList < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SharedObjectsAddressListLinks
+
+        # address-lists.
+        def address_lists: () -> Array[String]?
+
+        # addresses.
+        def addresses: () -> Array[String]?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # fqdns.
+        def fqdns: () -> Array[String]?
+
+        # geo.
+        def geo: () -> Array[String]?
+      end
+
+      # The state of each link of a <tt>security/shared-objects/address-list</tt>.
+      class SharedObjectsAddressListLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/shared-objects/port-list.
       #
-      # Kind <tt>security/shared-objects/port-list</tt>. Access: refer.
+      # Kind <tt>security/shared-objects/port-list</tt>. Access: read.
       class SharedObjectsPortList < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SharedObjectsPortListLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # port-lists.
+        def port_lists: () -> Array[String]?
+      end
+
+      # The state of each link of a <tt>security/shared-objects/port-list</tt>.
+      class SharedObjectsPortListLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/ssh/ciphers.
@@ -3333,14 +4801,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SshProfileLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # timeout. Default: <tt>0</tt>.
         def timeout: () -> Integer?
@@ -3350,6 +4821,15 @@ module BigIP
 
         # rules.
         def rules: () -> String?
+
+        # lang-env-tolerance.
+        def lang_env_tolerance: () -> (:any | :common | :default_value | :none | String)?
+      end
+
+      # The state of each link of a <tt>security/ssh/profile</tt>.
+      class SshProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # security/ssh/profile/auth-info.
@@ -3359,8 +4839,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SshProfileAuthInfoLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>security/ssh/profile/auth-info</tt>.
+      class SshProfileAuthInfoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/ssh/profile/rules.
@@ -3370,20 +4858,28 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SshProfileRuleLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # identity-groups.
-        def identity_groups: () -> String?
+        def identity_groups: () -> Array[String]?
 
         # identity-users.
-        def identity_users: () -> String?
+        def identity_users: () -> Array[String]?
 
         # log. Default: <tt>no</tt>.
         def log: () -> String?
+      end
+
+      # The state of each link of a <tt>security/ssh/profile/rules</tt>.
+      class SshProfileRuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/ssh/sshplugin-stats.
@@ -3405,10 +4901,21 @@ module BigIP
 
       # security/zone.
       #
-      # Kind <tt>security/zone</tt>. Access: refer.
+      # Kind <tt>security/zone</tt>. Access: read.
       class Zone < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ZoneLinks
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+      end
+
+      # The state of each link of a <tt>security/zone</tt>.
+      class ZoneLinks < ::BigIP::Model::ObjectLinks
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
       end
     end
   end

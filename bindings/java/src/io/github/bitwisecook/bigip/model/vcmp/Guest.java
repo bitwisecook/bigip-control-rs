@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.vcmp;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -52,12 +56,25 @@ public final class Guest extends TypedObject implements Named<Guest> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -133,8 +150,8 @@ public final class Guest extends TypedObject implements Named<Guest> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> managementGw() {
-        return readText("management-gw");
+    public Optional<Address> managementGw() {
+        return readAddress("management-gw");
     }
 
     /**
@@ -144,8 +161,8 @@ public final class Guest extends TypedObject implements Named<Guest> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> managementIp() {
-        return readText("management-ip");
+    public Optional<ManagementIp> managementIp() {
+        return readWord("management-ip", ManagementIp.values());
     }
 
     /**
@@ -155,8 +172,8 @@ public final class Guest extends TypedObject implements Named<Guest> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> managementNetwork() {
-        return readText("management-network");
+    public Optional<ValueOrText<ManagementNetwork>> managementNetwork() {
+        return readOpenWord("management-network", ManagementNetwork.values());
     }
 
     /**
@@ -210,8 +227,8 @@ public final class Guest extends TypedObject implements Named<Guest> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> state() {
-        return readText("state");
+    public Optional<State> state() {
+        return readWord("state", State.values());
     }
 
     /**
@@ -256,5 +273,69 @@ public final class Guest extends TypedObject implements Named<Guest> {
      */
     public Links<io.github.bitwisecook.bigip.model.net.Vlan> vlans() {
         return readLinks("vlans", null, io.github.bitwisecook.bigip.model.net.Vlan.class);
+    }
+
+    /** The words of <code>management-ip</code>. */
+    public enum ManagementIp implements Word {
+        /** <code>ip-address/netmask</code>. */
+        IP_ADDRESS_NETMASK("ip-address/netmask"),
+        /** <code>ip-address/prefixlen</code>. */
+        IP_ADDRESS_PREFIXLEN("ip-address/prefixlen"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ManagementIp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>management-network</code>. */
+    public enum ManagementNetwork implements Word {
+        /** <code>bridged</code>. */
+        BRIDGED("bridged"),
+        /** <code>isolated</code>. */
+        ISOLATED("isolated"),
+        ;
+
+        private final String text;
+
+        ManagementNetwork(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>state</code>. */
+    public enum State implements Word {
+        /** <code>configured</code>. */
+        CONFIGURED("configured"),
+        /** <code>provisioned</code>. */
+        PROVISIONED("provisioned"),
+        /** <code>deployed</code>. */
+        DEPLOYED("deployed"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        State(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

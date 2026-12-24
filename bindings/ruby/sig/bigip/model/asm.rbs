@@ -31,11 +31,17 @@ module BigIP
         # message.
         def message: () -> String?
 
-        # severity.
+        # severity. Default: <tt>low</tt>.
         def severity: () -> String?
 
-        # type.
+        # severity-enums.
+        def severity_enums: () -> Array[String]?
+
+        # type. Default: <tt>policy-summary</tt>.
         def `type`: () -> String?
+
+        # type-enums.
+        def type_enums: () -> Array[String]?
       end
 
       # asm/advanced-settings.
@@ -45,20 +51,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # format.
+        # format. Default: <tt>string</tt>.
         def format: () -> String?
+
+        # format-enums.
+        def format_enums: () -> Array[String]?
 
         # id.
         def id: () -> String?
 
-        # is-user-defined.
+        # is-user-defined. Default: <tt>true</tt>.
         def is_user_defined: () -> bool?
         def is_user_defined?: () -> bool
 
-        # max-value.
+        # is-user-defined-enums.
+        def is_user_defined_enums: () -> Array[String]?
+
+        # max-value. Default: <tt>1000000000</tt>.
         def max_value: () -> Integer?
 
-        # min-value.
+        # min-value. Default: <tt>0</tt>.
         def min_value: () -> Integer?
 
         # units.
@@ -81,10 +93,32 @@ module BigIP
 
       # asm/certificates.
       #
-      # Kind <tt>asm/certificates</tt>. Access: refer.
+      # Kind <tt>asm/certificates</tt>. Access: read.
       class Certificates < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # certificate-type. Default: <tt>client</tt>.
+        def certificate_type: () -> String?
+
+        # certificate-type-enums.
+        def certificate_type_enums: () -> Array[String]?
+
+        # contents.
+        def contents: () -> String?
+
+        # expiration-datetime.
+        def expiration_datetime: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-referenced. Default: <tt>false</tt>.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
       end
 
       # asm/device-sync.
@@ -97,42 +131,658 @@ module BigIP
 
       # asm/events/bot-defense-events.
       #
-      # Kind <tt>asm/events/bot-defense-events</tt>. Access: refer.
+      # Kind <tt>asm/events/bot-defense-events</tt>. Access: read.
       class EventsBotDefenseEvents < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # actual-mitigation-action.
+        def actual_mitigation_action: () -> String?
+
+        # actual-mitigation-action-reason.
+        def actual_mitigation_action_reason: () -> String?
+
+        # actual-verification-action-reason.
+        def actual_verification_action_reason: () -> String?
+
+        # additional-signatures.
+        def additional_signatures: () -> String?
+
+        # anomaly.
+        def anomaly: () -> Array[String]?
+
+        # anomaly-categories.
+        def anomaly_categories: () -> Array[String]?
+
+        # bot-name.
+        def bot_name: () -> String?
+
+        # bot-signature.
+        def bot_signature: () -> String?
+
+        # bot-signature-category.
+        def bot_signature_category: () -> String?
+
+        # browser-actual-verification-action.
+        def browser_actual_verification_action: () -> String?
+
+        # browser-configured-verification-action.
+        def browser_configured_verification_action: () -> String?
+
+        # browser-verification-status.
+        def browser_verification_status: () -> String?
+
+        # captcha-status.
+        def captcha_status: () -> String?
+
+        # challenge-failure-reason.
+        def challenge_failure_reason: () -> String?
+
+        # classification.
+        def classification: () -> String?
+
+        # client-ip.
+        def client_ip: () -> String?
+
+        # configured-mitigation-action.
+        def configured_mitigation_action: () -> String?
+
+        # configured-mitigation-action-reason.
+        def configured_mitigation_action_reason: () -> String?
+
+        # country-code.
+        def country_code: () -> String?
+
+        # destination-ip.
+        def destination_ip: () -> String?
+
+        # destination-port. Default: <tt>0</tt>.
+        def destination_port: () -> Integer?
+
+        # device-id.
+        def device_id: () -> String?
+
+        # device-id-action.
+        def device_id_action: () -> String?
+
+        # device-id-status.
+        def device_id_status: () -> String?
+
+        # enforced-by.
+        def enforced_by: () -> String?
+
+        # headless-browser-js-signatures.
+        def headless_browser_js_signatures: () -> String?
+
+        # host-name.
+        def host_name: () -> String?
+
+        # http-method.
+        def http_method: () -> String?
+
+        # http-protocol-info.
+        def http_protocol_info: () -> String?
+
+        # http-request.
+        def http_request: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-human-behaviour. Default: <tt>false</tt>.
+        def is_human_behaviour: () -> bool?
+        def is_human_behaviour?: () -> bool
+
+        # is-mobile-app. Default: <tt>false</tt>.
+        def is_mobile_app: () -> bool?
+        def is_mobile_app?: () -> bool
+
+        # is-mobile-device-debugger-enabled. Default: <tt>false</tt>.
+        def is_mobile_device_debugger_enabled: () -> bool?
+        def is_mobile_device_debugger_enabled?: () -> bool
+
+        # is-visible. Default: <tt>true</tt>.
+        def is_visible: () -> bool?
+        def is_visible?: () -> bool
+
+        # is-visible-enums.
+        def is_visible_enums: () -> Array[String]?
+
+        # microservice-matched-wildcard-host.
+        def microservice_matched_wildcard_host: () -> String?
+
+        # microservice-matched-wildcard-url.
+        def microservice_matched_wildcard_url: () -> String?
+
+        # microservice-name.
+        def microservice_name: () -> String?
+
+        # microservice-type.
+        def microservice_type: () -> String?
+
+        # mobile-app-display-name.
+        def mobile_app_display_name: () -> String?
+
+        # mobile-app-emulation-mode.
+        def mobile_app_emulation_mode: () -> String?
+
+        # mobile-app-jailbroken-rooted.
+        def mobile_app_jailbroken_rooted: () -> String?
+
+        # mobile-app-version.
+        def mobile_app_version: () -> String?
+
+        # mobile-device-debugger-mode.
+        def mobile_device_debugger_mode: () -> String?
+
+        # mobile-device-debugger-mode-enums.
+        def mobile_device_debugger_mode_enums: () -> Array[String]?
+
+        # mobile-human-behavior-mode.
+        def mobile_human_behavior_mode: () -> String?
+
+        # mobile-human-behavior-mode-enums.
+        def mobile_human_behavior_mode_enums: () -> Array[String]?
+
+        # mobile-imei.
+        def mobile_imei: () -> String?
+
+        # mobile-os-id.
+        def mobile_os_id: () -> String?
+
+        # previous-initiated-action.
+        def previous_initiated_action: () -> String?
+
+        # previous-initiated-action-status.
+        def previous_initiated_action_status: () -> String?
+
+        # previous-request-datetime.
+        def previous_request_datetime: () -> String?
+
+        # previous-support-id.
+        def previous_support_id: () -> String?
+
+        # primary-anomaly-category.
+        def primary_anomaly_category: () -> String?
+
+        # profile-name.
+        def profile_name: () -> String?
+
+        # reason.
+        def reason: () -> String?
+
+        # request-datetime.
+        def request_datetime: () -> String?
+
+        # request-status.
+        def request_status: () -> String?
+
+        # request-uri.
+        def request_uri: () -> String?
+
+        # schema. Default: <tt>http</tt>.
+        def schema: () -> String?
+
+        # session-id.
+        def session_id: () -> String?
+
+        # slot. Default: <tt>0</tt>.
+        def slot: () -> Integer?
+
+        # source-port. Default: <tt>0</tt>.
+        def source_port: () -> Integer?
+
+        # support-id.
+        def support_id: () -> String?
+
+        # virtual-server-name.
+        def virtual_server_name: () -> String?
       end
 
       # asm/events/bot-incidents.
       #
-      # Kind <tt>asm/events/bot-incidents</tt>. Access: refer.
+      # Kind <tt>asm/events/bot-incidents</tt>. Access: read.
       class EventsBotIncidents < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # anomaly.
+        def anomaly: () -> Array[String]?
+
+        # anomaly-categories.
+        def anomaly_categories: () -> Array[String]?
+
+        # bot-defense-event-references.
+        def bot_defense_event_references: () -> Array[String]?
+
+        # bot-incident-id.
+        def bot_incident_id: () -> String?
+
+        # bot-incident-status. Default: <tt>0</tt>.
+        def bot_incident_status: () -> String?
+
+        # bot-incident-status-enums.
+        def bot_incident_status_enums: () -> Array[String]?
+
+        # bot-name.
+        def bot_name: () -> String?
+
+        # bot-profile.
+        def bot_profile: () -> String?
+
+        # bot-signature.
+        def bot_signature: () -> String?
+
+        # bot-signature-category.
+        def bot_signature_category: () -> String?
+
+        # client-class.
+        def client_class: () -> String?
+
+        # duration-in-seconds. Default: <tt>0</tt>.
+        def duration_in_seconds: () -> Integer?
+
+        # first-request-datetime.
+        def first_request_datetime: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # incident-name.
+        def incident_name: () -> String?
+
+        # last-request-datetime.
+        def last_request_datetime: () -> String?
+
+        # request-count. Default: <tt>0</tt>.
+        def request_count: () -> Integer?
+
+        # source.
+        def source: () -> String?
+
+        # top-i-ps.
+        def top_i_ps: () -> Array[String]?
+
+        # virtual-server-name.
+        def virtual_server_name: () -> String?
       end
 
       # asm/events/brute-force-attacks.
       #
-      # Kind <tt>asm/events/brute-force-attacks</tt>. Access: refer.
+      # Kind <tt>asm/events/brute-force-attacks</tt>. Access: read.
       class EventsBruteForceAttacks < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # anomaly-attack-type. Default: <tt>brute-force-attack</tt>.
+        def anomaly_attack_type: () -> String?
+
+        # anomaly-attack-type-enums.
+        def anomaly_attack_type_enums: () -> Array[String]?
+
+        # attack-status. Default: <tt>started</tt>.
+        def attack_status: () -> String?
+
+        # attack-status-enums.
+        def attack_status_enums: () -> Array[String]?
+
+        # current-mitigation. Default: <tt>alarm</tt>.
+        def current_mitigation: () -> String?
+
+        # current-mitigation-enums.
+        def current_mitigation_enums: () -> Array[String]?
+
+        # detected-failed-logins. Default: <tt>0</tt>.
+        def detected_failed_logins: () -> Integer?
+
+        # detected-login-attempts. Default: <tt>0</tt>.
+        def detected_login_attempts: () -> Integer?
+
+        # detection-mode. Default: <tt>number-of-failed-logins-increased</tt>.
+        def detection_mode: () -> String?
+
+        # detection-mode-enums.
+        def detection_mode_enums: () -> Array[String]?
+
+        # failed-logins-threshold. Default: <tt>0</tt>.
+        def failed_logins_threshold: () -> Integer?
+
+        # id. Default: <tt>0</tt>.
+        def id: () -> String?
+
+        # is-read. Default: <tt>false</tt>.
+        def is_read: () -> bool?
+        def is_read?: () -> bool
+
+        # login-page-protocol. Default: <tt>http</tt>.
+        def login_page_protocol: () -> String?
+
+        # login-page-protocol-enums.
+        def login_page_protocol_enums: () -> Array[String]?
+
+        # login-page-url.
+        def login_page_url: () -> String?
+
+        # mitigation-end-time.
+        def mitigation_end_time: () -> String?
+
+        # mitigation-start-time.
+        def mitigation_start_time: () -> String?
+
+        # normal-failed-logins. Default: <tt>0</tt>.
+        def normal_failed_logins: () -> Integer?
+
+        # normal-login-attempts. Default: <tt>0</tt>.
+        def normal_login_attempts: () -> Integer?
+
+        # total-blocking-page-challenges. Default: <tt>0</tt>.
+        def total_blocking_page_challenges: () -> Integer?
+
+        # total-captcha-challenges. Default: <tt>0</tt>.
+        def total_captcha_challenges: () -> Integer?
+
+        # total-client-side-integrity-challenges. Default: <tt>0</tt>.
+        def total_client_side_integrity_challenges: () -> Integer?
+
+        # total-drops. Default: <tt>0</tt>.
+        def total_drops: () -> Integer?
+
+        # total-mitigated-login-attempts. Default: <tt>0</tt>.
+        def total_mitigated_login_attempts: () -> Integer?
+
+        # total-passed-captcha-challenges. Default: <tt>0</tt>.
+        def total_passed_captcha_challenges: () -> Integer?
+
+        # total-passed-client-side-integrity-challenges. Default: <tt>0</tt>.
+        def total_passed_client_side_integrity_challenges: () -> Integer?
+
+        # total-successful-mitigations. Default: <tt>0</tt>.
+        def total_successful_mitigations: () -> Integer?
+
+        # virtual-server-name.
+        def virtual_server_name: () -> String?
       end
 
       # asm/events/incidents.
       #
-      # Kind <tt>asm/events/incidents</tt>. Access: refer.
+      # Kind <tt>asm/events/incidents</tt>. Access: read.
       class EventsIncidents < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # average-violation-rating. Default: <tt>0</tt>.
+        def average_violation_rating: () -> Integer?
+
+        # client-ip.
+        def client_ip: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # device-id.
+        def device_id: () -> String?
+
+        # duration-in-seconds. Default: <tt>0</tt>.
+        def duration_in_seconds: () -> Integer?
+
+        # first-request-datetime.
+        def first_request_datetime: () -> String?
+
+        # geolocation-country-code.
+        def geolocation_country_code: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # incident-severity. Default: <tt>0</tt>.
+        def incident_severity: () -> String?
+
+        # incident-severity-enums.
+        def incident_severity_enums: () -> Array[String]?
+
+        # incident-status. Default: <tt>0</tt>.
+        def incident_status: () -> String?
+
+        # incident-status-enums.
+        def incident_status_enums: () -> Array[String]?
+
+        # incident-subtype.
+        def incident_subtype: () -> String?
+
+        # is-read. Default: <tt>false</tt>.
+        def is_read: () -> bool?
+        def is_read?: () -> bool
+
+        # last-request-datetime.
+        def last_request_datetime: () -> String?
+
+        # request-count. Default: <tt>0</tt>.
+        def request_count: () -> Integer?
+
+        # request-references.
+        def request_references: () -> Array[String]?
+
+        # requests-blocked-percent. Default: <tt>0</tt>.
+        def requests_blocked_percent: () -> Integer?
+
+        # virtual-server-name.
+        def virtual_server_name: () -> String?
       end
 
       # asm/events/requests.
       #
-      # Kind <tt>asm/events/requests</tt>. Access: refer.
+      # Kind <tt>asm/events/requests</tt>. Access: read.
       class EventsRequests < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # accept-status. Default: <tt>none</tt>.
+        def accept_status: () -> String?
+
+        # accept-status-enums.
+        def accept_status_enums: () -> Array[String]?
+
+        # authentication-type. Default: <tt>request-body</tt>.
+        def authentication_type: () -> String?
+
+        # authentication-type-enums.
+        def authentication_type_enums: () -> Array[String]?
+
+        # blocking-exception-reason. Default: <tt>hostname</tt>.
+        def blocking_exception_reason: () -> String?
+
+        # blocking-exception-reason-enums.
+        def blocking_exception_reason_enums: () -> Array[String]?
+
+        # captcha-result. Default: <tt>captcha-expired</tt>.
+        def captcha_result: () -> String?
+
+        # captcha-result-enums.
+        def captcha_result_enums: () -> Array[String]?
+
+        # challenge-failure-reason. Default: <tt>none</tt>.
+        def challenge_failure_reason: () -> String?
+
+        # challenge-failure-reason-enums.
+        def challenge_failure_reason_enums: () -> Array[String]?
+
+        # client-ip.
+        def client_ip: () -> String?
+
+        # client-ip-intelligence.
+        def client_ip_intelligence: () -> Array[String]?
+
+        # client-port. Default: <tt>0</tt>.
+        def client_port: () -> Integer?
+
+        # client-type. Default: <tt>bot</tt>.
+        def client_type: () -> String?
+
+        # client-type-enums.
+        def client_type_enums: () -> Array[String]?
+
+        # comment.
+        def comment: () -> String?
+
+        # comment-base64-encoded. Default: <tt>false</tt>.
+        def comment_base64_encoded: () -> bool?
+        def comment_base64_encoded?: () -> bool
+
+        # device-id.
+        def device_id: () -> String?
+
+        # direction. Default: <tt>serverToClient</tt>.
+        def direction: () -> String?
+
+        # direction-enums.
+        def direction_enums: () -> Array[String]?
+
+        # enforced-by. Default: <tt>application-security-policy</tt>.
+        def enforced_by: () -> String?
+
+        # enforced-by-enums.
+        def enforced_by_enums: () -> Array[String]?
+
+        # enforcement-action. Default: <tt>none</tt>.
+        def enforcement_action: () -> String?
+
+        # enforcement-action-enums.
+        def enforcement_action_enums: () -> Array[String]?
+
+        # geolocation-country-code.
+        def geolocation_country_code: () -> String?
+
+        # host.
+        def host: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # injected-deception-traps.
+        def injected_deception_traps: () -> Array[String]?
+
+        # is-read. Default: <tt>false</tt>.
+        def is_read: () -> bool?
+        def is_read?: () -> bool
+
+        # is-visible. Default: <tt>true</tt>.
+        def is_visible: () -> bool?
+        def is_visible?: () -> bool
+
+        # is-visible-enums.
+        def is_visible_enums: () -> Array[String]?
+
+        # login-result. Default: <tt>failed</tt>.
+        def login_result: () -> String?
+
+        # login-result-enums.
+        def login_result_enums: () -> Array[String]?
+
+        # matched-logging-profile. Default: <tt>true</tt>.
+        def matched_logging_profile: () -> bool?
+        def matched_logging_profile?: () -> bool
+
+        # matched-microservice.
+        def matched_microservice: () -> String?
+
+        # max-request-cookie-length. Default: <tt>0</tt>.
+        def max_request_cookie_length: () -> Integer?
+
+        # max-request-header-length. Default: <tt>0</tt>.
+        def max_request_header_length: () -> Integer?
+
+        # method. Default: <tt>GET</tt>.
+        def method_value: () -> String?
+
+        # method-enums.
+        def method_enums: () -> Array[String]?
+
+        # microservice-host-name.
+        def microservice_host_name: () -> String?
+
+        # microservice-url.
+        def microservice_url: () -> String?
+
+        # mobile-app-name.
+        def mobile_app_name: () -> String?
+
+        # mobile-app-version.
+        def mobile_app_version: () -> String?
+
+        # operation-id.
+        def operation_id: () -> String?
+
+        # protocol-info.
+        def protocol_info: () -> String?
+
+        # request-content-type.
+        def request_content_type: () -> String?
+
+        # request-datetime.
+        def request_datetime: () -> String?
+
+        # request-status. Default: <tt>legal</tt>.
+        def request_status: () -> String?
+
+        # request-status-enums.
+        def request_status_enums: () -> Array[String]?
+
+        # response-code. Default: <tt>0</tt>.
+        def response_code: () -> Integer?
+
+        # response-content-type.
+        def response_content_type: () -> String?
+
+        # response-datetime.
+        def response_datetime: () -> String?
+
+        # schema. Default: <tt>http</tt>.
+        def schema: () -> String?
+
+        # schema-enums.
+        def schema_enums: () -> Array[String]?
+
+        # server-ip.
+        def server_ip: () -> String?
+
+        # server-port. Default: <tt>0</tt>.
+        def server_port: () -> Integer?
+
+        # session-awareness-data.
+        def session_awareness_data: () -> Array[String]?
+
+        # session-id.
+        def session_id: () -> String?
+
+        # signatures-cves.
+        def signatures_cves: () -> Array[String]?
+
+        # slot. Default: <tt>0</tt>.
+        def slot: () -> Integer?
+
+        # suggestion-references.
+        def suggestion_references: () -> Array[String]?
+
+        # tag-references.
+        def tag_references: () -> Array[String]?
+
+        # url.
+        def url: () -> String?
+
+        # username.
+        def username: () -> String?
+
+        # violations.
+        def violations: () -> Array[String]?
+
+        # virtual-server-name.
+        def virtual_server_name: () -> String?
+
+        # web-socket-message-type. Default: <tt>continuation</tt>.
+        def web_socket_message_type: () -> String?
+
+        # web-socket-message-type-enums.
+        def web_socket_message_type_enums: () -> Array[String]?
       end
 
       # asm/file-content-detection-formats.
@@ -180,15 +830,21 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # default-act-as.
+        # default-act-as. Default: <tt>GET</tt>.
         def default_act_as: () -> String?
+
+        # default-act-as-enums.
+        def default_act_as_enums: () -> Array[String]?
 
         # id.
         def id: () -> String?
 
-        # is-user-defined.
+        # is-user-defined. Default: <tt>false</tt>.
         def is_user_defined: () -> bool?
         def is_user_defined?: () -> bool
+
+        # is-user-defined-enums.
+        def is_user_defined_enums: () -> Array[String]?
 
         # method-name.
         def method_name: () -> String?
@@ -196,10 +852,31 @@ module BigIP
 
       # asm/httpclass-asm.
       #
-      # Kind <tt>asm/httpclass-asm</tt>. Access: refer.
+      # Kind <tt>asm/httpclass-asm</tt>. Access: read.
       class HttpclassAsm < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> HttpclassAsmLinks
+
+        # active-policy-name.
+        def active_policy_name: () -> String?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # language.
+        def language: () -> String?
+
+        # predefined-policy.
+        def predefined_policy: () -> (::BigIP::Model::Asm::PredefinedPolicy)?
+      end
+
+      # The state of each link of a <tt>asm/httpclass-asm</tt>.
+      class HttpclassAsmLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def predefined_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Asm::PredefinedPolicy]
       end
 
       # asm/incident-types.
@@ -218,18 +895,55 @@ module BigIP
 
       # asm/monitors/brute-force-login-pages.
       #
-      # Kind <tt>asm/monitors/brute-force-login-pages</tt>. Access: refer.
+      # Kind <tt>asm/monitors/brute-force-login-pages</tt>. Access: read.
       class MonitorsBruteForceLoginPages < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # failed-logins-count. Default: <tt>0</tt>.
+        def failed_logins_count: () -> Integer?
+
+        # failed-logins-threshold. Default: <tt>0</tt>.
+        def failed_logins_threshold: () -> Integer?
+
+        # id.
+        def id: () -> String?
+
+        # login-page-protocol. Default: <tt>http</tt>.
+        def login_page_protocol: () -> String?
+
+        # login-page-protocol-enums.
+        def login_page_protocol_enums: () -> Array[String]?
+
+        # login-page-url.
+        def login_page_url: () -> String?
+
+        # login-stress. Default: <tt>0</tt>.
+        def login_stress: () -> Integer?
+
+        # virtual-server-name.
+        def virtual_server_name: () -> String?
       end
 
       # asm/monitors/policy-builder/central-configuration-addresses.
       #
-      # Kind <tt>asm/monitors/policy-builder/central-configuration-addresses</tt>. Access: refer.
+      # Kind <tt>asm/monitors/policy-builder/central-configuration-addresses</tt>. Access: read.
       class MonitorsPolicyBuilderCentralConfigurationAddresses < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
+
+        # ip-address.
+        def ip_address: () -> String?
+
+        # is-connected. Default: <tt>false</tt>.
+        def is_connected: () -> bool?
+        def is_connected?: () -> bool
+
+        # port. Default: <tt>0</tt>.
+        def port: () -> Integer?
       end
 
       # asm/owasp/policy-score.
@@ -242,16 +956,19 @@ module BigIP
         # error-message.
         def error_message: () -> String?
 
-        # last-update-micros.
+        # expiration-micros. Default: <tt>9223372036854775807</tt>.
+        def expiration_micros: () -> Integer?
+
+        # last-update-micros. Default: <tt>9223372036854775807</tt>.
         def last_update_micros: () -> Integer?
 
         # policy-id.
         def policy_id: () -> String?
 
-        # policy-score.
+        # policy-score. Default: <tt>2147483647</tt>.
         def policy_score: () -> Integer?
 
-        # signature-staging-enabled.
+        # signature-staging-enabled. Default: <tt>false</tt>.
         def signature_staging_enabled: () -> bool?
         def signature_staging_enabled?: () -> bool
       end
@@ -263,7 +980,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # last-update-micros.
+        # enforced-properties.
+        def enforced_properties: () -> Array[String]?
+
+        # expiration-micros. Default: <tt>9223372036854775807</tt>.
+        def expiration_micros: () -> Integer?
+
+        # ignored-properties.
+        def ignored_properties: () -> Array[String]?
+
+        # last-update-micros. Default: <tt>9223372036854775807</tt>.
         def last_update_micros: () -> Integer?
 
         # policy-id.
@@ -1285,18 +2011,33 @@ module BigIP
 
       # asm/policy-diffs.
       #
-      # Kind <tt>asm/policy-diffs</tt>. Access: refer.
+      # Kind <tt>asm/policy-diffs</tt>. Access: read.
       class PolicyDiffs < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
       end
 
       # asm/policy-groups.
       #
-      # Kind <tt>asm/policy-groups</tt>. Access: refer.
+      # Kind <tt>asm/policy-groups</tt>. Access: read.
       class PolicyGroups < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # policy-references.
+        def policy_references: () -> Array[String]?
       end
 
       # asm/policy-templates.
@@ -1312,15 +2053,24 @@ module BigIP
         # id.
         def id: () -> String?
 
-        # is-deprecated.
+        # is-deprecated. Default: <tt>false</tt>.
         def is_deprecated: () -> bool?
         def is_deprecated?: () -> bool
 
-        # policy-type.
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # policy-type. Default: <tt>security</tt>.
         def policy_type: () -> String?
 
-        # template-type.
+        # policy-type-enums.
+        def policy_type_enums: () -> Array[String]?
+
+        # template-type. Default: <tt>user-defined</tt>.
         def template_type: () -> String?
+
+        # template-type-enums.
+        def template_type_enums: () -> Array[String]?
 
         # title.
         def title: () -> String?
@@ -4108,6 +4858,9 @@ module BigIP
         # id.
         def id: () -> String?
 
+        # risk.
+        def risk: () -> String?
+
         # title.
         def title: () -> String?
       end
@@ -4133,10 +4886,22 @@ module BigIP
 
       # asm/saved-filters.
       #
-      # Kind <tt>asm/saved-filters</tt>. Access: refer.
+      # Kind <tt>asm/saved-filters</tt>. Access: read.
       class SavedFilters < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # filter.
+        def filter: () -> String?
+
+        # filter-kind.
+        def filter_kind: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # order-by.
+        def order_by: () -> String?
       end
 
       # asm/sections.
@@ -4158,12 +4923,15 @@ module BigIP
         # inheritance-exceptions.
         def inheritance_exceptions: () -> String?
 
-        # is-inheritable.
+        # is-inheritable. Default: <tt>false</tt>.
         def is_inheritable: () -> bool?
         def is_inheritable?: () -> bool
 
-        # section-type.
+        # section-type. Default: <tt>server-technologies</tt>.
         def section_type: () -> String?
+
+        # section-type-enums.
+        def section_type_enums: () -> Array[String]?
       end
 
       # asm/server-technologies.
@@ -4176,14 +4944,14 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # has-deception-responses.
+        # has-deception-responses. Default: <tt>false</tt>.
         def has_deception_responses: () -> bool?
         def has_deception_responses?: () -> bool
 
         # id.
         def id: () -> String?
 
-        # is-learnable.
+        # is-learnable. Default: <tt>false</tt>.
         def is_learnable: () -> bool?
         def is_learnable?: () -> bool
 
@@ -4340,60 +5108,75 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # bot-sigs-added.
+        # bot-sigs-added. Default: <tt>0</tt>.
         def bot_sigs_added: () -> Integer?
 
-        # bot-sigs-deleted.
+        # bot-sigs-deleted. Default: <tt>0</tt>.
         def bot_sigs_deleted: () -> Integer?
 
-        # bot-sigs-updated.
+        # bot-sigs-updated. Default: <tt>0</tt>.
         def bot_sigs_updated: () -> Integer?
 
         # id.
         def id: () -> String?
 
-        # is-user-defined.
+        # is-user-defined. Default: <tt>false</tt>.
         def is_user_defined: () -> bool?
         def is_user_defined?: () -> bool
 
         # load-time.
         def load_time: () -> String?
 
+        # modified-signatures.
+        def modified_signatures: () -> Array[String]?
+
         # readme.
         def readme: () -> String?
 
-        # server-technologies-added.
+        # server-technologies-added. Default: <tt>0</tt>.
         def server_technologies_added: () -> Integer?
 
-        # server-technologies-deleted.
+        # server-technologies-deleted. Default: <tt>0</tt>.
         def server_technologies_deleted: () -> Integer?
 
-        # server-technologies-updated.
+        # server-technologies-updated. Default: <tt>0</tt>.
         def server_technologies_updated: () -> Integer?
 
-        # sigs-added.
+        # sigs-added. Default: <tt>0</tt>.
         def sigs_added: () -> Integer?
 
-        # sigs-deleted.
+        # sigs-deleted. Default: <tt>0</tt>.
         def sigs_deleted: () -> Integer?
 
-        # sigs-total.
+        # sigs-total. Default: <tt>0</tt>.
         def sigs_total: () -> Integer?
 
-        # sigs-updated.
+        # sigs-updated. Default: <tt>0</tt>.
         def sigs_updated: () -> Integer?
 
-        # sigs-updated-major.
+        # sigs-updated-major. Default: <tt>0</tt>.
         def sigs_updated_major: () -> Integer?
 
-        # sigs-updated-minor.
+        # sigs-updated-minor. Default: <tt>0</tt>.
         def sigs_updated_minor: () -> Integer?
 
         # tag.
         def tag: () -> String?
 
+        # tag-policy.
+        def tag_policy: () -> String?
+
         # timestamp.
         def timestamp: () -> String?
+
+        # update-mode. Default: <tt>Scheduled</tt>.
+        def update_mode: () -> String?
+
+        # update-mode-enums.
+        def update_mode_enums: () -> Array[String]?
+
+        # updated-by.
+        def updated_by: () -> String?
       end
 
       # asm/signature-system-groups.
@@ -4406,7 +5189,7 @@ module BigIP
         # display-name.
         def display_name: () -> String?
 
-        # display-order.
+        # display-order. Default: <tt>0</tt>.
         def display_order: () -> Integer?
 
         # id.
@@ -4521,7 +5304,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # allow-microservice-override.
+        # allow-microservice-override. Default: <tt>true</tt>.
         def allow_microservice_override: () -> bool?
         def allow_microservice_override?: () -> bool
 
@@ -4548,7 +5331,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # allow-microservice-override.
+        # allow-microservice-override. Default: <tt>true</tt>.
         def allow_microservice_override: () -> bool?
         def allow_microservice_override?: () -> bool
 
@@ -4593,18 +5376,45 @@ module BigIP
 
       # asm/tags.
       #
-      # Kind <tt>asm/tags</tt>. Access: refer.
+      # Kind <tt>asm/tags</tt>. Access: read.
       class Tags < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
       end
 
       # asm/tasks/api-protection-profile-config.
       #
-      # Kind <tt>asm/tasks/api-protection-profile-config</tt>. Access: refer.
+      # Kind <tt>asm/tasks/api-protection-profile-config</tt>. Access: read.
       class TasksApiProtectionProfileConfig < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # policy-name.
+        def policy_name: () -> String?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/apply-policy.
@@ -4626,46 +5436,57 @@ module BigIP
         # start-time.
         def start_time: () -> String?
 
-        # status.
+        # status. Default: <tt>NEW</tt>.
         def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/apply-server-technologies.
       #
-      # Kind <tt>asm/tasks/apply-server-technologies</tt>. Access: refer.
+      # Kind <tt>asm/tasks/apply-server-technologies</tt>. Access: read.
       class TasksApplyServerTechnologies < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # get-messages-only. Default: <tt>false</tt>.
+        def get_messages_only: () -> bool?
+        def get_messages_only?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # include-implied-server-technologies. Default: <tt>true</tt>.
+        def include_implied_server_technologies: () -> bool?
+        def include_implied_server_technologies?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # server-technology-references.
+        def server_technology_references: () -> Array[String]?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/associate-idl-files-to-graphql-profile.
       #
-      # Kind <tt>asm/tasks/associate-idl-files-to-graphql-profile</tt>. Access: refer.
+      # Kind <tt>asm/tasks/associate-idl-files-to-graphql-profile</tt>. Access: read.
       class TasksAssociateIdlFilesToGraphqlProfile < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
-      # asm/tasks/associate-json-validation-files-to-json-profile.
-      #
-      # Kind <tt>asm/tasks/associate-json-validation-files-to-json-profile</tt>. Access: refer.
-      class TasksAssociateJsonValidationFilesToJsonProfile < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
-      # asm/tasks/associate-xml-validation-files-to-xml-profile.
-      #
-      # Kind <tt>asm/tasks/associate-xml-validation-files-to-xml-profile</tt>. Access: refer.
-      class TasksAssociateXmlValidationFilesToXmlProfile < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
-      # asm/tasks/bulk.
-      #
-      # Kind <tt>asm/tasks/bulk</tt>. Access: read.
-      class TasksBulk < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -4678,226 +5499,1272 @@ module BigIP
         # id.
         def id: () -> String?
 
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
         # start-time.
         def start_time: () -> String?
 
-        # status.
+        # status. Default: <tt>NEW</tt>.
         def status: () -> String?
 
-        # timeout-seconds.
+        # status-enums.
+        def status_enums: () -> Array[String]?
+      end
+
+      # asm/tasks/associate-json-validation-files-to-json-profile.
+      #
+      # Kind <tt>asm/tasks/associate-json-validation-files-to-json-profile</tt>. Access: read.
+      class TasksAssociateJsonValidationFilesToJsonProfile < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # follow-schema-links. Default: <tt>true</tt>.
+        def follow_schema_links: () -> bool?
+        def follow_schema_links?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # json-validation-files.
+        def json_validation_files: () -> Array[String]?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
+      end
+
+      # asm/tasks/associate-xml-validation-files-to-xml-profile.
+      #
+      # Kind <tt>asm/tasks/associate-xml-validation-files-to-xml-profile</tt>. Access: read.
+      class TasksAssociateXmlValidationFilesToXmlProfile < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # follow-schema-links. Default: <tt>true</tt>.
+        def follow_schema_links: () -> bool?
+        def follow_schema_links?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
+
+        # xml-validation-files.
+        def xml_validation_files: () -> Array[String]?
+      end
+
+      # asm/tasks/bulk.
+      #
+      # Kind <tt>asm/tasks/bulk</tt>. Access: read.
+      class TasksBulk < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # asm-bulk-deploy-file.
+        def asm_bulk_deploy_file: () -> String?
+
+        # bulk-deploy-file.
+        def bulk_deploy_file: () -> String?
+
+        # end-time.
+        def end_time: () -> String?
+
+        # errors.
+        def errors: () -> Array[String]?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
+
+        # timeout-seconds. Default: <tt>0</tt>.
         def timeout_seconds: () -> Integer?
 
-        # transaction.
+        # transaction. Default: <tt>true</tt>.
         def transaction: () -> bool?
         def transaction?: () -> bool
       end
 
       # asm/tasks/check-signatures.
       #
-      # Kind <tt>asm/tasks/check-signatures</tt>. Access: refer.
+      # Kind <tt>asm/tasks/check-signatures</tt>. Access: read.
       class TasksCheckSignatures < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/check-threat-campaigns.
       #
-      # Kind <tt>asm/tasks/check-threat-campaigns</tt>. Access: refer.
+      # Kind <tt>asm/tasks/check-threat-campaigns</tt>. Access: read.
       class TasksCheckThreatCampaigns < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/export-data-protection.
       #
-      # Kind <tt>asm/tasks/export-data-protection</tt>. Access: refer.
+      # Kind <tt>asm/tasks/export-data-protection</tt>. Access: read.
       class TasksExportDataProtection < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # inline. Default: <tt>false</tt>.
+        def inline: () -> bool?
+        def inline?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/export-policy.
       #
-      # Kind <tt>asm/tasks/export-policy</tt>. Access: refer.
+      # Kind <tt>asm/tasks/export-policy</tt>. Access: read.
       class TasksExportPolicy < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # export-suggestions. Default: <tt>false</tt>.
+        def export_suggestions: () -> bool?
+        def export_suggestions?: () -> bool
+
+        # filename.
+        def filename: () -> String?
+
+        # format. Default: <tt>xml</tt>.
+        def format: () -> String?
+
+        # format-enums.
+        def format_enums: () -> Array[String]?
+
+        # id.
+        def id: () -> String?
+
+        # include-vulnerability-assessment-configuration-and-data. Default: <tt>true</tt>.
+        def include_vulnerability_assessment_configuration_and_data: () -> bool?
+        def include_vulnerability_assessment_configuration_and_data?: () -> bool
+
+        # inline. Default: <tt>false</tt>.
+        def inline: () -> bool?
+        def inline?: () -> bool
+
+        # is-base64. Default: <tt>false</tt>.
+        def is_base64: () -> bool?
+        def is_base64?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # minimal. Default: <tt>false</tt>.
+        def minimal: () -> bool?
+        def minimal?: () -> bool
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/export-policy-template.
       #
-      # Kind <tt>asm/tasks/export-policy-template</tt>. Access: refer.
+      # Kind <tt>asm/tasks/export-policy-template</tt>. Access: read.
       class TasksExportPolicyTemplate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # inline. Default: <tt>false</tt>.
+        def inline: () -> bool?
+        def inline?: () -> bool
+
+        # is-base64. Default: <tt>false</tt>.
+        def is_base64: () -> bool?
+        def is_base64?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/export-requests.
       #
-      # Kind <tt>asm/tasks/export-requests</tt>. Access: refer.
+      # Kind <tt>asm/tasks/export-requests</tt>. Access: read.
       class TasksExportRequests < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # filter.
+        def filter: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # inline. Default: <tt>false</tt>.
+        def inline: () -> bool?
+        def inline?: () -> bool
+
+        # is-base64. Default: <tt>false</tt>.
+        def is_base64: () -> bool?
+        def is_base64?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # order-by.
+        def order_by: () -> String?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/export-signatures.
       #
-      # Kind <tt>asm/tasks/export-signatures</tt>. Access: refer.
+      # Kind <tt>asm/tasks/export-signatures</tt>. Access: read.
       class TasksExportSignatures < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # format. Default: <tt>xml</tt>.
+        def format: () -> String?
+
+        # format-enums.
+        def format_enums: () -> Array[String]?
+
+        # id.
+        def id: () -> String?
+
+        # inline. Default: <tt>false</tt>.
+        def inline: () -> bool?
+        def inline?: () -> bool
+
+        # is-base64. Default: <tt>false</tt>.
+        def is_base64: () -> bool?
+        def is_base64?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # signatures-filter.
+        def signatures_filter: () -> String?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
+
+        # tag.
+        def tag: () -> String?
       end
 
       # asm/tasks/export-suggestions.
       #
-      # Kind <tt>asm/tasks/export-suggestions</tt>. Access: refer.
+      # Kind <tt>asm/tasks/export-suggestions</tt>. Access: read.
       class TasksExportSuggestions < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # filter.
+        def filter: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # inline. Default: <tt>false</tt>.
+        def inline: () -> bool?
+        def inline?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/export-to-file.
       #
-      # Kind <tt>asm/tasks/export-to-file</tt>. Access: refer.
+      # Kind <tt>asm/tasks/export-to-file</tt>. Access: read.
       class TasksExportToFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # filter.
+        def filter: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # inline. Default: <tt>false</tt>.
+        def inline: () -> bool?
+        def inline?: () -> bool
+
+        # is-base64. Default: <tt>false</tt>.
+        def is_base64: () -> bool?
+        def is_base64?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # order-by.
+        def order_by: () -> String?
+
+        # rest-path.
+        def rest_path: () -> String?
+
+        # rest-path-enums.
+        def rest_path_enums: () -> Array[String]?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/get-vulnerability-assessment-subscriptions.
       #
-      # Kind <tt>asm/tasks/get-vulnerability-assessment-subscriptions</tt>. Access: refer.
+      # Kind <tt>asm/tasks/get-vulnerability-assessment-subscriptions</tt>. Access: read.
       class TasksGetVulnerabilityAssessmentSubscriptions < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/import-certificate.
       #
-      # Kind <tt>asm/tasks/import-certificate</tt>. Access: refer.
+      # Kind <tt>asm/tasks/import-certificate</tt>. Access: read.
       class TasksImportCertificate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # certificate-name.
+        def certificate_name: () -> String?
+
+        # certificate-type. Default: <tt>client</tt>.
+        def certificate_type: () -> String?
+
+        # certificate-type-enums.
+        def certificate_type_enums: () -> Array[String]?
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # file.
+        def file: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # save-expired-or-untrusted-certificate. Default: <tt>false</tt>.
+        def save_expired_or_untrusted_certificate: () -> bool?
+        def save_expired_or_untrusted_certificate?: () -> bool
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/import-data-protection.
       #
-      # Kind <tt>asm/tasks/import-data-protection</tt>. Access: refer.
+      # Kind <tt>asm/tasks/import-data-protection</tt>. Access: read.
       class TasksImportDataProtection < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # algorithm-selection.
+        def algorithm_selection: () -> Array[String]?
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # file.
+        def file: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # grace-accepting-interval-in-minutes. Default: <tt>2880</tt>.
+        def grace_accepting_interval_in_minutes: () -> Integer?
+
+        # grace-signing-interval-in-minutes. Default: <tt>30</tt>.
+        def grace_signing_interval_in_minutes: () -> Integer?
+
+        # id.
+        def id: () -> String?
+
+        # import-text.
+        def import_text: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/import-open-api.
       #
-      # Kind <tt>asm/tasks/import-open-api</tt>. Access: refer.
+      # Kind <tt>asm/tasks/import-open-api</tt>. Access: read.
       class TasksImportOpenApi < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # api-content-format. Default: <tt>json</tt>.
+        def api_content_format: () -> String?
+
+        # api-content-format-enums.
+        def api_content_format_enums: () -> Array[String]?
+
+        # api-type. Default: <tt>swagger</tt>.
+        def api_type: () -> String?
+
+        # api-type-enums.
+        def api_type_enums: () -> Array[String]?
+
+        # application-language. Default: <tt>utf-8</tt>.
+        def application_language: () -> String?
+
+        # application-language-enums.
+        def application_language_enums: () -> Array[String]?
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # file.
+        def file: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-base64. Default: <tt>false</tt>.
+        def is_base64: () -> bool?
+        def is_base64?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # policy-description.
+        def policy_description: () -> String?
+
+        # policy-name.
+        def policy_name: () -> String?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
+
+        # username.
+        def username: () -> String?
       end
 
       # asm/tasks/import-policy.
       #
-      # Kind <tt>asm/tasks/import-policy</tt>. Access: refer.
+      # Kind <tt>asm/tasks/import-policy</tt>. Access: read.
       class TasksImportPolicy < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # application-language-enums.
+        def application_language_enums: () -> Array[String]?
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # file.
+        def file: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # get-policy-attributes-only. Default: <tt>false</tt>.
+        def get_policy_attributes_only: () -> bool?
+        def get_policy_attributes_only?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # is-base64. Default: <tt>false</tt>.
+        def is_base64: () -> bool?
+        def is_base64?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # policy-description.
+        def policy_description: () -> String?
+
+        # policy-type. Default: <tt>parent</tt>.
+        def policy_type: () -> String?
+
+        # policy-type-enums.
+        def policy_type_enums: () -> Array[String]?
+
+        # retain-inheritance-settings. Default: <tt>false</tt>.
+        def retain_inheritance_settings: () -> bool?
+        def retain_inheritance_settings?: () -> bool
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/import-policy-template.
       #
-      # Kind <tt>asm/tasks/import-policy-template</tt>. Access: refer.
+      # Kind <tt>asm/tasks/import-policy-template</tt>. Access: read.
       class TasksImportPolicyTemplate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # file.
+        def file: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-base64. Default: <tt>false</tt>.
+        def is_base64: () -> bool?
+        def is_base64?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
+
+        # title.
+        def title: () -> String?
       end
 
       # asm/tasks/import-vulnerabilities.
       #
-      # Kind <tt>asm/tasks/import-vulnerabilities</tt>. Access: refer.
+      # Kind <tt>asm/tasks/import-vulnerabilities</tt>. Access: read.
       class TasksImportVulnerabilities < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # domain-names.
+        def domain_names: () -> Array[String]?
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # file.
+        def file: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # import-all-domain-names. Default: <tt>false</tt>.
+        def import_all_domain_names: () -> bool?
+        def import_all_domain_names?: () -> bool
+
+        # is-base64. Default: <tt>false</tt>.
+        def is_base64: () -> bool?
+        def is_base64?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # only-get-domain-names. Default: <tt>false</tt>.
+        def only_get_domain_names: () -> bool?
+        def only_get_domain_names?: () -> bool
+
+        # scan-id.
+        def scan_id: () -> String?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
+
+        # subscription-id.
+        def subscription_id: () -> String?
       end
 
       # asm/tasks/initiate-vulnerability-assessment.
       #
-      # Kind <tt>asm/tasks/initiate-vulnerability-assessment</tt>. Access: refer.
+      # Kind <tt>asm/tasks/initiate-vulnerability-assessment</tt>. Access: read.
       class TasksInitiateVulnerabilityAssessment < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
+
+        # subscription-id.
+        def subscription_id: () -> String?
       end
 
       # asm/tasks/policy-diff.
       #
-      # Kind <tt>asm/tasks/policy-diff</tt>. Access: refer.
+      # Kind <tt>asm/tasks/policy-diff</tt>. Access: read.
       class TasksPolicyDiff < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/policy-merge.
       #
-      # Kind <tt>asm/tasks/policy-merge</tt>. Access: refer.
+      # Kind <tt>asm/tasks/policy-merge</tt>. Access: read.
       class TasksPolicyMerge < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # add-missing-entities-to-first. Default: <tt>false</tt>.
+        def add_missing_entities_to_first: () -> bool?
+        def add_missing_entities_to_first?: () -> bool
+
+        # add-missing-entities-to-second. Default: <tt>false</tt>.
+        def add_missing_entities_to_second: () -> bool?
+        def add_missing_entities_to_second?: () -> bool
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # handle-common-entities. Default: <tt>ignore</tt>.
+        def handle_common_entities: () -> String?
+
+        # handle-common-entities-enums.
+        def handle_common_entities_enums: () -> Array[String]?
+
+        # id.
+        def id: () -> String?
+
+        # item-filter.
+        def item_filter: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/resolve-vulnerabilities.
       #
-      # Kind <tt>asm/tasks/resolve-vulnerabilities</tt>. Access: refer.
+      # Kind <tt>asm/tasks/resolve-vulnerabilities</tt>. Access: read.
       class TasksResolveVulnerabilities < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # get-pre-resolve-messages. Default: <tt>false</tt>.
+        def get_pre_resolve_messages: () -> bool?
+        def get_pre_resolve_messages?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # stage-vulnerabilities. Default: <tt>false</tt>.
+        def stage_vulnerabilities: () -> bool?
+        def stage_vulnerabilities?: () -> bool
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
+
+        # vulnerability-references.
+        def vulnerability_references: () -> Array[String]?
       end
 
       # asm/tasks/terminate-vulnerability-assessment.
       #
-      # Kind <tt>asm/tasks/terminate-vulnerability-assessment</tt>. Access: refer.
+      # Kind <tt>asm/tasks/terminate-vulnerability-assessment</tt>. Access: read.
       class TasksTerminateVulnerabilityAssessment < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/update-enforcer.
       #
-      # Kind <tt>asm/tasks/update-enforcer</tt>. Access: refer.
+      # Kind <tt>asm/tasks/update-enforcer</tt>. Access: read.
       class TasksUpdateEnforcer < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/update-signatures.
       #
-      # Kind <tt>asm/tasks/update-signatures</tt>. Access: refer.
+      # Kind <tt>asm/tasks/update-signatures</tt>. Access: read.
       class TasksUpdateSignatures < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # allow-older-timestamp. Default: <tt>false</tt>.
+        def allow_older_timestamp: () -> bool?
+        def allow_older_timestamp?: () -> bool
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # file.
+        def file: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-base64. Default: <tt>false</tt>.
+        def is_base64: () -> bool?
+        def is_base64?: () -> bool
+
+        # is-user-defined. Default: <tt>false</tt>.
+        def is_user_defined: () -> bool?
+        def is_user_defined?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/tasks/update-threat-campaigns.
       #
-      # Kind <tt>asm/tasks/update-threat-campaigns</tt>. Access: refer.
+      # Kind <tt>asm/tasks/update-threat-campaigns</tt>. Access: read.
       class TasksUpdateThreatCampaigns < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # allow-older-timestamp. Default: <tt>false</tt>.
+        def allow_older_timestamp: () -> bool?
+        def allow_older_timestamp?: () -> bool
+
+        # end-time.
+        def end_time: () -> String?
+
+        # execution-start-time.
+        def execution_start_time: () -> String?
+
+        # file.
+        def file: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-base64. Default: <tt>false</tt>.
+        def is_base64: () -> bool?
+        def is_base64?: () -> bool
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # start-time.
+        def start_time: () -> String?
+
+        # status. Default: <tt>NEW</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
       end
 
       # asm/threat-campaign-statuses.
       #
-      # Kind <tt>asm/threat-campaign-statuses</tt>. Access: refer.
+      # Kind <tt>asm/threat-campaign-statuses</tt>. Access: read.
       class ThreatCampaignStatuses < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
+
+        # load-time.
+        def load_time: () -> String?
+
+        # modified-threat-campaigns.
+        def modified_threat_campaigns: () -> Array[String]?
+
+        # threat-campaigns-added. Default: <tt>0</tt>.
+        def threat_campaigns_added: () -> Integer?
+
+        # threat-campaigns-deleted. Default: <tt>0</tt>.
+        def threat_campaigns_deleted: () -> Integer?
+
+        # threat-campaigns-total. Default: <tt>0</tt>.
+        def threat_campaigns_total: () -> Integer?
+
+        # threat-campaigns-updated. Default: <tt>0</tt>.
+        def threat_campaigns_updated: () -> Integer?
+
+        # timestamp.
+        def timestamp: () -> String?
+
+        # update-mode. Default: <tt>Scheduled</tt>.
+        def update_mode: () -> String?
+
+        # update-mode-enums.
+        def update_mode_enums: () -> Array[String]?
+
+        # updated-by.
+        def updated_by: () -> String?
       end
 
       # asm/threat-campaigns.
       #
-      # Kind <tt>asm/threat-campaigns</tt>. Access: refer.
+      # Kind <tt>asm/threat-campaigns</tt>. Access: read.
       class ThreatCampaigns < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # collateral-damage.
+        def collateral_damage: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # display-name.
+        def display_name: () -> String?
+
+        # first-observed.
+        def first_observed: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # intent.
+        def intent: () -> String?
+
+        # last-observed.
+        def last_observed: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # malwares.
+        def malwares: () -> Array[String]?
+
+        # payload-analysis.
+        def payload_analysis: () -> String?
+
+        # payload-tactics.
+        def payload_tactics: () -> String?
+
+        # prevention.
+        def prevention: () -> String?
+
+        # references.
+        def references: () -> Array[String]?
+
+        # remediation.
+        def remediation: () -> String?
+
+        # risk. Default: <tt>high</tt>.
+        def risk: () -> String?
+
+        # risk-enums.
+        def risk_enums: () -> Array[String]?
+
+        # source-datetime.
+        def source_datetime: () -> String?
+
+        # status. Default: <tt>active</tt>.
+        def status: () -> String?
+
+        # status-enums.
+        def status_enums: () -> Array[String]?
+
+        # system.
+        def system: () -> Array[String]?
+
+        # target-info.
+        def target_info: () -> String?
+
+        # threat-actor-description.
+        def threat_actor_description: () -> String?
+
+        # threat-actor-name.
+        def threat_actor_name: () -> String?
       end
 
       # asm/violations.
@@ -4907,13 +6774,19 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # allow-session-tracking.
+        # allow-session-tracking. Default: <tt>true</tt>.
         def allow_session_tracking: () -> bool?
         def allow_session_tracking?: () -> bool
 
-        # allow-violation-access.
+        # allow-session-tracking-enums.
+        def allow_session_tracking_enums: () -> Array[String]?
+
+        # allow-violation-access. Default: <tt>true</tt>.
         def allow_violation_access: () -> bool?
         def allow_violation_access?: () -> bool
+
+        # deleted-datetime.
+        def deleted_datetime: () -> String?
 
         # description.
         def description: () -> String?
@@ -4924,21 +6797,31 @@ module BigIP
         # id.
         def id: () -> String?
 
-        # is-user-defined.
+        # is-deleted. Default: <tt>false</tt>.
+        def is_deleted: () -> bool?
+        def is_deleted?: () -> bool
+
+        # is-user-defined. Default: <tt>false</tt>.
         def is_user_defined: () -> bool?
         def is_user_defined?: () -> bool
 
         # risk.
         def risk: () -> String?
 
-        # severity.
+        # severity. Default: <tt>emergency</tt>.
         def severity: () -> String?
+
+        # severity-enums.
+        def severity_enums: () -> Array[String]?
 
         # title.
         def title: () -> String?
 
-        # type.
+        # type. Default: <tt>none</tt>.
         def `type`: () -> String?
+
+        # type-enums.
+        def type_enums: () -> Array[String]?
       end
 
       # asm/virtual-server-profiles.
@@ -4954,8 +6837,11 @@ module BigIP
         # profile-name.
         def profile_name: () -> String?
 
-        # profile-type.
+        # profile-type. Default: <tt>ipip</tt>.
         def profile_type: () -> String?
+
+        # profile-type-enums.
+        def profile_type_enums: () -> Array[String]?
 
         # virtual-server-name.
         def virtual_server_name: () -> String?

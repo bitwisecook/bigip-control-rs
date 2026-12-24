@@ -72,18 +72,18 @@ public final class DnsCacheGlobalSettings extends TypedObject
     }
 
     /**
-     * serve-expired.
+     * serve-expired. Default: <code>no</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> serveExpired() {
-        return readText("serve-expired");
+    public Optional<Boolean> serveExpired() {
+        return readFlag("serve-expired");
     }
 
     /**
-     * serve-expired-client-timeout.
+     * serve-expired-client-timeout. Default: <code>1800</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -94,7 +94,7 @@ public final class DnsCacheGlobalSettings extends TypedObject
     }
 
     /**
-     * serve-expired-reply-ttl.
+     * serve-expired-reply-ttl. Default: <code>30</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -105,7 +105,7 @@ public final class DnsCacheGlobalSettings extends TypedObject
     }
 
     /**
-     * serve-expired-ttl.
+     * serve-expired-ttl. Default: <code>86400</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -116,13 +116,13 @@ public final class DnsCacheGlobalSettings extends TypedObject
     }
 
     /**
-     * serve-expired-ttl-reset.
+     * serve-expired-ttl-reset. Default: <code>no</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> serveExpiredTtlReset() {
-        return readText("serve-expired-ttl-reset");
+    public Optional<Boolean> serveExpiredTtlReset() {
+        return readFlag("serve-expired-ttl-reset");
     }
 }

@@ -67,13 +67,18 @@ extension Wam {
         }
 
         /// ad-insertion-order. Default: `sequential`.
-        public var adInsertionOrder: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ad-insertion-order") }
+        public var adInsertionOrder: AdInsertionOrder? {
+            get throws(BigipErrors.BigipError) { try _word("ad-insertion-order") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -82,8 +87,43 @@ extension Wam {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
+        }
+
+        /// The words of `ad-insertion-order`.
+        public enum AdInsertionOrder: BigipModel.Word {
+            /// `random`
+            case random
+            /// `sequential`
+            case sequential
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "random": self = .random
+                case "sequential": self = .sequential
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .random: "random"
+                case .sequential: "sequential"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -103,8 +143,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// code.
@@ -113,8 +158,8 @@ extension Wam {
         }
 
         /// collect-roi-statistics. Default: `disabled`.
-        public var collectRoiStatistics: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("collect-roi-statistics") }
+        public var collectRoiStatistics: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("collect-roi-statistics") }
         }
 
         /// content-expiration-time.
@@ -148,23 +193,28 @@ extension Wam {
         }
 
         /// info-header. Default: `none`.
-        public var infoHeader: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("info-header") }
+        public var infoHeader: InfoHeader? {
+            get throws(BigipErrors.BigipError) { try _word("info-header") }
         }
 
         /// multibox. Default: `disabled`.
-        public var multibox: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("multibox") }
+        public var multibox: Multibox? {
+            get throws(BigipErrors.BigipError) { try _word("multibox") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// perf-monitor.
-        public var perfMonitor: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("perf-monitor") }
+        public var perfMonitor: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("perf-monitor") }
         }
 
         /// perf-monitor-data-retention-period. Default: `30`.
@@ -183,18 +233,18 @@ extension Wam {
         }
 
         /// roi-report-collect-statistics.
-        public var roiReportCollectStatistics: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("roi-report-collect-statistics") }
+        public var roiReportCollectStatistics: [RoiReportCollectStatistics]? {
+            get throws(BigipErrors.BigipError) { try _words("roi-report-collect-statistics") }
         }
 
         /// roi-report-email-addresses.
-        public var roiReportEmailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("roi-report-email-addresses") }
+        public var roiReportEmailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("roi-report-email-addresses") }
         }
 
         /// roi-report-frequency. Default: `every-month`.
-        public var roiReportFrequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("roi-report-frequency") }
+        public var roiReportFrequency: RoiReportFrequency? {
+            get throws(BigipErrors.BigipError) { try _word("roi-report-frequency") }
         }
 
         /// roi-report-name. Default: `wam_roi_report`.
@@ -213,24 +263,238 @@ extension Wam {
         }
 
         /// send-metadata. Default: `always`.
-        public var sendMetadata: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("send-metadata") }
+        public var sendMetadata: SendMetadata? {
+            get throws(BigipErrors.BigipError) { try _word("send-metadata") }
+        }
+
+        /// The words of `info-header`.
+        public enum InfoHeader: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `standard`
+            case standard
+            /// `debug`
+            case debug
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "standard": self = .standard
+                case "debug": self = .debug
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .standard: "standard"
+                case .debug: "debug"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `multibox`.
+        public enum Multibox: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `farm`
+            case farm
+            /// `symmetric`
+            case symmetric
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "farm": self = .farm
+                case "symmetric": self = .symmetric
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .farm: "farm"
+                case .symmetric: "symmetric"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `roi-report-collect-statistics`.
+        public enum RoiReportCollectStatistics: BigipModel.Word {
+            /// `caching-bytes-saved`
+            case cachingBytesSaved
+            /// `client-ibred-links`
+            case clientIbredLinks
+            /// `compression-bytes-saved`
+            case compressionBytesSaved
+            /// `icc-refed-links`
+            case iccRefedLinks
+            /// `inlined-links`
+            case inlinedLinks
+            /// `caching-requests-saved`
+            case cachingRequestsSaved
+            /// `client-ibred-links-recd`
+            case clientIbredLinksRecd
+            /// `icc-inlined-links`
+            case iccInlinedLinks
+            /// `image-opt-bytes-saved`
+            case imageOptBytesSaved
+            /// `minification-bytes-saved`
+            case minificationBytesSaved
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "caching-bytes-saved": self = .cachingBytesSaved
+                case "client-ibred-links": self = .clientIbredLinks
+                case "compression-bytes-saved": self = .compressionBytesSaved
+                case "icc-refed-links": self = .iccRefedLinks
+                case "inlined-links": self = .inlinedLinks
+                case "caching-requests-saved": self = .cachingRequestsSaved
+                case "client-ibred-links-recd": self = .clientIbredLinksRecd
+                case "icc-inlined-links": self = .iccInlinedLinks
+                case "image-opt-bytes-saved": self = .imageOptBytesSaved
+                case "minification-bytes-saved": self = .minificationBytesSaved
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .cachingBytesSaved: "caching-bytes-saved"
+                case .clientIbredLinks: "client-ibred-links"
+                case .compressionBytesSaved: "compression-bytes-saved"
+                case .iccRefedLinks: "icc-refed-links"
+                case .inlinedLinks: "inlined-links"
+                case .cachingRequestsSaved: "caching-requests-saved"
+                case .clientIbredLinksRecd: "client-ibred-links-recd"
+                case .iccInlinedLinks: "icc-inlined-links"
+                case .imageOptBytesSaved: "image-opt-bytes-saved"
+                case .minificationBytesSaved: "minification-bytes-saved"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `roi-report-frequency`.
+        public enum RoiReportFrequency: BigipModel.Word {
+            /// `every-month`
+            case everyMonth
+            /// `every-week`
+            case everyWeek
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "every-month": self = .everyMonth
+                case "every-week": self = .everyWeek
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .everyMonth: "every-month"
+                case .everyWeek: "every-week"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `send-metadata`.
+        public enum SendMetadata: BigipModel.Word {
+            /// `never`
+            case never
+            /// `always`
+            case always
+            /// `uncompressed`
+            case uncompressed
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "never": self = .never
+                case "always": self = .always
+                case "uncompressed": self = .uncompressed
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .never: "never"
+                case .always: "always"
+                case .uncompressed: "uncompressed"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// wam/domain/list.
     ///
-    /// Kind `wam/domain/list`. Access: refer.
+    /// Kind `wam/domain/list`. Access: read.
     public struct DomainList: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "wam/domain/list"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// domains.
+        public var domains: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("domains") }
         }
     }
 
@@ -250,8 +514,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// code.
@@ -260,8 +529,8 @@ extension Wam {
         }
 
         /// compression.
-        public var compression: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("compression") }
+        public var compression: Compression? {
+            get throws(BigipErrors.BigipError) { try _word("compression") }
         }
 
         /// description.
@@ -275,8 +544,13 @@ extension Wam {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined. Default: `no`.
@@ -285,8 +559,38 @@ extension Wam {
         }
 
         /// symmetric-compression.
-        public var symmetricCompression: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("symmetric-compression") }
+        public var symmetricCompression: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("symmetric-compression") }
+        }
+
+        /// The words of `compression`.
+        public enum Compression: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `policy-controlled`
+            case policyControlled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "policy-controlled": self = .policyControlled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .policyControlled: "policy-controlled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -306,13 +610,18 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// code.
-        public var code: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("code") }
+        public var code: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("code") }
         }
 
         /// copy-from.
@@ -331,8 +640,13 @@ extension Wam {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// predefined. Default: `no`.
@@ -410,6 +724,1666 @@ extension Wam {
         public var variation: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("variation") }
         }
+
+        /// always-proxy.
+        public var alwaysProxy: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("always-proxy") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// arg-alias.
+        public var argAlias: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("arg-alias") }
+        }
+
+        /// arg-direction.
+        public var argDirection: ArgDirection? {
+            get throws(BigipErrors.BigipError) { try _word("arg-direction") }
+        }
+
+        /// arg-name.
+        public var argName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("arg-name") }
+        }
+
+        /// arg-ordinal.
+        public var argOrdinal: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("arg-ordinal") }
+        }
+
+        /// assembly-compression.
+        public var assemblyCompression: AssemblyCompression? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-compression") }
+        }
+
+        /// assembly-compression-ows.
+        public var assemblyCompressionOws: AssemblyCompressionOws? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-compression-ows") }
+        }
+
+        /// assembly-concatenation.
+        public var assemblyConcatenation: AssemblyConcatenation? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-concatenation") }
+        }
+
+        /// assembly-concatenation-sets.
+        public var assemblyConcatenationSets: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("assembly-concatenation-sets") }
+        }
+
+        /// assembly-css-inlining.
+        public var assemblyCssInlining: AssemblyCssInlining? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-css-inlining") }
+        }
+
+        /// assembly-css-inlining-urls.
+        public var assemblyCssInliningUrls: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("assembly-css-inlining-urls") }
+        }
+
+        /// assembly-css-reorder.
+        public var assemblyCssReorder: AssemblyCssReorder? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-css-reorder") }
+        }
+
+        /// assembly-css-reorder-cache-size.
+        public var assemblyCssReorderCacheSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("assembly-css-reorder-cache-size") }
+        }
+
+        /// assembly-css-reorder-urls.
+        public var assemblyCssReorderUrls: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("assembly-css-reorder-urls") }
+        }
+
+        /// assembly-dns-prefetch.
+        public var assemblyDnsPrefetch: AssemblyDnsPrefetch? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-dns-prefetch") }
+        }
+
+        /// assembly-dns-prefetch-domain-lists.
+        public var assemblyDnsPrefetchDomainLists: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("assembly-dns-prefetch-domain-lists") }
+        }
+
+        /// assembly-dns-prefetch-https-automatic.
+        public var assemblyDnsPrefetchHttpsAutomatic: AssemblyDnsPrefetchHttpsAutomatic? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-dns-prefetch-https-automatic") }
+        }
+
+        /// assembly-dns-prefetch-https-enable.
+        public var assemblyDnsPrefetchHttpsEnable: AssemblyDnsPrefetchHttpsEnable? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-dns-prefetch-https-enable") }
+        }
+
+        /// assembly-ibr.
+        public var assemblyIbr: AssemblyIbr? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-ibr") }
+        }
+
+        /// assembly-icc-css-inlining-max-size.
+        public var assemblyIccCssInliningMaxSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("assembly-icc-css-inlining-max-size") }
+        }
+
+        /// assembly-icc-force.
+        public var assemblyIccForce: AssemblyIccForce? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-icc-force") }
+        }
+
+        /// assembly-icc-image-max-size.
+        public var assemblyIccImageMaxSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("assembly-icc-image-max-size") }
+        }
+
+        /// assembly-icc-js-inlining-max-size.
+        public var assemblyIccJsInliningMaxSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("assembly-icc-js-inlining-max-size") }
+        }
+
+        /// assembly-icc-max-num-urls.
+        public var assemblyIccMaxNumUrls: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("assembly-icc-max-num-urls") }
+        }
+
+        /// assembly-icc-min-client-expiry.
+        public var assemblyIccMinClientExpiry: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("assembly-icc-min-client-expiry") }
+        }
+
+        /// assembly-image-inlining.
+        public var assemblyImageInlining: AssemblyImageInlining? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-image-inlining") }
+        }
+
+        /// assembly-image-inlining-max-size.
+        public var assemblyImageInliningMaxSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("assembly-image-inlining-max-size") }
+        }
+
+        /// assembly-image-inlining-urls.
+        public var assemblyImageInliningUrls: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("assembly-image-inlining-urls") }
+        }
+
+        /// assembly-intelligent-client-cache.
+        public var assemblyIntelligentClientCache: AssemblyIntelligentClientCache? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-intelligent-client-cache") }
+        }
+
+        /// assembly-js-inlining.
+        public var assemblyJsInlining: AssemblyJsInlining? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-js-inlining") }
+        }
+
+        /// assembly-js-inlining-urls.
+        public var assemblyJsInliningUrls: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("assembly-js-inlining-urls") }
+        }
+
+        /// assembly-js-reorder.
+        public var assemblyJsReorder: AssemblyJsReorder? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-js-reorder") }
+        }
+
+        /// assembly-js-reorder-cache-size.
+        public var assemblyJsReorderCacheSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("assembly-js-reorder-cache-size") }
+        }
+
+        /// assembly-js-reorder-urls.
+        public var assemblyJsReorderUrls: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("assembly-js-reorder-urls") }
+        }
+
+        /// assembly-minification.
+        public var assemblyMinification: AssemblyMinification? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-minification") }
+        }
+
+        /// assembly-multiconnect.
+        public var assemblyMulticonnect: AssemblyMulticonnect? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-multiconnect") }
+        }
+
+        /// assembly-on-proxies.
+        public var assemblyOnProxies: AssemblyOnProxies? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-on-proxies") }
+        }
+
+        /// assembly-pdf-linearization.
+        public var assemblyPdfLinearization: AssemblyPdfLinearization? {
+            get throws(BigipErrors.BigipError) { try _word("assembly-pdf-linearization") }
+        }
+
+        /// cache-complete-only.
+        public var cacheCompleteOnly: CacheCompleteOnly? {
+            get throws(BigipErrors.BigipError) { try _word("cache-complete-only") }
+        }
+
+        /// cache-first-hit.
+        public var cacheFirstHit: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("cache-first-hit") }
+        }
+
+        /// cache-mode.
+        public var cacheMode: CacheMode? {
+            get throws(BigipErrors.BigipError) { try _word("cache-mode") }
+        }
+
+        /// cache-priority.
+        public var cachePriority: CachePriority? {
+            get throws(BigipErrors.BigipError) { try _word("cache-priority") }
+        }
+
+        /// cache-stand-in-period.
+        public var cacheStandInPeriod: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("cache-stand-in-period") }
+        }
+
+        /// code.
+        public var code: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("code") }
+        }
+
+        /// coherency.
+        public var coherency: Coherency? {
+            get throws(BigipErrors.BigipError) { try _word("coherency") }
+        }
+
+        /// defaults-from.
+        public var defaultsFrom: BigipModel.Wam.PolicyNodes? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Wam.PolicyNodes>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// factor.
+        public var factor: Factor? {
+            get throws(BigipErrors.BigipError) { try _word("factor") }
+        }
+
+        /// jpeg-progressive-encoding.
+        public var jpegProgressiveEncoding: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("jpeg-progressive-encoding") }
+        }
+
+        /// jpeg-quality.
+        public var jpegQuality: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("jpeg-quality") }
+        }
+
+        /// jpeg-quality-is-relative.
+        public var jpegQualityIsRelative: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("jpeg-quality-is-relative") }
+        }
+
+        /// jpeg-strip-exif.
+        public var jpegStripExif: JpegStripExif? {
+            get throws(BigipErrors.BigipError) { try _word("jpeg-strip-exif") }
+        }
+
+        /// jpeg-strip-keeps-copyright.
+        public var jpegStripKeepsCopyright: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("jpeg-strip-keeps-copyright") }
+        }
+
+        /// jpegxr-quality.
+        public var jpegxrQuality: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("jpegxr-quality") }
+        }
+
+        /// lifetime-cache-control-extensions.
+        public var lifetimeCacheControlExtensions: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("lifetime-cache-control-extensions") }
+        }
+
+        /// lifetime-cache-max-age.
+        public var lifetimeCacheMaxAge: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("lifetime-cache-max-age") }
+        }
+
+        /// lifetime-honor-ows.
+        public var lifetimeHonorOws: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("lifetime-honor-ows") }
+        }
+
+        /// lifetime-honor-ows-values.
+        public var lifetimeHonorOwsValues: [LifetimeHonorOwsValues]? {
+            get throws(BigipErrors.BigipError) { try _words("lifetime-honor-ows-values") }
+        }
+
+        /// lifetime-honor-request.
+        public var lifetimeHonorRequest: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("lifetime-honor-request") }
+        }
+
+        /// lifetime-honor-request-values.
+        public var lifetimeHonorRequestValues: [LifetimeHonorRequestValues]? {
+            get throws(BigipErrors.BigipError) { try _words("lifetime-honor-request-values") }
+        }
+
+        /// lifetime-http-heuristic.
+        public var lifetimeHttpHeuristic: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("lifetime-http-heuristic") }
+        }
+
+        /// lifetime-insert-no-cache.
+        public var lifetimeInsertNoCache: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("lifetime-insert-no-cache") }
+        }
+
+        /// lifetime-preserve-response.
+        public var lifetimePreserveResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("lifetime-preserve-response") }
+        }
+
+        /// lifetime-preserve-response-values.
+        public var lifetimePreserveResponseValues: [LifetimePreserveResponseValues]? {
+            get throws(BigipErrors.BigipError) { try _words("lifetime-preserve-response-values") }
+        }
+
+        /// lifetime-response-max-age.
+        public var lifetimeResponseMaxAge: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("lifetime-response-max-age") }
+        }
+
+        /// lifetime-response-s-maxage.
+        public var lifetimeResponseSMaxage: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("lifetime-response-s-maxage") }
+        }
+
+        /// lifetime-stand-in-codes.
+        public var lifetimeStandInCodes: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("lifetime-stand-in-codes") }
+        }
+
+        /// lifetime-use-heuristic.
+        public var lifetimeUseHeuristic: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("lifetime-use-heuristic") }
+        }
+
+        /// none.
+        public var none: None? {
+            get throws(BigipErrors.BigipError) { try _word("none") }
+        }
+
+        /// object-max-size.
+        public var objectMaxSize: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("object-max-size") }
+        }
+
+        /// object-min-size.
+        public var objectMinSize: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("object-min-size") }
+        }
+
+        /// optimize-for-client.
+        public var optimizeForClient: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("optimize-for-client") }
+        }
+
+        /// optimize-image.
+        public var optimizeImage: OptimizeImage? {
+            get throws(BigipErrors.BigipError) { try _word("optimize-image") }
+        }
+
+        /// options.
+        public var options: [Options]? {
+            get throws(BigipErrors.BigipError) { try _words("options") }
+        }
+
+        /// order.
+        public var order: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("order") }
+        }
+
+        /// png-256-colors.
+        public var png256Colors: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("png-256-colors") }
+        }
+
+        /// request-queueing.
+        public var requestQueueing: RequestQueueing? {
+            get throws(BigipErrors.BigipError) { try _word("request-queueing") }
+        }
+
+        /// response-codes-cached.
+        public var responseCodesCached: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("response-codes-cached") }
+        }
+
+        /// value-case-sensitive.
+        public var valueCaseSensitive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("value-case-sensitive") }
+        }
+
+        /// video-acceleration-ad-policy.
+        public var videoAccelerationAdPolicy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("video-acceleration-ad-policy") }
+        }
+
+        /// video-optimization-ad-frequency.
+        public var videoOptimizationAdFrequency: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("video-optimization-ad-frequency") }
+        }
+
+        /// video-optimization-fast-start.
+        public var videoOptimizationFastStart: VideoOptimizationFastStart? {
+            get throws(BigipErrors.BigipError) { try _word("video-optimization-fast-start") }
+        }
+
+        /// video-optimization-insert-ad.
+        public var videoOptimizationInsertAd: VideoOptimizationInsertAd? {
+            get throws(BigipErrors.BigipError) { try _word("video-optimization-insert-ad") }
+        }
+
+        /// video-optimization-max-bitrate.
+        public var videoOptimizationMaxBitrate: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("video-optimization-max-bitrate") }
+        }
+
+        /// video-optimization-preroll-ad.
+        public var videoOptimizationPrerollAd: VideoOptimizationPrerollAd? {
+            get throws(BigipErrors.BigipError) { try _word("video-optimization-preroll-ad") }
+        }
+
+        /// viewstate-cache.
+        public var viewstateCache: ViewstateCache? {
+            get throws(BigipErrors.BigipError) { try _word("viewstate-cache") }
+        }
+
+        /// viewstate-cache-size.
+        public var viewstateCacheSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("viewstate-cache-size") }
+        }
+
+        /// viewstate-tag.
+        public var viewstateTag: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("viewstate-tag") }
+        }
+
+        /// webp-quality.
+        public var webpQuality: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("webp-quality") }
+        }
+
+        /// The words of `arg-direction`.
+        public enum ArgDirection: BigipModel.Word {
+            /// `left-to-right`
+            case leftToRight
+            /// `right-to-left`
+            case rightToLeft
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "left-to-right": self = .leftToRight
+                case "right-to-left": self = .rightToLeft
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .leftToRight: "left-to-right"
+                case .rightToLeft: "right-to-left"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-compression`.
+        public enum AssemblyCompression: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-compression-ows`.
+        public enum AssemblyCompressionOws: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-concatenation`.
+        public enum AssemblyConcatenation: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-css-inlining`.
+        public enum AssemblyCssInlining: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-css-reorder`.
+        public enum AssemblyCssReorder: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-dns-prefetch`.
+        public enum AssemblyDnsPrefetch: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-dns-prefetch-https-automatic`.
+        public enum AssemblyDnsPrefetchHttpsAutomatic: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-dns-prefetch-https-enable`.
+        public enum AssemblyDnsPrefetchHttpsEnable: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-ibr`.
+        public enum AssemblyIbr: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-icc-force`.
+        public enum AssemblyIccForce: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-image-inlining`.
+        public enum AssemblyImageInlining: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-intelligent-client-cache`.
+        public enum AssemblyIntelligentClientCache: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-js-inlining`.
+        public enum AssemblyJsInlining: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-js-reorder`.
+        public enum AssemblyJsReorder: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-minification`.
+        public enum AssemblyMinification: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-multiconnect`.
+        public enum AssemblyMulticonnect: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-on-proxies`.
+        public enum AssemblyOnProxies: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `assembly-pdf-linearization`.
+        public enum AssemblyPdfLinearization: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `cache-complete-only`.
+        public enum CacheCompleteOnly: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `cache-mode`.
+        public enum CacheMode: BigipModel.Word {
+            /// `memory-and-disk`
+            case memoryAndDisk
+            /// `memory-only`
+            case memoryOnly
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "memory-and-disk": self = .memoryAndDisk
+                case "memory-only": self = .memoryOnly
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .memoryAndDisk: "memory-and-disk"
+                case .memoryOnly: "memory-only"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `cache-priority`.
+        public enum CachePriority: BigipModel.Word {
+            /// `low`
+            case low
+            /// `medium`
+            case medium
+            /// `high`
+            case high
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "low": self = .low
+                case "medium": self = .medium
+                case "high": self = .high
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .low: "low"
+                case .medium: "medium"
+                case .high: "high"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `coherency`.
+        public enum Coherency: BigipModel.Word {
+            /// `blade`
+            case blade
+            /// `cluster`
+            case cluster
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "blade": self = .blade
+                case "cluster": self = .cluster
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .blade: "blade"
+                case .cluster: "cluster"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `factor`.
+        public enum Factor: BigipModel.Word {
+            /// `preserve`
+            case preserve
+            /// `1x1`
+            case n1x1
+            /// `2x1`
+            case n2x1
+            /// `1x2`
+            case n1x2
+            /// `2x2`
+            case n2x2
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "preserve": self = .preserve
+                case "1x1": self = .n1x1
+                case "2x1": self = .n2x1
+                case "1x2": self = .n1x2
+                case "2x2": self = .n2x2
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .preserve: "preserve"
+                case .n1x1: "1x1"
+                case .n2x1: "2x1"
+                case .n1x2: "1x2"
+                case .n2x2: "2x2"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `jpeg-strip-exif`.
+        public enum JpegStripExif: BigipModel.Word {
+            /// `no`
+            case no
+            /// `yes`
+            case yes
+            /// `if-safe`
+            case ifSafe
+            /// `make-safe`
+            case makeSafe
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "no": self = .no
+                case "yes": self = .yes
+                case "if-safe": self = .ifSafe
+                case "make-safe": self = .makeSafe
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .no: "no"
+                case .yes: "yes"
+                case .ifSafe: "if-safe"
+                case .makeSafe: "make-safe"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `lifetime-honor-ows-values`.
+        public enum LifetimeHonorOwsValues: BigipModel.Word {
+            /// `all-values`
+            case allValues
+            /// `no-cache`
+            case noCache
+            /// `no-store`
+            case noStore
+            /// `no-transform`
+            case noTransform
+            /// `max-age`
+            case maxAge
+            /// `must-revalidate`
+            case mustRevalidate
+            /// `private`
+            case private_
+            /// `proxy-revalidate`
+            case proxyRevalidate
+            /// `s-maxage`
+            case sMaxage
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "all-values": self = .allValues
+                case "no-cache": self = .noCache
+                case "no-store": self = .noStore
+                case "no-transform": self = .noTransform
+                case "max-age": self = .maxAge
+                case "must-revalidate": self = .mustRevalidate
+                case "private": self = .private_
+                case "proxy-revalidate": self = .proxyRevalidate
+                case "s-maxage": self = .sMaxage
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .allValues: "all-values"
+                case .noCache: "no-cache"
+                case .noStore: "no-store"
+                case .noTransform: "no-transform"
+                case .maxAge: "max-age"
+                case .mustRevalidate: "must-revalidate"
+                case .private_: "private"
+                case .proxyRevalidate: "proxy-revalidate"
+                case .sMaxage: "s-maxage"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `lifetime-honor-request-values`.
+        public enum LifetimeHonorRequestValues: BigipModel.Word {
+            /// `all-values`
+            case allValues
+            /// `no-cache`
+            case noCache
+            /// `no-store`
+            case noStore
+            /// `no-transform`
+            case noTransform
+            /// `max-age`
+            case maxAge
+            /// `max-stale`
+            case maxStale
+            /// `min-fresh`
+            case minFresh
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "all-values": self = .allValues
+                case "no-cache": self = .noCache
+                case "no-store": self = .noStore
+                case "no-transform": self = .noTransform
+                case "max-age": self = .maxAge
+                case "max-stale": self = .maxStale
+                case "min-fresh": self = .minFresh
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .allValues: "all-values"
+                case .noCache: "no-cache"
+                case .noStore: "no-store"
+                case .noTransform: "no-transform"
+                case .maxAge: "max-age"
+                case .maxStale: "max-stale"
+                case .minFresh: "min-fresh"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `lifetime-preserve-response-values`.
+        public enum LifetimePreserveResponseValues: BigipModel.Word {
+            /// `all-values`
+            case allValues
+            /// `no-cache`
+            case noCache
+            /// `no-store`
+            case noStore
+            /// `no-transform`
+            case noTransform
+            /// `max-age`
+            case maxAge
+            /// `must-revalidate`
+            case mustRevalidate
+            /// `private`
+            case private_
+            /// `proxy-revalidate`
+            case proxyRevalidate
+            /// `s-maxage`
+            case sMaxage
+            /// `custom-extension`
+            case customExtension
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "all-values": self = .allValues
+                case "no-cache": self = .noCache
+                case "no-store": self = .noStore
+                case "no-transform": self = .noTransform
+                case "max-age": self = .maxAge
+                case "must-revalidate": self = .mustRevalidate
+                case "private": self = .private_
+                case "proxy-revalidate": self = .proxyRevalidate
+                case "s-maxage": self = .sMaxage
+                case "custom-extension": self = .customExtension
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .allValues: "all-values"
+                case .noCache: "no-cache"
+                case .noStore: "no-store"
+                case .noTransform: "no-transform"
+                case .maxAge: "max-age"
+                case .mustRevalidate: "must-revalidate"
+                case .private_: "private"
+                case .proxyRevalidate: "proxy-revalidate"
+                case .sMaxage: "s-maxage"
+                case .customExtension: "custom-extension"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `none`.
+        public enum None: BigipModel.Word {
+            /// `proxy`
+            case proxy
+            /// `proxy-override`
+            case proxyOverride
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "proxy": self = .proxy
+                case "proxy-override": self = .proxyOverride
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .proxy: "proxy"
+                case .proxyOverride: "proxy-override"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `optimize-image`.
+        public enum OptimizeImage: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `to-jpeg`
+            case toJpeg
+            /// `to-gif`
+            case toGif
+            /// `to-png`
+            case toPng
+            /// `to-tiff`
+            case toTiff
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "to-jpeg": self = .toJpeg
+                case "to-gif": self = .toGif
+                case "to-png": self = .toPng
+                case "to-tiff": self = .toTiff
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .toJpeg: "to-jpeg"
+                case .toGif: "to-gif"
+                case .toPng: "to-png"
+                case .toTiff: "to-tiff"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `options`.
+        public enum Options: BigipModel.Word {
+            /// `hidden`
+            case hidden
+            /// `nodelete`
+            case nodelete
+            /// `nowrite`
+            case nowrite
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "hidden": self = .hidden
+                case "nodelete": self = .nodelete
+                case "nowrite": self = .nowrite
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .hidden: "hidden"
+                case .nodelete: "nodelete"
+                case .nowrite: "nowrite"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `request-queueing`.
+        public enum RequestQueueing: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `video-optimization-fast-start`.
+        public enum VideoOptimizationFastStart: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `video-optimization-insert-ad`.
+        public enum VideoOptimizationInsertAd: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `video-optimization-preroll-ad`.
+        public enum VideoOptimizationPrerollAd: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `viewstate-cache`.
+        public enum ViewstateCache: BigipModel.Word {
+            /// `yes`
+            case yes
+            /// `no`
+            case no
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "yes": self = .yes
+                case "no": self = .no
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .yes: "yes"
+                case .no: "no"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// wam/policy/nodes/invalidations.
@@ -428,18 +2402,23 @@ extension Wam {
         }
 
         /// active.
-        public var active: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("active") }
+        public var active: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("active") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// broadcast.
-        public var broadcast: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("broadcast") }
+        public var broadcast: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("broadcast") }
         }
 
         /// description.
@@ -474,8 +2453,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// arg-alias.
@@ -484,8 +2468,8 @@ extension Wam {
         }
 
         /// arg-direction. Default: `left-to-right`.
-        public var argDirection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("arg-direction") }
+        public var argDirection: ArgDirection? {
+            get throws(BigipErrors.BigipError) { try _word("arg-direction") }
         }
 
         /// arg-name.
@@ -509,8 +2493,8 @@ extension Wam {
         }
 
         /// request-data-direction. Default: `left-to-right`.
-        public var requestDataDirection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("request-data-direction") }
+        public var requestDataDirection: RequestDataDirection? {
+            get throws(BigipErrors.BigipError) { try _word("request-data-direction") }
         }
 
         /// request-data-name.
@@ -529,8 +2513,68 @@ extension Wam {
         }
 
         /// value-case-sensitive. Default: `no`.
-        public var valueCaseSensitive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("value-case-sensitive") }
+        public var valueCaseSensitive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("value-case-sensitive") }
+        }
+
+        /// The words of `arg-direction`.
+        public enum ArgDirection: BigipModel.Word {
+            /// `left-to-right`
+            case leftToRight
+            /// `right-to-left`
+            case rightToLeft
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "left-to-right": self = .leftToRight
+                case "right-to-left": self = .rightToLeft
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .leftToRight: "left-to-right"
+                case .rightToLeft: "right-to-left"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `request-data-direction`.
+        public enum RequestDataDirection: BigipModel.Word {
+            /// `left-to-right`
+            case leftToRight
+            /// `right-to-left`
+            case rightToLeft
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "left-to-right": self = .leftToRight
+                case "right-to-left": self = .rightToLeft
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .leftToRight: "left-to-right"
+                case .rightToLeft: "right-to-left"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -550,8 +2594,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// arg-alias.
@@ -601,8 +2650,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// arg-alias.
@@ -611,8 +2665,8 @@ extension Wam {
         }
 
         /// arg-direction. Default: `left-to-right`.
-        public var argDirection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("arg-direction") }
+        public var argDirection: ArgDirection? {
+            get throws(BigipErrors.BigipError) { try _word("arg-direction") }
         }
 
         /// arg-name.
@@ -631,8 +2685,38 @@ extension Wam {
         }
 
         /// value-case-sensitive. Default: `no`.
-        public var valueCaseSensitive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("value-case-sensitive") }
+        public var valueCaseSensitive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("value-case-sensitive") }
+        }
+
+        /// The words of `arg-direction`.
+        public enum ArgDirection: BigipModel.Word {
+            /// `left-to-right`
+            case leftToRight
+            /// `right-to-left`
+            case rightToLeft
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "left-to-right": self = .leftToRight
+                case "right-to-left": self = .rightToLeft
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .leftToRight: "left-to-right"
+                case .rightToLeft: "right-to-left"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -652,8 +2736,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// arg-alias.
@@ -703,8 +2792,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// arg-alias.
@@ -754,8 +2848,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -769,8 +2868,8 @@ extension Wam {
         }
 
         /// dst-direction. Default: `left-to-right`.
-        public var dstDirection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("dst-direction") }
+        public var dstDirection: DstDirection? {
+            get throws(BigipErrors.BigipError) { try _word("dst-direction") }
         }
 
         /// dst-name.
@@ -784,13 +2883,13 @@ extension Wam {
         }
 
         /// dst-type.
-        public var dstType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("dst-type") }
+        public var dstType: DstType? {
+            get throws(BigipErrors.BigipError) { try _word("dst-type") }
         }
 
         /// dst-urls.
-        public var dstUrls: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("dst-urls") }
+        public var dstUrls: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("dst-urls") }
         }
 
         /// src-alias.
@@ -799,8 +2898,8 @@ extension Wam {
         }
 
         /// src-direction. Default: `left-to-right`.
-        public var srcDirection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("src-direction") }
+        public var srcDirection: SrcDirection? {
+            get throws(BigipErrors.BigipError) { try _word("src-direction") }
         }
 
         /// src-name.
@@ -814,13 +2913,179 @@ extension Wam {
         }
 
         /// src-type.
-        public var srcType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("src-type") }
+        public var srcType: SrcType? {
+            get throws(BigipErrors.BigipError) { try _word("src-type") }
         }
 
         /// src-url. Default: `absolute`.
-        public var srcUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("src-url") }
+        public var srcUrl: SrcUrl? {
+            get throws(BigipErrors.BigipError) { try _word("src-url") }
+        }
+
+        /// The words of `dst-direction`.
+        public enum DstDirection: BigipModel.Word {
+            /// `left-to-right`
+            case leftToRight
+            /// `right-to-left`
+            case rightToLeft
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "left-to-right": self = .leftToRight
+                case "right-to-left": self = .rightToLeft
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .leftToRight: "left-to-right"
+                case .rightToLeft: "right-to-left"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `dst-type`.
+        public enum DstType: BigipModel.Word {
+            /// `query-param`
+            case queryParam
+            /// `unnamed-query-param`
+            case unnamedQueryParam
+            /// `path-segment`
+            case pathSegment
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "query-param": self = .queryParam
+                case "unnamed-query-param": self = .unnamedQueryParam
+                case "path-segment": self = .pathSegment
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .queryParam: "query-param"
+                case .unnamedQueryParam: "unnamed-query-param"
+                case .pathSegment: "path-segment"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `src-direction`.
+        public enum SrcDirection: BigipModel.Word {
+            /// `left-to-right`
+            case leftToRight
+            /// `right-to-left`
+            case rightToLeft
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "left-to-right": self = .leftToRight
+                case "right-to-left": self = .rightToLeft
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .leftToRight: "left-to-right"
+                case .rightToLeft: "right-to-left"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `src-type`.
+        public enum SrcType: BigipModel.Word {
+            /// `randomizer`
+            case randomizer
+            /// `request-url`
+            case requestUrl
+            /// `query-param`
+            case queryParam
+            /// `unnamed-query-param`
+            case unnamedQueryParam
+            /// `path-segment`
+            case pathSegment
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "randomizer": self = .randomizer
+                case "request-url": self = .requestUrl
+                case "query-param": self = .queryParam
+                case "unnamed-query-param": self = .unnamedQueryParam
+                case "path-segment": self = .pathSegment
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .randomizer: "randomizer"
+                case .requestUrl: "request-url"
+                case .queryParam: "query-param"
+                case .unnamedQueryParam: "unnamed-query-param"
+                case .pathSegment: "path-segment"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `src-url`.
+        public enum SrcUrl: BigipModel.Word {
+            /// `absolute`
+            case absolute
+            /// `relative`
+            case relative
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "absolute": self = .absolute
+                case "relative": self = .relative
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .absolute: "absolute"
+                case .relative: "relative"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -840,8 +3105,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// arg-alias.
@@ -850,18 +3120,18 @@ extension Wam {
         }
 
         /// arg-all. Default: `no`.
-        public var argAll: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("arg-all") }
+        public var argAll: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("arg-all") }
         }
 
         /// arg-ambiguous-as-unnamed. Default: `no`.
-        public var argAmbiguousAsUnnamed: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("arg-ambiguous-as-unnamed") }
+        public var argAmbiguousAsUnnamed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("arg-ambiguous-as-unnamed") }
         }
 
         /// arg-direction. Default: `left-to-right`.
-        public var argDirection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("arg-direction") }
+        public var argDirection: ArgDirection? {
+            get throws(BigipErrors.BigipError) { try _word("arg-direction") }
         }
 
         /// arg-name.
@@ -880,8 +3150,38 @@ extension Wam {
         }
 
         /// value-case-sensitive. Default: `no`.
-        public var valueCaseSensitive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("value-case-sensitive") }
+        public var valueCaseSensitive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("value-case-sensitive") }
+        }
+
+        /// The words of `arg-direction`.
+        public enum ArgDirection: BigipModel.Word {
+            /// `left-to-right`
+            case leftToRight
+            /// `right-to-left`
+            case rightToLeft
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "left-to-right": self = .leftToRight
+                case "right-to-left": self = .rightToLeft
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .leftToRight: "left-to-right"
+                case .rightToLeft: "right-to-left"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -901,8 +3201,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// members.
@@ -911,18 +3216,53 @@ extension Wam {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// type.
-        public var type: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("type") }
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
         }
 
         /// url.
         public var url: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("url") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `css`
+            case css
+            /// `js`
+            case js
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "css": self = .css
+                case "js": self = .js
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .css: "css"
+                case .js: "js"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -942,8 +3282,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -952,13 +3297,18 @@ extension Wam {
         }
 
         /// domains.
-        public var domains: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("domains") }
+        public var domains: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("domains") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
     }
 
@@ -978,23 +3328,63 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// type.
-        public var type: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("type") }
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
         }
 
         /// url.
         public var url: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("url") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `css`
+            case css
+            /// `js`
+            case js
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "css": self = .css
+                case "js": self = .js
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .css: "css"
+                case .js: "js"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1014,8 +3404,13 @@ extension Wam {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
     }
 }

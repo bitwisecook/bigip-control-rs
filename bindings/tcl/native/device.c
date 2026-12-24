@@ -75,7 +75,7 @@ cmd_key(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return TCL_OK;
 }
 
-/* load device kind keys follow whole timeout */
+/* load device kinds keys follow whole partial timeout */
 int
 cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
@@ -84,12 +84,14 @@ cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
         return TCL_ERROR;
     }
     bigip_load_options options = {0};
-    int whole;
+    int whole, partial;
     uint32_t limit;
-    if (Tcl_GetBooleanFromObj(interp, objv[4], &whole) != TCL_OK || limit_in(interp, objv[5], &limit) != TCL_OK) {
+    if (Tcl_GetBooleanFromObj(interp, objv[4], &whole) != TCL_OK ||
+        Tcl_GetBooleanFromObj(interp, objv[5], &partial) != TCL_OK || limit_in(interp, objv[6], &limit) != TCL_OK) {
         return TCL_ERROR;
     }
     options.whole = whole != 0;
+    options.partial = partial != 0;
     Arena arena = {0};
     Tcl_Obj **items;
     Tcl_Size count = 0;
@@ -99,21 +101,18 @@ cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
         status = key_in(interp, state, device->pointer, items[i], &keys[i]);
     }
     if (status == TCL_OK) {
-        if (Tcl_GetCharLength(objv[1]) > 0) {
-            options.kind = arena_text(&arena, state, objv[1]);
-        }
         options.keys = (const bigip_key *const *) keys;
         options.key_count = (size_t) count;
+        status = texts_in(interp, state, &arena, objv[1], &options.kinds, &options.kind_count);
+    }
+    if (status == TCL_OK) {
         status = texts_in(interp, state, &arena, objv[3], &options.follow, &options.follow_count);
     }
     if (status == TCL_OK) {
         Wait wait = {.op = OP_LOAD, .subject = device->pointer, .argument = &options};
         status = wait_for(interp, state, &wait, limit);
         if (status == TCL_OK) {
-            /* The view keeps the view of the library for `adopt -expected`. */
-            Tcl_Obj *view = view_out(state, wait.out);
-            put(view, "native", retained_out(wait.out));
-            Tcl_SetObjResult(interp, view);
+            Tcl_SetObjResult(interp, add_handle(state, VIEW, wait.out, NULL));
         }
     }
     for (Tcl_Size i = 0; i < count; ++i) {
@@ -131,19 +130,18 @@ cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (device == NULL || busy(interp, state) || limit_in(interp, objv[3], &limit) != TCL_OK) {
         return TCL_ERROR;
     }
-    Retained *retained;
-    if (retained_in(interp, objv[1], &retained) != TCL_OK || retained == NULL) {
-        return invalid(interp, "statistics takes a view of a load");
+    Handle *view = get_handle(interp, state, objv[1], VIEW);
+    if (view == NULL) {
+        return TCL_ERROR;
     }
     Arena arena = {0};
-    const Statistics statistics = {retained->view, arena_text(&arena, state, objv[2])};
+    const Statistics statistics = {view->pointer, arena_text(&arena, state, objv[2])};
     Wait wait = {.op = OP_STATISTICS, .subject = device->pointer, .argument = &statistics};
     int status = wait_for(interp, state, &wait, limit);
     if (status == TCL_OK) {
         Tcl_SetObjResult(interp, new_text(state, wait.out));
         bigip_text_free(wait.out);
     }
-    retained_release(retained);
     arena_free(&arena);
     return status;
 }
@@ -248,7 +246,6 @@ ownership(Tcl_Interp *interp, State *state, Handle *device, Operation op, Tcl_Ob
     }
     Arena arena = {0};
     Ownership ownership = {0};
-    Retained *expected = NULL;
     bigip_key **keys = NULL;
     Tcl_Size count = 0;
     int status = keys_in(interp, state, &arena, device->pointer, objv[1], &keys, &count);
@@ -263,8 +260,10 @@ ownership(Tcl_Interp *interp, State *state, Handle *device, Operation op, Tcl_Ob
                               &ownership.adoption.managed_count);
         }
         if (status == TCL_OK) {
-            status = retained_in(interp, objv[6], &expected);
-            ownership.adoption.expected = expected != NULL ? expected->view : NULL;
+            /* An empty value has no view. */
+            Handle *expected = Tcl_GetCharLength(objv[6]) > 0 ? get_handle(interp, state, objv[6], VIEW) : NULL;
+            status = expected == NULL && Tcl_GetCharLength(objv[6]) > 0 ? TCL_ERROR : TCL_OK;
+            ownership.adoption.expected = expected != NULL ? expected->pointer : NULL;
         }
     } else {
         ownership.adoption.actor = arena_text(&arena, state, objv[3]);
@@ -278,7 +277,6 @@ ownership(Tcl_Interp *interp, State *state, Handle *device, Operation op, Tcl_Ob
             bigip_claims_free(wait.out);
         }
     }
-    retained_release(expected);
     keys_free(keys, count);
     arena_free(&arena);
     return status;

@@ -7,6 +7,7 @@ package objects
 
 import (
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
 // GTM is an object of the kind gtm.
@@ -25,6 +26,48 @@ func (GTM) Kind() string { return KindGTM }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTM) Ref() Ref[GTM] { return Ref[GTM]{o.NativeKey()} }
 
+// GTMDatacenterProberFallback is a word of the method ProberFallback of [GTMDatacenter]. A device of a later version
+// can give another word.
+type GTMDatacenterProberFallback string
+
+// The words that the catalogue has.
+const (
+	GTMDatacenterProberFallbackAnyAvailable      GTMDatacenterProberFallback = "any-available"
+	GTMDatacenterProberFallbackInsideDatacenter  GTMDatacenterProberFallback = "inside-datacenter"
+	GTMDatacenterProberFallbackOutsideDatacenter GTMDatacenterProberFallback = "outside-datacenter"
+	GTMDatacenterProberFallbackPool              GTMDatacenterProberFallback = "pool"
+	GTMDatacenterProberFallbackNone              GTMDatacenterProberFallback = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMDatacenterProberFallback) Known() bool {
+	switch word {
+	case GTMDatacenterProberFallbackAnyAvailable, GTMDatacenterProberFallbackInsideDatacenter, GTMDatacenterProberFallbackOutsideDatacenter, GTMDatacenterProberFallbackPool, GTMDatacenterProberFallbackNone:
+		return true
+	}
+	return false
+}
+
+// GTMDatacenterProberPreference is a word of the method ProberPreference of [GTMDatacenter]. A device of a later version
+// can give another word.
+type GTMDatacenterProberPreference string
+
+// The words that the catalogue has.
+const (
+	GTMDatacenterProberPreferenceInsideDatacenter  GTMDatacenterProberPreference = "inside-datacenter"
+	GTMDatacenterProberPreferenceOutsideDatacenter GTMDatacenterProberPreference = "outside-datacenter"
+	GTMDatacenterProberPreferencePool              GTMDatacenterProberPreference = "pool"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMDatacenterProberPreference) Known() bool {
+	switch word {
+	case GTMDatacenterProberPreferenceInsideDatacenter, GTMDatacenterProberPreferenceOutsideDatacenter, GTMDatacenterProberPreferencePool:
+		return true
+	}
+	return false
+}
+
 // GTMDatacenter is an object of the kind gtm/datacenter.
 //
 // gtm/datacenter.
@@ -41,8 +84,13 @@ func (GTMDatacenter) Kind() string { return KindGTMDatacenter }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMDatacenter) Ref() Ref[GTMDatacenter] { return Ref[GTMDatacenter]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMDatacenter) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMDatacenter.AppService] with its state.
+func (o GTMDatacenter) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMDatacenter) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Contact returns contact. contact.
 func (o GTMDatacenter) Contact() (string, error) { return text(o.node, "contact") }
@@ -60,13 +108,44 @@ func (o GTMDatacenter) Enabled() (bool, error) { return flag(o.node, "enabled") 
 func (o GTMDatacenter) Location() (string, error) { return text(o.node, "location") }
 
 // ProberFallback returns prober-fallback. prober-fallback. Default: any-available.
-func (o GTMDatacenter) ProberFallback() (string, error) { return text(o.node, "prober-fallback") }
+func (o GTMDatacenter) ProberFallback() (GTMDatacenterProberFallback, error) {
+	return word[GTMDatacenterProberFallback](o.node, "prober-fallback")
+}
 
-// ProberPool returns prober-pool. prober-pool.
-func (o GTMDatacenter) ProberPool() (string, error) { return text(o.node, "prober-pool") }
+// ProberPoolLink returns the link of [GTMDatacenter.ProberPool] with its state.
+func (o GTMDatacenter) ProberPoolLink() Link[GTMProberPool] {
+	return linkOf[GTMProberPool](o.node, "prober-pool")
+}
+
+// ProberPool follows the link prober-pool. prober-pool.
+func (o GTMDatacenter) ProberPool() (GTMProberPool, error) { return o.ProberPoolLink().Get() }
 
 // ProberPreference returns prober-preference. prober-preference. Default: inside-datacenter.
-func (o GTMDatacenter) ProberPreference() (string, error) { return text(o.node, "prober-preference") }
+func (o GTMDatacenter) ProberPreference() (GTMDatacenterProberPreference, error) {
+	return word[GTMDatacenterProberPreference](o.node, "prober-preference")
+}
+
+// GTMDistributedAppDependencyLevel is a word of the method DependencyLevel of [GTMDistributedApp]. A device of a later version
+// can give another word.
+type GTMDistributedAppDependencyLevel string
+
+// The words that the catalogue has.
+const (
+	GTMDistributedAppDependencyLevelDatacenter GTMDistributedAppDependencyLevel = "datacenter"
+	GTMDistributedAppDependencyLevelLinkObject GTMDistributedAppDependencyLevel = "link"
+	GTMDistributedAppDependencyLevelNone       GTMDistributedAppDependencyLevel = "none"
+	GTMDistributedAppDependencyLevelServer     GTMDistributedAppDependencyLevel = "server"
+	GTMDistributedAppDependencyLevelWideip     GTMDistributedAppDependencyLevel = "wideip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMDistributedAppDependencyLevel) Known() bool {
+	switch word {
+	case GTMDistributedAppDependencyLevelDatacenter, GTMDistributedAppDependencyLevelLinkObject, GTMDistributedAppDependencyLevelNone, GTMDistributedAppDependencyLevelServer, GTMDistributedAppDependencyLevelWideip:
+		return true
+	}
+	return false
+}
 
 // GTMDistributedApp is an object of the kind gtm/distributed-app.
 //
@@ -84,17 +163,31 @@ func (GTMDistributedApp) Kind() string { return KindGTMDistributedApp }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMDistributedApp) Ref() Ref[GTMDistributedApp] { return Ref[GTMDistributedApp]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMDistributedApp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMDistributedApp.AppService] with its state.
+func (o GTMDistributedApp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMDistributedApp) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // DependencyLevel returns dependency-level. dependency-level. Default: none.
-func (o GTMDistributedApp) DependencyLevel() (string, error) { return text(o.node, "dependency-level") }
+func (o GTMDistributedApp) DependencyLevel() (GTMDistributedAppDependencyLevel, error) {
+	return word[GTMDistributedAppDependencyLevel](o.node, "dependency-level")
+}
 
 // Description returns description. description.
 func (o GTMDistributedApp) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMDistributedApp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMDistributedApp.TmPartition] with its state.
+func (o GTMDistributedApp) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMDistributedApp) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
 func (o GTMDistributedApp) PersistCIDRIpv4() (int64, error) {
@@ -107,10 +200,130 @@ func (o GTMDistributedApp) PersistCIDRIpv6() (int64, error) {
 }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMDistributedApp) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMDistributedApp) Persistence() (bool, error) { return flag(o.node, "persistence") }
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
 func (o GTMDistributedApp) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
+
+// GTMGlobalSettingsGeneralDomainNameCheck is a word of the method DomainNameCheck of [GTMGlobalSettingsGeneral]. A device of a later version
+// can give another word.
+type GTMGlobalSettingsGeneralDomainNameCheck string
+
+// The words that the catalogue has.
+const (
+	GTMGlobalSettingsGeneralDomainNameCheckAllowUnderscore GTMGlobalSettingsGeneralDomainNameCheck = "allow-underscore"
+	GTMGlobalSettingsGeneralDomainNameCheckNone            GTMGlobalSettingsGeneralDomainNameCheck = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMGlobalSettingsGeneralDomainNameCheck) Known() bool {
+	switch word {
+	case GTMGlobalSettingsGeneralDomainNameCheckAllowUnderscore, GTMGlobalSettingsGeneralDomainNameCheckNone:
+		return true
+	}
+	return false
+}
+
+// GTMGlobalSettingsGeneralAllowNxdomainOverride is a word of the method AllowNxdomainOverride of [GTMGlobalSettingsGeneral]. A device of a later version
+// can give another word.
+type GTMGlobalSettingsGeneralAllowNxdomainOverride string
+
+// The words that the catalogue has.
+const (
+	GTMGlobalSettingsGeneralAllowNxdomainOverrideEnable  GTMGlobalSettingsGeneralAllowNxdomainOverride = "enable"
+	GTMGlobalSettingsGeneralAllowNxdomainOverrideDisable GTMGlobalSettingsGeneralAllowNxdomainOverride = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMGlobalSettingsGeneralAllowNxdomainOverride) Known() bool {
+	switch word {
+	case GTMGlobalSettingsGeneralAllowNxdomainOverrideEnable, GTMGlobalSettingsGeneralAllowNxdomainOverrideDisable:
+		return true
+	}
+	return false
+}
+
+// GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes is a word of the method IgnoreLTMRateLimitModes of [GTMGlobalSettingsGeneral]. A device of a later version
+// can give another word.
+type GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes string
+
+// The words that the catalogue has.
+const (
+	GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesDestination             GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes = "destination"
+	GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesObject                  GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes = "object"
+	GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesObjectDestination       GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes = "object-destination"
+	GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesObjectSource            GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes = "object-source"
+	GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesObjectSourceDestination GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes = "object-source-destination"
+	GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesSource                  GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes = "source"
+	GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesSourceDestination       GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes = "source-destination"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes) Known() bool {
+	switch word {
+	case GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesDestination, GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesObject, GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesObjectDestination, GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesObjectSource, GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesObjectSourceDestination, GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesSource, GTMGlobalSettingsGeneralIgnoreLTMRateLimitModesSourceDestination:
+		return true
+	}
+	return false
+}
+
+// GTMGlobalSettingsGeneralIqueryCRLValidationDepth is a word of the method IqueryCRLValidationDepth of [GTMGlobalSettingsGeneral]. A device of a later version
+// can give another word.
+type GTMGlobalSettingsGeneralIqueryCRLValidationDepth string
+
+// The words that the catalogue has.
+const (
+	GTMGlobalSettingsGeneralIqueryCRLValidationDepthFull         GTMGlobalSettingsGeneralIqueryCRLValidationDepth = "full"
+	GTMGlobalSettingsGeneralIqueryCRLValidationDepthDeviceObject GTMGlobalSettingsGeneralIqueryCRLValidationDepth = "device"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMGlobalSettingsGeneralIqueryCRLValidationDepth) Known() bool {
+	switch word {
+	case GTMGlobalSettingsGeneralIqueryCRLValidationDepthFull, GTMGlobalSettingsGeneralIqueryCRLValidationDepthDeviceObject:
+		return true
+	}
+	return false
+}
+
+// GTMGlobalSettingsGeneralIqueryUseRevokedCerts is a word of the method IqueryUseRevokedCerts of [GTMGlobalSettingsGeneral]. A device of a later version
+// can give another word.
+type GTMGlobalSettingsGeneralIqueryUseRevokedCerts string
+
+// The words that the catalogue has.
+const (
+	GTMGlobalSettingsGeneralIqueryUseRevokedCertsNever    GTMGlobalSettingsGeneralIqueryUseRevokedCerts = "never"
+	GTMGlobalSettingsGeneralIqueryUseRevokedCertsExisting GTMGlobalSettingsGeneralIqueryUseRevokedCerts = "existing"
+	GTMGlobalSettingsGeneralIqueryUseRevokedCertsAlways   GTMGlobalSettingsGeneralIqueryUseRevokedCerts = "always"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMGlobalSettingsGeneralIqueryUseRevokedCerts) Known() bool {
+	switch word {
+	case GTMGlobalSettingsGeneralIqueryUseRevokedCertsNever, GTMGlobalSettingsGeneralIqueryUseRevokedCertsExisting, GTMGlobalSettingsGeneralIqueryUseRevokedCertsAlways:
+		return true
+	}
+	return false
+}
+
+// GTMGlobalSettingsGeneralNsec3TypesBitmapStrict is a word of the method Nsec3TypesBitmapStrict of [GTMGlobalSettingsGeneral]. A device of a later version
+// can give another word.
+type GTMGlobalSettingsGeneralNsec3TypesBitmapStrict string
+
+// The words that the catalogue has.
+const (
+	GTMGlobalSettingsGeneralNsec3TypesBitmapStrictEnable  GTMGlobalSettingsGeneralNsec3TypesBitmapStrict = "enable"
+	GTMGlobalSettingsGeneralNsec3TypesBitmapStrictDisable GTMGlobalSettingsGeneralNsec3TypesBitmapStrict = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMGlobalSettingsGeneralNsec3TypesBitmapStrict) Known() bool {
+	switch word {
+	case GTMGlobalSettingsGeneralNsec3TypesBitmapStrictEnable, GTMGlobalSettingsGeneralNsec3TypesBitmapStrictDisable:
+		return true
+	}
+	return false
+}
 
 // GTMGlobalSettingsGeneral is an object of the kind gtm/global-settings/general.
 //
@@ -131,8 +344,8 @@ func (o GTMGlobalSettingsGeneral) Ref() Ref[GTMGlobalSettingsGeneral] {
 }
 
 // AutoDiscovery returns auto-discovery. auto-discovery. Default: yes.
-func (o GTMGlobalSettingsGeneral) AutoDiscovery() (string, error) {
-	return text(o.node, "auto-discovery")
+func (o GTMGlobalSettingsGeneral) AutoDiscovery() (bool, error) {
+	return flag(o.node, "auto-discovery")
 }
 
 // AutoDiscoveryInterval returns auto-discovery-interval. auto-discovery-interval. Default: 30.
@@ -146,18 +359,18 @@ func (o GTMGlobalSettingsGeneral) AutomaticConfigurationSaveTimeout() (int64, er
 }
 
 // CacheLdnsServers returns cache-ldns-servers. cache-ldns-servers. Default: yes.
-func (o GTMGlobalSettingsGeneral) CacheLdnsServers() (string, error) {
-	return text(o.node, "cache-ldns-servers")
+func (o GTMGlobalSettingsGeneral) CacheLdnsServers() (bool, error) {
+	return flag(o.node, "cache-ldns-servers")
 }
 
 // DomainNameCheck returns domain-name-check. domain-name-check. Default: allow-underscore.
-func (o GTMGlobalSettingsGeneral) DomainNameCheck() (string, error) {
-	return text(o.node, "domain-name-check")
+func (o GTMGlobalSettingsGeneral) DomainNameCheck() (GTMGlobalSettingsGeneralDomainNameCheck, error) {
+	return word[GTMGlobalSettingsGeneralDomainNameCheck](o.node, "domain-name-check")
 }
 
 // DrainPersistentRequests returns drain-persistent-requests. drain-persistent-requests. Default: yes.
-func (o GTMGlobalSettingsGeneral) DrainPersistentRequests() (string, error) {
-	return text(o.node, "drain-persistent-requests")
+func (o GTMGlobalSettingsGeneral) DrainPersistentRequests() (bool, error) {
+	return flag(o.node, "drain-persistent-requests")
 }
 
 // ForwardStatus returns forward-status. forward-status. Default: disabled.
@@ -166,8 +379,8 @@ func (o GTMGlobalSettingsGeneral) ForwardStatus() (string, error) {
 }
 
 // GTMSetsRecursion returns gtm-sets-recursion. gtm-sets-recursion. Default: no.
-func (o GTMGlobalSettingsGeneral) GTMSetsRecursion() (string, error) {
-	return text(o.node, "gtm-sets-recursion")
+func (o GTMGlobalSettingsGeneral) GTMSetsRecursion() (bool, error) {
+	return flag(o.node, "gtm-sets-recursion")
 }
 
 // HeartbeatInterval returns heartbeat-interval. heartbeat-interval. Default: 10.
@@ -176,8 +389,8 @@ func (o GTMGlobalSettingsGeneral) HeartbeatInterval() (int64, error) {
 }
 
 // MonitorDisabledObjects returns monitor-disabled-objects. monitor-disabled-objects. Default: no.
-func (o GTMGlobalSettingsGeneral) MonitorDisabledObjects() (string, error) {
-	return text(o.node, "monitor-disabled-objects")
+func (o GTMGlobalSettingsGeneral) MonitorDisabledObjects() (bool, error) {
+	return flag(o.node, "monitor-disabled-objects")
 }
 
 // NethsmTimeout returns nethsm-timeout. nethsm-timeout. Default: 20.
@@ -185,8 +398,13 @@ func (o GTMGlobalSettingsGeneral) NethsmTimeout() (int64, error) {
 	return integer(o.node, "nethsm-timeout")
 }
 
-// PeerLeader returns peer-leader. peer-leader.
-func (o GTMGlobalSettingsGeneral) PeerLeader() (string, error) { return text(o.node, "peer-leader") }
+// PeerLeaderLink returns the link of [GTMGlobalSettingsGeneral.PeerLeader] with its state.
+func (o GTMGlobalSettingsGeneral) PeerLeaderLink() Link[GTMServer] {
+	return linkOf[GTMServer](o.node, "peer-leader")
+}
+
+// PeerLeader follows the link peer-leader. peer-leader.
+func (o GTMGlobalSettingsGeneral) PeerLeader() (GTMServer, error) { return o.PeerLeaderLink().Get() }
 
 // SendWildcardRrs returns send-wildcard-rrs. send-wildcard-rrs. Default: disabled.
 func (o GTMGlobalSettingsGeneral) SendWildcardRrs() (string, error) {
@@ -204,8 +422,8 @@ func (o GTMGlobalSettingsGeneral) StaticPersistCIDRIpv6() (int64, error) {
 }
 
 // Synchronization returns synchronization. synchronization. Default: no.
-func (o GTMGlobalSettingsGeneral) Synchronization() (string, error) {
-	return text(o.node, "synchronization")
+func (o GTMGlobalSettingsGeneral) Synchronization() (bool, error) {
+	return flag(o.node, "synchronization")
 }
 
 // SynchronizationGroupName returns synchronization-group-name. synchronization-group-name. Default: default.
@@ -224,8 +442,8 @@ func (o GTMGlobalSettingsGeneral) SynchronizationTimeout() (int64, error) {
 }
 
 // SynchronizeZoneFiles returns synchronize-zone-files. synchronize-zone-files. Default: no.
-func (o GTMGlobalSettingsGeneral) SynchronizeZoneFiles() (string, error) {
-	return text(o.node, "synchronize-zone-files")
+func (o GTMGlobalSettingsGeneral) SynchronizeZoneFiles() (bool, error) {
+	return flag(o.node, "synchronize-zone-files")
 }
 
 // SynchronizeZoneFilesTimeout returns synchronize-zone-files-timeout. synchronize-zone-files-timeout. Default: 300.
@@ -234,8 +452,101 @@ func (o GTMGlobalSettingsGeneral) SynchronizeZoneFilesTimeout() (int64, error) {
 }
 
 // VirtualsDependOnServerState returns virtuals-depend-on-server-state. virtuals-depend-on-server-state. Default: yes.
-func (o GTMGlobalSettingsGeneral) VirtualsDependOnServerState() (string, error) {
-	return text(o.node, "virtuals-depend-on-server-state")
+func (o GTMGlobalSettingsGeneral) VirtualsDependOnServerState() (bool, error) {
+	return flag(o.node, "virtuals-depend-on-server-state")
+}
+
+// AllowNxdomainOverride returns allow-nxdomain-override. allow-nxdomain-override.
+func (o GTMGlobalSettingsGeneral) AllowNxdomainOverride() (GTMGlobalSettingsGeneralAllowNxdomainOverride, error) {
+	return word[GTMGlobalSettingsGeneralAllowNxdomainOverride](o.node, "allow-nxdomain-override")
+}
+
+// IgnoreLTMRateLimitModes returns ignore-ltm-rate-limit-modes. ignore-ltm-rate-limit-modes.
+func (o GTMGlobalSettingsGeneral) IgnoreLTMRateLimitModes() ([]GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes, error) {
+	return list(o.node, "ignore-ltm-rate-limit-modes", asWord[GTMGlobalSettingsGeneralIgnoreLTMRateLimitModes])
+}
+
+// IqueryCipherList returns iquery-cipher-list. iquery-cipher-list.
+func (o GTMGlobalSettingsGeneral) IqueryCipherList() (string, error) {
+	return text(o.node, "iquery-cipher-list")
+}
+
+// IqueryCRLValidationDepth returns iquery-crl-validation-depth. iquery-crl-validation-depth.
+func (o GTMGlobalSettingsGeneral) IqueryCRLValidationDepth() (GTMGlobalSettingsGeneralIqueryCRLValidationDepth, error) {
+	return word[GTMGlobalSettingsGeneralIqueryCRLValidationDepth](o.node, "iquery-crl-validation-depth")
+}
+
+// IqueryMinimumTLSVersion returns iquery-minimum-tls-version. iquery-minimum-tls-version.
+func (o GTMGlobalSettingsGeneral) IqueryMinimumTLSVersion() (string, error) {
+	return text(o.node, "iquery-minimum-tls-version")
+}
+
+// IqueryReverifyOnCRLBecomingActive returns iquery-reverify-on-crl-becoming-active. iquery-reverify-on-crl-becoming-active.
+func (o GTMGlobalSettingsGeneral) IqueryReverifyOnCRLBecomingActive() (bool, error) {
+	return flag(o.node, "iquery-reverify-on-crl-becoming-active")
+}
+
+// IqueryReverifyOnCRLExpiring returns iquery-reverify-on-crl-expiring. iquery-reverify-on-crl-expiring.
+func (o GTMGlobalSettingsGeneral) IqueryReverifyOnCRLExpiring() (bool, error) {
+	return flag(o.node, "iquery-reverify-on-crl-expiring")
+}
+
+// IqueryReverifyOnCRLFileUpdate returns iquery-reverify-on-crl-file-update. iquery-reverify-on-crl-file-update.
+func (o GTMGlobalSettingsGeneral) IqueryReverifyOnCRLFileUpdate() (bool, error) {
+	return flag(o.node, "iquery-reverify-on-crl-file-update")
+}
+
+// IqueryUseExpiredCRLs returns iquery-use-expired-crls. iquery-use-expired-crls.
+func (o GTMGlobalSettingsGeneral) IqueryUseExpiredCRLs() (bool, error) {
+	return flag(o.node, "iquery-use-expired-crls")
+}
+
+// IqueryUseNotYetActiveCRLs returns iquery-use-not-yet-active-crls. iquery-use-not-yet-active-crls.
+func (o GTMGlobalSettingsGeneral) IqueryUseNotYetActiveCRLs() (bool, error) {
+	return flag(o.node, "iquery-use-not-yet-active-crls")
+}
+
+// IqueryUseRevokedCerts returns iquery-use-revoked-certs. iquery-use-revoked-certs.
+func (o GTMGlobalSettingsGeneral) IqueryUseRevokedCerts() (GTMGlobalSettingsGeneralIqueryUseRevokedCerts, error) {
+	return word[GTMGlobalSettingsGeneralIqueryUseRevokedCerts](o.node, "iquery-use-revoked-certs")
+}
+
+// Nsec3TypesBitmapStrict returns nsec3-types-bitmap-strict. nsec3-types-bitmap-strict.
+func (o GTMGlobalSettingsGeneral) Nsec3TypesBitmapStrict() (GTMGlobalSettingsGeneralNsec3TypesBitmapStrict, error) {
+	return word[GTMGlobalSettingsGeneralNsec3TypesBitmapStrict](o.node, "nsec3-types-bitmap-strict")
+}
+
+// TopologyAllowZeroScores returns topology-allow-zero-scores. topology-allow-zero-scores.
+func (o GTMGlobalSettingsGeneral) TopologyAllowZeroScores() (bool, error) {
+	return flag(o.node, "topology-allow-zero-scores")
+}
+
+// WideipZoneNameserver returns wideip-zone-nameserver. wideip-zone-nameserver.
+func (o GTMGlobalSettingsGeneral) WideipZoneNameserver() (string, error) {
+	return text(o.node, "wideip-zone-nameserver")
+}
+
+// GTMGlobalSettingsLoadBalancingFailureRcode is a word of the method FailureRcode of [GTMGlobalSettingsLoadBalancing]. A device of a later version
+// can give another word.
+type GTMGlobalSettingsLoadBalancingFailureRcode string
+
+// The words that the catalogue has.
+const (
+	GTMGlobalSettingsLoadBalancingFailureRcodeNoerror  GTMGlobalSettingsLoadBalancingFailureRcode = "noerror"
+	GTMGlobalSettingsLoadBalancingFailureRcodeFormerr  GTMGlobalSettingsLoadBalancingFailureRcode = "formerr"
+	GTMGlobalSettingsLoadBalancingFailureRcodeServfail GTMGlobalSettingsLoadBalancingFailureRcode = "servfail"
+	GTMGlobalSettingsLoadBalancingFailureRcodeNxdomain GTMGlobalSettingsLoadBalancingFailureRcode = "nxdomain"
+	GTMGlobalSettingsLoadBalancingFailureRcodeNotimpl  GTMGlobalSettingsLoadBalancingFailureRcode = "notimpl"
+	GTMGlobalSettingsLoadBalancingFailureRcodeRefused  GTMGlobalSettingsLoadBalancingFailureRcode = "refused"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMGlobalSettingsLoadBalancingFailureRcode) Known() bool {
+	switch word {
+	case GTMGlobalSettingsLoadBalancingFailureRcodeNoerror, GTMGlobalSettingsLoadBalancingFailureRcodeFormerr, GTMGlobalSettingsLoadBalancingFailureRcodeServfail, GTMGlobalSettingsLoadBalancingFailureRcodeNxdomain, GTMGlobalSettingsLoadBalancingFailureRcodeNotimpl, GTMGlobalSettingsLoadBalancingFailureRcodeRefused:
+		return true
+	}
+	return false
 }
 
 // GTMGlobalSettingsLoadBalancing is an object of the kind gtm/global-settings/load-balancing.
@@ -257,13 +568,13 @@ func (o GTMGlobalSettingsLoadBalancing) Ref() Ref[GTMGlobalSettingsLoadBalancing
 }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMGlobalSettingsLoadBalancing) FailureRcode() (string, error) {
-	return text(o.node, "failure-rcode")
+func (o GTMGlobalSettingsLoadBalancing) FailureRcode() (GTMGlobalSettingsLoadBalancingFailureRcode, error) {
+	return word[GTMGlobalSettingsLoadBalancingFailureRcode](o.node, "failure-rcode")
 }
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMGlobalSettingsLoadBalancing) FailureRcodeResponse() (string, error) {
-	return text(o.node, "failure-rcode-response")
+func (o GTMGlobalSettingsLoadBalancing) FailureRcodeResponse() (bool, error) {
+	return flag(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
@@ -272,8 +583,8 @@ func (o GTMGlobalSettingsLoadBalancing) FailureRcodeTTL() (int64, error) {
 }
 
 // IgnorePathTTL returns ignore-path-ttl. ignore-path-ttl. Default: no.
-func (o GTMGlobalSettingsLoadBalancing) IgnorePathTTL() (string, error) {
-	return text(o.node, "ignore-path-ttl")
+func (o GTMGlobalSettingsLoadBalancing) IgnorePathTTL() (bool, error) {
+	return flag(o.node, "ignore-path-ttl")
 }
 
 // QosFactorBps returns qos-factor-bps. qos-factor-bps. Default: 1000000.
@@ -322,8 +633,8 @@ func (o GTMGlobalSettingsLoadBalancing) QosFactorVsScore() (int64, error) {
 }
 
 // RespectFallbackDependency returns respect-fallback-dependency. respect-fallback-dependency. Default: no.
-func (o GTMGlobalSettingsLoadBalancing) RespectFallbackDependency() (string, error) {
-	return text(o.node, "respect-fallback-dependency")
+func (o GTMGlobalSettingsLoadBalancing) RespectFallbackDependency() (bool, error) {
+	return flag(o.node, "respect-fallback-dependency")
 }
 
 // TopologyAllowZeroScores returns topology-allow-zero-scores. topology-allow-zero-scores. Default: yes.
@@ -332,13 +643,40 @@ func (o GTMGlobalSettingsLoadBalancing) TopologyAllowZeroScores() (string, error
 }
 
 // TopologyLongestMatch returns topology-longest-match. topology-longest-match. Default: yes.
-func (o GTMGlobalSettingsLoadBalancing) TopologyLongestMatch() (string, error) {
-	return text(o.node, "topology-longest-match")
+func (o GTMGlobalSettingsLoadBalancing) TopologyLongestMatch() (bool, error) {
+	return flag(o.node, "topology-longest-match")
 }
 
 // VerifyVsAvailability returns verify-vs-availability. verify-vs-availability. Default: yes.
-func (o GTMGlobalSettingsLoadBalancing) VerifyVsAvailability() (string, error) {
-	return text(o.node, "verify-vs-availability")
+func (o GTMGlobalSettingsLoadBalancing) VerifyVsAvailability() (bool, error) {
+	return flag(o.node, "verify-vs-availability")
+}
+
+// TopologyPreferEdns0ClientSubnet returns topology-prefer-edns0-client-subnet. topology-prefer-edns0-client-subnet.
+func (o GTMGlobalSettingsLoadBalancing) TopologyPreferEdns0ClientSubnet() (bool, error) {
+	return flag(o.node, "topology-prefer-edns0-client-subnet")
+}
+
+// GTMGlobalSettingsMetricsMetricsCollectionProtocols is a word of the method MetricsCollectionProtocols of [GTMGlobalSettingsMetrics]. A device of a later version
+// can give another word.
+type GTMGlobalSettingsMetricsMetricsCollectionProtocols string
+
+// The words that the catalogue has.
+const (
+	GTMGlobalSettingsMetricsMetricsCollectionProtocolsDNSDot GTMGlobalSettingsMetricsMetricsCollectionProtocols = "dns-dot"
+	GTMGlobalSettingsMetricsMetricsCollectionProtocolsDNSRev GTMGlobalSettingsMetricsMetricsCollectionProtocols = "dns-rev"
+	GTMGlobalSettingsMetricsMetricsCollectionProtocolsICMP   GTMGlobalSettingsMetricsMetricsCollectionProtocols = "icmp"
+	GTMGlobalSettingsMetricsMetricsCollectionProtocolsTCP    GTMGlobalSettingsMetricsMetricsCollectionProtocols = "tcp"
+	GTMGlobalSettingsMetricsMetricsCollectionProtocolsUDP    GTMGlobalSettingsMetricsMetricsCollectionProtocols = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMGlobalSettingsMetricsMetricsCollectionProtocols) Known() bool {
+	switch word {
+	case GTMGlobalSettingsMetricsMetricsCollectionProtocolsDNSDot, GTMGlobalSettingsMetricsMetricsCollectionProtocolsDNSRev, GTMGlobalSettingsMetricsMetricsCollectionProtocolsICMP, GTMGlobalSettingsMetricsMetricsCollectionProtocolsTCP, GTMGlobalSettingsMetricsMetricsCollectionProtocolsUDP:
+		return true
+	}
+	return false
 }
 
 // GTMGlobalSettingsMetrics is an object of the kind gtm/global-settings/metrics.
@@ -408,8 +746,8 @@ func (o GTMGlobalSettingsMetrics) MetricsCaching() (int64, error) {
 }
 
 // MetricsCollectionProtocols returns metrics-collection-protocols. metrics-collection-protocols. Default: icmp.
-func (o GTMGlobalSettingsMetrics) MetricsCollectionProtocols() (string, error) {
-	return text(o.node, "metrics-collection-protocols")
+func (o GTMGlobalSettingsMetrics) MetricsCollectionProtocols() ([]GTMGlobalSettingsMetricsMetricsCollectionProtocols, error) {
+	return list(o.node, "metrics-collection-protocols", asWord[GTMGlobalSettingsMetricsMetricsCollectionProtocols])
 }
 
 // PathTTL returns path-ttl. path-ttl. Default: 2400.
@@ -439,8 +777,8 @@ func (o GTMGlobalSettingsMetricsExclusions) Ref() Ref[GTMGlobalSettingsMetricsEx
 }
 
 // Addresses returns addresses. addresses.
-func (o GTMGlobalSettingsMetricsExclusions) Addresses() (string, error) {
-	return text(o.node, "addresses")
+func (o GTMGlobalSettingsMetricsExclusions) Addresses() ([]ValueOrText[model.Address], error) {
+	return list(o.node, "addresses", orText(model.ParseAddress))
 }
 
 // GTMIquery is an object of the kind gtm/iquery.
@@ -475,6 +813,25 @@ func (GTMLdns) Kind() string { return KindGTMLdns }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMLdns) Ref() Ref[GTMLdns] { return Ref[GTMLdns]{o.NativeKey()} }
 
+// GTMLinkWeighting is a word of the method Weighting of [GTMLink]. A device of a later version
+// can give another word.
+type GTMLinkWeighting string
+
+// The words that the catalogue has.
+const (
+	GTMLinkWeightingPrice GTMLinkWeighting = "price"
+	GTMLinkWeightingRatio GTMLinkWeighting = "ratio"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMLinkWeighting) Known() bool {
+	switch word {
+	case GTMLinkWeightingPrice, GTMLinkWeightingRatio:
+		return true
+	}
+	return false
+}
+
 // GTMLink is an object of the kind gtm/link.
 //
 // gtm/link.
@@ -491,14 +848,24 @@ func (GTMLink) Kind() string { return KindGTMLink }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMLink) Ref() Ref[GTMLink] { return Ref[GTMLink]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMLink) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMLink.AppService] with its state.
+func (o GTMLink) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMLink) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CostSegments returns cost-segments. cost-segments.
 func (o GTMLink) CostSegments() (string, error) { return text(o.node, "cost-segments") }
 
-// Datacenter returns datacenter. datacenter.
-func (o GTMLink) Datacenter() (string, error) { return text(o.node, "datacenter") }
+// DatacenterLink returns the link of [GTMLink.Datacenter] with its state.
+func (o GTMLink) DatacenterLink() Link[GTMDatacenter] {
+	return linkOf[GTMDatacenter](o.node, "datacenter")
+}
+
+// Datacenter follows the link datacenter. datacenter.
+func (o GTMLink) Datacenter() (GTMDatacenter, error) { return o.DatacenterLink().Get() }
 
 // Description returns description. description.
 func (o GTMLink) Description() (string, error) { return text(o.node, "description") }
@@ -507,7 +874,7 @@ func (o GTMLink) Description() (string, error) { return text(o.node, "descriptio
 func (o GTMLink) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // DuplexBilling returns duplex-billing. duplex-billing. Default: enabled.
-func (o GTMLink) DuplexBilling() (string, error) { return text(o.node, "duplex-billing") }
+func (o GTMLink) DuplexBilling() (bool, error) { return flag(o.node, "duplex-billing") }
 
 // Enabled returns enabled. enabled. Default: true.
 func (o GTMLink) Enabled() (bool, error) { return flag(o.node, "enabled") }
@@ -516,8 +883,8 @@ func (o GTMLink) Enabled() (bool, error) { return flag(o.node, "enabled") }
 func (o GTMLink) LimitMaxInboundBps() (int64, error) { return integer(o.node, "limit-max-inbound-bps") }
 
 // LimitMaxInboundBpsStatus returns limit-max-inbound-bps-status. limit-max-inbound-bps-status. Default: disabled.
-func (o GTMLink) LimitMaxInboundBpsStatus() (string, error) {
-	return text(o.node, "limit-max-inbound-bps-status")
+func (o GTMLink) LimitMaxInboundBpsStatus() (bool, error) {
+	return flag(o.node, "limit-max-inbound-bps-status")
 }
 
 // LimitMaxOutboundBps returns limit-max-outbound-bps. limit-max-outbound-bps.
@@ -526,23 +893,23 @@ func (o GTMLink) LimitMaxOutboundBps() (int64, error) {
 }
 
 // LimitMaxOutboundBpsStatus returns limit-max-outbound-bps-status. limit-max-outbound-bps-status. Default: disabled.
-func (o GTMLink) LimitMaxOutboundBpsStatus() (string, error) {
-	return text(o.node, "limit-max-outbound-bps-status")
+func (o GTMLink) LimitMaxOutboundBpsStatus() (bool, error) {
+	return flag(o.node, "limit-max-outbound-bps-status")
 }
 
 // LimitMaxTotalBps returns limit-max-total-bps. limit-max-total-bps.
 func (o GTMLink) LimitMaxTotalBps() (int64, error) { return integer(o.node, "limit-max-total-bps") }
 
 // LimitMaxTotalBpsStatus returns limit-max-total-bps-status. limit-max-total-bps-status. Default: disabled.
-func (o GTMLink) LimitMaxTotalBpsStatus() (string, error) {
-	return text(o.node, "limit-max-total-bps-status")
+func (o GTMLink) LimitMaxTotalBpsStatus() (bool, error) {
+	return flag(o.node, "limit-max-total-bps-status")
 }
 
 // LinkRatio returns link-ratio. link-ratio. Default: 1.
 func (o GTMLink) LinkRatio() (int64, error) { return integer(o.node, "link-ratio") }
 
 // Monitor returns monitor. monitor.
-func (o GTMLink) Monitor() (string, error) { return text(o.node, "monitor") }
+func (o GTMLink) Monitor() (MonitorRule, error) { return monitorRule(o.node, "monitor") }
 
 // PrepaidSegment returns prepaid-segment. prepaid-segment.
 func (o GTMLink) PrepaidSegment() (int64, error) { return integer(o.node, "prepaid-segment") }
@@ -551,10 +918,77 @@ func (o GTMLink) PrepaidSegment() (int64, error) { return integer(o.node, "prepa
 func (o GTMLink) ServiceProvider() (string, error) { return text(o.node, "service-provider") }
 
 // UplinkAddress returns uplink-address. uplink-address.
-func (o GTMLink) UplinkAddress() (string, error) { return text(o.node, "uplink-address") }
+func (o GTMLink) UplinkAddress() (model.Address, error) { return address(o.node, "uplink-address") }
 
 // Weighting returns weighting. weighting. Default: ratio.
-func (o GTMLink) Weighting() (string, error) { return text(o.node, "weighting") }
+func (o GTMLink) Weighting() (GTMLinkWeighting, error) {
+	return word[GTMLinkWeighting](o.node, "weighting")
+}
+
+// Min returns min. min.
+func (o GTMLink) Min() (int64, error) { return integer(o.node, "min") }
+
+// Of returns of. of.
+func (o GTMLink) Of() ([]string, error) { return list(o.node, "of", asWord[string]) }
+
+// GTMListenerAutoLasthop is a word of the method AutoLasthop of [GTMListener]. A device of a later version
+// can give another word.
+type GTMListenerAutoLasthop string
+
+// The words that the catalogue has.
+const (
+	GTMListenerAutoLasthopDefault  GTMListenerAutoLasthop = "default"
+	GTMListenerAutoLasthopEnabled  GTMListenerAutoLasthop = "enabled"
+	GTMListenerAutoLasthopDisabled GTMListenerAutoLasthop = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerAutoLasthop) Known() bool {
+	switch word {
+	case GTMListenerAutoLasthopDefault, GTMListenerAutoLasthopEnabled, GTMListenerAutoLasthopDisabled:
+		return true
+	}
+	return false
+}
+
+// GTMListenerIPProtocol is a word of the method IPProtocol of [GTMListener]. A device of a later version
+// can give another word.
+type GTMListenerIPProtocol string
+
+// The words that the catalogue has.
+const (
+	GTMListenerIPProtocolTCP GTMListenerIPProtocol = "tcp"
+	GTMListenerIPProtocolUDP GTMListenerIPProtocol = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerIPProtocol) Known() bool {
+	switch word {
+	case GTMListenerIPProtocolTCP, GTMListenerIPProtocolUDP:
+		return true
+	}
+	return false
+}
+
+// GTMListenerSourcePort is a word of the method SourcePort of [GTMListener]. A device of a later version
+// can give another word.
+type GTMListenerSourcePort string
+
+// The words that the catalogue has.
+const (
+	GTMListenerSourcePortChangeObject   GTMListenerSourcePort = "change"
+	GTMListenerSourcePortPreserve       GTMListenerSourcePort = "preserve"
+	GTMListenerSourcePortPreserveStrict GTMListenerSourcePort = "preserve-strict"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerSourcePort) Known() bool {
+	switch word {
+	case GTMListenerSourcePortChangeObject, GTMListenerSourcePortPreserve, GTMListenerSourcePortPreserveStrict:
+		return true
+	}
+	return false
+}
 
 // GTMListener is an object of the kind gtm/listener.
 //
@@ -573,16 +1007,23 @@ func (GTMListener) Kind() string { return KindGTMListener }
 func (o GTMListener) Ref() Ref[GTMListener] { return Ref[GTMListener]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o GTMListener) Address() (string, error) { return text(o.node, "address") }
+func (o GTMListener) Address() (model.Address, error) { return address(o.node, "address") }
 
 // Advertise returns advertise. advertise.
-func (o GTMListener) Advertise() (string, error) { return text(o.node, "advertise") }
+func (o GTMListener) Advertise() (bool, error) { return flag(o.node, "advertise") }
 
-// AppService returns app-service. app-service.
-func (o GTMListener) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMListener.AppService] with its state.
+func (o GTMListener) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMListener) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AutoLasthop returns auto-lasthop. auto-lasthop. Default: default.
-func (o GTMListener) AutoLasthop() (string, error) { return text(o.node, "auto-lasthop") }
+func (o GTMListener) AutoLasthop() (GTMListenerAutoLasthop, error) {
+	return word[GTMListenerAutoLasthop](o.node, "auto-lasthop")
+}
 
 // Description returns description. description.
 func (o GTMListener) Description() (string, error) { return text(o.node, "description") }
@@ -593,37 +1034,55 @@ func (o GTMListener) Disabled() (bool, error) { return flag(o.node, "disabled") 
 // Enabled returns enabled. enabled. Default: true.
 func (o GTMListener) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
-// FallbackPersistence returns fallback-persistence. fallback-persistence.
-func (o GTMListener) FallbackPersistence() (string, error) {
-	return text(o.node, "fallback-persistence")
+// FallbackPersistenceLink returns the link of [GTMListener.FallbackPersistence] with its state.
+func (o GTMListener) FallbackPersistenceLink() Link[Object] {
+	return linkOf[Object](o.node, "fallback-persistence")
 }
 
-// IPProtocol returns ip-protocol. ip-protocol.
-func (o GTMListener) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
+// FallbackPersistence follows the link fallback-persistence. fallback-persistence.
+func (o GTMListener) FallbackPersistence() (Object, error) { return o.FallbackPersistenceLink().Get() }
 
-// LastHopPool returns last-hop-pool. last-hop-pool.
-func (o GTMListener) LastHopPool() (string, error) { return text(o.node, "last-hop-pool") }
+// IPProtocol returns ip-protocol. ip-protocol.
+func (o GTMListener) IPProtocol() (GTMListenerIPProtocol, error) {
+	return word[GTMListenerIPProtocol](o.node, "ip-protocol")
+}
+
+// LastHopPoolLink returns the link of [GTMListener.LastHopPool] with its state.
+func (o GTMListener) LastHopPoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "last-hop-pool") }
+
+// LastHopPool follows the link last-hop-pool. last-hop-pool.
+func (o GTMListener) LastHopPool() (LTMPool, error) { return o.LastHopPoolLink().Get() }
 
 // Mask returns mask. mask. Default: ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff.
-func (o GTMListener) Mask() (string, error) { return text(o.node, "mask") }
+func (o GTMListener) Mask() (model.Address, error) { return address(o.node, "mask") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMListener) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMListener.TmPartition] with its state.
+func (o GTMListener) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Pool returns pool. pool.
-func (o GTMListener) Pool() (string, error) { return text(o.node, "pool") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMListener) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PoolLink returns the link of [GTMListener.Pool] with its state.
+func (o GTMListener) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o GTMListener) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // Port returns port. port.
 func (o GTMListener) Port() (int64, error) { return integer(o.node, "port") }
 
 // SourcePort returns source-port. source-port. Default: preserve.
-func (o GTMListener) SourcePort() (string, error) { return text(o.node, "source-port") }
+func (o GTMListener) SourcePort() (GTMListenerSourcePort, error) {
+	return word[GTMListenerSourcePort](o.node, "source-port")
+}
 
 // TranslateAddress returns translate-address. translate-address. Default: enabled.
-func (o GTMListener) TranslateAddress() (string, error) { return text(o.node, "translate-address") }
+func (o GTMListener) TranslateAddress() (bool, error) { return flag(o.node, "translate-address") }
 
 // TranslatePort returns translate-port. translate-port. Default: enabled.
-func (o GTMListener) TranslatePort() (string, error) { return text(o.node, "translate-port") }
+func (o GTMListener) TranslatePort() (bool, error) { return flag(o.node, "translate-port") }
 
 // VLANsDisabled returns vlans-disabled. vlans-disabled.
 func (o GTMListener) VLANsDisabled() (bool, error) { return flag(o.node, "vlans-disabled") }
@@ -638,15 +1097,52 @@ func (o GTMListener) Profiles() (string, error) { return text(o.node, "profiles"
 func (o GTMListener) Rules() Links[LTMRule] { return linksOf[LTMRule](o.node, "rules", "") }
 
 // VLANs follows the links vlans. vlans.
-func (o GTMListener) VLANs() Links[NetTunnelsTunnel] {
-	return linksOf[NetTunnelsTunnel](o.node, "vlans", "")
+func (o GTMListener) VLANs() Links[Object] { return linksOf[Object](o.node, "vlans", "") }
+
+// GTMListenerDohProxyAutoLasthop is a word of the method AutoLasthop of [GTMListenerDohProxy]. A device of a later version
+// can give another word.
+type GTMListenerDohProxyAutoLasthop string
+
+// The words that the catalogue has.
+const (
+	GTMListenerDohProxyAutoLasthopDefault  GTMListenerDohProxyAutoLasthop = "default"
+	GTMListenerDohProxyAutoLasthopEnabled  GTMListenerDohProxyAutoLasthop = "enabled"
+	GTMListenerDohProxyAutoLasthopDisabled GTMListenerDohProxyAutoLasthop = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerDohProxyAutoLasthop) Known() bool {
+	switch word {
+	case GTMListenerDohProxyAutoLasthopDefault, GTMListenerDohProxyAutoLasthopEnabled, GTMListenerDohProxyAutoLasthopDisabled:
+		return true
+	}
+	return false
+}
+
+// GTMListenerDohProxySourcePort is a word of the method SourcePort of [GTMListenerDohProxy]. A device of a later version
+// can give another word.
+type GTMListenerDohProxySourcePort string
+
+// The words that the catalogue has.
+const (
+	GTMListenerDohProxySourcePortChangeObject GTMListenerDohProxySourcePort = "change"
+	GTMListenerDohProxySourcePortPreserve     GTMListenerDohProxySourcePort = "preserve"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerDohProxySourcePort) Known() bool {
+	switch word {
+	case GTMListenerDohProxySourcePortChangeObject, GTMListenerDohProxySourcePortPreserve:
+		return true
+	}
+	return false
 }
 
 // GTMListenerDohProxy is an object of the kind gtm/listener-doh-proxy.
 //
 // gtm/listener-doh-proxy.
 //
-// Kind gtm/listener-doh-proxy. Access: refer.
+// Kind gtm/listener-doh-proxy. Access: read.
 type GTMListenerDohProxy struct{ node }
 
 // KindGTMListenerDohProxy is the kind of [GTMListenerDohProxy], for a load.
@@ -660,11 +1156,112 @@ func (o GTMListenerDohProxy) Ref() Ref[GTMListenerDohProxy] {
 	return Ref[GTMListenerDohProxy]{o.NativeKey()}
 }
 
+// Address returns address. address.
+func (o GTMListenerDohProxy) Address() (model.Address, error) { return address(o.node, "address") }
+
+// Advertise returns advertise. advertise.
+func (o GTMListenerDohProxy) Advertise() (bool, error) { return flag(o.node, "advertise") }
+
+// AppServiceLink returns the link of [GTMListenerDohProxy.AppService] with its state.
+func (o GTMListenerDohProxy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMListenerDohProxy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AutoLasthop returns auto-lasthop. auto-lasthop.
+func (o GTMListenerDohProxy) AutoLasthop() (GTMListenerDohProxyAutoLasthop, error) {
+	return word[GTMListenerDohProxyAutoLasthop](o.node, "auto-lasthop")
+}
+
+// Description returns description. description.
+func (o GTMListenerDohProxy) Description() (string, error) { return text(o.node, "description") }
+
+// FallbackPersistenceLink returns the link of [GTMListenerDohProxy.FallbackPersistence] with its state.
+func (o GTMListenerDohProxy) FallbackPersistenceLink() Link[Object] {
+	return linkOf[Object](o.node, "fallback-persistence")
+}
+
+// FallbackPersistence follows the link fallback-persistence. fallback-persistence.
+func (o GTMListenerDohProxy) FallbackPersistence() (Object, error) {
+	return o.FallbackPersistenceLink().Get()
+}
+
+// LastHopPoolLink returns the link of [GTMListenerDohProxy.LastHopPool] with its state.
+func (o GTMListenerDohProxy) LastHopPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "last-hop-pool")
+}
+
+// LastHopPool follows the link last-hop-pool. last-hop-pool.
+func (o GTMListenerDohProxy) LastHopPool() (LTMPool, error) { return o.LastHopPoolLink().Get() }
+
+// Mask returns mask. mask.
+func (o GTMListenerDohProxy) Mask() (model.Address, error) { return address(o.node, "mask") }
+
+// Persist follows the links persist. persist.
+func (o GTMListenerDohProxy) Persist() Links[Object] { return linksOf[Object](o.node, "persist", "") }
+
+// PoolLink returns the link of [GTMListenerDohProxy.Pool] with its state.
+func (o GTMListenerDohProxy) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o GTMListenerDohProxy) Pool() (LTMPool, error) { return o.PoolLink().Get() }
+
+// Port returns port. port.
+func (o GTMListenerDohProxy) Port() (string, error) { return text(o.node, "port") }
+
+// Profiles returns the parts profiles. profiles.
+func (o GTMListenerDohProxy) Profiles() (Parts[GTMListenerDohProxyProfile], error) {
+	return partsOf[GTMListenerDohProxyProfile](o.node, "profiles")
+}
+
+// Rules follows the links rules. rules.
+func (o GTMListenerDohProxy) Rules() Links[LTMRule] { return linksOf[LTMRule](o.node, "rules", "") }
+
+// SourcePort returns source-port. source-port.
+func (o GTMListenerDohProxy) SourcePort() (GTMListenerDohProxySourcePort, error) {
+	return word[GTMListenerDohProxySourcePort](o.node, "source-port")
+}
+
+// TranslateAddress returns translate-address. translate-address.
+func (o GTMListenerDohProxy) TranslateAddress() (bool, error) {
+	return flag(o.node, "translate-address")
+}
+
+// TranslatePort returns translate-port. translate-port.
+func (o GTMListenerDohProxy) TranslatePort() (bool, error) { return flag(o.node, "translate-port") }
+
+// VLANs follows the links vlans. vlans.
+func (o GTMListenerDohProxy) VLANs() Links[Object] { return linksOf[Object](o.node, "vlans", "") }
+
+// GTMListenerDohProxyProfileContext is a word of the method Context of [GTMListenerDohProxyProfile]. A device of a later version
+// can give another word.
+type GTMListenerDohProxyProfileContext string
+
+// The words that the catalogue has.
+const (
+	GTMListenerDohProxyProfileContextAll        GTMListenerDohProxyProfileContext = "all"
+	GTMListenerDohProxyProfileContextClientside GTMListenerDohProxyProfileContext = "clientside"
+	GTMListenerDohProxyProfileContextServerside GTMListenerDohProxyProfileContext = "serverside"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerDohProxyProfileContext) Known() bool {
+	switch word {
+	case GTMListenerDohProxyProfileContextAll, GTMListenerDohProxyProfileContextClientside, GTMListenerDohProxyProfileContextServerside:
+		return true
+	}
+	return false
+}
+
 // GTMListenerDohProxyProfile is an object of the kind gtm/listener-doh-proxy/profiles.
 //
 // gtm/listener-doh-proxy/profiles.
 //
-// Kind gtm/listener-doh-proxy/profiles. Access: refer.
+// Kind gtm/listener-doh-proxy/profiles. Access: read.
 type GTMListenerDohProxyProfile struct{ node }
 
 // KindGTMListenerDohProxyProfile is the kind of [GTMListenerDohProxyProfile], for a load.
@@ -678,11 +1275,55 @@ func (o GTMListenerDohProxyProfile) Ref() Ref[GTMListenerDohProxyProfile] {
 	return Ref[GTMListenerDohProxyProfile]{o.NativeKey()}
 }
 
+// Context returns context. context.
+func (o GTMListenerDohProxyProfile) Context() (GTMListenerDohProxyProfileContext, error) {
+	return word[GTMListenerDohProxyProfileContext](o.node, "context")
+}
+
+// GTMListenerDohServerAutoLasthop is a word of the method AutoLasthop of [GTMListenerDohServer]. A device of a later version
+// can give another word.
+type GTMListenerDohServerAutoLasthop string
+
+// The words that the catalogue has.
+const (
+	GTMListenerDohServerAutoLasthopDefault  GTMListenerDohServerAutoLasthop = "default"
+	GTMListenerDohServerAutoLasthopEnabled  GTMListenerDohServerAutoLasthop = "enabled"
+	GTMListenerDohServerAutoLasthopDisabled GTMListenerDohServerAutoLasthop = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerDohServerAutoLasthop) Known() bool {
+	switch word {
+	case GTMListenerDohServerAutoLasthopDefault, GTMListenerDohServerAutoLasthopEnabled, GTMListenerDohServerAutoLasthopDisabled:
+		return true
+	}
+	return false
+}
+
+// GTMListenerDohServerSourcePort is a word of the method SourcePort of [GTMListenerDohServer]. A device of a later version
+// can give another word.
+type GTMListenerDohServerSourcePort string
+
+// The words that the catalogue has.
+const (
+	GTMListenerDohServerSourcePortChangeObject GTMListenerDohServerSourcePort = "change"
+	GTMListenerDohServerSourcePortPreserve     GTMListenerDohServerSourcePort = "preserve"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerDohServerSourcePort) Known() bool {
+	switch word {
+	case GTMListenerDohServerSourcePortChangeObject, GTMListenerDohServerSourcePortPreserve:
+		return true
+	}
+	return false
+}
+
 // GTMListenerDohServer is an object of the kind gtm/listener-doh-server.
 //
 // gtm/listener-doh-server.
 //
-// Kind gtm/listener-doh-server. Access: refer.
+// Kind gtm/listener-doh-server. Access: read.
 type GTMListenerDohServer struct{ node }
 
 // KindGTMListenerDohServer is the kind of [GTMListenerDohServer], for a load.
@@ -696,11 +1337,112 @@ func (o GTMListenerDohServer) Ref() Ref[GTMListenerDohServer] {
 	return Ref[GTMListenerDohServer]{o.NativeKey()}
 }
 
+// Address returns address. address.
+func (o GTMListenerDohServer) Address() (model.Address, error) { return address(o.node, "address") }
+
+// Advertise returns advertise. advertise.
+func (o GTMListenerDohServer) Advertise() (bool, error) { return flag(o.node, "advertise") }
+
+// AppServiceLink returns the link of [GTMListenerDohServer.AppService] with its state.
+func (o GTMListenerDohServer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMListenerDohServer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AutoLasthop returns auto-lasthop. auto-lasthop.
+func (o GTMListenerDohServer) AutoLasthop() (GTMListenerDohServerAutoLasthop, error) {
+	return word[GTMListenerDohServerAutoLasthop](o.node, "auto-lasthop")
+}
+
+// Description returns description. description.
+func (o GTMListenerDohServer) Description() (string, error) { return text(o.node, "description") }
+
+// FallbackPersistenceLink returns the link of [GTMListenerDohServer.FallbackPersistence] with its state.
+func (o GTMListenerDohServer) FallbackPersistenceLink() Link[Object] {
+	return linkOf[Object](o.node, "fallback-persistence")
+}
+
+// FallbackPersistence follows the link fallback-persistence. fallback-persistence.
+func (o GTMListenerDohServer) FallbackPersistence() (Object, error) {
+	return o.FallbackPersistenceLink().Get()
+}
+
+// LastHopPoolLink returns the link of [GTMListenerDohServer.LastHopPool] with its state.
+func (o GTMListenerDohServer) LastHopPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "last-hop-pool")
+}
+
+// LastHopPool follows the link last-hop-pool. last-hop-pool.
+func (o GTMListenerDohServer) LastHopPool() (LTMPool, error) { return o.LastHopPoolLink().Get() }
+
+// Mask returns mask. mask.
+func (o GTMListenerDohServer) Mask() (model.Address, error) { return address(o.node, "mask") }
+
+// Persist follows the links persist. persist.
+func (o GTMListenerDohServer) Persist() Links[Object] { return linksOf[Object](o.node, "persist", "") }
+
+// PoolLink returns the link of [GTMListenerDohServer.Pool] with its state.
+func (o GTMListenerDohServer) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o GTMListenerDohServer) Pool() (LTMPool, error) { return o.PoolLink().Get() }
+
+// Port returns port. port.
+func (o GTMListenerDohServer) Port() (string, error) { return text(o.node, "port") }
+
+// Profiles returns the parts profiles. profiles.
+func (o GTMListenerDohServer) Profiles() (Parts[GTMListenerDohServerProfile], error) {
+	return partsOf[GTMListenerDohServerProfile](o.node, "profiles")
+}
+
+// Rules follows the links rules. rules.
+func (o GTMListenerDohServer) Rules() Links[LTMRule] { return linksOf[LTMRule](o.node, "rules", "") }
+
+// SourcePort returns source-port. source-port.
+func (o GTMListenerDohServer) SourcePort() (GTMListenerDohServerSourcePort, error) {
+	return word[GTMListenerDohServerSourcePort](o.node, "source-port")
+}
+
+// TranslateAddress returns translate-address. translate-address.
+func (o GTMListenerDohServer) TranslateAddress() (bool, error) {
+	return flag(o.node, "translate-address")
+}
+
+// TranslatePort returns translate-port. translate-port.
+func (o GTMListenerDohServer) TranslatePort() (bool, error) { return flag(o.node, "translate-port") }
+
+// VLANs follows the links vlans. vlans.
+func (o GTMListenerDohServer) VLANs() Links[Object] { return linksOf[Object](o.node, "vlans", "") }
+
+// GTMListenerDohServerProfileContext is a word of the method Context of [GTMListenerDohServerProfile]. A device of a later version
+// can give another word.
+type GTMListenerDohServerProfileContext string
+
+// The words that the catalogue has.
+const (
+	GTMListenerDohServerProfileContextAll        GTMListenerDohServerProfileContext = "all"
+	GTMListenerDohServerProfileContextClientside GTMListenerDohServerProfileContext = "clientside"
+	GTMListenerDohServerProfileContextServerside GTMListenerDohServerProfileContext = "serverside"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerDohServerProfileContext) Known() bool {
+	switch word {
+	case GTMListenerDohServerProfileContextAll, GTMListenerDohServerProfileContextClientside, GTMListenerDohServerProfileContextServerside:
+		return true
+	}
+	return false
+}
+
 // GTMListenerDohServerProfile is an object of the kind gtm/listener-doh-server/profiles.
 //
 // gtm/listener-doh-server/profiles.
 //
-// Kind gtm/listener-doh-server/profiles. Access: refer.
+// Kind gtm/listener-doh-server/profiles. Access: read.
 type GTMListenerDohServerProfile struct{ node }
 
 // KindGTMListenerDohServerProfile is the kind of [GTMListenerDohServerProfile], for a load.
@@ -712,6 +1454,31 @@ func (GTMListenerDohServerProfile) Kind() string { return KindGTMListenerDohServ
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMListenerDohServerProfile) Ref() Ref[GTMListenerDohServerProfile] {
 	return Ref[GTMListenerDohServerProfile]{o.NativeKey()}
+}
+
+// Context returns context. context.
+func (o GTMListenerDohServerProfile) Context() (GTMListenerDohServerProfileContext, error) {
+	return word[GTMListenerDohServerProfileContext](o.node, "context")
+}
+
+// GTMListenerProfileContext is a word of the method Context of [GTMListenerProfile]. A device of a later version
+// can give another word.
+type GTMListenerProfileContext string
+
+// The words that the catalogue has.
+const (
+	GTMListenerProfileContextAll        GTMListenerProfileContext = "all"
+	GTMListenerProfileContextClientside GTMListenerProfileContext = "clientside"
+	GTMListenerProfileContextServerside GTMListenerProfileContext = "serverside"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerProfileContext) Known() bool {
+	switch word {
+	case GTMListenerProfileContextAll, GTMListenerProfileContextClientside, GTMListenerProfileContextServerside:
+		return true
+	}
+	return false
 }
 
 // GTMListenerProfile is an object of the kind gtm/listener/profiles.
@@ -733,7 +1500,31 @@ func (o GTMListenerProfile) Ref() Ref[GTMListenerProfile] {
 }
 
 // Context returns context. context. Default: all.
-func (o GTMListenerProfile) Context() (string, error) { return text(o.node, "context") }
+func (o GTMListenerProfile) Context() (GTMListenerProfileContext, error) {
+	return word[GTMListenerProfileContext](o.node, "context")
+}
+
+// GTMMonitorBigipAggregateDynamicRatios is a word of the method AggregateDynamicRatios of [GTMMonitorBigip]. A device of a later version
+// can give another word.
+type GTMMonitorBigipAggregateDynamicRatios string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorBigipAggregateDynamicRatiosAverageMembers GTMMonitorBigipAggregateDynamicRatios = "average-members"
+	GTMMonitorBigipAggregateDynamicRatiosAverageNodes   GTMMonitorBigipAggregateDynamicRatios = "average-nodes"
+	GTMMonitorBigipAggregateDynamicRatiosNone           GTMMonitorBigipAggregateDynamicRatios = "none"
+	GTMMonitorBigipAggregateDynamicRatiosSumMembers     GTMMonitorBigipAggregateDynamicRatios = "sum-members"
+	GTMMonitorBigipAggregateDynamicRatiosSumNodes       GTMMonitorBigipAggregateDynamicRatios = "sum-nodes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorBigipAggregateDynamicRatios) Known() bool {
+	switch word {
+	case GTMMonitorBigipAggregateDynamicRatiosAverageMembers, GTMMonitorBigipAggregateDynamicRatiosAverageNodes, GTMMonitorBigipAggregateDynamicRatiosNone, GTMMonitorBigipAggregateDynamicRatiosSumMembers, GTMMonitorBigipAggregateDynamicRatiosSumNodes:
+		return true
+	}
+	return false
+}
 
 // GTMMonitorBigip is an object of the kind gtm/monitor/bigip.
 //
@@ -752,15 +1543,25 @@ func (GTMMonitorBigip) Kind() string { return KindGTMMonitorBigip }
 func (o GTMMonitorBigip) Ref() Ref[GTMMonitorBigip] { return Ref[GTMMonitorBigip]{o.NativeKey()} }
 
 // AggregateDynamicRatios returns aggregate-dynamic-ratios. aggregate-dynamic-ratios. Default: none.
-func (o GTMMonitorBigip) AggregateDynamicRatios() (string, error) {
-	return text(o.node, "aggregate-dynamic-ratios")
+func (o GTMMonitorBigip) AggregateDynamicRatios() (GTMMonitorBigipAggregateDynamicRatios, error) {
+	return word[GTMMonitorBigipAggregateDynamicRatios](o.node, "aggregate-dynamic-ratios")
 }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorBigip) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorBigip.AppService] with its state.
+func (o GTMMonitorBigip) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorBigip) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorBigip) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [GTMMonitorBigip.DefaultsFrom] with its state.
+func (o GTMMonitorBigip) DefaultsFromLink() Link[GTMMonitorBigip] {
+	return linkOf[GTMMonitorBigip](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorBigip) DefaultsFrom() (GTMMonitorBigip, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorBigip) Description() (string, error) { return text(o.node, "description") }
@@ -769,15 +1570,20 @@ func (o GTMMonitorBigip) Description() (string, error) { return text(o.node, "de
 func (o GTMMonitorBigip) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorBigip) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorBigip) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorBigip) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorBigip) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorBigip.TmPartition] with its state.
+func (o GTMMonitorBigip) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorBigip) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Timeout returns timeout. timeout.
 func (o GTMMonitorBigip) Timeout() (int64, error) { return integer(o.node, "timeout") }
@@ -800,11 +1606,25 @@ func (o GTMMonitorBigipLink) Ref() Ref[GTMMonitorBigipLink] {
 	return Ref[GTMMonitorBigipLink]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorBigipLink) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorBigipLink.AppService] with its state.
+func (o GTMMonitorBigipLink) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorBigipLink) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorBigipLink) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DefaultsFromLink returns the link of [GTMMonitorBigipLink.DefaultsFrom] with its state.
+func (o GTMMonitorBigipLink) DefaultsFromLink() Link[GTMMonitorBigipLink] {
+	return linkOf[GTMMonitorBigipLink](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorBigipLink) DefaultsFrom() (GTMMonitorBigipLink, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o GTMMonitorBigipLink) Description() (string, error) { return text(o.node, "description") }
@@ -813,15 +1633,20 @@ func (o GTMMonitorBigipLink) Description() (string, error) { return text(o.node,
 func (o GTMMonitorBigipLink) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorBigipLink) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorBigipLink) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorBigipLink) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorBigipLink) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorBigipLink.TmPartition] with its state.
+func (o GTMMonitorBigipLink) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorBigipLink) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Timeout returns timeout. timeout.
 func (o GTMMonitorBigipLink) Timeout() (int64, error) { return integer(o.node, "timeout") }
@@ -844,14 +1669,28 @@ func (o GTMMonitorExternal) Ref() Ref[GTMMonitorExternal] {
 	return Ref[GTMMonitorExternal]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorExternal) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorExternal.AppService] with its state.
+func (o GTMMonitorExternal) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorExternal) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Args returns args. args.
 func (o GTMMonitorExternal) Args() (string, error) { return text(o.node, "args") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorExternal) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorExternal.DefaultsFrom] with its state.
+func (o GTMMonitorExternal) DefaultsFromLink() Link[GTMMonitorExternal] {
+	return linkOf[GTMMonitorExternal](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorExternal) DefaultsFrom() (GTMMonitorExternal, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o GTMMonitorExternal) Description() (string, error) { return text(o.node, "description") }
@@ -860,21 +1699,31 @@ func (o GTMMonitorExternal) Description() (string, error) { return text(o.node, 
 func (o GTMMonitorExternal) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorExternal) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorExternal) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorExternal) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorExternal) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorExternal.TmPartition] with its state.
+func (o GTMMonitorExternal) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorExternal) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
 func (o GTMMonitorExternal) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
 
-// Run returns run. run.
-func (o GTMMonitorExternal) Run() (string, error) { return text(o.node, "run") }
+// RunLink returns the link of [GTMMonitorExternal.Run] with its state.
+func (o GTMMonitorExternal) RunLink() Link[SysFileExternalMonitor] {
+	return linkOf[SysFileExternalMonitor](o.node, "run")
+}
+
+// Run follows the link run. run.
+func (o GTMMonitorExternal) Run() (SysFileExternalMonitor, error) { return o.RunLink().Get() }
 
 // Timeout returns timeout. timeout.
 func (o GTMMonitorExternal) Timeout() (int64, error) { return integer(o.node, "timeout") }
@@ -900,8 +1749,15 @@ func (o GTMMonitorFirepass) Ref() Ref[GTMMonitorFirepass] {
 	return Ref[GTMMonitorFirepass]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorFirepass) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorFirepass.AppService] with its state.
+func (o GTMMonitorFirepass) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorFirepass) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Cipherlist returns cipherlist. cipherlist.
 func (o GTMMonitorFirepass) Cipherlist() (string, error) { return text(o.node, "cipherlist") }
@@ -911,8 +1767,15 @@ func (o GTMMonitorFirepass) ConcurrencyLimit() (int64, error) {
 	return integer(o.node, "concurrency-limit")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorFirepass) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorFirepass.DefaultsFrom] with its state.
+func (o GTMMonitorFirepass) DefaultsFromLink() Link[GTMMonitorFirepass] {
+	return linkOf[GTMMonitorFirepass](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorFirepass) DefaultsFrom() (GTMMonitorFirepass, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o GTMMonitorFirepass) Description() (string, error) { return text(o.node, "description") }
@@ -921,8 +1784,8 @@ func (o GTMMonitorFirepass) Description() (string, error) { return text(o.node, 
 func (o GTMMonitorFirepass) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorFirepass) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorFirepass) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
@@ -931,8 +1794,13 @@ func (o GTMMonitorFirepass) Interval() (int64, error) { return integer(o.node, "
 // MaxLoadAverage returns max-load-average. max-load-average.
 func (o GTMMonitorFirepass) MaxLoadAverage() (string, error) { return text(o.node, "max-load-average") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorFirepass) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorFirepass.TmPartition] with its state.
+func (o GTMMonitorFirepass) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorFirepass) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorFirepass) Password() (string, error) { return text(o.node, "password") }
@@ -962,14 +1830,24 @@ func (GTMMonitorFTP) Kind() string { return KindGTMMonitorFTP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorFTP) Ref() Ref[GTMMonitorFTP] { return Ref[GTMMonitorFTP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorFTP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorFTP.AppService] with its state.
+func (o GTMMonitorFTP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorFTP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Debug returns debug. debug.
-func (o GTMMonitorFTP) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorFTP) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorFTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorFTP.DefaultsFrom] with its state.
+func (o GTMMonitorFTP) DefaultsFromLink() Link[GTMMonitorFTP] {
+	return linkOf[GTMMonitorFTP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorFTP) DefaultsFrom() (GTMMonitorFTP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorFTP) Description() (string, error) { return text(o.node, "description") }
@@ -981,8 +1859,8 @@ func (o GTMMonitorFTP) Destination() (string, error) { return text(o.node, "dest
 func (o GTMMonitorFTP) Filename() (string, error) { return text(o.node, "filename") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorFTP) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorFTP) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
@@ -991,8 +1869,13 @@ func (o GTMMonitorFTP) Interval() (int64, error) { return integer(o.node, "inter
 // Mode returns mode. mode.
 func (o GTMMonitorFTP) Mode() (string, error) { return text(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorFTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorFTP.TmPartition] with its state.
+func (o GTMMonitorFTP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorFTP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorFTP) Password() (string, error) { return text(o.node, "password") }
@@ -1024,11 +1907,25 @@ func (o GTMMonitorGatewayICMP) Ref() Ref[GTMMonitorGatewayICMP] {
 	return Ref[GTMMonitorGatewayICMP]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorGatewayICMP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorGatewayICMP.AppService] with its state.
+func (o GTMMonitorGatewayICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorGatewayICMP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorGatewayICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DefaultsFromLink returns the link of [GTMMonitorGatewayICMP.DefaultsFrom] with its state.
+func (o GTMMonitorGatewayICMP) DefaultsFromLink() Link[GTMMonitorGatewayICMP] {
+	return linkOf[GTMMonitorGatewayICMP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorGatewayICMP) DefaultsFrom() (GTMMonitorGatewayICMP, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o GTMMonitorGatewayICMP) Description() (string, error) { return text(o.node, "description") }
@@ -1037,15 +1934,20 @@ func (o GTMMonitorGatewayICMP) Description() (string, error) { return text(o.nod
 func (o GTMMonitorGatewayICMP) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorGatewayICMP) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorGatewayICMP) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorGatewayICMP) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorGatewayICMP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorGatewayICMP.TmPartition] with its state.
+func (o GTMMonitorGatewayICMP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorGatewayICMP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeAttempts returns probe-attempts. probe-attempts.
 func (o GTMMonitorGatewayICMP) ProbeAttempts() (int64, error) {
@@ -1064,7 +1966,7 @@ func (o GTMMonitorGatewayICMP) ProbeTimeout() (int64, error) { return integer(o.
 func (o GTMMonitorGatewayICMP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Transparent returns transparent. transparent.
-func (o GTMMonitorGatewayICMP) Transparent() (string, error) { return text(o.node, "transparent") }
+func (o GTMMonitorGatewayICMP) Transparent() (bool, error) { return flag(o.node, "transparent") }
 
 // GTMMonitorGtp is an object of the kind gtm/monitor/gtp.
 //
@@ -1082,11 +1984,21 @@ func (GTMMonitorGtp) Kind() string { return KindGTMMonitorGtp }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorGtp) Ref() Ref[GTMMonitorGtp] { return Ref[GTMMonitorGtp]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorGtp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorGtp.AppService] with its state.
+func (o GTMMonitorGtp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorGtp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorGtp) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [GTMMonitorGtp.DefaultsFrom] with its state.
+func (o GTMMonitorGtp) DefaultsFromLink() Link[GTMMonitorGtp] {
+	return linkOf[GTMMonitorGtp](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorGtp) DefaultsFrom() (GTMMonitorGtp, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorGtp) Description() (string, error) { return text(o.node, "description") }
@@ -1095,15 +2007,20 @@ func (o GTMMonitorGtp) Description() (string, error) { return text(o.node, "desc
 func (o GTMMonitorGtp) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorGtp) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorGtp) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorGtp) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorGtp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorGtp.TmPartition] with its state.
+func (o GTMMonitorGtp) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorGtp) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeAttempts returns probe-attempts. probe-attempts.
 func (o GTMMonitorGtp) ProbeAttempts() (int64, error) { return integer(o.node, "probe-attempts") }
@@ -1136,11 +2053,21 @@ func (GTMMonitorHTTP) Kind() string { return KindGTMMonitorHTTP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorHTTP) Ref() Ref[GTMMonitorHTTP] { return Ref[GTMMonitorHTTP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorHTTP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorHTTP.AppService] with its state.
+func (o GTMMonitorHTTP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorHTTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorHTTP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [GTMMonitorHTTP.DefaultsFrom] with its state.
+func (o GTMMonitorHTTP) DefaultsFromLink() Link[GTMMonitorHTTP] {
+	return linkOf[GTMMonitorHTTP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorHTTP) DefaultsFrom() (GTMMonitorHTTP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorHTTP) Description() (string, error) { return text(o.node, "description") }
@@ -1149,15 +2076,20 @@ func (o GTMMonitorHTTP) Description() (string, error) { return text(o.node, "des
 func (o GTMMonitorHTTP) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorHTTP) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorHTTP) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorHTTP) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorHTTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorHTTP.TmPartition] with its state.
+func (o GTMMonitorHTTP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorHTTP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorHTTP) Password() (string, error) { return text(o.node, "password") }
@@ -1169,7 +2101,7 @@ func (o GTMMonitorHTTP) ProbeTimeout() (int64, error) { return integer(o.node, "
 func (o GTMMonitorHTTP) Recv() (string, error) { return text(o.node, "recv") }
 
 // Reverse returns reverse. reverse.
-func (o GTMMonitorHTTP) Reverse() (string, error) { return text(o.node, "reverse") }
+func (o GTMMonitorHTTP) Reverse() (bool, error) { return flag(o.node, "reverse") }
 
 // Send returns send. send.
 func (o GTMMonitorHTTP) Send() (string, error) { return text(o.node, "send") }
@@ -1178,10 +2110,13 @@ func (o GTMMonitorHTTP) Send() (string, error) { return text(o.node, "send") }
 func (o GTMMonitorHTTP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Transparent returns transparent. transparent.
-func (o GTMMonitorHTTP) Transparent() (string, error) { return text(o.node, "transparent") }
+func (o GTMMonitorHTTP) Transparent() (bool, error) { return flag(o.node, "transparent") }
 
 // Username returns username. username.
 func (o GTMMonitorHTTP) Username() (string, error) { return text(o.node, "username") }
+
+// RecvStatusCode returns recv-status-code. recv-status-code.
+func (o GTMMonitorHTTP) RecvStatusCode() (string, error) { return text(o.node, "recv-status-code") }
 
 // GTMMonitorHTTPS is an object of the kind gtm/monitor/https.
 //
@@ -1199,20 +2134,35 @@ func (GTMMonitorHTTPS) Kind() string { return KindGTMMonitorHTTPS }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorHTTPS) Ref() Ref[GTMMonitorHTTPS] { return Ref[GTMMonitorHTTPS]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorHTTPS) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorHTTPS.AppService] with its state.
+func (o GTMMonitorHTTPS) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// Cert returns cert. cert.
-func (o GTMMonitorHTTPS) Cert() (string, error) { return text(o.node, "cert") }
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorHTTPS) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// CertLink returns the link of [GTMMonitorHTTPS.Cert] with its state.
+func (o GTMMonitorHTTPS) CertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "cert")
+}
+
+// Cert follows the link cert. cert.
+func (o GTMMonitorHTTPS) Cert() (SysFileSSLCert, error) { return o.CertLink().Get() }
 
 // Cipherlist returns cipherlist. cipherlist.
 func (o GTMMonitorHTTPS) Cipherlist() (string, error) { return text(o.node, "cipherlist") }
 
 // Compatibility returns compatibility. compatibility.
-func (o GTMMonitorHTTPS) Compatibility() (string, error) { return text(o.node, "compatibility") }
+func (o GTMMonitorHTTPS) Compatibility() (bool, error) { return flag(o.node, "compatibility") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorHTTPS) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorHTTPS.DefaultsFrom] with its state.
+func (o GTMMonitorHTTPS) DefaultsFromLink() Link[GTMMonitorHTTPS] {
+	return linkOf[GTMMonitorHTTPS](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorHTTPS) DefaultsFrom() (GTMMonitorHTTPS, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorHTTPS) Description() (string, error) { return text(o.node, "description") }
@@ -1221,18 +2171,26 @@ func (o GTMMonitorHTTPS) Description() (string, error) { return text(o.node, "de
 func (o GTMMonitorHTTPS) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorHTTPS) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorHTTPS) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorHTTPS) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// Key returns key. key.
-func (o GTMMonitorHTTPS) Key() (string, error) { return text(o.node, "key") }
+// KeyLink returns the link of [GTMMonitorHTTPS.Key] with its state.
+func (o GTMMonitorHTTPS) KeyLink() Link[SysFileSSLKey] { return linkOf[SysFileSSLKey](o.node, "key") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorHTTPS) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// Key follows the link key. key.
+func (o GTMMonitorHTTPS) Key() (SysFileSSLKey, error) { return o.KeyLink().Get() }
+
+// TmPartitionLink returns the link of [GTMMonitorHTTPS.TmPartition] with its state.
+func (o GTMMonitorHTTPS) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorHTTPS) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorHTTPS) Password() (string, error) { return text(o.node, "password") }
@@ -1244,7 +2202,7 @@ func (o GTMMonitorHTTPS) ProbeTimeout() (int64, error) { return integer(o.node, 
 func (o GTMMonitorHTTPS) Recv() (string, error) { return text(o.node, "recv") }
 
 // Reverse returns reverse. reverse.
-func (o GTMMonitorHTTPS) Reverse() (string, error) { return text(o.node, "reverse") }
+func (o GTMMonitorHTTPS) Reverse() (bool, error) { return flag(o.node, "reverse") }
 
 // Send returns send. send.
 func (o GTMMonitorHTTPS) Send() (string, error) { return text(o.node, "send") }
@@ -1253,10 +2211,16 @@ func (o GTMMonitorHTTPS) Send() (string, error) { return text(o.node, "send") }
 func (o GTMMonitorHTTPS) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Transparent returns transparent. transparent.
-func (o GTMMonitorHTTPS) Transparent() (string, error) { return text(o.node, "transparent") }
+func (o GTMMonitorHTTPS) Transparent() (bool, error) { return flag(o.node, "transparent") }
 
 // Username returns username. username.
 func (o GTMMonitorHTTPS) Username() (string, error) { return text(o.node, "username") }
+
+// RecvStatusCode returns recv-status-code. recv-status-code.
+func (o GTMMonitorHTTPS) RecvStatusCode() (string, error) { return text(o.node, "recv-status-code") }
+
+// SNIServerName returns sni-server-name. sni-server-name.
+func (o GTMMonitorHTTPS) SNIServerName() (string, error) { return text(o.node, "sni-server-name") }
 
 // GTMMonitorIMAP is an object of the kind gtm/monitor/imap.
 //
@@ -1274,14 +2238,24 @@ func (GTMMonitorIMAP) Kind() string { return KindGTMMonitorIMAP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorIMAP) Ref() Ref[GTMMonitorIMAP] { return Ref[GTMMonitorIMAP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorIMAP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorIMAP.AppService] with its state.
+func (o GTMMonitorIMAP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorIMAP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Debug returns debug. debug.
-func (o GTMMonitorIMAP) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorIMAP) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorIMAP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorIMAP.DefaultsFrom] with its state.
+func (o GTMMonitorIMAP) DefaultsFromLink() Link[GTMMonitorIMAP] {
+	return linkOf[GTMMonitorIMAP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorIMAP) DefaultsFrom() (GTMMonitorIMAP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorIMAP) Description() (string, error) { return text(o.node, "description") }
@@ -1293,15 +2267,20 @@ func (o GTMMonitorIMAP) Destination() (string, error) { return text(o.node, "des
 func (o GTMMonitorIMAP) Folder() (string, error) { return text(o.node, "folder") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorIMAP) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorIMAP) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorIMAP) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorIMAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorIMAP.TmPartition] with its state.
+func (o GTMMonitorIMAP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorIMAP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorIMAP) Password() (string, error) { return text(o.node, "password") }
@@ -1314,6 +2293,29 @@ func (o GTMMonitorIMAP) Timeout() (int64, error) { return integer(o.node, "timeo
 
 // Username returns username. username.
 func (o GTMMonitorIMAP) Username() (string, error) { return text(o.node, "username") }
+
+// Transparent returns transparent. transparent.
+func (o GTMMonitorIMAP) Transparent() (bool, error) { return flag(o.node, "transparent") }
+
+// GTMMonitorLDAPSecurity is a word of the method Security of [GTMMonitorLDAP]. A device of a later version
+// can give another word.
+type GTMMonitorLDAPSecurity string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorLDAPSecurityNone GTMMonitorLDAPSecurity = "none"
+	GTMMonitorLDAPSecuritySSL  GTMMonitorLDAPSecurity = "ssl"
+	GTMMonitorLDAPSecurityTLS  GTMMonitorLDAPSecurity = "tls"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorLDAPSecurity) Known() bool {
+	switch word {
+	case GTMMonitorLDAPSecurityNone, GTMMonitorLDAPSecuritySSL, GTMMonitorLDAPSecurityTLS:
+		return true
+	}
+	return false
+}
 
 // GTMMonitorLDAP is an object of the kind gtm/monitor/ldap.
 //
@@ -1331,20 +2333,30 @@ func (GTMMonitorLDAP) Kind() string { return KindGTMMonitorLDAP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorLDAP) Ref() Ref[GTMMonitorLDAP] { return Ref[GTMMonitorLDAP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorLDAP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorLDAP.AppService] with its state.
+func (o GTMMonitorLDAP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorLDAP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Base returns base. base.
 func (o GTMMonitorLDAP) Base() (string, error) { return text(o.node, "base") }
 
 // ChaseReferrals returns chase-referrals. chase-referrals.
-func (o GTMMonitorLDAP) ChaseReferrals() (string, error) { return text(o.node, "chase-referrals") }
+func (o GTMMonitorLDAP) ChaseReferrals() (bool, error) { return flag(o.node, "chase-referrals") }
 
 // Debug returns debug. debug.
-func (o GTMMonitorLDAP) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorLDAP) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorLDAP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorLDAP.DefaultsFrom] with its state.
+func (o GTMMonitorLDAP) DefaultsFromLink() Link[GTMMonitorLDAP] {
+	return linkOf[GTMMonitorLDAP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorLDAP) DefaultsFrom() (GTMMonitorLDAP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorLDAP) Description() (string, error) { return text(o.node, "description") }
@@ -1356,20 +2368,25 @@ func (o GTMMonitorLDAP) Destination() (string, error) { return text(o.node, "des
 func (o GTMMonitorLDAP) Filter() (string, error) { return text(o.node, "filter") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorLDAP) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorLDAP) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorLDAP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // MandatoryAttributes returns mandatory-attributes. mandatory-attributes.
-func (o GTMMonitorLDAP) MandatoryAttributes() (string, error) {
-	return text(o.node, "mandatory-attributes")
+func (o GTMMonitorLDAP) MandatoryAttributes() (bool, error) {
+	return flag(o.node, "mandatory-attributes")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorLDAP.TmPartition] with its state.
+func (o GTMMonitorLDAP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorLDAP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorLDAP) Password() (string, error) { return text(o.node, "password") }
@@ -1378,13 +2395,34 @@ func (o GTMMonitorLDAP) Password() (string, error) { return text(o.node, "passwo
 func (o GTMMonitorLDAP) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
 
 // Security returns security. security.
-func (o GTMMonitorLDAP) Security() (string, error) { return text(o.node, "security") }
+func (o GTMMonitorLDAP) Security() (GTMMonitorLDAPSecurity, error) {
+	return word[GTMMonitorLDAPSecurity](o.node, "security")
+}
 
 // Timeout returns timeout. timeout.
 func (o GTMMonitorLDAP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Username returns username. username.
 func (o GTMMonitorLDAP) Username() (string, error) { return text(o.node, "username") }
+
+// GTMMonitorMssqlCount is a word of the method Count of [GTMMonitorMssql]. A device of a later version
+// can give another word.
+type GTMMonitorMssqlCount string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorMssqlCountN0 GTMMonitorMssqlCount = "0"
+	GTMMonitorMssqlCountN1 GTMMonitorMssqlCount = "1"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorMssqlCount) Known() bool {
+	switch word {
+	case GTMMonitorMssqlCountN0, GTMMonitorMssqlCountN1:
+		return true
+	}
+	return false
+}
 
 // GTMMonitorMssql is an object of the kind gtm/monitor/mssql.
 //
@@ -1402,20 +2440,32 @@ func (GTMMonitorMssql) Kind() string { return KindGTMMonitorMssql }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorMssql) Ref() Ref[GTMMonitorMssql] { return Ref[GTMMonitorMssql]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorMssql) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorMssql.AppService] with its state.
+func (o GTMMonitorMssql) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorMssql) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Count returns count. count.
-func (o GTMMonitorMssql) Count() (string, error) { return text(o.node, "count") }
+func (o GTMMonitorMssql) Count() (GTMMonitorMssqlCount, error) {
+	return word[GTMMonitorMssqlCount](o.node, "count")
+}
 
 // Database returns database. database.
 func (o GTMMonitorMssql) Database() (string, error) { return text(o.node, "database") }
 
 // Debug returns debug. debug.
-func (o GTMMonitorMssql) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorMssql) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorMssql) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorMssql.DefaultsFrom] with its state.
+func (o GTMMonitorMssql) DefaultsFromLink() Link[GTMMonitorMssql] {
+	return linkOf[GTMMonitorMssql](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorMssql) DefaultsFrom() (GTMMonitorMssql, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorMssql) Description() (string, error) { return text(o.node, "description") }
@@ -1424,15 +2474,20 @@ func (o GTMMonitorMssql) Description() (string, error) { return text(o.node, "de
 func (o GTMMonitorMssql) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorMssql) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorMssql) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorMssql) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorMssql) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorMssql.TmPartition] with its state.
+func (o GTMMonitorMssql) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorMssql) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorMssql) Password() (string, error) { return text(o.node, "password") }
@@ -1458,6 +2513,25 @@ func (o GTMMonitorMssql) Timeout() (int64, error) { return integer(o.node, "time
 // Username returns username. username.
 func (o GTMMonitorMssql) Username() (string, error) { return text(o.node, "username") }
 
+// GTMMonitorMysqlCount is a word of the method Count of [GTMMonitorMysql]. A device of a later version
+// can give another word.
+type GTMMonitorMysqlCount string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorMysqlCountN0 GTMMonitorMysqlCount = "0"
+	GTMMonitorMysqlCountN1 GTMMonitorMysqlCount = "1"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorMysqlCount) Known() bool {
+	switch word {
+	case GTMMonitorMysqlCountN0, GTMMonitorMysqlCountN1:
+		return true
+	}
+	return false
+}
+
 // GTMMonitorMysql is an object of the kind gtm/monitor/mysql.
 //
 // gtm/monitor/mysql.
@@ -1474,20 +2548,32 @@ func (GTMMonitorMysql) Kind() string { return KindGTMMonitorMysql }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorMysql) Ref() Ref[GTMMonitorMysql] { return Ref[GTMMonitorMysql]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorMysql) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorMysql.AppService] with its state.
+func (o GTMMonitorMysql) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorMysql) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Count returns count. count.
-func (o GTMMonitorMysql) Count() (string, error) { return text(o.node, "count") }
+func (o GTMMonitorMysql) Count() (GTMMonitorMysqlCount, error) {
+	return word[GTMMonitorMysqlCount](o.node, "count")
+}
 
 // Database returns database. database.
 func (o GTMMonitorMysql) Database() (string, error) { return text(o.node, "database") }
 
 // Debug returns debug. debug.
-func (o GTMMonitorMysql) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorMysql) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorMysql) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorMysql.DefaultsFrom] with its state.
+func (o GTMMonitorMysql) DefaultsFromLink() Link[GTMMonitorMysql] {
+	return linkOf[GTMMonitorMysql](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorMysql) DefaultsFrom() (GTMMonitorMysql, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorMysql) Description() (string, error) { return text(o.node, "description") }
@@ -1496,15 +2582,20 @@ func (o GTMMonitorMysql) Description() (string, error) { return text(o.node, "de
 func (o GTMMonitorMysql) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorMysql) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorMysql) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorMysql) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorMysql) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorMysql.TmPartition] with its state.
+func (o GTMMonitorMysql) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorMysql) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorMysql) Password() (string, error) { return text(o.node, "password") }
@@ -1546,14 +2637,24 @@ func (GTMMonitorNNTP) Kind() string { return KindGTMMonitorNNTP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorNNTP) Ref() Ref[GTMMonitorNNTP] { return Ref[GTMMonitorNNTP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorNNTP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorNNTP.AppService] with its state.
+func (o GTMMonitorNNTP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorNNTP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Debug returns debug. debug.
-func (o GTMMonitorNNTP) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorNNTP) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorNNTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorNNTP.DefaultsFrom] with its state.
+func (o GTMMonitorNNTP) DefaultsFromLink() Link[GTMMonitorNNTP] {
+	return linkOf[GTMMonitorNNTP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorNNTP) DefaultsFrom() (GTMMonitorNNTP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorNNTP) Description() (string, error) { return text(o.node, "description") }
@@ -1562,8 +2663,8 @@ func (o GTMMonitorNNTP) Description() (string, error) { return text(o.node, "des
 func (o GTMMonitorNNTP) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorNNTP) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorNNTP) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
@@ -1572,8 +2673,13 @@ func (o GTMMonitorNNTP) Interval() (int64, error) { return integer(o.node, "inte
 // Newsgroup returns newsgroup. newsgroup.
 func (o GTMMonitorNNTP) Newsgroup() (string, error) { return text(o.node, "newsgroup") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorNNTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorNNTP.TmPartition] with its state.
+func (o GTMMonitorNNTP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorNNTP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorNNTP) Password() (string, error) { return text(o.node, "password") }
@@ -1603,11 +2709,21 @@ func (GTMMonitorNone) Kind() string { return KindGTMMonitorNone }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorNone) Ref() Ref[GTMMonitorNone] { return Ref[GTMMonitorNone]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorNone) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorNone.AppService] with its state.
+func (o GTMMonitorNone) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorNone) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorNone) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [GTMMonitorNone.DefaultsFrom] with its state.
+func (o GTMMonitorNone) DefaultsFromLink() Link[GTMMonitorNone] {
+	return linkOf[GTMMonitorNone](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorNone) DefaultsFrom() (GTMMonitorNone, error) { return o.DefaultsFromLink().Get() }
 
 // Destination returns destination. destination.
 func (o GTMMonitorNone) Destination() (string, error) { return text(o.node, "destination") }
@@ -1620,8 +2736,13 @@ func (o GTMMonitorNone) IgnoreDownResponse() (string, error) {
 // Interval returns interval. interval.
 func (o GTMMonitorNone) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorNone) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorNone.TmPartition] with its state.
+func (o GTMMonitorNone) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorNone) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
 func (o GTMMonitorNone) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
@@ -1634,6 +2755,25 @@ func (o GTMMonitorNone) Timeout() (int64, error) { return integer(o.node, "timeo
 
 // UpInterval returns up-interval. up-interval.
 func (o GTMMonitorNone) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
+
+// GTMMonitorOracleCount is a word of the method Count of [GTMMonitorOracle]. A device of a later version
+// can give another word.
+type GTMMonitorOracleCount string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorOracleCountN0 GTMMonitorOracleCount = "0"
+	GTMMonitorOracleCountN1 GTMMonitorOracleCount = "1"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorOracleCount) Known() bool {
+	switch word {
+	case GTMMonitorOracleCountN0, GTMMonitorOracleCountN1:
+		return true
+	}
+	return false
+}
 
 // GTMMonitorOracle is an object of the kind gtm/monitor/oracle.
 //
@@ -1651,20 +2791,34 @@ func (GTMMonitorOracle) Kind() string { return KindGTMMonitorOracle }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorOracle) Ref() Ref[GTMMonitorOracle] { return Ref[GTMMonitorOracle]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorOracle) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorOracle.AppService] with its state.
+func (o GTMMonitorOracle) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorOracle) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Count returns count. count.
-func (o GTMMonitorOracle) Count() (string, error) { return text(o.node, "count") }
+func (o GTMMonitorOracle) Count() (GTMMonitorOracleCount, error) {
+	return word[GTMMonitorOracleCount](o.node, "count")
+}
 
 // Database returns database. database.
 func (o GTMMonitorOracle) Database() (string, error) { return text(o.node, "database") }
 
 // Debug returns debug. debug.
-func (o GTMMonitorOracle) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorOracle) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorOracle) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorOracle.DefaultsFrom] with its state.
+func (o GTMMonitorOracle) DefaultsFromLink() Link[GTMMonitorOracle] {
+	return linkOf[GTMMonitorOracle](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorOracle) DefaultsFrom() (GTMMonitorOracle, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorOracle) Description() (string, error) { return text(o.node, "description") }
@@ -1673,15 +2827,20 @@ func (o GTMMonitorOracle) Description() (string, error) { return text(o.node, "d
 func (o GTMMonitorOracle) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorOracle) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorOracle) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorOracle) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorOracle) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorOracle.TmPartition] with its state.
+func (o GTMMonitorOracle) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorOracle) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorOracle) Password() (string, error) { return text(o.node, "password") }
@@ -1723,14 +2882,24 @@ func (GTMMonitorPop3) Kind() string { return KindGTMMonitorPop3 }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorPop3) Ref() Ref[GTMMonitorPop3] { return Ref[GTMMonitorPop3]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorPop3) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorPop3.AppService] with its state.
+func (o GTMMonitorPop3) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorPop3) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Debug returns debug. debug.
-func (o GTMMonitorPop3) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorPop3) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorPop3) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorPop3.DefaultsFrom] with its state.
+func (o GTMMonitorPop3) DefaultsFromLink() Link[GTMMonitorPop3] {
+	return linkOf[GTMMonitorPop3](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorPop3) DefaultsFrom() (GTMMonitorPop3, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorPop3) Description() (string, error) { return text(o.node, "description") }
@@ -1739,15 +2908,20 @@ func (o GTMMonitorPop3) Description() (string, error) { return text(o.node, "des
 func (o GTMMonitorPop3) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorPop3) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorPop3) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorPop3) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorPop3) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorPop3.TmPartition] with its state.
+func (o GTMMonitorPop3) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorPop3) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorPop3) Password() (string, error) { return text(o.node, "password") }
@@ -1760,6 +2934,25 @@ func (o GTMMonitorPop3) Timeout() (int64, error) { return integer(o.node, "timeo
 
 // Username returns username. username.
 func (o GTMMonitorPop3) Username() (string, error) { return text(o.node, "username") }
+
+// GTMMonitorPostgresqlCount is a word of the method Count of [GTMMonitorPostgresql]. A device of a later version
+// can give another word.
+type GTMMonitorPostgresqlCount string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorPostgresqlCountN0 GTMMonitorPostgresqlCount = "0"
+	GTMMonitorPostgresqlCountN1 GTMMonitorPostgresqlCount = "1"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorPostgresqlCount) Known() bool {
+	switch word {
+	case GTMMonitorPostgresqlCountN0, GTMMonitorPostgresqlCountN1:
+		return true
+	}
+	return false
+}
 
 // GTMMonitorPostgresql is an object of the kind gtm/monitor/postgresql.
 //
@@ -1779,20 +2972,36 @@ func (o GTMMonitorPostgresql) Ref() Ref[GTMMonitorPostgresql] {
 	return Ref[GTMMonitorPostgresql]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorPostgresql) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorPostgresql.AppService] with its state.
+func (o GTMMonitorPostgresql) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorPostgresql) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Count returns count. count.
-func (o GTMMonitorPostgresql) Count() (string, error) { return text(o.node, "count") }
+func (o GTMMonitorPostgresql) Count() (GTMMonitorPostgresqlCount, error) {
+	return word[GTMMonitorPostgresqlCount](o.node, "count")
+}
 
 // Database returns database. database.
 func (o GTMMonitorPostgresql) Database() (string, error) { return text(o.node, "database") }
 
 // Debug returns debug. debug.
-func (o GTMMonitorPostgresql) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorPostgresql) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorPostgresql) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorPostgresql.DefaultsFrom] with its state.
+func (o GTMMonitorPostgresql) DefaultsFromLink() Link[GTMMonitorPostgresql] {
+	return linkOf[GTMMonitorPostgresql](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorPostgresql) DefaultsFrom() (GTMMonitorPostgresql, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o GTMMonitorPostgresql) Description() (string, error) { return text(o.node, "description") }
@@ -1801,15 +3010,20 @@ func (o GTMMonitorPostgresql) Description() (string, error) { return text(o.node
 func (o GTMMonitorPostgresql) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorPostgresql) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorPostgresql) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorPostgresql) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorPostgresql) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorPostgresql.TmPartition] with its state.
+func (o GTMMonitorPostgresql) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorPostgresql) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorPostgresql) Password() (string, error) { return text(o.node, "password") }
@@ -1851,14 +3065,26 @@ func (GTMMonitorRadius) Kind() string { return KindGTMMonitorRadius }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorRadius) Ref() Ref[GTMMonitorRadius] { return Ref[GTMMonitorRadius]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorRadius) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorRadius.AppService] with its state.
+func (o GTMMonitorRadius) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorRadius) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Debug returns debug. debug.
-func (o GTMMonitorRadius) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorRadius) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorRadius) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorRadius.DefaultsFrom] with its state.
+func (o GTMMonitorRadius) DefaultsFromLink() Link[GTMMonitorRadius] {
+	return linkOf[GTMMonitorRadius](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorRadius) DefaultsFrom() (GTMMonitorRadius, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorRadius) Description() (string, error) { return text(o.node, "description") }
@@ -1867,18 +3093,25 @@ func (o GTMMonitorRadius) Description() (string, error) { return text(o.node, "d
 func (o GTMMonitorRadius) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorRadius) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorRadius) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorRadius) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // NasIPAddress returns nas-ip-address. nas-ip-address.
-func (o GTMMonitorRadius) NasIPAddress() (string, error) { return text(o.node, "nas-ip-address") }
+func (o GTMMonitorRadius) NasIPAddress() (model.Address, error) {
+	return address(o.node, "nas-ip-address")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorRadius) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorRadius.TmPartition] with its state.
+func (o GTMMonitorRadius) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorRadius) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorRadius) Password() (string, error) { return text(o.node, "password") }
@@ -1913,15 +3146,27 @@ func (o GTMMonitorRadiusAccounting) Ref() Ref[GTMMonitorRadiusAccounting] {
 	return Ref[GTMMonitorRadiusAccounting]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorRadiusAccounting) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorRadiusAccounting.AppService] with its state.
+func (o GTMMonitorRadiusAccounting) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorRadiusAccounting) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Debug returns debug. debug.
-func (o GTMMonitorRadiusAccounting) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorRadiusAccounting) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorRadiusAccounting) DefaultsFrom() (string, error) {
-	return text(o.node, "defaults-from")
+// DefaultsFromLink returns the link of [GTMMonitorRadiusAccounting.DefaultsFrom] with its state.
+func (o GTMMonitorRadiusAccounting) DefaultsFromLink() Link[GTMMonitorRadiusAccounting] {
+	return linkOf[GTMMonitorRadiusAccounting](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorRadiusAccounting) DefaultsFrom() (GTMMonitorRadiusAccounting, error) {
+	return o.DefaultsFromLink().Get()
 }
 
 // Description returns description. description.
@@ -1939,13 +3184,18 @@ func (o GTMMonitorRadiusAccounting) IgnoreDownResponse() (string, error) {
 func (o GTMMonitorRadiusAccounting) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // NasIPAddress returns nas-ip-address. nas-ip-address.
-func (o GTMMonitorRadiusAccounting) NasIPAddress() (string, error) {
-	return text(o.node, "nas-ip-address")
+func (o GTMMonitorRadiusAccounting) NasIPAddress() (model.Address, error) {
+	return address(o.node, "nas-ip-address")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorRadiusAccounting) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [GTMMonitorRadiusAccounting.TmPartition] with its state.
+func (o GTMMonitorRadiusAccounting) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorRadiusAccounting) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
@@ -1961,6 +3211,21 @@ func (o GTMMonitorRadiusAccounting) Timeout() (int64, error) { return integer(o.
 
 // Username returns username. username.
 func (o GTMMonitorRadiusAccounting) Username() (string, error) { return text(o.node, "username") }
+
+// CheckUntilUp returns check-until-up. check-until-up.
+func (o GTMMonitorRadiusAccounting) CheckUntilUp() (bool, error) {
+	return flag(o.node, "check-until-up")
+}
+
+// ManualResume returns manual-resume. manual-resume.
+func (o GTMMonitorRadiusAccounting) ManualResume() (bool, error) {
+	return flag(o.node, "manual-resume")
+}
+
+// TimeUntilUp returns time-until-up. time-until-up.
+func (o GTMMonitorRadiusAccounting) TimeUntilUp() (int64, error) {
+	return integer(o.node, "time-until-up")
+}
 
 // GTMMonitorRealServer is an object of the kind gtm/monitor/real-server.
 //
@@ -1983,14 +3248,28 @@ func (o GTMMonitorRealServer) Ref() Ref[GTMMonitorRealServer] {
 // Agent returns agent. agent.
 func (o GTMMonitorRealServer) Agent() (string, error) { return text(o.node, "agent") }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorRealServer) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorRealServer.AppService] with its state.
+func (o GTMMonitorRealServer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorRealServer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // TmCommand returns tm-command. tm-command.
 func (o GTMMonitorRealServer) TmCommand() (string, error) { return text(o.node, "tm-command") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorRealServer) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorRealServer.DefaultsFrom] with its state.
+func (o GTMMonitorRealServer) DefaultsFromLink() Link[GTMMonitorRealServer] {
+	return linkOf[GTMMonitorRealServer](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorRealServer) DefaultsFrom() (GTMMonitorRealServer, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o GTMMonitorRealServer) Description() (string, error) { return text(o.node, "description") }
@@ -1999,8 +3278,8 @@ func (o GTMMonitorRealServer) Description() (string, error) { return text(o.node
 func (o GTMMonitorRealServer) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorRealServer) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorRealServer) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
@@ -2012,8 +3291,13 @@ func (o GTMMonitorRealServer) Method() (string, error) { return text(o.node, "me
 // Metrics returns metrics. metrics.
 func (o GTMMonitorRealServer) Metrics() (string, error) { return text(o.node, "metrics") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorRealServer) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorRealServer.TmPartition] with its state.
+func (o GTMMonitorRealServer) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorRealServer) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
 func (o GTMMonitorRealServer) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
@@ -2039,14 +3323,28 @@ func (o GTMMonitorScripted) Ref() Ref[GTMMonitorScripted] {
 	return Ref[GTMMonitorScripted]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorScripted) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorScripted.AppService] with its state.
+func (o GTMMonitorScripted) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorScripted) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Debug returns debug. debug.
-func (o GTMMonitorScripted) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorScripted) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorScripted) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorScripted.DefaultsFrom] with its state.
+func (o GTMMonitorScripted) DefaultsFromLink() Link[GTMMonitorScripted] {
+	return linkOf[GTMMonitorScripted](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorScripted) DefaultsFrom() (GTMMonitorScripted, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o GTMMonitorScripted) Description() (string, error) { return text(o.node, "description") }
@@ -2058,21 +3356,87 @@ func (o GTMMonitorScripted) Destination() (string, error) { return text(o.node, 
 func (o GTMMonitorScripted) Filename() (string, error) { return text(o.node, "filename") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorScripted) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorScripted) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorScripted) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorScripted) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorScripted.TmPartition] with its state.
+func (o GTMMonitorScripted) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorScripted) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
 func (o GTMMonitorScripted) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
 
 // Timeout returns timeout. timeout.
 func (o GTMMonitorScripted) Timeout() (int64, error) { return integer(o.node, "timeout") }
+
+// GTMMonitorSIPFilter is a word of the method Filter of [GTMMonitorSIP]. A device of a later version
+// can give another word.
+type GTMMonitorSIPFilter string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorSIPFilterAny    GTMMonitorSIPFilter = "any"
+	GTMMonitorSIPFilterNone   GTMMonitorSIPFilter = "none"
+	GTMMonitorSIPFilterStatus GTMMonitorSIPFilter = "status"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorSIPFilter) Known() bool {
+	switch word {
+	case GTMMonitorSIPFilterAny, GTMMonitorSIPFilterNone, GTMMonitorSIPFilterStatus:
+		return true
+	}
+	return false
+}
+
+// GTMMonitorSIPFilterNeg is a word of the method FilterNeg of [GTMMonitorSIP]. A device of a later version
+// can give another word.
+type GTMMonitorSIPFilterNeg string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorSIPFilterNegAny    GTMMonitorSIPFilterNeg = "any"
+	GTMMonitorSIPFilterNegNone   GTMMonitorSIPFilterNeg = "none"
+	GTMMonitorSIPFilterNegStatus GTMMonitorSIPFilterNeg = "status"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorSIPFilterNeg) Known() bool {
+	switch word {
+	case GTMMonitorSIPFilterNegAny, GTMMonitorSIPFilterNegNone, GTMMonitorSIPFilterNegStatus:
+		return true
+	}
+	return false
+}
+
+// GTMMonitorSIPMode is a word of the method Mode of [GTMMonitorSIP]. A device of a later version
+// can give another word.
+type GTMMonitorSIPMode string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorSIPModeSIPs GTMMonitorSIPMode = "sips"
+	GTMMonitorSIPModeTCP  GTMMonitorSIPMode = "tcp"
+	GTMMonitorSIPModeTLS  GTMMonitorSIPMode = "tls"
+	GTMMonitorSIPModeUDP  GTMMonitorSIPMode = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorSIPMode) Known() bool {
+	switch word {
+	case GTMMonitorSIPModeSIPs, GTMMonitorSIPModeTCP, GTMMonitorSIPModeTLS, GTMMonitorSIPModeUDP:
+		return true
+	}
+	return false
+}
 
 // GTMMonitorSIP is an object of the kind gtm/monitor/sip.
 //
@@ -2090,23 +3454,36 @@ func (GTMMonitorSIP) Kind() string { return KindGTMMonitorSIP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorSIP) Ref() Ref[GTMMonitorSIP] { return Ref[GTMMonitorSIP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorSIP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorSIP.AppService] with its state.
+func (o GTMMonitorSIP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// Cert returns cert. cert.
-func (o GTMMonitorSIP) Cert() (string, error) { return text(o.node, "cert") }
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorSIP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// CertLink returns the link of [GTMMonitorSIP.Cert] with its state.
+func (o GTMMonitorSIP) CertLink() Link[SysFileSSLCert] { return linkOf[SysFileSSLCert](o.node, "cert") }
+
+// Cert follows the link cert. cert.
+func (o GTMMonitorSIP) Cert() (SysFileSSLCert, error) { return o.CertLink().Get() }
 
 // Cipherlist returns cipherlist. cipherlist.
 func (o GTMMonitorSIP) Cipherlist() (string, error) { return text(o.node, "cipherlist") }
 
 // Compatibility returns compatibility. compatibility.
-func (o GTMMonitorSIP) Compatibility() (string, error) { return text(o.node, "compatibility") }
+func (o GTMMonitorSIP) Compatibility() (bool, error) { return flag(o.node, "compatibility") }
 
 // Debug returns debug. debug.
-func (o GTMMonitorSIP) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorSIP) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorSIP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorSIP.DefaultsFrom] with its state.
+func (o GTMMonitorSIP) DefaultsFromLink() Link[GTMMonitorSIP] {
+	return linkOf[GTMMonitorSIP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorSIP) DefaultsFrom() (GTMMonitorSIP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorSIP) Description() (string, error) { return text(o.node, "description") }
@@ -2115,30 +3492,44 @@ func (o GTMMonitorSIP) Description() (string, error) { return text(o.node, "desc
 func (o GTMMonitorSIP) Destination() (string, error) { return text(o.node, "destination") }
 
 // Filter returns filter. filter.
-func (o GTMMonitorSIP) Filter() (string, error) { return text(o.node, "filter") }
+func (o GTMMonitorSIP) Filter() (GTMMonitorSIPFilter, error) {
+	return word[GTMMonitorSIPFilter](o.node, "filter")
+}
 
 // FilterNeg returns filter-neg. filter-neg.
-func (o GTMMonitorSIP) FilterNeg() (string, error) { return text(o.node, "filter-neg") }
+func (o GTMMonitorSIP) FilterNeg() (GTMMonitorSIPFilterNeg, error) {
+	return word[GTMMonitorSIPFilterNeg](o.node, "filter-neg")
+}
 
 // Headers returns headers. headers.
 func (o GTMMonitorSIP) Headers() (string, error) { return text(o.node, "headers") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorSIP) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorSIP) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorSIP) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// Key returns key. key.
-func (o GTMMonitorSIP) Key() (string, error) { return text(o.node, "key") }
+// KeyLink returns the link of [GTMMonitorSIP.Key] with its state.
+func (o GTMMonitorSIP) KeyLink() Link[SysFileSSLKey] { return linkOf[SysFileSSLKey](o.node, "key") }
+
+// Key follows the link key. key.
+func (o GTMMonitorSIP) Key() (SysFileSSLKey, error) { return o.KeyLink().Get() }
 
 // Mode returns mode. mode.
-func (o GTMMonitorSIP) Mode() (string, error) { return text(o.node, "mode") }
+func (o GTMMonitorSIP) Mode() (GTMMonitorSIPMode, error) {
+	return word[GTMMonitorSIPMode](o.node, "mode")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorSIP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorSIP.TmPartition] with its state.
+func (o GTMMonitorSIP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorSIP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
 func (o GTMMonitorSIP) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
@@ -2148,6 +3539,9 @@ func (o GTMMonitorSIP) Request() (string, error) { return text(o.node, "request"
 
 // Timeout returns timeout. timeout.
 func (o GTMMonitorSIP) Timeout() (int64, error) { return integer(o.node, "timeout") }
+
+// Username returns username. username.
+func (o GTMMonitorSIP) Username() (string, error) { return text(o.node, "username") }
 
 // GTMMonitorSMTP is an object of the kind gtm/monitor/smtp.
 //
@@ -2165,14 +3559,24 @@ func (GTMMonitorSMTP) Kind() string { return KindGTMMonitorSMTP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorSMTP) Ref() Ref[GTMMonitorSMTP] { return Ref[GTMMonitorSMTP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorSMTP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorSMTP.AppService] with its state.
+func (o GTMMonitorSMTP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorSMTP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Debug returns debug. debug.
-func (o GTMMonitorSMTP) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorSMTP) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorSMTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorSMTP.DefaultsFrom] with its state.
+func (o GTMMonitorSMTP) DefaultsFromLink() Link[GTMMonitorSMTP] {
+	return linkOf[GTMMonitorSMTP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorSMTP) DefaultsFrom() (GTMMonitorSMTP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorSMTP) Description() (string, error) { return text(o.node, "description") }
@@ -2184,15 +3588,20 @@ func (o GTMMonitorSMTP) Destination() (string, error) { return text(o.node, "des
 func (o GTMMonitorSMTP) Domain() (string, error) { return text(o.node, "domain") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorSMTP) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorSMTP) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorSMTP) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorSMTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorSMTP.TmPartition] with its state.
+func (o GTMMonitorSMTP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorSMTP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
 func (o GTMMonitorSMTP) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
@@ -2216,14 +3625,24 @@ func (GTMMonitorSNMP) Kind() string { return KindGTMMonitorSNMP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorSNMP) Ref() Ref[GTMMonitorSNMP] { return Ref[GTMMonitorSNMP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorSNMP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorSNMP.AppService] with its state.
+func (o GTMMonitorSNMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorSNMP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Community returns community. community.
 func (o GTMMonitorSNMP) Community() (string, error) { return text(o.node, "community") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorSNMP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorSNMP.DefaultsFrom] with its state.
+func (o GTMMonitorSNMP) DefaultsFromLink() Link[GTMMonitorSNMP] {
+	return linkOf[GTMMonitorSNMP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorSNMP) DefaultsFrom() (GTMMonitorSNMP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorSNMP) Description() (string, error) { return text(o.node, "description") }
@@ -2232,15 +3651,20 @@ func (o GTMMonitorSNMP) Description() (string, error) { return text(o.node, "des
 func (o GTMMonitorSNMP) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorSNMP) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorSNMP) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorSNMP) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorSNMP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorSNMP.TmPartition] with its state.
+func (o GTMMonitorSNMP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorSNMP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Port returns port. port.
 func (o GTMMonitorSNMP) Port() (int64, error) { return integer(o.node, "port") }
@@ -2258,7 +3682,10 @@ func (o GTMMonitorSNMP) ProbeTimeout() (int64, error) { return integer(o.node, "
 func (o GTMMonitorSNMP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Version returns version. version.
-func (o GTMMonitorSNMP) Version() (string, error) { return text(o.node, "version") }
+func (o GTMMonitorSNMP) Version() (Number, error) { return number(o.node, "version") }
+
+// Attempts returns attempts. attempts.
+func (o GTMMonitorSNMP) Attempts() (int64, error) { return integer(o.node, "attempts") }
 
 // GTMMonitorSNMPLink is an object of the kind gtm/monitor/snmp-link.
 //
@@ -2278,14 +3705,28 @@ func (o GTMMonitorSNMPLink) Ref() Ref[GTMMonitorSNMPLink] {
 	return Ref[GTMMonitorSNMPLink]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorSNMPLink) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorSNMPLink.AppService] with its state.
+func (o GTMMonitorSNMPLink) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorSNMPLink) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Community returns community. community.
 func (o GTMMonitorSNMPLink) Community() (string, error) { return text(o.node, "community") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorSNMPLink) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorSNMPLink.DefaultsFrom] with its state.
+func (o GTMMonitorSNMPLink) DefaultsFromLink() Link[GTMMonitorSNMPLink] {
+	return linkOf[GTMMonitorSNMPLink](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorSNMPLink) DefaultsFrom() (GTMMonitorSNMPLink, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o GTMMonitorSNMPLink) Description() (string, error) { return text(o.node, "description") }
@@ -2294,18 +3735,23 @@ func (o GTMMonitorSNMPLink) Description() (string, error) { return text(o.node, 
 func (o GTMMonitorSNMPLink) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorSNMPLink) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorSNMPLink) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorSNMPLink) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorSNMPLink) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorSNMPLink.TmPartition] with its state.
+func (o GTMMonitorSNMPLink) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorSNMPLink) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Port returns port. port.
-func (o GTMMonitorSNMPLink) Port() (int64, error) { return integer(o.node, "port") }
+func (o GTMMonitorSNMPLink) Port() (Number, error) { return number(o.node, "port") }
 
 // ProbeAttempts returns probe-attempts. probe-attempts.
 func (o GTMMonitorSNMPLink) ProbeAttempts() (int64, error) { return integer(o.node, "probe-attempts") }
@@ -2320,7 +3766,51 @@ func (o GTMMonitorSNMPLink) ProbeTimeout() (int64, error) { return integer(o.nod
 func (o GTMMonitorSNMPLink) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Version returns version. version.
-func (o GTMMonitorSNMPLink) Version() (string, error) { return text(o.node, "version") }
+func (o GTMMonitorSNMPLink) Version() (Number, error) { return number(o.node, "version") }
+
+// Attempts returns attempts. attempts.
+func (o GTMMonitorSNMPLink) Attempts() (int64, error) { return integer(o.node, "attempts") }
+
+// GTMMonitorSoapParameterType is a word of the method ParameterType of [GTMMonitorSoap]. A device of a later version
+// can give another word.
+type GTMMonitorSoapParameterType string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorSoapParameterTypeBool GTMMonitorSoapParameterType = "bool"
+	GTMMonitorSoapParameterTypeLong GTMMonitorSoapParameterType = "long"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorSoapParameterType) Known() bool {
+	switch word {
+	case GTMMonitorSoapParameterTypeBool, GTMMonitorSoapParameterTypeLong:
+		return true
+	}
+	return false
+}
+
+// GTMMonitorSoapReturnType is a word of the method ReturnType of [GTMMonitorSoap]. A device of a later version
+// can give another word.
+type GTMMonitorSoapReturnType string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorSoapReturnTypeBool   GTMMonitorSoapReturnType = "bool"
+	GTMMonitorSoapReturnTypeChar   GTMMonitorSoapReturnType = "char"
+	GTMMonitorSoapReturnTypeDouble GTMMonitorSoapReturnType = "double"
+	GTMMonitorSoapReturnTypeLong   GTMMonitorSoapReturnType = "long"
+	GTMMonitorSoapReturnTypeShort  GTMMonitorSoapReturnType = "short"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorSoapReturnType) Known() bool {
+	switch word {
+	case GTMMonitorSoapReturnTypeBool, GTMMonitorSoapReturnTypeChar, GTMMonitorSoapReturnTypeDouble, GTMMonitorSoapReturnTypeLong, GTMMonitorSoapReturnTypeShort:
+		return true
+	}
+	return false
+}
 
 // GTMMonitorSoap is an object of the kind gtm/monitor/soap.
 //
@@ -2338,14 +3828,24 @@ func (GTMMonitorSoap) Kind() string { return KindGTMMonitorSoap }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorSoap) Ref() Ref[GTMMonitorSoap] { return Ref[GTMMonitorSoap]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorSoap) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorSoap.AppService] with its state.
+func (o GTMMonitorSoap) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorSoap) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Debug returns debug. debug.
-func (o GTMMonitorSoap) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorSoap) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorSoap) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorSoap.DefaultsFrom] with its state.
+func (o GTMMonitorSoap) DefaultsFromLink() Link[GTMMonitorSoap] {
+	return linkOf[GTMMonitorSoap](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorSoap) DefaultsFrom() (GTMMonitorSoap, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorSoap) Description() (string, error) { return text(o.node, "description") }
@@ -2354,11 +3854,11 @@ func (o GTMMonitorSoap) Description() (string, error) { return text(o.node, "des
 func (o GTMMonitorSoap) Destination() (string, error) { return text(o.node, "destination") }
 
 // ExpectFault returns expect-fault. expect-fault.
-func (o GTMMonitorSoap) ExpectFault() (string, error) { return text(o.node, "expect-fault") }
+func (o GTMMonitorSoap) ExpectFault() (bool, error) { return flag(o.node, "expect-fault") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorSoap) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorSoap) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
@@ -2374,13 +3874,20 @@ func (o GTMMonitorSoap) Namespace() (string, error) { return text(o.node, "names
 func (o GTMMonitorSoap) ParameterName() (string, error) { return text(o.node, "parameter-name") }
 
 // ParameterType returns parameter-type. parameter-type.
-func (o GTMMonitorSoap) ParameterType() (string, error) { return text(o.node, "parameter-type") }
+func (o GTMMonitorSoap) ParameterType() (GTMMonitorSoapParameterType, error) {
+	return word[GTMMonitorSoapParameterType](o.node, "parameter-type")
+}
 
 // ParameterValue returns parameter-value. parameter-value.
 func (o GTMMonitorSoap) ParameterValue() (string, error) { return text(o.node, "parameter-value") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorSoap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorSoap.TmPartition] with its state.
+func (o GTMMonitorSoap) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorSoap) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorSoap) Password() (string, error) { return text(o.node, "password") }
@@ -2392,7 +3899,9 @@ func (o GTMMonitorSoap) ProbeTimeout() (int64, error) { return integer(o.node, "
 func (o GTMMonitorSoap) Protocol() (string, error) { return text(o.node, "protocol") }
 
 // ReturnType returns return-type. return-type.
-func (o GTMMonitorSoap) ReturnType() (string, error) { return text(o.node, "return-type") }
+func (o GTMMonitorSoap) ReturnType() (GTMMonitorSoapReturnType, error) {
+	return word[GTMMonitorSoapReturnType](o.node, "return-type")
+}
 
 // ReturnValue returns return-value. return-value.
 func (o GTMMonitorSoap) ReturnValue() (string, error) { return text(o.node, "return-value") }
@@ -2425,11 +3934,21 @@ func (GTMMonitorTCP) Kind() string { return KindGTMMonitorTCP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorTCP) Ref() Ref[GTMMonitorTCP] { return Ref[GTMMonitorTCP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorTCP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorTCP.AppService] with its state.
+func (o GTMMonitorTCP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorTCP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorTCP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [GTMMonitorTCP.DefaultsFrom] with its state.
+func (o GTMMonitorTCP) DefaultsFromLink() Link[GTMMonitorTCP] {
+	return linkOf[GTMMonitorTCP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorTCP) DefaultsFrom() (GTMMonitorTCP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorTCP) Description() (string, error) { return text(o.node, "description") }
@@ -2438,15 +3957,20 @@ func (o GTMMonitorTCP) Description() (string, error) { return text(o.node, "desc
 func (o GTMMonitorTCP) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorTCP) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorTCP) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorTCP) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorTCP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorTCP.TmPartition] with its state.
+func (o GTMMonitorTCP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorTCP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
 func (o GTMMonitorTCP) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
@@ -2455,7 +3979,7 @@ func (o GTMMonitorTCP) ProbeTimeout() (int64, error) { return integer(o.node, "p
 func (o GTMMonitorTCP) Recv() (string, error) { return text(o.node, "recv") }
 
 // Reverse returns reverse. reverse.
-func (o GTMMonitorTCP) Reverse() (string, error) { return text(o.node, "reverse") }
+func (o GTMMonitorTCP) Reverse() (bool, error) { return flag(o.node, "reverse") }
 
 // Send returns send. send.
 func (o GTMMonitorTCP) Send() (string, error) { return text(o.node, "send") }
@@ -2464,7 +3988,7 @@ func (o GTMMonitorTCP) Send() (string, error) { return text(o.node, "send") }
 func (o GTMMonitorTCP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Transparent returns transparent. transparent.
-func (o GTMMonitorTCP) Transparent() (string, error) { return text(o.node, "transparent") }
+func (o GTMMonitorTCP) Transparent() (bool, error) { return flag(o.node, "transparent") }
 
 // GTMMonitorTCPHalfOpen is an object of the kind gtm/monitor/tcp-half-open.
 //
@@ -2484,11 +4008,25 @@ func (o GTMMonitorTCPHalfOpen) Ref() Ref[GTMMonitorTCPHalfOpen] {
 	return Ref[GTMMonitorTCPHalfOpen]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorTCPHalfOpen) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorTCPHalfOpen.AppService] with its state.
+func (o GTMMonitorTCPHalfOpen) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorTCPHalfOpen) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorTCPHalfOpen) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DefaultsFromLink returns the link of [GTMMonitorTCPHalfOpen.DefaultsFrom] with its state.
+func (o GTMMonitorTCPHalfOpen) DefaultsFromLink() Link[GTMMonitorTCPHalfOpen] {
+	return linkOf[GTMMonitorTCPHalfOpen](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorTCPHalfOpen) DefaultsFrom() (GTMMonitorTCPHalfOpen, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o GTMMonitorTCPHalfOpen) Description() (string, error) { return text(o.node, "description") }
@@ -2497,15 +4035,20 @@ func (o GTMMonitorTCPHalfOpen) Description() (string, error) { return text(o.nod
 func (o GTMMonitorTCPHalfOpen) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorTCPHalfOpen) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorTCPHalfOpen) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorTCPHalfOpen) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorTCPHalfOpen) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorTCPHalfOpen.TmPartition] with its state.
+func (o GTMMonitorTCPHalfOpen) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorTCPHalfOpen) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeAttempts returns probe-attempts. probe-attempts.
 func (o GTMMonitorTCPHalfOpen) ProbeAttempts() (int64, error) {
@@ -2524,7 +4067,7 @@ func (o GTMMonitorTCPHalfOpen) ProbeTimeout() (int64, error) { return integer(o.
 func (o GTMMonitorTCPHalfOpen) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Transparent returns transparent. transparent.
-func (o GTMMonitorTCPHalfOpen) Transparent() (string, error) { return text(o.node, "transparent") }
+func (o GTMMonitorTCPHalfOpen) Transparent() (bool, error) { return flag(o.node, "transparent") }
 
 // GTMMonitorUDP is an object of the kind gtm/monitor/udp.
 //
@@ -2542,14 +4085,24 @@ func (GTMMonitorUDP) Kind() string { return KindGTMMonitorUDP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMMonitorUDP) Ref() Ref[GTMMonitorUDP] { return Ref[GTMMonitorUDP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorUDP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorUDP.AppService] with its state.
+func (o GTMMonitorUDP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorUDP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Debug returns debug. debug.
-func (o GTMMonitorUDP) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorUDP) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorUDP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorUDP.DefaultsFrom] with its state.
+func (o GTMMonitorUDP) DefaultsFromLink() Link[GTMMonitorUDP] {
+	return linkOf[GTMMonitorUDP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorUDP) DefaultsFrom() (GTMMonitorUDP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorUDP) Description() (string, error) { return text(o.node, "description") }
@@ -2558,15 +4111,20 @@ func (o GTMMonitorUDP) Description() (string, error) { return text(o.node, "desc
 func (o GTMMonitorUDP) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorUDP) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorUDP) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorUDP) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorUDP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorUDP.TmPartition] with its state.
+func (o GTMMonitorUDP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorUDP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeAttempts returns probe-attempts. probe-attempts.
 func (o GTMMonitorUDP) ProbeAttempts() (int64, error) { return integer(o.node, "probe-attempts") }
@@ -2578,7 +4136,7 @@ func (o GTMMonitorUDP) ProbeInterval() (int64, error) { return integer(o.node, "
 func (o GTMMonitorUDP) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
 
 // Reverse returns reverse. reverse.
-func (o GTMMonitorUDP) Reverse() (string, error) { return text(o.node, "reverse") }
+func (o GTMMonitorUDP) Reverse() (bool, error) { return flag(o.node, "reverse") }
 
 // Send returns send. send.
 func (o GTMMonitorUDP) Send() (string, error) { return text(o.node, "send") }
@@ -2587,7 +4145,10 @@ func (o GTMMonitorUDP) Send() (string, error) { return text(o.node, "send") }
 func (o GTMMonitorUDP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Transparent returns transparent. transparent.
-func (o GTMMonitorUDP) Transparent() (string, error) { return text(o.node, "transparent") }
+func (o GTMMonitorUDP) Transparent() (bool, error) { return flag(o.node, "transparent") }
+
+// Recv returns recv. recv.
+func (o GTMMonitorUDP) Recv() (string, error) { return text(o.node, "recv") }
 
 // GTMMonitorWap is an object of the kind gtm/monitor/wap.
 //
@@ -2609,19 +4170,29 @@ func (o GTMMonitorWap) Ref() Ref[GTMMonitorWap] { return Ref[GTMMonitorWap]{o.Na
 func (o GTMMonitorWap) AccountingNode() (string, error) { return text(o.node, "accounting-node") }
 
 // AccountingPort returns accounting-port. accounting-port.
-func (o GTMMonitorWap) AccountingPort() (string, error) { return text(o.node, "accounting-port") }
+func (o GTMMonitorWap) AccountingPort() (Number, error) { return number(o.node, "accounting-port") }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorWap) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorWap.AppService] with its state.
+func (o GTMMonitorWap) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorWap) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CallID returns call-id. call-id.
 func (o GTMMonitorWap) CallID() (string, error) { return text(o.node, "call-id") }
 
 // Debug returns debug. debug.
-func (o GTMMonitorWap) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorWap) Debug() (bool, error) { return flag(o.node, "debug") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorWap) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorWap.DefaultsFrom] with its state.
+func (o GTMMonitorWap) DefaultsFromLink() Link[GTMMonitorWap] {
+	return linkOf[GTMMonitorWap](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorWap) DefaultsFrom() (GTMMonitorWap, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorWap) Description() (string, error) { return text(o.node, "description") }
@@ -2630,18 +4201,25 @@ func (o GTMMonitorWap) Description() (string, error) { return text(o.node, "desc
 func (o GTMMonitorWap) Destination() (string, error) { return text(o.node, "destination") }
 
 // FramedAddress returns framed-address. framed-address.
-func (o GTMMonitorWap) FramedAddress() (string, error) { return text(o.node, "framed-address") }
+func (o GTMMonitorWap) FramedAddress() (model.Address, error) {
+	return address(o.node, "framed-address")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorWap) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorWap) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
 func (o GTMMonitorWap) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorWap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorWap.TmPartition] with its state.
+func (o GTMMonitorWap) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorWap) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
 func (o GTMMonitorWap) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
@@ -2664,6 +4242,9 @@ func (o GTMMonitorWap) SessionID() (string, error) { return text(o.node, "sessio
 // Timeout returns timeout. timeout.
 func (o GTMMonitorWap) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
+// CheckUntilUp returns check-until-up. check-until-up.
+func (o GTMMonitorWap) CheckUntilUp() (bool, error) { return flag(o.node, "check-until-up") }
+
 // GTMMonitorWMI is an object of the kind gtm/monitor/wmi.
 //
 // gtm/monitor/wmi.
@@ -2683,14 +4264,24 @@ func (o GTMMonitorWMI) Ref() Ref[GTMMonitorWMI] { return Ref[GTMMonitorWMI]{o.Na
 // Agent returns agent. agent.
 func (o GTMMonitorWMI) Agent() (string, error) { return text(o.node, "agent") }
 
-// AppService returns app-service. app-service.
-func (o GTMMonitorWMI) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMMonitorWMI.AppService] with its state.
+func (o GTMMonitorWMI) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMMonitorWMI) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // TmCommand returns tm-command. tm-command.
 func (o GTMMonitorWMI) TmCommand() (string, error) { return text(o.node, "tm-command") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorWMI) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [GTMMonitorWMI.DefaultsFrom] with its state.
+func (o GTMMonitorWMI) DefaultsFromLink() Link[GTMMonitorWMI] {
+	return linkOf[GTMMonitorWMI](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o GTMMonitorWMI) DefaultsFrom() (GTMMonitorWMI, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o GTMMonitorWMI) Description() (string, error) { return text(o.node, "description") }
@@ -2699,8 +4290,8 @@ func (o GTMMonitorWMI) Description() (string, error) { return text(o.node, "desc
 func (o GTMMonitorWMI) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorWMI) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorWMI) IgnoreDownResponse() (bool, error) {
+	return flag(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
@@ -2710,10 +4301,15 @@ func (o GTMMonitorWMI) Interval() (int64, error) { return integer(o.node, "inter
 func (o GTMMonitorWMI) Method() (string, error) { return text(o.node, "method") }
 
 // Metrics returns metrics. metrics.
-func (o GTMMonitorWMI) Metrics() (string, error) { return text(o.node, "metrics") }
+func (o GTMMonitorWMI) Metrics() (Number, error) { return number(o.node, "metrics") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorWMI) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMMonitorWMI.TmPartition] with its state.
+func (o GTMMonitorWMI) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMMonitorWMI) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o GTMMonitorWMI) Password() (string, error) { return text(o.node, "password") }
@@ -2732,6 +4328,9 @@ func (o GTMMonitorWMI) URL() (string, error) { return text(o.node, "url") }
 
 // Username returns username. username.
 func (o GTMMonitorWMI) Username() (string, error) { return text(o.node, "username") }
+
+// Command returns command. command.
+func (o GTMMonitorWMI) Command() (string, error) { return text(o.node, "command") }
 
 // GTMPath is an object of the kind gtm/path.
 //
@@ -2783,6 +4382,125 @@ func (o GTMPersist) TargetName() (string, error) { return text(o.node, "target-n
 // TargetType returns target-type. target-type. Default: datacenter.
 func (o GTMPersist) TargetType() (string, error) { return text(o.node, "target-type") }
 
+// GTMPoolAAlternateMode is a word of the method AlternateMode of [GTMPoolA]. A device of a later version
+// can give another word.
+type GTMPoolAAlternateMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolAAlternateModeDropPacket            GTMPoolAAlternateMode = "drop-packet"
+	GTMPoolAAlternateModeFallbackIP            GTMPoolAAlternateMode = "fallback-ip"
+	GTMPoolAAlternateModeGlobalAvailability    GTMPoolAAlternateMode = "global-availability"
+	GTMPoolAAlternateModeNone                  GTMPoolAAlternateMode = "none"
+	GTMPoolAAlternateModePacketRate            GTMPoolAAlternateMode = "packet-rate"
+	GTMPoolAAlternateModeRatio                 GTMPoolAAlternateMode = "ratio"
+	GTMPoolAAlternateModeReturnToDNS           GTMPoolAAlternateMode = "return-to-dns"
+	GTMPoolAAlternateModeRoundRobin            GTMPoolAAlternateMode = "round-robin"
+	GTMPoolAAlternateModeStaticPersistence     GTMPoolAAlternateMode = "static-persistence"
+	GTMPoolAAlternateModeTopology              GTMPoolAAlternateMode = "topology"
+	GTMPoolAAlternateModeVirtualServerCapacity GTMPoolAAlternateMode = "virtual-server-capacity"
+	GTMPoolAAlternateModeVirtualServerScore    GTMPoolAAlternateMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolAAlternateMode) Known() bool {
+	switch word {
+	case GTMPoolAAlternateModeDropPacket, GTMPoolAAlternateModeFallbackIP, GTMPoolAAlternateModeGlobalAvailability, GTMPoolAAlternateModeNone, GTMPoolAAlternateModePacketRate, GTMPoolAAlternateModeRatio, GTMPoolAAlternateModeReturnToDNS, GTMPoolAAlternateModeRoundRobin, GTMPoolAAlternateModeStaticPersistence, GTMPoolAAlternateModeTopology, GTMPoolAAlternateModeVirtualServerCapacity, GTMPoolAAlternateModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolAFallbackMode is a word of the method FallbackMode of [GTMPoolA]. A device of a later version
+// can give another word.
+type GTMPoolAFallbackMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolAFallbackModeCompletionRate        GTMPoolAFallbackMode = "completion-rate"
+	GTMPoolAFallbackModeCPU                   GTMPoolAFallbackMode = "cpu"
+	GTMPoolAFallbackModeDropPacket            GTMPoolAFallbackMode = "drop-packet"
+	GTMPoolAFallbackModeFallbackIP            GTMPoolAFallbackMode = "fallback-ip"
+	GTMPoolAFallbackModeFewestHops            GTMPoolAFallbackMode = "fewest-hops"
+	GTMPoolAFallbackModeGlobalAvailability    GTMPoolAFallbackMode = "global-availability"
+	GTMPoolAFallbackModeKilobytesPerSecond    GTMPoolAFallbackMode = "kilobytes-per-second"
+	GTMPoolAFallbackModeLeastConnections      GTMPoolAFallbackMode = "least-connections"
+	GTMPoolAFallbackModeLowestRoundTripTime   GTMPoolAFallbackMode = "lowest-round-trip-time"
+	GTMPoolAFallbackModeNone                  GTMPoolAFallbackMode = "none"
+	GTMPoolAFallbackModePacketRate            GTMPoolAFallbackMode = "packet-rate"
+	GTMPoolAFallbackModeQualityOfService      GTMPoolAFallbackMode = "quality-of-service"
+	GTMPoolAFallbackModeRatio                 GTMPoolAFallbackMode = "ratio"
+	GTMPoolAFallbackModeReturnToDNS           GTMPoolAFallbackMode = "return-to-dns"
+	GTMPoolAFallbackModeRoundRobin            GTMPoolAFallbackMode = "round-robin"
+	GTMPoolAFallbackModeStaticPersistence     GTMPoolAFallbackMode = "static-persistence"
+	GTMPoolAFallbackModeTopology              GTMPoolAFallbackMode = "topology"
+	GTMPoolAFallbackModeVirtualServerCapacity GTMPoolAFallbackMode = "virtual-server-capacity"
+	GTMPoolAFallbackModeVirtualServerScore    GTMPoolAFallbackMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolAFallbackMode) Known() bool {
+	switch word {
+	case GTMPoolAFallbackModeCompletionRate, GTMPoolAFallbackModeCPU, GTMPoolAFallbackModeDropPacket, GTMPoolAFallbackModeFallbackIP, GTMPoolAFallbackModeFewestHops, GTMPoolAFallbackModeGlobalAvailability, GTMPoolAFallbackModeKilobytesPerSecond, GTMPoolAFallbackModeLeastConnections, GTMPoolAFallbackModeLowestRoundTripTime, GTMPoolAFallbackModeNone, GTMPoolAFallbackModePacketRate, GTMPoolAFallbackModeQualityOfService, GTMPoolAFallbackModeRatio, GTMPoolAFallbackModeReturnToDNS, GTMPoolAFallbackModeRoundRobin, GTMPoolAFallbackModeStaticPersistence, GTMPoolAFallbackModeTopology, GTMPoolAFallbackModeVirtualServerCapacity, GTMPoolAFallbackModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolALoadBalancingMode is a word of the method LoadBalancingMode of [GTMPoolA]. A device of a later version
+// can give another word.
+type GTMPoolALoadBalancingMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolALoadBalancingModeCompletionRate        GTMPoolALoadBalancingMode = "completion-rate"
+	GTMPoolALoadBalancingModeCPU                   GTMPoolALoadBalancingMode = "cpu"
+	GTMPoolALoadBalancingModeDropPacket            GTMPoolALoadBalancingMode = "drop-packet"
+	GTMPoolALoadBalancingModeFallbackIP            GTMPoolALoadBalancingMode = "fallback-ip"
+	GTMPoolALoadBalancingModeFewestHops            GTMPoolALoadBalancingMode = "fewest-hops"
+	GTMPoolALoadBalancingModeGlobalAvailability    GTMPoolALoadBalancingMode = "global-availability"
+	GTMPoolALoadBalancingModeKilobytesPerSecond    GTMPoolALoadBalancingMode = "kilobytes-per-second"
+	GTMPoolALoadBalancingModeLeastConnections      GTMPoolALoadBalancingMode = "least-connections"
+	GTMPoolALoadBalancingModeLowestRoundTripTime   GTMPoolALoadBalancingMode = "lowest-round-trip-time"
+	GTMPoolALoadBalancingModePacketRate            GTMPoolALoadBalancingMode = "packet-rate"
+	GTMPoolALoadBalancingModeQualityOfService      GTMPoolALoadBalancingMode = "quality-of-service"
+	GTMPoolALoadBalancingModeRatio                 GTMPoolALoadBalancingMode = "ratio"
+	GTMPoolALoadBalancingModeReturnToDNS           GTMPoolALoadBalancingMode = "return-to-dns"
+	GTMPoolALoadBalancingModeRoundRobin            GTMPoolALoadBalancingMode = "round-robin"
+	GTMPoolALoadBalancingModeStaticPersistence     GTMPoolALoadBalancingMode = "static-persistence"
+	GTMPoolALoadBalancingModeTopology              GTMPoolALoadBalancingMode = "topology"
+	GTMPoolALoadBalancingModeVirtualServerCapacity GTMPoolALoadBalancingMode = "virtual-server-capacity"
+	GTMPoolALoadBalancingModeVirtualServerScore    GTMPoolALoadBalancingMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolALoadBalancingMode) Known() bool {
+	switch word {
+	case GTMPoolALoadBalancingModeCompletionRate, GTMPoolALoadBalancingModeCPU, GTMPoolALoadBalancingModeDropPacket, GTMPoolALoadBalancingModeFallbackIP, GTMPoolALoadBalancingModeFewestHops, GTMPoolALoadBalancingModeGlobalAvailability, GTMPoolALoadBalancingModeKilobytesPerSecond, GTMPoolALoadBalancingModeLeastConnections, GTMPoolALoadBalancingModeLowestRoundTripTime, GTMPoolALoadBalancingModePacketRate, GTMPoolALoadBalancingModeQualityOfService, GTMPoolALoadBalancingModeRatio, GTMPoolALoadBalancingModeReturnToDNS, GTMPoolALoadBalancingModeRoundRobin, GTMPoolALoadBalancingModeStaticPersistence, GTMPoolALoadBalancingModeTopology, GTMPoolALoadBalancingModeVirtualServerCapacity, GTMPoolALoadBalancingModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolAMinMembersUpMode is a word of the method MinMembersUpMode of [GTMPoolA]. A device of a later version
+// can give another word.
+type GTMPoolAMinMembersUpMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolAMinMembersUpModeOff     GTMPoolAMinMembersUpMode = "off"
+	GTMPoolAMinMembersUpModePercent GTMPoolAMinMembersUpMode = "percent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolAMinMembersUpMode) Known() bool {
+	switch word {
+	case GTMPoolAMinMembersUpModeOff, GTMPoolAMinMembersUpModePercent:
+		return true
+	}
+	return false
+}
+
 // GTMPoolA is an object of the kind gtm/pool/a.
 //
 // gtm/pool/a.
@@ -2800,10 +4518,17 @@ func (GTMPoolA) Kind() string { return KindGTMPoolA }
 func (o GTMPoolA) Ref() Ref[GTMPoolA] { return Ref[GTMPoolA]{o.NativeKey()} }
 
 // AlternateMode returns alternate-mode. alternate-mode. Default: round-robin.
-func (o GTMPoolA) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
+func (o GTMPoolA) AlternateMode() (GTMPoolAAlternateMode, error) {
+	return word[GTMPoolAAlternateMode](o.node, "alternate-mode")
+}
 
-// AppService returns app-service. app-service.
-func (o GTMPoolA) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMPoolA.AppService] with its state.
+func (o GTMPoolA) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolA) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMPoolA) Description() (string, error) { return text(o.node, "description") }
@@ -2818,16 +4543,18 @@ func (o GTMPoolA) DynamicRatio() (string, error) { return text(o.node, "dynamic-
 func (o GTMPoolA) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FallbackIP returns fallback-ip. fallback-ip. Default: any.
-func (o GTMPoolA) FallbackIP() (string, error) { return text(o.node, "fallback-ip") }
+func (o GTMPoolA) FallbackIP() (model.Address, error) { return address(o.node, "fallback-ip") }
 
 // FallbackMode returns fallback-mode. fallback-mode. Default: return-to-dns.
-func (o GTMPoolA) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
+func (o GTMPoolA) FallbackMode() (GTMPoolAFallbackMode, error) {
+	return word[GTMPoolAFallbackMode](o.node, "fallback-mode")
+}
 
 // LimitMaxBps returns limit-max-bps. limit-max-bps.
 func (o GTMPoolA) LimitMaxBps() (int64, error) { return integer(o.node, "limit-max-bps") }
 
 // LimitMaxBpsStatus returns limit-max-bps-status. limit-max-bps-status. Default: disabled.
-func (o GTMPoolA) LimitMaxBpsStatus() (string, error) { return text(o.node, "limit-max-bps-status") }
+func (o GTMPoolA) LimitMaxBpsStatus() (bool, error) { return flag(o.node, "limit-max-bps-status") }
 
 // LimitMaxConnections returns limit-max-connections. limit-max-connections.
 func (o GTMPoolA) LimitMaxConnections() (int64, error) {
@@ -2835,30 +4562,37 @@ func (o GTMPoolA) LimitMaxConnections() (int64, error) {
 }
 
 // LimitMaxConnectionsStatus returns limit-max-connections-status. limit-max-connections-status. Default: disabled.
-func (o GTMPoolA) LimitMaxConnectionsStatus() (string, error) {
-	return text(o.node, "limit-max-connections-status")
+func (o GTMPoolA) LimitMaxConnectionsStatus() (bool, error) {
+	return flag(o.node, "limit-max-connections-status")
 }
 
 // LimitMaxPps returns limit-max-pps. limit-max-pps.
 func (o GTMPoolA) LimitMaxPps() (int64, error) { return integer(o.node, "limit-max-pps") }
 
 // LimitMaxPpsStatus returns limit-max-pps-status. limit-max-pps-status. Default: disabled.
-func (o GTMPoolA) LimitMaxPpsStatus() (string, error) { return text(o.node, "limit-max-pps-status") }
+func (o GTMPoolA) LimitMaxPpsStatus() (bool, error) { return flag(o.node, "limit-max-pps-status") }
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: round-robin.
-func (o GTMPoolA) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
+func (o GTMPoolA) LoadBalancingMode() (GTMPoolALoadBalancingMode, error) {
+	return word[GTMPoolALoadBalancingMode](o.node, "load-balancing-mode")
+}
 
 // ManualResume returns manual-resume. manual-resume. Default: disabled.
-func (o GTMPoolA) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o GTMPoolA) ManualResume() (bool, error) { return flag(o.node, "manual-resume") }
 
 // MaxAnswersReturned returns max-answers-returned. max-answers-returned. Default: 1.
 func (o GTMPoolA) MaxAnswersReturned() (int64, error) { return integer(o.node, "max-answers-returned") }
 
 // Monitor returns monitor. monitor.
-func (o GTMPoolA) Monitor() (string, error) { return text(o.node, "monitor") }
+func (o GTMPoolA) Monitor() (MonitorRule, error) { return monitorRule(o.node, "monitor") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMPoolA) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMPoolA.TmPartition] with its state.
+func (o GTMPoolA) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMPoolA) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // QosHitRatio returns qos-hit-ratio. qos-hit-ratio. Default: 5.
 func (o GTMPoolA) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
@@ -2894,14 +4628,34 @@ func (o GTMPoolA) TTL() (int64, error) { return integer(o.node, "ttl") }
 func (o GTMPoolA) Type() (string, error) { return text(o.node, "type") }
 
 // VerifyMemberAvailability returns verify-member-availability. verify-member-availability. Default: enabled.
-func (o GTMPoolA) VerifyMemberAvailability() (string, error) {
-	return text(o.node, "verify-member-availability")
+func (o GTMPoolA) VerifyMemberAvailability() (bool, error) {
+	return flag(o.node, "verify-member-availability")
 }
 
 // Members returns the parts members. members.
 func (o GTMPoolA) Members() (Parts[GTMPoolAMember], error) {
 	return partsOf[GTMPoolAMember](o.node, "members")
 }
+
+// From returns from. from.
+func (o GTMPoolA) From() ([]string, error) { return list(o.node, "from", asWord[string]) }
+
+// Min returns min. min.
+func (o GTMPoolA) Min() (int64, error) { return integer(o.node, "min") }
+
+// MinMembersUpMode returns min-members-up-mode. min-members-up-mode.
+func (o GTMPoolA) MinMembersUpMode() (GTMPoolAMinMembersUpMode, error) {
+	return word[GTMPoolAMinMembersUpMode](o.node, "min-members-up-mode")
+}
+
+// Of returns of. of.
+func (o GTMPoolA) Of() ([]string, error) { return list(o.node, "of", asWord[string]) }
+
+// Ratio returns ratio. ratio.
+func (o GTMPoolA) Ratio() (bool, error) { return flag(o.node, "ratio") }
+
+// Require returns require. require.
+func (o GTMPoolA) Require() (int64, error) { return integer(o.node, "require") }
 
 // GTMPoolAMember is an object of the kind gtm/pool/a/members.
 //
@@ -2934,6 +4688,106 @@ func (o GTMPoolAMember) Description() (string, error) { return text(o.node, "des
 // Monitor returns monitor. monitor. Default: default.
 func (o GTMPoolAMember) Monitor() (string, error) { return text(o.node, "monitor") }
 
+// GTMPoolAAAAAlternateMode is a word of the method AlternateMode of [GTMPoolAAAA]. A device of a later version
+// can give another word.
+type GTMPoolAAAAAlternateMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolAAAAAlternateModeDropPacket            GTMPoolAAAAAlternateMode = "drop-packet"
+	GTMPoolAAAAAlternateModeFallbackIP            GTMPoolAAAAAlternateMode = "fallback-ip"
+	GTMPoolAAAAAlternateModeGlobalAvailability    GTMPoolAAAAAlternateMode = "global-availability"
+	GTMPoolAAAAAlternateModeNone                  GTMPoolAAAAAlternateMode = "none"
+	GTMPoolAAAAAlternateModePacketRate            GTMPoolAAAAAlternateMode = "packet-rate"
+	GTMPoolAAAAAlternateModeRatio                 GTMPoolAAAAAlternateMode = "ratio"
+	GTMPoolAAAAAlternateModeReturnToDNS           GTMPoolAAAAAlternateMode = "return-to-dns"
+	GTMPoolAAAAAlternateModeRoundRobin            GTMPoolAAAAAlternateMode = "round-robin"
+	GTMPoolAAAAAlternateModeStaticPersistence     GTMPoolAAAAAlternateMode = "static-persistence"
+	GTMPoolAAAAAlternateModeTopology              GTMPoolAAAAAlternateMode = "topology"
+	GTMPoolAAAAAlternateModeVirtualServerCapacity GTMPoolAAAAAlternateMode = "virtual-server-capacity"
+	GTMPoolAAAAAlternateModeVirtualServerScore    GTMPoolAAAAAlternateMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolAAAAAlternateMode) Known() bool {
+	switch word {
+	case GTMPoolAAAAAlternateModeDropPacket, GTMPoolAAAAAlternateModeFallbackIP, GTMPoolAAAAAlternateModeGlobalAvailability, GTMPoolAAAAAlternateModeNone, GTMPoolAAAAAlternateModePacketRate, GTMPoolAAAAAlternateModeRatio, GTMPoolAAAAAlternateModeReturnToDNS, GTMPoolAAAAAlternateModeRoundRobin, GTMPoolAAAAAlternateModeStaticPersistence, GTMPoolAAAAAlternateModeTopology, GTMPoolAAAAAlternateModeVirtualServerCapacity, GTMPoolAAAAAlternateModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolAAAAFallbackMode is a word of the method FallbackMode of [GTMPoolAAAA]. A device of a later version
+// can give another word.
+type GTMPoolAAAAFallbackMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolAAAAFallbackModeCompletionRate        GTMPoolAAAAFallbackMode = "completion-rate"
+	GTMPoolAAAAFallbackModeCPU                   GTMPoolAAAAFallbackMode = "cpu"
+	GTMPoolAAAAFallbackModeDropPacket            GTMPoolAAAAFallbackMode = "drop-packet"
+	GTMPoolAAAAFallbackModeFallbackIP            GTMPoolAAAAFallbackMode = "fallback-ip"
+	GTMPoolAAAAFallbackModeFewestHops            GTMPoolAAAAFallbackMode = "fewest-hops"
+	GTMPoolAAAAFallbackModeGlobalAvailability    GTMPoolAAAAFallbackMode = "global-availability"
+	GTMPoolAAAAFallbackModeKilobytesPerSecond    GTMPoolAAAAFallbackMode = "kilobytes-per-second"
+	GTMPoolAAAAFallbackModeLeastConnections      GTMPoolAAAAFallbackMode = "least-connections"
+	GTMPoolAAAAFallbackModeLowestRoundTripTime   GTMPoolAAAAFallbackMode = "lowest-round-trip-time"
+	GTMPoolAAAAFallbackModeNone                  GTMPoolAAAAFallbackMode = "none"
+	GTMPoolAAAAFallbackModePacketRate            GTMPoolAAAAFallbackMode = "packet-rate"
+	GTMPoolAAAAFallbackModeQualityOfService      GTMPoolAAAAFallbackMode = "quality-of-service"
+	GTMPoolAAAAFallbackModeRatio                 GTMPoolAAAAFallbackMode = "ratio"
+	GTMPoolAAAAFallbackModeReturnToDNS           GTMPoolAAAAFallbackMode = "return-to-dns"
+	GTMPoolAAAAFallbackModeRoundRobin            GTMPoolAAAAFallbackMode = "round-robin"
+	GTMPoolAAAAFallbackModeStaticPersistence     GTMPoolAAAAFallbackMode = "static-persistence"
+	GTMPoolAAAAFallbackModeTopology              GTMPoolAAAAFallbackMode = "topology"
+	GTMPoolAAAAFallbackModeVirtualServerCapacity GTMPoolAAAAFallbackMode = "virtual-server-capacity"
+	GTMPoolAAAAFallbackModeVirtualServerScore    GTMPoolAAAAFallbackMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolAAAAFallbackMode) Known() bool {
+	switch word {
+	case GTMPoolAAAAFallbackModeCompletionRate, GTMPoolAAAAFallbackModeCPU, GTMPoolAAAAFallbackModeDropPacket, GTMPoolAAAAFallbackModeFallbackIP, GTMPoolAAAAFallbackModeFewestHops, GTMPoolAAAAFallbackModeGlobalAvailability, GTMPoolAAAAFallbackModeKilobytesPerSecond, GTMPoolAAAAFallbackModeLeastConnections, GTMPoolAAAAFallbackModeLowestRoundTripTime, GTMPoolAAAAFallbackModeNone, GTMPoolAAAAFallbackModePacketRate, GTMPoolAAAAFallbackModeQualityOfService, GTMPoolAAAAFallbackModeRatio, GTMPoolAAAAFallbackModeReturnToDNS, GTMPoolAAAAFallbackModeRoundRobin, GTMPoolAAAAFallbackModeStaticPersistence, GTMPoolAAAAFallbackModeTopology, GTMPoolAAAAFallbackModeVirtualServerCapacity, GTMPoolAAAAFallbackModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolAAAALoadBalancingMode is a word of the method LoadBalancingMode of [GTMPoolAAAA]. A device of a later version
+// can give another word.
+type GTMPoolAAAALoadBalancingMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolAAAALoadBalancingModeCompletionRate        GTMPoolAAAALoadBalancingMode = "completion-rate"
+	GTMPoolAAAALoadBalancingModeCPU                   GTMPoolAAAALoadBalancingMode = "cpu"
+	GTMPoolAAAALoadBalancingModeDropPacket            GTMPoolAAAALoadBalancingMode = "drop-packet"
+	GTMPoolAAAALoadBalancingModeFallbackIP            GTMPoolAAAALoadBalancingMode = "fallback-ip"
+	GTMPoolAAAALoadBalancingModeFewestHops            GTMPoolAAAALoadBalancingMode = "fewest-hops"
+	GTMPoolAAAALoadBalancingModeGlobalAvailability    GTMPoolAAAALoadBalancingMode = "global-availability"
+	GTMPoolAAAALoadBalancingModeKilobytesPerSecond    GTMPoolAAAALoadBalancingMode = "kilobytes-per-second"
+	GTMPoolAAAALoadBalancingModeLeastConnections      GTMPoolAAAALoadBalancingMode = "least-connections"
+	GTMPoolAAAALoadBalancingModeLowestRoundTripTime   GTMPoolAAAALoadBalancingMode = "lowest-round-trip-time"
+	GTMPoolAAAALoadBalancingModePacketRate            GTMPoolAAAALoadBalancingMode = "packet-rate"
+	GTMPoolAAAALoadBalancingModeQualityOfService      GTMPoolAAAALoadBalancingMode = "quality-of-service"
+	GTMPoolAAAALoadBalancingModeRatio                 GTMPoolAAAALoadBalancingMode = "ratio"
+	GTMPoolAAAALoadBalancingModeReturnToDNS           GTMPoolAAAALoadBalancingMode = "return-to-dns"
+	GTMPoolAAAALoadBalancingModeRoundRobin            GTMPoolAAAALoadBalancingMode = "round-robin"
+	GTMPoolAAAALoadBalancingModeStaticPersistence     GTMPoolAAAALoadBalancingMode = "static-persistence"
+	GTMPoolAAAALoadBalancingModeTopology              GTMPoolAAAALoadBalancingMode = "topology"
+	GTMPoolAAAALoadBalancingModeVirtualServerCapacity GTMPoolAAAALoadBalancingMode = "virtual-server-capacity"
+	GTMPoolAAAALoadBalancingModeVirtualServerScore    GTMPoolAAAALoadBalancingMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolAAAALoadBalancingMode) Known() bool {
+	switch word {
+	case GTMPoolAAAALoadBalancingModeCompletionRate, GTMPoolAAAALoadBalancingModeCPU, GTMPoolAAAALoadBalancingModeDropPacket, GTMPoolAAAALoadBalancingModeFallbackIP, GTMPoolAAAALoadBalancingModeFewestHops, GTMPoolAAAALoadBalancingModeGlobalAvailability, GTMPoolAAAALoadBalancingModeKilobytesPerSecond, GTMPoolAAAALoadBalancingModeLeastConnections, GTMPoolAAAALoadBalancingModeLowestRoundTripTime, GTMPoolAAAALoadBalancingModePacketRate, GTMPoolAAAALoadBalancingModeQualityOfService, GTMPoolAAAALoadBalancingModeRatio, GTMPoolAAAALoadBalancingModeReturnToDNS, GTMPoolAAAALoadBalancingModeRoundRobin, GTMPoolAAAALoadBalancingModeStaticPersistence, GTMPoolAAAALoadBalancingModeTopology, GTMPoolAAAALoadBalancingModeVirtualServerCapacity, GTMPoolAAAALoadBalancingModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
 // GTMPoolAAAA is an object of the kind gtm/pool/aaaa.
 //
 // gtm/pool/aaaa.
@@ -2951,10 +4805,17 @@ func (GTMPoolAAAA) Kind() string { return KindGTMPoolAAAA }
 func (o GTMPoolAAAA) Ref() Ref[GTMPoolAAAA] { return Ref[GTMPoolAAAA]{o.NativeKey()} }
 
 // AlternateMode returns alternate-mode. alternate-mode. Default: round-robin.
-func (o GTMPoolAAAA) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
+func (o GTMPoolAAAA) AlternateMode() (GTMPoolAAAAAlternateMode, error) {
+	return word[GTMPoolAAAAAlternateMode](o.node, "alternate-mode")
+}
 
-// AppService returns app-service. app-service.
-func (o GTMPoolAAAA) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMPoolAAAA.AppService] with its state.
+func (o GTMPoolAAAA) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolAAAA) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMPoolAAAA) Description() (string, error) { return text(o.node, "description") }
@@ -2969,16 +4830,18 @@ func (o GTMPoolAAAA) DynamicRatio() (string, error) { return text(o.node, "dynam
 func (o GTMPoolAAAA) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FallbackIP returns fallback-ip. fallback-ip. Default: any.
-func (o GTMPoolAAAA) FallbackIP() (string, error) { return text(o.node, "fallback-ip") }
+func (o GTMPoolAAAA) FallbackIP() (model.Address, error) { return address(o.node, "fallback-ip") }
 
 // FallbackMode returns fallback-mode. fallback-mode. Default: return-to-dns.
-func (o GTMPoolAAAA) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
+func (o GTMPoolAAAA) FallbackMode() (GTMPoolAAAAFallbackMode, error) {
+	return word[GTMPoolAAAAFallbackMode](o.node, "fallback-mode")
+}
 
 // LimitMaxBps returns limit-max-bps. limit-max-bps.
 func (o GTMPoolAAAA) LimitMaxBps() (int64, error) { return integer(o.node, "limit-max-bps") }
 
 // LimitMaxBpsStatus returns limit-max-bps-status. limit-max-bps-status. Default: disabled.
-func (o GTMPoolAAAA) LimitMaxBpsStatus() (string, error) { return text(o.node, "limit-max-bps-status") }
+func (o GTMPoolAAAA) LimitMaxBpsStatus() (bool, error) { return flag(o.node, "limit-max-bps-status") }
 
 // LimitMaxConnections returns limit-max-connections. limit-max-connections.
 func (o GTMPoolAAAA) LimitMaxConnections() (int64, error) {
@@ -2986,21 +4849,23 @@ func (o GTMPoolAAAA) LimitMaxConnections() (int64, error) {
 }
 
 // LimitMaxConnectionsStatus returns limit-max-connections-status. limit-max-connections-status. Default: disabled.
-func (o GTMPoolAAAA) LimitMaxConnectionsStatus() (string, error) {
-	return text(o.node, "limit-max-connections-status")
+func (o GTMPoolAAAA) LimitMaxConnectionsStatus() (bool, error) {
+	return flag(o.node, "limit-max-connections-status")
 }
 
 // LimitMaxPps returns limit-max-pps. limit-max-pps.
 func (o GTMPoolAAAA) LimitMaxPps() (int64, error) { return integer(o.node, "limit-max-pps") }
 
 // LimitMaxPpsStatus returns limit-max-pps-status. limit-max-pps-status. Default: disabled.
-func (o GTMPoolAAAA) LimitMaxPpsStatus() (string, error) { return text(o.node, "limit-max-pps-status") }
+func (o GTMPoolAAAA) LimitMaxPpsStatus() (bool, error) { return flag(o.node, "limit-max-pps-status") }
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: round-robin.
-func (o GTMPoolAAAA) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
+func (o GTMPoolAAAA) LoadBalancingMode() (GTMPoolAAAALoadBalancingMode, error) {
+	return word[GTMPoolAAAALoadBalancingMode](o.node, "load-balancing-mode")
+}
 
 // ManualResume returns manual-resume. manual-resume. Default: disabled.
-func (o GTMPoolAAAA) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o GTMPoolAAAA) ManualResume() (bool, error) { return flag(o.node, "manual-resume") }
 
 // MaxAnswersReturned returns max-answers-returned. max-answers-returned. Default: 1.
 func (o GTMPoolAAAA) MaxAnswersReturned() (int64, error) {
@@ -3008,10 +4873,15 @@ func (o GTMPoolAAAA) MaxAnswersReturned() (int64, error) {
 }
 
 // Monitor returns monitor. monitor.
-func (o GTMPoolAAAA) Monitor() (string, error) { return text(o.node, "monitor") }
+func (o GTMPoolAAAA) Monitor() (MonitorRule, error) { return monitorRule(o.node, "monitor") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMPoolAAAA) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMPoolAAAA.TmPartition] with its state.
+func (o GTMPoolAAAA) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMPoolAAAA) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // QosHitRatio returns qos-hit-ratio. qos-hit-ratio. Default: 5.
 func (o GTMPoolAAAA) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
@@ -3049,14 +4919,29 @@ func (o GTMPoolAAAA) TTL() (int64, error) { return integer(o.node, "ttl") }
 func (o GTMPoolAAAA) Type() (string, error) { return text(o.node, "type") }
 
 // VerifyMemberAvailability returns verify-member-availability. verify-member-availability. Default: enabled.
-func (o GTMPoolAAAA) VerifyMemberAvailability() (string, error) {
-	return text(o.node, "verify-member-availability")
+func (o GTMPoolAAAA) VerifyMemberAvailability() (bool, error) {
+	return flag(o.node, "verify-member-availability")
 }
 
 // Members returns the parts members. members.
 func (o GTMPoolAAAA) Members() (Parts[GTMPoolAAAAMember], error) {
 	return partsOf[GTMPoolAAAAMember](o.node, "members")
 }
+
+// From returns from. from.
+func (o GTMPoolAAAA) From() ([]string, error) { return list(o.node, "from", asWord[string]) }
+
+// Min returns min. min.
+func (o GTMPoolAAAA) Min() (int64, error) { return integer(o.node, "min") }
+
+// Of returns of. of.
+func (o GTMPoolAAAA) Of() ([]string, error) { return list(o.node, "of", asWord[string]) }
+
+// Ratio returns ratio. ratio.
+func (o GTMPoolAAAA) Ratio() (bool, error) { return flag(o.node, "ratio") }
+
+// Require returns require. require.
+func (o GTMPoolAAAA) Require() (int64, error) { return integer(o.node, "require") }
 
 // GTMPoolAAAAMember is an object of the kind gtm/pool/aaaa/members.
 //
@@ -3089,6 +4974,103 @@ func (o GTMPoolAAAAMember) Description() (string, error) { return text(o.node, "
 // Monitor returns monitor. monitor. Default: default.
 func (o GTMPoolAAAAMember) Monitor() (string, error) { return text(o.node, "monitor") }
 
+// GTMPoolCNAMEAlternateMode is a word of the method AlternateMode of [GTMPoolCNAME]. A device of a later version
+// can give another word.
+type GTMPoolCNAMEAlternateMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolCNAMEAlternateModeDropPacket            GTMPoolCNAMEAlternateMode = "drop-packet"
+	GTMPoolCNAMEAlternateModeGlobalAvailability    GTMPoolCNAMEAlternateMode = "global-availability"
+	GTMPoolCNAMEAlternateModeNone                  GTMPoolCNAMEAlternateMode = "none"
+	GTMPoolCNAMEAlternateModePacketRate            GTMPoolCNAMEAlternateMode = "packet-rate"
+	GTMPoolCNAMEAlternateModeRatio                 GTMPoolCNAMEAlternateMode = "ratio"
+	GTMPoolCNAMEAlternateModeReturnToDNS           GTMPoolCNAMEAlternateMode = "return-to-dns"
+	GTMPoolCNAMEAlternateModeRoundRobin            GTMPoolCNAMEAlternateMode = "round-robin"
+	GTMPoolCNAMEAlternateModeStaticPersistence     GTMPoolCNAMEAlternateMode = "static-persistence"
+	GTMPoolCNAMEAlternateModeTopology              GTMPoolCNAMEAlternateMode = "topology"
+	GTMPoolCNAMEAlternateModeVirtualServerCapacity GTMPoolCNAMEAlternateMode = "virtual-server-capacity"
+	GTMPoolCNAMEAlternateModeVirtualServerScore    GTMPoolCNAMEAlternateMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolCNAMEAlternateMode) Known() bool {
+	switch word {
+	case GTMPoolCNAMEAlternateModeDropPacket, GTMPoolCNAMEAlternateModeGlobalAvailability, GTMPoolCNAMEAlternateModeNone, GTMPoolCNAMEAlternateModePacketRate, GTMPoolCNAMEAlternateModeRatio, GTMPoolCNAMEAlternateModeReturnToDNS, GTMPoolCNAMEAlternateModeRoundRobin, GTMPoolCNAMEAlternateModeStaticPersistence, GTMPoolCNAMEAlternateModeTopology, GTMPoolCNAMEAlternateModeVirtualServerCapacity, GTMPoolCNAMEAlternateModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolCNAMEFallbackMode is a word of the method FallbackMode of [GTMPoolCNAME]. A device of a later version
+// can give another word.
+type GTMPoolCNAMEFallbackMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolCNAMEFallbackModeCompletionRate        GTMPoolCNAMEFallbackMode = "completion-rate"
+	GTMPoolCNAMEFallbackModeCPU                   GTMPoolCNAMEFallbackMode = "cpu"
+	GTMPoolCNAMEFallbackModeDropPacket            GTMPoolCNAMEFallbackMode = "drop-packet"
+	GTMPoolCNAMEFallbackModeFewestHops            GTMPoolCNAMEFallbackMode = "fewest-hops"
+	GTMPoolCNAMEFallbackModeGlobalAvailability    GTMPoolCNAMEFallbackMode = "global-availability"
+	GTMPoolCNAMEFallbackModeKilobytesPerSecond    GTMPoolCNAMEFallbackMode = "kilobytes-per-second"
+	GTMPoolCNAMEFallbackModeLeastConnections      GTMPoolCNAMEFallbackMode = "least-connections"
+	GTMPoolCNAMEFallbackModeLowestRoundTripTime   GTMPoolCNAMEFallbackMode = "lowest-round-trip-time"
+	GTMPoolCNAMEFallbackModeNone                  GTMPoolCNAMEFallbackMode = "none"
+	GTMPoolCNAMEFallbackModePacketRate            GTMPoolCNAMEFallbackMode = "packet-rate"
+	GTMPoolCNAMEFallbackModeQualityOfService      GTMPoolCNAMEFallbackMode = "quality-of-service"
+	GTMPoolCNAMEFallbackModeRatio                 GTMPoolCNAMEFallbackMode = "ratio"
+	GTMPoolCNAMEFallbackModeReturnToDNS           GTMPoolCNAMEFallbackMode = "return-to-dns"
+	GTMPoolCNAMEFallbackModeRoundRobin            GTMPoolCNAMEFallbackMode = "round-robin"
+	GTMPoolCNAMEFallbackModeStaticPersistence     GTMPoolCNAMEFallbackMode = "static-persistence"
+	GTMPoolCNAMEFallbackModeTopology              GTMPoolCNAMEFallbackMode = "topology"
+	GTMPoolCNAMEFallbackModeVirtualServerCapacity GTMPoolCNAMEFallbackMode = "virtual-server-capacity"
+	GTMPoolCNAMEFallbackModeVirtualServerScore    GTMPoolCNAMEFallbackMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolCNAMEFallbackMode) Known() bool {
+	switch word {
+	case GTMPoolCNAMEFallbackModeCompletionRate, GTMPoolCNAMEFallbackModeCPU, GTMPoolCNAMEFallbackModeDropPacket, GTMPoolCNAMEFallbackModeFewestHops, GTMPoolCNAMEFallbackModeGlobalAvailability, GTMPoolCNAMEFallbackModeKilobytesPerSecond, GTMPoolCNAMEFallbackModeLeastConnections, GTMPoolCNAMEFallbackModeLowestRoundTripTime, GTMPoolCNAMEFallbackModeNone, GTMPoolCNAMEFallbackModePacketRate, GTMPoolCNAMEFallbackModeQualityOfService, GTMPoolCNAMEFallbackModeRatio, GTMPoolCNAMEFallbackModeReturnToDNS, GTMPoolCNAMEFallbackModeRoundRobin, GTMPoolCNAMEFallbackModeStaticPersistence, GTMPoolCNAMEFallbackModeTopology, GTMPoolCNAMEFallbackModeVirtualServerCapacity, GTMPoolCNAMEFallbackModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolCNAMELoadBalancingMode is a word of the method LoadBalancingMode of [GTMPoolCNAME]. A device of a later version
+// can give another word.
+type GTMPoolCNAMELoadBalancingMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolCNAMELoadBalancingModeCompletionRate        GTMPoolCNAMELoadBalancingMode = "completion-rate"
+	GTMPoolCNAMELoadBalancingModeCPU                   GTMPoolCNAMELoadBalancingMode = "cpu"
+	GTMPoolCNAMELoadBalancingModeDropPacket            GTMPoolCNAMELoadBalancingMode = "drop-packet"
+	GTMPoolCNAMELoadBalancingModeFewestHops            GTMPoolCNAMELoadBalancingMode = "fewest-hops"
+	GTMPoolCNAMELoadBalancingModeGlobalAvailability    GTMPoolCNAMELoadBalancingMode = "global-availability"
+	GTMPoolCNAMELoadBalancingModeKilobytesPerSecond    GTMPoolCNAMELoadBalancingMode = "kilobytes-per-second"
+	GTMPoolCNAMELoadBalancingModeLeastConnections      GTMPoolCNAMELoadBalancingMode = "least-connections"
+	GTMPoolCNAMELoadBalancingModeLowestRoundTripTime   GTMPoolCNAMELoadBalancingMode = "lowest-round-trip-time"
+	GTMPoolCNAMELoadBalancingModePacketRate            GTMPoolCNAMELoadBalancingMode = "packet-rate"
+	GTMPoolCNAMELoadBalancingModeQualityOfService      GTMPoolCNAMELoadBalancingMode = "quality-of-service"
+	GTMPoolCNAMELoadBalancingModeRatio                 GTMPoolCNAMELoadBalancingMode = "ratio"
+	GTMPoolCNAMELoadBalancingModeReturnToDNS           GTMPoolCNAMELoadBalancingMode = "return-to-dns"
+	GTMPoolCNAMELoadBalancingModeRoundRobin            GTMPoolCNAMELoadBalancingMode = "round-robin"
+	GTMPoolCNAMELoadBalancingModeStaticPersistence     GTMPoolCNAMELoadBalancingMode = "static-persistence"
+	GTMPoolCNAMELoadBalancingModeTopology              GTMPoolCNAMELoadBalancingMode = "topology"
+	GTMPoolCNAMELoadBalancingModeVirtualServerCapacity GTMPoolCNAMELoadBalancingMode = "virtual-server-capacity"
+	GTMPoolCNAMELoadBalancingModeVirtualServerScore    GTMPoolCNAMELoadBalancingMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolCNAMELoadBalancingMode) Known() bool {
+	switch word {
+	case GTMPoolCNAMELoadBalancingModeCompletionRate, GTMPoolCNAMELoadBalancingModeCPU, GTMPoolCNAMELoadBalancingModeDropPacket, GTMPoolCNAMELoadBalancingModeFewestHops, GTMPoolCNAMELoadBalancingModeGlobalAvailability, GTMPoolCNAMELoadBalancingModeKilobytesPerSecond, GTMPoolCNAMELoadBalancingModeLeastConnections, GTMPoolCNAMELoadBalancingModeLowestRoundTripTime, GTMPoolCNAMELoadBalancingModePacketRate, GTMPoolCNAMELoadBalancingModeQualityOfService, GTMPoolCNAMELoadBalancingModeRatio, GTMPoolCNAMELoadBalancingModeReturnToDNS, GTMPoolCNAMELoadBalancingModeRoundRobin, GTMPoolCNAMELoadBalancingModeStaticPersistence, GTMPoolCNAMELoadBalancingModeTopology, GTMPoolCNAMELoadBalancingModeVirtualServerCapacity, GTMPoolCNAMELoadBalancingModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
 // GTMPoolCNAME is an object of the kind gtm/pool/cname.
 //
 // gtm/pool/cname.
@@ -3106,10 +5088,17 @@ func (GTMPoolCNAME) Kind() string { return KindGTMPoolCNAME }
 func (o GTMPoolCNAME) Ref() Ref[GTMPoolCNAME] { return Ref[GTMPoolCNAME]{o.NativeKey()} }
 
 // AlternateMode returns alternate-mode. alternate-mode. Default: round-robin.
-func (o GTMPoolCNAME) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
+func (o GTMPoolCNAME) AlternateMode() (GTMPoolCNAMEAlternateMode, error) {
+	return word[GTMPoolCNAMEAlternateMode](o.node, "alternate-mode")
+}
 
-// AppService returns app-service. app-service.
-func (o GTMPoolCNAME) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMPoolCNAME.AppService] with its state.
+func (o GTMPoolCNAME) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolCNAME) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMPoolCNAME) Description() (string, error) { return text(o.node, "description") }
@@ -3124,16 +5113,25 @@ func (o GTMPoolCNAME) DynamicRatio() (string, error) { return text(o.node, "dyna
 func (o GTMPoolCNAME) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FallbackMode returns fallback-mode. fallback-mode. Default: return-to-dns.
-func (o GTMPoolCNAME) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
+func (o GTMPoolCNAME) FallbackMode() (GTMPoolCNAMEFallbackMode, error) {
+	return word[GTMPoolCNAMEFallbackMode](o.node, "fallback-mode")
+}
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: round-robin.
-func (o GTMPoolCNAME) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
+func (o GTMPoolCNAME) LoadBalancingMode() (GTMPoolCNAMELoadBalancingMode, error) {
+	return word[GTMPoolCNAMELoadBalancingMode](o.node, "load-balancing-mode")
+}
 
 // ManualResume returns manual-resume. manual-resume. Default: disabled.
-func (o GTMPoolCNAME) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o GTMPoolCNAME) ManualResume() (bool, error) { return flag(o.node, "manual-resume") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMPoolCNAME) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMPoolCNAME.TmPartition] with its state.
+func (o GTMPoolCNAME) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMPoolCNAME) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // QosHitRatio returns qos-hit-ratio. qos-hit-ratio. Default: 5.
 func (o GTMPoolCNAME) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
@@ -3171,14 +5169,17 @@ func (o GTMPoolCNAME) TTL() (int64, error) { return integer(o.node, "ttl") }
 func (o GTMPoolCNAME) Type() (string, error) { return text(o.node, "type") }
 
 // VerifyMemberAvailability returns verify-member-availability. verify-member-availability. Default: enabled.
-func (o GTMPoolCNAME) VerifyMemberAvailability() (string, error) {
-	return text(o.node, "verify-member-availability")
+func (o GTMPoolCNAME) VerifyMemberAvailability() (bool, error) {
+	return flag(o.node, "verify-member-availability")
 }
 
 // Members returns the parts members. members.
 func (o GTMPoolCNAME) Members() (Parts[GTMPoolCNAMEMember], error) {
 	return partsOf[GTMPoolCNAMEMember](o.node, "members")
 }
+
+// Ratio returns ratio. ratio.
+func (o GTMPoolCNAME) Ratio() (bool, error) { return flag(o.node, "ratio") }
 
 // GTMPoolCNAMEMember is an object of the kind gtm/pool/cname/members.
 //
@@ -3210,6 +5211,125 @@ func (o GTMPoolCNAMEMember) Enabled() (bool, error) { return flag(o.node, "enabl
 // Description returns description. description.
 func (o GTMPoolCNAMEMember) Description() (string, error) { return text(o.node, "description") }
 
+// GTMPoolHTTPSAlternateMode is a word of the method AlternateMode of [GTMPoolHTTPS]. A device of a later version
+// can give another word.
+type GTMPoolHTTPSAlternateMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolHTTPSAlternateModeDropPacket            GTMPoolHTTPSAlternateMode = "drop-packet"
+	GTMPoolHTTPSAlternateModeFallbackIP            GTMPoolHTTPSAlternateMode = "fallback-ip"
+	GTMPoolHTTPSAlternateModeGlobalAvailability    GTMPoolHTTPSAlternateMode = "global-availability"
+	GTMPoolHTTPSAlternateModeNone                  GTMPoolHTTPSAlternateMode = "none"
+	GTMPoolHTTPSAlternateModePacketRate            GTMPoolHTTPSAlternateMode = "packet-rate"
+	GTMPoolHTTPSAlternateModeRatio                 GTMPoolHTTPSAlternateMode = "ratio"
+	GTMPoolHTTPSAlternateModeReturnToDNS           GTMPoolHTTPSAlternateMode = "return-to-dns"
+	GTMPoolHTTPSAlternateModeRoundRobin            GTMPoolHTTPSAlternateMode = "round-robin"
+	GTMPoolHTTPSAlternateModeStaticPersistence     GTMPoolHTTPSAlternateMode = "static-persistence"
+	GTMPoolHTTPSAlternateModeTopology              GTMPoolHTTPSAlternateMode = "topology"
+	GTMPoolHTTPSAlternateModeVirtualServerCapacity GTMPoolHTTPSAlternateMode = "virtual-server-capacity"
+	GTMPoolHTTPSAlternateModeVirtualServerScore    GTMPoolHTTPSAlternateMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolHTTPSAlternateMode) Known() bool {
+	switch word {
+	case GTMPoolHTTPSAlternateModeDropPacket, GTMPoolHTTPSAlternateModeFallbackIP, GTMPoolHTTPSAlternateModeGlobalAvailability, GTMPoolHTTPSAlternateModeNone, GTMPoolHTTPSAlternateModePacketRate, GTMPoolHTTPSAlternateModeRatio, GTMPoolHTTPSAlternateModeReturnToDNS, GTMPoolHTTPSAlternateModeRoundRobin, GTMPoolHTTPSAlternateModeStaticPersistence, GTMPoolHTTPSAlternateModeTopology, GTMPoolHTTPSAlternateModeVirtualServerCapacity, GTMPoolHTTPSAlternateModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolHTTPSFallbackMode is a word of the method FallbackMode of [GTMPoolHTTPS]. A device of a later version
+// can give another word.
+type GTMPoolHTTPSFallbackMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolHTTPSFallbackModeCompletionRate        GTMPoolHTTPSFallbackMode = "completion-rate"
+	GTMPoolHTTPSFallbackModeCPU                   GTMPoolHTTPSFallbackMode = "cpu"
+	GTMPoolHTTPSFallbackModeDropPacket            GTMPoolHTTPSFallbackMode = "drop-packet"
+	GTMPoolHTTPSFallbackModeFallbackIP            GTMPoolHTTPSFallbackMode = "fallback-ip"
+	GTMPoolHTTPSFallbackModeFewestHops            GTMPoolHTTPSFallbackMode = "fewest-hops"
+	GTMPoolHTTPSFallbackModeGlobalAvailability    GTMPoolHTTPSFallbackMode = "global-availability"
+	GTMPoolHTTPSFallbackModeKilobytesPerSecond    GTMPoolHTTPSFallbackMode = "kilobytes-per-second"
+	GTMPoolHTTPSFallbackModeLeastConnections      GTMPoolHTTPSFallbackMode = "least-connections"
+	GTMPoolHTTPSFallbackModeLowestRoundTripTime   GTMPoolHTTPSFallbackMode = "lowest-round-trip-time"
+	GTMPoolHTTPSFallbackModeNone                  GTMPoolHTTPSFallbackMode = "none"
+	GTMPoolHTTPSFallbackModePacketRate            GTMPoolHTTPSFallbackMode = "packet-rate"
+	GTMPoolHTTPSFallbackModeQualityOfService      GTMPoolHTTPSFallbackMode = "quality-of-service"
+	GTMPoolHTTPSFallbackModeRatio                 GTMPoolHTTPSFallbackMode = "ratio"
+	GTMPoolHTTPSFallbackModeReturnToDNS           GTMPoolHTTPSFallbackMode = "return-to-dns"
+	GTMPoolHTTPSFallbackModeRoundRobin            GTMPoolHTTPSFallbackMode = "round-robin"
+	GTMPoolHTTPSFallbackModeStaticPersistence     GTMPoolHTTPSFallbackMode = "static-persistence"
+	GTMPoolHTTPSFallbackModeTopology              GTMPoolHTTPSFallbackMode = "topology"
+	GTMPoolHTTPSFallbackModeVirtualServerCapacity GTMPoolHTTPSFallbackMode = "virtual-server-capacity"
+	GTMPoolHTTPSFallbackModeVirtualServerScore    GTMPoolHTTPSFallbackMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolHTTPSFallbackMode) Known() bool {
+	switch word {
+	case GTMPoolHTTPSFallbackModeCompletionRate, GTMPoolHTTPSFallbackModeCPU, GTMPoolHTTPSFallbackModeDropPacket, GTMPoolHTTPSFallbackModeFallbackIP, GTMPoolHTTPSFallbackModeFewestHops, GTMPoolHTTPSFallbackModeGlobalAvailability, GTMPoolHTTPSFallbackModeKilobytesPerSecond, GTMPoolHTTPSFallbackModeLeastConnections, GTMPoolHTTPSFallbackModeLowestRoundTripTime, GTMPoolHTTPSFallbackModeNone, GTMPoolHTTPSFallbackModePacketRate, GTMPoolHTTPSFallbackModeQualityOfService, GTMPoolHTTPSFallbackModeRatio, GTMPoolHTTPSFallbackModeReturnToDNS, GTMPoolHTTPSFallbackModeRoundRobin, GTMPoolHTTPSFallbackModeStaticPersistence, GTMPoolHTTPSFallbackModeTopology, GTMPoolHTTPSFallbackModeVirtualServerCapacity, GTMPoolHTTPSFallbackModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolHTTPSLoadBalancingMode is a word of the method LoadBalancingMode of [GTMPoolHTTPS]. A device of a later version
+// can give another word.
+type GTMPoolHTTPSLoadBalancingMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolHTTPSLoadBalancingModeCompletionRate        GTMPoolHTTPSLoadBalancingMode = "completion-rate"
+	GTMPoolHTTPSLoadBalancingModeCPU                   GTMPoolHTTPSLoadBalancingMode = "cpu"
+	GTMPoolHTTPSLoadBalancingModeDropPacket            GTMPoolHTTPSLoadBalancingMode = "drop-packet"
+	GTMPoolHTTPSLoadBalancingModeFallbackIP            GTMPoolHTTPSLoadBalancingMode = "fallback-ip"
+	GTMPoolHTTPSLoadBalancingModeFewestHops            GTMPoolHTTPSLoadBalancingMode = "fewest-hops"
+	GTMPoolHTTPSLoadBalancingModeGlobalAvailability    GTMPoolHTTPSLoadBalancingMode = "global-availability"
+	GTMPoolHTTPSLoadBalancingModeKilobytesPerSecond    GTMPoolHTTPSLoadBalancingMode = "kilobytes-per-second"
+	GTMPoolHTTPSLoadBalancingModeLeastConnections      GTMPoolHTTPSLoadBalancingMode = "least-connections"
+	GTMPoolHTTPSLoadBalancingModeLowestRoundTripTime   GTMPoolHTTPSLoadBalancingMode = "lowest-round-trip-time"
+	GTMPoolHTTPSLoadBalancingModePacketRate            GTMPoolHTTPSLoadBalancingMode = "packet-rate"
+	GTMPoolHTTPSLoadBalancingModeQualityOfService      GTMPoolHTTPSLoadBalancingMode = "quality-of-service"
+	GTMPoolHTTPSLoadBalancingModeRatio                 GTMPoolHTTPSLoadBalancingMode = "ratio"
+	GTMPoolHTTPSLoadBalancingModeReturnToDNS           GTMPoolHTTPSLoadBalancingMode = "return-to-dns"
+	GTMPoolHTTPSLoadBalancingModeRoundRobin            GTMPoolHTTPSLoadBalancingMode = "round-robin"
+	GTMPoolHTTPSLoadBalancingModeStaticPersistence     GTMPoolHTTPSLoadBalancingMode = "static-persistence"
+	GTMPoolHTTPSLoadBalancingModeTopology              GTMPoolHTTPSLoadBalancingMode = "topology"
+	GTMPoolHTTPSLoadBalancingModeVirtualServerCapacity GTMPoolHTTPSLoadBalancingMode = "virtual-server-capacity"
+	GTMPoolHTTPSLoadBalancingModeVirtualServerScore    GTMPoolHTTPSLoadBalancingMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolHTTPSLoadBalancingMode) Known() bool {
+	switch word {
+	case GTMPoolHTTPSLoadBalancingModeCompletionRate, GTMPoolHTTPSLoadBalancingModeCPU, GTMPoolHTTPSLoadBalancingModeDropPacket, GTMPoolHTTPSLoadBalancingModeFallbackIP, GTMPoolHTTPSLoadBalancingModeFewestHops, GTMPoolHTTPSLoadBalancingModeGlobalAvailability, GTMPoolHTTPSLoadBalancingModeKilobytesPerSecond, GTMPoolHTTPSLoadBalancingModeLeastConnections, GTMPoolHTTPSLoadBalancingModeLowestRoundTripTime, GTMPoolHTTPSLoadBalancingModePacketRate, GTMPoolHTTPSLoadBalancingModeQualityOfService, GTMPoolHTTPSLoadBalancingModeRatio, GTMPoolHTTPSLoadBalancingModeReturnToDNS, GTMPoolHTTPSLoadBalancingModeRoundRobin, GTMPoolHTTPSLoadBalancingModeStaticPersistence, GTMPoolHTTPSLoadBalancingModeTopology, GTMPoolHTTPSLoadBalancingModeVirtualServerCapacity, GTMPoolHTTPSLoadBalancingModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolHTTPSMinMembersUpMode is a word of the method MinMembersUpMode of [GTMPoolHTTPS]. A device of a later version
+// can give another word.
+type GTMPoolHTTPSMinMembersUpMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolHTTPSMinMembersUpModeOff     GTMPoolHTTPSMinMembersUpMode = "off"
+	GTMPoolHTTPSMinMembersUpModePercent GTMPoolHTTPSMinMembersUpMode = "percent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolHTTPSMinMembersUpMode) Known() bool {
+	switch word {
+	case GTMPoolHTTPSMinMembersUpModeOff, GTMPoolHTTPSMinMembersUpModePercent:
+		return true
+	}
+	return false
+}
+
 // GTMPoolHTTPS is an object of the kind gtm/pool/https.
 //
 // gtm/pool/https.
@@ -3225,6 +5345,85 @@ func (GTMPoolHTTPS) Kind() string { return KindGTMPoolHTTPS }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMPoolHTTPS) Ref() Ref[GTMPoolHTTPS] { return Ref[GTMPoolHTTPS]{o.NativeKey()} }
+
+// AlternateMode returns alternate-mode. alternate-mode.
+func (o GTMPoolHTTPS) AlternateMode() (GTMPoolHTTPSAlternateMode, error) {
+	return word[GTMPoolHTTPSAlternateMode](o.node, "alternate-mode")
+}
+
+// AppServiceLink returns the link of [GTMPoolHTTPS.AppService] with its state.
+func (o GTMPoolHTTPS) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolHTTPS) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Description returns description. description.
+func (o GTMPoolHTTPS) Description() (string, error) { return text(o.node, "description") }
+
+// FallbackMode returns fallback-mode. fallback-mode.
+func (o GTMPoolHTTPS) FallbackMode() (GTMPoolHTTPSFallbackMode, error) {
+	return word[GTMPoolHTTPSFallbackMode](o.node, "fallback-mode")
+}
+
+// LoadBalancingMode returns load-balancing-mode. load-balancing-mode.
+func (o GTMPoolHTTPS) LoadBalancingMode() (GTMPoolHTTPSLoadBalancingMode, error) {
+	return word[GTMPoolHTTPSLoadBalancingMode](o.node, "load-balancing-mode")
+}
+
+// ManualResume returns manual-resume. manual-resume.
+func (o GTMPoolHTTPS) ManualResume() (bool, error) { return flag(o.node, "manual-resume") }
+
+// MaxAnswersReturned returns max-answers-returned. max-answers-returned.
+func (o GTMPoolHTTPS) MaxAnswersReturned() (int64, error) {
+	return integer(o.node, "max-answers-returned")
+}
+
+// MinMembersUpMode returns min-members-up-mode. min-members-up-mode.
+func (o GTMPoolHTTPS) MinMembersUpMode() (GTMPoolHTTPSMinMembersUpMode, error) {
+	return word[GTMPoolHTTPSMinMembersUpMode](o.node, "min-members-up-mode")
+}
+
+// QosHitRatio returns qos-hit-ratio. qos-hit-ratio.
+func (o GTMPoolHTTPS) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
+
+// QosHops returns qos-hops. qos-hops.
+func (o GTMPoolHTTPS) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
+
+// QosKilobytesSecond returns qos-kilobytes-second. qos-kilobytes-second.
+func (o GTMPoolHTTPS) QosKilobytesSecond() (int64, error) {
+	return integer(o.node, "qos-kilobytes-second")
+}
+
+// QosLcs returns qos-lcs. qos-lcs.
+func (o GTMPoolHTTPS) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
+
+// QosPacketRate returns qos-packet-rate. qos-packet-rate.
+func (o GTMPoolHTTPS) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
+
+// QosRTT returns qos-rtt. qos-rtt.
+func (o GTMPoolHTTPS) QosRTT() (int64, error) { return integer(o.node, "qos-rtt") }
+
+// QosTopology returns qos-topology. qos-topology.
+func (o GTMPoolHTTPS) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
+
+// QosVsCapacity returns qos-vs-capacity. qos-vs-capacity.
+func (o GTMPoolHTTPS) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
+
+// QosVsScore returns qos-vs-score. qos-vs-score.
+func (o GTMPoolHTTPS) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
+
+// Ratio returns ratio. ratio.
+func (o GTMPoolHTTPS) Ratio() (bool, error) { return flag(o.node, "ratio") }
+
+// TTL returns ttl. ttl.
+func (o GTMPoolHTTPS) TTL() (int64, error) { return integer(o.node, "ttl") }
+
+// VerifyMemberAvailability returns verify-member-availability. verify-member-availability.
+func (o GTMPoolHTTPS) VerifyMemberAvailability() (bool, error) {
+	return flag(o.node, "verify-member-availability")
+}
 
 // Members returns the parts members. members.
 func (o GTMPoolHTTPS) Members() (Parts[GTMPoolHTTPSMember], error) {
@@ -3261,6 +5460,103 @@ func (o GTMPoolHTTPSMember) Enabled() (bool, error) { return flag(o.node, "enabl
 // Description returns description. description.
 func (o GTMPoolHTTPSMember) Description() (string, error) { return text(o.node, "description") }
 
+// GTMPoolMXAlternateMode is a word of the method AlternateMode of [GTMPoolMX]. A device of a later version
+// can give another word.
+type GTMPoolMXAlternateMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolMXAlternateModeDropPacket            GTMPoolMXAlternateMode = "drop-packet"
+	GTMPoolMXAlternateModeGlobalAvailability    GTMPoolMXAlternateMode = "global-availability"
+	GTMPoolMXAlternateModeNone                  GTMPoolMXAlternateMode = "none"
+	GTMPoolMXAlternateModePacketRate            GTMPoolMXAlternateMode = "packet-rate"
+	GTMPoolMXAlternateModeRatio                 GTMPoolMXAlternateMode = "ratio"
+	GTMPoolMXAlternateModeReturnToDNS           GTMPoolMXAlternateMode = "return-to-dns"
+	GTMPoolMXAlternateModeRoundRobin            GTMPoolMXAlternateMode = "round-robin"
+	GTMPoolMXAlternateModeStaticPersistence     GTMPoolMXAlternateMode = "static-persistence"
+	GTMPoolMXAlternateModeTopology              GTMPoolMXAlternateMode = "topology"
+	GTMPoolMXAlternateModeVirtualServerCapacity GTMPoolMXAlternateMode = "virtual-server-capacity"
+	GTMPoolMXAlternateModeVirtualServerScore    GTMPoolMXAlternateMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolMXAlternateMode) Known() bool {
+	switch word {
+	case GTMPoolMXAlternateModeDropPacket, GTMPoolMXAlternateModeGlobalAvailability, GTMPoolMXAlternateModeNone, GTMPoolMXAlternateModePacketRate, GTMPoolMXAlternateModeRatio, GTMPoolMXAlternateModeReturnToDNS, GTMPoolMXAlternateModeRoundRobin, GTMPoolMXAlternateModeStaticPersistence, GTMPoolMXAlternateModeTopology, GTMPoolMXAlternateModeVirtualServerCapacity, GTMPoolMXAlternateModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolMXFallbackMode is a word of the method FallbackMode of [GTMPoolMX]. A device of a later version
+// can give another word.
+type GTMPoolMXFallbackMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolMXFallbackModeCompletionRate        GTMPoolMXFallbackMode = "completion-rate"
+	GTMPoolMXFallbackModeCPU                   GTMPoolMXFallbackMode = "cpu"
+	GTMPoolMXFallbackModeDropPacket            GTMPoolMXFallbackMode = "drop-packet"
+	GTMPoolMXFallbackModeFewestHops            GTMPoolMXFallbackMode = "fewest-hops"
+	GTMPoolMXFallbackModeGlobalAvailability    GTMPoolMXFallbackMode = "global-availability"
+	GTMPoolMXFallbackModeKilobytesPerSecond    GTMPoolMXFallbackMode = "kilobytes-per-second"
+	GTMPoolMXFallbackModeLeastConnections      GTMPoolMXFallbackMode = "least-connections"
+	GTMPoolMXFallbackModeLowestRoundTripTime   GTMPoolMXFallbackMode = "lowest-round-trip-time"
+	GTMPoolMXFallbackModeNone                  GTMPoolMXFallbackMode = "none"
+	GTMPoolMXFallbackModePacketRate            GTMPoolMXFallbackMode = "packet-rate"
+	GTMPoolMXFallbackModeQualityOfService      GTMPoolMXFallbackMode = "quality-of-service"
+	GTMPoolMXFallbackModeRatio                 GTMPoolMXFallbackMode = "ratio"
+	GTMPoolMXFallbackModeReturnToDNS           GTMPoolMXFallbackMode = "return-to-dns"
+	GTMPoolMXFallbackModeRoundRobin            GTMPoolMXFallbackMode = "round-robin"
+	GTMPoolMXFallbackModeStaticPersistence     GTMPoolMXFallbackMode = "static-persistence"
+	GTMPoolMXFallbackModeTopology              GTMPoolMXFallbackMode = "topology"
+	GTMPoolMXFallbackModeVirtualServerCapacity GTMPoolMXFallbackMode = "virtual-server-capacity"
+	GTMPoolMXFallbackModeVirtualServerScore    GTMPoolMXFallbackMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolMXFallbackMode) Known() bool {
+	switch word {
+	case GTMPoolMXFallbackModeCompletionRate, GTMPoolMXFallbackModeCPU, GTMPoolMXFallbackModeDropPacket, GTMPoolMXFallbackModeFewestHops, GTMPoolMXFallbackModeGlobalAvailability, GTMPoolMXFallbackModeKilobytesPerSecond, GTMPoolMXFallbackModeLeastConnections, GTMPoolMXFallbackModeLowestRoundTripTime, GTMPoolMXFallbackModeNone, GTMPoolMXFallbackModePacketRate, GTMPoolMXFallbackModeQualityOfService, GTMPoolMXFallbackModeRatio, GTMPoolMXFallbackModeReturnToDNS, GTMPoolMXFallbackModeRoundRobin, GTMPoolMXFallbackModeStaticPersistence, GTMPoolMXFallbackModeTopology, GTMPoolMXFallbackModeVirtualServerCapacity, GTMPoolMXFallbackModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolMXLoadBalancingMode is a word of the method LoadBalancingMode of [GTMPoolMX]. A device of a later version
+// can give another word.
+type GTMPoolMXLoadBalancingMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolMXLoadBalancingModeCompletionRate        GTMPoolMXLoadBalancingMode = "completion-rate"
+	GTMPoolMXLoadBalancingModeCPU                   GTMPoolMXLoadBalancingMode = "cpu"
+	GTMPoolMXLoadBalancingModeDropPacket            GTMPoolMXLoadBalancingMode = "drop-packet"
+	GTMPoolMXLoadBalancingModeFewestHops            GTMPoolMXLoadBalancingMode = "fewest-hops"
+	GTMPoolMXLoadBalancingModeGlobalAvailability    GTMPoolMXLoadBalancingMode = "global-availability"
+	GTMPoolMXLoadBalancingModeKilobytesPerSecond    GTMPoolMXLoadBalancingMode = "kilobytes-per-second"
+	GTMPoolMXLoadBalancingModeLeastConnections      GTMPoolMXLoadBalancingMode = "least-connections"
+	GTMPoolMXLoadBalancingModeLowestRoundTripTime   GTMPoolMXLoadBalancingMode = "lowest-round-trip-time"
+	GTMPoolMXLoadBalancingModePacketRate            GTMPoolMXLoadBalancingMode = "packet-rate"
+	GTMPoolMXLoadBalancingModeQualityOfService      GTMPoolMXLoadBalancingMode = "quality-of-service"
+	GTMPoolMXLoadBalancingModeRatio                 GTMPoolMXLoadBalancingMode = "ratio"
+	GTMPoolMXLoadBalancingModeReturnToDNS           GTMPoolMXLoadBalancingMode = "return-to-dns"
+	GTMPoolMXLoadBalancingModeRoundRobin            GTMPoolMXLoadBalancingMode = "round-robin"
+	GTMPoolMXLoadBalancingModeStaticPersistence     GTMPoolMXLoadBalancingMode = "static-persistence"
+	GTMPoolMXLoadBalancingModeTopology              GTMPoolMXLoadBalancingMode = "topology"
+	GTMPoolMXLoadBalancingModeVirtualServerCapacity GTMPoolMXLoadBalancingMode = "virtual-server-capacity"
+	GTMPoolMXLoadBalancingModeVirtualServerScore    GTMPoolMXLoadBalancingMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolMXLoadBalancingMode) Known() bool {
+	switch word {
+	case GTMPoolMXLoadBalancingModeCompletionRate, GTMPoolMXLoadBalancingModeCPU, GTMPoolMXLoadBalancingModeDropPacket, GTMPoolMXLoadBalancingModeFewestHops, GTMPoolMXLoadBalancingModeGlobalAvailability, GTMPoolMXLoadBalancingModeKilobytesPerSecond, GTMPoolMXLoadBalancingModeLeastConnections, GTMPoolMXLoadBalancingModeLowestRoundTripTime, GTMPoolMXLoadBalancingModePacketRate, GTMPoolMXLoadBalancingModeQualityOfService, GTMPoolMXLoadBalancingModeRatio, GTMPoolMXLoadBalancingModeReturnToDNS, GTMPoolMXLoadBalancingModeRoundRobin, GTMPoolMXLoadBalancingModeStaticPersistence, GTMPoolMXLoadBalancingModeTopology, GTMPoolMXLoadBalancingModeVirtualServerCapacity, GTMPoolMXLoadBalancingModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
 // GTMPoolMX is an object of the kind gtm/pool/mx.
 //
 // gtm/pool/mx.
@@ -3278,10 +5574,17 @@ func (GTMPoolMX) Kind() string { return KindGTMPoolMX }
 func (o GTMPoolMX) Ref() Ref[GTMPoolMX] { return Ref[GTMPoolMX]{o.NativeKey()} }
 
 // AlternateMode returns alternate-mode. alternate-mode. Default: round-robin.
-func (o GTMPoolMX) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
+func (o GTMPoolMX) AlternateMode() (GTMPoolMXAlternateMode, error) {
+	return word[GTMPoolMXAlternateMode](o.node, "alternate-mode")
+}
 
-// AppService returns app-service. app-service.
-func (o GTMPoolMX) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMPoolMX.AppService] with its state.
+func (o GTMPoolMX) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolMX) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMPoolMX) Description() (string, error) { return text(o.node, "description") }
@@ -3296,21 +5599,30 @@ func (o GTMPoolMX) DynamicRatio() (string, error) { return text(o.node, "dynamic
 func (o GTMPoolMX) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FallbackMode returns fallback-mode. fallback-mode. Default: return-to-dns.
-func (o GTMPoolMX) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
+func (o GTMPoolMX) FallbackMode() (GTMPoolMXFallbackMode, error) {
+	return word[GTMPoolMXFallbackMode](o.node, "fallback-mode")
+}
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: round-robin.
-func (o GTMPoolMX) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
+func (o GTMPoolMX) LoadBalancingMode() (GTMPoolMXLoadBalancingMode, error) {
+	return word[GTMPoolMXLoadBalancingMode](o.node, "load-balancing-mode")
+}
 
 // ManualResume returns manual-resume. manual-resume. Default: disabled.
-func (o GTMPoolMX) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o GTMPoolMX) ManualResume() (bool, error) { return flag(o.node, "manual-resume") }
 
 // MaxAnswersReturned returns max-answers-returned. max-answers-returned. Default: 1.
 func (o GTMPoolMX) MaxAnswersReturned() (int64, error) {
 	return integer(o.node, "max-answers-returned")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMPoolMX) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMPoolMX.TmPartition] with its state.
+func (o GTMPoolMX) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMPoolMX) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // QosHitRatio returns qos-hit-ratio. qos-hit-ratio. Default: 5.
 func (o GTMPoolMX) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
@@ -3348,14 +5660,17 @@ func (o GTMPoolMX) TTL() (int64, error) { return integer(o.node, "ttl") }
 func (o GTMPoolMX) Type() (string, error) { return text(o.node, "type") }
 
 // VerifyMemberAvailability returns verify-member-availability. verify-member-availability. Default: enabled.
-func (o GTMPoolMX) VerifyMemberAvailability() (string, error) {
-	return text(o.node, "verify-member-availability")
+func (o GTMPoolMX) VerifyMemberAvailability() (bool, error) {
+	return flag(o.node, "verify-member-availability")
 }
 
 // Members returns the parts members. members.
 func (o GTMPoolMX) Members() (Parts[GTMPoolMXMember], error) {
 	return partsOf[GTMPoolMXMember](o.node, "members")
 }
+
+// Ratio returns ratio. ratio.
+func (o GTMPoolMX) Ratio() (bool, error) { return flag(o.node, "ratio") }
 
 // GTMPoolMXMember is an object of the kind gtm/pool/mx/members.
 //
@@ -3385,6 +5700,103 @@ func (o GTMPoolMXMember) Enabled() (bool, error) { return flag(o.node, "enabled"
 // Description returns description. description.
 func (o GTMPoolMXMember) Description() (string, error) { return text(o.node, "description") }
 
+// GTMPoolNAPTRAlternateMode is a word of the method AlternateMode of [GTMPoolNAPTR]. A device of a later version
+// can give another word.
+type GTMPoolNAPTRAlternateMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolNAPTRAlternateModeDropPacket            GTMPoolNAPTRAlternateMode = "drop-packet"
+	GTMPoolNAPTRAlternateModeGlobalAvailability    GTMPoolNAPTRAlternateMode = "global-availability"
+	GTMPoolNAPTRAlternateModeNone                  GTMPoolNAPTRAlternateMode = "none"
+	GTMPoolNAPTRAlternateModePacketRate            GTMPoolNAPTRAlternateMode = "packet-rate"
+	GTMPoolNAPTRAlternateModeRatio                 GTMPoolNAPTRAlternateMode = "ratio"
+	GTMPoolNAPTRAlternateModeReturnToDNS           GTMPoolNAPTRAlternateMode = "return-to-dns"
+	GTMPoolNAPTRAlternateModeRoundRobin            GTMPoolNAPTRAlternateMode = "round-robin"
+	GTMPoolNAPTRAlternateModeStaticPersistence     GTMPoolNAPTRAlternateMode = "static-persistence"
+	GTMPoolNAPTRAlternateModeTopology              GTMPoolNAPTRAlternateMode = "topology"
+	GTMPoolNAPTRAlternateModeVirtualServerCapacity GTMPoolNAPTRAlternateMode = "virtual-server-capacity"
+	GTMPoolNAPTRAlternateModeVirtualServerScore    GTMPoolNAPTRAlternateMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolNAPTRAlternateMode) Known() bool {
+	switch word {
+	case GTMPoolNAPTRAlternateModeDropPacket, GTMPoolNAPTRAlternateModeGlobalAvailability, GTMPoolNAPTRAlternateModeNone, GTMPoolNAPTRAlternateModePacketRate, GTMPoolNAPTRAlternateModeRatio, GTMPoolNAPTRAlternateModeReturnToDNS, GTMPoolNAPTRAlternateModeRoundRobin, GTMPoolNAPTRAlternateModeStaticPersistence, GTMPoolNAPTRAlternateModeTopology, GTMPoolNAPTRAlternateModeVirtualServerCapacity, GTMPoolNAPTRAlternateModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolNAPTRFallbackMode is a word of the method FallbackMode of [GTMPoolNAPTR]. A device of a later version
+// can give another word.
+type GTMPoolNAPTRFallbackMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolNAPTRFallbackModeCompletionRate        GTMPoolNAPTRFallbackMode = "completion-rate"
+	GTMPoolNAPTRFallbackModeCPU                   GTMPoolNAPTRFallbackMode = "cpu"
+	GTMPoolNAPTRFallbackModeDropPacket            GTMPoolNAPTRFallbackMode = "drop-packet"
+	GTMPoolNAPTRFallbackModeFewestHops            GTMPoolNAPTRFallbackMode = "fewest-hops"
+	GTMPoolNAPTRFallbackModeGlobalAvailability    GTMPoolNAPTRFallbackMode = "global-availability"
+	GTMPoolNAPTRFallbackModeKilobytesPerSecond    GTMPoolNAPTRFallbackMode = "kilobytes-per-second"
+	GTMPoolNAPTRFallbackModeLeastConnections      GTMPoolNAPTRFallbackMode = "least-connections"
+	GTMPoolNAPTRFallbackModeLowestRoundTripTime   GTMPoolNAPTRFallbackMode = "lowest-round-trip-time"
+	GTMPoolNAPTRFallbackModeNone                  GTMPoolNAPTRFallbackMode = "none"
+	GTMPoolNAPTRFallbackModePacketRate            GTMPoolNAPTRFallbackMode = "packet-rate"
+	GTMPoolNAPTRFallbackModeQualityOfService      GTMPoolNAPTRFallbackMode = "quality-of-service"
+	GTMPoolNAPTRFallbackModeRatio                 GTMPoolNAPTRFallbackMode = "ratio"
+	GTMPoolNAPTRFallbackModeReturnToDNS           GTMPoolNAPTRFallbackMode = "return-to-dns"
+	GTMPoolNAPTRFallbackModeRoundRobin            GTMPoolNAPTRFallbackMode = "round-robin"
+	GTMPoolNAPTRFallbackModeStaticPersistence     GTMPoolNAPTRFallbackMode = "static-persistence"
+	GTMPoolNAPTRFallbackModeTopology              GTMPoolNAPTRFallbackMode = "topology"
+	GTMPoolNAPTRFallbackModeVirtualServerCapacity GTMPoolNAPTRFallbackMode = "virtual-server-capacity"
+	GTMPoolNAPTRFallbackModeVirtualServerScore    GTMPoolNAPTRFallbackMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolNAPTRFallbackMode) Known() bool {
+	switch word {
+	case GTMPoolNAPTRFallbackModeCompletionRate, GTMPoolNAPTRFallbackModeCPU, GTMPoolNAPTRFallbackModeDropPacket, GTMPoolNAPTRFallbackModeFewestHops, GTMPoolNAPTRFallbackModeGlobalAvailability, GTMPoolNAPTRFallbackModeKilobytesPerSecond, GTMPoolNAPTRFallbackModeLeastConnections, GTMPoolNAPTRFallbackModeLowestRoundTripTime, GTMPoolNAPTRFallbackModeNone, GTMPoolNAPTRFallbackModePacketRate, GTMPoolNAPTRFallbackModeQualityOfService, GTMPoolNAPTRFallbackModeRatio, GTMPoolNAPTRFallbackModeReturnToDNS, GTMPoolNAPTRFallbackModeRoundRobin, GTMPoolNAPTRFallbackModeStaticPersistence, GTMPoolNAPTRFallbackModeTopology, GTMPoolNAPTRFallbackModeVirtualServerCapacity, GTMPoolNAPTRFallbackModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolNAPTRLoadBalancingMode is a word of the method LoadBalancingMode of [GTMPoolNAPTR]. A device of a later version
+// can give another word.
+type GTMPoolNAPTRLoadBalancingMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolNAPTRLoadBalancingModeCompletionRate        GTMPoolNAPTRLoadBalancingMode = "completion-rate"
+	GTMPoolNAPTRLoadBalancingModeCPU                   GTMPoolNAPTRLoadBalancingMode = "cpu"
+	GTMPoolNAPTRLoadBalancingModeDropPacket            GTMPoolNAPTRLoadBalancingMode = "drop-packet"
+	GTMPoolNAPTRLoadBalancingModeFewestHops            GTMPoolNAPTRLoadBalancingMode = "fewest-hops"
+	GTMPoolNAPTRLoadBalancingModeGlobalAvailability    GTMPoolNAPTRLoadBalancingMode = "global-availability"
+	GTMPoolNAPTRLoadBalancingModeKilobytesPerSecond    GTMPoolNAPTRLoadBalancingMode = "kilobytes-per-second"
+	GTMPoolNAPTRLoadBalancingModeLeastConnections      GTMPoolNAPTRLoadBalancingMode = "least-connections"
+	GTMPoolNAPTRLoadBalancingModeLowestRoundTripTime   GTMPoolNAPTRLoadBalancingMode = "lowest-round-trip-time"
+	GTMPoolNAPTRLoadBalancingModePacketRate            GTMPoolNAPTRLoadBalancingMode = "packet-rate"
+	GTMPoolNAPTRLoadBalancingModeQualityOfService      GTMPoolNAPTRLoadBalancingMode = "quality-of-service"
+	GTMPoolNAPTRLoadBalancingModeRatio                 GTMPoolNAPTRLoadBalancingMode = "ratio"
+	GTMPoolNAPTRLoadBalancingModeReturnToDNS           GTMPoolNAPTRLoadBalancingMode = "return-to-dns"
+	GTMPoolNAPTRLoadBalancingModeRoundRobin            GTMPoolNAPTRLoadBalancingMode = "round-robin"
+	GTMPoolNAPTRLoadBalancingModeStaticPersistence     GTMPoolNAPTRLoadBalancingMode = "static-persistence"
+	GTMPoolNAPTRLoadBalancingModeTopology              GTMPoolNAPTRLoadBalancingMode = "topology"
+	GTMPoolNAPTRLoadBalancingModeVirtualServerCapacity GTMPoolNAPTRLoadBalancingMode = "virtual-server-capacity"
+	GTMPoolNAPTRLoadBalancingModeVirtualServerScore    GTMPoolNAPTRLoadBalancingMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolNAPTRLoadBalancingMode) Known() bool {
+	switch word {
+	case GTMPoolNAPTRLoadBalancingModeCompletionRate, GTMPoolNAPTRLoadBalancingModeCPU, GTMPoolNAPTRLoadBalancingModeDropPacket, GTMPoolNAPTRLoadBalancingModeFewestHops, GTMPoolNAPTRLoadBalancingModeGlobalAvailability, GTMPoolNAPTRLoadBalancingModeKilobytesPerSecond, GTMPoolNAPTRLoadBalancingModeLeastConnections, GTMPoolNAPTRLoadBalancingModeLowestRoundTripTime, GTMPoolNAPTRLoadBalancingModePacketRate, GTMPoolNAPTRLoadBalancingModeQualityOfService, GTMPoolNAPTRLoadBalancingModeRatio, GTMPoolNAPTRLoadBalancingModeReturnToDNS, GTMPoolNAPTRLoadBalancingModeRoundRobin, GTMPoolNAPTRLoadBalancingModeStaticPersistence, GTMPoolNAPTRLoadBalancingModeTopology, GTMPoolNAPTRLoadBalancingModeVirtualServerCapacity, GTMPoolNAPTRLoadBalancingModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
 // GTMPoolNAPTR is an object of the kind gtm/pool/naptr.
 //
 // gtm/pool/naptr.
@@ -3402,10 +5814,17 @@ func (GTMPoolNAPTR) Kind() string { return KindGTMPoolNAPTR }
 func (o GTMPoolNAPTR) Ref() Ref[GTMPoolNAPTR] { return Ref[GTMPoolNAPTR]{o.NativeKey()} }
 
 // AlternateMode returns alternate-mode. alternate-mode. Default: round-robin.
-func (o GTMPoolNAPTR) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
+func (o GTMPoolNAPTR) AlternateMode() (GTMPoolNAPTRAlternateMode, error) {
+	return word[GTMPoolNAPTRAlternateMode](o.node, "alternate-mode")
+}
 
-// AppService returns app-service. app-service.
-func (o GTMPoolNAPTR) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMPoolNAPTR.AppService] with its state.
+func (o GTMPoolNAPTR) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolNAPTR) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMPoolNAPTR) Description() (string, error) { return text(o.node, "description") }
@@ -3420,21 +5839,30 @@ func (o GTMPoolNAPTR) DynamicRatio() (string, error) { return text(o.node, "dyna
 func (o GTMPoolNAPTR) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FallbackMode returns fallback-mode. fallback-mode. Default: return-to-dns.
-func (o GTMPoolNAPTR) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
+func (o GTMPoolNAPTR) FallbackMode() (GTMPoolNAPTRFallbackMode, error) {
+	return word[GTMPoolNAPTRFallbackMode](o.node, "fallback-mode")
+}
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: round-robin.
-func (o GTMPoolNAPTR) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
+func (o GTMPoolNAPTR) LoadBalancingMode() (GTMPoolNAPTRLoadBalancingMode, error) {
+	return word[GTMPoolNAPTRLoadBalancingMode](o.node, "load-balancing-mode")
+}
 
 // ManualResume returns manual-resume. manual-resume. Default: disabled.
-func (o GTMPoolNAPTR) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o GTMPoolNAPTR) ManualResume() (bool, error) { return flag(o.node, "manual-resume") }
 
 // MaxAnswersReturned returns max-answers-returned. max-answers-returned. Default: 1.
 func (o GTMPoolNAPTR) MaxAnswersReturned() (int64, error) {
 	return integer(o.node, "max-answers-returned")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMPoolNAPTR) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMPoolNAPTR.TmPartition] with its state.
+func (o GTMPoolNAPTR) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMPoolNAPTR) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // QosHitRatio returns qos-hit-ratio. qos-hit-ratio. Default: 5.
 func (o GTMPoolNAPTR) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
@@ -3472,14 +5900,17 @@ func (o GTMPoolNAPTR) TTL() (int64, error) { return integer(o.node, "ttl") }
 func (o GTMPoolNAPTR) Type() (string, error) { return text(o.node, "type") }
 
 // VerifyMemberAvailability returns verify-member-availability. verify-member-availability. Default: enabled.
-func (o GTMPoolNAPTR) VerifyMemberAvailability() (string, error) {
-	return text(o.node, "verify-member-availability")
+func (o GTMPoolNAPTR) VerifyMemberAvailability() (bool, error) {
+	return flag(o.node, "verify-member-availability")
 }
 
 // Members returns the parts members. members.
 func (o GTMPoolNAPTR) Members() (Parts[GTMPoolNAPTRMember], error) {
 	return partsOf[GTMPoolNAPTRMember](o.node, "members")
 }
+
+// Ratio returns ratio. ratio.
+func (o GTMPoolNAPTR) Ratio() (bool, error) { return flag(o.node, "ratio") }
 
 // GTMPoolNAPTRMember is an object of the kind gtm/pool/naptr/members.
 //
@@ -3511,6 +5942,103 @@ func (o GTMPoolNAPTRMember) Enabled() (bool, error) { return flag(o.node, "enabl
 // Description returns description. description.
 func (o GTMPoolNAPTRMember) Description() (string, error) { return text(o.node, "description") }
 
+// GTMPoolSRVAlternateMode is a word of the method AlternateMode of [GTMPoolSRV]. A device of a later version
+// can give another word.
+type GTMPoolSRVAlternateMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolSRVAlternateModeDropPacket            GTMPoolSRVAlternateMode = "drop-packet"
+	GTMPoolSRVAlternateModeGlobalAvailability    GTMPoolSRVAlternateMode = "global-availability"
+	GTMPoolSRVAlternateModeNone                  GTMPoolSRVAlternateMode = "none"
+	GTMPoolSRVAlternateModePacketRate            GTMPoolSRVAlternateMode = "packet-rate"
+	GTMPoolSRVAlternateModeRatio                 GTMPoolSRVAlternateMode = "ratio"
+	GTMPoolSRVAlternateModeReturnToDNS           GTMPoolSRVAlternateMode = "return-to-dns"
+	GTMPoolSRVAlternateModeRoundRobin            GTMPoolSRVAlternateMode = "round-robin"
+	GTMPoolSRVAlternateModeStaticPersistence     GTMPoolSRVAlternateMode = "static-persistence"
+	GTMPoolSRVAlternateModeTopology              GTMPoolSRVAlternateMode = "topology"
+	GTMPoolSRVAlternateModeVirtualServerCapacity GTMPoolSRVAlternateMode = "virtual-server-capacity"
+	GTMPoolSRVAlternateModeVirtualServerScore    GTMPoolSRVAlternateMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolSRVAlternateMode) Known() bool {
+	switch word {
+	case GTMPoolSRVAlternateModeDropPacket, GTMPoolSRVAlternateModeGlobalAvailability, GTMPoolSRVAlternateModeNone, GTMPoolSRVAlternateModePacketRate, GTMPoolSRVAlternateModeRatio, GTMPoolSRVAlternateModeReturnToDNS, GTMPoolSRVAlternateModeRoundRobin, GTMPoolSRVAlternateModeStaticPersistence, GTMPoolSRVAlternateModeTopology, GTMPoolSRVAlternateModeVirtualServerCapacity, GTMPoolSRVAlternateModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolSRVFallbackMode is a word of the method FallbackMode of [GTMPoolSRV]. A device of a later version
+// can give another word.
+type GTMPoolSRVFallbackMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolSRVFallbackModeCompletionRate        GTMPoolSRVFallbackMode = "completion-rate"
+	GTMPoolSRVFallbackModeCPU                   GTMPoolSRVFallbackMode = "cpu"
+	GTMPoolSRVFallbackModeDropPacket            GTMPoolSRVFallbackMode = "drop-packet"
+	GTMPoolSRVFallbackModeFewestHops            GTMPoolSRVFallbackMode = "fewest-hops"
+	GTMPoolSRVFallbackModeGlobalAvailability    GTMPoolSRVFallbackMode = "global-availability"
+	GTMPoolSRVFallbackModeKilobytesPerSecond    GTMPoolSRVFallbackMode = "kilobytes-per-second"
+	GTMPoolSRVFallbackModeLeastConnections      GTMPoolSRVFallbackMode = "least-connections"
+	GTMPoolSRVFallbackModeLowestRoundTripTime   GTMPoolSRVFallbackMode = "lowest-round-trip-time"
+	GTMPoolSRVFallbackModeNone                  GTMPoolSRVFallbackMode = "none"
+	GTMPoolSRVFallbackModePacketRate            GTMPoolSRVFallbackMode = "packet-rate"
+	GTMPoolSRVFallbackModeQualityOfService      GTMPoolSRVFallbackMode = "quality-of-service"
+	GTMPoolSRVFallbackModeRatio                 GTMPoolSRVFallbackMode = "ratio"
+	GTMPoolSRVFallbackModeReturnToDNS           GTMPoolSRVFallbackMode = "return-to-dns"
+	GTMPoolSRVFallbackModeRoundRobin            GTMPoolSRVFallbackMode = "round-robin"
+	GTMPoolSRVFallbackModeStaticPersistence     GTMPoolSRVFallbackMode = "static-persistence"
+	GTMPoolSRVFallbackModeTopology              GTMPoolSRVFallbackMode = "topology"
+	GTMPoolSRVFallbackModeVirtualServerCapacity GTMPoolSRVFallbackMode = "virtual-server-capacity"
+	GTMPoolSRVFallbackModeVirtualServerScore    GTMPoolSRVFallbackMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolSRVFallbackMode) Known() bool {
+	switch word {
+	case GTMPoolSRVFallbackModeCompletionRate, GTMPoolSRVFallbackModeCPU, GTMPoolSRVFallbackModeDropPacket, GTMPoolSRVFallbackModeFewestHops, GTMPoolSRVFallbackModeGlobalAvailability, GTMPoolSRVFallbackModeKilobytesPerSecond, GTMPoolSRVFallbackModeLeastConnections, GTMPoolSRVFallbackModeLowestRoundTripTime, GTMPoolSRVFallbackModeNone, GTMPoolSRVFallbackModePacketRate, GTMPoolSRVFallbackModeQualityOfService, GTMPoolSRVFallbackModeRatio, GTMPoolSRVFallbackModeReturnToDNS, GTMPoolSRVFallbackModeRoundRobin, GTMPoolSRVFallbackModeStaticPersistence, GTMPoolSRVFallbackModeTopology, GTMPoolSRVFallbackModeVirtualServerCapacity, GTMPoolSRVFallbackModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolSRVLoadBalancingMode is a word of the method LoadBalancingMode of [GTMPoolSRV]. A device of a later version
+// can give another word.
+type GTMPoolSRVLoadBalancingMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolSRVLoadBalancingModeCompletionRate        GTMPoolSRVLoadBalancingMode = "completion-rate"
+	GTMPoolSRVLoadBalancingModeCPU                   GTMPoolSRVLoadBalancingMode = "cpu"
+	GTMPoolSRVLoadBalancingModeDropPacket            GTMPoolSRVLoadBalancingMode = "drop-packet"
+	GTMPoolSRVLoadBalancingModeFewestHops            GTMPoolSRVLoadBalancingMode = "fewest-hops"
+	GTMPoolSRVLoadBalancingModeGlobalAvailability    GTMPoolSRVLoadBalancingMode = "global-availability"
+	GTMPoolSRVLoadBalancingModeKilobytesPerSecond    GTMPoolSRVLoadBalancingMode = "kilobytes-per-second"
+	GTMPoolSRVLoadBalancingModeLeastConnections      GTMPoolSRVLoadBalancingMode = "least-connections"
+	GTMPoolSRVLoadBalancingModeLowestRoundTripTime   GTMPoolSRVLoadBalancingMode = "lowest-round-trip-time"
+	GTMPoolSRVLoadBalancingModePacketRate            GTMPoolSRVLoadBalancingMode = "packet-rate"
+	GTMPoolSRVLoadBalancingModeQualityOfService      GTMPoolSRVLoadBalancingMode = "quality-of-service"
+	GTMPoolSRVLoadBalancingModeRatio                 GTMPoolSRVLoadBalancingMode = "ratio"
+	GTMPoolSRVLoadBalancingModeReturnToDNS           GTMPoolSRVLoadBalancingMode = "return-to-dns"
+	GTMPoolSRVLoadBalancingModeRoundRobin            GTMPoolSRVLoadBalancingMode = "round-robin"
+	GTMPoolSRVLoadBalancingModeStaticPersistence     GTMPoolSRVLoadBalancingMode = "static-persistence"
+	GTMPoolSRVLoadBalancingModeTopology              GTMPoolSRVLoadBalancingMode = "topology"
+	GTMPoolSRVLoadBalancingModeVirtualServerCapacity GTMPoolSRVLoadBalancingMode = "virtual-server-capacity"
+	GTMPoolSRVLoadBalancingModeVirtualServerScore    GTMPoolSRVLoadBalancingMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolSRVLoadBalancingMode) Known() bool {
+	switch word {
+	case GTMPoolSRVLoadBalancingModeCompletionRate, GTMPoolSRVLoadBalancingModeCPU, GTMPoolSRVLoadBalancingModeDropPacket, GTMPoolSRVLoadBalancingModeFewestHops, GTMPoolSRVLoadBalancingModeGlobalAvailability, GTMPoolSRVLoadBalancingModeKilobytesPerSecond, GTMPoolSRVLoadBalancingModeLeastConnections, GTMPoolSRVLoadBalancingModeLowestRoundTripTime, GTMPoolSRVLoadBalancingModePacketRate, GTMPoolSRVLoadBalancingModeQualityOfService, GTMPoolSRVLoadBalancingModeRatio, GTMPoolSRVLoadBalancingModeReturnToDNS, GTMPoolSRVLoadBalancingModeRoundRobin, GTMPoolSRVLoadBalancingModeStaticPersistence, GTMPoolSRVLoadBalancingModeTopology, GTMPoolSRVLoadBalancingModeVirtualServerCapacity, GTMPoolSRVLoadBalancingModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
 // GTMPoolSRV is an object of the kind gtm/pool/srv.
 //
 // gtm/pool/srv.
@@ -3528,10 +6056,17 @@ func (GTMPoolSRV) Kind() string { return KindGTMPoolSRV }
 func (o GTMPoolSRV) Ref() Ref[GTMPoolSRV] { return Ref[GTMPoolSRV]{o.NativeKey()} }
 
 // AlternateMode returns alternate-mode. alternate-mode. Default: round-robin.
-func (o GTMPoolSRV) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
+func (o GTMPoolSRV) AlternateMode() (GTMPoolSRVAlternateMode, error) {
+	return word[GTMPoolSRVAlternateMode](o.node, "alternate-mode")
+}
 
-// AppService returns app-service. app-service.
-func (o GTMPoolSRV) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMPoolSRV.AppService] with its state.
+func (o GTMPoolSRV) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolSRV) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMPoolSRV) Description() (string, error) { return text(o.node, "description") }
@@ -3546,21 +6081,30 @@ func (o GTMPoolSRV) DynamicRatio() (string, error) { return text(o.node, "dynami
 func (o GTMPoolSRV) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FallbackMode returns fallback-mode. fallback-mode. Default: return-to-dns.
-func (o GTMPoolSRV) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
+func (o GTMPoolSRV) FallbackMode() (GTMPoolSRVFallbackMode, error) {
+	return word[GTMPoolSRVFallbackMode](o.node, "fallback-mode")
+}
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: round-robin.
-func (o GTMPoolSRV) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
+func (o GTMPoolSRV) LoadBalancingMode() (GTMPoolSRVLoadBalancingMode, error) {
+	return word[GTMPoolSRVLoadBalancingMode](o.node, "load-balancing-mode")
+}
 
 // ManualResume returns manual-resume. manual-resume. Default: disabled.
-func (o GTMPoolSRV) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o GTMPoolSRV) ManualResume() (bool, error) { return flag(o.node, "manual-resume") }
 
 // MaxAnswersReturned returns max-answers-returned. max-answers-returned. Default: 1.
 func (o GTMPoolSRV) MaxAnswersReturned() (int64, error) {
 	return integer(o.node, "max-answers-returned")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMPoolSRV) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMPoolSRV.TmPartition] with its state.
+func (o GTMPoolSRV) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMPoolSRV) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // QosHitRatio returns qos-hit-ratio. qos-hit-ratio. Default: 5.
 func (o GTMPoolSRV) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
@@ -3598,14 +6142,17 @@ func (o GTMPoolSRV) TTL() (int64, error) { return integer(o.node, "ttl") }
 func (o GTMPoolSRV) Type() (string, error) { return text(o.node, "type") }
 
 // VerifyMemberAvailability returns verify-member-availability. verify-member-availability. Default: enabled.
-func (o GTMPoolSRV) VerifyMemberAvailability() (string, error) {
-	return text(o.node, "verify-member-availability")
+func (o GTMPoolSRV) VerifyMemberAvailability() (bool, error) {
+	return flag(o.node, "verify-member-availability")
 }
 
 // Members returns the parts members. members.
 func (o GTMPoolSRV) Members() (Parts[GTMPoolSRVMember], error) {
 	return partsOf[GTMPoolSRVMember](o.node, "members")
 }
+
+// Ratio returns ratio. ratio.
+func (o GTMPoolSRV) Ratio() (bool, error) { return flag(o.node, "ratio") }
 
 // GTMPoolSRVMember is an object of the kind gtm/pool/srv/members.
 //
@@ -3635,6 +6182,125 @@ func (o GTMPoolSRVMember) Enabled() (bool, error) { return flag(o.node, "enabled
 // Description returns description. description.
 func (o GTMPoolSRVMember) Description() (string, error) { return text(o.node, "description") }
 
+// GTMPoolSVCBAlternateMode is a word of the method AlternateMode of [GTMPoolSVCB]. A device of a later version
+// can give another word.
+type GTMPoolSVCBAlternateMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolSVCBAlternateModeDropPacket            GTMPoolSVCBAlternateMode = "drop-packet"
+	GTMPoolSVCBAlternateModeFallbackIP            GTMPoolSVCBAlternateMode = "fallback-ip"
+	GTMPoolSVCBAlternateModeGlobalAvailability    GTMPoolSVCBAlternateMode = "global-availability"
+	GTMPoolSVCBAlternateModeNone                  GTMPoolSVCBAlternateMode = "none"
+	GTMPoolSVCBAlternateModePacketRate            GTMPoolSVCBAlternateMode = "packet-rate"
+	GTMPoolSVCBAlternateModeRatio                 GTMPoolSVCBAlternateMode = "ratio"
+	GTMPoolSVCBAlternateModeReturnToDNS           GTMPoolSVCBAlternateMode = "return-to-dns"
+	GTMPoolSVCBAlternateModeRoundRobin            GTMPoolSVCBAlternateMode = "round-robin"
+	GTMPoolSVCBAlternateModeStaticPersistence     GTMPoolSVCBAlternateMode = "static-persistence"
+	GTMPoolSVCBAlternateModeTopology              GTMPoolSVCBAlternateMode = "topology"
+	GTMPoolSVCBAlternateModeVirtualServerCapacity GTMPoolSVCBAlternateMode = "virtual-server-capacity"
+	GTMPoolSVCBAlternateModeVirtualServerScore    GTMPoolSVCBAlternateMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolSVCBAlternateMode) Known() bool {
+	switch word {
+	case GTMPoolSVCBAlternateModeDropPacket, GTMPoolSVCBAlternateModeFallbackIP, GTMPoolSVCBAlternateModeGlobalAvailability, GTMPoolSVCBAlternateModeNone, GTMPoolSVCBAlternateModePacketRate, GTMPoolSVCBAlternateModeRatio, GTMPoolSVCBAlternateModeReturnToDNS, GTMPoolSVCBAlternateModeRoundRobin, GTMPoolSVCBAlternateModeStaticPersistence, GTMPoolSVCBAlternateModeTopology, GTMPoolSVCBAlternateModeVirtualServerCapacity, GTMPoolSVCBAlternateModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolSVCBFallbackMode is a word of the method FallbackMode of [GTMPoolSVCB]. A device of a later version
+// can give another word.
+type GTMPoolSVCBFallbackMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolSVCBFallbackModeCompletionRate        GTMPoolSVCBFallbackMode = "completion-rate"
+	GTMPoolSVCBFallbackModeCPU                   GTMPoolSVCBFallbackMode = "cpu"
+	GTMPoolSVCBFallbackModeDropPacket            GTMPoolSVCBFallbackMode = "drop-packet"
+	GTMPoolSVCBFallbackModeFallbackIP            GTMPoolSVCBFallbackMode = "fallback-ip"
+	GTMPoolSVCBFallbackModeFewestHops            GTMPoolSVCBFallbackMode = "fewest-hops"
+	GTMPoolSVCBFallbackModeGlobalAvailability    GTMPoolSVCBFallbackMode = "global-availability"
+	GTMPoolSVCBFallbackModeKilobytesPerSecond    GTMPoolSVCBFallbackMode = "kilobytes-per-second"
+	GTMPoolSVCBFallbackModeLeastConnections      GTMPoolSVCBFallbackMode = "least-connections"
+	GTMPoolSVCBFallbackModeLowestRoundTripTime   GTMPoolSVCBFallbackMode = "lowest-round-trip-time"
+	GTMPoolSVCBFallbackModeNone                  GTMPoolSVCBFallbackMode = "none"
+	GTMPoolSVCBFallbackModePacketRate            GTMPoolSVCBFallbackMode = "packet-rate"
+	GTMPoolSVCBFallbackModeQualityOfService      GTMPoolSVCBFallbackMode = "quality-of-service"
+	GTMPoolSVCBFallbackModeRatio                 GTMPoolSVCBFallbackMode = "ratio"
+	GTMPoolSVCBFallbackModeReturnToDNS           GTMPoolSVCBFallbackMode = "return-to-dns"
+	GTMPoolSVCBFallbackModeRoundRobin            GTMPoolSVCBFallbackMode = "round-robin"
+	GTMPoolSVCBFallbackModeStaticPersistence     GTMPoolSVCBFallbackMode = "static-persistence"
+	GTMPoolSVCBFallbackModeTopology              GTMPoolSVCBFallbackMode = "topology"
+	GTMPoolSVCBFallbackModeVirtualServerCapacity GTMPoolSVCBFallbackMode = "virtual-server-capacity"
+	GTMPoolSVCBFallbackModeVirtualServerScore    GTMPoolSVCBFallbackMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolSVCBFallbackMode) Known() bool {
+	switch word {
+	case GTMPoolSVCBFallbackModeCompletionRate, GTMPoolSVCBFallbackModeCPU, GTMPoolSVCBFallbackModeDropPacket, GTMPoolSVCBFallbackModeFallbackIP, GTMPoolSVCBFallbackModeFewestHops, GTMPoolSVCBFallbackModeGlobalAvailability, GTMPoolSVCBFallbackModeKilobytesPerSecond, GTMPoolSVCBFallbackModeLeastConnections, GTMPoolSVCBFallbackModeLowestRoundTripTime, GTMPoolSVCBFallbackModeNone, GTMPoolSVCBFallbackModePacketRate, GTMPoolSVCBFallbackModeQualityOfService, GTMPoolSVCBFallbackModeRatio, GTMPoolSVCBFallbackModeReturnToDNS, GTMPoolSVCBFallbackModeRoundRobin, GTMPoolSVCBFallbackModeStaticPersistence, GTMPoolSVCBFallbackModeTopology, GTMPoolSVCBFallbackModeVirtualServerCapacity, GTMPoolSVCBFallbackModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolSVCBLoadBalancingMode is a word of the method LoadBalancingMode of [GTMPoolSVCB]. A device of a later version
+// can give another word.
+type GTMPoolSVCBLoadBalancingMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolSVCBLoadBalancingModeCompletionRate        GTMPoolSVCBLoadBalancingMode = "completion-rate"
+	GTMPoolSVCBLoadBalancingModeCPU                   GTMPoolSVCBLoadBalancingMode = "cpu"
+	GTMPoolSVCBLoadBalancingModeDropPacket            GTMPoolSVCBLoadBalancingMode = "drop-packet"
+	GTMPoolSVCBLoadBalancingModeFallbackIP            GTMPoolSVCBLoadBalancingMode = "fallback-ip"
+	GTMPoolSVCBLoadBalancingModeFewestHops            GTMPoolSVCBLoadBalancingMode = "fewest-hops"
+	GTMPoolSVCBLoadBalancingModeGlobalAvailability    GTMPoolSVCBLoadBalancingMode = "global-availability"
+	GTMPoolSVCBLoadBalancingModeKilobytesPerSecond    GTMPoolSVCBLoadBalancingMode = "kilobytes-per-second"
+	GTMPoolSVCBLoadBalancingModeLeastConnections      GTMPoolSVCBLoadBalancingMode = "least-connections"
+	GTMPoolSVCBLoadBalancingModeLowestRoundTripTime   GTMPoolSVCBLoadBalancingMode = "lowest-round-trip-time"
+	GTMPoolSVCBLoadBalancingModePacketRate            GTMPoolSVCBLoadBalancingMode = "packet-rate"
+	GTMPoolSVCBLoadBalancingModeQualityOfService      GTMPoolSVCBLoadBalancingMode = "quality-of-service"
+	GTMPoolSVCBLoadBalancingModeRatio                 GTMPoolSVCBLoadBalancingMode = "ratio"
+	GTMPoolSVCBLoadBalancingModeReturnToDNS           GTMPoolSVCBLoadBalancingMode = "return-to-dns"
+	GTMPoolSVCBLoadBalancingModeRoundRobin            GTMPoolSVCBLoadBalancingMode = "round-robin"
+	GTMPoolSVCBLoadBalancingModeStaticPersistence     GTMPoolSVCBLoadBalancingMode = "static-persistence"
+	GTMPoolSVCBLoadBalancingModeTopology              GTMPoolSVCBLoadBalancingMode = "topology"
+	GTMPoolSVCBLoadBalancingModeVirtualServerCapacity GTMPoolSVCBLoadBalancingMode = "virtual-server-capacity"
+	GTMPoolSVCBLoadBalancingModeVirtualServerScore    GTMPoolSVCBLoadBalancingMode = "virtual-server-score"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolSVCBLoadBalancingMode) Known() bool {
+	switch word {
+	case GTMPoolSVCBLoadBalancingModeCompletionRate, GTMPoolSVCBLoadBalancingModeCPU, GTMPoolSVCBLoadBalancingModeDropPacket, GTMPoolSVCBLoadBalancingModeFallbackIP, GTMPoolSVCBLoadBalancingModeFewestHops, GTMPoolSVCBLoadBalancingModeGlobalAvailability, GTMPoolSVCBLoadBalancingModeKilobytesPerSecond, GTMPoolSVCBLoadBalancingModeLeastConnections, GTMPoolSVCBLoadBalancingModeLowestRoundTripTime, GTMPoolSVCBLoadBalancingModePacketRate, GTMPoolSVCBLoadBalancingModeQualityOfService, GTMPoolSVCBLoadBalancingModeRatio, GTMPoolSVCBLoadBalancingModeReturnToDNS, GTMPoolSVCBLoadBalancingModeRoundRobin, GTMPoolSVCBLoadBalancingModeStaticPersistence, GTMPoolSVCBLoadBalancingModeTopology, GTMPoolSVCBLoadBalancingModeVirtualServerCapacity, GTMPoolSVCBLoadBalancingModeVirtualServerScore:
+		return true
+	}
+	return false
+}
+
+// GTMPoolSVCBMinMembersUpMode is a word of the method MinMembersUpMode of [GTMPoolSVCB]. A device of a later version
+// can give another word.
+type GTMPoolSVCBMinMembersUpMode string
+
+// The words that the catalogue has.
+const (
+	GTMPoolSVCBMinMembersUpModeOff     GTMPoolSVCBMinMembersUpMode = "off"
+	GTMPoolSVCBMinMembersUpModePercent GTMPoolSVCBMinMembersUpMode = "percent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMPoolSVCBMinMembersUpMode) Known() bool {
+	switch word {
+	case GTMPoolSVCBMinMembersUpModeOff, GTMPoolSVCBMinMembersUpModePercent:
+		return true
+	}
+	return false
+}
+
 // GTMPoolSVCB is an object of the kind gtm/pool/svcb.
 //
 // gtm/pool/svcb.
@@ -3650,6 +6316,85 @@ func (GTMPoolSVCB) Kind() string { return KindGTMPoolSVCB }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMPoolSVCB) Ref() Ref[GTMPoolSVCB] { return Ref[GTMPoolSVCB]{o.NativeKey()} }
+
+// AlternateMode returns alternate-mode. alternate-mode.
+func (o GTMPoolSVCB) AlternateMode() (GTMPoolSVCBAlternateMode, error) {
+	return word[GTMPoolSVCBAlternateMode](o.node, "alternate-mode")
+}
+
+// AppServiceLink returns the link of [GTMPoolSVCB.AppService] with its state.
+func (o GTMPoolSVCB) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolSVCB) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Description returns description. description.
+func (o GTMPoolSVCB) Description() (string, error) { return text(o.node, "description") }
+
+// FallbackMode returns fallback-mode. fallback-mode.
+func (o GTMPoolSVCB) FallbackMode() (GTMPoolSVCBFallbackMode, error) {
+	return word[GTMPoolSVCBFallbackMode](o.node, "fallback-mode")
+}
+
+// LoadBalancingMode returns load-balancing-mode. load-balancing-mode.
+func (o GTMPoolSVCB) LoadBalancingMode() (GTMPoolSVCBLoadBalancingMode, error) {
+	return word[GTMPoolSVCBLoadBalancingMode](o.node, "load-balancing-mode")
+}
+
+// ManualResume returns manual-resume. manual-resume.
+func (o GTMPoolSVCB) ManualResume() (bool, error) { return flag(o.node, "manual-resume") }
+
+// MaxAnswersReturned returns max-answers-returned. max-answers-returned.
+func (o GTMPoolSVCB) MaxAnswersReturned() (int64, error) {
+	return integer(o.node, "max-answers-returned")
+}
+
+// MinMembersUpMode returns min-members-up-mode. min-members-up-mode.
+func (o GTMPoolSVCB) MinMembersUpMode() (GTMPoolSVCBMinMembersUpMode, error) {
+	return word[GTMPoolSVCBMinMembersUpMode](o.node, "min-members-up-mode")
+}
+
+// QosHitRatio returns qos-hit-ratio. qos-hit-ratio.
+func (o GTMPoolSVCB) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
+
+// QosHops returns qos-hops. qos-hops.
+func (o GTMPoolSVCB) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
+
+// QosKilobytesSecond returns qos-kilobytes-second. qos-kilobytes-second.
+func (o GTMPoolSVCB) QosKilobytesSecond() (int64, error) {
+	return integer(o.node, "qos-kilobytes-second")
+}
+
+// QosLcs returns qos-lcs. qos-lcs.
+func (o GTMPoolSVCB) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
+
+// QosPacketRate returns qos-packet-rate. qos-packet-rate.
+func (o GTMPoolSVCB) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
+
+// QosRTT returns qos-rtt. qos-rtt.
+func (o GTMPoolSVCB) QosRTT() (int64, error) { return integer(o.node, "qos-rtt") }
+
+// QosTopology returns qos-topology. qos-topology.
+func (o GTMPoolSVCB) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
+
+// QosVsCapacity returns qos-vs-capacity. qos-vs-capacity.
+func (o GTMPoolSVCB) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
+
+// QosVsScore returns qos-vs-score. qos-vs-score.
+func (o GTMPoolSVCB) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
+
+// Ratio returns ratio. ratio.
+func (o GTMPoolSVCB) Ratio() (bool, error) { return flag(o.node, "ratio") }
+
+// TTL returns ttl. ttl.
+func (o GTMPoolSVCB) TTL() (int64, error) { return integer(o.node, "ttl") }
+
+// VerifyMemberAvailability returns verify-member-availability. verify-member-availability.
+func (o GTMPoolSVCB) VerifyMemberAvailability() (bool, error) {
+	return flag(o.node, "verify-member-availability")
+}
 
 // Members returns the parts members. members.
 func (o GTMPoolSVCB) Members() (Parts[GTMPoolSVCBMember], error) {
@@ -3684,6 +6429,25 @@ func (o GTMPoolSVCBMember) Enabled() (bool, error) { return flag(o.node, "enable
 // Description returns description. description.
 func (o GTMPoolSVCBMember) Description() (string, error) { return text(o.node, "description") }
 
+// GTMProberPoolLoadBalancingMode is a word of the method LoadBalancingMode of [GTMProberPool]. A device of a later version
+// can give another word.
+type GTMProberPoolLoadBalancingMode string
+
+// The words that the catalogue has.
+const (
+	GTMProberPoolLoadBalancingModeGlobalAvailability GTMProberPoolLoadBalancingMode = "global-availability"
+	GTMProberPoolLoadBalancingModeRoundRobin         GTMProberPoolLoadBalancingMode = "round-robin"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMProberPoolLoadBalancingMode) Known() bool {
+	switch word {
+	case GTMProberPoolLoadBalancingModeGlobalAvailability, GTMProberPoolLoadBalancingModeRoundRobin:
+		return true
+	}
+	return false
+}
+
 // GTMProberPool is an object of the kind gtm/prober-pool.
 //
 // gtm/prober-pool.
@@ -3700,8 +6464,13 @@ func (GTMProberPool) Kind() string { return KindGTMProberPool }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMProberPool) Ref() Ref[GTMProberPool] { return Ref[GTMProberPool]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMProberPool) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMProberPool.AppService] with its state.
+func (o GTMProberPool) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMProberPool) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMProberPool) Description() (string, error) { return text(o.node, "description") }
@@ -3713,8 +6482,8 @@ func (o GTMProberPool) Disabled() (bool, error) { return flag(o.node, "disabled"
 func (o GTMProberPool) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: global-availability.
-func (o GTMProberPool) LoadBalancingMode() (string, error) {
-	return text(o.node, "load-balancing-mode")
+func (o GTMProberPool) LoadBalancingMode() (GTMProberPoolLoadBalancingMode, error) {
+	return word[GTMProberPoolLoadBalancingMode](o.node, "load-balancing-mode")
 }
 
 // Members returns members. members.
@@ -3738,8 +6507,15 @@ func (o GTMProberPoolMember) Ref() Ref[GTMProberPoolMember] {
 	return Ref[GTMProberPoolMember]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o GTMProberPoolMember) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMProberPoolMember.AppService] with its state.
+func (o GTMProberPoolMember) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMProberPoolMember) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o GTMProberPoolMember) Description() (string, error) { return text(o.node, "description") }
@@ -3752,6 +6528,77 @@ func (o GTMProberPoolMember) Enabled() (bool, error) { return flag(o.node, "enab
 
 // Order returns order. order.
 func (o GTMProberPoolMember) Order() (int64, error) { return integer(o.node, "order") }
+
+// GTMRegionContinent is a word of the method Continent of [GTMRegion]. A device of a later version
+// can give another word.
+type GTMRegionContinent string
+
+// The words that the catalogue has.
+const (
+	GTMRegionContinentAfrica     GTMRegionContinent = "Africa"
+	GTMRegionContinentAntarctica GTMRegionContinent = "Antarctica"
+	GTMRegionContinentAsia       GTMRegionContinent = "Asia"
+	GTMRegionContinentAustralia  GTMRegionContinent = "Australia"
+	GTMRegionContinentEurope     GTMRegionContinent = "Europe"
+	GTMRegionContinentUnknown    GTMRegionContinent = "unknown"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMRegionContinent) Known() bool {
+	switch word {
+	case GTMRegionContinentAfrica, GTMRegionContinentAntarctica, GTMRegionContinentAsia, GTMRegionContinentAustralia, GTMRegionContinentEurope, GTMRegionContinentUnknown:
+		return true
+	}
+	return false
+}
+
+// GTMRegionIsp is a word of the method Isp of [GTMRegion]. A device of a later version
+// can give another word.
+type GTMRegionIsp string
+
+// The words that the catalogue has.
+const (
+	GTMRegionIspAol             GTMRegionIsp = "AOL"
+	GTMRegionIspBeijingcnc      GTMRegionIsp = "BeijingCNC"
+	GTMRegionIspCnc             GTMRegionIsp = "CNC"
+	GTMRegionIspChinatelecom    GTMRegionIsp = "ChinaTelecom"
+	GTMRegionIspComcast         GTMRegionIsp = "Comcast"
+	GTMRegionIspEarthlink       GTMRegionIsp = "Earthlink"
+	GTMRegionIspShanghaicnc     GTMRegionIsp = "ShanghaiCNC"
+	GTMRegionIspShanghaitelecom GTMRegionIsp = "ShanghaiTelecom"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMRegionIsp) Known() bool {
+	switch word {
+	case GTMRegionIspAol, GTMRegionIspBeijingcnc, GTMRegionIspCnc, GTMRegionIspChinatelecom, GTMRegionIspComcast, GTMRegionIspEarthlink, GTMRegionIspShanghaicnc, GTMRegionIspShanghaitelecom:
+		return true
+	}
+	return false
+}
+
+// GTMRegionNot is a word of the method Not of [GTMRegion]. A device of a later version
+// can give another word.
+type GTMRegionNot string
+
+// The words that the catalogue has.
+const (
+	GTMRegionNotContinent  GTMRegionNot = "continent"
+	GTMRegionNotCountry    GTMRegionNot = "country"
+	GTMRegionNotDatacenter GTMRegionNot = "datacenter"
+	GTMRegionNotIsp        GTMRegionNot = "isp"
+	GTMRegionNotPool       GTMRegionNot = "pool"
+	GTMRegionNotSubnet     GTMRegionNot = "subnet"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMRegionNot) Known() bool {
+	switch word {
+	case GTMRegionNotContinent, GTMRegionNotCountry, GTMRegionNotDatacenter, GTMRegionNotIsp, GTMRegionNotPool, GTMRegionNotSubnet:
+		return true
+	}
+	return false
+}
 
 // GTMRegion is an object of the kind gtm/region.
 //
@@ -3769,14 +6616,59 @@ func (GTMRegion) Kind() string { return KindGTMRegion }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMRegion) Ref() Ref[GTMRegion] { return Ref[GTMRegion]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMRegion) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMRegion.AppService] with its state.
+func (o GTMRegion) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMRegion) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // DBType returns db-type. db-type. Default: user.
 func (o GTMRegion) DBType() (string, error) { return text(o.node, "db-type") }
 
 // Description returns description. description.
 func (o GTMRegion) Description() (string, error) { return text(o.node, "description") }
+
+// Continent returns continent. continent.
+func (o GTMRegion) Continent() (GTMRegionContinent, error) {
+	return word[GTMRegionContinent](o.node, "continent")
+}
+
+// Country returns country. country.
+func (o GTMRegion) Country() (string, error) { return text(o.node, "country") }
+
+// DatacenterLink returns the link of [GTMRegion.Datacenter] with its state.
+func (o GTMRegion) DatacenterLink() Link[GTMDatacenter] {
+	return linkOf[GTMDatacenter](o.node, "datacenter")
+}
+
+// Datacenter follows the link datacenter. datacenter.
+func (o GTMRegion) Datacenter() (GTMDatacenter, error) { return o.DatacenterLink().Get() }
+
+// GeoipIsp returns geoip-isp. geoip-isp.
+func (o GTMRegion) GeoipIsp() (string, error) { return text(o.node, "geoip-isp") }
+
+// Isp returns isp. isp.
+func (o GTMRegion) Isp() (GTMRegionIsp, error) { return word[GTMRegionIsp](o.node, "isp") }
+
+// Not returns not. not.
+func (o GTMRegion) Not() (GTMRegionNot, error) { return word[GTMRegionNot](o.node, "not") }
+
+// PoolLink returns the link of [GTMRegion.Pool] with its state.
+func (o GTMRegion) PoolLink() Link[Object] { return linkOf[Object](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o GTMRegion) Pool() (Object, error) { return o.PoolLink().Get() }
+
+// RegionNameLink returns the link of [GTMRegion.RegionName] with its state.
+func (o GTMRegion) RegionNameLink() Link[GTMRegion] { return linkOf[GTMRegion](o.node, "region-name") }
+
+// RegionName follows the link region-name. region-name.
+func (o GTMRegion) RegionName() (GTMRegion, error) { return o.RegionNameLink().Get() }
+
+// State returns state. state.
+func (o GTMRegion) State() (string, error) { return text(o.node, "state") }
 
 // GTMRule is an object of the kind gtm/rule.
 //
@@ -3797,14 +6689,24 @@ func (o GTMRule) Ref() Ref[GTMRule] { return Ref[GTMRule]{o.NativeKey()} }
 // Definition returns code. Definition.
 func (o GTMRule) Definition() (string, error) { return text(o.node, "code") }
 
-// AppService returns app-service. app-service.
-func (o GTMRule) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMRule.AppService] with its state.
+func (o GTMRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMRule) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Check returns check. check.
 func (o GTMRule) Check() (string, error) { return text(o.node, "check") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMRule) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMRule.TmPartition] with its state.
+func (o GTMRule) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMRule) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // When returns when. when.
 func (o GTMRule) When() (string, error) { return text(o.node, "when") }
@@ -3832,8 +6734,8 @@ func (e GTMRuleEdit) ClearDefinition() GTMRuleEdit {
 }
 
 // SetAppService sets app-service. app-service.
-func (e GTMRuleEdit) SetAppService(value string) GTMRuleEdit {
-	e.set("app-service", native.Text(value))
+func (e GTMRuleEdit) SetAppService(target Named[SysApplicationService]) GTMRuleEdit {
+	linkTo(e.edit, "app-service", target)
 	return e
 }
 
@@ -3856,8 +6758,8 @@ func (e GTMRuleEdit) ClearCheck() GTMRuleEdit {
 }
 
 // SetTmPartition sets tm-partition. tm-partition.
-func (e GTMRuleEdit) SetTmPartition(value string) GTMRuleEdit {
-	e.set("tm-partition", native.Text(value))
+func (e GTMRuleEdit) SetTmPartition(target Named[AuthPartition]) GTMRuleEdit {
+	linkTo(e.edit, "tm-partition", target)
 	return e
 }
 
@@ -3879,6 +6781,88 @@ func (e GTMRuleEdit) ClearWhen() GTMRuleEdit {
 	return e
 }
 
+// GTMServerLinkDiscovery is a word of the method LinkDiscovery of [GTMServer]. A device of a later version
+// can give another word.
+type GTMServerLinkDiscovery string
+
+// The words that the catalogue has.
+const (
+	GTMServerLinkDiscoveryDisabled GTMServerLinkDiscovery = "disabled"
+	GTMServerLinkDiscoveryEnabled  GTMServerLinkDiscovery = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMServerLinkDiscovery) Known() bool {
+	switch word {
+	case GTMServerLinkDiscoveryDisabled, GTMServerLinkDiscoveryEnabled:
+		return true
+	}
+	return false
+}
+
+// GTMServerProberFallback is a word of the method ProberFallback of [GTMServer]. A device of a later version
+// can give another word.
+type GTMServerProberFallback string
+
+// The words that the catalogue has.
+const (
+	GTMServerProberFallbackInherit           GTMServerProberFallback = "inherit"
+	GTMServerProberFallbackAnyAvailable      GTMServerProberFallback = "any-available"
+	GTMServerProberFallbackInsideDatacenter  GTMServerProberFallback = "inside-datacenter"
+	GTMServerProberFallbackOutsideDatacenter GTMServerProberFallback = "outside-datacenter"
+	GTMServerProberFallbackPool              GTMServerProberFallback = "pool"
+	GTMServerProberFallbackNone              GTMServerProberFallback = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMServerProberFallback) Known() bool {
+	switch word {
+	case GTMServerProberFallbackInherit, GTMServerProberFallbackAnyAvailable, GTMServerProberFallbackInsideDatacenter, GTMServerProberFallbackOutsideDatacenter, GTMServerProberFallbackPool, GTMServerProberFallbackNone:
+		return true
+	}
+	return false
+}
+
+// GTMServerProberPreference is a word of the method ProberPreference of [GTMServer]. A device of a later version
+// can give another word.
+type GTMServerProberPreference string
+
+// The words that the catalogue has.
+const (
+	GTMServerProberPreferenceInherit           GTMServerProberPreference = "inherit"
+	GTMServerProberPreferenceInsideDatacenter  GTMServerProberPreference = "inside-datacenter"
+	GTMServerProberPreferenceOutsideDatacenter GTMServerProberPreference = "outside-datacenter"
+	GTMServerProberPreferencePool              GTMServerProberPreference = "pool"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMServerProberPreference) Known() bool {
+	switch word {
+	case GTMServerProberPreferenceInherit, GTMServerProberPreferenceInsideDatacenter, GTMServerProberPreferenceOutsideDatacenter, GTMServerProberPreferencePool:
+		return true
+	}
+	return false
+}
+
+// GTMServerVirtualServerDiscovery is a word of the method VirtualServerDiscovery of [GTMServer]. A device of a later version
+// can give another word.
+type GTMServerVirtualServerDiscovery string
+
+// The words that the catalogue has.
+const (
+	GTMServerVirtualServerDiscoveryDisabled GTMServerVirtualServerDiscovery = "disabled"
+	GTMServerVirtualServerDiscoveryEnabled  GTMServerVirtualServerDiscovery = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMServerVirtualServerDiscovery) Known() bool {
+	switch word {
+	case GTMServerVirtualServerDiscoveryDisabled, GTMServerVirtualServerDiscoveryEnabled:
+		return true
+	}
+	return false
+}
+
 // GTMServer is an object of the kind gtm/server.
 //
 // gtm/server.
@@ -3895,11 +6879,21 @@ func (GTMServer) Kind() string { return KindGTMServer }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMServer) Ref() Ref[GTMServer] { return Ref[GTMServer]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMServer) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMServer.AppService] with its state.
+func (o GTMServer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// Datacenter returns datacenter. datacenter.
-func (o GTMServer) Datacenter() (string, error) { return text(o.node, "datacenter") }
+// AppService follows the link app-service. app-service.
+func (o GTMServer) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DatacenterLink returns the link of [GTMServer.Datacenter] with its state.
+func (o GTMServer) DatacenterLink() Link[GTMDatacenter] {
+	return linkOf[GTMDatacenter](o.node, "datacenter")
+}
+
+// Datacenter follows the link datacenter. datacenter.
+func (o GTMServer) Datacenter() (GTMDatacenter, error) { return o.DatacenterLink().Get() }
 
 // Description returns description. description.
 func (o GTMServer) Description() (string, error) { return text(o.node, "description") }
@@ -3911,32 +6905,28 @@ func (o GTMServer) Disabled() (bool, error) { return flag(o.node, "disabled") }
 func (o GTMServer) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // ExposeRouteDomains returns expose-route-domains. expose-route-domains. Default: no.
-func (o GTMServer) ExposeRouteDomains() (string, error) { return text(o.node, "expose-route-domains") }
+func (o GTMServer) ExposeRouteDomains() (bool, error) { return flag(o.node, "expose-route-domains") }
 
 // IqAllowPath returns iq-allow-path. iq-allow-path. Default: yes.
-func (o GTMServer) IqAllowPath() (string, error) { return text(o.node, "iq-allow-path") }
+func (o GTMServer) IqAllowPath() (bool, error) { return flag(o.node, "iq-allow-path") }
 
 // IqAllowServiceCheck returns iq-allow-service-check. iq-allow-service-check. Default: yes.
-func (o GTMServer) IqAllowServiceCheck() (string, error) {
-	return text(o.node, "iq-allow-service-check")
-}
+func (o GTMServer) IqAllowServiceCheck() (bool, error) { return flag(o.node, "iq-allow-service-check") }
 
 // IqAllowSNMP returns iq-allow-snmp. iq-allow-snmp. Default: yes.
-func (o GTMServer) IqAllowSNMP() (string, error) { return text(o.node, "iq-allow-snmp") }
+func (o GTMServer) IqAllowSNMP() (bool, error) { return flag(o.node, "iq-allow-snmp") }
 
 // LimitCPUUsage returns limit-cpu-usage. limit-cpu-usage.
 func (o GTMServer) LimitCPUUsage() (int64, error) { return integer(o.node, "limit-cpu-usage") }
 
 // LimitCPUUsageStatus returns limit-cpu-usage-status. limit-cpu-usage-status. Default: disabled.
-func (o GTMServer) LimitCPUUsageStatus() (string, error) {
-	return text(o.node, "limit-cpu-usage-status")
-}
+func (o GTMServer) LimitCPUUsageStatus() (bool, error) { return flag(o.node, "limit-cpu-usage-status") }
 
 // LimitMaxBps returns limit-max-bps. limit-max-bps.
 func (o GTMServer) LimitMaxBps() (int64, error) { return integer(o.node, "limit-max-bps") }
 
 // LimitMaxBpsStatus returns limit-max-bps-status. limit-max-bps-status. Default: disabled.
-func (o GTMServer) LimitMaxBpsStatus() (string, error) { return text(o.node, "limit-max-bps-status") }
+func (o GTMServer) LimitMaxBpsStatus() (bool, error) { return flag(o.node, "limit-max-bps-status") }
 
 // LimitMaxConnections returns limit-max-connections. limit-max-connections.
 func (o GTMServer) LimitMaxConnections() (int64, error) {
@@ -3944,45 +6934,54 @@ func (o GTMServer) LimitMaxConnections() (int64, error) {
 }
 
 // LimitMaxConnectionsStatus returns limit-max-connections-status. limit-max-connections-status. Default: disabled.
-func (o GTMServer) LimitMaxConnectionsStatus() (string, error) {
-	return text(o.node, "limit-max-connections-status")
+func (o GTMServer) LimitMaxConnectionsStatus() (bool, error) {
+	return flag(o.node, "limit-max-connections-status")
 }
 
 // LimitMaxPps returns limit-max-pps. limit-max-pps.
 func (o GTMServer) LimitMaxPps() (int64, error) { return integer(o.node, "limit-max-pps") }
 
 // LimitMaxPpsStatus returns limit-max-pps-status. limit-max-pps-status. Default: disabled.
-func (o GTMServer) LimitMaxPpsStatus() (string, error) { return text(o.node, "limit-max-pps-status") }
+func (o GTMServer) LimitMaxPpsStatus() (bool, error) { return flag(o.node, "limit-max-pps-status") }
 
 // LimitMemAvail returns limit-mem-avail. limit-mem-avail.
 func (o GTMServer) LimitMemAvail() (int64, error) { return integer(o.node, "limit-mem-avail") }
 
 // LimitMemAvailStatus returns limit-mem-avail-status. limit-mem-avail-status. Default: disabled.
-func (o GTMServer) LimitMemAvailStatus() (string, error) {
-	return text(o.node, "limit-mem-avail-status")
-}
+func (o GTMServer) LimitMemAvailStatus() (bool, error) { return flag(o.node, "limit-mem-avail-status") }
 
 // LinkDiscovery returns link-discovery. link-discovery. Default: disabled.
-func (o GTMServer) LinkDiscovery() (string, error) { return text(o.node, "link-discovery") }
+func (o GTMServer) LinkDiscovery() (GTMServerLinkDiscovery, error) {
+	return word[GTMServerLinkDiscovery](o.node, "link-discovery")
+}
 
 // Monitor returns monitor. monitor.
-func (o GTMServer) Monitor() (string, error) { return text(o.node, "monitor") }
+func (o GTMServer) Monitor() (MonitorRule, error) { return monitorRule(o.node, "monitor") }
 
 // ProberFallback returns prober-fallback. prober-fallback. Default: inherit.
-func (o GTMServer) ProberFallback() (string, error) { return text(o.node, "prober-fallback") }
+func (o GTMServer) ProberFallback() (GTMServerProberFallback, error) {
+	return word[GTMServerProberFallback](o.node, "prober-fallback")
+}
 
-// ProberPool returns prober-pool. prober-pool.
-func (o GTMServer) ProberPool() (string, error) { return text(o.node, "prober-pool") }
+// ProberPoolLink returns the link of [GTMServer.ProberPool] with its state.
+func (o GTMServer) ProberPoolLink() Link[GTMProberPool] {
+	return linkOf[GTMProberPool](o.node, "prober-pool")
+}
+
+// ProberPool follows the link prober-pool. prober-pool.
+func (o GTMServer) ProberPool() (GTMProberPool, error) { return o.ProberPoolLink().Get() }
 
 // ProberPreference returns prober-preference. prober-preference. Default: inherit.
-func (o GTMServer) ProberPreference() (string, error) { return text(o.node, "prober-preference") }
+func (o GTMServer) ProberPreference() (GTMServerProberPreference, error) {
+	return word[GTMServerProberPreference](o.node, "prober-preference")
+}
 
 // Product returns product. product. Default: single-bigip.
 func (o GTMServer) Product() (string, error) { return text(o.node, "product") }
 
 // VirtualServerDiscovery returns virtual-server-discovery. virtual-server-discovery. Default: disabled.
-func (o GTMServer) VirtualServerDiscovery() (string, error) {
-	return text(o.node, "virtual-server-discovery")
+func (o GTMServer) VirtualServerDiscovery() (GTMServerVirtualServerDiscovery, error) {
+	return word[GTMServerVirtualServerDiscovery](o.node, "virtual-server-discovery")
 }
 
 // Devices returns the parts devices. devices.
@@ -3994,6 +6993,26 @@ func (o GTMServer) Devices() (Parts[GTMServerDevice], error) {
 func (o GTMServer) VirtualServers() (Parts[GTMServerVirtualServer], error) {
 	return partsOf[GTMServerVirtualServer](o.node, "virtual-servers")
 }
+
+// From returns from. from.
+func (o GTMServer) From() ([]string, error) { return list(o.node, "from", asWord[string]) }
+
+// IqueryCipherList returns iquery-cipher-list. iquery-cipher-list.
+func (o GTMServer) IqueryCipherList() (string, error) { return text(o.node, "iquery-cipher-list") }
+
+// IqueryMinimumTLSVersion returns iquery-minimum-tls-version. iquery-minimum-tls-version.
+func (o GTMServer) IqueryMinimumTLSVersion() (string, error) {
+	return text(o.node, "iquery-minimum-tls-version")
+}
+
+// Min returns min. min.
+func (o GTMServer) Min() (int64, error) { return integer(o.node, "min") }
+
+// Of returns of. of.
+func (o GTMServer) Of() ([]string, error) { return list(o.node, "of", asWord[string]) }
+
+// Require returns require. require.
+func (o GTMServer) Require() (int64, error) { return integer(o.node, "require") }
 
 // GTMServerDevice is an object of the kind gtm/server/devices.
 //
@@ -4035,14 +7054,23 @@ func (o GTMServerVirtualServer) Ref() Ref[GTMServerVirtualServer] {
 	return Ref[GTMServerVirtualServer]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o GTMServerVirtualServer) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMServerVirtualServer.AppService] with its state.
+func (o GTMServerVirtualServer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMServerVirtualServer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o GTMServerVirtualServer) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMServerVirtualServer) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMServerVirtualServer) Destination() (model.Destination, error) {
+	return destination(o.node, "destination")
+}
 
 // Disabled returns disabled. disabled. Default: true.
 func (o GTMServerVirtualServer) Disabled() (bool, error) { return flag(o.node, "disabled") }
@@ -4050,17 +7078,22 @@ func (o GTMServerVirtualServer) Disabled() (bool, error) { return flag(o.node, "
 // Enabled returns enabled. enabled. Default: true.
 func (o GTMServerVirtualServer) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
-// ExplicitLinkName returns explicit-link-name. explicit-link-name.
-func (o GTMServerVirtualServer) ExplicitLinkName() (string, error) {
-	return text(o.node, "explicit-link-name")
+// ExplicitLinkNameLink returns the link of [GTMServerVirtualServer.ExplicitLinkName] with its state.
+func (o GTMServerVirtualServer) ExplicitLinkNameLink() Link[GTMLink] {
+	return linkOf[GTMLink](o.node, "explicit-link-name")
+}
+
+// ExplicitLinkName follows the link explicit-link-name. explicit-link-name.
+func (o GTMServerVirtualServer) ExplicitLinkName() (GTMLink, error) {
+	return o.ExplicitLinkNameLink().Get()
 }
 
 // LimitMaxBps returns limit-max-bps. limit-max-bps.
 func (o GTMServerVirtualServer) LimitMaxBps() (int64, error) { return integer(o.node, "limit-max-bps") }
 
 // LimitMaxBpsStatus returns limit-max-bps-status. limit-max-bps-status. Default: disabled.
-func (o GTMServerVirtualServer) LimitMaxBpsStatus() (string, error) {
-	return text(o.node, "limit-max-bps-status")
+func (o GTMServerVirtualServer) LimitMaxBpsStatus() (bool, error) {
+	return flag(o.node, "limit-max-bps-status")
 }
 
 // LimitMaxConnections returns limit-max-connections. limit-max-connections.
@@ -4069,27 +7102,27 @@ func (o GTMServerVirtualServer) LimitMaxConnections() (int64, error) {
 }
 
 // LimitMaxConnectionsStatus returns limit-max-connections-status. limit-max-connections-status. Default: disabled.
-func (o GTMServerVirtualServer) LimitMaxConnectionsStatus() (string, error) {
-	return text(o.node, "limit-max-connections-status")
+func (o GTMServerVirtualServer) LimitMaxConnectionsStatus() (bool, error) {
+	return flag(o.node, "limit-max-connections-status")
 }
 
 // LimitMaxPps returns limit-max-pps. limit-max-pps.
 func (o GTMServerVirtualServer) LimitMaxPps() (int64, error) { return integer(o.node, "limit-max-pps") }
 
 // LimitMaxPpsStatus returns limit-max-pps-status. limit-max-pps-status. Default: disabled.
-func (o GTMServerVirtualServer) LimitMaxPpsStatus() (string, error) {
-	return text(o.node, "limit-max-pps-status")
+func (o GTMServerVirtualServer) LimitMaxPpsStatus() (bool, error) {
+	return flag(o.node, "limit-max-pps-status")
 }
 
 // LTMName returns ltm-name. ltm-name.
 func (o GTMServerVirtualServer) LTMName() (string, error) { return text(o.node, "ltm-name") }
 
 // Monitor returns monitor. monitor.
-func (o GTMServerVirtualServer) Monitor() (string, error) { return text(o.node, "monitor") }
+func (o GTMServerVirtualServer) Monitor() (MonitorRule, error) { return monitorRule(o.node, "monitor") }
 
 // TranslationAddress returns translation-address. translation-address.
-func (o GTMServerVirtualServer) TranslationAddress() (string, error) {
-	return text(o.node, "translation-address")
+func (o GTMServerVirtualServer) TranslationAddress() (model.Address, error) {
+	return address(o.node, "translation-address")
 }
 
 // TranslationPort returns translation-port. translation-port. Default: 0.
@@ -4113,8 +7146,13 @@ func (GTMTopology) Kind() string { return KindGTMTopology }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMTopology) Ref() Ref[GTMTopology] { return Ref[GTMTopology]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMTopology) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMTopology.AppService] with its state.
+func (o GTMTopology) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMTopology) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMTopology) Description() (string, error) { return text(o.node, "description") }
@@ -4141,6 +7179,50 @@ func (GTMTraffic) Kind() string { return KindGTMTraffic }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMTraffic) Ref() Ref[GTMTraffic] { return Ref[GTMTraffic]{o.NativeKey()} }
 
+// GTMWideipAFailureRcode is a word of the method FailureRcode of [GTMWideipA]. A device of a later version
+// can give another word.
+type GTMWideipAFailureRcode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipAFailureRcodeFormerr  GTMWideipAFailureRcode = "formerr"
+	GTMWideipAFailureRcodeNoerror  GTMWideipAFailureRcode = "noerror"
+	GTMWideipAFailureRcodeNotimpl  GTMWideipAFailureRcode = "notimpl"
+	GTMWideipAFailureRcodeNxdomain GTMWideipAFailureRcode = "nxdomain"
+	GTMWideipAFailureRcodeRefused  GTMWideipAFailureRcode = "refused"
+	GTMWideipAFailureRcodeServfail GTMWideipAFailureRcode = "servfail"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipAFailureRcode) Known() bool {
+	switch word {
+	case GTMWideipAFailureRcodeFormerr, GTMWideipAFailureRcodeNoerror, GTMWideipAFailureRcodeNotimpl, GTMWideipAFailureRcodeNxdomain, GTMWideipAFailureRcodeRefused, GTMWideipAFailureRcodeServfail:
+		return true
+	}
+	return false
+}
+
+// GTMWideipAPoolLbMode is a word of the method PoolLbMode of [GTMWideipA]. A device of a later version
+// can give another word.
+type GTMWideipAPoolLbMode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipAPoolLbModeGlobalAvailability GTMWideipAPoolLbMode = "global-availability"
+	GTMWideipAPoolLbModeRatio              GTMWideipAPoolLbMode = "ratio"
+	GTMWideipAPoolLbModeRoundRobin         GTMWideipAPoolLbMode = "round-robin"
+	GTMWideipAPoolLbModeTopology           GTMWideipAPoolLbMode = "topology"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipAPoolLbMode) Known() bool {
+	switch word {
+	case GTMWideipAPoolLbModeGlobalAvailability, GTMWideipAPoolLbModeRatio, GTMWideipAPoolLbModeRoundRobin, GTMWideipAPoolLbModeTopology:
+		return true
+	}
+	return false
+}
+
 // GTMWideipA is an object of the kind gtm/wideip/a.
 //
 // gtm/wideip/a.
@@ -4157,8 +7239,13 @@ func (GTMWideipA) Kind() string { return KindGTMWideipA }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMWideipA) Ref() Ref[GTMWideipA] { return Ref[GTMWideipA]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMWideipA) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMWideipA.AppService] with its state.
+func (o GTMWideipA) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipA) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMWideipA) Description() (string, error) { return text(o.node, "description") }
@@ -4170,11 +7257,13 @@ func (o GTMWideipA) Disabled() (bool, error) { return flag(o.node, "disabled") }
 func (o GTMWideipA) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMWideipA) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
+func (o GTMWideipA) FailureRcode() (GTMWideipAFailureRcode, error) {
+	return word[GTMWideipAFailureRcode](o.node, "failure-rcode")
+}
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMWideipA) FailureRcodeResponse() (string, error) {
-	return text(o.node, "failure-rcode-response")
+func (o GTMWideipA) FailureRcodeResponse() (bool, error) {
+	return flag(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
@@ -4189,10 +7278,15 @@ func (o GTMWideipA) LoadBalancingDecisionLogVerbosity() (string, error) {
 }
 
 // MinimalResponse returns minimal-response. minimal-response. Default: enabled.
-func (o GTMWideipA) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
+func (o GTMWideipA) MinimalResponse() (bool, error) { return flag(o.node, "minimal-response") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMWideipA) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMWideipA.TmPartition] with its state.
+func (o GTMWideipA) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMWideipA) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
 func (o GTMWideipA) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
@@ -4201,10 +7295,12 @@ func (o GTMWideipA) PersistCIDRIpv4() (int64, error) { return integer(o.node, "p
 func (o GTMWideipA) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMWideipA) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMWideipA) Persistence() (bool, error) { return flag(o.node, "persistence") }
 
 // PoolLbMode returns pool-lb-mode. pool-lb-mode. Default: round-robin.
-func (o GTMWideipA) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
+func (o GTMWideipA) PoolLbMode() (GTMWideipAPoolLbMode, error) {
+	return word[GTMWideipAPoolLbMode](o.node, "pool-lb-mode")
+}
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
 func (o GTMWideipA) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
@@ -4217,6 +7313,14 @@ func (o GTMWideipA) Undefined() (string, error) { return text(o.node, "undefined
 
 // Rules follows the links rules. rules.
 func (o GTMWideipA) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+
+// Aliases returns aliases. aliases.
+func (o GTMWideipA) Aliases() (string, error) { return text(o.node, "aliases") }
+
+// TopologyPreferEdns0ClientSubnet returns topology-prefer-edns0-client-subnet. topology-prefer-edns0-client-subnet.
+func (o GTMWideipA) TopologyPreferEdns0ClientSubnet() (bool, error) {
+	return flag(o.node, "topology-prefer-edns0-client-subnet")
+}
 
 // Pools returns the parts pools. pools.
 func (o GTMWideipA) Pools() (Parts[GTMWideipAPool], error) {
@@ -4245,6 +7349,50 @@ func (o GTMWideipAPool) Order() (int64, error) { return integer(o.node, "order")
 // Ratio returns ratio. ratio.
 func (o GTMWideipAPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
+// GTMWideipAAAAFailureRcode is a word of the method FailureRcode of [GTMWideipAAAA]. A device of a later version
+// can give another word.
+type GTMWideipAAAAFailureRcode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipAAAAFailureRcodeFormerr  GTMWideipAAAAFailureRcode = "formerr"
+	GTMWideipAAAAFailureRcodeNoerror  GTMWideipAAAAFailureRcode = "noerror"
+	GTMWideipAAAAFailureRcodeNotimpl  GTMWideipAAAAFailureRcode = "notimpl"
+	GTMWideipAAAAFailureRcodeNxdomain GTMWideipAAAAFailureRcode = "nxdomain"
+	GTMWideipAAAAFailureRcodeRefused  GTMWideipAAAAFailureRcode = "refused"
+	GTMWideipAAAAFailureRcodeServfail GTMWideipAAAAFailureRcode = "servfail"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipAAAAFailureRcode) Known() bool {
+	switch word {
+	case GTMWideipAAAAFailureRcodeFormerr, GTMWideipAAAAFailureRcodeNoerror, GTMWideipAAAAFailureRcodeNotimpl, GTMWideipAAAAFailureRcodeNxdomain, GTMWideipAAAAFailureRcodeRefused, GTMWideipAAAAFailureRcodeServfail:
+		return true
+	}
+	return false
+}
+
+// GTMWideipAAAAPoolLbMode is a word of the method PoolLbMode of [GTMWideipAAAA]. A device of a later version
+// can give another word.
+type GTMWideipAAAAPoolLbMode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipAAAAPoolLbModeGlobalAvailability GTMWideipAAAAPoolLbMode = "global-availability"
+	GTMWideipAAAAPoolLbModeRatio              GTMWideipAAAAPoolLbMode = "ratio"
+	GTMWideipAAAAPoolLbModeRoundRobin         GTMWideipAAAAPoolLbMode = "round-robin"
+	GTMWideipAAAAPoolLbModeTopology           GTMWideipAAAAPoolLbMode = "topology"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipAAAAPoolLbMode) Known() bool {
+	switch word {
+	case GTMWideipAAAAPoolLbModeGlobalAvailability, GTMWideipAAAAPoolLbModeRatio, GTMWideipAAAAPoolLbModeRoundRobin, GTMWideipAAAAPoolLbModeTopology:
+		return true
+	}
+	return false
+}
+
 // GTMWideipAAAA is an object of the kind gtm/wideip/aaaa.
 //
 // gtm/wideip/aaaa.
@@ -4261,8 +7409,13 @@ func (GTMWideipAAAA) Kind() string { return KindGTMWideipAAAA }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMWideipAAAA) Ref() Ref[GTMWideipAAAA] { return Ref[GTMWideipAAAA]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMWideipAAAA) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMWideipAAAA.AppService] with its state.
+func (o GTMWideipAAAA) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipAAAA) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMWideipAAAA) Description() (string, error) { return text(o.node, "description") }
@@ -4274,11 +7427,13 @@ func (o GTMWideipAAAA) Disabled() (bool, error) { return flag(o.node, "disabled"
 func (o GTMWideipAAAA) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMWideipAAAA) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
+func (o GTMWideipAAAA) FailureRcode() (GTMWideipAAAAFailureRcode, error) {
+	return word[GTMWideipAAAAFailureRcode](o.node, "failure-rcode")
+}
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMWideipAAAA) FailureRcodeResponse() (string, error) {
-	return text(o.node, "failure-rcode-response")
+func (o GTMWideipAAAA) FailureRcodeResponse() (bool, error) {
+	return flag(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
@@ -4293,10 +7448,15 @@ func (o GTMWideipAAAA) LoadBalancingDecisionLogVerbosity() (string, error) {
 }
 
 // MinimalResponse returns minimal-response. minimal-response. Default: enabled.
-func (o GTMWideipAAAA) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
+func (o GTMWideipAAAA) MinimalResponse() (bool, error) { return flag(o.node, "minimal-response") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMWideipAAAA) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMWideipAAAA.TmPartition] with its state.
+func (o GTMWideipAAAA) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMWideipAAAA) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
 func (o GTMWideipAAAA) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
@@ -4305,10 +7465,12 @@ func (o GTMWideipAAAA) PersistCIDRIpv4() (int64, error) { return integer(o.node,
 func (o GTMWideipAAAA) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMWideipAAAA) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMWideipAAAA) Persistence() (bool, error) { return flag(o.node, "persistence") }
 
 // PoolLbMode returns pool-lb-mode. pool-lb-mode. Default: round-robin.
-func (o GTMWideipAAAA) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
+func (o GTMWideipAAAA) PoolLbMode() (GTMWideipAAAAPoolLbMode, error) {
+	return word[GTMWideipAAAAPoolLbMode](o.node, "pool-lb-mode")
+}
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
 func (o GTMWideipAAAA) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
@@ -4321,6 +7483,14 @@ func (o GTMWideipAAAA) Undefined() (string, error) { return text(o.node, "undefi
 
 // Rules follows the links rules. rules.
 func (o GTMWideipAAAA) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+
+// Aliases returns aliases. aliases.
+func (o GTMWideipAAAA) Aliases() (string, error) { return text(o.node, "aliases") }
+
+// TopologyPreferEdns0ClientSubnet returns topology-prefer-edns0-client-subnet. topology-prefer-edns0-client-subnet.
+func (o GTMWideipAAAA) TopologyPreferEdns0ClientSubnet() (bool, error) {
+	return flag(o.node, "topology-prefer-edns0-client-subnet")
+}
 
 // Pools returns the parts pools. pools.
 func (o GTMWideipAAAA) Pools() (Parts[GTMWideipAAAAPool], error) {
@@ -4349,6 +7519,50 @@ func (o GTMWideipAAAAPool) Order() (int64, error) { return integer(o.node, "orde
 // Ratio returns ratio. ratio.
 func (o GTMWideipAAAAPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
+// GTMWideipCNAMEFailureRcode is a word of the method FailureRcode of [GTMWideipCNAME]. A device of a later version
+// can give another word.
+type GTMWideipCNAMEFailureRcode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipCNAMEFailureRcodeFormerr  GTMWideipCNAMEFailureRcode = "formerr"
+	GTMWideipCNAMEFailureRcodeNoerror  GTMWideipCNAMEFailureRcode = "noerror"
+	GTMWideipCNAMEFailureRcodeNotimpl  GTMWideipCNAMEFailureRcode = "notimpl"
+	GTMWideipCNAMEFailureRcodeNxdomain GTMWideipCNAMEFailureRcode = "nxdomain"
+	GTMWideipCNAMEFailureRcodeRefused  GTMWideipCNAMEFailureRcode = "refused"
+	GTMWideipCNAMEFailureRcodeServfail GTMWideipCNAMEFailureRcode = "servfail"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipCNAMEFailureRcode) Known() bool {
+	switch word {
+	case GTMWideipCNAMEFailureRcodeFormerr, GTMWideipCNAMEFailureRcodeNoerror, GTMWideipCNAMEFailureRcodeNotimpl, GTMWideipCNAMEFailureRcodeNxdomain, GTMWideipCNAMEFailureRcodeRefused, GTMWideipCNAMEFailureRcodeServfail:
+		return true
+	}
+	return false
+}
+
+// GTMWideipCNAMEPoolLbMode is a word of the method PoolLbMode of [GTMWideipCNAME]. A device of a later version
+// can give another word.
+type GTMWideipCNAMEPoolLbMode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipCNAMEPoolLbModeGlobalAvailability GTMWideipCNAMEPoolLbMode = "global-availability"
+	GTMWideipCNAMEPoolLbModeRatio              GTMWideipCNAMEPoolLbMode = "ratio"
+	GTMWideipCNAMEPoolLbModeRoundRobin         GTMWideipCNAMEPoolLbMode = "round-robin"
+	GTMWideipCNAMEPoolLbModeTopology           GTMWideipCNAMEPoolLbMode = "topology"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipCNAMEPoolLbMode) Known() bool {
+	switch word {
+	case GTMWideipCNAMEPoolLbModeGlobalAvailability, GTMWideipCNAMEPoolLbModeRatio, GTMWideipCNAMEPoolLbModeRoundRobin, GTMWideipCNAMEPoolLbModeTopology:
+		return true
+	}
+	return false
+}
+
 // GTMWideipCNAME is an object of the kind gtm/wideip/cname.
 //
 // gtm/wideip/cname.
@@ -4365,8 +7579,13 @@ func (GTMWideipCNAME) Kind() string { return KindGTMWideipCNAME }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMWideipCNAME) Ref() Ref[GTMWideipCNAME] { return Ref[GTMWideipCNAME]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMWideipCNAME) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMWideipCNAME.AppService] with its state.
+func (o GTMWideipCNAME) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipCNAME) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMWideipCNAME) Description() (string, error) { return text(o.node, "description") }
@@ -4378,11 +7597,13 @@ func (o GTMWideipCNAME) Disabled() (bool, error) { return flag(o.node, "disabled
 func (o GTMWideipCNAME) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMWideipCNAME) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
+func (o GTMWideipCNAME) FailureRcode() (GTMWideipCNAMEFailureRcode, error) {
+	return word[GTMWideipCNAMEFailureRcode](o.node, "failure-rcode")
+}
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMWideipCNAME) FailureRcodeResponse() (string, error) {
-	return text(o.node, "failure-rcode-response")
+func (o GTMWideipCNAME) FailureRcodeResponse() (bool, error) {
+	return flag(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
@@ -4397,10 +7618,15 @@ func (o GTMWideipCNAME) LoadBalancingDecisionLogVerbosity() (string, error) {
 }
 
 // MinimalResponse returns minimal-response. minimal-response. Default: enabled.
-func (o GTMWideipCNAME) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
+func (o GTMWideipCNAME) MinimalResponse() (bool, error) { return flag(o.node, "minimal-response") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMWideipCNAME) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMWideipCNAME.TmPartition] with its state.
+func (o GTMWideipCNAME) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMWideipCNAME) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
 func (o GTMWideipCNAME) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
@@ -4409,10 +7635,12 @@ func (o GTMWideipCNAME) PersistCIDRIpv4() (int64, error) { return integer(o.node
 func (o GTMWideipCNAME) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMWideipCNAME) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMWideipCNAME) Persistence() (bool, error) { return flag(o.node, "persistence") }
 
 // PoolLbMode returns pool-lb-mode. pool-lb-mode. Default: round-robin.
-func (o GTMWideipCNAME) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
+func (o GTMWideipCNAME) PoolLbMode() (GTMWideipCNAMEPoolLbMode, error) {
+	return word[GTMWideipCNAMEPoolLbMode](o.node, "pool-lb-mode")
+}
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
 func (o GTMWideipCNAME) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
@@ -4425,6 +7653,14 @@ func (o GTMWideipCNAME) Undefined() (string, error) { return text(o.node, "undef
 
 // Rules follows the links rules. rules.
 func (o GTMWideipCNAME) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+
+// Aliases returns aliases. aliases.
+func (o GTMWideipCNAME) Aliases() (string, error) { return text(o.node, "aliases") }
+
+// TopologyPreferEdns0ClientSubnet returns topology-prefer-edns0-client-subnet. topology-prefer-edns0-client-subnet.
+func (o GTMWideipCNAME) TopologyPreferEdns0ClientSubnet() (bool, error) {
+	return flag(o.node, "topology-prefer-edns0-client-subnet")
+}
 
 // Pools returns the parts pools. pools.
 func (o GTMWideipCNAME) Pools() (Parts[GTMWideipCNAMEPool], error) {
@@ -4455,6 +7691,72 @@ func (o GTMWideipCNAMEPool) Order() (int64, error) { return integer(o.node, "ord
 // Ratio returns ratio. ratio.
 func (o GTMWideipCNAMEPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
+// GTMWideipHTTPSFailureRcode is a word of the method FailureRcode of [GTMWideipHTTPS]. A device of a later version
+// can give another word.
+type GTMWideipHTTPSFailureRcode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipHTTPSFailureRcodeFormerr  GTMWideipHTTPSFailureRcode = "formerr"
+	GTMWideipHTTPSFailureRcodeNoerror  GTMWideipHTTPSFailureRcode = "noerror"
+	GTMWideipHTTPSFailureRcodeNotimpl  GTMWideipHTTPSFailureRcode = "notimpl"
+	GTMWideipHTTPSFailureRcodeNxdomain GTMWideipHTTPSFailureRcode = "nxdomain"
+	GTMWideipHTTPSFailureRcodeRefused  GTMWideipHTTPSFailureRcode = "refused"
+	GTMWideipHTTPSFailureRcodeServfail GTMWideipHTTPSFailureRcode = "servfail"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipHTTPSFailureRcode) Known() bool {
+	switch word {
+	case GTMWideipHTTPSFailureRcodeFormerr, GTMWideipHTTPSFailureRcodeNoerror, GTMWideipHTTPSFailureRcodeNotimpl, GTMWideipHTTPSFailureRcodeNxdomain, GTMWideipHTTPSFailureRcodeRefused, GTMWideipHTTPSFailureRcodeServfail:
+		return true
+	}
+	return false
+}
+
+// GTMWideipHTTPSLoadBalancingDecisionLogVerbosity is a word of the method LoadBalancingDecisionLogVerbosity of [GTMWideipHTTPS]. A device of a later version
+// can give another word.
+type GTMWideipHTTPSLoadBalancingDecisionLogVerbosity string
+
+// The words that the catalogue has.
+const (
+	GTMWideipHTTPSLoadBalancingDecisionLogVerbosityPoolMemberSelection GTMWideipHTTPSLoadBalancingDecisionLogVerbosity = "pool-member-selection"
+	GTMWideipHTTPSLoadBalancingDecisionLogVerbosityPoolMemberTraversal GTMWideipHTTPSLoadBalancingDecisionLogVerbosity = "pool-member-traversal"
+	GTMWideipHTTPSLoadBalancingDecisionLogVerbosityPoolSelection       GTMWideipHTTPSLoadBalancingDecisionLogVerbosity = "pool-selection"
+	GTMWideipHTTPSLoadBalancingDecisionLogVerbosityPoolTraversal       GTMWideipHTTPSLoadBalancingDecisionLogVerbosity = "pool-traversal"
+	GTMWideipHTTPSLoadBalancingDecisionLogVerbosityNone                GTMWideipHTTPSLoadBalancingDecisionLogVerbosity = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipHTTPSLoadBalancingDecisionLogVerbosity) Known() bool {
+	switch word {
+	case GTMWideipHTTPSLoadBalancingDecisionLogVerbosityPoolMemberSelection, GTMWideipHTTPSLoadBalancingDecisionLogVerbosityPoolMemberTraversal, GTMWideipHTTPSLoadBalancingDecisionLogVerbosityPoolSelection, GTMWideipHTTPSLoadBalancingDecisionLogVerbosityPoolTraversal, GTMWideipHTTPSLoadBalancingDecisionLogVerbosityNone:
+		return true
+	}
+	return false
+}
+
+// GTMWideipHTTPSPoolLbMode is a word of the method PoolLbMode of [GTMWideipHTTPS]. A device of a later version
+// can give another word.
+type GTMWideipHTTPSPoolLbMode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipHTTPSPoolLbModeGlobalAvailability GTMWideipHTTPSPoolLbMode = "global-availability"
+	GTMWideipHTTPSPoolLbModeRatio              GTMWideipHTTPSPoolLbMode = "ratio"
+	GTMWideipHTTPSPoolLbModeRoundRobin         GTMWideipHTTPSPoolLbMode = "round-robin"
+	GTMWideipHTTPSPoolLbModeTopology           GTMWideipHTTPSPoolLbMode = "topology"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipHTTPSPoolLbMode) Known() bool {
+	switch word {
+	case GTMWideipHTTPSPoolLbModeGlobalAvailability, GTMWideipHTTPSPoolLbModeRatio, GTMWideipHTTPSPoolLbModeRoundRobin, GTMWideipHTTPSPoolLbModeTopology:
+		return true
+	}
+	return false
+}
+
 // GTMWideipHTTPS is an object of the kind gtm/wideip/https.
 //
 // gtm/wideip/https.
@@ -4470,6 +7772,69 @@ func (GTMWideipHTTPS) Kind() string { return KindGTMWideipHTTPS }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMWideipHTTPS) Ref() Ref[GTMWideipHTTPS] { return Ref[GTMWideipHTTPS]{o.NativeKey()} }
+
+// Aliases returns aliases. aliases.
+func (o GTMWideipHTTPS) Aliases() (string, error) { return text(o.node, "aliases") }
+
+// AppServiceLink returns the link of [GTMWideipHTTPS.AppService] with its state.
+func (o GTMWideipHTTPS) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipHTTPS) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Description returns description. description.
+func (o GTMWideipHTTPS) Description() (string, error) { return text(o.node, "description") }
+
+// FailureRcode returns failure-rcode. failure-rcode.
+func (o GTMWideipHTTPS) FailureRcode() (GTMWideipHTTPSFailureRcode, error) {
+	return word[GTMWideipHTTPSFailureRcode](o.node, "failure-rcode")
+}
+
+// FailureRcodeResponse returns failure-rcode-response. failure-rcode-response.
+func (o GTMWideipHTTPS) FailureRcodeResponse() (bool, error) {
+	return flag(o.node, "failure-rcode-response")
+}
+
+// FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl.
+func (o GTMWideipHTTPS) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
+
+// LastResortPool returns last-resort-pool. last-resort-pool.
+func (o GTMWideipHTTPS) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
+
+// LoadBalancingDecisionLogVerbosity returns load-balancing-decision-log-verbosity. load-balancing-decision-log-verbosity.
+func (o GTMWideipHTTPS) LoadBalancingDecisionLogVerbosity() (GTMWideipHTTPSLoadBalancingDecisionLogVerbosity, error) {
+	return word[GTMWideipHTTPSLoadBalancingDecisionLogVerbosity](o.node, "load-balancing-decision-log-verbosity")
+}
+
+// MinimalResponse returns minimal-response. minimal-response.
+func (o GTMWideipHTTPS) MinimalResponse() (bool, error) { return flag(o.node, "minimal-response") }
+
+// PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4.
+func (o GTMWideipHTTPS) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
+
+// PersistCIDRIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6.
+func (o GTMWideipHTTPS) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
+
+// Persistence returns persistence. persistence.
+func (o GTMWideipHTTPS) Persistence() (bool, error) { return flag(o.node, "persistence") }
+
+// PoolLbMode returns pool-lb-mode. pool-lb-mode.
+func (o GTMWideipHTTPS) PoolLbMode() (GTMWideipHTTPSPoolLbMode, error) {
+	return word[GTMWideipHTTPSPoolLbMode](o.node, "pool-lb-mode")
+}
+
+// Rules follows the links rules. rules.
+func (o GTMWideipHTTPS) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+
+// TopologyPreferEdns0ClientSubnet returns topology-prefer-edns0-client-subnet. topology-prefer-edns0-client-subnet.
+func (o GTMWideipHTTPS) TopologyPreferEdns0ClientSubnet() (bool, error) {
+	return flag(o.node, "topology-prefer-edns0-client-subnet")
+}
+
+// TTLPersistence returns ttl-persistence. ttl-persistence.
+func (o GTMWideipHTTPS) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
 
 // Pools returns the parts pools. pools.
 func (o GTMWideipHTTPS) Pools() (Parts[GTMWideipHTTPSPool], error) {
@@ -4500,6 +7865,50 @@ func (o GTMWideipHTTPSPool) Order() (int64, error) { return integer(o.node, "ord
 // Ratio returns ratio. ratio.
 func (o GTMWideipHTTPSPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
+// GTMWideipMXFailureRcode is a word of the method FailureRcode of [GTMWideipMX]. A device of a later version
+// can give another word.
+type GTMWideipMXFailureRcode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipMXFailureRcodeFormerr  GTMWideipMXFailureRcode = "formerr"
+	GTMWideipMXFailureRcodeNoerror  GTMWideipMXFailureRcode = "noerror"
+	GTMWideipMXFailureRcodeNotimpl  GTMWideipMXFailureRcode = "notimpl"
+	GTMWideipMXFailureRcodeNxdomain GTMWideipMXFailureRcode = "nxdomain"
+	GTMWideipMXFailureRcodeRefused  GTMWideipMXFailureRcode = "refused"
+	GTMWideipMXFailureRcodeServfail GTMWideipMXFailureRcode = "servfail"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipMXFailureRcode) Known() bool {
+	switch word {
+	case GTMWideipMXFailureRcodeFormerr, GTMWideipMXFailureRcodeNoerror, GTMWideipMXFailureRcodeNotimpl, GTMWideipMXFailureRcodeNxdomain, GTMWideipMXFailureRcodeRefused, GTMWideipMXFailureRcodeServfail:
+		return true
+	}
+	return false
+}
+
+// GTMWideipMXPoolLbMode is a word of the method PoolLbMode of [GTMWideipMX]. A device of a later version
+// can give another word.
+type GTMWideipMXPoolLbMode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipMXPoolLbModeGlobalAvailability GTMWideipMXPoolLbMode = "global-availability"
+	GTMWideipMXPoolLbModeRatio              GTMWideipMXPoolLbMode = "ratio"
+	GTMWideipMXPoolLbModeRoundRobin         GTMWideipMXPoolLbMode = "round-robin"
+	GTMWideipMXPoolLbModeTopology           GTMWideipMXPoolLbMode = "topology"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipMXPoolLbMode) Known() bool {
+	switch word {
+	case GTMWideipMXPoolLbModeGlobalAvailability, GTMWideipMXPoolLbModeRatio, GTMWideipMXPoolLbModeRoundRobin, GTMWideipMXPoolLbModeTopology:
+		return true
+	}
+	return false
+}
+
 // GTMWideipMX is an object of the kind gtm/wideip/mx.
 //
 // gtm/wideip/mx.
@@ -4516,8 +7925,13 @@ func (GTMWideipMX) Kind() string { return KindGTMWideipMX }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMWideipMX) Ref() Ref[GTMWideipMX] { return Ref[GTMWideipMX]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMWideipMX) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMWideipMX.AppService] with its state.
+func (o GTMWideipMX) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipMX) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMWideipMX) Description() (string, error) { return text(o.node, "description") }
@@ -4529,11 +7943,13 @@ func (o GTMWideipMX) Disabled() (bool, error) { return flag(o.node, "disabled") 
 func (o GTMWideipMX) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMWideipMX) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
+func (o GTMWideipMX) FailureRcode() (GTMWideipMXFailureRcode, error) {
+	return word[GTMWideipMXFailureRcode](o.node, "failure-rcode")
+}
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMWideipMX) FailureRcodeResponse() (string, error) {
-	return text(o.node, "failure-rcode-response")
+func (o GTMWideipMX) FailureRcodeResponse() (bool, error) {
+	return flag(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
@@ -4548,10 +7964,15 @@ func (o GTMWideipMX) LoadBalancingDecisionLogVerbosity() (string, error) {
 }
 
 // MinimalResponse returns minimal-response. minimal-response. Default: enabled.
-func (o GTMWideipMX) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
+func (o GTMWideipMX) MinimalResponse() (bool, error) { return flag(o.node, "minimal-response") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMWideipMX) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMWideipMX.TmPartition] with its state.
+func (o GTMWideipMX) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMWideipMX) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
 func (o GTMWideipMX) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
@@ -4560,10 +7981,12 @@ func (o GTMWideipMX) PersistCIDRIpv4() (int64, error) { return integer(o.node, "
 func (o GTMWideipMX) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMWideipMX) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMWideipMX) Persistence() (bool, error) { return flag(o.node, "persistence") }
 
 // PoolLbMode returns pool-lb-mode. pool-lb-mode. Default: round-robin.
-func (o GTMWideipMX) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
+func (o GTMWideipMX) PoolLbMode() (GTMWideipMXPoolLbMode, error) {
+	return word[GTMWideipMXPoolLbMode](o.node, "pool-lb-mode")
+}
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
 func (o GTMWideipMX) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
@@ -4576,6 +7999,14 @@ func (o GTMWideipMX) Undefined() (string, error) { return text(o.node, "undefine
 
 // Rules follows the links rules. rules.
 func (o GTMWideipMX) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+
+// Aliases returns aliases. aliases.
+func (o GTMWideipMX) Aliases() (string, error) { return text(o.node, "aliases") }
+
+// TopologyPreferEdns0ClientSubnet returns topology-prefer-edns0-client-subnet. topology-prefer-edns0-client-subnet.
+func (o GTMWideipMX) TopologyPreferEdns0ClientSubnet() (bool, error) {
+	return flag(o.node, "topology-prefer-edns0-client-subnet")
+}
 
 // Pools returns the parts pools. pools.
 func (o GTMWideipMX) Pools() (Parts[GTMWideipMXPool], error) {
@@ -4604,6 +8035,50 @@ func (o GTMWideipMXPool) Order() (int64, error) { return integer(o.node, "order"
 // Ratio returns ratio. ratio.
 func (o GTMWideipMXPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
+// GTMWideipNAPTRFailureRcode is a word of the method FailureRcode of [GTMWideipNAPTR]. A device of a later version
+// can give another word.
+type GTMWideipNAPTRFailureRcode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipNAPTRFailureRcodeFormerr  GTMWideipNAPTRFailureRcode = "formerr"
+	GTMWideipNAPTRFailureRcodeNoerror  GTMWideipNAPTRFailureRcode = "noerror"
+	GTMWideipNAPTRFailureRcodeNotimpl  GTMWideipNAPTRFailureRcode = "notimpl"
+	GTMWideipNAPTRFailureRcodeNxdomain GTMWideipNAPTRFailureRcode = "nxdomain"
+	GTMWideipNAPTRFailureRcodeRefused  GTMWideipNAPTRFailureRcode = "refused"
+	GTMWideipNAPTRFailureRcodeServfail GTMWideipNAPTRFailureRcode = "servfail"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipNAPTRFailureRcode) Known() bool {
+	switch word {
+	case GTMWideipNAPTRFailureRcodeFormerr, GTMWideipNAPTRFailureRcodeNoerror, GTMWideipNAPTRFailureRcodeNotimpl, GTMWideipNAPTRFailureRcodeNxdomain, GTMWideipNAPTRFailureRcodeRefused, GTMWideipNAPTRFailureRcodeServfail:
+		return true
+	}
+	return false
+}
+
+// GTMWideipNAPTRPoolLbMode is a word of the method PoolLbMode of [GTMWideipNAPTR]. A device of a later version
+// can give another word.
+type GTMWideipNAPTRPoolLbMode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipNAPTRPoolLbModeGlobalAvailability GTMWideipNAPTRPoolLbMode = "global-availability"
+	GTMWideipNAPTRPoolLbModeRatio              GTMWideipNAPTRPoolLbMode = "ratio"
+	GTMWideipNAPTRPoolLbModeRoundRobin         GTMWideipNAPTRPoolLbMode = "round-robin"
+	GTMWideipNAPTRPoolLbModeTopology           GTMWideipNAPTRPoolLbMode = "topology"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipNAPTRPoolLbMode) Known() bool {
+	switch word {
+	case GTMWideipNAPTRPoolLbModeGlobalAvailability, GTMWideipNAPTRPoolLbModeRatio, GTMWideipNAPTRPoolLbModeRoundRobin, GTMWideipNAPTRPoolLbModeTopology:
+		return true
+	}
+	return false
+}
+
 // GTMWideipNAPTR is an object of the kind gtm/wideip/naptr.
 //
 // gtm/wideip/naptr.
@@ -4620,8 +8095,13 @@ func (GTMWideipNAPTR) Kind() string { return KindGTMWideipNAPTR }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMWideipNAPTR) Ref() Ref[GTMWideipNAPTR] { return Ref[GTMWideipNAPTR]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMWideipNAPTR) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMWideipNAPTR.AppService] with its state.
+func (o GTMWideipNAPTR) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipNAPTR) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMWideipNAPTR) Description() (string, error) { return text(o.node, "description") }
@@ -4633,11 +8113,13 @@ func (o GTMWideipNAPTR) Disabled() (bool, error) { return flag(o.node, "disabled
 func (o GTMWideipNAPTR) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMWideipNAPTR) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
+func (o GTMWideipNAPTR) FailureRcode() (GTMWideipNAPTRFailureRcode, error) {
+	return word[GTMWideipNAPTRFailureRcode](o.node, "failure-rcode")
+}
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMWideipNAPTR) FailureRcodeResponse() (string, error) {
-	return text(o.node, "failure-rcode-response")
+func (o GTMWideipNAPTR) FailureRcodeResponse() (bool, error) {
+	return flag(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
@@ -4652,10 +8134,15 @@ func (o GTMWideipNAPTR) LoadBalancingDecisionLogVerbosity() (string, error) {
 }
 
 // MinimalResponse returns minimal-response. minimal-response. Default: enabled.
-func (o GTMWideipNAPTR) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
+func (o GTMWideipNAPTR) MinimalResponse() (bool, error) { return flag(o.node, "minimal-response") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMWideipNAPTR) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMWideipNAPTR.TmPartition] with its state.
+func (o GTMWideipNAPTR) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMWideipNAPTR) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
 func (o GTMWideipNAPTR) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
@@ -4664,10 +8151,12 @@ func (o GTMWideipNAPTR) PersistCIDRIpv4() (int64, error) { return integer(o.node
 func (o GTMWideipNAPTR) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMWideipNAPTR) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMWideipNAPTR) Persistence() (bool, error) { return flag(o.node, "persistence") }
 
 // PoolLbMode returns pool-lb-mode. pool-lb-mode. Default: round-robin.
-func (o GTMWideipNAPTR) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
+func (o GTMWideipNAPTR) PoolLbMode() (GTMWideipNAPTRPoolLbMode, error) {
+	return word[GTMWideipNAPTRPoolLbMode](o.node, "pool-lb-mode")
+}
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
 func (o GTMWideipNAPTR) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
@@ -4680,6 +8169,14 @@ func (o GTMWideipNAPTR) Undefined() (string, error) { return text(o.node, "undef
 
 // Rules follows the links rules. rules.
 func (o GTMWideipNAPTR) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+
+// Aliases returns aliases. aliases.
+func (o GTMWideipNAPTR) Aliases() (string, error) { return text(o.node, "aliases") }
+
+// TopologyPreferEdns0ClientSubnet returns topology-prefer-edns0-client-subnet. topology-prefer-edns0-client-subnet.
+func (o GTMWideipNAPTR) TopologyPreferEdns0ClientSubnet() (bool, error) {
+	return flag(o.node, "topology-prefer-edns0-client-subnet")
+}
 
 // Pools returns the parts pools. pools.
 func (o GTMWideipNAPTR) Pools() (Parts[GTMWideipNAPTRPool], error) {
@@ -4710,6 +8207,50 @@ func (o GTMWideipNAPTRPool) Order() (int64, error) { return integer(o.node, "ord
 // Ratio returns ratio. ratio.
 func (o GTMWideipNAPTRPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
+// GTMWideipSRVFailureRcode is a word of the method FailureRcode of [GTMWideipSRV]. A device of a later version
+// can give another word.
+type GTMWideipSRVFailureRcode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipSRVFailureRcodeFormerr  GTMWideipSRVFailureRcode = "formerr"
+	GTMWideipSRVFailureRcodeNoerror  GTMWideipSRVFailureRcode = "noerror"
+	GTMWideipSRVFailureRcodeNotimpl  GTMWideipSRVFailureRcode = "notimpl"
+	GTMWideipSRVFailureRcodeNxdomain GTMWideipSRVFailureRcode = "nxdomain"
+	GTMWideipSRVFailureRcodeRefused  GTMWideipSRVFailureRcode = "refused"
+	GTMWideipSRVFailureRcodeServfail GTMWideipSRVFailureRcode = "servfail"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipSRVFailureRcode) Known() bool {
+	switch word {
+	case GTMWideipSRVFailureRcodeFormerr, GTMWideipSRVFailureRcodeNoerror, GTMWideipSRVFailureRcodeNotimpl, GTMWideipSRVFailureRcodeNxdomain, GTMWideipSRVFailureRcodeRefused, GTMWideipSRVFailureRcodeServfail:
+		return true
+	}
+	return false
+}
+
+// GTMWideipSRVPoolLbMode is a word of the method PoolLbMode of [GTMWideipSRV]. A device of a later version
+// can give another word.
+type GTMWideipSRVPoolLbMode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipSRVPoolLbModeGlobalAvailability GTMWideipSRVPoolLbMode = "global-availability"
+	GTMWideipSRVPoolLbModeRatio              GTMWideipSRVPoolLbMode = "ratio"
+	GTMWideipSRVPoolLbModeRoundRobin         GTMWideipSRVPoolLbMode = "round-robin"
+	GTMWideipSRVPoolLbModeTopology           GTMWideipSRVPoolLbMode = "topology"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipSRVPoolLbMode) Known() bool {
+	switch word {
+	case GTMWideipSRVPoolLbModeGlobalAvailability, GTMWideipSRVPoolLbModeRatio, GTMWideipSRVPoolLbModeRoundRobin, GTMWideipSRVPoolLbModeTopology:
+		return true
+	}
+	return false
+}
+
 // GTMWideipSRV is an object of the kind gtm/wideip/srv.
 //
 // gtm/wideip/srv.
@@ -4726,8 +8267,13 @@ func (GTMWideipSRV) Kind() string { return KindGTMWideipSRV }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMWideipSRV) Ref() Ref[GTMWideipSRV] { return Ref[GTMWideipSRV]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o GTMWideipSRV) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [GTMWideipSRV.AppService] with its state.
+func (o GTMWideipSRV) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipSRV) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o GTMWideipSRV) Description() (string, error) { return text(o.node, "description") }
@@ -4739,11 +8285,13 @@ func (o GTMWideipSRV) Disabled() (bool, error) { return flag(o.node, "disabled")
 func (o GTMWideipSRV) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMWideipSRV) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
+func (o GTMWideipSRV) FailureRcode() (GTMWideipSRVFailureRcode, error) {
+	return word[GTMWideipSRVFailureRcode](o.node, "failure-rcode")
+}
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMWideipSRV) FailureRcodeResponse() (string, error) {
-	return text(o.node, "failure-rcode-response")
+func (o GTMWideipSRV) FailureRcodeResponse() (bool, error) {
+	return flag(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
@@ -4758,10 +8306,15 @@ func (o GTMWideipSRV) LoadBalancingDecisionLogVerbosity() (string, error) {
 }
 
 // MinimalResponse returns minimal-response. minimal-response. Default: enabled.
-func (o GTMWideipSRV) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
+func (o GTMWideipSRV) MinimalResponse() (bool, error) { return flag(o.node, "minimal-response") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o GTMWideipSRV) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [GTMWideipSRV.TmPartition] with its state.
+func (o GTMWideipSRV) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o GTMWideipSRV) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
 func (o GTMWideipSRV) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
@@ -4770,10 +8323,12 @@ func (o GTMWideipSRV) PersistCIDRIpv4() (int64, error) { return integer(o.node, 
 func (o GTMWideipSRV) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMWideipSRV) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMWideipSRV) Persistence() (bool, error) { return flag(o.node, "persistence") }
 
 // PoolLbMode returns pool-lb-mode. pool-lb-mode. Default: round-robin.
-func (o GTMWideipSRV) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
+func (o GTMWideipSRV) PoolLbMode() (GTMWideipSRVPoolLbMode, error) {
+	return word[GTMWideipSRVPoolLbMode](o.node, "pool-lb-mode")
+}
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
 func (o GTMWideipSRV) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
@@ -4786,6 +8341,14 @@ func (o GTMWideipSRV) Undefined() (string, error) { return text(o.node, "undefin
 
 // Rules follows the links rules. rules.
 func (o GTMWideipSRV) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+
+// Aliases returns aliases. aliases.
+func (o GTMWideipSRV) Aliases() (string, error) { return text(o.node, "aliases") }
+
+// TopologyPreferEdns0ClientSubnet returns topology-prefer-edns0-client-subnet. topology-prefer-edns0-client-subnet.
+func (o GTMWideipSRV) TopologyPreferEdns0ClientSubnet() (bool, error) {
+	return flag(o.node, "topology-prefer-edns0-client-subnet")
+}
 
 // Pools returns the parts pools. pools.
 func (o GTMWideipSRV) Pools() (Parts[GTMWideipSRVPool], error) {
@@ -4814,6 +8377,72 @@ func (o GTMWideipSRVPool) Order() (int64, error) { return integer(o.node, "order
 // Ratio returns ratio. ratio.
 func (o GTMWideipSRVPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
+// GTMWideipSVCBFailureRcode is a word of the method FailureRcode of [GTMWideipSVCB]. A device of a later version
+// can give another word.
+type GTMWideipSVCBFailureRcode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipSVCBFailureRcodeFormerr  GTMWideipSVCBFailureRcode = "formerr"
+	GTMWideipSVCBFailureRcodeNoerror  GTMWideipSVCBFailureRcode = "noerror"
+	GTMWideipSVCBFailureRcodeNotimpl  GTMWideipSVCBFailureRcode = "notimpl"
+	GTMWideipSVCBFailureRcodeNxdomain GTMWideipSVCBFailureRcode = "nxdomain"
+	GTMWideipSVCBFailureRcodeRefused  GTMWideipSVCBFailureRcode = "refused"
+	GTMWideipSVCBFailureRcodeServfail GTMWideipSVCBFailureRcode = "servfail"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipSVCBFailureRcode) Known() bool {
+	switch word {
+	case GTMWideipSVCBFailureRcodeFormerr, GTMWideipSVCBFailureRcodeNoerror, GTMWideipSVCBFailureRcodeNotimpl, GTMWideipSVCBFailureRcodeNxdomain, GTMWideipSVCBFailureRcodeRefused, GTMWideipSVCBFailureRcodeServfail:
+		return true
+	}
+	return false
+}
+
+// GTMWideipSVCBLoadBalancingDecisionLogVerbosity is a word of the method LoadBalancingDecisionLogVerbosity of [GTMWideipSVCB]. A device of a later version
+// can give another word.
+type GTMWideipSVCBLoadBalancingDecisionLogVerbosity string
+
+// The words that the catalogue has.
+const (
+	GTMWideipSVCBLoadBalancingDecisionLogVerbosityPoolMemberSelection GTMWideipSVCBLoadBalancingDecisionLogVerbosity = "pool-member-selection"
+	GTMWideipSVCBLoadBalancingDecisionLogVerbosityPoolMemberTraversal GTMWideipSVCBLoadBalancingDecisionLogVerbosity = "pool-member-traversal"
+	GTMWideipSVCBLoadBalancingDecisionLogVerbosityPoolSelection       GTMWideipSVCBLoadBalancingDecisionLogVerbosity = "pool-selection"
+	GTMWideipSVCBLoadBalancingDecisionLogVerbosityPoolTraversal       GTMWideipSVCBLoadBalancingDecisionLogVerbosity = "pool-traversal"
+	GTMWideipSVCBLoadBalancingDecisionLogVerbosityNone                GTMWideipSVCBLoadBalancingDecisionLogVerbosity = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipSVCBLoadBalancingDecisionLogVerbosity) Known() bool {
+	switch word {
+	case GTMWideipSVCBLoadBalancingDecisionLogVerbosityPoolMemberSelection, GTMWideipSVCBLoadBalancingDecisionLogVerbosityPoolMemberTraversal, GTMWideipSVCBLoadBalancingDecisionLogVerbosityPoolSelection, GTMWideipSVCBLoadBalancingDecisionLogVerbosityPoolTraversal, GTMWideipSVCBLoadBalancingDecisionLogVerbosityNone:
+		return true
+	}
+	return false
+}
+
+// GTMWideipSVCBPoolLbMode is a word of the method PoolLbMode of [GTMWideipSVCB]. A device of a later version
+// can give another word.
+type GTMWideipSVCBPoolLbMode string
+
+// The words that the catalogue has.
+const (
+	GTMWideipSVCBPoolLbModeGlobalAvailability GTMWideipSVCBPoolLbMode = "global-availability"
+	GTMWideipSVCBPoolLbModeRatio              GTMWideipSVCBPoolLbMode = "ratio"
+	GTMWideipSVCBPoolLbModeRoundRobin         GTMWideipSVCBPoolLbMode = "round-robin"
+	GTMWideipSVCBPoolLbModeTopology           GTMWideipSVCBPoolLbMode = "topology"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMWideipSVCBPoolLbMode) Known() bool {
+	switch word {
+	case GTMWideipSVCBPoolLbModeGlobalAvailability, GTMWideipSVCBPoolLbModeRatio, GTMWideipSVCBPoolLbModeRoundRobin, GTMWideipSVCBPoolLbModeTopology:
+		return true
+	}
+	return false
+}
+
 // GTMWideipSVCB is an object of the kind gtm/wideip/svcb.
 //
 // gtm/wideip/svcb.
@@ -4829,6 +8458,69 @@ func (GTMWideipSVCB) Kind() string { return KindGTMWideipSVCB }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o GTMWideipSVCB) Ref() Ref[GTMWideipSVCB] { return Ref[GTMWideipSVCB]{o.NativeKey()} }
+
+// Aliases returns aliases. aliases.
+func (o GTMWideipSVCB) Aliases() (string, error) { return text(o.node, "aliases") }
+
+// AppServiceLink returns the link of [GTMWideipSVCB.AppService] with its state.
+func (o GTMWideipSVCB) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipSVCB) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Description returns description. description.
+func (o GTMWideipSVCB) Description() (string, error) { return text(o.node, "description") }
+
+// FailureRcode returns failure-rcode. failure-rcode.
+func (o GTMWideipSVCB) FailureRcode() (GTMWideipSVCBFailureRcode, error) {
+	return word[GTMWideipSVCBFailureRcode](o.node, "failure-rcode")
+}
+
+// FailureRcodeResponse returns failure-rcode-response. failure-rcode-response.
+func (o GTMWideipSVCB) FailureRcodeResponse() (bool, error) {
+	return flag(o.node, "failure-rcode-response")
+}
+
+// FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl.
+func (o GTMWideipSVCB) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
+
+// LastResortPool returns last-resort-pool. last-resort-pool.
+func (o GTMWideipSVCB) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
+
+// LoadBalancingDecisionLogVerbosity returns load-balancing-decision-log-verbosity. load-balancing-decision-log-verbosity.
+func (o GTMWideipSVCB) LoadBalancingDecisionLogVerbosity() (GTMWideipSVCBLoadBalancingDecisionLogVerbosity, error) {
+	return word[GTMWideipSVCBLoadBalancingDecisionLogVerbosity](o.node, "load-balancing-decision-log-verbosity")
+}
+
+// MinimalResponse returns minimal-response. minimal-response.
+func (o GTMWideipSVCB) MinimalResponse() (bool, error) { return flag(o.node, "minimal-response") }
+
+// PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4.
+func (o GTMWideipSVCB) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
+
+// PersistCIDRIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6.
+func (o GTMWideipSVCB) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
+
+// Persistence returns persistence. persistence.
+func (o GTMWideipSVCB) Persistence() (bool, error) { return flag(o.node, "persistence") }
+
+// PoolLbMode returns pool-lb-mode. pool-lb-mode.
+func (o GTMWideipSVCB) PoolLbMode() (GTMWideipSVCBPoolLbMode, error) {
+	return word[GTMWideipSVCBPoolLbMode](o.node, "pool-lb-mode")
+}
+
+// Rules follows the links rules. rules.
+func (o GTMWideipSVCB) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+
+// TopologyPreferEdns0ClientSubnet returns topology-prefer-edns0-client-subnet. topology-prefer-edns0-client-subnet.
+func (o GTMWideipSVCB) TopologyPreferEdns0ClientSubnet() (bool, error) {
+	return flag(o.node, "topology-prefer-edns0-client-subnet")
+}
+
+// TTLPersistence returns ttl-persistence. ttl-persistence.
+func (o GTMWideipSVCB) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
 
 // Pools returns the parts pools. pools.
 func (o GTMWideipSVCB) Pools() (Parts[GTMWideipSVCBPool], error) {

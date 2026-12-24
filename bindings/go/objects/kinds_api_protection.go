@@ -39,6 +39,31 @@ func (o APIProtectionProfileApiprotection) Ref() Ref[APIProtectionProfileApiprot
 	return Ref[APIProtectionProfileApiprotection]{o.NativeKey()}
 }
 
+// AccessProfileLink returns the link of [APIProtectionProfileApiprotection.AccessProfile] with its state.
+func (o APIProtectionProfileApiprotection) AccessProfileLink() Link[APMProfileAccess] {
+	return linkOf[APMProfileAccess](o.node, "access-profile")
+}
+
+// AccessProfile follows the link access-profile. access-profile.
+func (o APIProtectionProfileApiprotection) AccessProfile() (APMProfileAccess, error) {
+	return o.AccessProfileLink().Get()
+}
+
+// AppServiceLink returns the link of [APIProtectionProfileApiprotection.AppService] with its state.
+func (o APIProtectionProfileApiprotection) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APIProtectionProfileApiprotection) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// BasePath returns base-path. base-path.
+func (o APIProtectionProfileApiprotection) BasePath() (string, error) {
+	return text(o.node, "base-path")
+}
+
 // BlackWhiteLists returns the parts black-white-lists. black-white-lists.
 func (o APIProtectionProfileApiprotection) BlackWhiteLists() (Parts[APIProtectionProfileApiprotectionBlackWhiteList], error) {
 	return partsOf[APIProtectionProfileApiprotectionBlackWhiteList](o.node, "black-white-lists")
@@ -49,8 +74,53 @@ func (o APIProtectionProfileApiprotection) CreateSecurityPolicy() (string, error
 	return text(o.node, "create-security-policy")
 }
 
+// DefaultResponseLink returns the link of [APIProtectionProfileApiprotection.DefaultResponse] with its state.
+func (o APIProtectionProfileApiprotection) DefaultResponseLink() Link[APIProtectionResponse] {
+	return linkOf[APIProtectionResponse](o.node, "default-response")
+}
+
+// DefaultResponse follows the link default-response. default-response.
+func (o APIProtectionProfileApiprotection) DefaultResponse() (APIProtectionResponse, error) {
+	return o.DefaultResponseLink().Get()
+}
+
+// DefaultServerLink returns the link of [APIProtectionProfileApiprotection.DefaultServer] with its state.
+func (o APIProtectionProfileApiprotection) DefaultServerLink() Link[APIProtectionServer] {
+	return linkOf[APIProtectionServer](o.node, "default-server")
+}
+
+// DefaultServer follows the link default-server. default-server.
+func (o APIProtectionProfileApiprotection) DefaultServer() (APIProtectionServer, error) {
+	return o.DefaultServerLink().Get()
+}
+
+// DefaultsFromLink returns the link of [APIProtectionProfileApiprotection.DefaultsFrom] with its state.
+func (o APIProtectionProfileApiprotection) DefaultsFromLink() Link[APIProtectionProfileApiprotection] {
+	return linkOf[APIProtectionProfileApiprotection](o.node, "defaults-from")
+}
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o APIProtectionProfileApiprotection) DefaultsFrom() (LinkOrWord[APIProtectionProfileApiprotection], error) {
+	return linkOrWord[APIProtectionProfileApiprotection](o.node, "defaults-from")
+}
+
+// Description returns description. description.
+func (o APIProtectionProfileApiprotection) Description() (string, error) {
+	return text(o.node, "description")
+}
+
 // DNSMode returns dns-mode. dns-mode.
 func (o APIProtectionProfileApiprotection) DNSMode() (string, error) { return text(o.node, "dns-mode") }
+
+// DNSResolverLink returns the link of [APIProtectionProfileApiprotection.DNSResolver] with its state.
+func (o APIProtectionProfileApiprotection) DNSResolverLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver")
+}
+
+// DNSResolver follows the link dns-resolver. dns-resolver.
+func (o APIProtectionProfileApiprotection) DNSResolver() (NetDNSResolver, error) {
+	return o.DNSResolverLink().Get()
+}
 
 // LastGeneratedPathID returns last-generated-path-id. last-generated-path-id.
 func (o APIProtectionProfileApiprotection) LastGeneratedPathID() (int64, error) {
@@ -62,9 +132,24 @@ func (o APIProtectionProfileApiprotection) MaxConcurrentSubsessions() (int64, er
 	return integer(o.node, "max-concurrent-subsessions")
 }
 
+// OpenapiVersion returns openapi-version. openapi-version.
+func (o APIProtectionProfileApiprotection) OpenapiVersion() (string, error) {
+	return text(o.node, "openapi-version")
+}
+
 // Paths returns the parts paths. paths.
 func (o APIProtectionProfileApiprotection) Paths() (Parts[APIProtectionProfileApiprotectionPath], error) {
 	return partsOf[APIProtectionProfileApiprotectionPath](o.node, "paths")
+}
+
+// PerRequestPolicyLink returns the link of [APIProtectionProfileApiprotection.PerRequestPolicy] with its state.
+func (o APIProtectionProfileApiprotection) PerRequestPolicyLink() Link[APMPolicyAccessPolicy] {
+	return linkOf[APMPolicyAccessPolicy](o.node, "per-request-policy")
+}
+
+// PerRequestPolicy follows the link per-request-policy. per-request-policy.
+func (o APIProtectionProfileApiprotection) PerRequestPolicy() (APMPolicyAccessPolicy, error) {
+	return o.PerRequestPolicyLink().Get()
 }
 
 // RateLimitingConfigs returns the parts rate-limiting-configs. rate-limiting-configs.
@@ -93,7 +178,7 @@ func (o APIProtectionProfileApiprotection) Servers() (Parts[APIProtectionProfile
 }
 
 // UsePool returns use-pool. use-pool.
-func (o APIProtectionProfileApiprotection) UsePool() (string, error) { return text(o.node, "use-pool") }
+func (o APIProtectionProfileApiprotection) UsePool() (bool, error) { return flag(o.node, "use-pool") }
 
 // APIProtectionProfileApiprotectionBlackWhiteList is an object of the kind api-protection/profile/apiprotection/black-white-lists.
 //
@@ -119,7 +204,7 @@ func (o APIProtectionProfileApiprotectionBlackWhiteList) Ref() Ref[APIProtection
 //
 // api-protection/profile/apiprotection/paths.
 //
-// Kind api-protection/profile/apiprotection/paths. Access: refer.
+// Kind api-protection/profile/apiprotection/paths. Access: read.
 type APIProtectionProfileApiprotectionPath struct{ node }
 
 // KindAPIProtectionProfileApiprotectionPath is the kind of [APIProtectionProfileApiprotectionPath], for a load.
@@ -134,6 +219,47 @@ func (APIProtectionProfileApiprotectionPath) Kind() string {
 func (o APIProtectionProfileApiprotectionPath) Ref() Ref[APIProtectionProfileApiprotectionPath] {
 	return Ref[APIProtectionProfileApiprotectionPath]{o.NativeKey()}
 }
+
+// Active returns active. active.
+func (o APIProtectionProfileApiprotectionPath) Active() (bool, error) { return flag(o.node, "active") }
+
+// AppServiceLink returns the link of [APIProtectionProfileApiprotectionPath.AppService] with its state.
+func (o APIProtectionProfileApiprotectionPath) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APIProtectionProfileApiprotectionPath) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o APIProtectionProfileApiprotectionPath) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Method returns method. method.
+func (o APIProtectionProfileApiprotectionPath) Method() (string, error) {
+	return text(o.node, "method")
+}
+
+// PathID returns path-id. path-id.
+func (o APIProtectionProfileApiprotectionPath) PathID() (int64, error) {
+	return integer(o.node, "path-id")
+}
+
+// ServerLink returns the link of [APIProtectionProfileApiprotectionPath.Server] with its state.
+func (o APIProtectionProfileApiprotectionPath) ServerLink() Link[APIProtectionServer] {
+	return linkOf[APIProtectionServer](o.node, "server")
+}
+
+// Server follows the link server. server.
+func (o APIProtectionProfileApiprotectionPath) Server() (APIProtectionServer, error) {
+	return o.ServerLink().Get()
+}
+
+// URI returns uri. uri.
+func (o APIProtectionProfileApiprotectionPath) URI() (string, error) { return text(o.node, "uri") }
 
 // APIProtectionProfileApiprotectionRateLimitingConfig is an object of the kind api-protection/profile/apiprotection/rate-limiting-configs.
 //
@@ -219,7 +345,7 @@ func (o APIProtectionProfileApiprotectionServer) Ref() Ref[APIProtectionProfileA
 //
 // api-protection/rate-limiting-config.
 //
-// Kind api-protection/rate-limiting-config. Access: refer.
+// Kind api-protection/rate-limiting-config. Access: read.
 type APIProtectionRateLimitingConfig struct{ node }
 
 // KindAPIProtectionRateLimitingConfig is the kind of [APIProtectionRateLimitingConfig], for a load.
@@ -231,6 +357,56 @@ func (APIProtectionRateLimitingConfig) Kind() string { return KindAPIProtectionR
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APIProtectionRateLimitingConfig) Ref() Ref[APIProtectionRateLimitingConfig] {
 	return Ref[APIProtectionRateLimitingConfig]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APIProtectionRateLimitingConfig.AppService] with its state.
+func (o APIProtectionRateLimitingConfig) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APIProtectionRateLimitingConfig) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o APIProtectionRateLimitingConfig) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// EnableQuota returns enable-quota. enable-quota. Default: true.
+func (o APIProtectionRateLimitingConfig) EnableQuota() (string, error) {
+	return text(o.node, "enable-quota")
+}
+
+// EnableSpikeLimit returns enable-spike-limit. enable-spike-limit. Default: true.
+func (o APIProtectionRateLimitingConfig) EnableSpikeLimit() (string, error) {
+	return text(o.node, "enable-spike-limit")
+}
+
+// Keys returns the parts keys. keys.
+func (o APIProtectionRateLimitingConfig) Keys() (Parts[APIProtectionRateLimitingConfigKey], error) {
+	return partsOf[APIProtectionRateLimitingConfigKey](o.node, "keys")
+}
+
+// MaxQuotaRequests returns max-quota-requests. max-quota-requests.
+func (o APIProtectionRateLimitingConfig) MaxQuotaRequests() (string, error) {
+	return text(o.node, "max-quota-requests")
+}
+
+// MaxSpikeRequests returns max-spike-requests. max-spike-requests.
+func (o APIProtectionRateLimitingConfig) MaxSpikeRequests() (string, error) {
+	return text(o.node, "max-spike-requests")
+}
+
+// QuotaInterval returns quota-interval. quota-interval. Default: 1.
+func (o APIProtectionRateLimitingConfig) QuotaInterval() (int64, error) {
+	return integer(o.node, "quota-interval")
+}
+
+// SpikeInterval returns spike-interval. spike-interval. Default: 10.
+func (o APIProtectionRateLimitingConfig) SpikeInterval() (int64, error) {
+	return integer(o.node, "spike-interval")
 }
 
 // APIProtectionRateLimitingConfigKey is an object of the kind api-protection/rate-limiting-config/keys.
@@ -257,7 +433,7 @@ func (o APIProtectionRateLimitingConfigKey) Ref() Ref[APIProtectionRateLimitingC
 //
 // api-protection/rate-limiting-key.
 //
-// Kind api-protection/rate-limiting-key. Access: refer.
+// Kind api-protection/rate-limiting-key. Access: read.
 type APIProtectionRateLimitingKey struct{ node }
 
 // KindAPIProtectionRateLimitingKey is the kind of [APIProtectionRateLimitingKey], for a load.
@@ -271,11 +447,32 @@ func (o APIProtectionRateLimitingKey) Ref() Ref[APIProtectionRateLimitingKey] {
 	return Ref[APIProtectionRateLimitingKey]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APIProtectionRateLimitingKey.AppService] with its state.
+func (o APIProtectionRateLimitingKey) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APIProtectionRateLimitingKey) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o APIProtectionRateLimitingKey) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// KeyName returns key-name. key-name.
+func (o APIProtectionRateLimitingKey) KeyName() (string, error) { return text(o.node, "key-name") }
+
+// KeyValue returns key-value. key-value.
+func (o APIProtectionRateLimitingKey) KeyValue() (string, error) { return text(o.node, "key-value") }
+
 // APIProtectionResponse is an object of the kind api-protection/response.
 //
 // api-protection/response.
 //
-// Kind api-protection/response. Access: refer.
+// Kind api-protection/response. Access: read.
 type APIProtectionResponse struct{ node }
 
 // KindAPIProtectionResponse is the kind of [APIProtectionResponse], for a load.
@@ -289,11 +486,38 @@ func (o APIProtectionResponse) Ref() Ref[APIProtectionResponse] {
 	return Ref[APIProtectionResponse]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APIProtectionResponse.AppService] with its state.
+func (o APIProtectionResponse) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APIProtectionResponse) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Body returns body. body.
+func (o APIProtectionResponse) Body() (string, error) { return text(o.node, "body") }
+
+// Description returns description. description.
+func (o APIProtectionResponse) Description() (string, error) { return text(o.node, "description") }
+
+// Headers returns the parts headers. headers.
+func (o APIProtectionResponse) Headers() (Parts[APIProtectionResponseHeader], error) {
+	return partsOf[APIProtectionResponseHeader](o.node, "headers")
+}
+
+// StatusCode returns status-code. status-code.
+func (o APIProtectionResponse) StatusCode() (string, error) { return text(o.node, "status-code") }
+
+// StatusString returns status-string. status-string.
+func (o APIProtectionResponse) StatusString() (string, error) { return text(o.node, "status-string") }
+
 // APIProtectionResponseHeader is an object of the kind api-protection/response/headers.
 //
 // api-protection/response/headers.
 //
-// Kind api-protection/response/headers. Access: refer.
+// Kind api-protection/response/headers. Access: read.
 type APIProtectionResponseHeader struct{ node }
 
 // KindAPIProtectionResponseHeader is the kind of [APIProtectionResponseHeader], for a load.
@@ -307,11 +531,29 @@ func (o APIProtectionResponseHeader) Ref() Ref[APIProtectionResponseHeader] {
 	return Ref[APIProtectionResponseHeader]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [APIProtectionResponseHeader.AppService] with its state.
+func (o APIProtectionResponseHeader) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APIProtectionResponseHeader) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// HeaderName returns header-name. header-name.
+func (o APIProtectionResponseHeader) HeaderName() (string, error) { return text(o.node, "header-name") }
+
+// HeaderValue returns header-value. header-value.
+func (o APIProtectionResponseHeader) HeaderValue() (string, error) {
+	return text(o.node, "header-value")
+}
+
 // APIProtectionServer is an object of the kind api-protection/server.
 //
 // api-protection/server.
 //
-// Kind api-protection/server. Access: refer.
+// Kind api-protection/server. Access: read.
 type APIProtectionServer struct{ node }
 
 // KindAPIProtectionServer is the kind of [APIProtectionServer], for a load.
@@ -324,3 +566,29 @@ func (APIProtectionServer) Kind() string { return KindAPIProtectionServer }
 func (o APIProtectionServer) Ref() Ref[APIProtectionServer] {
 	return Ref[APIProtectionServer]{o.NativeKey()}
 }
+
+// AppServiceLink returns the link of [APIProtectionServer.AppService] with its state.
+func (o APIProtectionServer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APIProtectionServer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o APIProtectionServer) Description() (string, error) { return text(o.node, "description") }
+
+// ServersslProfileLink returns the link of [APIProtectionServer.ServersslProfile] with its state.
+func (o APIProtectionServer) ServersslProfileLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "serverssl-profile")
+}
+
+// ServersslProfile follows the link serverssl-profile. serverssl-profile.
+func (o APIProtectionServer) ServersslProfile() (LTMProfileServerSSL, error) {
+	return o.ServersslProfileLink().Get()
+}
+
+// URL returns url. url.
+func (o APIProtectionServer) URL() (string, error) { return text(o.node, "url") }

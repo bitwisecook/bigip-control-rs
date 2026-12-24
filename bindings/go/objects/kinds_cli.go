@@ -70,11 +70,27 @@ func (o CLIAliasPrivate) TmCommand() (string, error) { return text(o.node, "tm-c
 // Description returns description. description.
 func (o CLIAliasPrivate) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o CLIAliasPrivate) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [CLIAliasPrivate.TmPartition] with its state.
+func (o CLIAliasPrivate) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o CLIAliasPrivate) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // User returns user. user.
 func (o CLIAliasPrivate) User() (string, error) { return text(o.node, "user") }
+
+// AppServiceLink returns the link of [CLIAliasPrivate.AppService] with its state.
+func (o CLIAliasPrivate) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o CLIAliasPrivate) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Command returns command. command.
+func (o CLIAliasPrivate) Command() (string, error) { return text(o.node, "command") }
 
 // CLIAliasShared is an object of the kind cli/alias/shared.
 //
@@ -98,8 +114,24 @@ func (o CLIAliasShared) TmCommand() (string, error) { return text(o.node, "tm-co
 // Description returns description. description.
 func (o CLIAliasShared) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o CLIAliasShared) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [CLIAliasShared.TmPartition] with its state.
+func (o CLIAliasShared) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o CLIAliasShared) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// AppServiceLink returns the link of [CLIAliasShared.AppService] with its state.
+func (o CLIAliasShared) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o CLIAliasShared) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Command returns command. command.
+func (o CLIAliasShared) Command() (string, error) { return text(o.node, "command") }
 
 // CLIGlobalSettings is an object of the kind cli/global-settings.
 //
@@ -118,7 +150,7 @@ func (CLIGlobalSettings) Kind() string { return KindCLIGlobalSettings }
 func (o CLIGlobalSettings) Ref() Ref[CLIGlobalSettings] { return Ref[CLIGlobalSettings]{o.NativeKey()} }
 
 // Audit returns audit. audit.
-func (o CLIGlobalSettings) Audit() (string, error) { return text(o.node, "audit") }
+func (o CLIGlobalSettings) Audit() (bool, error) { return flag(o.node, "audit") }
 
 // Description returns description. description.
 func (o CLIGlobalSettings) Description() (string, error) { return text(o.node, "description") }
@@ -150,6 +182,92 @@ func (CLIHistory) Kind() string { return KindCLIHistory }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CLIHistory) Ref() Ref[CLIHistory] { return Ref[CLIHistory]{o.NativeKey()} }
 
+// CLIPreferenceEditor is a word of the method Editor of [CLIPreference]. A device of a later version
+// can give another word.
+type CLIPreferenceEditor string
+
+// The words that the catalogue has.
+const (
+	CLIPreferenceEditorNano CLIPreferenceEditor = "nano"
+	CLIPreferenceEditorVi   CLIPreferenceEditor = "vi"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CLIPreferenceEditor) Known() bool {
+	switch word {
+	case CLIPreferenceEditorNano, CLIPreferenceEditorVi:
+		return true
+	}
+	return false
+}
+
+// CLIPreferenceKeymap is a word of the method Keymap of [CLIPreference]. A device of a later version
+// can give another word.
+type CLIPreferenceKeymap string
+
+// The words that the catalogue has.
+const (
+	CLIPreferenceKeymapDefault CLIPreferenceKeymap = "default"
+	CLIPreferenceKeymapEmacs   CLIPreferenceKeymap = "emacs"
+	CLIPreferenceKeymapVi      CLIPreferenceKeymap = "vi"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CLIPreferenceKeymap) Known() bool {
+	switch word {
+	case CLIPreferenceKeymapDefault, CLIPreferenceKeymapEmacs, CLIPreferenceKeymapVi:
+		return true
+	}
+	return false
+}
+
+// CLIPreferenceStatUnits is a word of the method StatUnits of [CLIPreference]. A device of a later version
+// can give another word.
+type CLIPreferenceStatUnits string
+
+// The words that the catalogue has.
+const (
+	CLIPreferenceStatUnitsDefault CLIPreferenceStatUnits = "default"
+	CLIPreferenceStatUnitsExa     CLIPreferenceStatUnits = "exa"
+	CLIPreferenceStatUnitsGig     CLIPreferenceStatUnits = "gig"
+	CLIPreferenceStatUnitsKil     CLIPreferenceStatUnits = "kil"
+	CLIPreferenceStatUnitsMeg     CLIPreferenceStatUnits = "meg"
+	CLIPreferenceStatUnitsPeta    CLIPreferenceStatUnits = "peta"
+	CLIPreferenceStatUnitsRaw     CLIPreferenceStatUnits = "raw"
+	CLIPreferenceStatUnitsTera    CLIPreferenceStatUnits = "tera"
+	CLIPreferenceStatUnitsYotta   CLIPreferenceStatUnits = "yotta"
+	CLIPreferenceStatUnitsZetta   CLIPreferenceStatUnits = "zetta"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CLIPreferenceStatUnits) Known() bool {
+	switch word {
+	case CLIPreferenceStatUnitsDefault, CLIPreferenceStatUnitsExa, CLIPreferenceStatUnitsGig, CLIPreferenceStatUnitsKil, CLIPreferenceStatUnitsMeg, CLIPreferenceStatUnitsPeta, CLIPreferenceStatUnitsRaw, CLIPreferenceStatUnitsTera, CLIPreferenceStatUnitsYotta, CLIPreferenceStatUnitsZetta:
+		return true
+	}
+	return false
+}
+
+// CLIPreferenceWarn is a word of the method Warn of [CLIPreference]. A device of a later version
+// can give another word.
+type CLIPreferenceWarn string
+
+// The words that the catalogue has.
+const (
+	CLIPreferenceWarnBell       CLIPreferenceWarn = "bell"
+	CLIPreferenceWarnDisabled   CLIPreferenceWarn = "disabled"
+	CLIPreferenceWarnVisualBell CLIPreferenceWarn = "visual-bell"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CLIPreferenceWarn) Known() bool {
+	switch word {
+	case CLIPreferenceWarnBell, CLIPreferenceWarnDisabled, CLIPreferenceWarnVisualBell:
+		return true
+	}
+	return false
+}
+
 // CLIPreference is an object of the kind cli/preference.
 //
 // cli/preference.
@@ -166,20 +284,24 @@ func (CLIPreference) Kind() string { return KindCLIPreference }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CLIPreference) Ref() Ref[CLIPreference] { return Ref[CLIPreference]{o.NativeKey()} }
 
-// AliasPath returns alias-path. alias-path.
-func (o CLIPreference) AliasPath() (string, error) { return text(o.node, "alias-path") }
+// AliasPath follows the links alias-path. alias-path.
+func (o CLIPreference) AliasPath() Links[SysFolder] {
+	return linksOf[SysFolder](o.node, "alias-path", "")
+}
 
 // ConfirmEdit returns confirm-edit. confirm-edit. Default: enabled.
-func (o CLIPreference) ConfirmEdit() (string, error) { return text(o.node, "confirm-edit") }
+func (o CLIPreference) ConfirmEdit() (bool, error) { return flag(o.node, "confirm-edit") }
 
 // DisplayThreshold returns display-threshold. display-threshold. Default: 100.
 func (o CLIPreference) DisplayThreshold() (int64, error) { return integer(o.node, "display-threshold") }
 
 // Editor returns editor. editor. Default: vi.
-func (o CLIPreference) Editor() (string, error) { return text(o.node, "editor") }
+func (o CLIPreference) Editor() (CLIPreferenceEditor, error) {
+	return word[CLIPreferenceEditor](o.node, "editor")
+}
 
-// HistoryDateTime returns history-date-time. history-date-time.
-func (o CLIPreference) HistoryDateTime() (string, error) { return text(o.node, "history-date-time") }
+// HistoryDateTime returns history-date-time. history-date-time. Default: disabled.
+func (o CLIPreference) HistoryDateTime() (bool, error) { return flag(o.node, "history-date-time") }
 
 // HistoryFileSize returns history-file-size. history-file-size. Default: 10000.
 func (o CLIPreference) HistoryFileSize() (int64, error) { return integer(o.node, "history-file-size") }
@@ -188,24 +310,29 @@ func (o CLIPreference) HistoryFileSize() (int64, error) { return integer(o.node,
 func (o CLIPreference) HistorySize() (int64, error) { return integer(o.node, "history-size") }
 
 // Keymap returns keymap. keymap. Default: default.
-func (o CLIPreference) Keymap() (string, error) { return text(o.node, "keymap") }
-
-// ListAllProperties returns list-all-properties. list-all-properties. Default: disabled.
-func (o CLIPreference) ListAllProperties() (string, error) {
-	return text(o.node, "list-all-properties")
+func (o CLIPreference) Keymap() (CLIPreferenceKeymap, error) {
+	return word[CLIPreferenceKeymap](o.node, "keymap")
 }
 
-// Pager returns pager. pager. Default: enabled.
-func (o CLIPreference) Pager() (string, error) { return text(o.node, "pager") }
+// ListAllProperties returns list-all-properties. list-all-properties. Default: disabled.
+func (o CLIPreference) ListAllProperties() (bool, error) { return flag(o.node, "list-all-properties") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o CLIPreference) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// Pager returns pager. pager. Default: enabled.
+func (o CLIPreference) Pager() (bool, error) { return flag(o.node, "pager") }
+
+// TmPartitionLink returns the link of [CLIPreference.TmPartition] with its state.
+func (o CLIPreference) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o CLIPreference) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Prompt returns prompt. prompt.
 func (o CLIPreference) Prompt() ([]string, error) { return list(o.node, "prompt", asWord[string]) }
 
 // ShowAliases returns show-aliases. show-aliases. Default: enabled.
-func (o CLIPreference) ShowAliases() (string, error) { return text(o.node, "show-aliases") }
+func (o CLIPreference) ShowAliases() (bool, error) { return flag(o.node, "show-aliases") }
 
 // ShowImportedVersions returns show-imported-versions. show-imported-versions. Default: disabled.
 func (o CLIPreference) ShowImportedVersions() (string, error) {
@@ -213,10 +340,14 @@ func (o CLIPreference) ShowImportedVersions() (string, error) {
 }
 
 // StatUnits returns stat-units. stat-units. Default: default.
-func (o CLIPreference) StatUnits() (string, error) { return text(o.node, "stat-units") }
+func (o CLIPreference) StatUnits() (CLIPreferenceStatUnits, error) {
+	return word[CLIPreferenceStatUnits](o.node, "stat-units")
+}
 
 // SuppressWarnings returns suppress-warnings. suppress-warnings. Default: none.
-func (o CLIPreference) SuppressWarnings() (string, error) { return text(o.node, "suppress-warnings") }
+func (o CLIPreference) SuppressWarnings() ([]string, error) {
+	return list(o.node, "suppress-warnings", asWord[string])
+}
 
 // TableIndentWidth returns table-indent-width. table-indent-width. Default: 2.
 func (o CLIPreference) TableIndentWidth() (int64, error) {
@@ -224,18 +355,69 @@ func (o CLIPreference) TableIndentWidth() (int64, error) {
 }
 
 // TclSyntaxHighlighting returns tcl-syntax-highlighting. tcl-syntax-highlighting. Default: disabled.
-func (o CLIPreference) TclSyntaxHighlighting() (string, error) {
-	return text(o.node, "tcl-syntax-highlighting")
+func (o CLIPreference) TclSyntaxHighlighting() (bool, error) {
+	return flag(o.node, "tcl-syntax-highlighting")
 }
 
 // User returns user. user.
 func (o CLIPreference) User() (string, error) { return text(o.node, "user") }
 
 // Video returns video. video. Default: enabled.
-func (o CLIPreference) Video() (string, error) { return text(o.node, "video") }
+func (o CLIPreference) Video() (bool, error) { return flag(o.node, "video") }
 
 // Warn returns warn. warn. Default: bell.
-func (o CLIPreference) Warn() (string, error) { return text(o.node, "warn") }
+func (o CLIPreference) Warn() (CLIPreferenceWarn, error) {
+	return word[CLIPreferenceWarn](o.node, "warn")
+}
+
+// AppServiceLink returns the link of [CLIPreference.AppService] with its state.
+func (o CLIPreference) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o CLIPreference) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// CLIScriptTotalSigningStatus is a word of the method TotalSigningStatus of [CLIScript]. A device of a later version
+// can give another word.
+type CLIScriptTotalSigningStatus string
+
+// The words that the catalogue has.
+const (
+	CLIScriptTotalSigningStatusChecksum      CLIScriptTotalSigningStatus = "checksum"
+	CLIScriptTotalSigningStatusInit          CLIScriptTotalSigningStatus = "init"
+	CLIScriptTotalSigningStatusNotAllSigned  CLIScriptTotalSigningStatus = "not-all-signed"
+	CLIScriptTotalSigningStatusOneCertSigned CLIScriptTotalSigningStatus = "one-cert-signed"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CLIScriptTotalSigningStatus) Known() bool {
+	switch word {
+	case CLIScriptTotalSigningStatusChecksum, CLIScriptTotalSigningStatusInit, CLIScriptTotalSigningStatusNotAllSigned, CLIScriptTotalSigningStatusOneCertSigned:
+		return true
+	}
+	return false
+}
+
+// CLIScriptVerificationStatus is a word of the method VerificationStatus of [CLIScript]. A device of a later version
+// can give another word.
+type CLIScriptVerificationStatus string
+
+// The words that the catalogue has.
+const (
+	CLIScriptVerificationStatusChecksumVerified  CLIScriptVerificationStatus = "checksum-verified"
+	CLIScriptVerificationStatusNone              CLIScriptVerificationStatus = "none"
+	CLIScriptVerificationStatusSignatureVerified CLIScriptVerificationStatus = "signature-verified"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CLIScriptVerificationStatus) Known() bool {
+	switch word {
+	case CLIScriptVerificationStatusChecksumVerified, CLIScriptVerificationStatusNone, CLIScriptVerificationStatusSignatureVerified:
+		return true
+	}
+	return false
+}
 
 // CLIScript is an object of the kind cli/script.
 //
@@ -263,16 +445,44 @@ func (o CLIScript) Description() (string, error) { return text(o.node, "descript
 func (o CLIScript) IgnoreVerification() (bool, error) { return flag(o.node, "ignore-verification") }
 
 // TotalSigningStatus returns total-signing-status. Signing status. Default: init. The device sets it.
-func (o CLIScript) TotalSigningStatus() (string, error) { return text(o.node, "total-signing-status") }
+func (o CLIScript) TotalSigningStatus() (CLIScriptTotalSigningStatus, error) {
+	return word[CLIScriptTotalSigningStatus](o.node, "total-signing-status")
+}
 
 // VerificationStatus returns verification-status. Result of the signature check. Default: none. The device sets it.
-func (o CLIScript) VerificationStatus() (string, error) { return text(o.node, "verification-status") }
+func (o CLIScript) VerificationStatus() (CLIScriptVerificationStatus, error) {
+	return word[CLIScriptVerificationStatus](o.node, "verification-status")
+}
 
-// AppService returns app-service. app-service.
-func (o CLIScript) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [CLIScript.AppService] with its state.
+func (o CLIScript) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o CLIScript) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. Application service.
+func (o CLIScript) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// ScriptChecksum returns script-checksum. Checksum of the script.
+func (o CLIScript) ScriptChecksum() (string, error) { return text(o.node, "script-checksum") }
+
+// ScriptSignature returns script-signature. Signature of the script.
+func (o CLIScript) ScriptSignature() (string, error) { return text(o.node, "script-signature") }
+
+// SigningKeyLink returns the link of [CLIScript.SigningKey] with its state.
+func (o CLIScript) SigningKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "signing-key")
+}
+
+// SigningKey follows the link signing-key. Key that signed the script. The device sets it.
+func (o CLIScript) SigningKey() (SysFileSSLKey, error) { return o.SigningKeyLink().Get() }
+
+// TmPartitionLink returns the link of [CLIScript.TmPartition] with its state.
+func (o CLIScript) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o CLIScript) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Proc returns proc. proc.
 func (o CLIScript) Proc() (string, error) { return text(o.node, "proc") }
@@ -280,22 +490,8 @@ func (o CLIScript) Proc() (string, error) { return text(o.node, "proc") }
 // PublicCert returns public-cert. public-cert.
 func (o CLIScript) PublicCert() (string, error) { return text(o.node, "public-cert") }
 
-// ScriptChecksum returns script-checksum. script-checksum.
-func (o CLIScript) ScriptChecksum() (string, error) { return text(o.node, "script-checksum") }
-
-// ScriptSignature returns script-signature. script-signature.
-func (o CLIScript) ScriptSignature() (string, error) { return text(o.node, "script-signature") }
-
 // SigningAction returns signing-action. signing-action. Default: none.
 func (o CLIScript) SigningAction() (string, error) { return text(o.node, "signing-action") }
-
-// SigningKeyLink returns the link of [CLIScript.SigningKey] with its state.
-func (o CLIScript) SigningKeyLink() Link[SysFileSSLKey] {
-	return linkOf[SysFileSSLKey](o.node, "signing-key")
-}
-
-// SigningKey follows the link signing-key. signing-key.
-func (o CLIScript) SigningKey() (SysFileSSLKey, error) { return o.SigningKeyLink().Get() }
 
 // CLIScriptEdit changes one cli/script in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -343,9 +539,9 @@ func (e CLIScriptEdit) ClearIgnoreVerification() CLIScriptEdit {
 	return e
 }
 
-// SetAppService sets app-service. app-service.
-func (e CLIScriptEdit) SetAppService(value string) CLIScriptEdit {
-	e.set("app-service", native.Text(value))
+// SetAppService sets app-service. Application service.
+func (e CLIScriptEdit) SetAppService(target Named[SysApplicationService]) CLIScriptEdit {
+	linkTo(e.edit, "app-service", target)
 	return e
 }
 
@@ -355,9 +551,33 @@ func (e CLIScriptEdit) ClearAppService() CLIScriptEdit {
 	return e
 }
 
+// SetScriptChecksum sets script-checksum. Checksum of the script.
+func (e CLIScriptEdit) SetScriptChecksum(value string) CLIScriptEdit {
+	e.set("script-checksum", native.Text(value))
+	return e
+}
+
+// ClearScriptChecksum gives script-checksum its default.
+func (e CLIScriptEdit) ClearScriptChecksum() CLIScriptEdit {
+	e.clear("script-checksum")
+	return e
+}
+
+// SetScriptSignature sets script-signature. Signature of the script.
+func (e CLIScriptEdit) SetScriptSignature(value string) CLIScriptEdit {
+	e.set("script-signature", native.Text(value))
+	return e
+}
+
+// ClearScriptSignature gives script-signature its default.
+func (e CLIScriptEdit) ClearScriptSignature() CLIScriptEdit {
+	e.clear("script-signature")
+	return e
+}
+
 // SetTmPartition sets tm-partition. tm-partition.
-func (e CLIScriptEdit) SetTmPartition(value string) CLIScriptEdit {
-	e.set("tm-partition", native.Text(value))
+func (e CLIScriptEdit) SetTmPartition(target Named[AuthPartition]) CLIScriptEdit {
+	linkTo(e.edit, "tm-partition", target)
 	return e
 }
 
@@ -391,30 +611,6 @@ func (e CLIScriptEdit) ClearPublicCert() CLIScriptEdit {
 	return e
 }
 
-// SetScriptChecksum sets script-checksum. script-checksum.
-func (e CLIScriptEdit) SetScriptChecksum(value string) CLIScriptEdit {
-	e.set("script-checksum", native.Text(value))
-	return e
-}
-
-// ClearScriptChecksum gives script-checksum its default.
-func (e CLIScriptEdit) ClearScriptChecksum() CLIScriptEdit {
-	e.clear("script-checksum")
-	return e
-}
-
-// SetScriptSignature sets script-signature. script-signature.
-func (e CLIScriptEdit) SetScriptSignature(value string) CLIScriptEdit {
-	e.set("script-signature", native.Text(value))
-	return e
-}
-
-// ClearScriptSignature gives script-signature its default.
-func (e CLIScriptEdit) ClearScriptSignature() CLIScriptEdit {
-	e.clear("script-signature")
-	return e
-}
-
 // SetSigningAction sets signing-action. signing-action. Default: none.
 func (e CLIScriptEdit) SetSigningAction(value string) CLIScriptEdit {
 	e.set("signing-action", native.Text(value))
@@ -424,18 +620,6 @@ func (e CLIScriptEdit) SetSigningAction(value string) CLIScriptEdit {
 // ClearSigningAction gives signing-action its default.
 func (e CLIScriptEdit) ClearSigningAction() CLIScriptEdit {
 	e.clear("signing-action")
-	return e
-}
-
-// SetSigningKey sets signing-key. signing-key.
-func (e CLIScriptEdit) SetSigningKey(target Named[SysFileSSLKey]) CLIScriptEdit {
-	linkTo(e.edit, "signing-key", target)
-	return e
-}
-
-// ClearSigningKey gives signing-key its default.
-func (e CLIScriptEdit) ClearSigningKey() CLIScriptEdit {
-	e.clear("signing-key")
 	return e
 }
 

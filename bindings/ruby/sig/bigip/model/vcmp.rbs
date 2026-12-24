@@ -37,7 +37,7 @@ module BigIP
         def allowed_slots: () -> Integer?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # assigned-slots.
         def assigned_slots: () -> Integer?
@@ -58,13 +58,13 @@ module BigIP
         def initial_image: () -> String?
 
         # management-gw.
-        def management_gw: () -> String?
+        def management_gw: () -> ::BigIP::Address?
 
         # management-ip.
-        def management_ip: () -> String?
+        def management_ip: () -> (:ip_address_netmask | :ip_address_prefixlen | String)?
 
         # management-network. Default: <tt>bridged</tt>.
-        def management_network: () -> String?
+        def management_network: () -> (:bridged | :isolated | String)?
 
         # min-slots. Default: <tt>1</tt>.
         def min_slots: () -> Integer?
@@ -79,7 +79,7 @@ module BigIP
         def ssl_mode: () -> String?
 
         # state. Default: <tt>configured</tt>.
-        def state: () -> String?
+        def state: () -> (:configured | :provisioned | :deployed | String)?
 
         # sym-unit-key.
         def sym_unit_key: () -> String?
@@ -96,6 +96,7 @@ module BigIP
 
       # The state of each link of a <tt>vcmp/guest</tt>.
       class GuestLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::Vlan]]
       end
 
@@ -138,11 +139,19 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TrafficProfileLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # color-policer.
         def color_policer: () -> String?
+      end
+
+      # The state of each link of a <tt>vcmp/traffic-profile</tt>.
+      class TrafficProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # vcmp/virtual-disk.

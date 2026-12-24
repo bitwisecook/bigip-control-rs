@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_TRANSACTION_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_TRANSACTION_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,27 +14,9 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `transaction`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `transaction`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
-
-/**
- * transaction.
- *
- * Kind `transaction`. Access: refer.
- */
-typedef struct bigip_transaction {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_transaction;
-
-/**
- * transaction/commands.
- *
- * Kind `transaction/commands`. Access: refer.
- */
-typedef struct bigip_transaction_command {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_transaction_command;
 
 // transaction
 
@@ -42,10 +24,21 @@ typedef struct bigip_transaction_command {
 #define BIGIP_TRANSACTION_KIND "transaction"
 /** The access to `transaction`: `refer`. */
 #define BIGIP_TRANSACTION_ACCESS "refer"
-/** True, and the object, if the observation has the kind `transaction`. */
-static inline bool bigip_transaction_of(const bigip_observation *observation,
-                                        bigip_transaction *object) {
-    return bigip_model_of(observation, "transaction", &object->observation);
+/** True, and the struct, if an object has the kind `transaction`. */
+static inline bool bigip_transaction_of(bigip_object any, bigip_transaction *object) {
+    return bigip_model_of(any, "transaction", &object->object);
+}
+/** The `transaction` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of
+ * the only object of its kind is NULL. */
+static inline bigip_got bigip_transaction_find(const bigip_view *view, const char *name,
+                                               bigip_transaction *object, bigip_error **error) {
+    return bigip_model_find(view, "transaction", name, &object->object, error);
+}
+/** The next `transaction` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_transaction_next(const bigip_view *view, size_t *cursor,
+                                               bigip_transaction *object, bigip_error **error) {
+    return bigip_model_next(view, "transaction", cursor, &object->object, error);
 }
 
 // transaction/commands
@@ -54,10 +47,10 @@ static inline bool bigip_transaction_of(const bigip_observation *observation,
 #define BIGIP_TRANSACTION_COMMAND_KIND "transaction/commands"
 /** The access to `transaction/commands`: `refer`. */
 #define BIGIP_TRANSACTION_COMMAND_ACCESS "refer"
-/** True, and the object, if the observation has the kind `transaction/commands`. */
-static inline bool bigip_transaction_command_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `transaction/commands`. */
+static inline bool bigip_transaction_command_of(bigip_object any,
                                                 bigip_transaction_command *object) {
-    return bigip_model_of(observation, "transaction/commands", &object->observation);
+    return bigip_model_of(any, "transaction/commands", &object->object);
 }
 
 #ifdef __cplusplus

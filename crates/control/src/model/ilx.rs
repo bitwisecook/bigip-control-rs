@@ -32,13 +32,31 @@ read_kind! {
     GlobalSettings, "ilx/global-settings", Read
 }
 
-impl GlobalSettings<'_> {
+impl<'v> GlobalSettings<'v> {
     /// debug-port-blacklist.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
     pub fn debug_port_blacklist(&self) -> Result<Option<i64>, Error> {
         self.0.integer("debug-port-blacklist")
+    }
+
+    /// log-publisher.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn log_publisher(&self) -> Result<Option<super::sys::LogConfigPublisher<'v>>, Error> {
+        self.0.link("log-publisher")
+    }
+
+    /// The full path of the target of [`log_publisher`](Self::log_publisher), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn log_publisher_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("log-publisher")
     }
 }
 
@@ -61,7 +79,17 @@ impl<'v> Plugin<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -117,7 +145,17 @@ impl<'v> Plugin<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn log_publisher(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn log_publisher(&self) -> Result<Option<super::sys::LogConfigPublisher<'v>>, Error> {
+        self.0.link("log-publisher")
+    }
+
+    /// The full path of the target of [`log_publisher`](Self::log_publisher), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn log_publisher_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("log-publisher")
     }
 
@@ -125,7 +163,17 @@ impl<'v> Plugin<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -182,7 +230,17 @@ impl<'v> PluginExtension<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -206,8 +264,8 @@ impl<'v> PluginExtension<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn concurrency_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("concurrency-mode")
+    pub fn concurrency_mode(&self) -> Result<Option<PluginExtensionConcurrencyMode>, Error> {
+        self.0.word("concurrency-mode")
     }
 
     /// data-groups.
@@ -278,8 +336,8 @@ impl<'v> PluginExtension<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ilx_logging(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ilx-logging")
+    pub fn ilx_logging(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("ilx-logging")
     }
 
     /// max-restarts. Default: `5`.
@@ -305,6 +363,32 @@ impl<'v> PluginExtension<'v> {
     pub fn trace_level(&self) -> Result<Option<i64>, Error> {
         self.0.integer("trace-level")
     }
+
+    /// log-publisher.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn log_publisher(&self) -> Result<Option<super::sys::LogConfigPublisher<'v>>, Error> {
+        self.0.link("log-publisher")
+    }
+
+    /// The full path of the target of [`log_publisher`](Self::log_publisher), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn log_publisher_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("log-publisher")
+    }
+}
+
+words! {
+    /// The words of `concurrency-mode` of `ilx/plugin/extensions`.
+    PluginExtensionConcurrencyMode {
+        Dedicated = "dedicated",
+        Single = "single",
+    }
 }
 
 read_kind! {
@@ -319,7 +403,17 @@ impl<'v> Workspace<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -337,5 +431,103 @@ impl<'v> Workspace<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("version")
+    }
+
+    /// archive.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn archive(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("archive")
+    }
+
+    /// ca-file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn ca_file(&self) -> Result<Option<super::sys::FileSslCert<'v>>, Error> {
+        self.0.link("ca-file")
+    }
+
+    /// The full path of the target of [`ca_file`](Self::ca_file), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn ca_file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ca-file")
+    }
+
+    /// certificate-verification.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn certificate_verification(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("certificate-verification")
+    }
+
+    /// extension.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn extension(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("extension")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// from-archive.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn from_archive(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("from-archive")
+    }
+
+    /// from-plugin.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn from_plugin(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("from-plugin")
+    }
+
+    /// from-uri.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn from_uri(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("from-uri")
+    }
+
+    /// from-workspace.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn from_workspace(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("from-workspace")
+    }
+
+    /// node-version.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn node_version(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("node-version")
+    }
+
+    /// rule.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rule(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("rule")
     }
 }

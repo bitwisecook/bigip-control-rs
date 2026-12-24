@@ -14,6 +14,14 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
+namespace bigip::model::auth {
+class Partition;
+}
+namespace bigip::model::sys {
+class ApplicationService;
+class SmtpServer;
+} // namespace bigip::model::sys
+
 /** The kinds of the module `analytics`. */
 namespace bigip::model::analytics {
 
@@ -162,7 +170,9 @@ class AfmSweeperReport : public ::bigip::model::Typed<AfmSweeperReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -181,6 +191,20 @@ class AfmSweeperReport : public ::bigip::model::Typed<AfmSweeperReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/afm-sweeper/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class AfmSweeperScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(AfmSweeperScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/afm-sweeper/scheduled-report.
  *
@@ -196,15 +220,21 @@ class AfmSweeperScheduledReport : public ::bigip::model::Typed<AfmSweeperSchedul
     AfmSweeperScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AfmSweeperScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<AfmSweeperScheduledReportFrequency>> frequency() const {
+        return word_<AfmSweeperScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -218,27 +248,55 @@ class AfmSweeperScheduledReport : public ::bigip::model::Typed<AfmSweeperSchedul
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
  * analytics/apm-api-protection/scheduled-report.
  *
- * Kind `analytics/apm-api-protection/scheduled-report`. Access: refer.
+ * Kind `analytics/apm-api-protection/scheduled-report`. Access: read.
  */
 class ApmApiProtectionScheduledReport : public ::bigip::model::Typed<ApmApiProtectionScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/apm-api-protection/scheduled-report";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ApmApiProtectionScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ApmApiProtectionScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    /** email-addresses. */
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
+    /** first-time. */
+    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** frequency. */
+    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    /** include-total. Default: `disabled`. */
+    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    /** predefined-report-name. */
+    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    /** smtp-config. */
+    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
 /**
@@ -264,9 +322,11 @@ class ApplicationSecurityAnomaliesReport : public ::bigip::model::Typed<Applicat
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -274,9 +334,9 @@ class ApplicationSecurityAnomaliesReport : public ::bigip::model::Typed<Applicat
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -284,6 +344,22 @@ class ApplicationSecurityAnomaliesReport : public ::bigip::model::Typed<Applicat
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/application-security-anomalies/scheduled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class ApplicationSecurityAnomaliesScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(ApplicationSecurityAnomaliesScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/application-security-anomalies/scheduled-report.
@@ -301,15 +377,21 @@ class ApplicationSecurityAnomaliesScheduledReport
     ApplicationSecurityAnomaliesScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ApplicationSecurityAnomaliesScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<ApplicationSecurityAnomaliesScheduledReportFrequency>> frequency() const {
+        return word_<ApplicationSecurityAnomaliesScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -323,11 +405,19 @@ class ApplicationSecurityAnomaliesScheduledReport
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -353,9 +443,11 @@ class ApplicationSecurityIncidentsReport : public ::bigip::model::Typed<Applicat
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -363,9 +455,9 @@ class ApplicationSecurityIncidentsReport : public ::bigip::model::Typed<Applicat
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -397,9 +489,11 @@ class ApplicationSecurityNetworkReport : public ::bigip::model::Typed<Applicatio
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -407,9 +501,9 @@ class ApplicationSecurityNetworkReport : public ::bigip::model::Typed<Applicatio
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -417,6 +511,22 @@ class ApplicationSecurityNetworkReport : public ::bigip::model::Typed<Applicatio
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/application-security-network/scheduled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class ApplicationSecurityNetworkScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(ApplicationSecurityNetworkScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/application-security-network/scheduled-report.
@@ -434,15 +544,21 @@ class ApplicationSecurityNetworkScheduledReport
     ApplicationSecurityNetworkScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ApplicationSecurityNetworkScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<ApplicationSecurityNetworkScheduledReportFrequency>> frequency() const {
+        return word_<ApplicationSecurityNetworkScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -456,11 +572,19 @@ class ApplicationSecurityNetworkScheduledReport
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -486,9 +610,11 @@ class ApplicationSecurityReport : public ::bigip::model::Typed<ApplicationSecuri
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -496,9 +622,9 @@ class ApplicationSecurityReport : public ::bigip::model::Typed<ApplicationSecuri
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -506,6 +632,21 @@ class ApplicationSecurityReport : public ::bigip::model::Typed<ApplicationSecuri
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/application-security/scheduled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class ApplicationSecurityScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ApplicationSecurityScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/application-security/scheduled-report.
@@ -522,15 +663,21 @@ class ApplicationSecurityScheduledReport : public ::bigip::model::Typed<Applicat
     ApplicationSecurityScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ApplicationSecurityScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<ApplicationSecurityScheduledReportFrequency>> frequency() const {
+        return word_<ApplicationSecurityScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -544,11 +691,19 @@ class ApplicationSecurityScheduledReport : public ::bigip::model::Typed<Applicat
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -574,9 +729,11 @@ class AsmBypassReport : public ::bigip::model::Typed<AsmBypassReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -584,9 +741,9 @@ class AsmBypassReport : public ::bigip::model::Typed<AsmBypassReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -594,6 +751,20 @@ class AsmBypassReport : public ::bigip::model::Typed<AsmBypassReport> {
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/asm-bypass/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class AsmBypassScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(AsmBypassScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/asm-bypass/scheduled-report.
@@ -610,15 +781,21 @@ class AsmBypassScheduledReport : public ::bigip::model::Typed<AsmBypassScheduled
     AsmBypassScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AsmBypassScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<AsmBypassScheduledReportFrequency>> frequency() const {
+        return word_<AsmBypassScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -632,11 +809,19 @@ class AsmBypassScheduledReport : public ::bigip::model::Typed<AsmBypassScheduled
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -662,9 +847,11 @@ class AsmCpuReport : public ::bigip::model::Typed<AsmCpuReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -672,9 +859,9 @@ class AsmCpuReport : public ::bigip::model::Typed<AsmCpuReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -682,6 +869,20 @@ class AsmCpuReport : public ::bigip::model::Typed<AsmCpuReport> {
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/asm-cpu/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class AsmCpuScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(AsmCpuScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/asm-cpu/scheduled-report.
@@ -698,15 +899,21 @@ class AsmCpuScheduledReport : public ::bigip::model::Typed<AsmCpuScheduledReport
     AsmCpuScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AsmCpuScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<AsmCpuScheduledReportFrequency>> frequency() const {
+        return word_<AsmCpuScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -720,11 +927,19 @@ class AsmCpuScheduledReport : public ::bigip::model::Typed<AsmCpuScheduledReport
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -750,9 +965,11 @@ class AsmEnforcedEntitiesReport : public ::bigip::model::Typed<AsmEnforcedEntiti
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -760,9 +977,9 @@ class AsmEnforcedEntitiesReport : public ::bigip::model::Typed<AsmEnforcedEntiti
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -794,9 +1011,11 @@ class AsmLearningSuggestionsReport : public ::bigip::model::Typed<AsmLearningSug
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -804,9 +1023,9 @@ class AsmLearningSuggestionsReport : public ::bigip::model::Typed<AsmLearningSug
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -838,9 +1057,11 @@ class AsmMemoryReport : public ::bigip::model::Typed<AsmMemoryReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -848,9 +1069,9 @@ class AsmMemoryReport : public ::bigip::model::Typed<AsmMemoryReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -858,6 +1079,20 @@ class AsmMemoryReport : public ::bigip::model::Typed<AsmMemoryReport> {
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/asm-memory/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class AsmMemoryScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(AsmMemoryScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/asm-memory/scheduled-report.
@@ -874,15 +1109,21 @@ class AsmMemoryScheduledReport : public ::bigip::model::Typed<AsmMemoryScheduled
     AsmMemoryScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AsmMemoryScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<AsmMemoryScheduledReportFrequency>> frequency() const {
+        return word_<AsmMemoryScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -896,11 +1137,19 @@ class AsmMemoryScheduledReport : public ::bigip::model::Typed<AsmMemoryScheduled
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -926,9 +1175,11 @@ class AsmPolicyChangesReport : public ::bigip::model::Typed<AsmPolicyChangesRepo
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -936,9 +1187,9 @@ class AsmPolicyChangesReport : public ::bigip::model::Typed<AsmPolicyChangesRepo
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -950,49 +1201,144 @@ class AsmPolicyChangesReport : public ::bigip::model::Typed<AsmPolicyChangesRepo
 /**
  * analytics/asm-violation/report.
  *
- * Kind `analytics/asm-violation/report`. Access: refer.
+ * Kind `analytics/asm-violation/report`. Access: read.
  */
 class AsmViolationReport : public ::bigip::model::Typed<AsmViolationReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-violation/report";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AsmViolationReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AsmViolationReport>(::std::move(view), observation) {}
+    /** device. */
+    ::std::optional<::std::string> device() const { return text_("device"); }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    /** device-list. */
+    ::std::optional<::std::string> device_list() const { return text_("device-list"); }
+    /** displayed-measure. */
+    ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
+    /** drilldown. */
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
+    /** email-addresses. */
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
+    /** file. */
+    ::std::optional<::std::string> file() const { return text_("file"); }
+    /** format. */
+    ::std::optional<::std::string> format() const { return text_("format"); }
+    /** limit. Default: `0`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** order-by. */
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
+    /** range. */
+    ::std::optional<::std::string> range() const { return text_("range"); }
+    /** smtp-config-override. */
+    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/asm-violation/scheduled-report`. A field gives them as a bigip::model::Word.
+ */
+enum class AsmViolationScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(AsmViolationScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/asm-violation/scheduled-report.
  *
- * Kind `analytics/asm-violation/scheduled-report`. Access: refer.
+ * Kind `analytics/asm-violation/scheduled-report`. Access: read.
  */
 class AsmViolationScheduledReport : public ::bigip::model::Typed<AsmViolationScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-violation/scheduled-report";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AsmViolationScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AsmViolationScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    /** first-time. */
+    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** frequency. */
+    ::std::optional<::bigip::model::Word<AsmViolationScheduledReportFrequency>> frequency() const {
+        return word_<AsmViolationScheduledReportFrequency>("frequency");
+    }
+    /** include-total. Default: `disabled`. */
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
+    /** predefined-report-name. */
+    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    /** smtp-config. */
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
 };
 
 /**
  * analytics/bot-defense-event/report.
  *
- * Kind `analytics/bot-defense-event/report`. Access: refer.
+ * Kind `analytics/bot-defense-event/report`. Access: read.
  */
 class BotDefenseEventReport : public ::bigip::model::Typed<BotDefenseEventReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/bot-defense-event/report";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseEventReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseEventReport>(::std::move(view), observation) {}
+    /** device. */
+    ::std::optional<::std::string> device() const { return text_("device"); }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    /** device-list. */
+    ::std::optional<::std::string> device_list() const { return text_("device-list"); }
+    /** displayed-measure. */
+    ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
+    /** drilldown. */
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
+    /** email-addresses. */
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
+    /** file. */
+    ::std::optional<::std::string> file() const { return text_("file"); }
+    /** format. */
+    ::std::optional<::std::string> format() const { return text_("format"); }
+    /** limit. Default: `0`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** order-by. */
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
+    /** range. */
+    ::std::optional<::std::string> range() const { return text_("range"); }
+    /** smtp-config-override. */
+    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /**
@@ -1034,9 +1380,11 @@ class CpuReport : public ::bigip::model::Typed<CpuReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1044,9 +1392,9 @@ class CpuReport : public ::bigip::model::Typed<CpuReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -1054,6 +1402,20 @@ class CpuReport : public ::bigip::model::Typed<CpuReport> {
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/cpu/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class CpuScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(CpuScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/cpu/scheduled-report.
@@ -1070,15 +1432,21 @@ class CpuScheduledReport : public ::bigip::model::Typed<CpuScheduledReport> {
     CpuScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<CpuScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<CpuScheduledReportFrequency>> frequency() const {
+        return word_<CpuScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -1092,11 +1460,19 @@ class CpuScheduledReport : public ::bigip::model::Typed<CpuScheduledReport> {
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -1115,20 +1491,51 @@ class DeviceTrafficReport : public ::bigip::model::Typed<DeviceTrafficReport> {
         : ::bigip::model::Typed<DeviceTrafficReport>(::std::move(view), observation) {}
 };
 
+/** The words of `frequency` of `analytics/device-traffic/scheduled-report`. A field gives them as a bigip::model::Word.
+ */
+enum class DeviceTrafficScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(DeviceTrafficScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/device-traffic/scheduled-report.
  *
- * Kind `analytics/device-traffic/scheduled-report`. Access: refer.
+ * Kind `analytics/device-traffic/scheduled-report`. Access: read.
  */
 class DeviceTrafficScheduledReport : public ::bigip::model::Typed<DeviceTrafficScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/device-traffic/scheduled-report";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     DeviceTrafficScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DeviceTrafficScheduledReport>(::std::move(view), observation) {}
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    /** first-time. */
+    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** frequency. */
+    ::std::optional<::bigip::model::Word<DeviceTrafficScheduledReportFrequency>> frequency() const {
+        return word_<DeviceTrafficScheduledReportFrequency>("frequency");
+    }
+    /** include-total. */
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
+    /** predefined-report-name. */
+    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    /** smtp-config. */
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
 };
 
 /**
@@ -1154,9 +1561,11 @@ class DiskInfoReport : public ::bigip::model::Typed<DiskInfoReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1164,9 +1573,9 @@ class DiskInfoReport : public ::bigip::model::Typed<DiskInfoReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -1174,6 +1583,20 @@ class DiskInfoReport : public ::bigip::model::Typed<DiskInfoReport> {
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/disk-info/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class DiskInfoScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(DiskInfoScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/disk-info/scheduled-report.
@@ -1190,15 +1613,21 @@ class DiskInfoScheduledReport : public ::bigip::model::Typed<DiskInfoScheduledRe
     DiskInfoScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DiskInfoScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<DiskInfoScheduledReportFrequency>> frequency() const {
+        return word_<DiskInfoScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -1212,11 +1641,19 @@ class DiskInfoScheduledReport : public ::bigip::model::Typed<DiskInfoScheduledRe
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -1244,7 +1681,9 @@ class DnsCacheResolverReport : public ::bigip::model::Typed<DnsCacheResolverRepo
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1288,7 +1727,9 @@ class DnsDosReport : public ::bigip::model::Typed<DnsDosReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1332,7 +1773,9 @@ class DnsProfileReport : public ::bigip::model::Typed<DnsProfileReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1376,7 +1819,9 @@ class DnsProtocolReport : public ::bigip::model::Typed<DnsProtocolReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1395,20 +1840,51 @@ class DnsProtocolReport : public ::bigip::model::Typed<DnsProtocolReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/dns-protocol/scheduled-report`. A field gives them as a bigip::model::Word.
+ */
+enum class DnsProtocolScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(DnsProtocolScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/dns-protocol/scheduled-report.
  *
- * Kind `analytics/dns-protocol/scheduled-report`. Access: refer.
+ * Kind `analytics/dns-protocol/scheduled-report`. Access: read.
  */
 class DnsProtocolScheduledReport : public ::bigip::model::Typed<DnsProtocolScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dns-protocol/scheduled-report";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     DnsProtocolScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DnsProtocolScheduledReport>(::std::move(view), observation) {}
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    /** first-time. */
+    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** frequency. */
+    ::std::optional<::bigip::model::Word<DnsProtocolScheduledReportFrequency>> frequency() const {
+        return word_<DnsProtocolScheduledReportFrequency>("frequency");
+    }
+    /** include-total. */
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
+    /** predefined-report-name. */
+    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    /** smtp-config. */
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
 };
 
 /**
@@ -1452,7 +1928,9 @@ class DnsReport : public ::bigip::model::Typed<DnsReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1471,6 +1949,20 @@ class DnsReport : public ::bigip::model::Typed<DnsReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/dns/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class DnsScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(DnsScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/dns/scheduled-report.
  *
@@ -1486,15 +1978,21 @@ class DnsScheduledReport : public ::bigip::model::Typed<DnsScheduledReport> {
     DnsScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DnsScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<DnsScheduledReportFrequency>> frequency() const {
+        return word_<DnsScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -1508,11 +2006,19 @@ class DnsScheduledReport : public ::bigip::model::Typed<DnsScheduledReport> {
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -1540,7 +2046,9 @@ class DosL3Report : public ::bigip::model::Typed<DosL3Report> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1559,6 +2067,20 @@ class DosL3Report : public ::bigip::model::Typed<DosL3Report> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/dos-l3/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class DosL3ScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(DosL3ScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/dos-l3/scheduled-report.
  *
@@ -1574,15 +2096,21 @@ class DosL3ScheduledReport : public ::bigip::model::Typed<DosL3ScheduledReport> 
     DosL3ScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DosL3ScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<DosL3ScheduledReportFrequency>> frequency() const {
+        return word_<DosL3ScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -1596,11 +2124,19 @@ class DosL3ScheduledReport : public ::bigip::model::Typed<DosL3ScheduledReport> 
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -1626,9 +2162,11 @@ class DosL7Report : public ::bigip::model::Typed<DosL7Report> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1636,9 +2174,9 @@ class DosL7Report : public ::bigip::model::Typed<DosL7Report> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -1670,9 +2208,11 @@ class DosVisAttacksReport : public ::bigip::model::Typed<DosVisAttacksReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1680,9 +2220,9 @@ class DosVisAttacksReport : public ::bigip::model::Typed<DosVisAttacksReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -1714,9 +2254,11 @@ class DosVisCommonReport : public ::bigip::model::Typed<DosVisCommonReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1724,9 +2266,9 @@ class DosVisCommonReport : public ::bigip::model::Typed<DosVisCommonReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -1758,9 +2300,11 @@ class DosVisVipsReport : public ::bigip::model::Typed<DosVisVipsReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1768,9 +2312,9 @@ class DosVisVipsReport : public ::bigip::model::Typed<DosVisVipsReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -1795,20 +2339,50 @@ class FwNatReport : public ::bigip::model::Typed<FwNatReport> {
         : ::bigip::model::Typed<FwNatReport>(::std::move(view), observation) {}
 };
 
+/** The words of `frequency` of `analytics/fw-nat/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class FwNatScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(FwNatScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/fw-nat/scheduled-report.
  *
- * Kind `analytics/fw-nat/scheduled-report`. Access: refer.
+ * Kind `analytics/fw-nat/scheduled-report`. Access: read.
  */
 class FwNatScheduledReport : public ::bigip::model::Typed<FwNatScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/fw-nat/scheduled-report";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     FwNatScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<FwNatScheduledReport>(::std::move(view), observation) {}
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    /** first-time. */
+    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** frequency. */
+    ::std::optional<::bigip::model::Word<FwNatScheduledReportFrequency>> frequency() const {
+        return word_<FwNatScheduledReportFrequency>("frequency");
+    }
+    /** include-total. */
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
+    /** predefined-report-name. */
+    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    /** smtp-config. */
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
 };
 
 /**
@@ -1842,22 +2416,30 @@ class GlobalSettings : public ::bigip::model::Typed<GlobalSettings> {
     /** tm-name. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** use-ecm. Default: `disabled`. */
     ::std::optional<::std::string> use_ecm() const { return text_("use-ecm"); }
     /** use-hsl. Default: `disabled`. */
     ::std::optional<::std::string> use_hsl() const { return text_("use-hsl"); }
     /** use-offbox. Default: `disabled`. */
     ::std::optional<::std::string> use_offbox() const { return text_("use-offbox"); }
-    /** enable-bigiq-configuration. */
+    /** enable-bigiq-configuration. Default: `disabled`. */
     ::std::optional<::std::string> enable_bigiq_configuration() const { return text_("enable-bigiq-configuration"); }
-    /** offbox-protocol. */
+    /** offbox-protocol. Default: `none`. */
     ::std::optional<::std::string> offbox_protocol() const { return text_("offbox-protocol"); }
-    /** offbox-tcp-port. */
+    /** offbox-tcp-addresses. */
+    ::std::optional<::std::vector<::std::string>> offbox_tcp_addresses() const {
+        return list_<::std::string>("offbox-tcp-addresses");
+    }
+    /** offbox-tcp-port. Default: `0`. */
     ::std::optional<::std::int64_t> offbox_tcp_port() const { return integer_("offbox-tcp-port"); }
-    /** tenant-id. */
+    /** source-id. */
+    ::std::optional<::std::string> source_id() const { return text_("source-id"); }
+    /** tenant-id. Default: `default`. */
     ::std::optional<::std::string> tenant_id() const { return text_("tenant-id"); }
-    /** trigger-configuration-update. */
+    /** trigger-configuration-update. Default: `disabled`. */
     ::std::optional<::std::string> trigger_configuration_update() const {
         return text_("trigger-configuration-update");
     }
@@ -1888,7 +2470,9 @@ class GtmWideipReport : public ::bigip::model::Typed<GtmWideipReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1922,7 +2506,9 @@ class GuiWidget : public ::bigip::model::Typed<GuiWidget> {
     GuiWidget(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<GuiWidget>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cent-report-destination-id. */
     ::std::optional<::std::string> cent_report_destination_id() const { return text_("cent-report-destination-id"); }
     /** cent-report-destination-type. Default: `none`. */
@@ -1976,9 +2562,11 @@ class HttpReport : public ::bigip::model::Typed<HttpReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -1986,9 +2574,9 @@ class HttpReport : public ::bigip::model::Typed<HttpReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -1996,6 +2584,20 @@ class HttpReport : public ::bigip::model::Typed<HttpReport> {
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/http/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class HttpScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(HttpScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/http/scheduled-report.
@@ -2012,15 +2614,21 @@ class HttpScheduledReport : public ::bigip::model::Typed<HttpScheduledReport> {
     HttpScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<HttpScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<HttpScheduledReportFrequency>> frequency() const {
+        return word_<HttpScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -2034,11 +2642,19 @@ class HttpScheduledReport : public ::bigip::model::Typed<HttpScheduledReport> {
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -2066,7 +2682,9 @@ class IpIntelligenceReport : public ::bigip::model::Typed<IpIntelligenceReport> 
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -2085,6 +2703,21 @@ class IpIntelligenceReport : public ::bigip::model::Typed<IpIntelligenceReport> 
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/ip-intelligence/scheduled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class IpIntelligenceScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(IpIntelligenceScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/ip-intelligence/scheduled-report.
  *
@@ -2100,15 +2733,21 @@ class IpIntelligenceScheduledReport : public ::bigip::model::Typed<IpIntelligenc
     IpIntelligenceScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<IpIntelligenceScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<IpIntelligenceScheduledReportFrequency>> frequency() const {
+        return word_<IpIntelligenceScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -2122,11 +2761,19 @@ class IpIntelligenceScheduledReport : public ::bigip::model::Typed<IpIntelligenc
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -2154,7 +2801,9 @@ class IpLayerReport : public ::bigip::model::Typed<IpLayerReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -2173,6 +2822,20 @@ class IpLayerReport : public ::bigip::model::Typed<IpLayerReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/ip-layer/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class IpLayerScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(IpLayerScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/ip-layer/scheduled-report.
  *
@@ -2188,15 +2851,21 @@ class IpLayerScheduledReport : public ::bigip::model::Typed<IpLayerScheduledRepo
     IpLayerScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<IpLayerScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<IpLayerScheduledReportFrequency>> frequency() const {
+        return word_<IpLayerScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -2210,11 +2879,19 @@ class IpLayerScheduledReport : public ::bigip::model::Typed<IpLayerScheduledRepo
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -2242,7 +2919,9 @@ class LsnPoolReport : public ::bigip::model::Typed<LsnPoolReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -2261,6 +2940,20 @@ class LsnPoolReport : public ::bigip::model::Typed<LsnPoolReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/lsn-pool/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class LsnPoolScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(LsnPoolScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/lsn-pool/scheduled-report.
  *
@@ -2276,15 +2969,21 @@ class LsnPoolScheduledReport : public ::bigip::model::Typed<LsnPoolScheduledRepo
     LsnPoolScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<LsnPoolScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<LsnPoolScheduledReportFrequency>> frequency() const {
+        return word_<LsnPoolScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -2298,11 +2997,19 @@ class LsnPoolScheduledReport : public ::bigip::model::Typed<LsnPoolScheduledRepo
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -2344,9 +3051,11 @@ class MemoryReport : public ::bigip::model::Typed<MemoryReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -2354,9 +3063,9 @@ class MemoryReport : public ::bigip::model::Typed<MemoryReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -2364,6 +3073,20 @@ class MemoryReport : public ::bigip::model::Typed<MemoryReport> {
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/memory/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class MemoryScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(MemoryScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/memory/scheduled-report.
@@ -2380,15 +3103,21 @@ class MemoryScheduledReport : public ::bigip::model::Typed<MemoryScheduledReport
     MemoryScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<MemoryScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<MemoryScheduledReportFrequency>> frequency() const {
+        return word_<MemoryScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -2402,11 +3131,19 @@ class MemoryScheduledReport : public ::bigip::model::Typed<MemoryScheduledReport
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -2434,7 +3171,9 @@ class NetworkReport : public ::bigip::model::Typed<NetworkReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -2453,6 +3192,20 @@ class NetworkReport : public ::bigip::model::Typed<NetworkReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/network/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class NetworkScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(NetworkScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/network/scheduled-report.
  *
@@ -2468,15 +3221,21 @@ class NetworkScheduledReport : public ::bigip::model::Typed<NetworkScheduledRepo
     NetworkScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<NetworkScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<NetworkScheduledReportFrequency>> frequency() const {
+        return word_<NetworkScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -2490,11 +3249,19 @@ class NetworkScheduledReport : public ::bigip::model::Typed<NetworkScheduledRepo
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -2548,7 +3315,9 @@ class PemReport : public ::bigip::model::Typed<PemReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -2567,6 +3336,20 @@ class PemReport : public ::bigip::model::Typed<PemReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/pem/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class PemScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(PemScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/pem/scheduled-report.
  *
@@ -2582,15 +3365,21 @@ class PemScheduledReport : public ::bigip::model::Typed<PemScheduledReport> {
     PemScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PemScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<PemScheduledReportFrequency>> frequency() const {
+        return word_<PemScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -2604,11 +3393,19 @@ class PemScheduledReport : public ::bigip::model::Typed<PemScheduledReport> {
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -2636,7 +3433,9 @@ class PoolTrafficReport : public ::bigip::model::Typed<PoolTrafficReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -2655,6 +3454,21 @@ class PoolTrafficReport : public ::bigip::model::Typed<PoolTrafficReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/pool-traffic/scheduled-report`. A field gives them as a bigip::model::Word.
+ */
+enum class PoolTrafficScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(PoolTrafficScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/pool-traffic/scheduled-report.
  *
@@ -2670,15 +3484,21 @@ class PoolTrafficScheduledReport : public ::bigip::model::Typed<PoolTrafficSched
     PoolTrafficScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoolTrafficScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<PoolTrafficScheduledReportFrequency>> frequency() const {
+        return word_<PoolTrafficScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -2692,11 +3512,19 @@ class PoolTrafficScheduledReport : public ::bigip::model::Typed<PoolTrafficSched
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -2716,7 +3544,9 @@ class PredefinedReport : public ::bigip::model::Typed<PredefinedReport> {
     /** absolute-time-range. */
     ::std::optional<::std::string> absolute_time_range() const { return text_("absolute-time-range"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** drilldown. */
@@ -2742,7 +3572,9 @@ class PredefinedReport : public ::bigip::model::Typed<PredefinedReport> {
     /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** relative-time-range. Default: `0`. */
     ::std::optional<::std::int64_t> relative_time_range() const { return integer_("relative-time-range"); }
     /** request-type. Default: `regular`. */
@@ -2776,7 +3608,9 @@ class ProcCpuReport : public ::bigip::model::Typed<ProcCpuReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -2795,6 +3629,20 @@ class ProcCpuReport : public ::bigip::model::Typed<ProcCpuReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/proc-cpu/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class ProcCpuScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ProcCpuScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/proc-cpu/scheduled-report.
  *
@@ -2810,15 +3658,21 @@ class ProcCpuScheduledReport : public ::bigip::model::Typed<ProcCpuScheduledRepo
     ProcCpuScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProcCpuScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<ProcCpuScheduledReportFrequency>> frequency() const {
+        return word_<ProcCpuScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -2832,11 +3686,19 @@ class ProcCpuScheduledReport : public ::bigip::model::Typed<ProcCpuScheduledRepo
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -2880,7 +3742,9 @@ class ProtocolSecurityHttpReport : public ::bigip::model::Typed<ProtocolSecurity
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -2899,6 +3763,21 @@ class ProtocolSecurityHttpReport : public ::bigip::model::Typed<ProtocolSecurity
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/protocol-security-http/scheduled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProtocolSecurityHttpScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ProtocolSecurityHttpScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/protocol-security-http/scheduled-report.
  *
@@ -2914,15 +3793,21 @@ class ProtocolSecurityHttpScheduledReport : public ::bigip::model::Typed<Protoco
     ProtocolSecurityHttpScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolSecurityHttpScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<ProtocolSecurityHttpScheduledReportFrequency>> frequency() const {
+        return word_<ProtocolSecurityHttpScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -2936,11 +3821,19 @@ class ProtocolSecurityHttpScheduledReport : public ::bigip::model::Typed<Protoco
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -2966,9 +3859,11 @@ class ProtocolSecurityReport : public ::bigip::model::Typed<ProtocolSecurityRepo
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -2976,9 +3871,9 @@ class ProtocolSecurityReport : public ::bigip::model::Typed<ProtocolSecurityRepo
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -2986,6 +3881,21 @@ class ProtocolSecurityReport : public ::bigip::model::Typed<ProtocolSecurityRepo
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/protocol-security/scheduled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProtocolSecurityScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ProtocolSecurityScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/protocol-security/scheduled-report.
@@ -3002,15 +3912,21 @@ class ProtocolSecurityScheduledReport : public ::bigip::model::Typed<ProtocolSec
     ProtocolSecurityScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolSecurityScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<ProtocolSecurityScheduledReportFrequency>> frequency() const {
+        return word_<ProtocolSecurityScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -3024,11 +3940,19 @@ class ProtocolSecurityScheduledReport : public ::bigip::model::Typed<ProtocolSec
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -3054,9 +3978,11 @@ class Report : public ::bigip::model::Typed<Report> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3064,9 +3990,9 @@ class Report : public ::bigip::model::Typed<Report> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -3100,7 +4026,9 @@ class SipDosReport : public ::bigip::model::Typed<SipDosReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3119,6 +4047,20 @@ class SipDosReport : public ::bigip::model::Typed<SipDosReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/sip-dos/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class SipDosScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(SipDosScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/sip-dos/scheduled-report.
  *
@@ -3134,15 +4076,21 @@ class SipDosScheduledReport : public ::bigip::model::Typed<SipDosScheduledReport
     SipDosScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SipDosScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<SipDosScheduledReportFrequency>> frequency() const {
+        return word_<SipDosScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -3156,11 +4104,19 @@ class SipDosScheduledReport : public ::bigip::model::Typed<SipDosScheduledReport
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -3188,7 +4144,9 @@ class SipReport : public ::bigip::model::Typed<SipReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3207,6 +4165,20 @@ class SipReport : public ::bigip::model::Typed<SipReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/sip/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class SipScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(SipScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/sip/scheduled-report.
  *
@@ -3222,15 +4194,21 @@ class SipScheduledReport : public ::bigip::model::Typed<SipScheduledReport> {
     SipScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SipScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<SipScheduledReportFrequency>> frequency() const {
+        return word_<SipScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -3244,11 +4222,19 @@ class SipScheduledReport : public ::bigip::model::Typed<SipScheduledReport> {
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -3267,10 +4253,26 @@ class SslOrchestratorServiceVirtualReport : public ::bigip::model::Typed<SslOrch
         : ::bigip::model::Typed<SslOrchestratorServiceVirtualReport>(::std::move(view), observation) {}
 };
 
+/** The words of `frequency` of `analytics/ssl-orchestrator-service-virtual/scheduled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class SslOrchestratorServiceVirtualScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(SslOrchestratorServiceVirtualScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/ssl-orchestrator-service-virtual/scheduled-report.
  *
- * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: refer.
+ * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: read.
  */
 class SslOrchestratorServiceVirtualScheduledReport
     : public ::bigip::model::Typed<SslOrchestratorServiceVirtualScheduledReport> {
@@ -3278,10 +4280,26 @@ class SslOrchestratorServiceVirtualScheduledReport
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/ssl-orchestrator-service-virtual/scheduled-report";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     SslOrchestratorServiceVirtualScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SslOrchestratorServiceVirtualScheduledReport>(::std::move(view), observation) {}
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    /** first-time. */
+    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** frequency. */
+    ::std::optional<::bigip::model::Word<SslOrchestratorServiceVirtualScheduledReportFrequency>> frequency() const {
+        return word_<SslOrchestratorServiceVirtualScheduledReportFrequency>("frequency");
+    }
+    /** include-total. */
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
+    /** predefined-report-name. */
+    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    /** smtp-config. */
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
 };
 
 /**
@@ -3309,7 +4327,9 @@ class SslOrchestratorReport : public ::bigip::model::Typed<SslOrchestratorReport
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3328,6 +4348,21 @@ class SslOrchestratorReport : public ::bigip::model::Typed<SslOrchestratorReport
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/ssl-orchestrator/scheduled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class SslOrchestratorScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(SslOrchestratorScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/ssl-orchestrator/scheduled-report.
  *
@@ -3343,15 +4378,21 @@ class SslOrchestratorScheduledReport : public ::bigip::model::Typed<SslOrchestra
     SslOrchestratorScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SslOrchestratorScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<SslOrchestratorScheduledReportFrequency>> frequency() const {
+        return word_<SslOrchestratorScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -3365,11 +4406,19 @@ class SslOrchestratorScheduledReport : public ::bigip::model::Typed<SslOrchestra
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -3395,9 +4444,11 @@ class SwgBlockedReport : public ::bigip::model::Typed<SwgBlockedReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3405,9 +4456,9 @@ class SwgBlockedReport : public ::bigip::model::Typed<SwgBlockedReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -3415,6 +4466,20 @@ class SwgBlockedReport : public ::bigip::model::Typed<SwgBlockedReport> {
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/swg-blocked/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class SwgBlockedScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(SwgBlockedScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/swg-blocked/scheduled-report.
@@ -3431,15 +4496,21 @@ class SwgBlockedScheduledReport : public ::bigip::model::Typed<SwgBlockedSchedul
     SwgBlockedScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SwgBlockedScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<SwgBlockedScheduledReportFrequency>> frequency() const {
+        return word_<SwgBlockedScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -3453,11 +4524,19 @@ class SwgBlockedScheduledReport : public ::bigip::model::Typed<SwgBlockedSchedul
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -3483,9 +4562,11 @@ class SwgReport : public ::bigip::model::Typed<SwgReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3493,9 +4574,9 @@ class SwgReport : public ::bigip::model::Typed<SwgReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -3503,6 +4584,20 @@ class SwgReport : public ::bigip::model::Typed<SwgReport> {
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/swg/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class SwgScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(SwgScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/swg/scheduled-report.
@@ -3519,15 +4614,21 @@ class SwgScheduledReport : public ::bigip::model::Typed<SwgScheduledReport> {
     SwgScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SwgScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<SwgScheduledReportFrequency>> frequency() const {
+        return word_<SwgScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -3541,11 +4642,19 @@ class SwgScheduledReport : public ::bigip::model::Typed<SwgScheduledReport> {
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -3571,9 +4680,11 @@ class SystemMonitorReport : public ::bigip::model::Typed<SystemMonitorReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3581,9 +4692,9 @@ class SystemMonitorReport : public ::bigip::model::Typed<SystemMonitorReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -3617,7 +4728,9 @@ class TcpAnalyticsReport : public ::bigip::model::Typed<TcpAnalyticsReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3636,6 +4749,21 @@ class TcpAnalyticsReport : public ::bigip::model::Typed<TcpAnalyticsReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/tcp-analytics/scheduled-report`. A field gives them as a bigip::model::Word.
+ */
+enum class TcpAnalyticsScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(TcpAnalyticsScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/tcp-analytics/scheduled-report.
  *
@@ -3651,15 +4779,21 @@ class TcpAnalyticsScheduledReport : public ::bigip::model::Typed<TcpAnalyticsSch
     TcpAnalyticsScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TcpAnalyticsScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<TcpAnalyticsScheduledReportFrequency>> frequency() const {
+        return word_<TcpAnalyticsScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -3673,11 +4807,19 @@ class TcpAnalyticsScheduledReport : public ::bigip::model::Typed<TcpAnalyticsSch
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -3703,9 +4845,11 @@ class TcpReport : public ::bigip::model::Typed<TcpReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3713,9 +4857,9 @@ class TcpReport : public ::bigip::model::Typed<TcpReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -3723,6 +4867,20 @@ class TcpReport : public ::bigip::model::Typed<TcpReport> {
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/tcp/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class TcpScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(TcpScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/tcp/scheduled-report.
@@ -3739,15 +4897,21 @@ class TcpScheduledReport : public ::bigip::model::Typed<TcpScheduledReport> {
     TcpScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TcpScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<TcpScheduledReportFrequency>> frequency() const {
+        return word_<TcpScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -3761,11 +4925,19 @@ class TcpScheduledReport : public ::bigip::model::Typed<TcpScheduledReport> {
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -3793,7 +4965,9 @@ class TmmDnsZoneReport : public ::bigip::model::Typed<TmmDnsZoneReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3835,9 +5009,11 @@ class TrafficClassificationReport : public ::bigip::model::Typed<TrafficClassifi
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3845,9 +5021,9 @@ class TrafficClassificationReport : public ::bigip::model::Typed<TrafficClassifi
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -3855,6 +5031,21 @@ class TrafficClassificationReport : public ::bigip::model::Typed<TrafficClassifi
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/traffic-classification/scheduled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class TrafficClassificationScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(TrafficClassificationScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/traffic-classification/scheduled-report.
@@ -3871,15 +5062,21 @@ class TrafficClassificationScheduledReport : public ::bigip::model::Typed<Traffi
     TrafficClassificationScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TrafficClassificationScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<TrafficClassificationScheduledReportFrequency>> frequency() const {
+        return word_<TrafficClassificationScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -3893,11 +5090,19 @@ class TrafficClassificationScheduledReport : public ::bigip::model::Typed<Traffi
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -3925,7 +5130,9 @@ class UdpReport : public ::bigip::model::Typed<UdpReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -3944,6 +5151,20 @@ class UdpReport : public ::bigip::model::Typed<UdpReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/udp/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class UdpScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(UdpScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/udp/scheduled-report.
  *
@@ -3959,15 +5180,21 @@ class UdpScheduledReport : public ::bigip::model::Typed<UdpScheduledReport> {
     UdpScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<UdpScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<UdpScheduledReportFrequency>> frequency() const {
+        return word_<UdpScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -3981,27 +5208,43 @@ class UdpScheduledReport : public ::bigip::model::Typed<UdpScheduledReport> {
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
  * analytics/uri-type.
  *
- * Kind `analytics/uri-type`. Access: refer.
+ * Kind `analytics/uri-type`. Access: read.
  */
 class UriType : public ::bigip::model::Typed<UriType> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/uri-type";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     UriType(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<UriType>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** file-extensions. */
+    ::std::optional<::std::vector<::std::string>> file_extensions() const {
+        return list_<::std::string>("file-extensions");
+    }
 };
 
 /**
@@ -4029,7 +5272,9 @@ class VcmpReport : public ::bigip::model::Typed<VcmpReport> {
     /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -4048,6 +5293,20 @@ class VcmpReport : public ::bigip::model::Typed<VcmpReport> {
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
+/** The words of `frequency` of `analytics/vcmp/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class VcmpScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(VcmpScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
+
 /**
  * analytics/vcmp/scheduled-report.
  *
@@ -4063,15 +5322,21 @@ class VcmpScheduledReport : public ::bigip::model::Typed<VcmpScheduledReport> {
     VcmpScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<VcmpScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<VcmpScheduledReportFrequency>> frequency() const {
+        return word_<VcmpScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -4085,11 +5350,19 @@ class VcmpScheduledReport : public ::bigip::model::Typed<VcmpScheduledReport> {
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 /**
@@ -4115,9 +5388,11 @@ class VirtualReport : public ::bigip::model::Typed<VirtualReport> {
     /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
     /** drilldown. */
-    ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
+    ::std::optional<::std::vector<::std::string>> drilldown() const { return list_<::std::string>("drilldown"); }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** format. Default: `csv-aggregated`. */
@@ -4125,9 +5400,9 @@ class VirtualReport : public ::bigip::model::Typed<VirtualReport> {
     /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
     /** measures. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
     /** order-by. */
-    ::std::optional<::std::string> order_by() const { return text_("order-by"); }
+    ::std::optional<::std::vector<::std::string>> order_by() const { return list_<::std::string>("order-by"); }
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
@@ -4135,6 +5410,20 @@ class VirtualReport : public ::bigip::model::Typed<VirtualReport> {
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
+
+/** The words of `frequency` of `analytics/virtual/scheduled-report`. A field gives them as a bigip::model::Word. */
+enum class VirtualScheduledReportFrequency {
+    every_6_hours,  /**< `every-6-hours` */
+    every_12_hours, /**< `every-12-hours` */
+    every_24_hours, /**< `every-24-hours` */
+    every_week,     /**< `every-week` */
+    every_month,    /**< `every-month` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(VirtualScheduledReportFrequency) noexcept {
+    return {{"every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"}};
+}
 
 /**
  * analytics/virtual/scheduled-report.
@@ -4151,15 +5440,21 @@ class VirtualScheduledReport : public ::bigip::model::Typed<VirtualScheduledRepo
     VirtualScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<VirtualScheduledReport>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** email-addresses. */
-    ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
+    ::std::optional<::std::vector<::std::string>> email_addresses() const {
+        return list_<::std::string>("email-addresses");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
-    ::std::optional<::std::string> frequency() const { return text_("frequency"); }
+    ::std::optional<::bigip::model::Word<VirtualScheduledReportFrequency>> frequency() const {
+        return word_<VirtualScheduledReportFrequency>("frequency");
+    }
     /** include-total. Default: `disabled`. */
-    ::std::optional<::std::string> include_total() const { return text_("include-total"); }
+    ::std::optional<bool> include_total() const { return flag_("include-total"); }
     /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
     /** last-run-error-message. */
@@ -4173,11 +5468,19 @@ class VirtualScheduledReport : public ::bigip::model::Typed<VirtualScheduledRepo
     /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** predefined-report-name. */
-    ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
+    ::bigip::model::Link<::bigip::model::analytics::PredefinedReport> predefined_report_name() const {
+        return link_<::bigip::model::analytics::PredefinedReport>("predefined-report-name");
+    }
     /** smtp-config. */
-    ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config");
+    }
+    /** device-group. */
+    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
 };
 
 } // namespace bigip::model::analytics

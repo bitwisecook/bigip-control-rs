@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -40,12 +43,25 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -73,12 +89,23 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -110,12 +137,12 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
     }
 
     /**
-     * allow-self-signed-jwk-cert.
+     * allow-self-signed-jwk-cert. Default: <code>yes</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -126,7 +153,30 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
     }
 
     /**
-     * discovery-interval.
+     * auto-jwt-config-name.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<OauthJwtConfig> autoJwtConfigName() {
+        return autoJwtConfigNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #autoJwtConfigName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<OauthJwtConfig>> autoJwtConfigNameLink() {
+        return readLink("auto-jwt-config-name", OauthJwtConfig.class);
+    }
+
+    /**
+     * discovery-interval. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -137,7 +187,7 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
     }
 
     /**
-     * ignore-expired-cert.
+     * ignore-expired-cert. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -148,7 +198,7 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
     }
 
     /**
-     * introspect.
+     * introspect. Default: <code>undefined</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -170,7 +220,30 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
     }
 
     /**
-     * max-json-nesting-layers.
+     * manual-jwt-config-name.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<OauthJwtConfig> manualJwtConfigName() {
+        return manualJwtConfigNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #manualJwtConfigName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<OauthJwtConfig>> manualJwtConfigNameLink() {
+        return readLink("manual-jwt-config-name", OauthJwtConfig.class);
+    }
+
+    /**
+     * max-json-nesting-layers. Default: <code>8</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -181,7 +254,7 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
     }
 
     /**
-     * max-response-size.
+     * max-response-size. Default: <code>131072</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -203,18 +276,42 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
     }
 
     /**
-     * save-json-payload.
+     * save-json-payload. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> saveJsonPayload() {
-        return readText("save-json-payload");
+    public Optional<Boolean> saveJsonPayload() {
+        return readFlag("save-json-payload");
     }
 
     /**
-     * use-auto-jwt-config.
+     * trusted-ca-bundle.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> trustedCaBundle() {
+        return trustedCaBundleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #trustedCaBundle}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> trustedCaBundleLink() {
+        return readLink(
+                "trusted-ca-bundle", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
+    }
+
+    /**
+     * use-auto-jwt-config. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -233,5 +330,39 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
      */
     public Optional<String> userinfoRequestUri() {
         return readText("userinfo-request-uri");
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        /** <code>f5</code>. */
+        F5("f5"),
+        /** <code>facebook</code>. */
+        FACEBOOK("facebook"),
+        /** <code>google</code>. */
+        GOOGLE("google"),
+        /** <code>ping</code>. */
+        PING("ping"),
+        /** <code>azure-ad</code>. */
+        AZURE_AD("azure-ad"),
+        /** <code>azure-ad-b2c</code>. */
+        AZURE_AD_B2C("azure-ad-b2c"),
+        /** <code>ms-identity-platform2</code>. */
+        MS_IDENTITY_PLATFORM2("ms-identity-platform2"),
+        /** <code>okta</code>. */
+        OKTA("okta"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

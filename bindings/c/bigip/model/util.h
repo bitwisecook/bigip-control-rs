@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_UTIL_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_UTIL_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,189 +14,9 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `util`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `util`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
-
-/**
- * util.
- *
- * Kind `util`. Access: refer.
- */
-typedef struct bigip_util {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util;
-
-/**
- * util/ccmode.
- *
- * Kind `util/ccmode`. Access: refer.
- */
-typedef struct bigip_util_ccmode {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_ccmode;
-
-/**
- * util/clientssl-ciphers.
- *
- * Kind `util/clientssl-ciphers`. Access: refer.
- */
-typedef struct bigip_util_clientssl_ciphers {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_clientssl_ciphers;
-
-/**
- * util/diadb.
- *
- * Kind `util/diadb`. Access: refer.
- */
-typedef struct bigip_util_diadb {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_diadb;
-
-/**
- * util/dnatutil.
- *
- * Kind `util/dnatutil`. Access: refer.
- */
-typedef struct bigip_util_dnatutil {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_dnatutil;
-
-/**
- * util/establish/adfs/trust.
- *
- * Kind `util/establish/adfs/trust`. Access: refer.
- */
-typedef struct bigip_util_establish_adfs_trust {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_establish_adfs_trust;
-
-/**
- * util/finalize/custom/ami.
- *
- * Kind `util/finalize/custom/ami`. Access: refer.
- */
-typedef struct bigip_util_finalize_custom_ami {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_finalize_custom_ami;
-
-/**
- * util/geodb.
- *
- * Kind `util/geodb`. Access: refer.
- */
-typedef struct bigip_util_geodb {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_geodb;
-
-/**
- * util/geoutil.
- *
- * Kind `util/geoutil`. Access: refer.
- */
-typedef struct bigip_util_geoutil {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_geoutil;
-
-/**
- * util/ihealth.
- *
- * Kind `util/ihealth`. Access: refer.
- */
-typedef struct bigip_util_ihealth {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_ihealth;
-
-/**
- * util/ipsecalgdb.
- *
- * Kind `util/ipsecalgdb`. Access: refer.
- */
-typedef struct bigip_util_ipsecalgdb {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_ipsecalgdb;
-
-/**
- * util/lsndb.
- *
- * Kind `util/lsndb`. Access: refer.
- */
-typedef struct bigip_util_lsndb {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_lsndb;
-
-/**
- * util/platform/check.
- *
- * Kind `util/platform/check`. Access: refer.
- */
-typedef struct bigip_util_platform_check {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_platform_check;
-
-/**
- * util/platform/diag.
- *
- * Kind `util/platform/diag`. Access: refer.
- */
-typedef struct bigip_util_platform_diag {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_platform_diag;
-
-/**
- * util/qkcloud.
- *
- * Kind `util/qkcloud`. Access: refer.
- */
-typedef struct bigip_util_qkcloud {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_qkcloud;
-
-/**
- * util/serverssl-ciphers.
- *
- * Kind `util/serverssl-ciphers`. Access: refer.
- */
-typedef struct bigip_util_serverssl_ciphers {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_serverssl_ciphers;
-
-/**
- * util/sipdb.
- *
- * Kind `util/sipdb`. Access: refer.
- */
-typedef struct bigip_util_sipdb {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_sipdb;
-
-/**
- * util/ssh/keyswap.
- *
- * Kind `util/ssh/keyswap`. Access: refer.
- */
-typedef struct bigip_util_ssh_keyswap {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_ssh_keyswap;
-
-/**
- * util/test-monitor.
- *
- * Kind `util/test-monitor`. Access: read.
- */
-typedef struct bigip_util_test_monitor {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_test_monitor;
-
-/**
- * util/verify/encryption.
- *
- * Kind `util/verify/encryption`. Access: refer.
- */
-typedef struct bigip_util_verify_encryption {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_util_verify_encryption;
 
 // util
 
@@ -204,9 +24,21 @@ typedef struct bigip_util_verify_encryption {
 #define BIGIP_UTIL_KIND "util"
 /** The access to `util`: `refer`. */
 #define BIGIP_UTIL_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util`. */
-static inline bool bigip_util_of(const bigip_observation *observation, bigip_util *object) {
-    return bigip_model_of(observation, "util", &object->observation);
+/** True, and the struct, if an object has the kind `util`. */
+static inline bool bigip_util_of(bigip_object any, bigip_util *object) {
+    return bigip_model_of(any, "util", &object->object);
+}
+/** The `util` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of the
+ * only object of its kind is NULL. */
+static inline bigip_got bigip_util_find(const bigip_view *view, const char *name,
+                                        bigip_util *object, bigip_error **error) {
+    return bigip_model_find(view, "util", name, &object->object, error);
+}
+/** The next `util` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_util_next(const bigip_view *view, size_t *cursor, bigip_util *object,
+                                        bigip_error **error) {
+    return bigip_model_next(view, "util", cursor, &object->object, error);
 }
 
 // util/ccmode
@@ -215,10 +47,21 @@ static inline bool bigip_util_of(const bigip_observation *observation, bigip_uti
 #define BIGIP_UTIL_CCMODE_KIND "util/ccmode"
 /** The access to `util/ccmode`: `refer`. */
 #define BIGIP_UTIL_CCMODE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/ccmode`. */
-static inline bool bigip_util_ccmode_of(const bigip_observation *observation,
-                                        bigip_util_ccmode *object) {
-    return bigip_model_of(observation, "util/ccmode", &object->observation);
+/** True, and the struct, if an object has the kind `util/ccmode`. */
+static inline bool bigip_util_ccmode_of(bigip_object any, bigip_util_ccmode *object) {
+    return bigip_model_of(any, "util/ccmode", &object->object);
+}
+/** The `util/ccmode` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of
+ * the only object of its kind is NULL. */
+static inline bigip_got bigip_util_ccmode_find(const bigip_view *view, const char *name,
+                                               bigip_util_ccmode *object, bigip_error **error) {
+    return bigip_model_find(view, "util/ccmode", name, &object->object, error);
+}
+/** The next `util/ccmode` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_util_ccmode_next(const bigip_view *view, size_t *cursor,
+                                               bigip_util_ccmode *object, bigip_error **error) {
+    return bigip_model_next(view, "util/ccmode", cursor, &object->object, error);
 }
 
 // util/clientssl-ciphers
@@ -227,10 +70,24 @@ static inline bool bigip_util_ccmode_of(const bigip_observation *observation,
 #define BIGIP_UTIL_CLIENTSSL_CIPHERS_KIND "util/clientssl-ciphers"
 /** The access to `util/clientssl-ciphers`: `refer`. */
 #define BIGIP_UTIL_CLIENTSSL_CIPHERS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/clientssl-ciphers`. */
-static inline bool bigip_util_clientssl_ciphers_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `util/clientssl-ciphers`. */
+static inline bool bigip_util_clientssl_ciphers_of(bigip_object any,
                                                    bigip_util_clientssl_ciphers *object) {
-    return bigip_model_of(observation, "util/clientssl-ciphers", &object->observation);
+    return bigip_model_of(any, "util/clientssl-ciphers", &object->object);
+}
+/** The `util/clientssl-ciphers` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_clientssl_ciphers_find(const bigip_view *view, const char *name,
+                                                          bigip_util_clientssl_ciphers *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "util/clientssl-ciphers", name, &object->object, error);
+}
+/** The next `util/clientssl-ciphers` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_util_clientssl_ciphers_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_util_clientssl_ciphers *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "util/clientssl-ciphers", cursor, &object->object, error);
 }
 
 // util/diadb
@@ -239,10 +96,21 @@ static inline bool bigip_util_clientssl_ciphers_of(const bigip_observation *obse
 #define BIGIP_UTIL_DIADB_KIND "util/diadb"
 /** The access to `util/diadb`: `refer`. */
 #define BIGIP_UTIL_DIADB_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/diadb`. */
-static inline bool bigip_util_diadb_of(const bigip_observation *observation,
-                                       bigip_util_diadb *object) {
-    return bigip_model_of(observation, "util/diadb", &object->observation);
+/** True, and the struct, if an object has the kind `util/diadb`. */
+static inline bool bigip_util_diadb_of(bigip_object any, bigip_util_diadb *object) {
+    return bigip_model_of(any, "util/diadb", &object->object);
+}
+/** The `util/diadb` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of
+ * the only object of its kind is NULL. */
+static inline bigip_got bigip_util_diadb_find(const bigip_view *view, const char *name,
+                                              bigip_util_diadb *object, bigip_error **error) {
+    return bigip_model_find(view, "util/diadb", name, &object->object, error);
+}
+/** The next `util/diadb` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_util_diadb_next(const bigip_view *view, size_t *cursor,
+                                              bigip_util_diadb *object, bigip_error **error) {
+    return bigip_model_next(view, "util/diadb", cursor, &object->object, error);
 }
 
 // util/dnatutil
@@ -251,10 +119,21 @@ static inline bool bigip_util_diadb_of(const bigip_observation *observation,
 #define BIGIP_UTIL_DNATUTIL_KIND "util/dnatutil"
 /** The access to `util/dnatutil`: `refer`. */
 #define BIGIP_UTIL_DNATUTIL_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/dnatutil`. */
-static inline bool bigip_util_dnatutil_of(const bigip_observation *observation,
-                                          bigip_util_dnatutil *object) {
-    return bigip_model_of(observation, "util/dnatutil", &object->observation);
+/** True, and the struct, if an object has the kind `util/dnatutil`. */
+static inline bool bigip_util_dnatutil_of(bigip_object any, bigip_util_dnatutil *object) {
+    return bigip_model_of(any, "util/dnatutil", &object->object);
+}
+/** The `util/dnatutil` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_dnatutil_find(const bigip_view *view, const char *name,
+                                                 bigip_util_dnatutil *object, bigip_error **error) {
+    return bigip_model_find(view, "util/dnatutil", name, &object->object, error);
+}
+/** The next `util/dnatutil` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_util_dnatutil_next(const bigip_view *view, size_t *cursor,
+                                                 bigip_util_dnatutil *object, bigip_error **error) {
+    return bigip_model_next(view, "util/dnatutil", cursor, &object->object, error);
 }
 
 // util/establish/adfs/trust
@@ -263,10 +142,24 @@ static inline bool bigip_util_dnatutil_of(const bigip_observation *observation,
 #define BIGIP_UTIL_ESTABLISH_ADFS_TRUST_KIND "util/establish/adfs/trust"
 /** The access to `util/establish/adfs/trust`: `refer`. */
 #define BIGIP_UTIL_ESTABLISH_ADFS_TRUST_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/establish/adfs/trust`. */
-static inline bool bigip_util_establish_adfs_trust_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `util/establish/adfs/trust`. */
+static inline bool bigip_util_establish_adfs_trust_of(bigip_object any,
                                                       bigip_util_establish_adfs_trust *object) {
-    return bigip_model_of(observation, "util/establish/adfs/trust", &object->observation);
+    return bigip_model_of(any, "util/establish/adfs/trust", &object->object);
+}
+/** The `util/establish/adfs/trust` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_util_establish_adfs_trust_find(const bigip_view *view, const char *name,
+                                     bigip_util_establish_adfs_trust *object, bigip_error **error) {
+    return bigip_model_find(view, "util/establish/adfs/trust", name, &object->object, error);
+}
+/** The next `util/establish/adfs/trust` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_util_establish_adfs_trust_next(const bigip_view *view, size_t *cursor,
+                                     bigip_util_establish_adfs_trust *object, bigip_error **error) {
+    return bigip_model_next(view, "util/establish/adfs/trust", cursor, &object->object, error);
 }
 
 // util/finalize/custom/ami
@@ -275,10 +168,25 @@ static inline bool bigip_util_establish_adfs_trust_of(const bigip_observation *o
 #define BIGIP_UTIL_FINALIZE_CUSTOM_AMI_KIND "util/finalize/custom/ami"
 /** The access to `util/finalize/custom/ami`: `refer`. */
 #define BIGIP_UTIL_FINALIZE_CUSTOM_AMI_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/finalize/custom/ami`. */
-static inline bool bigip_util_finalize_custom_ami_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `util/finalize/custom/ami`. */
+static inline bool bigip_util_finalize_custom_ami_of(bigip_object any,
                                                      bigip_util_finalize_custom_ami *object) {
-    return bigip_model_of(observation, "util/finalize/custom/ami", &object->observation);
+    return bigip_model_of(any, "util/finalize/custom/ami", &object->object);
+}
+/** The `util/finalize/custom/ami` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_finalize_custom_ami_find(const bigip_view *view,
+                                                            const char *name,
+                                                            bigip_util_finalize_custom_ami *object,
+                                                            bigip_error **error) {
+    return bigip_model_find(view, "util/finalize/custom/ami", name, &object->object, error);
+}
+/** The next `util/finalize/custom/ami` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_util_finalize_custom_ami_next(const bigip_view *view, size_t *cursor,
+                                                            bigip_util_finalize_custom_ami *object,
+                                                            bigip_error **error) {
+    return bigip_model_next(view, "util/finalize/custom/ami", cursor, &object->object, error);
 }
 
 // util/geodb
@@ -287,10 +195,21 @@ static inline bool bigip_util_finalize_custom_ami_of(const bigip_observation *ob
 #define BIGIP_UTIL_GEODB_KIND "util/geodb"
 /** The access to `util/geodb`: `refer`. */
 #define BIGIP_UTIL_GEODB_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/geodb`. */
-static inline bool bigip_util_geodb_of(const bigip_observation *observation,
-                                       bigip_util_geodb *object) {
-    return bigip_model_of(observation, "util/geodb", &object->observation);
+/** True, and the struct, if an object has the kind `util/geodb`. */
+static inline bool bigip_util_geodb_of(bigip_object any, bigip_util_geodb *object) {
+    return bigip_model_of(any, "util/geodb", &object->object);
+}
+/** The `util/geodb` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of
+ * the only object of its kind is NULL. */
+static inline bigip_got bigip_util_geodb_find(const bigip_view *view, const char *name,
+                                              bigip_util_geodb *object, bigip_error **error) {
+    return bigip_model_find(view, "util/geodb", name, &object->object, error);
+}
+/** The next `util/geodb` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_util_geodb_next(const bigip_view *view, size_t *cursor,
+                                              bigip_util_geodb *object, bigip_error **error) {
+    return bigip_model_next(view, "util/geodb", cursor, &object->object, error);
 }
 
 // util/geoutil
@@ -299,10 +218,21 @@ static inline bool bigip_util_geodb_of(const bigip_observation *observation,
 #define BIGIP_UTIL_GEOUTIL_KIND "util/geoutil"
 /** The access to `util/geoutil`: `refer`. */
 #define BIGIP_UTIL_GEOUTIL_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/geoutil`. */
-static inline bool bigip_util_geoutil_of(const bigip_observation *observation,
-                                         bigip_util_geoutil *object) {
-    return bigip_model_of(observation, "util/geoutil", &object->observation);
+/** True, and the struct, if an object has the kind `util/geoutil`. */
+static inline bool bigip_util_geoutil_of(bigip_object any, bigip_util_geoutil *object) {
+    return bigip_model_of(any, "util/geoutil", &object->object);
+}
+/** The `util/geoutil` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_geoutil_find(const bigip_view *view, const char *name,
+                                                bigip_util_geoutil *object, bigip_error **error) {
+    return bigip_model_find(view, "util/geoutil", name, &object->object, error);
+}
+/** The next `util/geoutil` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_util_geoutil_next(const bigip_view *view, size_t *cursor,
+                                                bigip_util_geoutil *object, bigip_error **error) {
+    return bigip_model_next(view, "util/geoutil", cursor, &object->object, error);
 }
 
 // util/ihealth
@@ -311,10 +241,21 @@ static inline bool bigip_util_geoutil_of(const bigip_observation *observation,
 #define BIGIP_UTIL_IHEALTH_KIND "util/ihealth"
 /** The access to `util/ihealth`: `refer`. */
 #define BIGIP_UTIL_IHEALTH_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/ihealth`. */
-static inline bool bigip_util_ihealth_of(const bigip_observation *observation,
-                                         bigip_util_ihealth *object) {
-    return bigip_model_of(observation, "util/ihealth", &object->observation);
+/** True, and the struct, if an object has the kind `util/ihealth`. */
+static inline bool bigip_util_ihealth_of(bigip_object any, bigip_util_ihealth *object) {
+    return bigip_model_of(any, "util/ihealth", &object->object);
+}
+/** The `util/ihealth` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_ihealth_find(const bigip_view *view, const char *name,
+                                                bigip_util_ihealth *object, bigip_error **error) {
+    return bigip_model_find(view, "util/ihealth", name, &object->object, error);
+}
+/** The next `util/ihealth` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_util_ihealth_next(const bigip_view *view, size_t *cursor,
+                                                bigip_util_ihealth *object, bigip_error **error) {
+    return bigip_model_next(view, "util/ihealth", cursor, &object->object, error);
 }
 
 // util/ipsecalgdb
@@ -323,10 +264,23 @@ static inline bool bigip_util_ihealth_of(const bigip_observation *observation,
 #define BIGIP_UTIL_IPSECALGDB_KIND "util/ipsecalgdb"
 /** The access to `util/ipsecalgdb`: `refer`. */
 #define BIGIP_UTIL_IPSECALGDB_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/ipsecalgdb`. */
-static inline bool bigip_util_ipsecalgdb_of(const bigip_observation *observation,
-                                            bigip_util_ipsecalgdb *object) {
-    return bigip_model_of(observation, "util/ipsecalgdb", &object->observation);
+/** True, and the struct, if an object has the kind `util/ipsecalgdb`. */
+static inline bool bigip_util_ipsecalgdb_of(bigip_object any, bigip_util_ipsecalgdb *object) {
+    return bigip_model_of(any, "util/ipsecalgdb", &object->object);
+}
+/** The `util/ipsecalgdb` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_ipsecalgdb_find(const bigip_view *view, const char *name,
+                                                   bigip_util_ipsecalgdb *object,
+                                                   bigip_error **error) {
+    return bigip_model_find(view, "util/ipsecalgdb", name, &object->object, error);
+}
+/** The next `util/ipsecalgdb` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_util_ipsecalgdb_next(const bigip_view *view, size_t *cursor,
+                                                   bigip_util_ipsecalgdb *object,
+                                                   bigip_error **error) {
+    return bigip_model_next(view, "util/ipsecalgdb", cursor, &object->object, error);
 }
 
 // util/lsndb
@@ -335,10 +289,21 @@ static inline bool bigip_util_ipsecalgdb_of(const bigip_observation *observation
 #define BIGIP_UTIL_LSNDB_KIND "util/lsndb"
 /** The access to `util/lsndb`: `refer`. */
 #define BIGIP_UTIL_LSNDB_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/lsndb`. */
-static inline bool bigip_util_lsndb_of(const bigip_observation *observation,
-                                       bigip_util_lsndb *object) {
-    return bigip_model_of(observation, "util/lsndb", &object->observation);
+/** True, and the struct, if an object has the kind `util/lsndb`. */
+static inline bool bigip_util_lsndb_of(bigip_object any, bigip_util_lsndb *object) {
+    return bigip_model_of(any, "util/lsndb", &object->object);
+}
+/** The `util/lsndb` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of
+ * the only object of its kind is NULL. */
+static inline bigip_got bigip_util_lsndb_find(const bigip_view *view, const char *name,
+                                              bigip_util_lsndb *object, bigip_error **error) {
+    return bigip_model_find(view, "util/lsndb", name, &object->object, error);
+}
+/** The next `util/lsndb` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_util_lsndb_next(const bigip_view *view, size_t *cursor,
+                                              bigip_util_lsndb *object, bigip_error **error) {
+    return bigip_model_next(view, "util/lsndb", cursor, &object->object, error);
 }
 
 // util/platform/check
@@ -347,10 +312,24 @@ static inline bool bigip_util_lsndb_of(const bigip_observation *observation,
 #define BIGIP_UTIL_PLATFORM_CHECK_KIND "util/platform/check"
 /** The access to `util/platform/check`: `refer`. */
 #define BIGIP_UTIL_PLATFORM_CHECK_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/platform/check`. */
-static inline bool bigip_util_platform_check_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `util/platform/check`. */
+static inline bool bigip_util_platform_check_of(bigip_object any,
                                                 bigip_util_platform_check *object) {
-    return bigip_model_of(observation, "util/platform/check", &object->observation);
+    return bigip_model_of(any, "util/platform/check", &object->object);
+}
+/** The `util/platform/check` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_platform_check_find(const bigip_view *view, const char *name,
+                                                       bigip_util_platform_check *object,
+                                                       bigip_error **error) {
+    return bigip_model_find(view, "util/platform/check", name, &object->object, error);
+}
+/** The next `util/platform/check` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_util_platform_check_next(const bigip_view *view, size_t *cursor,
+                                                       bigip_util_platform_check *object,
+                                                       bigip_error **error) {
+    return bigip_model_next(view, "util/platform/check", cursor, &object->object, error);
 }
 
 // util/platform/diag
@@ -359,10 +338,23 @@ static inline bool bigip_util_platform_check_of(const bigip_observation *observa
 #define BIGIP_UTIL_PLATFORM_DIAG_KIND "util/platform/diag"
 /** The access to `util/platform/diag`: `refer`. */
 #define BIGIP_UTIL_PLATFORM_DIAG_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/platform/diag`. */
-static inline bool bigip_util_platform_diag_of(const bigip_observation *observation,
-                                               bigip_util_platform_diag *object) {
-    return bigip_model_of(observation, "util/platform/diag", &object->observation);
+/** True, and the struct, if an object has the kind `util/platform/diag`. */
+static inline bool bigip_util_platform_diag_of(bigip_object any, bigip_util_platform_diag *object) {
+    return bigip_model_of(any, "util/platform/diag", &object->object);
+}
+/** The `util/platform/diag` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_platform_diag_find(const bigip_view *view, const char *name,
+                                                      bigip_util_platform_diag *object,
+                                                      bigip_error **error) {
+    return bigip_model_find(view, "util/platform/diag", name, &object->object, error);
+}
+/** The next `util/platform/diag` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_util_platform_diag_next(const bigip_view *view, size_t *cursor,
+                                                      bigip_util_platform_diag *object,
+                                                      bigip_error **error) {
+    return bigip_model_next(view, "util/platform/diag", cursor, &object->object, error);
 }
 
 // util/qkcloud
@@ -371,10 +363,21 @@ static inline bool bigip_util_platform_diag_of(const bigip_observation *observat
 #define BIGIP_UTIL_QKCLOUD_KIND "util/qkcloud"
 /** The access to `util/qkcloud`: `refer`. */
 #define BIGIP_UTIL_QKCLOUD_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/qkcloud`. */
-static inline bool bigip_util_qkcloud_of(const bigip_observation *observation,
-                                         bigip_util_qkcloud *object) {
-    return bigip_model_of(observation, "util/qkcloud", &object->observation);
+/** True, and the struct, if an object has the kind `util/qkcloud`. */
+static inline bool bigip_util_qkcloud_of(bigip_object any, bigip_util_qkcloud *object) {
+    return bigip_model_of(any, "util/qkcloud", &object->object);
+}
+/** The `util/qkcloud` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_qkcloud_find(const bigip_view *view, const char *name,
+                                                bigip_util_qkcloud *object, bigip_error **error) {
+    return bigip_model_find(view, "util/qkcloud", name, &object->object, error);
+}
+/** The next `util/qkcloud` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_util_qkcloud_next(const bigip_view *view, size_t *cursor,
+                                                bigip_util_qkcloud *object, bigip_error **error) {
+    return bigip_model_next(view, "util/qkcloud", cursor, &object->object, error);
 }
 
 // util/serverssl-ciphers
@@ -383,10 +386,24 @@ static inline bool bigip_util_qkcloud_of(const bigip_observation *observation,
 #define BIGIP_UTIL_SERVERSSL_CIPHERS_KIND "util/serverssl-ciphers"
 /** The access to `util/serverssl-ciphers`: `refer`. */
 #define BIGIP_UTIL_SERVERSSL_CIPHERS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/serverssl-ciphers`. */
-static inline bool bigip_util_serverssl_ciphers_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `util/serverssl-ciphers`. */
+static inline bool bigip_util_serverssl_ciphers_of(bigip_object any,
                                                    bigip_util_serverssl_ciphers *object) {
-    return bigip_model_of(observation, "util/serverssl-ciphers", &object->observation);
+    return bigip_model_of(any, "util/serverssl-ciphers", &object->object);
+}
+/** The `util/serverssl-ciphers` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_serverssl_ciphers_find(const bigip_view *view, const char *name,
+                                                          bigip_util_serverssl_ciphers *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "util/serverssl-ciphers", name, &object->object, error);
+}
+/** The next `util/serverssl-ciphers` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_util_serverssl_ciphers_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_util_serverssl_ciphers *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "util/serverssl-ciphers", cursor, &object->object, error);
 }
 
 // util/sipdb
@@ -395,10 +412,21 @@ static inline bool bigip_util_serverssl_ciphers_of(const bigip_observation *obse
 #define BIGIP_UTIL_SIPDB_KIND "util/sipdb"
 /** The access to `util/sipdb`: `refer`. */
 #define BIGIP_UTIL_SIPDB_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/sipdb`. */
-static inline bool bigip_util_sipdb_of(const bigip_observation *observation,
-                                       bigip_util_sipdb *object) {
-    return bigip_model_of(observation, "util/sipdb", &object->observation);
+/** True, and the struct, if an object has the kind `util/sipdb`. */
+static inline bool bigip_util_sipdb_of(bigip_object any, bigip_util_sipdb *object) {
+    return bigip_model_of(any, "util/sipdb", &object->object);
+}
+/** The `util/sipdb` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of
+ * the only object of its kind is NULL. */
+static inline bigip_got bigip_util_sipdb_find(const bigip_view *view, const char *name,
+                                              bigip_util_sipdb *object, bigip_error **error) {
+    return bigip_model_find(view, "util/sipdb", name, &object->object, error);
+}
+/** The next `util/sipdb` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_util_sipdb_next(const bigip_view *view, size_t *cursor,
+                                              bigip_util_sipdb *object, bigip_error **error) {
+    return bigip_model_next(view, "util/sipdb", cursor, &object->object, error);
 }
 
 // util/ssh/keyswap
@@ -407,10 +435,23 @@ static inline bool bigip_util_sipdb_of(const bigip_observation *observation,
 #define BIGIP_UTIL_SSH_KEYSWAP_KIND "util/ssh/keyswap"
 /** The access to `util/ssh/keyswap`: `refer`. */
 #define BIGIP_UTIL_SSH_KEYSWAP_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/ssh/keyswap`. */
-static inline bool bigip_util_ssh_keyswap_of(const bigip_observation *observation,
-                                             bigip_util_ssh_keyswap *object) {
-    return bigip_model_of(observation, "util/ssh/keyswap", &object->observation);
+/** True, and the struct, if an object has the kind `util/ssh/keyswap`. */
+static inline bool bigip_util_ssh_keyswap_of(bigip_object any, bigip_util_ssh_keyswap *object) {
+    return bigip_model_of(any, "util/ssh/keyswap", &object->object);
+}
+/** The `util/ssh/keyswap` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_ssh_keyswap_find(const bigip_view *view, const char *name,
+                                                    bigip_util_ssh_keyswap *object,
+                                                    bigip_error **error) {
+    return bigip_model_find(view, "util/ssh/keyswap", name, &object->object, error);
+}
+/** The next `util/ssh/keyswap` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_util_ssh_keyswap_next(const bigip_view *view, size_t *cursor,
+                                                    bigip_util_ssh_keyswap *object,
+                                                    bigip_error **error) {
+    return bigip_model_next(view, "util/ssh/keyswap", cursor, &object->object, error);
 }
 
 // util/test-monitor
@@ -419,20 +460,34 @@ static inline bool bigip_util_ssh_keyswap_of(const bigip_observation *observatio
 #define BIGIP_UTIL_TEST_MONITOR_KIND "util/test-monitor"
 /** The access to `util/test-monitor`: `read`. */
 #define BIGIP_UTIL_TEST_MONITOR_ACCESS "read"
-/** True, and the object, if the observation has the kind `util/test-monitor`. */
-static inline bool bigip_util_test_monitor_of(const bigip_observation *observation,
-                                              bigip_util_test_monitor *object) {
-    return bigip_model_of(observation, "util/test-monitor", &object->observation);
+/** True, and the struct, if an object has the kind `util/test-monitor`. */
+static inline bool bigip_util_test_monitor_of(bigip_object any, bigip_util_test_monitor *object) {
+    return bigip_model_of(any, "util/test-monitor", &object->object);
+}
+/** The `util/test-monitor` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_test_monitor_find(const bigip_view *view, const char *name,
+                                                     bigip_util_test_monitor *object,
+                                                     bigip_error **error) {
+    return bigip_model_find(view, "util/test-monitor", name, &object->object, error);
+}
+/** The next `util/test-monitor` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_util_test_monitor_next(const bigip_view *view, size_t *cursor,
+                                                     bigip_util_test_monitor *object,
+                                                     bigip_error **error) {
+    return bigip_model_next(view, "util/test-monitor", cursor, &object->object, error);
 }
 /** address. */
 static inline bigip_got bigip_util_test_monitor_get_address(bigip_util_test_monitor object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "address", value);
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "address", value, error);
 }
 /** port. */
 static inline bigip_got bigip_util_test_monitor_get_port(bigip_util_test_monitor object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "port", value);
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "port", value, error);
 }
 
 // util/verify/encryption
@@ -441,10 +496,24 @@ static inline bigip_got bigip_util_test_monitor_get_port(bigip_util_test_monitor
 #define BIGIP_UTIL_VERIFY_ENCRYPTION_KIND "util/verify/encryption"
 /** The access to `util/verify/encryption`: `refer`. */
 #define BIGIP_UTIL_VERIFY_ENCRYPTION_ACCESS "refer"
-/** True, and the object, if the observation has the kind `util/verify/encryption`. */
-static inline bool bigip_util_verify_encryption_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `util/verify/encryption`. */
+static inline bool bigip_util_verify_encryption_of(bigip_object any,
                                                    bigip_util_verify_encryption *object) {
-    return bigip_model_of(observation, "util/verify/encryption", &object->observation);
+    return bigip_model_of(any, "util/verify/encryption", &object->object);
+}
+/** The `util/verify/encryption` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_util_verify_encryption_find(const bigip_view *view, const char *name,
+                                                          bigip_util_verify_encryption *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "util/verify/encryption", name, &object->object, error);
+}
+/** The next `util/verify/encryption` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_util_verify_encryption_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_util_verify_encryption *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "util/verify/encryption", cursor, &object->object, error);
 }
 
 #ifdef __cplusplus

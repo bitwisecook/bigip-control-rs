@@ -11,8 +11,12 @@
 package io.github.bitwisecook.bigip.kotlin.model.wam
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.NumberOrWord
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.wam.AdPolicy
 import io.github.bitwisecook.bigip.model.wam.Application
+import io.github.bitwisecook.bigip.model.wam.DomainList
 import io.github.bitwisecook.bigip.model.wam.ObjectType
 import io.github.bitwisecook.bigip.model.wam.Policy
 import io.github.bitwisecook.bigip.model.wam.PolicyNodes
@@ -30,31 +34,43 @@ import io.github.bitwisecook.bigip.model.wam.ResourceUrl
 import io.github.bitwisecook.bigip.model.wam.RoiStatistics
 
 /** ad-insertion-order. Default: `sequential`. */
-val AdPolicy.adInsertionOrder: String?
+val AdPolicy.adInsertionOrder: AdPolicy.AdInsertionOrder?
     get() = adInsertionOrder().orElse(null)
 
 /** app-service. */
-val AdPolicy.appService: String?
+val AdPolicy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AdPolicy.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val AdPolicy.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val AdPolicy.tmPartition: String?
+val AdPolicy.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val AdPolicy.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** app-service. */
-val Application.appService: String?
+val Application.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Application.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** code. */
 val Application.code: String?
     get() = code().orElse(null)
 
 /** collect-roi-statistics. Default: `disabled`. */
-val Application.collectRoiStatistics: String?
+val Application.collectRoiStatistics: Boolean?
     get() = collectRoiStatistics().orElse(null)
 
 /** content-expiration-time. */
@@ -82,19 +98,23 @@ val Application.ibrPrefix: String?
     get() = ibrPrefix().orElse(null)
 
 /** info-header. Default: `none`. */
-val Application.infoHeader: String?
+val Application.infoHeader: Application.InfoHeader?
     get() = infoHeader().orElse(null)
 
 /** multibox. Default: `disabled`. */
-val Application.multibox: String?
+val Application.multibox: Application.Multibox?
     get() = multibox().orElse(null)
 
 /** tm-partition. */
-val Application.tmPartition: String?
+val Application.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val Application.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** perf-monitor. */
-val Application.perfMonitor: String?
+val Application.perfMonitor: Boolean?
     get() = perfMonitor().orElse(null)
 
 /** perf-monitor-data-retention-period. Default: `30`. */
@@ -110,15 +130,15 @@ val Application.predefined: String?
     get() = predefined().orElse(null)
 
 /** roi-report-collect-statistics. */
-val Application.roiReportCollectStatistics: String?
+val Application.roiReportCollectStatistics: List<Application.RoiReportCollectStatistics>?
     get() = roiReportCollectStatistics().orElse(null)
 
 /** roi-report-email-addresses. */
-val Application.roiReportEmailAddresses: String?
+val Application.roiReportEmailAddresses: List<String>?
     get() = roiReportEmailAddresses().orElse(null)
 
 /** roi-report-frequency. Default: `every-month`. */
-val Application.roiReportFrequency: String?
+val Application.roiReportFrequency: Application.RoiReportFrequency?
     get() = roiReportFrequency().orElse(null)
 
 /** roi-report-name. Default: `wam_roi_report`. */
@@ -134,19 +154,39 @@ val Application.roiReportSmtpConfig: String?
     get() = roiReportSmtpConfig().orElse(null)
 
 /** send-metadata. Default: `always`. */
-val Application.sendMetadata: String?
+val Application.sendMetadata: Application.SendMetadata?
     get() = sendMetadata().orElse(null)
 
 /** app-service. */
-val ObjectType.appService: String?
+val DomainList.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DomainList.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val DomainList.description: String?
+    get() = description().orElse(null)
+
+/** domains. */
+val DomainList.domains: List<String>?
+    get() = domains().orElse(null)
+
+/** app-service. */
+val ObjectType.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ObjectType.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** code. */
 val ObjectType.code: String?
     get() = code().orElse(null)
 
 /** compression. */
-val ObjectType.compression: String?
+val ObjectType.compression: ObjectType.Compression?
     get() = compression().orElse(null)
 
 /** description. */
@@ -158,24 +198,32 @@ val ObjectType.group: String?
     get() = group().orElse(null)
 
 /** tm-partition. */
-val ObjectType.tmPartition: String?
+val ObjectType.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ObjectType.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** predefined. Default: `no`. */
 val ObjectType.predefined: String?
     get() = predefined().orElse(null)
 
 /** symmetric-compression. */
-val ObjectType.symmetricCompression: String?
+val ObjectType.symmetricCompression: Boolean?
     get() = symmetricCompression().orElse(null)
 
 /** app-service. */
-val Policy.appService: String?
+val Policy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Policy.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** code. */
-val Policy.code: String?
-    get() = code().orElse(null)
+val Policy.code: Long?
+    get() = code().orNull()
 
 /** copy-from. */
 val Policy.copyFrom: String?
@@ -190,8 +238,12 @@ val Policy.hints: String?
     get() = hints().orElse(null)
 
 /** tm-partition. */
-val Policy.tmPartition: String?
+val Policy.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val Policy.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** predefined. Default: `no`. */
 val Policy.predefined: String?
@@ -241,16 +293,393 @@ val PolicyNodes.substitutions: String?
 val PolicyNodes.variation: String?
     get() = variation().orElse(null)
 
+/** always-proxy. */
+val PolicyNodes.alwaysProxy: Boolean?
+    get() = alwaysProxy().orElse(null)
+
+/** app-service. */
+val PolicyNodes.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodes.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** arg-alias. */
+val PolicyNodes.argAlias: String?
+    get() = argAlias().orElse(null)
+
+/** arg-direction. */
+val PolicyNodes.argDirection: PolicyNodes.ArgDirection?
+    get() = argDirection().orElse(null)
+
+/** arg-name. */
+val PolicyNodes.argName: String?
+    get() = argName().orElse(null)
+
+/** arg-ordinal. */
+val PolicyNodes.argOrdinal: String?
+    get() = argOrdinal().orElse(null)
+
+/** assembly-compression. */
+val PolicyNodes.assemblyCompression: ValueOrText<PolicyNodes.AssemblyCompression>?
+    get() = assemblyCompression().orElse(null)
+
+/** assembly-compression-ows. */
+val PolicyNodes.assemblyCompressionOws: ValueOrText<PolicyNodes.AssemblyCompressionOws>?
+    get() = assemblyCompressionOws().orElse(null)
+
+/** assembly-concatenation. */
+val PolicyNodes.assemblyConcatenation: ValueOrText<PolicyNodes.AssemblyConcatenation>?
+    get() = assemblyConcatenation().orElse(null)
+
+/** assembly-concatenation-sets. */
+val PolicyNodes.assemblyConcatenationSets: String?
+    get() = assemblyConcatenationSets().orElse(null)
+
+/** assembly-css-inlining. */
+val PolicyNodes.assemblyCssInlining: ValueOrText<PolicyNodes.AssemblyCssInlining>?
+    get() = assemblyCssInlining().orElse(null)
+
+/** assembly-css-inlining-urls. */
+val PolicyNodes.assemblyCssInliningUrls: String?
+    get() = assemblyCssInliningUrls().orElse(null)
+
+/** assembly-css-reorder. */
+val PolicyNodes.assemblyCssReorder: ValueOrText<PolicyNodes.AssemblyCssReorder>?
+    get() = assemblyCssReorder().orElse(null)
+
+/** assembly-css-reorder-cache-size. */
+val PolicyNodes.assemblyCssReorderCacheSize: Long?
+    get() = assemblyCssReorderCacheSize().orNull()
+
+/** assembly-css-reorder-urls. */
+val PolicyNodes.assemblyCssReorderUrls: String?
+    get() = assemblyCssReorderUrls().orElse(null)
+
+/** assembly-dns-prefetch. */
+val PolicyNodes.assemblyDnsPrefetch: ValueOrText<PolicyNodes.AssemblyDnsPrefetch>?
+    get() = assemblyDnsPrefetch().orElse(null)
+
+/** assembly-dns-prefetch-domain-lists. */
+val PolicyNodes.assemblyDnsPrefetchDomainLists: List<String>?
+    get() = assemblyDnsPrefetchDomainLists().orElse(null)
+
+/** assembly-dns-prefetch-https-automatic. */
+val PolicyNodes.assemblyDnsPrefetchHttpsAutomatic:
+    ValueOrText<PolicyNodes.AssemblyDnsPrefetchHttpsAutomatic>?
+    get() = assemblyDnsPrefetchHttpsAutomatic().orElse(null)
+
+/** assembly-dns-prefetch-https-enable. */
+val PolicyNodes.assemblyDnsPrefetchHttpsEnable:
+    ValueOrText<PolicyNodes.AssemblyDnsPrefetchHttpsEnable>?
+    get() = assemblyDnsPrefetchHttpsEnable().orElse(null)
+
+/** assembly-ibr. */
+val PolicyNodes.assemblyIbr: PolicyNodes.AssemblyIbr?
+    get() = assemblyIbr().orElse(null)
+
+/** assembly-icc-css-inlining-max-size. */
+val PolicyNodes.assemblyIccCssInliningMaxSize: Long?
+    get() = assemblyIccCssInliningMaxSize().orNull()
+
+/** assembly-icc-force. */
+val PolicyNodes.assemblyIccForce: ValueOrText<PolicyNodes.AssemblyIccForce>?
+    get() = assemblyIccForce().orElse(null)
+
+/** assembly-icc-image-max-size. */
+val PolicyNodes.assemblyIccImageMaxSize: Long?
+    get() = assemblyIccImageMaxSize().orNull()
+
+/** assembly-icc-js-inlining-max-size. */
+val PolicyNodes.assemblyIccJsInliningMaxSize: Long?
+    get() = assemblyIccJsInliningMaxSize().orNull()
+
+/** assembly-icc-max-num-urls. */
+val PolicyNodes.assemblyIccMaxNumUrls: Long?
+    get() = assemblyIccMaxNumUrls().orNull()
+
+/** assembly-icc-min-client-expiry. */
+val PolicyNodes.assemblyIccMinClientExpiry: Long?
+    get() = assemblyIccMinClientExpiry().orNull()
+
+/** assembly-image-inlining. */
+val PolicyNodes.assemblyImageInlining: ValueOrText<PolicyNodes.AssemblyImageInlining>?
+    get() = assemblyImageInlining().orElse(null)
+
+/** assembly-image-inlining-max-size. */
+val PolicyNodes.assemblyImageInliningMaxSize: Long?
+    get() = assemblyImageInliningMaxSize().orNull()
+
+/** assembly-image-inlining-urls. */
+val PolicyNodes.assemblyImageInliningUrls: String?
+    get() = assemblyImageInliningUrls().orElse(null)
+
+/** assembly-intelligent-client-cache. */
+val PolicyNodes.assemblyIntelligentClientCache:
+    ValueOrText<PolicyNodes.AssemblyIntelligentClientCache>?
+    get() = assemblyIntelligentClientCache().orElse(null)
+
+/** assembly-js-inlining. */
+val PolicyNodes.assemblyJsInlining: ValueOrText<PolicyNodes.AssemblyJsInlining>?
+    get() = assemblyJsInlining().orElse(null)
+
+/** assembly-js-inlining-urls. */
+val PolicyNodes.assemblyJsInliningUrls: String?
+    get() = assemblyJsInliningUrls().orElse(null)
+
+/** assembly-js-reorder. */
+val PolicyNodes.assemblyJsReorder: ValueOrText<PolicyNodes.AssemblyJsReorder>?
+    get() = assemblyJsReorder().orElse(null)
+
+/** assembly-js-reorder-cache-size. */
+val PolicyNodes.assemblyJsReorderCacheSize: Long?
+    get() = assemblyJsReorderCacheSize().orNull()
+
+/** assembly-js-reorder-urls. */
+val PolicyNodes.assemblyJsReorderUrls: String?
+    get() = assemblyJsReorderUrls().orElse(null)
+
+/** assembly-minification. */
+val PolicyNodes.assemblyMinification: ValueOrText<PolicyNodes.AssemblyMinification>?
+    get() = assemblyMinification().orElse(null)
+
+/** assembly-multiconnect. */
+val PolicyNodes.assemblyMulticonnect: PolicyNodes.AssemblyMulticonnect?
+    get() = assemblyMulticonnect().orElse(null)
+
+/** assembly-on-proxies. */
+val PolicyNodes.assemblyOnProxies: ValueOrText<PolicyNodes.AssemblyOnProxies>?
+    get() = assemblyOnProxies().orElse(null)
+
+/** assembly-pdf-linearization. */
+val PolicyNodes.assemblyPdfLinearization: ValueOrText<PolicyNodes.AssemblyPdfLinearization>?
+    get() = assemblyPdfLinearization().orElse(null)
+
+/** cache-complete-only. */
+val PolicyNodes.cacheCompleteOnly: ValueOrText<PolicyNodes.CacheCompleteOnly>?
+    get() = cacheCompleteOnly().orElse(null)
+
+/** cache-first-hit. */
+val PolicyNodes.cacheFirstHit: Boolean?
+    get() = cacheFirstHit().orElse(null)
+
+/** cache-mode. */
+val PolicyNodes.cacheMode: PolicyNodes.CacheMode?
+    get() = cacheMode().orElse(null)
+
+/** cache-priority. */
+val PolicyNodes.cachePriority: PolicyNodes.CachePriority?
+    get() = cachePriority().orElse(null)
+
+/** cache-stand-in-period. */
+val PolicyNodes.cacheStandInPeriod: Long?
+    get() = cacheStandInPeriod().orNull()
+
+/** code. */
+val PolicyNodes.code: Long?
+    get() = code().orNull()
+
+/** coherency. */
+val PolicyNodes.coherency: PolicyNodes.Coherency?
+    get() = coherency().orElse(null)
+
+/** defaults-from. */
+val PolicyNodes.defaultsFrom: PolicyNodes?
+    get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val PolicyNodes.defaultsFromLink: Link<PolicyNodes>?
+    get() = defaultsFromLink().orElse(null)
+
+/** description. */
+val PolicyNodes.description: String?
+    get() = description().orElse(null)
+
+/** factor. */
+val PolicyNodes.factor: PolicyNodes.Factor?
+    get() = factor().orElse(null)
+
+/** jpeg-progressive-encoding. */
+val PolicyNodes.jpegProgressiveEncoding: Boolean?
+    get() = jpegProgressiveEncoding().orElse(null)
+
+/** jpeg-quality. */
+val PolicyNodes.jpegQuality: Long?
+    get() = jpegQuality().orNull()
+
+/** jpeg-quality-is-relative. */
+val PolicyNodes.jpegQualityIsRelative: Boolean?
+    get() = jpegQualityIsRelative().orElse(null)
+
+/** jpeg-strip-exif. */
+val PolicyNodes.jpegStripExif: PolicyNodes.JpegStripExif?
+    get() = jpegStripExif().orElse(null)
+
+/** jpeg-strip-keeps-copyright. */
+val PolicyNodes.jpegStripKeepsCopyright: Boolean?
+    get() = jpegStripKeepsCopyright().orElse(null)
+
+/** jpegxr-quality. */
+val PolicyNodes.jpegxrQuality: Long?
+    get() = jpegxrQuality().orNull()
+
+/** lifetime-cache-control-extensions. */
+val PolicyNodes.lifetimeCacheControlExtensions: List<String>?
+    get() = lifetimeCacheControlExtensions().orElse(null)
+
+/** lifetime-cache-max-age. */
+val PolicyNodes.lifetimeCacheMaxAge: Long?
+    get() = lifetimeCacheMaxAge().orNull()
+
+/** lifetime-honor-ows. */
+val PolicyNodes.lifetimeHonorOws: Boolean?
+    get() = lifetimeHonorOws().orElse(null)
+
+/** lifetime-honor-ows-values. */
+val PolicyNodes.lifetimeHonorOwsValues: List<ValueOrText<PolicyNodes.LifetimeHonorOwsValues>>?
+    get() = lifetimeHonorOwsValues().orElse(null)
+
+/** lifetime-honor-request. */
+val PolicyNodes.lifetimeHonorRequest: Boolean?
+    get() = lifetimeHonorRequest().orElse(null)
+
+/** lifetime-honor-request-values. */
+val PolicyNodes.lifetimeHonorRequestValues: List<PolicyNodes.LifetimeHonorRequestValues>?
+    get() = lifetimeHonorRequestValues().orElse(null)
+
+/** lifetime-http-heuristic. */
+val PolicyNodes.lifetimeHttpHeuristic: String?
+    get() = lifetimeHttpHeuristic().orElse(null)
+
+/** lifetime-insert-no-cache. */
+val PolicyNodes.lifetimeInsertNoCache: Boolean?
+    get() = lifetimeInsertNoCache().orElse(null)
+
+/** lifetime-preserve-response. */
+val PolicyNodes.lifetimePreserveResponse: Boolean?
+    get() = lifetimePreserveResponse().orElse(null)
+
+/** lifetime-preserve-response-values. */
+val PolicyNodes.lifetimePreserveResponseValues:
+    List<ValueOrText<PolicyNodes.LifetimePreserveResponseValues>>?
+    get() = lifetimePreserveResponseValues().orElse(null)
+
+/** lifetime-response-max-age. */
+val PolicyNodes.lifetimeResponseMaxAge: Long?
+    get() = lifetimeResponseMaxAge().orNull()
+
+/** lifetime-response-s-maxage. */
+val PolicyNodes.lifetimeResponseSMaxage: Long?
+    get() = lifetimeResponseSMaxage().orNull()
+
+/** lifetime-stand-in-codes. */
+val PolicyNodes.lifetimeStandInCodes: List<String>?
+    get() = lifetimeStandInCodes().orElse(null)
+
+/** lifetime-use-heuristic. */
+val PolicyNodes.lifetimeUseHeuristic: Boolean?
+    get() = lifetimeUseHeuristic().orElse(null)
+
+/** none. */
+val PolicyNodes.none: PolicyNodes.None?
+    get() = none().orElse(null)
+
+/** object-max-size. */
+val PolicyNodes.objectMaxSize: NumberOrWord?
+    get() = objectMaxSize().orElse(null)
+
+/** object-min-size. */
+val PolicyNodes.objectMinSize: NumberOrWord?
+    get() = objectMinSize().orElse(null)
+
+/** optimize-for-client. */
+val PolicyNodes.optimizeForClient: Boolean?
+    get() = optimizeForClient().orElse(null)
+
+/** optimize-image. */
+val PolicyNodes.optimizeImage: PolicyNodes.OptimizeImage?
+    get() = optimizeImage().orElse(null)
+
+/** options. */
+val PolicyNodes.options: List<PolicyNodes.Options>?
+    get() = options().orElse(null)
+
+/** order. */
+val PolicyNodes.order: Long?
+    get() = order().orNull()
+
+/** png-256-colors. */
+val PolicyNodes.png256Colors: Boolean?
+    get() = png256Colors().orElse(null)
+
+/** request-queueing. */
+val PolicyNodes.requestQueueing: ValueOrText<PolicyNodes.RequestQueueing>?
+    get() = requestQueueing().orElse(null)
+
+/** response-codes-cached. */
+val PolicyNodes.responseCodesCached: List<String>?
+    get() = responseCodesCached().orElse(null)
+
+/** value-case-sensitive. */
+val PolicyNodes.valueCaseSensitive: Boolean?
+    get() = valueCaseSensitive().orElse(null)
+
+/** video-acceleration-ad-policy. */
+val PolicyNodes.videoAccelerationAdPolicy: String?
+    get() = videoAccelerationAdPolicy().orElse(null)
+
+/** video-optimization-ad-frequency. */
+val PolicyNodes.videoOptimizationAdFrequency: Long?
+    get() = videoOptimizationAdFrequency().orNull()
+
+/** video-optimization-fast-start. */
+val PolicyNodes.videoOptimizationFastStart: ValueOrText<PolicyNodes.VideoOptimizationFastStart>?
+    get() = videoOptimizationFastStart().orElse(null)
+
+/** video-optimization-insert-ad. */
+val PolicyNodes.videoOptimizationInsertAd: ValueOrText<PolicyNodes.VideoOptimizationInsertAd>?
+    get() = videoOptimizationInsertAd().orElse(null)
+
+/** video-optimization-max-bitrate. */
+val PolicyNodes.videoOptimizationMaxBitrate: Long?
+    get() = videoOptimizationMaxBitrate().orNull()
+
+/** video-optimization-preroll-ad. */
+val PolicyNodes.videoOptimizationPrerollAd: ValueOrText<PolicyNodes.VideoOptimizationPrerollAd>?
+    get() = videoOptimizationPrerollAd().orElse(null)
+
+/** viewstate-cache. */
+val PolicyNodes.viewstateCache: ValueOrText<PolicyNodes.ViewstateCache>?
+    get() = viewstateCache().orElse(null)
+
+/** viewstate-cache-size. */
+val PolicyNodes.viewstateCacheSize: Long?
+    get() = viewstateCacheSize().orNull()
+
+/** viewstate-tag. */
+val PolicyNodes.viewstateTag: String?
+    get() = viewstateTag().orElse(null)
+
+/** webp-quality. */
+val PolicyNodes.webpQuality: Long?
+    get() = webpQuality().orNull()
+
 /** active. */
-val PolicyNodesInvalidations.active: String?
+val PolicyNodesInvalidations.active: Boolean?
     get() = active().orElse(null)
 
 /** app-service. */
-val PolicyNodesInvalidations.appService: String?
+val PolicyNodesInvalidations.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesInvalidations.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** broadcast. */
-val PolicyNodesInvalidations.broadcast: String?
+val PolicyNodesInvalidations.broadcast: Boolean?
     get() = broadcast().orElse(null)
 
 /** description. */
@@ -266,15 +695,22 @@ val PolicyNodesInvalidations.request: String?
     get() = request().orElse(null)
 
 /** app-service. */
-val PolicyNodesInvalidationsCacheContent.appService: String?
+val PolicyNodesInvalidationsCacheContent.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesInvalidationsCacheContent.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** arg-alias. */
 val PolicyNodesInvalidationsCacheContent.argAlias: String?
     get() = argAlias().orElse(null)
 
 /** arg-direction. Default: `left-to-right`. */
-val PolicyNodesInvalidationsCacheContent.argDirection: String?
+val PolicyNodesInvalidationsCacheContent.argDirection:
+    PolicyNodesInvalidationsCacheContent.ArgDirection?
     get() = argDirection().orElse(null)
 
 /** arg-name. */
@@ -294,7 +730,8 @@ val PolicyNodesInvalidationsCacheContent.requestDataAlias: String?
     get() = requestDataAlias().orElse(null)
 
 /** request-data-direction. Default: `left-to-right`. */
-val PolicyNodesInvalidationsCacheContent.requestDataDirection: String?
+val PolicyNodesInvalidationsCacheContent.requestDataDirection:
+    PolicyNodesInvalidationsCacheContent.RequestDataDirection?
     get() = requestDataDirection().orElse(null)
 
 /** request-data-name. */
@@ -310,12 +747,18 @@ val PolicyNodesInvalidationsCacheContent.requestDataType: String?
     get() = requestDataType().orElse(null)
 
 /** value-case-sensitive. Default: `no`. */
-val PolicyNodesInvalidationsCacheContent.valueCaseSensitive: String?
+val PolicyNodesInvalidationsCacheContent.valueCaseSensitive: Boolean?
     get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val PolicyNodesInvalidationsRequest.appService: String?
+val PolicyNodesInvalidationsRequest.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesInvalidationsRequest.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** arg-alias. */
 val PolicyNodesInvalidationsRequest.argAlias: String?
@@ -342,15 +785,20 @@ val PolicyNodesInvalidationsRequest.valueCaseSensitive: String?
     get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val PolicyNodesMatching.appService: String?
+val PolicyNodesMatching.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesMatching.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** arg-alias. */
 val PolicyNodesMatching.argAlias: String?
     get() = argAlias().orElse(null)
 
 /** arg-direction. Default: `left-to-right`. */
-val PolicyNodesMatching.argDirection: String?
+val PolicyNodesMatching.argDirection: PolicyNodesMatching.ArgDirection?
     get() = argDirection().orElse(null)
 
 /** arg-name. */
@@ -366,12 +814,16 @@ val PolicyNodesMatching.description: String?
     get() = description().orElse(null)
 
 /** value-case-sensitive. Default: `no`. */
-val PolicyNodesMatching.valueCaseSensitive: String?
+val PolicyNodesMatching.valueCaseSensitive: Boolean?
     get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val PolicyNodesProxy.appService: String?
+val PolicyNodesProxy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesProxy.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** arg-alias. */
 val PolicyNodesProxy.argAlias: String?
@@ -398,8 +850,13 @@ val PolicyNodesProxy.valueCaseSensitive: String?
     get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val PolicyNodesProxyOverride.appService: String?
+val PolicyNodesProxyOverride.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesProxyOverride.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** arg-alias. */
 val PolicyNodesProxyOverride.argAlias: String?
@@ -426,8 +883,13 @@ val PolicyNodesProxyOverride.valueCaseSensitive: String?
     get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val PolicyNodesSubstitutions.appService: String?
+val PolicyNodesSubstitutions.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesSubstitutions.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val PolicyNodesSubstitutions.description: String?
@@ -438,7 +900,7 @@ val PolicyNodesSubstitutions.dstAlias: String?
     get() = dstAlias().orElse(null)
 
 /** dst-direction. Default: `left-to-right`. */
-val PolicyNodesSubstitutions.dstDirection: String?
+val PolicyNodesSubstitutions.dstDirection: PolicyNodesSubstitutions.DstDirection?
     get() = dstDirection().orElse(null)
 
 /** dst-name. */
@@ -450,11 +912,11 @@ val PolicyNodesSubstitutions.dstOrdinal: Long?
     get() = dstOrdinal().orNull()
 
 /** dst-type. */
-val PolicyNodesSubstitutions.dstType: String?
+val PolicyNodesSubstitutions.dstType: PolicyNodesSubstitutions.DstType?
     get() = dstType().orElse(null)
 
 /** dst-urls. */
-val PolicyNodesSubstitutions.dstUrls: String?
+val PolicyNodesSubstitutions.dstUrls: List<String>?
     get() = dstUrls().orElse(null)
 
 /** src-alias. */
@@ -462,7 +924,7 @@ val PolicyNodesSubstitutions.srcAlias: String?
     get() = srcAlias().orElse(null)
 
 /** src-direction. Default: `left-to-right`. */
-val PolicyNodesSubstitutions.srcDirection: String?
+val PolicyNodesSubstitutions.srcDirection: PolicyNodesSubstitutions.SrcDirection?
     get() = srcDirection().orElse(null)
 
 /** src-name. */
@@ -474,31 +936,36 @@ val PolicyNodesSubstitutions.srcOrdinal: Long?
     get() = srcOrdinal().orNull()
 
 /** src-type. */
-val PolicyNodesSubstitutions.srcType: String?
+val PolicyNodesSubstitutions.srcType: PolicyNodesSubstitutions.SrcType?
     get() = srcType().orElse(null)
 
 /** src-url. Default: `absolute`. */
-val PolicyNodesSubstitutions.srcUrl: String?
+val PolicyNodesSubstitutions.srcUrl: PolicyNodesSubstitutions.SrcUrl?
     get() = srcUrl().orElse(null)
 
 /** app-service. */
-val PolicyNodesVariation.appService: String?
+val PolicyNodesVariation.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesVariation.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** arg-alias. */
 val PolicyNodesVariation.argAlias: String?
     get() = argAlias().orElse(null)
 
 /** arg-all. Default: `no`. */
-val PolicyNodesVariation.argAll: String?
+val PolicyNodesVariation.argAll: Boolean?
     get() = argAll().orElse(null)
 
 /** arg-ambiguous-as-unnamed. Default: `no`. */
-val PolicyNodesVariation.argAmbiguousAsUnnamed: String?
+val PolicyNodesVariation.argAmbiguousAsUnnamed: Boolean?
     get() = argAmbiguousAsUnnamed().orElse(null)
 
 /** arg-direction. Default: `left-to-right`. */
-val PolicyNodesVariation.argDirection: String?
+val PolicyNodesVariation.argDirection: PolicyNodesVariation.ArgDirection?
     get() = argDirection().orElse(null)
 
 /** arg-name. */
@@ -514,23 +981,32 @@ val PolicyNodesVariation.description: String?
     get() = description().orElse(null)
 
 /** value-case-sensitive. Default: `no`. */
-val PolicyNodesVariation.valueCaseSensitive: String?
+val PolicyNodesVariation.valueCaseSensitive: Boolean?
     get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val ResourceConcatSet.appService: String?
+val ResourceConcatSet.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ResourceConcatSet.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** members. */
 val ResourceConcatSet.members: String?
     get() = members().orElse(null)
 
 /** tm-partition. */
-val ResourceConcatSet.tmPartition: String?
+val ResourceConcatSet.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ResourceConcatSet.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** type. */
-val ResourceConcatSet.type: String?
+val ResourceConcatSet.type: ValueOrText<ResourceConcatSet.Type>?
     get() = type().orElse(null)
 
 /** url. */
@@ -538,31 +1014,48 @@ val ResourceConcatSet.url: String?
     get() = url().orElse(null)
 
 /** app-service. */
-val ResourceDomainList.appService: String?
+val ResourceDomainList.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ResourceDomainList.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val ResourceDomainList.description: String?
     get() = description().orElse(null)
 
 /** domains. */
-val ResourceDomainList.domains: String?
+val ResourceDomainList.domains: List<String>?
     get() = domains().orElse(null)
 
 /** tm-partition. */
-val ResourceDomainList.tmPartition: String?
+val ResourceDomainList.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ResourceDomainList.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** app-service. */
-val ResourceUrl.appService: String?
+val ResourceUrl.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ResourceUrl.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** tm-partition. */
-val ResourceUrl.tmPartition: String?
+val ResourceUrl.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ResourceUrl.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** type. */
-val ResourceUrl.type: String?
+val ResourceUrl.type: ValueOrText<ResourceUrl.Type>?
     get() = type().orElse(null)
 
 /** url. */
@@ -570,5 +1063,9 @@ val ResourceUrl.url: String?
     get() = url().orElse(null)
 
 /** app-service. */
-val RoiStatistics.appService: String?
+val RoiStatistics.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val RoiStatistics.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)

@@ -38,7 +38,7 @@ public final class SubViolationsHttpProtocols extends TypedObject
     }
 
     /**
-     * allow-microservice-override.
+     * allow-microservice-override. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

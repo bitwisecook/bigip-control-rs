@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_PEM_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_PEM_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,427 +14,377 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `pem`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `pem`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
 
-/**
- * pem.
- *
- * Kind `pem`. Access: refer.
- */
-typedef struct bigip_pem {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem;
+/** The words of `source-port` of `pem/forwarding-endpoint`. */
+typedef enum bigip_pem_forwarding_endpoint_source_port {
+    BIGIP_PEM_FORWARDING_ENDPOINT_SOURCE_PORT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_FORWARDING_ENDPOINT_SOURCE_PORT_CHANGE,          /**< `change` */
+    BIGIP_PEM_FORWARDING_ENDPOINT_SOURCE_PORT_PRESERVE,        /**< `preserve` */
+    BIGIP_PEM_FORWARDING_ENDPOINT_SOURCE_PORT_PRESERVE_STRICT, /**< `preserve-strict` */
+} bigip_pem_forwarding_endpoint_source_port;
 
-/**
- * pem/forwarding-endpoint.
- *
- * Kind `pem/forwarding-endpoint`. Access: read.
- */
-typedef struct bigip_pem_forwarding_endpoint {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_forwarding_endpoint;
+static const char *const bigip_pem_forwarding_endpoint_source_port_words[] = {"change", "preserve",
+                                                                              "preserve-strict"};
 
-/**
- * pem/global-settings/analytics.
- *
- * Kind `pem/global-settings/analytics`. Access: read.
- */
-typedef struct bigip_pem_global_settings_analytics {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_global_settings_analytics;
+/** The word of a value, or NULL for BIGIP_PEM_FORWARDING_ENDPOINT_SOURCE_PORT_UNRECOGNISED. */
+static inline const char *
+bigip_pem_forwarding_endpoint_source_port_text(bigip_pem_forwarding_endpoint_source_port value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_forwarding_endpoint_source_port_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * pem/global-settings/gx.
- *
- * Kind `pem/global-settings/gx`. Access: refer.
- */
-typedef struct bigip_pem_global_settings_gx {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_global_settings_gx;
+/** The value of a word, or BIGIP_PEM_FORWARDING_ENDPOINT_SOURCE_PORT_UNRECOGNISED. */
+static inline bigip_pem_forwarding_endpoint_source_port
+bigip_pem_forwarding_endpoint_source_port_from(const char *text) {
+    return (bigip_pem_forwarding_endpoint_source_port)bigip_model_word(
+        text, bigip_pem_forwarding_endpoint_source_port_words, 3);
+}
 
-/**
- * pem/global-settings/hsl-flow.
- *
- * Kind `pem/global-settings/hsl-flow`. Access: refer.
- */
-typedef struct bigip_pem_global_settings_hsl_flow {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_global_settings_hsl_flow;
+/** The words of `persistence` of `pem/interception-endpoint`. */
+typedef enum bigip_pem_interception_endpoint_persistence {
+    BIGIP_PEM_INTERCEPTION_ENDPOINT_PERSISTENCE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_INTERCEPTION_ENDPOINT_PERSISTENCE_DESTINATION_IP, /**< `destination-ip` */
+    BIGIP_PEM_INTERCEPTION_ENDPOINT_PERSISTENCE_DISABLED,       /**< `disabled` */
+    BIGIP_PEM_INTERCEPTION_ENDPOINT_PERSISTENCE_SOURCE_IP,      /**< `source-ip` */
+} bigip_pem_interception_endpoint_persistence;
 
-/**
- * pem/global-settings/hsl-report.
- *
- * Kind `pem/global-settings/hsl-report`. Access: refer.
- */
-typedef struct bigip_pem_global_settings_hsl_report {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_global_settings_hsl_report;
+static const char *const bigip_pem_interception_endpoint_persistence_words[] = {
+    "destination-ip", "disabled", "source-ip"};
 
-/**
- * pem/global-settings/insert-content.
- *
- * Kind `pem/global-settings/insert-content`. Access: read.
- */
-typedef struct bigip_pem_global_settings_insert_content {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_global_settings_insert_content;
+/** The word of a value, or NULL for BIGIP_PEM_INTERCEPTION_ENDPOINT_PERSISTENCE_UNRECOGNISED. */
+static inline const char *bigip_pem_interception_endpoint_persistence_text(
+    bigip_pem_interception_endpoint_persistence value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_interception_endpoint_persistence_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * pem/global-settings/policy.
- *
- * Kind `pem/global-settings/policy`. Access: refer.
- */
-typedef struct bigip_pem_global_settings_policy {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_global_settings_policy;
+/** The value of a word, or BIGIP_PEM_INTERCEPTION_ENDPOINT_PERSISTENCE_UNRECOGNISED. */
+static inline bigip_pem_interception_endpoint_persistence
+bigip_pem_interception_endpoint_persistence_from(const char *text) {
+    return (bigip_pem_interception_endpoint_persistence)bigip_model_word(
+        text, bigip_pem_interception_endpoint_persistence_words, 3);
+}
 
-/**
- * pem/global-settings/quota-mgmt.
- *
- * Kind `pem/global-settings/quota-mgmt`. Access: read.
- */
-typedef struct bigip_pem_global_settings_quota_mgmt {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_global_settings_quota_mgmt;
+/** The words of `l2-endpoint` of `pem/policy/rules/flow-info-filters`. */
+typedef enum bigip_pem_policy_rule_flow_info_filter_l2_endpoint {
+    BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_L2_ENDPOINT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_L2_ENDPOINT_DISABLED, /**< `disabled` */
+    BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_L2_ENDPOINT_VLAN,     /**< `vlan` */
+} bigip_pem_policy_rule_flow_info_filter_l2_endpoint;
 
-/**
- * pem/global-settings/session-mgmt-attributes.
- *
- * Kind `pem/global-settings/session-mgmt-attributes`. Access: read.
- */
-typedef struct bigip_pem_global_settings_session_mgmt_attributes {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_global_settings_session_mgmt_attributes;
+static const char *const bigip_pem_policy_rule_flow_info_filter_l2_endpoint_words[] = {"disabled",
+                                                                                       "vlan"};
 
-/**
- * pem/global-settings/subscriber-activity-log.
- *
- * Kind `pem/global-settings/subscriber-activity-log`. Access: read.
- */
-typedef struct bigip_pem_global_settings_subscriber_activity_log {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_global_settings_subscriber_activity_log;
+/** The word of a value, or NULL for
+ * BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_L2_ENDPOINT_UNRECOGNISED. */
+static inline const char *bigip_pem_policy_rule_flow_info_filter_l2_endpoint_text(
+    bigip_pem_policy_rule_flow_info_filter_l2_endpoint value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_pem_policy_rule_flow_info_filter_l2_endpoint_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * pem/interception-endpoint.
- *
- * Kind `pem/interception-endpoint`. Access: read.
- */
-typedef struct bigip_pem_interception_endpoint {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_interception_endpoint;
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_L2_ENDPOINT_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_flow_info_filter_l2_endpoint
+bigip_pem_policy_rule_flow_info_filter_l2_endpoint_from(const char *text) {
+    return (bigip_pem_policy_rule_flow_info_filter_l2_endpoint)bigip_model_word(
+        text, bigip_pem_policy_rule_flow_info_filter_l2_endpoint_words, 2);
+}
 
-/**
- * pem/irule.
- *
- * Kind `pem/irule`. Access: read.
- */
-typedef struct bigip_pem_irule {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_irule;
+/** The words of `operation` of `pem/policy/rules/flow-info-filters`. */
+typedef enum bigip_pem_policy_rule_flow_info_filter_operation {
+    BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_OPERATION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_OPERATION_MATCH,   /**< `match` */
+    BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_OPERATION_NOMATCH, /**< `nomatch` */
+} bigip_pem_policy_rule_flow_info_filter_operation;
 
-/**
- * pem/listener.
- *
- * Kind `pem/listener`. Access: read.
- */
-typedef struct bigip_pem_listener {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_listener;
+static const char *const bigip_pem_policy_rule_flow_info_filter_operation_words[] = {"match",
+                                                                                     "nomatch"};
 
-/**
- * pem/policy.
- *
- * Kind `pem/policy`. Access: read.
+/** The word of a value, or NULL for BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_OPERATION_UNRECOGNISED.
  */
-typedef struct bigip_pem_policy {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_policy;
+static inline const char *bigip_pem_policy_rule_flow_info_filter_operation_text(
+    bigip_pem_policy_rule_flow_info_filter_operation value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_pem_policy_rule_flow_info_filter_operation_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * pem/policy/rules.
- *
- * Kind `pem/policy/rules`. Access: read.
- */
-typedef struct bigip_pem_policy_rule {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_policy_rule;
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_OPERATION_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_flow_info_filter_operation
+bigip_pem_policy_rule_flow_info_filter_operation_from(const char *text) {
+    return (bigip_pem_policy_rule_flow_info_filter_operation)bigip_model_word(
+        text, bigip_pem_policy_rule_flow_info_filter_operation_words, 2);
+}
 
-/**
- * pem/policy/rules/flow-info-filters.
- *
- * Kind `pem/policy/rules/flow-info-filters`. Access: read.
- */
-typedef struct bigip_pem_policy_rule_flow_info_filter {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_policy_rule_flow_info_filter;
+/** The words of `proto` of `pem/policy/rules/flow-info-filters`. */
+typedef enum bigip_pem_policy_rule_flow_info_filter_proto {
+    BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_PROTO_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_PROTO_TCP, /**< `tcp` */
+    BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_PROTO_UDP, /**< `udp` */
+    BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_PROTO_ANY, /**< `any` */
+} bigip_pem_policy_rule_flow_info_filter_proto;
 
-/**
- * pem/profile/diameter-endpoint.
- *
- * Kind `pem/profile/diameter-endpoint`. Access: read.
- */
-typedef struct bigip_pem_profile_diameter_endpoint {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_profile_diameter_endpoint;
+static const char *const bigip_pem_policy_rule_flow_info_filter_proto_words[] = {"tcp", "udp",
+                                                                                 "any"};
 
-/**
- * pem/profile/radius-aaa.
- *
- * Kind `pem/profile/radius-aaa`. Access: read.
- */
-typedef struct bigip_pem_profile_radius_aaa {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_profile_radius_aaa;
+/** The word of a value, or NULL for BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_PROTO_UNRECOGNISED. */
+static inline const char *bigip_pem_policy_rule_flow_info_filter_proto_text(
+    bigip_pem_policy_rule_flow_info_filter_proto value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_policy_rule_flow_info_filter_proto_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * pem/profile/spm.
- *
- * Kind `pem/profile/spm`. Access: read.
- */
-typedef struct bigip_pem_profile_spm {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_profile_spm;
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_PROTO_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_flow_info_filter_proto
+bigip_pem_policy_rule_flow_info_filter_proto_from(const char *text) {
+    return (bigip_pem_policy_rule_flow_info_filter_proto)bigip_model_word(
+        text, bigip_pem_policy_rule_flow_info_filter_proto_words, 3);
+}
 
-/**
- * pem/profile/subscriber-mgmt.
- *
- * Kind `pem/profile/subscriber-mgmt`. Access: read.
- */
-typedef struct bigip_pem_profile_subscriber_mgmt {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_profile_subscriber_mgmt;
+/** The words of `supported-apps` of `pem/profile/diameter-endpoint`. */
+typedef enum bigip_pem_profile_diameter_endpoint_supported_apps {
+    BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_SUPPORTED_APPS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_SUPPORTED_APPS_GX, /**< `Gx` */
+    BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_SUPPORTED_APPS_GY, /**< `Gy` */
+    BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_SUPPORTED_APPS_SD, /**< `Sd` */
+} bigip_pem_profile_diameter_endpoint_supported_apps;
 
-/**
- * pem/protocol/diameter-avp.
- *
- * Kind `pem/protocol/diameter-avp`. Access: read.
- */
-typedef struct bigip_pem_protocol_diameter_avp {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_protocol_diameter_avp;
+static const char *const bigip_pem_profile_diameter_endpoint_supported_apps_words[] = {"Gx", "Gy",
+                                                                                       "Sd"};
 
-/**
- * pem/protocol/profile/diameter.
- *
- * Kind `pem/protocol/profile/diameter`. Access: refer.
- */
-typedef struct bigip_pem_protocol_profile_diameter {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_protocol_profile_diameter;
+/** The word of a value, or NULL for
+ * BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_SUPPORTED_APPS_UNRECOGNISED. */
+static inline const char *bigip_pem_profile_diameter_endpoint_supported_apps_text(
+    bigip_pem_profile_diameter_endpoint_supported_apps value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_profile_diameter_endpoint_supported_apps_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * pem/protocol/profile/gx.
- *
- * Kind `pem/protocol/profile/gx`. Access: read.
- */
-typedef struct bigip_pem_protocol_profile_gx {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_protocol_profile_gx;
+/** The value of a word, or BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_SUPPORTED_APPS_UNRECOGNISED. */
+static inline bigip_pem_profile_diameter_endpoint_supported_apps
+bigip_pem_profile_diameter_endpoint_supported_apps_from(const char *text) {
+    return (bigip_pem_profile_diameter_endpoint_supported_apps)bigip_model_word(
+        text, bigip_pem_profile_diameter_endpoint_supported_apps_words, 3);
+}
 
-/**
- * pem/protocol/profile/radius.
- *
- * Kind `pem/protocol/profile/radius`. Access: read.
- */
-typedef struct bigip_pem_protocol_profile_radius {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_protocol_profile_radius;
+/** The words of `data-type` of `pem/protocol/diameter-avp`. */
+typedef enum bigip_pem_protocol_diameter_avp_data_type {
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_ENUMERATED,  /**< `enumerated` */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_FLOAT32,     /**< `float32` */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_FLOAT64,     /**< `float64` */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_GROUPED,     /**< `grouped` */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_INTEGER32,   /**< `integer32` */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_INTEGER64,   /**< `integer64` */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_OCTETSTRING, /**< `octetstring` */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_RAT_TYPE,    /**< `rat-type` */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_TIME,        /**< `time` */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_UNSIGNED32,  /**< `unsigned32` */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_UNSIGNED64,  /**< `unsigned64` */
+    BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_UTF8STRING,  /**< `utf8string` */
+} bigip_pem_protocol_diameter_avp_data_type;
 
-/**
- * pem/protocol/radius-avp.
- *
- * Kind `pem/protocol/radius-avp`. Access: read.
- */
-typedef struct bigip_pem_protocol_radius_avp {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_protocol_radius_avp;
+static const char *const bigip_pem_protocol_diameter_avp_data_type_words[] = {
+    "enumerated",  "float32",  "float64", "grouped",    "integer32",  "integer64",
+    "octetstring", "rat-type", "time",    "unsigned32", "unsigned64", "utf8string"};
 
-/**
- * pem/quota-mgmt/rating-group.
- *
- * Kind `pem/quota-mgmt/rating-group`. Access: read.
- */
-typedef struct bigip_pem_quota_mgmt_rating_group {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_quota_mgmt_rating_group;
+/** The word of a value, or NULL for BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_pem_protocol_diameter_avp_data_type_text(bigip_pem_protocol_diameter_avp_data_type value) {
+    return (int)value > 0 && (int)value <= 12
+               ? bigip_pem_protocol_diameter_avp_data_type_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * pem/reporting/format-script.
- *
- * Kind `pem/reporting/format-script`. Access: read.
- */
-typedef struct bigip_pem_reporting_format_script {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_reporting_format_script;
+/** The value of a word, or BIGIP_PEM_PROTOCOL_DIAMETER_AVP_DATA_TYPE_UNRECOGNISED. */
+static inline bigip_pem_protocol_diameter_avp_data_type
+bigip_pem_protocol_diameter_avp_data_type_from(const char *text) {
+    return (bigip_pem_protocol_diameter_avp_data_type)bigip_model_word(
+        text, bigip_pem_protocol_diameter_avp_data_type_words, 12);
+}
 
-/**
- * pem/service-chain-endpoint.
- *
- * Kind `pem/service-chain-endpoint`. Access: read.
- */
-typedef struct bigip_pem_service_chain_endpoint {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_service_chain_endpoint;
+/** The words of `subscriber-id-type` of `pem/protocol/profile/radius`. */
+typedef enum bigip_pem_protocol_profile_radius_subscriber_id_type {
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_SUBSCRIBER_ID_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_SUBSCRIBER_ID_TYPE_E164,    /**< `e164` */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_SUBSCRIBER_ID_TYPE_IMSI,    /**< `imsi` */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_SUBSCRIBER_ID_TYPE_NAI,     /**< `nai` */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_SUBSCRIBER_ID_TYPE_PRIVATE, /**< `private` */
+} bigip_pem_protocol_profile_radius_subscriber_id_type;
 
-/**
- * pem/sessiondb.
- *
- * Kind `pem/sessiondb`. Access: read.
- */
-typedef struct bigip_pem_sessiondb {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_sessiondb;
+static const char *const bigip_pem_protocol_profile_radius_subscriber_id_type_words[] = {
+    "e164", "imsi", "nai", "private"};
 
-/**
- * Service chain metadata format.
- *
- * Kind `pem/sfc/metadata-format`. Access: manage.
- */
-typedef struct bigip_pem_sfc_metadata_format {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_sfc_metadata_format;
+/** The word of a value, or NULL for
+ * BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_SUBSCRIBER_ID_TYPE_UNRECOGNISED. */
+static inline const char *bigip_pem_protocol_profile_radius_subscriber_id_type_text(
+    bigip_pem_protocol_profile_radius_subscriber_id_type value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_pem_protocol_profile_radius_subscriber_id_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_SUBSCRIBER_ID_TYPE_UNRECOGNISED. */
+static inline bigip_pem_protocol_profile_radius_subscriber_id_type
+bigip_pem_protocol_profile_radius_subscriber_id_type_from(const char *text) {
+    return (bigip_pem_protocol_profile_radius_subscriber_id_type)bigip_model_word(
+        text, bigip_pem_protocol_profile_radius_subscriber_id_type_words, 4);
+}
+
+/** The words of `data-type` of `pem/protocol/radius-avp`. */
+typedef enum bigip_pem_protocol_radius_avp_data_type {
+    BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_N3GPP_RAT_TYPE,           /**< `3gpp-rat-type` */
+    BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_N3GPP_USER_LOCATION_INFO, /**< `3gpp-user-location-info`
+                                                                       */
+    BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_INTEGER,                  /**< `integer` */
+    BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_IPADDR,                   /**< `ipaddr` */
+    BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_IPV6ADDR,                 /**< `ipv6addr` */
+    BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_IPV6PREFIX,               /**< `ipv6prefix` */
+    BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_OCTET,                    /**< `octet` */
+    BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_STRING,                   /**< `string` */
+    BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_TIME,                     /**< `time` */
+} bigip_pem_protocol_radius_avp_data_type;
+
+static const char *const bigip_pem_protocol_radius_avp_data_type_words[] = {
+    "3gpp-rat-type", "3gpp-user-location-info",
+    "integer",       "ipaddr",
+    "ipv6addr",      "ipv6prefix",
+    "octet",         "string",
+    "time"};
+
+/** The word of a value, or NULL for BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_pem_protocol_radius_avp_data_type_text(bigip_pem_protocol_radius_avp_data_type value) {
+    return (int)value > 0 && (int)value <= 9
+               ? bigip_pem_protocol_radius_avp_data_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_PROTOCOL_RADIUS_AVP_DATA_TYPE_UNRECOGNISED. */
+static inline bigip_pem_protocol_radius_avp_data_type
+bigip_pem_protocol_radius_avp_data_type_from(const char *text) {
+    return (bigip_pem_protocol_radius_avp_data_type)bigip_model_word(
+        text, bigip_pem_protocol_radius_avp_data_type_words, 9);
+}
+
+/** The words of `default-breach-action` of `pem/quota-mgmt/rating-group`. */
+typedef enum bigip_pem_quota_mgmt_rating_group_default_breach_action {
+    BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_BREACH_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_BREACH_ACTION_TERMINATE, /**< `terminate` */
+    BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_BREACH_ACTION_ALLOW,     /**< `allow` */
+    BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_BREACH_ACTION_REDIRECT,  /**< `redirect` */
+} bigip_pem_quota_mgmt_rating_group_default_breach_action;
+
+static const char *const bigip_pem_quota_mgmt_rating_group_default_breach_action_words[] = {
+    "terminate", "allow", "redirect"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_BREACH_ACTION_UNRECOGNISED. */
+static inline const char *bigip_pem_quota_mgmt_rating_group_default_breach_action_text(
+    bigip_pem_quota_mgmt_rating_group_default_breach_action value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_quota_mgmt_rating_group_default_breach_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_BREACH_ACTION_UNRECOGNISED. */
+static inline bigip_pem_quota_mgmt_rating_group_default_breach_action
+bigip_pem_quota_mgmt_rating_group_default_breach_action_from(const char *text) {
+    return (bigip_pem_quota_mgmt_rating_group_default_breach_action)bigip_model_word(
+        text, bigip_pem_quota_mgmt_rating_group_default_breach_action_words, 3);
+}
+
 /** The changes to one `pem/sfc/metadata-format` in a transaction. */
 typedef struct bigip_pem_sfc_metadata_format_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_pem_sfc_metadata_format_edit;
 
-/**
- * pem/stats/action.
- *
- * Kind `pem/stats/action`. Access: refer.
- */
-typedef struct bigip_pem_stats_action {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_action;
+/** The words of `subscriber-id-type` of `pem/subscriber`. */
+typedef enum bigip_pem_subscriber_subscriber_id_type {
+    BIGIP_PEM_SUBSCRIBER_SUBSCRIBER_ID_TYPE_UNRECOGNISED =
+        0,                                        /**< A word that this version does not know. */
+    BIGIP_PEM_SUBSCRIBER_SUBSCRIBER_ID_TYPE_DHCP, /**< `dhcp` */
+    BIGIP_PEM_SUBSCRIBER_SUBSCRIBER_ID_TYPE_DHCP_CUSTOM, /**< `dhcp-custom` */
+    BIGIP_PEM_SUBSCRIBER_SUBSCRIBER_ID_TYPE_E164,        /**< `e164` */
+    BIGIP_PEM_SUBSCRIBER_SUBSCRIBER_ID_TYPE_IMSI,        /**< `imsi` */
+    BIGIP_PEM_SUBSCRIBER_SUBSCRIBER_ID_TYPE_MAC_ADDRESS, /**< `mac-address` */
+    BIGIP_PEM_SUBSCRIBER_SUBSCRIBER_ID_TYPE_MAC_DHCP,    /**< `mac-dhcp` */
+    BIGIP_PEM_SUBSCRIBER_SUBSCRIBER_ID_TYPE_NAI,         /**< `nai` */
+    BIGIP_PEM_SUBSCRIBER_SUBSCRIBER_ID_TYPE_PRIVATE,     /**< `private` */
+} bigip_pem_subscriber_subscriber_id_type;
 
-/**
- * pem/stats/dtos.
- *
- * Kind `pem/stats/dtos`. Access: refer.
- */
-typedef struct bigip_pem_stats_dtos {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_dtos;
+static const char *const bigip_pem_subscriber_subscriber_id_type_words[] = {
+    "dhcp", "dhcp-custom", "e164", "imsi", "mac-address", "mac-dhcp", "nai", "private"};
 
-/**
- * pem/stats/gx.
- *
- * Kind `pem/stats/gx`. Access: refer.
- */
-typedef struct bigip_pem_stats_gx {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_gx;
+/** The word of a value, or NULL for BIGIP_PEM_SUBSCRIBER_SUBSCRIBER_ID_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_pem_subscriber_subscriber_id_type_text(bigip_pem_subscriber_subscriber_id_type value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_pem_subscriber_subscriber_id_type_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * pem/stats/gy.
- *
- * Kind `pem/stats/gy`. Access: refer.
- */
-typedef struct bigip_pem_stats_gy {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_gy;
+/** The value of a word, or BIGIP_PEM_SUBSCRIBER_SUBSCRIBER_ID_TYPE_UNRECOGNISED. */
+static inline bigip_pem_subscriber_subscriber_id_type
+bigip_pem_subscriber_subscriber_id_type_from(const char *text) {
+    return (bigip_pem_subscriber_subscriber_id_type)bigip_model_word(
+        text, bigip_pem_subscriber_subscriber_id_type_words, 8);
+}
 
-/**
- * pem/stats/hsl.
- *
- * Kind `pem/stats/hsl`. Access: refer.
- */
-typedef struct bigip_pem_stats_hsl {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_hsl;
+/** The words of `well-known-attr-id` of `pem/subscriber-attribute`. */
+typedef enum bigip_pem_subscriber_attribute_well_known_attr_id {
+    BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_WELL_KNOWN_ATTR_ID_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_WELL_KNOWN_ATTR_ID_CALLED_STATION_ID, /**< `called-station-id` */
+    BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_WELL_KNOWN_ATTR_ID_CALLING_STATION_ID, /**< `calling-station-id`
+                                                                           */
+    BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_WELL_KNOWN_ATTR_ID_IMEISV,             /**< `imeisv` */
+    BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_WELL_KNOWN_ATTR_ID_IMSI,               /**< `imsi` */
+    BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_WELL_KNOWN_ATTR_ID_IPADDR,             /**< `ipaddr` */
+    BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_WELL_KNOWN_ATTR_ID_NOT_DEFINED,        /**< `not-defined` */
+    BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_WELL_KNOWN_ATTR_ID_SUBS_ID,            /**< `subs-id` */
+    BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_WELL_KNOWN_ATTR_ID_USER_LOCATION_INFO, /**< `user-location-info`
+                                                                           */
+} bigip_pem_subscriber_attribute_well_known_attr_id;
 
-/**
- * pem/stats/hudnode-opt.
- *
- * Kind `pem/stats/hudnode-opt`. Access: refer.
- */
-typedef struct bigip_pem_stats_hudnode_opt {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_hudnode_opt;
+static const char *const bigip_pem_subscriber_attribute_well_known_attr_id_words[] = {
+    "called-station-id", "calling-station-id", "imeisv", "imsi", "ipaddr", "not-defined",
+    "subs-id",           "user-location-info"};
 
-/**
- * pem/stats/multiple-ip.
- *
- * Kind `pem/stats/multiple-ip`. Access: refer.
+/** The word of a value, or NULL for BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_WELL_KNOWN_ATTR_ID_UNRECOGNISED.
  */
-typedef struct bigip_pem_stats_multiple_ip {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_multiple_ip;
+static inline const char *bigip_pem_subscriber_attribute_well_known_attr_id_text(
+    bigip_pem_subscriber_attribute_well_known_attr_id value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_pem_subscriber_attribute_well_known_attr_id_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * pem/stats/persistence.
- *
- * Kind `pem/stats/persistence`. Access: refer.
- */
-typedef struct bigip_pem_stats_persistence {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_persistence;
-
-/**
- * pem/stats/radius.
- *
- * Kind `pem/stats/radius`. Access: refer.
- */
-typedef struct bigip_pem_stats_radius {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_radius;
-
-/**
- * pem/stats/sd.
- *
- * Kind `pem/stats/sd`. Access: refer.
- */
-typedef struct bigip_pem_stats_sd {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_sd;
-
-/**
- * pem/stats/subscriber.
- *
- * Kind `pem/stats/subscriber`. Access: refer.
- */
-typedef struct bigip_pem_stats_subscriber {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_subscriber;
-
-/**
- * pem/stats/tethering.
- *
- * Kind `pem/stats/tethering`. Access: refer.
- */
-typedef struct bigip_pem_stats_tethering {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_stats_tethering;
-
-/**
- * pem/subscriber.
- *
- * Kind `pem/subscriber`. Access: read.
- */
-typedef struct bigip_pem_subscriber {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_subscriber;
-
-/**
- * pem/subscriber-attribute.
- *
- * Kind `pem/subscriber-attribute`. Access: read.
- */
-typedef struct bigip_pem_subscriber_attribute {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_subscriber_attribute;
-
-/**
- * pem/subscribers.
- *
- * Kind `pem/subscribers`. Access: refer.
- */
-typedef struct bigip_pem_subscribers {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_pem_subscribers;
+/** The value of a word, or BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_WELL_KNOWN_ATTR_ID_UNRECOGNISED. */
+static inline bigip_pem_subscriber_attribute_well_known_attr_id
+bigip_pem_subscriber_attribute_well_known_attr_id_from(const char *text) {
+    return (bigip_pem_subscriber_attribute_well_known_attr_id)bigip_model_word(
+        text, bigip_pem_subscriber_attribute_well_known_attr_id_words, 8);
+}
 
 // pem
 
@@ -442,9 +392,21 @@ typedef struct bigip_pem_subscribers {
 #define BIGIP_PEM_KIND "pem"
 /** The access to `pem`: `refer`. */
 #define BIGIP_PEM_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem`. */
-static inline bool bigip_pem_of(const bigip_observation *observation, bigip_pem *object) {
-    return bigip_model_of(observation, "pem", &object->observation);
+/** True, and the struct, if an object has the kind `pem`. */
+static inline bool bigip_pem_of(bigip_object any, bigip_pem *object) {
+    return bigip_model_of(any, "pem", &object->object);
+}
+/** The `pem` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of the
+ * only object of its kind is NULL. */
+static inline bigip_got bigip_pem_find(const bigip_view *view, const char *name, bigip_pem *object,
+                                       bigip_error **error) {
+    return bigip_model_find(view, "pem", name, &object->object, error);
+}
+/** The next `pem` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_pem_next(const bigip_view *view, size_t *cursor, bigip_pem *object,
+                                       bigip_error **error) {
+    return bigip_model_next(view, "pem", cursor, &object->object, error);
 }
 
 // pem/forwarding-endpoint
@@ -453,63 +415,108 @@ static inline bool bigip_pem_of(const bigip_observation *observation, bigip_pem 
 #define BIGIP_PEM_FORWARDING_ENDPOINT_KIND "pem/forwarding-endpoint"
 /** The access to `pem/forwarding-endpoint`: `read`. */
 #define BIGIP_PEM_FORWARDING_ENDPOINT_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/forwarding-endpoint`. */
-static inline bool bigip_pem_forwarding_endpoint_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/forwarding-endpoint`. */
+static inline bool bigip_pem_forwarding_endpoint_of(bigip_object any,
                                                     bigip_pem_forwarding_endpoint *object) {
-    return bigip_model_of(observation, "pem/forwarding-endpoint", &object->observation);
+    return bigip_model_of(any, "pem/forwarding-endpoint", &object->object);
+}
+/** The `pem/forwarding-endpoint` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_forwarding_endpoint_find(const bigip_view *view, const char *name,
+                                                           bigip_pem_forwarding_endpoint *object,
+                                                           bigip_error **error) {
+    return bigip_model_find(view, "pem/forwarding-endpoint", name, &object->object, error);
+}
+/** The next `pem/forwarding-endpoint` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_forwarding_endpoint_next(const bigip_view *view, size_t *cursor,
+                                                           bigip_pem_forwarding_endpoint *object,
+                                                           bigip_error **error) {
+    return bigip_model_next(view, "pem/forwarding-endpoint", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_forwarding_endpoint_get_app_service(bigip_pem_forwarding_endpoint object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_app_service_name(bigip_pem_forwarding_endpoint object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** description. */
 static inline bigip_got
 bigip_pem_forwarding_endpoint_get_description(bigip_pem_forwarding_endpoint object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** endpoint-type. Default: `transparent`. */
 static inline bigip_got
 bigip_pem_forwarding_endpoint_get_endpoint_type(bigip_pem_forwarding_endpoint object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "endpoint-type", value);
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "endpoint-type", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
 bigip_pem_forwarding_endpoint_get_tm_partition(bigip_pem_forwarding_endpoint object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                               bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_tm_partition_name(bigip_pem_forwarding_endpoint object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** pool. */
 static inline bigip_got bigip_pem_forwarding_endpoint_get_pool(bigip_pem_forwarding_endpoint object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "pool", value);
+                                                               bigip_ltm_pool *target,
+                                                               bigip_error **error) {
+    return bigip_model_link(object.object, "pool", &target->object, error);
+}
+/** The full path that `pool` gives. */
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_pool_name(bigip_pem_forwarding_endpoint object,
+                                            const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool", value, error);
 }
 /** snat-pool. */
 static inline bigip_got
 bigip_pem_forwarding_endpoint_get_snat_pool(bigip_pem_forwarding_endpoint object,
-                                            const char **value) {
-    return bigip_model_text(object.observation, "snat-pool", value);
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "snat-pool", value, error);
+}
+/** The word of `source-port`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_source_port_text(bigip_pem_forwarding_endpoint object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "source-port", value, error);
 }
 /** source-port. Default: `preserve`. */
 static inline bigip_got
 bigip_pem_forwarding_endpoint_get_source_port(bigip_pem_forwarding_endpoint object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "source-port", value);
+                                              bigip_pem_forwarding_endpoint_source_port *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_pem_forwarding_endpoint_get_source_port_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_forwarding_endpoint_source_port_from(text);
+    return got;
 }
 /** translate-address. Default: `disabled`. */
 static inline bigip_got
 bigip_pem_forwarding_endpoint_get_translate_address(bigip_pem_forwarding_endpoint object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "translate-address", value);
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "translate-address", value, error);
 }
 /** translate-service. Default: `disabled`. */
 static inline bigip_got
 bigip_pem_forwarding_endpoint_get_translate_service(bigip_pem_forwarding_endpoint object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "translate-service", value);
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "translate-service", value, error);
 }
 
 // pem/global-settings/analytics
@@ -518,48 +525,118 @@ bigip_pem_forwarding_endpoint_get_translate_service(bigip_pem_forwarding_endpoin
 #define BIGIP_PEM_GLOBAL_SETTINGS_ANALYTICS_KIND "pem/global-settings/analytics"
 /** The access to `pem/global-settings/analytics`: `read`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_ANALYTICS_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/global-settings/analytics`. */
+/** True, and the struct, if an object has the kind `pem/global-settings/analytics`. */
 static inline bool
-bigip_pem_global_settings_analytics_of(const bigip_observation *observation,
+bigip_pem_global_settings_analytics_of(bigip_object any,
                                        bigip_pem_global_settings_analytics *object) {
-    return bigip_model_of(observation, "pem/global-settings/analytics", &object->observation);
+    return bigip_model_of(any, "pem/global-settings/analytics", &object->object);
+}
+/** The `pem/global-settings/analytics` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_global_settings_analytics_find(const bigip_view *view, const char *name,
+                                         bigip_pem_global_settings_analytics *object,
+                                         bigip_error **error) {
+    return bigip_model_find(view, "pem/global-settings/analytics", name, &object->object, error);
+}
+/** The next `pem/global-settings/analytics` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_global_settings_analytics_next(const bigip_view *view, size_t *cursor,
+                                         bigip_pem_global_settings_analytics *object,
+                                         bigip_error **error) {
+    return bigip_model_next(view, "pem/global-settings/analytics", cursor, &object->object, error);
 }
 /** mode. Default: `disabled`. */
 static inline bigip_got
 bigip_pem_global_settings_analytics_get_mode(bigip_pem_global_settings_analytics object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "mode", value);
+                                             bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "mode", value, error);
 }
 /** subscriber-aware. Default: `disabled`. */
 static inline bigip_got
 bigip_pem_global_settings_analytics_get_subscriber_aware(bigip_pem_global_settings_analytics object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "subscriber-aware", value);
+                                                         bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "subscriber-aware", value, error);
 }
 
 // pem/global-settings/gx
 
 /** The kind `pem/global-settings/gx`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_GX_KIND "pem/global-settings/gx"
-/** The access to `pem/global-settings/gx`: `refer`. */
-#define BIGIP_PEM_GLOBAL_SETTINGS_GX_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/global-settings/gx`. */
-static inline bool bigip_pem_global_settings_gx_of(const bigip_observation *observation,
+/** The access to `pem/global-settings/gx`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_GX_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/global-settings/gx`. */
+static inline bool bigip_pem_global_settings_gx_of(bigip_object any,
                                                    bigip_pem_global_settings_gx *object) {
-    return bigip_model_of(observation, "pem/global-settings/gx", &object->observation);
+    return bigip_model_of(any, "pem/global-settings/gx", &object->object);
+}
+/** The `pem/global-settings/gx` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_global_settings_gx_find(const bigip_view *view, const char *name,
+                                                          bigip_pem_global_settings_gx *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "pem/global-settings/gx", name, &object->object, error);
+}
+/** The next `pem/global-settings/gx` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_global_settings_gx_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_pem_global_settings_gx *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "pem/global-settings/gx", cursor, &object->object, error);
+}
+/** gx-immediate-reporting. */
+static inline bigip_got
+bigip_pem_global_settings_gx_get_gx_immediate_reporting(bigip_pem_global_settings_gx object,
+                                                        bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "gx-immediate-reporting", value, error);
+}
+/** gx-usage-record-merge. */
+static inline bigip_got
+bigip_pem_global_settings_gx_get_gx_usage_record_merge(bigip_pem_global_settings_gx object,
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "gx-usage-record-merge", value, error);
 }
 
 // pem/global-settings/hsl-flow
 
 /** The kind `pem/global-settings/hsl-flow`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_HSL_FLOW_KIND "pem/global-settings/hsl-flow"
-/** The access to `pem/global-settings/hsl-flow`: `refer`. */
-#define BIGIP_PEM_GLOBAL_SETTINGS_HSL_FLOW_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/global-settings/hsl-flow`. */
+/** The access to `pem/global-settings/hsl-flow`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_HSL_FLOW_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/global-settings/hsl-flow`. */
 static inline bool
-bigip_pem_global_settings_hsl_flow_of(const bigip_observation *observation,
+bigip_pem_global_settings_hsl_flow_of(bigip_object any,
                                       bigip_pem_global_settings_hsl_flow *object) {
-    return bigip_model_of(observation, "pem/global-settings/hsl-flow", &object->observation);
+    return bigip_model_of(any, "pem/global-settings/hsl-flow", &object->object);
+}
+/** The `pem/global-settings/hsl-flow` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_global_settings_hsl_flow_find(const bigip_view *view, const char *name,
+                                        bigip_pem_global_settings_hsl_flow *object,
+                                        bigip_error **error) {
+    return bigip_model_find(view, "pem/global-settings/hsl-flow", name, &object->object, error);
+}
+/** The next `pem/global-settings/hsl-flow` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_global_settings_hsl_flow_next(const bigip_view *view, size_t *cursor,
+                                        bigip_pem_global_settings_hsl_flow *object,
+                                        bigip_error **error) {
+    return bigip_model_next(view, "pem/global-settings/hsl-flow", cursor, &object->object, error);
+}
+/** report-on-interim. */
+static inline bigip_got
+bigip_pem_global_settings_hsl_flow_get_report_on_interim(bigip_pem_global_settings_hsl_flow object,
+                                                         bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "report-on-interim", value, error);
+}
+/** report-on-start. */
+static inline bigip_got
+bigip_pem_global_settings_hsl_flow_get_report_on_start(bigip_pem_global_settings_hsl_flow object,
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "report-on-start", value, error);
 }
 
 // pem/global-settings/hsl-report
@@ -568,11 +645,27 @@ bigip_pem_global_settings_hsl_flow_of(const bigip_observation *observation,
 #define BIGIP_PEM_GLOBAL_SETTINGS_HSL_REPORT_KIND "pem/global-settings/hsl-report"
 /** The access to `pem/global-settings/hsl-report`: `refer`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_HSL_REPORT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/global-settings/hsl-report`. */
+/** True, and the struct, if an object has the kind `pem/global-settings/hsl-report`. */
 static inline bool
-bigip_pem_global_settings_hsl_report_of(const bigip_observation *observation,
+bigip_pem_global_settings_hsl_report_of(bigip_object any,
                                         bigip_pem_global_settings_hsl_report *object) {
-    return bigip_model_of(observation, "pem/global-settings/hsl-report", &object->observation);
+    return bigip_model_of(any, "pem/global-settings/hsl-report", &object->object);
+}
+/** The `pem/global-settings/hsl-report` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_global_settings_hsl_report_find(const bigip_view *view, const char *name,
+                                          bigip_pem_global_settings_hsl_report *object,
+                                          bigip_error **error) {
+    return bigip_model_find(view, "pem/global-settings/hsl-report", name, &object->object, error);
+}
+/** The next `pem/global-settings/hsl-report` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_global_settings_hsl_report_next(const bigip_view *view, size_t *cursor,
+                                          bigip_pem_global_settings_hsl_report *object,
+                                          bigip_error **error) {
+    return bigip_model_next(view, "pem/global-settings/hsl-report", cursor, &object->object, error);
 }
 
 // pem/global-settings/insert-content
@@ -581,28 +674,73 @@ bigip_pem_global_settings_hsl_report_of(const bigip_observation *observation,
 #define BIGIP_PEM_GLOBAL_SETTINGS_INSERT_CONTENT_KIND "pem/global-settings/insert-content"
 /** The access to `pem/global-settings/insert-content`: `read`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_INSERT_CONTENT_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/global-settings/insert-content`. */
+/** True, and the struct, if an object has the kind `pem/global-settings/insert-content`. */
 static inline bool
-bigip_pem_global_settings_insert_content_of(const bigip_observation *observation,
+bigip_pem_global_settings_insert_content_of(bigip_object any,
                                             bigip_pem_global_settings_insert_content *object) {
-    return bigip_model_of(observation, "pem/global-settings/insert-content", &object->observation);
+    return bigip_model_of(any, "pem/global-settings/insert-content", &object->object);
+}
+/** The `pem/global-settings/insert-content` of a full name, or BIGIP_GOT_EMPTY if the device does
+ * not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_global_settings_insert_content_find(const bigip_view *view, const char *name,
+                                              bigip_pem_global_settings_insert_content *object,
+                                              bigip_error **error) {
+    return bigip_model_find(view, "pem/global-settings/insert-content", name, &object->object,
+                            error);
+}
+/** The next `pem/global-settings/insert-content` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_global_settings_insert_content_next(const bigip_view *view, size_t *cursor,
+                                              bigip_pem_global_settings_insert_content *object,
+                                              bigip_error **error) {
+    return bigip_model_next(view, "pem/global-settings/insert-content", cursor, &object->object,
+                            error);
 }
 /** max-duration. Default: `86400`. */
 static inline bigip_got bigip_pem_global_settings_insert_content_get_max_duration(
-    bigip_pem_global_settings_insert_content object, int64_t *value) {
-    return bigip_model_integer(object.observation, "max-duration", value);
+    bigip_pem_global_settings_insert_content object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-duration", value, error);
 }
 
 // pem/global-settings/policy
 
 /** The kind `pem/global-settings/policy`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_POLICY_KIND "pem/global-settings/policy"
-/** The access to `pem/global-settings/policy`: `refer`. */
-#define BIGIP_PEM_GLOBAL_SETTINGS_POLICY_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/global-settings/policy`. */
-static inline bool bigip_pem_global_settings_policy_of(const bigip_observation *observation,
+/** The access to `pem/global-settings/policy`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_POLICY_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/global-settings/policy`. */
+static inline bool bigip_pem_global_settings_policy_of(bigip_object any,
                                                        bigip_pem_global_settings_policy *object) {
-    return bigip_model_of(observation, "pem/global-settings/policy", &object->observation);
+    return bigip_model_of(any, "pem/global-settings/policy", &object->object);
+}
+/** The `pem/global-settings/policy` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_global_settings_policy_find(const bigip_view *view, const char *name,
+                                      bigip_pem_global_settings_policy *object,
+                                      bigip_error **error) {
+    return bigip_model_find(view, "pem/global-settings/policy", name, &object->object, error);
+}
+/** The next `pem/global-settings/policy` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_global_settings_policy_next(const bigip_view *view, size_t *cursor,
+                                      bigip_pem_global_settings_policy *object,
+                                      bigip_error **error) {
+    return bigip_model_next(view, "pem/global-settings/policy", cursor, &object->object, error);
+}
+/** mandatory-action-list. */
+static inline bigip_got bigip_pem_global_settings_policy_get_mandatory_action_list(
+    bigip_pem_global_settings_policy object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "mandatory-action-list", value, error);
+}
+/** single-rule-match-mode. */
+static inline bigip_got
+bigip_pem_global_settings_policy_get_single_rule_match_mode(bigip_pem_global_settings_policy object,
+                                                            bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "single-rule-match-mode", value, error);
 }
 
 // pem/global-settings/quota-mgmt
@@ -611,27 +749,43 @@ static inline bool bigip_pem_global_settings_policy_of(const bigip_observation *
 #define BIGIP_PEM_GLOBAL_SETTINGS_QUOTA_MGMT_KIND "pem/global-settings/quota-mgmt"
 /** The access to `pem/global-settings/quota-mgmt`: `read`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_QUOTA_MGMT_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/global-settings/quota-mgmt`. */
+/** True, and the struct, if an object has the kind `pem/global-settings/quota-mgmt`. */
 static inline bool
-bigip_pem_global_settings_quota_mgmt_of(const bigip_observation *observation,
+bigip_pem_global_settings_quota_mgmt_of(bigip_object any,
                                         bigip_pem_global_settings_quota_mgmt *object) {
-    return bigip_model_of(observation, "pem/global-settings/quota-mgmt", &object->observation);
+    return bigip_model_of(any, "pem/global-settings/quota-mgmt", &object->object);
+}
+/** The `pem/global-settings/quota-mgmt` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_global_settings_quota_mgmt_find(const bigip_view *view, const char *name,
+                                          bigip_pem_global_settings_quota_mgmt *object,
+                                          bigip_error **error) {
+    return bigip_model_find(view, "pem/global-settings/quota-mgmt", name, &object->object, error);
+}
+/** The next `pem/global-settings/quota-mgmt` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_global_settings_quota_mgmt_next(const bigip_view *view, size_t *cursor,
+                                          bigip_pem_global_settings_quota_mgmt *object,
+                                          bigip_error **error) {
+    return bigip_model_next(view, "pem/global-settings/quota-mgmt", cursor, &object->object, error);
 }
 /** default-rating-group. */
 static inline bigip_got bigip_pem_global_settings_quota_mgmt_get_default_rating_group(
-    bigip_pem_global_settings_quota_mgmt object, const char **value) {
-    return bigip_model_text(object.observation, "default-rating-group", value);
+    bigip_pem_global_settings_quota_mgmt object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "default-rating-group", value, error);
 }
 /** tm-name. */
 static inline bigip_got
 bigip_pem_global_settings_quota_mgmt_get_tm_name(bigip_pem_global_settings_quota_mgmt object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "tm-name", value);
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tm-name", value, error);
 }
 /** service-context-id. Default: `32251@3gpp.org`. */
 static inline bigip_got bigip_pem_global_settings_quota_mgmt_get_service_context_id(
-    bigip_pem_global_settings_quota_mgmt object, const char **value) {
-    return bigip_model_text(object.observation, "service-context-id", value);
+    bigip_pem_global_settings_quota_mgmt object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "service-context-id", value, error);
 }
 
 // pem/global-settings/session-mgmt-attributes
@@ -641,24 +795,43 @@ static inline bigip_got bigip_pem_global_settings_quota_mgmt_get_service_context
     "pem/global-settings/session-mgmt-attributes"
 /** The access to `pem/global-settings/session-mgmt-attributes`: `read`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_SESSION_MGMT_ATTRIBUTES_ACCESS "read"
-/** True, and the object, if the observation has the kind
- * `pem/global-settings/session-mgmt-attributes`. */
+/** True, and the struct, if an object has the kind `pem/global-settings/session-mgmt-attributes`.
+ */
 static inline bool bigip_pem_global_settings_session_mgmt_attributes_of(
-    const bigip_observation *observation,
-    bigip_pem_global_settings_session_mgmt_attributes *object) {
-    return bigip_model_of(observation, "pem/global-settings/session-mgmt-attributes",
-                          &object->observation);
+    bigip_object any, bigip_pem_global_settings_session_mgmt_attributes *object) {
+    return bigip_model_of(any, "pem/global-settings/session-mgmt-attributes", &object->object);
+}
+/** The `pem/global-settings/session-mgmt-attributes` of a full name, or BIGIP_GOT_EMPTY if the
+ * device does not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_global_settings_session_mgmt_attributes_find(
+    const bigip_view *view, const char *name,
+    bigip_pem_global_settings_session_mgmt_attributes *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/global-settings/session-mgmt-attributes", name,
+                            &object->object, error);
+}
+/** The next `pem/global-settings/session-mgmt-attributes` of the view, from a cursor that starts at
+ * 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_global_settings_session_mgmt_attributes_next(
+    const bigip_view *view, size_t *cursor,
+    bigip_pem_global_settings_session_mgmt_attributes *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/global-settings/session-mgmt-attributes", cursor,
+                            &object->object, error);
 }
 /** clear-on-nas-reboot. Default: `disabled`. */
 static inline bigip_got bigip_pem_global_settings_session_mgmt_attributes_get_clear_on_nas_reboot(
-    bigip_pem_global_settings_session_mgmt_attributes object, const char **value) {
-    return bigip_model_text(object.observation, "clear-on-nas-reboot", value);
+    bigip_pem_global_settings_session_mgmt_attributes object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "clear-on-nas-reboot", value, error);
 }
 /** flow-term-on-sess-delete. */
 static inline bigip_got
 bigip_pem_global_settings_session_mgmt_attributes_get_flow_term_on_sess_delete(
-    bigip_pem_global_settings_session_mgmt_attributes object, const char **value) {
-    return bigip_model_text(object.observation, "flow-term-on-sess-delete", value);
+    bigip_pem_global_settings_session_mgmt_attributes object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "flow-term-on-sess-delete", value, error);
+}
+/** mode. */
+static inline bigip_got bigip_pem_global_settings_session_mgmt_attributes_get_mode(
+    bigip_pem_global_settings_session_mgmt_attributes object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "mode", value, error);
 }
 
 // pem/global-settings/subscriber-activity-log
@@ -668,28 +841,55 @@ bigip_pem_global_settings_session_mgmt_attributes_get_flow_term_on_sess_delete(
     "pem/global-settings/subscriber-activity-log"
 /** The access to `pem/global-settings/subscriber-activity-log`: `read`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_SUBSCRIBER_ACTIVITY_LOG_ACCESS "read"
-/** True, and the object, if the observation has the kind
- * `pem/global-settings/subscriber-activity-log`. */
+/** True, and the struct, if an object has the kind `pem/global-settings/subscriber-activity-log`.
+ */
 static inline bool bigip_pem_global_settings_subscriber_activity_log_of(
-    const bigip_observation *observation,
-    bigip_pem_global_settings_subscriber_activity_log *object) {
-    return bigip_model_of(observation, "pem/global-settings/subscriber-activity-log",
-                          &object->observation);
+    bigip_object any, bigip_pem_global_settings_subscriber_activity_log *object) {
+    return bigip_model_of(any, "pem/global-settings/subscriber-activity-log", &object->object);
+}
+/** The `pem/global-settings/subscriber-activity-log` of a full name, or BIGIP_GOT_EMPTY if the
+ * device does not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_find(
+    const bigip_view *view, const char *name,
+    bigip_pem_global_settings_subscriber_activity_log *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/global-settings/subscriber-activity-log", name,
+                            &object->object, error);
+}
+/** The next `pem/global-settings/subscriber-activity-log` of the view, from a cursor that starts at
+ * 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_next(
+    const bigip_view *view, size_t *cursor,
+    bigip_pem_global_settings_subscriber_activity_log *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/global-settings/subscriber-activity-log", cursor,
+                            &object->object, error);
 }
 /** tm-name. */
 static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_tm_name(
-    bigip_pem_global_settings_subscriber_activity_log object, const char **value) {
-    return bigip_model_text(object.observation, "tm-name", value);
+    bigip_pem_global_settings_subscriber_activity_log object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "tm-name", value, error);
 }
 /** publisher. */
 static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_publisher(
-    bigip_pem_global_settings_subscriber_activity_log object, const char **value) {
-    return bigip_model_text(object.observation, "publisher", value);
+    bigip_pem_global_settings_subscriber_activity_log object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "publisher", value, error);
 }
-/** static-subscriber-ids. */
+/** static-subscriber-ids. It gives the links, with the name of each target. bigip_links_count()
+ * counts them. */
 static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_static_subscriber_ids(
-    bigip_pem_global_settings_subscriber_activity_log object, bigip_names *value) {
-    return bigip_model_links(object.observation, "static-subscriber-ids", value);
+    bigip_pem_global_settings_subscriber_activity_log object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "static-subscriber-ids", NULL, value, error);
+}
+/** The next target of `static-subscriber-ids`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_next_static_subscriber_ids(
+    bigip_pem_global_settings_subscriber_activity_log object, size_t *cursor,
+    bigip_pem_subscriber *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "static-subscriber-ids", NULL, NULL, cursor,
+                                 &target->object, error);
 }
 
 // pem/interception-endpoint
@@ -698,34 +898,78 @@ static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_st
 #define BIGIP_PEM_INTERCEPTION_ENDPOINT_KIND "pem/interception-endpoint"
 /** The access to `pem/interception-endpoint`: `read`. */
 #define BIGIP_PEM_INTERCEPTION_ENDPOINT_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/interception-endpoint`. */
-static inline bool bigip_pem_interception_endpoint_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/interception-endpoint`. */
+static inline bool bigip_pem_interception_endpoint_of(bigip_object any,
                                                       bigip_pem_interception_endpoint *object) {
-    return bigip_model_of(observation, "pem/interception-endpoint", &object->observation);
+    return bigip_model_of(any, "pem/interception-endpoint", &object->object);
+}
+/** The `pem/interception-endpoint` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_interception_endpoint_find(const bigip_view *view, const char *name,
+                                     bigip_pem_interception_endpoint *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/interception-endpoint", name, &object->object, error);
+}
+/** The next `pem/interception-endpoint` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_interception_endpoint_next(const bigip_view *view, size_t *cursor,
+                                     bigip_pem_interception_endpoint *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/interception-endpoint", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_interception_endpoint_get_app_service(bigip_pem_interception_endpoint object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                bigip_sys_application_service *target,
+                                                bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_interception_endpoint_get_app_service_name(bigip_pem_interception_endpoint object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** tm-partition. */
+static inline bigip_got bigip_pem_interception_endpoint_get_tm_partition(
+    bigip_pem_interception_endpoint object, bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
 static inline bigip_got
-bigip_pem_interception_endpoint_get_tm_partition(bigip_pem_interception_endpoint object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+bigip_pem_interception_endpoint_get_tm_partition_name(bigip_pem_interception_endpoint object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** The word of `persistence`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_interception_endpoint_get_persistence_text(bigip_pem_interception_endpoint object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "persistence", value, error);
 }
 /** persistence. Default: `disabled`. */
 static inline bigip_got
 bigip_pem_interception_endpoint_get_persistence(bigip_pem_interception_endpoint object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "persistence", value);
+                                                bigip_pem_interception_endpoint_persistence *value,
+                                                bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_interception_endpoint_get_persistence_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_interception_endpoint_persistence_from(text);
+    return got;
 }
 /** pool. */
 static inline bigip_got
 bigip_pem_interception_endpoint_get_pool(bigip_pem_interception_endpoint object,
-                                         const char **value) {
-    return bigip_model_text(object.observation, "pool", value);
+                                         bigip_ltm_pool *target, bigip_error **error) {
+    return bigip_model_link(object.object, "pool", &target->object, error);
+}
+/** The full path that `pool` gives. */
+static inline bigip_got
+bigip_pem_interception_endpoint_get_pool_name(bigip_pem_interception_endpoint object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool", value, error);
 }
 
 // pem/irule
@@ -734,27 +978,48 @@ bigip_pem_interception_endpoint_get_pool(bigip_pem_interception_endpoint object,
 #define BIGIP_PEM_IRULE_KIND "pem/irule"
 /** The access to `pem/irule`: `read`. */
 #define BIGIP_PEM_IRULE_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/irule`. */
-static inline bool bigip_pem_irule_of(const bigip_observation *observation,
-                                      bigip_pem_irule *object) {
-    return bigip_model_of(observation, "pem/irule", &object->observation);
+/** True, and the struct, if an object has the kind `pem/irule`. */
+static inline bool bigip_pem_irule_of(bigip_object any, bigip_pem_irule *object) {
+    return bigip_model_of(any, "pem/irule", &object->object);
+}
+/** The `pem/irule` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of
+ * the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_irule_find(const bigip_view *view, const char *name,
+                                             bigip_pem_irule *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/irule", name, &object->object, error);
+}
+/** The next `pem/irule` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_pem_irule_next(const bigip_view *view, size_t *cursor,
+                                             bigip_pem_irule *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/irule", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got bigip_pem_irule_get_app_service(bigip_pem_irule object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                        bigip_sys_application_service *target,
+                                                        bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_irule_get_app_service_name(bigip_pem_irule object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** check. */
-static inline bigip_got bigip_pem_irule_get_check(bigip_pem_irule object, const char **value) {
-    return bigip_model_text(object.observation, "check", value);
+static inline bigip_got bigip_pem_irule_get_check(bigip_pem_irule object, const char **value,
+                                                  bigip_error **error) {
+    return bigip_model_text(object.object, "check", value, error);
 }
 /** priority. */
-static inline bigip_got bigip_pem_irule_get_priority(bigip_pem_irule object, const char **value) {
-    return bigip_model_text(object.observation, "priority", value);
+static inline bigip_got bigip_pem_irule_get_priority(bigip_pem_irule object, const char **value,
+                                                     bigip_error **error) {
+    return bigip_model_text(object.object, "priority", value, error);
 }
 /** when. */
-static inline bigip_got bigip_pem_irule_get_when(bigip_pem_irule object, const char **value) {
-    return bigip_model_text(object.observation, "when", value);
+static inline bigip_got bigip_pem_irule_get_when(bigip_pem_irule object, const char **value,
+                                                 bigip_error **error) {
+    return bigip_model_text(object.object, "when", value, error);
 }
 
 // pem/listener
@@ -763,40 +1028,79 @@ static inline bigip_got bigip_pem_irule_get_when(bigip_pem_irule object, const c
 #define BIGIP_PEM_LISTENER_KIND "pem/listener"
 /** The access to `pem/listener`: `read`. */
 #define BIGIP_PEM_LISTENER_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/listener`. */
-static inline bool bigip_pem_listener_of(const bigip_observation *observation,
-                                         bigip_pem_listener *object) {
-    return bigip_model_of(observation, "pem/listener", &object->observation);
+/** True, and the struct, if an object has the kind `pem/listener`. */
+static inline bool bigip_pem_listener_of(bigip_object any, bigip_pem_listener *object) {
+    return bigip_model_of(any, "pem/listener", &object->object);
+}
+/** The `pem/listener` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_listener_find(const bigip_view *view, const char *name,
+                                                bigip_pem_listener *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/listener", name, &object->object, error);
+}
+/** The next `pem/listener` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_listener_next(const bigip_view *view, size_t *cursor,
+                                                bigip_pem_listener *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/listener", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got bigip_pem_listener_get_app_service(bigip_pem_listener object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                           bigip_sys_application_service *target,
+                                                           bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_listener_get_app_service_name(bigip_pem_listener object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** description. */
 static inline bigip_got bigip_pem_listener_get_description(bigip_pem_listener object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                           const char **value,
+                                                           bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_pem_listener_get_tm_partition(bigip_pem_listener object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                                            bigip_auth_partition *target,
+                                                            bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got bigip_pem_listener_get_tm_partition_name(bigip_pem_listener object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** profile-spm. */
 static inline bigip_got bigip_pem_listener_get_profile_spm(bigip_pem_listener object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "profile-spm", value);
+                                                           const char **value,
+                                                           bigip_error **error) {
+    return bigip_model_text(object.object, "profile-spm", value, error);
 }
 /** profile-subscriber-mgmt. */
 static inline bigip_got bigip_pem_listener_get_profile_subscriber_mgmt(bigip_pem_listener object,
-                                                                       const char **value) {
-    return bigip_model_text(object.observation, "profile-subscriber-mgmt", value);
+                                                                       const char **value,
+                                                                       bigip_error **error) {
+    return bigip_model_text(object.object, "profile-subscriber-mgmt", value, error);
 }
-/** virtual-servers. */
+/** virtual-servers. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
 static inline bigip_got bigip_pem_listener_get_virtual_servers(bigip_pem_listener object,
-                                                               bigip_names *value) {
-    return bigip_model_links(object.observation, "virtual-servers", value);
+                                                               const bigip_links **value,
+                                                               bigip_error **error) {
+    return bigip_model_links(object.object, "virtual-servers", NULL, value, error);
+}
+/** The next target of `virtual-servers`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_listener_next_virtual_servers(bigip_pem_listener object,
+                                                                size_t *cursor,
+                                                                bigip_gtm_listener *target,
+                                                                bigip_error **error) {
+    return bigip_model_next_link(object.object, "virtual-servers", NULL, NULL, cursor,
+                                 &target->object, error);
 }
 
 // pem/policy
@@ -805,38 +1109,65 @@ static inline bigip_got bigip_pem_listener_get_virtual_servers(bigip_pem_listene
 #define BIGIP_PEM_POLICY_KIND "pem/policy"
 /** The access to `pem/policy`: `read`. */
 #define BIGIP_PEM_POLICY_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/policy`. */
-static inline bool bigip_pem_policy_of(const bigip_observation *observation,
-                                       bigip_pem_policy *object) {
-    return bigip_model_of(observation, "pem/policy", &object->observation);
+/** True, and the struct, if an object has the kind `pem/policy`. */
+static inline bool bigip_pem_policy_of(bigip_object any, bigip_pem_policy *object) {
+    return bigip_model_of(any, "pem/policy", &object->object);
+}
+/** The `pem/policy` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of
+ * the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_policy_find(const bigip_view *view, const char *name,
+                                              bigip_pem_policy *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/policy", name, &object->object, error);
+}
+/** The next `pem/policy` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_pem_policy_next(const bigip_view *view, size_t *cursor,
+                                              bigip_pem_policy *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/policy", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got bigip_pem_policy_get_app_service(bigip_pem_policy object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                         bigip_sys_application_service *target,
+                                                         bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_policy_get_app_service_name(bigip_pem_policy object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** description. */
 static inline bigip_got bigip_pem_policy_get_description(bigip_pem_policy object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_pem_policy_get_tm_partition(bigip_pem_policy object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                                          bigip_auth_partition *target,
+                                                          bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got bigip_pem_policy_get_tm_partition_name(bigip_pem_policy object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** status. Default: `enabled`. */
-static inline bigip_got bigip_pem_policy_get_status(bigip_pem_policy object, const char **value) {
-    return bigip_model_text(object.observation, "status", value);
+static inline bigip_got bigip_pem_policy_get_status(bigip_pem_policy object, bool *value,
+                                                    bigip_error **error) {
+    return bigip_model_flag(object.object, "status", value, error);
 }
 /** transactional. Default: `disabled`. */
-static inline bigip_got bigip_pem_policy_get_transactional(bigip_pem_policy object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "transactional", value);
+static inline bigip_got bigip_pem_policy_get_transactional(bigip_pem_policy object, bool *value,
+                                                           bigip_error **error) {
+    return bigip_model_flag(object.object, "transactional", value, error);
 }
 /** rules. */
-static inline bigip_got bigip_pem_policy_get_rules(bigip_pem_policy object, const char **value) {
-    return bigip_model_text(object.observation, "rules", value);
+static inline bigip_got bigip_pem_policy_get_rules(bigip_pem_policy object, const char **value,
+                                                   bigip_error **error) {
+    return bigip_model_text(object.object, "rules", value, error);
 }
 
 // pem/policy/rules
@@ -845,97 +1176,114 @@ static inline bigip_got bigip_pem_policy_get_rules(bigip_pem_policy object, cons
 #define BIGIP_PEM_POLICY_RULE_KIND "pem/policy/rules"
 /** The access to `pem/policy/rules`: `read`. */
 #define BIGIP_PEM_POLICY_RULE_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/policy/rules`. */
-static inline bool bigip_pem_policy_rule_of(const bigip_observation *observation,
-                                            bigip_pem_policy_rule *object) {
-    return bigip_model_of(observation, "pem/policy/rules", &object->observation);
+/** True, and the struct, if an object has the kind `pem/policy/rules`. */
+static inline bool bigip_pem_policy_rule_of(bigip_object any, bigip_pem_policy_rule *object) {
+    return bigip_model_of(any, "pem/policy/rules", &object->object);
 }
 /** app-service. */
 static inline bigip_got bigip_pem_policy_rule_get_app_service(bigip_pem_policy_rule object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                              bigip_sys_application_service *target,
+                                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_policy_rule_get_app_service_name(bigip_pem_policy_rule object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** dscp-marking-downlink. Default: `64`. */
 static inline bigip_got
-bigip_pem_policy_rule_get_dscp_marking_downlink(bigip_pem_policy_rule object, const char **value) {
-    return bigip_model_text(object.observation, "dscp-marking-downlink", value);
+bigip_pem_policy_rule_get_dscp_marking_downlink(bigip_pem_policy_rule object, int64_t *value,
+                                                bigip_error **error) {
+    return bigip_model_integer(object.object, "dscp-marking-downlink", value, error);
 }
 /** dscp-marking-uplink. Default: `64`. */
 static inline bigip_got bigip_pem_policy_rule_get_dscp_marking_uplink(bigip_pem_policy_rule object,
-                                                                      const char **value) {
-    return bigip_model_text(object.observation, "dscp-marking-uplink", value);
+                                                                      int64_t *value,
+                                                                      bigip_error **error) {
+    return bigip_model_integer(object.object, "dscp-marking-uplink", value, error);
 }
 /** gate-status. Default: `enabled`. */
 static inline bigip_got bigip_pem_policy_rule_get_gate_status(bigip_pem_policy_rule object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "gate-status", value);
+                                                              bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "gate-status", value, error);
 }
 /** intercept. */
 static inline bigip_got bigip_pem_policy_rule_get_intercept(bigip_pem_policy_rule object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "intercept", value);
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "intercept", value, error);
 }
 /** irule. */
 static inline bigip_got bigip_pem_policy_rule_get_irule(bigip_pem_policy_rule object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "irule", value);
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "irule", value, error);
 }
 /** l2-marking-downlink. Default: `8`. */
 static inline bigip_got bigip_pem_policy_rule_get_l2_marking_downlink(bigip_pem_policy_rule object,
-                                                                      const char **value) {
-    return bigip_model_text(object.observation, "l2-marking-downlink", value);
+                                                                      int64_t *value,
+                                                                      bigip_error **error) {
+    return bigip_model_integer(object.object, "l2-marking-downlink", value, error);
 }
 /** l2-marking-uplink. Default: `8`. */
 static inline bigip_got bigip_pem_policy_rule_get_l2_marking_uplink(bigip_pem_policy_rule object,
-                                                                    const char **value) {
-    return bigip_model_text(object.observation, "l2-marking-uplink", value);
+                                                                    int64_t *value,
+                                                                    bigip_error **error) {
+    return bigip_model_integer(object.object, "l2-marking-uplink", value, error);
 }
 /** precedence. */
 static inline bigip_got bigip_pem_policy_rule_get_precedence(bigip_pem_policy_rule object,
-                                                             int64_t *value) {
-    return bigip_model_integer(object.observation, "precedence", value);
+                                                             int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "precedence", value, error);
 }
 /** qos-rate-pir-downlink. */
 static inline bigip_got
-bigip_pem_policy_rule_get_qos_rate_pir_downlink(bigip_pem_policy_rule object, const char **value) {
-    return bigip_model_text(object.observation, "qos-rate-pir-downlink", value);
+bigip_pem_policy_rule_get_qos_rate_pir_downlink(bigip_pem_policy_rule object, const char **value,
+                                                bigip_error **error) {
+    return bigip_model_text(object.object, "qos-rate-pir-downlink", value, error);
 }
 /** qos-rate-pir-uplink. */
 static inline bigip_got bigip_pem_policy_rule_get_qos_rate_pir_uplink(bigip_pem_policy_rule object,
-                                                                      const char **value) {
-    return bigip_model_text(object.observation, "qos-rate-pir-uplink", value);
+                                                                      const char **value,
+                                                                      bigip_error **error) {
+    return bigip_model_text(object.object, "qos-rate-pir-uplink", value, error);
 }
 /** service-chain. */
 static inline bigip_got bigip_pem_policy_rule_get_service_chain(bigip_pem_policy_rule object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "service-chain", value);
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_text(object.object, "service-chain", value, error);
 }
 /** tcl-filter. */
 static inline bigip_got bigip_pem_policy_rule_get_tcl_filter(bigip_pem_policy_rule object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "tcl-filter", value);
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "tcl-filter", value, error);
 }
 /** tcp-analytics-enable. Default: `disabled`. */
 static inline bigip_got bigip_pem_policy_rule_get_tcp_analytics_enable(bigip_pem_policy_rule object,
-                                                                       const char **value) {
-    return bigip_model_text(object.observation, "tcp-analytics-enable", value);
+                                                                       bool *value,
+                                                                       bigip_error **error) {
+    return bigip_model_flag(object.object, "tcp-analytics-enable", value, error);
 }
 /** tcp-optimization-downlink. */
 static inline bigip_got
 bigip_pem_policy_rule_get_tcp_optimization_downlink(bigip_pem_policy_rule object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "tcp-optimization-downlink", value);
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tcp-optimization-downlink", value, error);
 }
 /** tcp-optimization-uplink. */
 static inline bigip_got
-bigip_pem_policy_rule_get_tcp_optimization_uplink(bigip_pem_policy_rule object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "tcp-optimization-uplink", value);
+bigip_pem_policy_rule_get_tcp_optimization_uplink(bigip_pem_policy_rule object, const char **value,
+                                                  bigip_error **error) {
+    return bigip_model_text(object.object, "tcp-optimization-uplink", value, error);
 }
 /** flow-info-filters. */
 static inline bigip_got bigip_pem_policy_rule_get_flow_info_filters(bigip_pem_policy_rule object,
-                                                                    const char **value) {
-    return bigip_model_text(object.observation, "flow-info-filters", value);
+                                                                    const char **value,
+                                                                    bigip_error **error) {
+    return bigip_model_text(object.object, "flow-info-filters", value, error);
 }
 
 // pem/policy/rules/flow-info-filters
@@ -944,72 +1292,122 @@ static inline bigip_got bigip_pem_policy_rule_get_flow_info_filters(bigip_pem_po
 #define BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_KIND "pem/policy/rules/flow-info-filters"
 /** The access to `pem/policy/rules/flow-info-filters`: `read`. */
 #define BIGIP_PEM_POLICY_RULE_FLOW_INFO_FILTER_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/policy/rules/flow-info-filters`. */
+/** True, and the struct, if an object has the kind `pem/policy/rules/flow-info-filters`. */
 static inline bool
-bigip_pem_policy_rule_flow_info_filter_of(const bigip_observation *observation,
+bigip_pem_policy_rule_flow_info_filter_of(bigip_object any,
                                           bigip_pem_policy_rule_flow_info_filter *object) {
-    return bigip_model_of(observation, "pem/policy/rules/flow-info-filters", &object->observation);
+    return bigip_model_of(any, "pem/policy/rules/flow-info-filters", &object->object);
 }
 /** app-service. */
 static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_app_service(
-    bigip_pem_policy_rule_flow_info_filter object, const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+    bigip_pem_policy_rule_flow_info_filter object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_app_service_name(
+    bigip_pem_policy_rule_flow_info_filter object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** dscp-code. Default: `64`. */
 static inline bigip_got
 bigip_pem_policy_rule_flow_info_filter_get_dscp_code(bigip_pem_policy_rule_flow_info_filter object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "dscp-code", value);
+                                                     int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "dscp-code", value, error);
 }
 /** dst-ip-addr. */
 static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_dst_ip_addr(
-    bigip_pem_policy_rule_flow_info_filter object, const char **value) {
-    return bigip_model_text(object.observation, "dst-ip-addr", value);
+    bigip_pem_policy_rule_flow_info_filter object, const bigip_network **value,
+    bigip_error **error) {
+    return bigip_model_network(object.object, "dst-ip-addr", value, error);
 }
 /** dst-port. Default: `0`. */
 static inline bigip_got
 bigip_pem_policy_rule_flow_info_filter_get_dst_port(bigip_pem_policy_rule_flow_info_filter object,
-                                                    int64_t *value) {
-    return bigip_model_integer(object.observation, "dst-port", value);
+                                                    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "dst-port", value, error);
 }
 /** from-vlan. */
 static inline bigip_got
 bigip_pem_policy_rule_flow_info_filter_get_from_vlan(bigip_pem_policy_rule_flow_info_filter object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "from-vlan", value);
+                                                     bigip_object *target, bigip_error **error) {
+    return bigip_model_link(object.object, "from-vlan", target, error);
+}
+/** The full path that `from-vlan` gives. */
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_from_vlan_name(
+    bigip_pem_policy_rule_flow_info_filter object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "from-vlan", value, error);
 }
 /** ip-addr-type. Default: `any`. */
 static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_ip_addr_type(
-    bigip_pem_policy_rule_flow_info_filter object, const char **value) {
-    return bigip_model_text(object.observation, "ip-addr-type", value);
+    bigip_pem_policy_rule_flow_info_filter object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "ip-addr-type", value, error);
+}
+/** The word of `l2-endpoint`, also one that this version does not know. */
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_l2_endpoint_text(
+    bigip_pem_policy_rule_flow_info_filter object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "l2-endpoint", value, error);
 }
 /** l2-endpoint. Default: `disabled`. */
 static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_l2_endpoint(
-    bigip_pem_policy_rule_flow_info_filter object, const char **value) {
-    return bigip_model_text(object.observation, "l2-endpoint", value);
+    bigip_pem_policy_rule_flow_info_filter object,
+    bigip_pem_policy_rule_flow_info_filter_l2_endpoint *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_flow_info_filter_get_l2_endpoint_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_flow_info_filter_l2_endpoint_from(text);
+    return got;
+}
+/** The word of `operation`, also one that this version does not know. */
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_operation_text(
+    bigip_pem_policy_rule_flow_info_filter object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "operation", value, error);
 }
 /** operation. Default: `match`. */
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_operation(
+    bigip_pem_policy_rule_flow_info_filter object,
+    bigip_pem_policy_rule_flow_info_filter_operation *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_flow_info_filter_get_operation_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_flow_info_filter_operation_from(text);
+    return got;
+}
+/** The word of `proto`, also one that this version does not know. */
 static inline bigip_got
-bigip_pem_policy_rule_flow_info_filter_get_operation(bigip_pem_policy_rule_flow_info_filter object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "operation", value);
+bigip_pem_policy_rule_flow_info_filter_get_proto_text(bigip_pem_policy_rule_flow_info_filter object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "proto", value, error);
 }
 /** proto. Default: `any`. */
-static inline bigip_got
-bigip_pem_policy_rule_flow_info_filter_get_proto(bigip_pem_policy_rule_flow_info_filter object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "proto", value);
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_proto(
+    bigip_pem_policy_rule_flow_info_filter object,
+    bigip_pem_policy_rule_flow_info_filter_proto *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_flow_info_filter_get_proto_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_flow_info_filter_proto_from(text);
+    return got;
 }
 /** src-ip-addr. */
 static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_src_ip_addr(
-    bigip_pem_policy_rule_flow_info_filter object, const char **value) {
-    return bigip_model_text(object.observation, "src-ip-addr", value);
+    bigip_pem_policy_rule_flow_info_filter object, const bigip_network **value,
+    bigip_error **error) {
+    return bigip_model_network(object.object, "src-ip-addr", value, error);
 }
 /** src-port. Default: `0`. */
 static inline bigip_got
 bigip_pem_policy_rule_flow_info_filter_get_src_port(bigip_pem_policy_rule_flow_info_filter object,
-                                                    int64_t *value) {
-    return bigip_model_integer(object.observation, "src-port", value);
+                                                    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "src-port", value, error);
+}
+/** ecn-detection. */
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_ecn_detection(
+    bigip_pem_policy_rule_flow_info_filter object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "ecn-detection", value, error);
 }
 
 // pem/profile/diameter-endpoint
@@ -1018,78 +1416,129 @@ bigip_pem_policy_rule_flow_info_filter_get_src_port(bigip_pem_policy_rule_flow_i
 #define BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_KIND "pem/profile/diameter-endpoint"
 /** The access to `pem/profile/diameter-endpoint`: `read`. */
 #define BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/profile/diameter-endpoint`. */
+/** True, and the struct, if an object has the kind `pem/profile/diameter-endpoint`. */
 static inline bool
-bigip_pem_profile_diameter_endpoint_of(const bigip_observation *observation,
+bigip_pem_profile_diameter_endpoint_of(bigip_object any,
                                        bigip_pem_profile_diameter_endpoint *object) {
-    return bigip_model_of(observation, "pem/profile/diameter-endpoint", &object->observation);
+    return bigip_model_of(any, "pem/profile/diameter-endpoint", &object->object);
+}
+/** The `pem/profile/diameter-endpoint` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_profile_diameter_endpoint_find(const bigip_view *view, const char *name,
+                                         bigip_pem_profile_diameter_endpoint *object,
+                                         bigip_error **error) {
+    return bigip_model_find(view, "pem/profile/diameter-endpoint", name, &object->object, error);
+}
+/** The next `pem/profile/diameter-endpoint` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_profile_diameter_endpoint_next(const bigip_view *view, size_t *cursor,
+                                         bigip_pem_profile_diameter_endpoint *object,
+                                         bigip_error **error) {
+    return bigip_model_next(view, "pem/profile/diameter-endpoint", cursor, &object->object, error);
 }
 /** defaults-from. */
 static inline bigip_got
 bigip_pem_profile_diameter_endpoint_get_defaults_from(bigip_pem_profile_diameter_endpoint object,
-                                                      const char **value) {
-    return bigip_model_text(object.observation, "defaults-from", value);
+                                                      bigip_pem_profile_diameter_endpoint *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "defaults-from", &target->object, error);
+}
+/** The full path that `defaults-from` gives. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_defaults_from_name(
+    bigip_pem_profile_diameter_endpoint object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "defaults-from", value, error);
 }
 /** destination-host. */
 static inline bigip_got
 bigip_pem_profile_diameter_endpoint_get_destination_host(bigip_pem_profile_diameter_endpoint object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "destination-host", value);
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "destination-host", value, error);
 }
 /** destination-realm. */
 static inline bigip_got bigip_pem_profile_diameter_endpoint_get_destination_realm(
-    bigip_pem_profile_diameter_endpoint object, const char **value) {
-    return bigip_model_text(object.observation, "destination-realm", value);
+    bigip_pem_profile_diameter_endpoint object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "destination-realm", value, error);
 }
 /** msg-max-retransmits. */
 static inline bigip_got bigip_pem_profile_diameter_endpoint_get_msg_max_retransmits(
-    bigip_pem_profile_diameter_endpoint object, int64_t *value) {
-    return bigip_model_integer(object.observation, "msg-max-retransmits", value);
+    bigip_pem_profile_diameter_endpoint object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "msg-max-retransmits", value, error);
 }
 /** msg-retransmit-delay. */
 static inline bigip_got bigip_pem_profile_diameter_endpoint_get_msg_retransmit_delay(
-    bigip_pem_profile_diameter_endpoint object, int64_t *value) {
-    return bigip_model_integer(object.observation, "msg-retransmit-delay", value);
+    bigip_pem_profile_diameter_endpoint object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "msg-retransmit-delay", value, error);
 }
 /** origin-host. */
 static inline bigip_got
 bigip_pem_profile_diameter_endpoint_get_origin_host(bigip_pem_profile_diameter_endpoint object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "origin-host", value);
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "origin-host", value, error);
 }
 /** origin-realm. */
 static inline bigip_got
 bigip_pem_profile_diameter_endpoint_get_origin_realm(bigip_pem_profile_diameter_endpoint object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "origin-realm", value);
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "origin-realm", value, error);
 }
 /** tm-partition. */
-static inline bigip_got
-bigip_pem_profile_diameter_endpoint_get_tm_partition(bigip_pem_profile_diameter_endpoint object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_tm_partition(
+    bigip_pem_profile_diameter_endpoint object, bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_tm_partition_name(
+    bigip_pem_profile_diameter_endpoint object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** pem-protocol-profile-gx. */
 static inline bigip_got bigip_pem_profile_diameter_endpoint_get_pem_protocol_profile_gx(
-    bigip_pem_profile_diameter_endpoint object, const char **value) {
-    return bigip_model_text(object.observation, "pem-protocol-profile-gx", value);
+    bigip_pem_profile_diameter_endpoint object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "pem-protocol-profile-gx", value, error);
 }
 /** pem-protocol-profile-gy. */
 static inline bigip_got bigip_pem_profile_diameter_endpoint_get_pem_protocol_profile_gy(
-    bigip_pem_profile_diameter_endpoint object, const char **value) {
-    return bigip_model_text(object.observation, "pem-protocol-profile-gy", value);
+    bigip_pem_profile_diameter_endpoint object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "pem-protocol-profile-gy", value, error);
 }
 /** product-name. */
 static inline bigip_got
 bigip_pem_profile_diameter_endpoint_get_product_name(bigip_pem_profile_diameter_endpoint object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "product-name", value);
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "product-name", value, error);
+}
+/** The word of `supported-apps`, also one that this version does not know. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_supported_apps_text(
+    bigip_pem_profile_diameter_endpoint object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "supported-apps", value, error);
 }
 /** supported-apps. */
-static inline bigip_got
-bigip_pem_profile_diameter_endpoint_get_supported_apps(bigip_pem_profile_diameter_endpoint object,
-                                                       const char **value) {
-    return bigip_model_text(object.observation, "supported-apps", value);
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_supported_apps(
+    bigip_pem_profile_diameter_endpoint object,
+    bigip_pem_profile_diameter_endpoint_supported_apps *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_profile_diameter_endpoint_get_supported_apps_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_profile_diameter_endpoint_supported_apps_from(text);
+    return got;
+}
+/** gx-session-id-prefix. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_gx_session_id_prefix(
+    bigip_pem_profile_diameter_endpoint object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "gx-session-id-prefix", value, error);
+}
+/** gy-session-id-prefix. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_gy_session_id_prefix(
+    bigip_pem_profile_diameter_endpoint object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "gy-session-id-prefix", value, error);
+}
+/** sd-session-id-prefix. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_sd_session_id_prefix(
+    bigip_pem_profile_diameter_endpoint object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "sd-session-id-prefix", value, error);
 }
 
 // pem/profile/radius-aaa
@@ -1098,57 +1547,92 @@ bigip_pem_profile_diameter_endpoint_get_supported_apps(bigip_pem_profile_diamete
 #define BIGIP_PEM_PROFILE_RADIUS_AAA_KIND "pem/profile/radius-aaa"
 /** The access to `pem/profile/radius-aaa`: `read`. */
 #define BIGIP_PEM_PROFILE_RADIUS_AAA_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/profile/radius-aaa`. */
-static inline bool bigip_pem_profile_radius_aaa_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/profile/radius-aaa`. */
+static inline bool bigip_pem_profile_radius_aaa_of(bigip_object any,
                                                    bigip_pem_profile_radius_aaa *object) {
-    return bigip_model_of(observation, "pem/profile/radius-aaa", &object->observation);
+    return bigip_model_of(any, "pem/profile/radius-aaa", &object->object);
+}
+/** The `pem/profile/radius-aaa` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_profile_radius_aaa_find(const bigip_view *view, const char *name,
+                                                          bigip_pem_profile_radius_aaa *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "pem/profile/radius-aaa", name, &object->object, error);
+}
+/** The next `pem/profile/radius-aaa` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_profile_radius_aaa_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_pem_profile_radius_aaa *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "pem/profile/radius-aaa", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_profile_radius_aaa_get_app_service(bigip_pem_profile_radius_aaa object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                             bigip_sys_application_service *target,
+                                             bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_profile_radius_aaa_get_app_service_name(bigip_pem_profile_radius_aaa object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** defaults-from. */
 static inline bigip_got
 bigip_pem_profile_radius_aaa_get_defaults_from(bigip_pem_profile_radius_aaa object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "defaults-from", value);
+                                               bigip_pem_profile_radius_aaa *target,
+                                               bigip_error **error) {
+    return bigip_model_link(object.object, "defaults-from", &target->object, error);
+}
+/** The full path that `defaults-from` gives. */
+static inline bigip_got
+bigip_pem_profile_radius_aaa_get_defaults_from_name(bigip_pem_profile_radius_aaa object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "defaults-from", value, error);
 }
 /** description. */
 static inline bigip_got
 bigip_pem_profile_radius_aaa_get_description(bigip_pem_profile_radius_aaa object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
 bigip_pem_profile_radius_aaa_get_tm_partition(bigip_pem_profile_radius_aaa object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                              bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got
+bigip_pem_profile_radius_aaa_get_tm_partition_name(bigip_pem_profile_radius_aaa object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** password. */
 static inline bigip_got
-bigip_pem_profile_radius_aaa_get_password(bigip_pem_profile_radius_aaa object, const char **value) {
-    return bigip_model_text(object.observation, "password", value);
+bigip_pem_profile_radius_aaa_get_password(bigip_pem_profile_radius_aaa object, const char **value,
+                                          bigip_error **error) {
+    return bigip_model_text(object.object, "password", value, error);
 }
 /** retransmission-timeout. Default: `5`. */
 static inline bigip_got
 bigip_pem_profile_radius_aaa_get_retransmission_timeout(bigip_pem_profile_radius_aaa object,
-                                                        int64_t *value) {
-    return bigip_model_integer(object.observation, "retransmission-timeout", value);
+                                                        int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "retransmission-timeout", value, error);
 }
 /** shared-secret. */
 static inline bigip_got
 bigip_pem_profile_radius_aaa_get_shared_secret(bigip_pem_profile_radius_aaa object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "shared-secret", value);
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "shared-secret", value, error);
 }
 /** transaction-timeout. Default: `30`. */
 static inline bigip_got
 bigip_pem_profile_radius_aaa_get_transaction_timeout(bigip_pem_profile_radius_aaa object,
-                                                     int64_t *value) {
-    return bigip_model_integer(object.observation, "transaction-timeout", value);
+                                                     int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "transaction-timeout", value, error);
 }
 
 // pem/profile/spm
@@ -1157,58 +1641,116 @@ bigip_pem_profile_radius_aaa_get_transaction_timeout(bigip_pem_profile_radius_aa
 #define BIGIP_PEM_PROFILE_SPM_KIND "pem/profile/spm"
 /** The access to `pem/profile/spm`: `read`. */
 #define BIGIP_PEM_PROFILE_SPM_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/profile/spm`. */
-static inline bool bigip_pem_profile_spm_of(const bigip_observation *observation,
-                                            bigip_pem_profile_spm *object) {
-    return bigip_model_of(observation, "pem/profile/spm", &object->observation);
+/** True, and the struct, if an object has the kind `pem/profile/spm`. */
+static inline bool bigip_pem_profile_spm_of(bigip_object any, bigip_pem_profile_spm *object) {
+    return bigip_model_of(any, "pem/profile/spm", &object->object);
+}
+/** The `pem/profile/spm` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_profile_spm_find(const bigip_view *view, const char *name,
+                                                   bigip_pem_profile_spm *object,
+                                                   bigip_error **error) {
+    return bigip_model_find(view, "pem/profile/spm", name, &object->object, error);
+}
+/** The next `pem/profile/spm` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_profile_spm_next(const bigip_view *view, size_t *cursor,
+                                                   bigip_pem_profile_spm *object,
+                                                   bigip_error **error) {
+    return bigip_model_next(view, "pem/profile/spm", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got bigip_pem_profile_spm_get_app_service(bigip_pem_profile_spm object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                              bigip_sys_application_service *target,
+                                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_profile_spm_get_app_service_name(bigip_pem_profile_spm object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** defaults-from. */
 static inline bigip_got bigip_pem_profile_spm_get_defaults_from(bigip_pem_profile_spm object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "defaults-from", value);
+                                                                bigip_pem_profile_spm *target,
+                                                                bigip_error **error) {
+    return bigip_model_link(object.object, "defaults-from", &target->object, error);
+}
+/** The full path that `defaults-from` gives. */
+static inline bigip_got bigip_pem_profile_spm_get_defaults_from_name(bigip_pem_profile_spm object,
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_link_name(object.object, "defaults-from", value, error);
 }
 /** description. */
 static inline bigip_got bigip_pem_profile_spm_get_description(bigip_pem_profile_spm object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** fast-pem. Default: `enabled`. */
 static inline bigip_got bigip_pem_profile_spm_get_fast_pem(bigip_pem_profile_spm object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "fast-pem", value);
+                                                           const char **value,
+                                                           bigip_error **error) {
+    return bigip_model_text(object.object, "fast-pem", value, error);
 }
 /** fast-vs-name. */
 static inline bigip_got bigip_pem_profile_spm_get_fast_vs_name(bigip_pem_profile_spm object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "fast-vs-name", value);
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "fast-vs-name", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_pem_profile_spm_get_tm_partition(bigip_pem_profile_spm object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                                               bigip_auth_partition *target,
+                                                               bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
 }
-/** global-policies-high-precedence. */
-static inline bigip_got
-bigip_pem_profile_spm_get_global_policies_high_precedence(bigip_pem_profile_spm object,
-                                                          bigip_names *value) {
-    return bigip_model_links(object.observation, "global-policies-high-precedence", value);
+/** The full path that `tm-partition` gives. */
+static inline bigip_got bigip_pem_profile_spm_get_tm_partition_name(bigip_pem_profile_spm object,
+                                                                    const char **value,
+                                                                    bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** global-policies-low-precedence. */
-static inline bigip_got
-bigip_pem_profile_spm_get_global_policies_low_precedence(bigip_pem_profile_spm object,
-                                                         bigip_names *value) {
-    return bigip_model_links(object.observation, "global-policies-low-precedence", value);
+/** global-policies-high-precedence. It gives the links, with the name of each target.
+ * bigip_links_count() counts them. */
+static inline bigip_got bigip_pem_profile_spm_get_global_policies_high_precedence(
+    bigip_pem_profile_spm object, const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "global-policies-high-precedence", NULL, value, error);
 }
-/** unknown-subscriber-policies. */
-static inline bigip_got
-bigip_pem_profile_spm_get_unknown_subscriber_policies(bigip_pem_profile_spm object,
-                                                      bigip_names *value) {
-    return bigip_model_links(object.observation, "unknown-subscriber-policies", value);
+/** The next target of `global-policies-high-precedence`, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_profile_spm_next_global_policies_high_precedence(
+    bigip_pem_profile_spm object, size_t *cursor, bigip_pem_policy *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "global-policies-high-precedence", NULL, NULL,
+                                 cursor, &target->object, error);
+}
+/** global-policies-low-precedence. It gives the links, with the name of each target.
+ * bigip_links_count() counts them. */
+static inline bigip_got bigip_pem_profile_spm_get_global_policies_low_precedence(
+    bigip_pem_profile_spm object, const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "global-policies-low-precedence", NULL, value, error);
+}
+/** The next target of `global-policies-low-precedence`, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_profile_spm_next_global_policies_low_precedence(
+    bigip_pem_profile_spm object, size_t *cursor, bigip_pem_policy *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "global-policies-low-precedence", NULL, NULL,
+                                 cursor, &target->object, error);
+}
+/** unknown-subscriber-policies. It gives the links, with the name of each target.
+ * bigip_links_count() counts them. */
+static inline bigip_got bigip_pem_profile_spm_get_unknown_subscriber_policies(
+    bigip_pem_profile_spm object, const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "unknown-subscriber-policies", NULL, value, error);
+}
+/** The next target of `unknown-subscriber-policies`, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_profile_spm_next_unknown_subscriber_policies(
+    bigip_pem_profile_spm object, size_t *cursor, bigip_pem_policy *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "unknown-subscriber-policies", NULL, NULL, cursor,
+                                 &target->object, error);
 }
 
 // pem/profile/subscriber-mgmt
@@ -1217,44 +1759,79 @@ bigip_pem_profile_spm_get_unknown_subscriber_policies(bigip_pem_profile_spm obje
 #define BIGIP_PEM_PROFILE_SUBSCRIBER_MGMT_KIND "pem/profile/subscriber-mgmt"
 /** The access to `pem/profile/subscriber-mgmt`: `read`. */
 #define BIGIP_PEM_PROFILE_SUBSCRIBER_MGMT_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/profile/subscriber-mgmt`. */
-static inline bool bigip_pem_profile_subscriber_mgmt_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/profile/subscriber-mgmt`. */
+static inline bool bigip_pem_profile_subscriber_mgmt_of(bigip_object any,
                                                         bigip_pem_profile_subscriber_mgmt *object) {
-    return bigip_model_of(observation, "pem/profile/subscriber-mgmt", &object->observation);
+    return bigip_model_of(any, "pem/profile/subscriber-mgmt", &object->object);
+}
+/** The `pem/profile/subscriber-mgmt` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_profile_subscriber_mgmt_find(const bigip_view *view, const char *name,
+                                       bigip_pem_profile_subscriber_mgmt *object,
+                                       bigip_error **error) {
+    return bigip_model_find(view, "pem/profile/subscriber-mgmt", name, &object->object, error);
+}
+/** The next `pem/profile/subscriber-mgmt` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_profile_subscriber_mgmt_next(const bigip_view *view, size_t *cursor,
+                                       bigip_pem_profile_subscriber_mgmt *object,
+                                       bigip_error **error) {
+    return bigip_model_next(view, "pem/profile/subscriber-mgmt", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_profile_subscriber_mgmt_get_app_service(bigip_pem_profile_subscriber_mgmt object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                  bigip_sys_application_service *target,
+                                                  bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_profile_subscriber_mgmt_get_app_service_name(bigip_pem_profile_subscriber_mgmt object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** defaults-from. */
 static inline bigip_got
 bigip_pem_profile_subscriber_mgmt_get_defaults_from(bigip_pem_profile_subscriber_mgmt object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "defaults-from", value);
+                                                    bigip_pem_profile_subscriber_mgmt *target,
+                                                    bigip_error **error) {
+    return bigip_model_link(object.object, "defaults-from", &target->object, error);
+}
+/** The full path that `defaults-from` gives. */
+static inline bigip_got
+bigip_pem_profile_subscriber_mgmt_get_defaults_from_name(bigip_pem_profile_subscriber_mgmt object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "defaults-from", value, error);
 }
 /** description. */
 static inline bigip_got
 bigip_pem_profile_subscriber_mgmt_get_description(bigip_pem_profile_subscriber_mgmt object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** drop-unknown-traffic-from-server-side. */
 static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_drop_unknown_traffic_from_server_side(
-    bigip_pem_profile_subscriber_mgmt object, const char **value) {
-    return bigip_model_text(object.observation, "drop-unknown-traffic-from-server-side", value);
+    bigip_pem_profile_subscriber_mgmt object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "drop-unknown-traffic-from-server-side", value, error);
 }
 /** tm-partition. */
+static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_tm_partition(
+    bigip_pem_profile_subscriber_mgmt object, bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
 static inline bigip_got
-bigip_pem_profile_subscriber_mgmt_get_tm_partition(bigip_pem_profile_subscriber_mgmt object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+bigip_pem_profile_subscriber_mgmt_get_tm_partition_name(bigip_pem_profile_subscriber_mgmt object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** sess-creation-from-server-side. Default: `enabled`. */
 static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_sess_creation_from_server_side(
-    bigip_pem_profile_subscriber_mgmt object, const char **value) {
-    return bigip_model_text(object.observation, "sess-creation-from-server-side", value);
+    bigip_pem_profile_subscriber_mgmt object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "sess-creation-from-server-side", value, error);
 }
 
 // pem/protocol/diameter-avp
@@ -1263,57 +1840,95 @@ static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_sess_creation_from
 #define BIGIP_PEM_PROTOCOL_DIAMETER_AVP_KIND "pem/protocol/diameter-avp"
 /** The access to `pem/protocol/diameter-avp`: `read`. */
 #define BIGIP_PEM_PROTOCOL_DIAMETER_AVP_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/protocol/diameter-avp`. */
-static inline bool bigip_pem_protocol_diameter_avp_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/protocol/diameter-avp`. */
+static inline bool bigip_pem_protocol_diameter_avp_of(bigip_object any,
                                                       bigip_pem_protocol_diameter_avp *object) {
-    return bigip_model_of(observation, "pem/protocol/diameter-avp", &object->observation);
+    return bigip_model_of(any, "pem/protocol/diameter-avp", &object->object);
+}
+/** The `pem/protocol/diameter-avp` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_find(const bigip_view *view, const char *name,
+                                     bigip_pem_protocol_diameter_avp *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/protocol/diameter-avp", name, &object->object, error);
+}
+/** The next `pem/protocol/diameter-avp` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_next(const bigip_view *view, size_t *cursor,
+                                     bigip_pem_protocol_diameter_avp *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/protocol/diameter-avp", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_protocol_diameter_avp_get_app_service(bigip_pem_protocol_diameter_avp object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                bigip_sys_application_service *target,
+                                                bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_get_app_service_name(bigip_pem_protocol_diameter_avp object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** avp-code. Default: `1`. */
 static inline bigip_got
-bigip_pem_protocol_diameter_avp_get_avp_code(bigip_pem_protocol_diameter_avp object,
-                                             int64_t *value) {
-    return bigip_model_integer(object.observation, "avp-code", value);
+bigip_pem_protocol_diameter_avp_get_avp_code(bigip_pem_protocol_diameter_avp object, int64_t *value,
+                                             bigip_error **error) {
+    return bigip_model_integer(object.object, "avp-code", value, error);
+}
+/** The word of `data-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_get_data_type_text(bigip_pem_protocol_diameter_avp object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "data-type", value, error);
 }
 /** data-type. Default: `octetstring`. */
 static inline bigip_got
 bigip_pem_protocol_diameter_avp_get_data_type(bigip_pem_protocol_diameter_avp object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "data-type", value);
+                                              bigip_pem_protocol_diameter_avp_data_type *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_pem_protocol_diameter_avp_get_data_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_protocol_diameter_avp_data_type_from(text);
+    return got;
 }
 /** description. */
 static inline bigip_got
 bigip_pem_protocol_diameter_avp_get_description(bigip_pem_protocol_diameter_avp object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** length. */
 static inline bigip_got
-bigip_pem_protocol_diameter_avp_get_length(bigip_pem_protocol_diameter_avp object, int64_t *value) {
-    return bigip_model_integer(object.observation, "length", value);
+bigip_pem_protocol_diameter_avp_get_length(bigip_pem_protocol_diameter_avp object, int64_t *value,
+                                           bigip_error **error) {
+    return bigip_model_integer(object.object, "length", value, error);
 }
 /** parent-avp. */
 static inline bigip_got
 bigip_pem_protocol_diameter_avp_get_parent_avp(bigip_pem_protocol_diameter_avp object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "parent-avp", value);
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "parent-avp", value, error);
 }
 /** tm-partition. */
+static inline bigip_got bigip_pem_protocol_diameter_avp_get_tm_partition(
+    bigip_pem_protocol_diameter_avp object, bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
 static inline bigip_got
-bigip_pem_protocol_diameter_avp_get_tm_partition(bigip_pem_protocol_diameter_avp object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+bigip_pem_protocol_diameter_avp_get_tm_partition_name(bigip_pem_protocol_diameter_avp object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** vendor-id. */
 static inline bigip_got
 bigip_pem_protocol_diameter_avp_get_vendor_id(bigip_pem_protocol_diameter_avp object,
-                                              int64_t *value) {
-    return bigip_model_integer(object.observation, "vendor-id", value);
+                                              int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "vendor-id", value, error);
 }
 
 // pem/protocol/profile/diameter
@@ -1322,11 +1937,27 @@ bigip_pem_protocol_diameter_avp_get_vendor_id(bigip_pem_protocol_diameter_avp ob
 #define BIGIP_PEM_PROTOCOL_PROFILE_DIAMETER_KIND "pem/protocol/profile/diameter"
 /** The access to `pem/protocol/profile/diameter`: `refer`. */
 #define BIGIP_PEM_PROTOCOL_PROFILE_DIAMETER_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/protocol/profile/diameter`. */
+/** True, and the struct, if an object has the kind `pem/protocol/profile/diameter`. */
 static inline bool
-bigip_pem_protocol_profile_diameter_of(const bigip_observation *observation,
+bigip_pem_protocol_profile_diameter_of(bigip_object any,
                                        bigip_pem_protocol_profile_diameter *object) {
-    return bigip_model_of(observation, "pem/protocol/profile/diameter", &object->observation);
+    return bigip_model_of(any, "pem/protocol/profile/diameter", &object->object);
+}
+/** The `pem/protocol/profile/diameter` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_protocol_profile_diameter_find(const bigip_view *view, const char *name,
+                                         bigip_pem_protocol_profile_diameter *object,
+                                         bigip_error **error) {
+    return bigip_model_find(view, "pem/protocol/profile/diameter", name, &object->object, error);
+}
+/** The next `pem/protocol/profile/diameter` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_protocol_profile_diameter_next(const bigip_view *view, size_t *cursor,
+                                         bigip_pem_protocol_profile_diameter *object,
+                                         bigip_error **error) {
+    return bigip_model_next(view, "pem/protocol/profile/diameter", cursor, &object->object, error);
 }
 
 // pem/protocol/profile/gx
@@ -1335,28 +1966,55 @@ bigip_pem_protocol_profile_diameter_of(const bigip_observation *observation,
 #define BIGIP_PEM_PROTOCOL_PROFILE_GX_KIND "pem/protocol/profile/gx"
 /** The access to `pem/protocol/profile/gx`: `read`. */
 #define BIGIP_PEM_PROTOCOL_PROFILE_GX_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/protocol/profile/gx`. */
-static inline bool bigip_pem_protocol_profile_gx_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/protocol/profile/gx`. */
+static inline bool bigip_pem_protocol_profile_gx_of(bigip_object any,
                                                     bigip_pem_protocol_profile_gx *object) {
-    return bigip_model_of(observation, "pem/protocol/profile/gx", &object->observation);
+    return bigip_model_of(any, "pem/protocol/profile/gx", &object->object);
+}
+/** The `pem/protocol/profile/gx` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_protocol_profile_gx_find(const bigip_view *view, const char *name,
+                                                           bigip_pem_protocol_profile_gx *object,
+                                                           bigip_error **error) {
+    return bigip_model_find(view, "pem/protocol/profile/gx", name, &object->object, error);
+}
+/** The next `pem/protocol/profile/gx` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_protocol_profile_gx_next(const bigip_view *view, size_t *cursor,
+                                                           bigip_pem_protocol_profile_gx *object,
+                                                           bigip_error **error) {
+    return bigip_model_next(view, "pem/protocol/profile/gx", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_protocol_profile_gx_get_app_service(bigip_pem_protocol_profile_gx object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_protocol_profile_gx_get_app_service_name(bigip_pem_protocol_profile_gx object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** description. */
 static inline bigip_got
 bigip_pem_protocol_profile_gx_get_description(bigip_pem_protocol_profile_gx object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
 bigip_pem_protocol_profile_gx_get_tm_partition(bigip_pem_protocol_profile_gx object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                               bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got
+bigip_pem_protocol_profile_gx_get_tm_partition_name(bigip_pem_protocol_profile_gx object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 
 // pem/protocol/profile/radius
@@ -1365,34 +2023,72 @@ bigip_pem_protocol_profile_gx_get_tm_partition(bigip_pem_protocol_profile_gx obj
 #define BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_KIND "pem/protocol/profile/radius"
 /** The access to `pem/protocol/profile/radius`: `read`. */
 #define BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/protocol/profile/radius`. */
-static inline bool bigip_pem_protocol_profile_radius_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/protocol/profile/radius`. */
+static inline bool bigip_pem_protocol_profile_radius_of(bigip_object any,
                                                         bigip_pem_protocol_profile_radius *object) {
-    return bigip_model_of(observation, "pem/protocol/profile/radius", &object->observation);
+    return bigip_model_of(any, "pem/protocol/profile/radius", &object->object);
+}
+/** The `pem/protocol/profile/radius` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_protocol_profile_radius_find(const bigip_view *view, const char *name,
+                                       bigip_pem_protocol_profile_radius *object,
+                                       bigip_error **error) {
+    return bigip_model_find(view, "pem/protocol/profile/radius", name, &object->object, error);
+}
+/** The next `pem/protocol/profile/radius` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_protocol_profile_radius_next(const bigip_view *view, size_t *cursor,
+                                       bigip_pem_protocol_profile_radius *object,
+                                       bigip_error **error) {
+    return bigip_model_next(view, "pem/protocol/profile/radius", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_protocol_profile_radius_get_app_service(bigip_pem_protocol_profile_radius object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                  bigip_sys_application_service *target,
+                                                  bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_protocol_profile_radius_get_app_service_name(bigip_pem_protocol_profile_radius object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** description. */
 static inline bigip_got
 bigip_pem_protocol_profile_radius_get_description(bigip_pem_protocol_profile_radius object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** tm-partition. */
+static inline bigip_got bigip_pem_protocol_profile_radius_get_tm_partition(
+    bigip_pem_protocol_profile_radius object, bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
 static inline bigip_got
-bigip_pem_protocol_profile_radius_get_tm_partition(bigip_pem_protocol_profile_radius object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+bigip_pem_protocol_profile_radius_get_tm_partition_name(bigip_pem_protocol_profile_radius object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** The word of `subscriber-id-type`, also one that this version does not know. */
+static inline bigip_got bigip_pem_protocol_profile_radius_get_subscriber_id_type_text(
+    bigip_pem_protocol_profile_radius object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "subscriber-id-type", value, error);
 }
 /** subscriber-id-type. Default: `e164`. */
-static inline bigip_got
-bigip_pem_protocol_profile_radius_get_subscriber_id_type(bigip_pem_protocol_profile_radius object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "subscriber-id-type", value);
+static inline bigip_got bigip_pem_protocol_profile_radius_get_subscriber_id_type(
+    bigip_pem_protocol_profile_radius object,
+    bigip_pem_protocol_profile_radius_subscriber_id_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_protocol_profile_radius_get_subscriber_id_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_protocol_profile_radius_subscriber_id_type_from(text);
+    return got;
 }
 
 // pem/protocol/radius-avp
@@ -1401,60 +2097,102 @@ bigip_pem_protocol_profile_radius_get_subscriber_id_type(bigip_pem_protocol_prof
 #define BIGIP_PEM_PROTOCOL_RADIUS_AVP_KIND "pem/protocol/radius-avp"
 /** The access to `pem/protocol/radius-avp`: `read`. */
 #define BIGIP_PEM_PROTOCOL_RADIUS_AVP_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/protocol/radius-avp`. */
-static inline bool bigip_pem_protocol_radius_avp_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/protocol/radius-avp`. */
+static inline bool bigip_pem_protocol_radius_avp_of(bigip_object any,
                                                     bigip_pem_protocol_radius_avp *object) {
-    return bigip_model_of(observation, "pem/protocol/radius-avp", &object->observation);
+    return bigip_model_of(any, "pem/protocol/radius-avp", &object->object);
+}
+/** The `pem/protocol/radius-avp` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_protocol_radius_avp_find(const bigip_view *view, const char *name,
+                                                           bigip_pem_protocol_radius_avp *object,
+                                                           bigip_error **error) {
+    return bigip_model_find(view, "pem/protocol/radius-avp", name, &object->object, error);
+}
+/** The next `pem/protocol/radius-avp` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_protocol_radius_avp_next(const bigip_view *view, size_t *cursor,
+                                                           bigip_pem_protocol_radius_avp *object,
+                                                           bigip_error **error) {
+    return bigip_model_next(view, "pem/protocol/radius-avp", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_protocol_radius_avp_get_app_service(bigip_pem_protocol_radius_avp object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_protocol_radius_avp_get_app_service_name(bigip_pem_protocol_radius_avp object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** The word of `data-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_protocol_radius_avp_get_data_type_text(bigip_pem_protocol_radius_avp object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "data-type", value, error);
 }
 /** data-type. Default: `string`. */
 static inline bigip_got
 bigip_pem_protocol_radius_avp_get_data_type(bigip_pem_protocol_radius_avp object,
-                                            const char **value) {
-    return bigip_model_text(object.observation, "data-type", value);
+                                            bigip_pem_protocol_radius_avp_data_type *value,
+                                            bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_pem_protocol_radius_avp_get_data_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_protocol_radius_avp_data_type_from(text);
+    return got;
 }
 /** description. */
 static inline bigip_got
 bigip_pem_protocol_radius_avp_get_description(bigip_pem_protocol_radius_avp object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** max-length. Default: `253`. */
 static inline bigip_got
-bigip_pem_protocol_radius_avp_get_max_length(bigip_pem_protocol_radius_avp object, int64_t *value) {
-    return bigip_model_integer(object.observation, "max-length", value);
+bigip_pem_protocol_radius_avp_get_max_length(bigip_pem_protocol_radius_avp object, int64_t *value,
+                                             bigip_error **error) {
+    return bigip_model_integer(object.object, "max-length", value, error);
 }
 /** min-length. Default: `1`. */
 static inline bigip_got
-bigip_pem_protocol_radius_avp_get_min_length(bigip_pem_protocol_radius_avp object, int64_t *value) {
-    return bigip_model_integer(object.observation, "min-length", value);
+bigip_pem_protocol_radius_avp_get_min_length(bigip_pem_protocol_radius_avp object, int64_t *value,
+                                             bigip_error **error) {
+    return bigip_model_integer(object.object, "min-length", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
 bigip_pem_protocol_radius_avp_get_tm_partition(bigip_pem_protocol_radius_avp object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                               bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got
+bigip_pem_protocol_radius_avp_get_tm_partition_name(bigip_pem_protocol_radius_avp object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** type. Default: `1`. */
 static inline bigip_got bigip_pem_protocol_radius_avp_get_type(bigip_pem_protocol_radius_avp object,
-                                                               int64_t *value) {
-    return bigip_model_integer(object.observation, "type", value);
+                                                               int64_t *value,
+                                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "type", value, error);
 }
 /** vendor-id. */
 static inline bigip_got
-bigip_pem_protocol_radius_avp_get_vendor_id(bigip_pem_protocol_radius_avp object, int64_t *value) {
-    return bigip_model_integer(object.observation, "vendor-id", value);
+bigip_pem_protocol_radius_avp_get_vendor_id(bigip_pem_protocol_radius_avp object, int64_t *value,
+                                            bigip_error **error) {
+    return bigip_model_integer(object.object, "vendor-id", value, error);
 }
 /** vendor-type. */
 static inline bigip_got
-bigip_pem_protocol_radius_avp_get_vendor_type(bigip_pem_protocol_radius_avp object,
-                                              int64_t *value) {
-    return bigip_model_integer(object.observation, "vendor-type", value);
+bigip_pem_protocol_radius_avp_get_vendor_type(bigip_pem_protocol_radius_avp object, int64_t *value,
+                                              bigip_error **error) {
+    return bigip_model_integer(object.object, "vendor-type", value, error);
 }
 
 // pem/quota-mgmt/rating-group
@@ -1463,66 +2201,110 @@ bigip_pem_protocol_radius_avp_get_vendor_type(bigip_pem_protocol_radius_avp obje
 #define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_KIND "pem/quota-mgmt/rating-group"
 /** The access to `pem/quota-mgmt/rating-group`: `read`. */
 #define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/quota-mgmt/rating-group`. */
-static inline bool bigip_pem_quota_mgmt_rating_group_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/quota-mgmt/rating-group`. */
+static inline bool bigip_pem_quota_mgmt_rating_group_of(bigip_object any,
                                                         bigip_pem_quota_mgmt_rating_group *object) {
-    return bigip_model_of(observation, "pem/quota-mgmt/rating-group", &object->observation);
+    return bigip_model_of(any, "pem/quota-mgmt/rating-group", &object->object);
+}
+/** The `pem/quota-mgmt/rating-group` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_find(const bigip_view *view, const char *name,
+                                       bigip_pem_quota_mgmt_rating_group *object,
+                                       bigip_error **error) {
+    return bigip_model_find(view, "pem/quota-mgmt/rating-group", name, &object->object, error);
+}
+/** The next `pem/quota-mgmt/rating-group` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_next(const bigip_view *view, size_t *cursor,
+                                       bigip_pem_quota_mgmt_rating_group *object,
+                                       bigip_error **error) {
+    return bigip_model_next(view, "pem/quota-mgmt/rating-group", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_quota_mgmt_rating_group_get_app_service(bigip_pem_quota_mgmt_rating_group object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                  bigip_sys_application_service *target,
+                                                  bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_get_app_service_name(bigip_pem_quota_mgmt_rating_group object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** default-forwarding-endpoint. */
 static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_forwarding_endpoint(
-    bigip_pem_quota_mgmt_rating_group object, const char **value) {
-    return bigip_model_text(object.observation, "default-forwarding-endpoint", value);
+    bigip_pem_quota_mgmt_rating_group object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "default-forwarding-endpoint", value, error);
 }
 /** default-quota-breach-action. Default: `terminate`. */
 static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_quota_breach_action(
-    bigip_pem_quota_mgmt_rating_group object, const char **value) {
-    return bigip_model_text(object.observation, "default-quota-breach-action", value);
+    bigip_pem_quota_mgmt_rating_group object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "default-quota-breach-action", value, error);
 }
 /** default-quota-holding-time. Default: `0`. */
 static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_quota_holding_time(
-    bigip_pem_quota_mgmt_rating_group object, int64_t *value) {
-    return bigip_model_integer(object.observation, "default-quota-holding-time", value);
+    bigip_pem_quota_mgmt_rating_group object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "default-quota-holding-time", value, error);
 }
 /** default-threshold. Default: `0`. */
 static inline bigip_got
 bigip_pem_quota_mgmt_rating_group_get_default_threshold(bigip_pem_quota_mgmt_rating_group object,
-                                                        int64_t *value) {
-    return bigip_model_integer(object.observation, "default-threshold", value);
+                                                        int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "default-threshold", value, error);
 }
 /** default-validity-time. Default: `0`. */
 static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_validity_time(
-    bigip_pem_quota_mgmt_rating_group object, int64_t *value) {
-    return bigip_model_integer(object.observation, "default-validity-time", value);
+    bigip_pem_quota_mgmt_rating_group object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "default-validity-time", value, error);
 }
 /** description. */
 static inline bigip_got
 bigip_pem_quota_mgmt_rating_group_get_description(bigip_pem_quota_mgmt_rating_group object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** tm-partition. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_tm_partition(
+    bigip_pem_quota_mgmt_rating_group object, bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
 static inline bigip_got
-bigip_pem_quota_mgmt_rating_group_get_tm_partition(bigip_pem_quota_mgmt_rating_group object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+bigip_pem_quota_mgmt_rating_group_get_tm_partition_name(bigip_pem_quota_mgmt_rating_group object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** rating-group-id. */
 static inline bigip_got
 bigip_pem_quota_mgmt_rating_group_get_rating_group_id(bigip_pem_quota_mgmt_rating_group object,
-                                                      int64_t *value) {
-    return bigip_model_integer(object.observation, "rating-group-id", value);
+                                                      int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "rating-group-id", value, error);
 }
 /** request-on-install. Default: `no`. */
 static inline bigip_got
 bigip_pem_quota_mgmt_rating_group_get_request_on_install(bigip_pem_quota_mgmt_rating_group object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "request-on-install", value);
+                                                         bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "request-on-install", value, error);
+}
+/** The word of `default-breach-action`, also one that this version does not know. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_breach_action_text(
+    bigip_pem_quota_mgmt_rating_group object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "default-breach-action", value, error);
+}
+/** default-breach-action. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_breach_action(
+    bigip_pem_quota_mgmt_rating_group object,
+    bigip_pem_quota_mgmt_rating_group_default_breach_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_quota_mgmt_rating_group_get_default_breach_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_quota_mgmt_rating_group_default_breach_action_from(text);
+    return got;
 }
 
 // pem/reporting/format-script
@@ -1531,34 +2313,62 @@ bigip_pem_quota_mgmt_rating_group_get_request_on_install(bigip_pem_quota_mgmt_ra
 #define BIGIP_PEM_REPORTING_FORMAT_SCRIPT_KIND "pem/reporting/format-script"
 /** The access to `pem/reporting/format-script`: `read`. */
 #define BIGIP_PEM_REPORTING_FORMAT_SCRIPT_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/reporting/format-script`. */
-static inline bool bigip_pem_reporting_format_script_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/reporting/format-script`. */
+static inline bool bigip_pem_reporting_format_script_of(bigip_object any,
                                                         bigip_pem_reporting_format_script *object) {
-    return bigip_model_of(observation, "pem/reporting/format-script", &object->observation);
+    return bigip_model_of(any, "pem/reporting/format-script", &object->object);
+}
+/** The `pem/reporting/format-script` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_reporting_format_script_find(const bigip_view *view, const char *name,
+                                       bigip_pem_reporting_format_script *object,
+                                       bigip_error **error) {
+    return bigip_model_find(view, "pem/reporting/format-script", name, &object->object, error);
+}
+/** The next `pem/reporting/format-script` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_reporting_format_script_next(const bigip_view *view, size_t *cursor,
+                                       bigip_pem_reporting_format_script *object,
+                                       bigip_error **error) {
+    return bigip_model_next(view, "pem/reporting/format-script", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_reporting_format_script_get_app_service(bigip_pem_reporting_format_script object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                  bigip_sys_application_service *target,
+                                                  bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_reporting_format_script_get_app_service_name(bigip_pem_reporting_format_script object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** definition. */
 static inline bigip_got
 bigip_pem_reporting_format_script_get_definition(bigip_pem_reporting_format_script object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "definition", value);
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "definition", value, error);
 }
 /** description. */
 static inline bigip_got
 bigip_pem_reporting_format_script_get_description(bigip_pem_reporting_format_script object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** tm-partition. */
+static inline bigip_got bigip_pem_reporting_format_script_get_tm_partition(
+    bigip_pem_reporting_format_script object, bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
 static inline bigip_got
-bigip_pem_reporting_format_script_get_tm_partition(bigip_pem_reporting_format_script object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+bigip_pem_reporting_format_script_get_tm_partition_name(bigip_pem_reporting_format_script object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 
 // pem/service-chain-endpoint
@@ -1567,22 +2377,50 @@ bigip_pem_reporting_format_script_get_tm_partition(bigip_pem_reporting_format_sc
 #define BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_KIND "pem/service-chain-endpoint"
 /** The access to `pem/service-chain-endpoint`: `read`. */
 #define BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/service-chain-endpoint`. */
-static inline bool bigip_pem_service_chain_endpoint_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/service-chain-endpoint`. */
+static inline bool bigip_pem_service_chain_endpoint_of(bigip_object any,
                                                        bigip_pem_service_chain_endpoint *object) {
-    return bigip_model_of(observation, "pem/service-chain-endpoint", &object->observation);
+    return bigip_model_of(any, "pem/service-chain-endpoint", &object->object);
+}
+/** The `pem/service-chain-endpoint` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_pem_service_chain_endpoint_find(const bigip_view *view, const char *name,
+                                      bigip_pem_service_chain_endpoint *object,
+                                      bigip_error **error) {
+    return bigip_model_find(view, "pem/service-chain-endpoint", name, &object->object, error);
+}
+/** The next `pem/service-chain-endpoint` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_service_chain_endpoint_next(const bigip_view *view, size_t *cursor,
+                                      bigip_pem_service_chain_endpoint *object,
+                                      bigip_error **error) {
+    return bigip_model_next(view, "pem/service-chain-endpoint", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_service_chain_endpoint_get_app_service(bigip_pem_service_chain_endpoint object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                 bigip_sys_application_service *target,
+                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_service_chain_endpoint_get_app_service_name(bigip_pem_service_chain_endpoint object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** tm-partition. */
+static inline bigip_got bigip_pem_service_chain_endpoint_get_tm_partition(
+    bigip_pem_service_chain_endpoint object, bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
 static inline bigip_got
-bigip_pem_service_chain_endpoint_get_tm_partition(bigip_pem_service_chain_endpoint object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+bigip_pem_service_chain_endpoint_get_tm_partition_name(bigip_pem_service_chain_endpoint object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 
 // pem/sessiondb
@@ -1591,113 +2429,136 @@ bigip_pem_service_chain_endpoint_get_tm_partition(bigip_pem_service_chain_endpoi
 #define BIGIP_PEM_SESSIONDB_KIND "pem/sessiondb"
 /** The access to `pem/sessiondb`: `read`. */
 #define BIGIP_PEM_SESSIONDB_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/sessiondb`. */
-static inline bool bigip_pem_sessiondb_of(const bigip_observation *observation,
-                                          bigip_pem_sessiondb *object) {
-    return bigip_model_of(observation, "pem/sessiondb", &object->observation);
+/** True, and the struct, if an object has the kind `pem/sessiondb`. */
+static inline bool bigip_pem_sessiondb_of(bigip_object any, bigip_pem_sessiondb *object) {
+    return bigip_model_of(any, "pem/sessiondb", &object->object);
+}
+/** The `pem/sessiondb` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_sessiondb_find(const bigip_view *view, const char *name,
+                                                 bigip_pem_sessiondb *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/sessiondb", name, &object->object, error);
+}
+/** The next `pem/sessiondb` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_sessiondb_next(const bigip_view *view, size_t *cursor,
+                                                 bigip_pem_sessiondb *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/sessiondb", cursor, &object->object, error);
 }
 /** attr. */
-static inline bigip_got bigip_pem_sessiondb_get_attr(bigip_pem_sessiondb object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "attr", value);
+static inline bigip_got bigip_pem_sessiondb_get_attr(bigip_pem_sessiondb object, const char **value,
+                                                     bigip_error **error) {
+    return bigip_model_text(object.object, "attr", value, error);
 }
 /** blade. */
-static inline bigip_got bigip_pem_sessiondb_get_blade(bigip_pem_sessiondb object, int64_t *value) {
-    return bigip_model_integer(object.observation, "blade", value);
+static inline bigip_got bigip_pem_sessiondb_get_blade(bigip_pem_sessiondb object, int64_t *value,
+                                                      bigip_error **error) {
+    return bigip_model_integer(object.object, "blade", value, error);
 }
 /** called-station-id. */
 static inline bigip_got bigip_pem_sessiondb_get_called_station_id(bigip_pem_sessiondb object,
-                                                                  const char **value) {
-    return bigip_model_text(object.observation, "called-station-id", value);
+                                                                  const char **value,
+                                                                  bigip_error **error) {
+    return bigip_model_text(object.object, "called-station-id", value, error);
 }
 /** calling-station-id. */
 static inline bigip_got bigip_pem_sessiondb_get_calling_station_id(bigip_pem_sessiondb object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "calling-station-id", value);
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_text(object.object, "calling-station-id", value, error);
 }
 /** columns. */
 static inline bigip_got bigip_pem_sessiondb_get_columns(bigip_pem_sessiondb object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "columns", value);
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "columns", value, error);
 }
 /** device-name. */
 static inline bigip_got bigip_pem_sessiondb_get_device_name(bigip_pem_sessiondb object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "device-name", value);
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "device-name", value, error);
 }
 /** device-os. */
 static inline bigip_got bigip_pem_sessiondb_get_device_os(bigip_pem_sessiondb object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "device-os", value);
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "device-os", value, error);
 }
 /** imeisv. */
 static inline bigip_got bigip_pem_sessiondb_get_imeisv(bigip_pem_sessiondb object,
-                                                       const char **value) {
-    return bigip_model_text(object.observation, "imeisv", value);
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "imeisv", value, error);
 }
 /** imsi. */
-static inline bigip_got bigip_pem_sessiondb_get_imsi(bigip_pem_sessiondb object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "imsi", value);
+static inline bigip_got bigip_pem_sessiondb_get_imsi(bigip_pem_sessiondb object, const char **value,
+                                                     bigip_error **error) {
+    return bigip_model_text(object.object, "imsi", value, error);
 }
 /** include-deleted. Default: `no`. */
 static inline bigip_got bigip_pem_sessiondb_get_include_deleted(bigip_pem_sessiondb object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "include-deleted", value);
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_text(object.object, "include-deleted", value, error);
 }
 /** max-count. */
 static inline bigip_got bigip_pem_sessiondb_get_max_count(bigip_pem_sessiondb object,
-                                                          int64_t *value) {
-    return bigip_model_integer(object.observation, "max-count", value);
+                                                          int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-count", value, error);
 }
 /** policy. */
 static inline bigip_got bigip_pem_sessiondb_get_policy(bigip_pem_sessiondb object,
-                                                       const char **value) {
-    return bigip_model_text(object.observation, "policy", value);
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "policy", value, error);
 }
 /** resume-from. */
 static inline bigip_got bigip_pem_sessiondb_get_resume_from(bigip_pem_sessiondb object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "resume-from", value);
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "resume-from", value, error);
 }
 /** session-ip. */
 static inline bigip_got bigip_pem_sessiondb_get_session_ip(bigip_pem_sessiondb object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "session-ip", value);
+                                                           const char **value,
+                                                           bigip_error **error) {
+    return bigip_model_text(object.object, "session-ip", value, error);
 }
 /** session-origin. Default: `unknown`. */
 static inline bigip_got bigip_pem_sessiondb_get_session_origin(bigip_pem_sessiondb object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "session-origin", value);
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "session-origin", value, error);
 }
 /** session-state. Default: `provisioning-pending`. */
 static inline bigip_got bigip_pem_sessiondb_get_session_state(bigip_pem_sessiondb object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "session-state", value);
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "session-state", value, error);
 }
 /** subscriber-id. */
 static inline bigip_got bigip_pem_sessiondb_get_subscriber_id(bigip_pem_sessiondb object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "subscriber-id", value);
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "subscriber-id", value, error);
 }
 /** tmm. */
-static inline bigip_got bigip_pem_sessiondb_get_tmm(bigip_pem_sessiondb object, int64_t *value) {
-    return bigip_model_integer(object.observation, "tmm", value);
+static inline bigip_got bigip_pem_sessiondb_get_tmm(bigip_pem_sessiondb object, int64_t *value,
+                                                    bigip_error **error) {
+    return bigip_model_integer(object.object, "tmm", value, error);
 }
 /** user-location-info. */
 static inline bigip_got bigip_pem_sessiondb_get_user_location_info(bigip_pem_sessiondb object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "user-location-info", value);
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_text(object.object, "user-location-info", value, error);
 }
 /** user-name. */
 static inline bigip_got bigip_pem_sessiondb_get_user_name(bigip_pem_sessiondb object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "user-name", value);
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "user-name", value, error);
 }
 /** view-mode. Default: `extended`. */
 static inline bigip_got bigip_pem_sessiondb_get_view_mode(bigip_pem_sessiondb object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "view-mode", value);
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-mode", value, error);
 }
 
 // pem/sfc/metadata-format
@@ -1706,22 +2567,36 @@ static inline bigip_got bigip_pem_sessiondb_get_view_mode(bigip_pem_sessiondb ob
 #define BIGIP_PEM_SFC_METADATA_FORMAT_KIND "pem/sfc/metadata-format"
 /** The access to `pem/sfc/metadata-format`: `manage`. */
 #define BIGIP_PEM_SFC_METADATA_FORMAT_ACCESS "manage"
-/** True, and the object, if the observation has the kind `pem/sfc/metadata-format`. */
-static inline bool bigip_pem_sfc_metadata_format_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/sfc/metadata-format`. */
+static inline bool bigip_pem_sfc_metadata_format_of(bigip_object any,
                                                     bigip_pem_sfc_metadata_format *object) {
-    return bigip_model_of(observation, "pem/sfc/metadata-format", &object->observation);
+    return bigip_model_of(any, "pem/sfc/metadata-format", &object->object);
+}
+/** The `pem/sfc/metadata-format` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_sfc_metadata_format_find(const bigip_view *view, const char *name,
+                                                           bigip_pem_sfc_metadata_format *object,
+                                                           bigip_error **error) {
+    return bigip_model_find(view, "pem/sfc/metadata-format", name, &object->object, error);
+}
+/** The next `pem/sfc/metadata-format` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_sfc_metadata_format_next(const bigip_view *view, size_t *cursor,
+                                                           bigip_pem_sfc_metadata_format *object,
+                                                           bigip_error **error) {
+    return bigip_model_next(view, "pem/sfc/metadata-format", cursor, &object->object, error);
 }
 /** Description. */
 static inline bigip_got
 bigip_pem_sfc_metadata_format_get_description(bigip_pem_sfc_metadata_format object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** Definition of the format. */
 static inline bigip_got
 bigip_pem_sfc_metadata_format_get_definition(bigip_pem_sfc_metadata_format object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "definition", value);
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "definition", value, error);
 }
 
 /** True, and the edit, if the key has the kind `pem/sfc/metadata-format`. The edit borrows the
@@ -1762,10 +2637,23 @@ bigip_pem_sfc_metadata_format_clear_definition(bigip_pem_sfc_metadata_format_edi
 #define BIGIP_PEM_STATS_ACTION_KIND "pem/stats/action"
 /** The access to `pem/stats/action`: `refer`. */
 #define BIGIP_PEM_STATS_ACTION_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/action`. */
-static inline bool bigip_pem_stats_action_of(const bigip_observation *observation,
-                                             bigip_pem_stats_action *object) {
-    return bigip_model_of(observation, "pem/stats/action", &object->observation);
+/** True, and the struct, if an object has the kind `pem/stats/action`. */
+static inline bool bigip_pem_stats_action_of(bigip_object any, bigip_pem_stats_action *object) {
+    return bigip_model_of(any, "pem/stats/action", &object->object);
+}
+/** The `pem/stats/action` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_action_find(const bigip_view *view, const char *name,
+                                                    bigip_pem_stats_action *object,
+                                                    bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/action", name, &object->object, error);
+}
+/** The next `pem/stats/action` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_pem_stats_action_next(const bigip_view *view, size_t *cursor,
+                                                    bigip_pem_stats_action *object,
+                                                    bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/action", cursor, &object->object, error);
 }
 
 // pem/stats/dtos
@@ -1774,10 +2662,23 @@ static inline bool bigip_pem_stats_action_of(const bigip_observation *observatio
 #define BIGIP_PEM_STATS_DTOS_KIND "pem/stats/dtos"
 /** The access to `pem/stats/dtos`: `refer`. */
 #define BIGIP_PEM_STATS_DTOS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/dtos`. */
-static inline bool bigip_pem_stats_dtos_of(const bigip_observation *observation,
-                                           bigip_pem_stats_dtos *object) {
-    return bigip_model_of(observation, "pem/stats/dtos", &object->observation);
+/** True, and the struct, if an object has the kind `pem/stats/dtos`. */
+static inline bool bigip_pem_stats_dtos_of(bigip_object any, bigip_pem_stats_dtos *object) {
+    return bigip_model_of(any, "pem/stats/dtos", &object->object);
+}
+/** The `pem/stats/dtos` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_dtos_find(const bigip_view *view, const char *name,
+                                                  bigip_pem_stats_dtos *object,
+                                                  bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/dtos", name, &object->object, error);
+}
+/** The next `pem/stats/dtos` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_stats_dtos_next(const bigip_view *view, size_t *cursor,
+                                                  bigip_pem_stats_dtos *object,
+                                                  bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/dtos", cursor, &object->object, error);
 }
 
 // pem/stats/gx
@@ -1786,10 +2687,21 @@ static inline bool bigip_pem_stats_dtos_of(const bigip_observation *observation,
 #define BIGIP_PEM_STATS_GX_KIND "pem/stats/gx"
 /** The access to `pem/stats/gx`: `refer`. */
 #define BIGIP_PEM_STATS_GX_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/gx`. */
-static inline bool bigip_pem_stats_gx_of(const bigip_observation *observation,
-                                         bigip_pem_stats_gx *object) {
-    return bigip_model_of(observation, "pem/stats/gx", &object->observation);
+/** True, and the struct, if an object has the kind `pem/stats/gx`. */
+static inline bool bigip_pem_stats_gx_of(bigip_object any, bigip_pem_stats_gx *object) {
+    return bigip_model_of(any, "pem/stats/gx", &object->object);
+}
+/** The `pem/stats/gx` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_gx_find(const bigip_view *view, const char *name,
+                                                bigip_pem_stats_gx *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/gx", name, &object->object, error);
+}
+/** The next `pem/stats/gx` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_stats_gx_next(const bigip_view *view, size_t *cursor,
+                                                bigip_pem_stats_gx *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/gx", cursor, &object->object, error);
 }
 
 // pem/stats/gy
@@ -1798,10 +2710,21 @@ static inline bool bigip_pem_stats_gx_of(const bigip_observation *observation,
 #define BIGIP_PEM_STATS_GY_KIND "pem/stats/gy"
 /** The access to `pem/stats/gy`: `refer`. */
 #define BIGIP_PEM_STATS_GY_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/gy`. */
-static inline bool bigip_pem_stats_gy_of(const bigip_observation *observation,
-                                         bigip_pem_stats_gy *object) {
-    return bigip_model_of(observation, "pem/stats/gy", &object->observation);
+/** True, and the struct, if an object has the kind `pem/stats/gy`. */
+static inline bool bigip_pem_stats_gy_of(bigip_object any, bigip_pem_stats_gy *object) {
+    return bigip_model_of(any, "pem/stats/gy", &object->object);
+}
+/** The `pem/stats/gy` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_gy_find(const bigip_view *view, const char *name,
+                                                bigip_pem_stats_gy *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/gy", name, &object->object, error);
+}
+/** The next `pem/stats/gy` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_stats_gy_next(const bigip_view *view, size_t *cursor,
+                                                bigip_pem_stats_gy *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/gy", cursor, &object->object, error);
 }
 
 // pem/stats/hsl
@@ -1810,10 +2733,21 @@ static inline bool bigip_pem_stats_gy_of(const bigip_observation *observation,
 #define BIGIP_PEM_STATS_HSL_KIND "pem/stats/hsl"
 /** The access to `pem/stats/hsl`: `refer`. */
 #define BIGIP_PEM_STATS_HSL_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/hsl`. */
-static inline bool bigip_pem_stats_hsl_of(const bigip_observation *observation,
-                                          bigip_pem_stats_hsl *object) {
-    return bigip_model_of(observation, "pem/stats/hsl", &object->observation);
+/** True, and the struct, if an object has the kind `pem/stats/hsl`. */
+static inline bool bigip_pem_stats_hsl_of(bigip_object any, bigip_pem_stats_hsl *object) {
+    return bigip_model_of(any, "pem/stats/hsl", &object->object);
+}
+/** The `pem/stats/hsl` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_hsl_find(const bigip_view *view, const char *name,
+                                                 bigip_pem_stats_hsl *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/hsl", name, &object->object, error);
+}
+/** The next `pem/stats/hsl` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_stats_hsl_next(const bigip_view *view, size_t *cursor,
+                                                 bigip_pem_stats_hsl *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/hsl", cursor, &object->object, error);
 }
 
 // pem/stats/hudnode-opt
@@ -1822,10 +2756,24 @@ static inline bool bigip_pem_stats_hsl_of(const bigip_observation *observation,
 #define BIGIP_PEM_STATS_HUDNODE_OPT_KIND "pem/stats/hudnode-opt"
 /** The access to `pem/stats/hudnode-opt`: `refer`. */
 #define BIGIP_PEM_STATS_HUDNODE_OPT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/hudnode-opt`. */
-static inline bool bigip_pem_stats_hudnode_opt_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/stats/hudnode-opt`. */
+static inline bool bigip_pem_stats_hudnode_opt_of(bigip_object any,
                                                   bigip_pem_stats_hudnode_opt *object) {
-    return bigip_model_of(observation, "pem/stats/hudnode-opt", &object->observation);
+    return bigip_model_of(any, "pem/stats/hudnode-opt", &object->object);
+}
+/** The `pem/stats/hudnode-opt` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_hudnode_opt_find(const bigip_view *view, const char *name,
+                                                         bigip_pem_stats_hudnode_opt *object,
+                                                         bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/hudnode-opt", name, &object->object, error);
+}
+/** The next `pem/stats/hudnode-opt` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_pem_stats_hudnode_opt_next(const bigip_view *view, size_t *cursor,
+                                                         bigip_pem_stats_hudnode_opt *object,
+                                                         bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/hudnode-opt", cursor, &object->object, error);
 }
 
 // pem/stats/multiple-ip
@@ -1834,10 +2782,24 @@ static inline bool bigip_pem_stats_hudnode_opt_of(const bigip_observation *obser
 #define BIGIP_PEM_STATS_MULTIPLE_IP_KIND "pem/stats/multiple-ip"
 /** The access to `pem/stats/multiple-ip`: `refer`. */
 #define BIGIP_PEM_STATS_MULTIPLE_IP_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/multiple-ip`. */
-static inline bool bigip_pem_stats_multiple_ip_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/stats/multiple-ip`. */
+static inline bool bigip_pem_stats_multiple_ip_of(bigip_object any,
                                                   bigip_pem_stats_multiple_ip *object) {
-    return bigip_model_of(observation, "pem/stats/multiple-ip", &object->observation);
+    return bigip_model_of(any, "pem/stats/multiple-ip", &object->object);
+}
+/** The `pem/stats/multiple-ip` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_multiple_ip_find(const bigip_view *view, const char *name,
+                                                         bigip_pem_stats_multiple_ip *object,
+                                                         bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/multiple-ip", name, &object->object, error);
+}
+/** The next `pem/stats/multiple-ip` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_pem_stats_multiple_ip_next(const bigip_view *view, size_t *cursor,
+                                                         bigip_pem_stats_multiple_ip *object,
+                                                         bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/multiple-ip", cursor, &object->object, error);
 }
 
 // pem/stats/persistence
@@ -1846,10 +2808,24 @@ static inline bool bigip_pem_stats_multiple_ip_of(const bigip_observation *obser
 #define BIGIP_PEM_STATS_PERSISTENCE_KIND "pem/stats/persistence"
 /** The access to `pem/stats/persistence`: `refer`. */
 #define BIGIP_PEM_STATS_PERSISTENCE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/persistence`. */
-static inline bool bigip_pem_stats_persistence_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/stats/persistence`. */
+static inline bool bigip_pem_stats_persistence_of(bigip_object any,
                                                   bigip_pem_stats_persistence *object) {
-    return bigip_model_of(observation, "pem/stats/persistence", &object->observation);
+    return bigip_model_of(any, "pem/stats/persistence", &object->object);
+}
+/** The `pem/stats/persistence` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_persistence_find(const bigip_view *view, const char *name,
+                                                         bigip_pem_stats_persistence *object,
+                                                         bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/persistence", name, &object->object, error);
+}
+/** The next `pem/stats/persistence` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_pem_stats_persistence_next(const bigip_view *view, size_t *cursor,
+                                                         bigip_pem_stats_persistence *object,
+                                                         bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/persistence", cursor, &object->object, error);
 }
 
 // pem/stats/radius
@@ -1858,10 +2834,23 @@ static inline bool bigip_pem_stats_persistence_of(const bigip_observation *obser
 #define BIGIP_PEM_STATS_RADIUS_KIND "pem/stats/radius"
 /** The access to `pem/stats/radius`: `refer`. */
 #define BIGIP_PEM_STATS_RADIUS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/radius`. */
-static inline bool bigip_pem_stats_radius_of(const bigip_observation *observation,
-                                             bigip_pem_stats_radius *object) {
-    return bigip_model_of(observation, "pem/stats/radius", &object->observation);
+/** True, and the struct, if an object has the kind `pem/stats/radius`. */
+static inline bool bigip_pem_stats_radius_of(bigip_object any, bigip_pem_stats_radius *object) {
+    return bigip_model_of(any, "pem/stats/radius", &object->object);
+}
+/** The `pem/stats/radius` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_radius_find(const bigip_view *view, const char *name,
+                                                    bigip_pem_stats_radius *object,
+                                                    bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/radius", name, &object->object, error);
+}
+/** The next `pem/stats/radius` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_pem_stats_radius_next(const bigip_view *view, size_t *cursor,
+                                                    bigip_pem_stats_radius *object,
+                                                    bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/radius", cursor, &object->object, error);
 }
 
 // pem/stats/sd
@@ -1870,10 +2859,21 @@ static inline bool bigip_pem_stats_radius_of(const bigip_observation *observatio
 #define BIGIP_PEM_STATS_SD_KIND "pem/stats/sd"
 /** The access to `pem/stats/sd`: `refer`. */
 #define BIGIP_PEM_STATS_SD_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/sd`. */
-static inline bool bigip_pem_stats_sd_of(const bigip_observation *observation,
-                                         bigip_pem_stats_sd *object) {
-    return bigip_model_of(observation, "pem/stats/sd", &object->observation);
+/** True, and the struct, if an object has the kind `pem/stats/sd`. */
+static inline bool bigip_pem_stats_sd_of(bigip_object any, bigip_pem_stats_sd *object) {
+    return bigip_model_of(any, "pem/stats/sd", &object->object);
+}
+/** The `pem/stats/sd` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_sd_find(const bigip_view *view, const char *name,
+                                                bigip_pem_stats_sd *object, bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/sd", name, &object->object, error);
+}
+/** The next `pem/stats/sd` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_stats_sd_next(const bigip_view *view, size_t *cursor,
+                                                bigip_pem_stats_sd *object, bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/sd", cursor, &object->object, error);
 }
 
 // pem/stats/subscriber
@@ -1882,10 +2882,24 @@ static inline bool bigip_pem_stats_sd_of(const bigip_observation *observation,
 #define BIGIP_PEM_STATS_SUBSCRIBER_KIND "pem/stats/subscriber"
 /** The access to `pem/stats/subscriber`: `refer`. */
 #define BIGIP_PEM_STATS_SUBSCRIBER_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/subscriber`. */
-static inline bool bigip_pem_stats_subscriber_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/stats/subscriber`. */
+static inline bool bigip_pem_stats_subscriber_of(bigip_object any,
                                                  bigip_pem_stats_subscriber *object) {
-    return bigip_model_of(observation, "pem/stats/subscriber", &object->observation);
+    return bigip_model_of(any, "pem/stats/subscriber", &object->object);
+}
+/** The `pem/stats/subscriber` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_subscriber_find(const bigip_view *view, const char *name,
+                                                        bigip_pem_stats_subscriber *object,
+                                                        bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/subscriber", name, &object->object, error);
+}
+/** The next `pem/stats/subscriber` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_pem_stats_subscriber_next(const bigip_view *view, size_t *cursor,
+                                                        bigip_pem_stats_subscriber *object,
+                                                        bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/subscriber", cursor, &object->object, error);
 }
 
 // pem/stats/tethering
@@ -1894,10 +2908,24 @@ static inline bool bigip_pem_stats_subscriber_of(const bigip_observation *observ
 #define BIGIP_PEM_STATS_TETHERING_KIND "pem/stats/tethering"
 /** The access to `pem/stats/tethering`: `refer`. */
 #define BIGIP_PEM_STATS_TETHERING_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/stats/tethering`. */
-static inline bool bigip_pem_stats_tethering_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/stats/tethering`. */
+static inline bool bigip_pem_stats_tethering_of(bigip_object any,
                                                 bigip_pem_stats_tethering *object) {
-    return bigip_model_of(observation, "pem/stats/tethering", &object->observation);
+    return bigip_model_of(any, "pem/stats/tethering", &object->object);
+}
+/** The `pem/stats/tethering` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_stats_tethering_find(const bigip_view *view, const char *name,
+                                                       bigip_pem_stats_tethering *object,
+                                                       bigip_error **error) {
+    return bigip_model_find(view, "pem/stats/tethering", name, &object->object, error);
+}
+/** The next `pem/stats/tethering` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_pem_stats_tethering_next(const bigip_view *view, size_t *cursor,
+                                                       bigip_pem_stats_tethering *object,
+                                                       bigip_error **error) {
+    return bigip_model_next(view, "pem/stats/tethering", cursor, &object->object, error);
 }
 
 // pem/subscriber
@@ -1906,35 +2934,84 @@ static inline bool bigip_pem_stats_tethering_of(const bigip_observation *observa
 #define BIGIP_PEM_SUBSCRIBER_KIND "pem/subscriber"
 /** The access to `pem/subscriber`: `read`. */
 #define BIGIP_PEM_SUBSCRIBER_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/subscriber`. */
-static inline bool bigip_pem_subscriber_of(const bigip_observation *observation,
-                                           bigip_pem_subscriber *object) {
-    return bigip_model_of(observation, "pem/subscriber", &object->observation);
+/** True, and the struct, if an object has the kind `pem/subscriber`. */
+static inline bool bigip_pem_subscriber_of(bigip_object any, bigip_pem_subscriber *object) {
+    return bigip_model_of(any, "pem/subscriber", &object->object);
+}
+/** The `pem/subscriber` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_subscriber_find(const bigip_view *view, const char *name,
+                                                  bigip_pem_subscriber *object,
+                                                  bigip_error **error) {
+    return bigip_model_find(view, "pem/subscriber", name, &object->object, error);
+}
+/** The next `pem/subscriber` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_subscriber_next(const bigip_view *view, size_t *cursor,
+                                                  bigip_pem_subscriber *object,
+                                                  bigip_error **error) {
+    return bigip_model_next(view, "pem/subscriber", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got bigip_pem_subscriber_get_app_service(bigip_pem_subscriber object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                             bigip_sys_application_service *target,
+                                                             bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_subscriber_get_app_service_name(bigip_pem_subscriber object,
+                                                                  const char **value,
+                                                                  bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** ip-address-list. */
 static inline bigip_got bigip_pem_subscriber_get_ip_address_list(bigip_pem_subscriber object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "ip-address-list", value);
+                                                                 bigip_addresses *value,
+                                                                 bigip_error **error) {
+    return bigip_model_addresses(object.object, "ip-address-list", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_pem_subscriber_get_tm_partition(bigip_pem_subscriber object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                                              bigip_auth_partition *target,
+                                                              bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got bigip_pem_subscriber_get_tm_partition_name(bigip_pem_subscriber object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** The word of `subscriber-id-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_subscriber_get_subscriber_id_type_text(bigip_pem_subscriber object, const char **value,
+                                                 bigip_error **error) {
+    return bigip_model_text(object.object, "subscriber-id-type", value, error);
 }
 /** subscriber-id-type. Default: `imsi`. */
-static inline bigip_got bigip_pem_subscriber_get_subscriber_id_type(bigip_pem_subscriber object,
-                                                                    const char **value) {
-    return bigip_model_text(object.observation, "subscriber-id-type", value);
+static inline bigip_got
+bigip_pem_subscriber_get_subscriber_id_type(bigip_pem_subscriber object,
+                                            bigip_pem_subscriber_subscriber_id_type *value,
+                                            bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_pem_subscriber_get_subscriber_id_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_subscriber_subscriber_id_type_from(text);
+    return got;
 }
-/** policies. */
+/** policies. It gives the links, with the name of each target. bigip_links_count() counts them. */
 static inline bigip_got bigip_pem_subscriber_get_policies(bigip_pem_subscriber object,
-                                                          bigip_names *value) {
-    return bigip_model_links(object.observation, "policies", value);
+                                                          const bigip_links **value,
+                                                          bigip_error **error) {
+    return bigip_model_links(object.object, "policies", NULL, value, error);
+}
+/** The next target of `policies`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_pem_subscriber_next_policies(bigip_pem_subscriber object,
+                                                           size_t *cursor, bigip_pem_policy *target,
+                                                           bigip_error **error) {
+    return bigip_model_next_link(object.object, "policies", NULL, NULL, cursor, &target->object,
+                                 error);
 }
 
 // pem/subscriber-attribute
@@ -1943,46 +3020,90 @@ static inline bigip_got bigip_pem_subscriber_get_policies(bigip_pem_subscriber o
 #define BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_KIND "pem/subscriber-attribute"
 /** The access to `pem/subscriber-attribute`: `read`. */
 #define BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/subscriber-attribute`. */
-static inline bool bigip_pem_subscriber_attribute_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `pem/subscriber-attribute`. */
+static inline bool bigip_pem_subscriber_attribute_of(bigip_object any,
                                                      bigip_pem_subscriber_attribute *object) {
-    return bigip_model_of(observation, "pem/subscriber-attribute", &object->observation);
+    return bigip_model_of(any, "pem/subscriber-attribute", &object->object);
+}
+/** The `pem/subscriber-attribute` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_subscriber_attribute_find(const bigip_view *view,
+                                                            const char *name,
+                                                            bigip_pem_subscriber_attribute *object,
+                                                            bigip_error **error) {
+    return bigip_model_find(view, "pem/subscriber-attribute", name, &object->object, error);
+}
+/** The next `pem/subscriber-attribute` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_subscriber_attribute_next(const bigip_view *view, size_t *cursor,
+                                                            bigip_pem_subscriber_attribute *object,
+                                                            bigip_error **error) {
+    return bigip_model_next(view, "pem/subscriber-attribute", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got
 bigip_pem_subscriber_attribute_get_app_service(bigip_pem_subscriber_attribute object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                               bigip_sys_application_service *target,
+                                               bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_subscriber_attribute_get_app_service_name(bigip_pem_subscriber_attribute object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** description. */
 static inline bigip_got
 bigip_pem_subscriber_attribute_get_description(bigip_pem_subscriber_attribute object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** export. Default: `enabled`. */
 static inline bigip_got
-bigip_pem_subscriber_attribute_get_export(bigip_pem_subscriber_attribute object,
-                                          const char **value) {
-    return bigip_model_text(object.observation, "export", value);
+bigip_pem_subscriber_attribute_get_export(bigip_pem_subscriber_attribute object, bool *value,
+                                          bigip_error **error) {
+    return bigip_model_flag(object.object, "export", value, error);
 }
 /** tm-import. Default: `enabled`. */
 static inline bigip_got
 bigip_pem_subscriber_attribute_get_tm_import(bigip_pem_subscriber_attribute object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "tm-import", value);
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tm-import", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
 bigip_pem_subscriber_attribute_get_tm_partition(bigip_pem_subscriber_attribute object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                                bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got
+bigip_pem_subscriber_attribute_get_tm_partition_name(bigip_pem_subscriber_attribute object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** The word of `well-known-attr-id`, also one that this version does not know. */
+static inline bigip_got bigip_pem_subscriber_attribute_get_well_known_attr_id_text(
+    bigip_pem_subscriber_attribute object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "well-known-attr-id", value, error);
 }
 /** well-known-attr-id. Default: `not-defined`. */
+static inline bigip_got bigip_pem_subscriber_attribute_get_well_known_attr_id(
+    bigip_pem_subscriber_attribute object, bigip_pem_subscriber_attribute_well_known_attr_id *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_subscriber_attribute_get_well_known_attr_id_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_subscriber_attribute_well_known_attr_id_from(text);
+    return got;
+}
+/** import. */
 static inline bigip_got
-bigip_pem_subscriber_attribute_get_well_known_attr_id(bigip_pem_subscriber_attribute object,
-                                                      const char **value) {
-    return bigip_model_text(object.observation, "well-known-attr-id", value);
+bigip_pem_subscriber_attribute_get_import(bigip_pem_subscriber_attribute object, bool *value,
+                                          bigip_error **error) {
+    return bigip_model_flag(object.object, "import", value, error);
 }
 
 // pem/subscribers
@@ -1991,10 +3112,23 @@ bigip_pem_subscriber_attribute_get_well_known_attr_id(bigip_pem_subscriber_attri
 #define BIGIP_PEM_SUBSCRIBERS_KIND "pem/subscribers"
 /** The access to `pem/subscribers`: `refer`. */
 #define BIGIP_PEM_SUBSCRIBERS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `pem/subscribers`. */
-static inline bool bigip_pem_subscribers_of(const bigip_observation *observation,
-                                            bigip_pem_subscribers *object) {
-    return bigip_model_of(observation, "pem/subscribers", &object->observation);
+/** True, and the struct, if an object has the kind `pem/subscribers`. */
+static inline bool bigip_pem_subscribers_of(bigip_object any, bigip_pem_subscribers *object) {
+    return bigip_model_of(any, "pem/subscribers", &object->object);
+}
+/** The `pem/subscribers` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_pem_subscribers_find(const bigip_view *view, const char *name,
+                                                   bigip_pem_subscribers *object,
+                                                   bigip_error **error) {
+    return bigip_model_find(view, "pem/subscribers", name, &object->object, error);
+}
+/** The next `pem/subscribers` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_subscribers_next(const bigip_view *view, size_t *cursor,
+                                                   bigip_pem_subscribers *object,
+                                                   bigip_error **error) {
+    return bigip_model_next(view, "pem/subscribers", cursor, &object->object, error);
 }
 
 #ifdef __cplusplus

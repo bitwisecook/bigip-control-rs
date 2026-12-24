@@ -10,6 +10,7 @@ from typing import Literal
 from bigip_control import Key
 from bigip_control.model import addresses
 from bigip_control.model import net as _net
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -34,9 +35,31 @@ class Global(Object):
     Kind ``vcmp/global``. Access: refer.
     """
 
+class GuestManagementIp(Word):
+    """The words of ``Guest.management_ip``."""
+
+    IP_ADDRESS_NETMASK = "ip-address/netmask"
+    IP_ADDRESS_PREFIXLEN = "ip-address/prefixlen"
+
+class GuestManagementNetwork(Word):
+    """The words of ``Guest.management_network``."""
+
+    BRIDGED = "bridged"
+    ISOLATED = "isolated"
+
+class GuestState(Word):
+    """The words of ``Guest.state``."""
+
+    CONFIGURED = "configured"
+    PROVISIONED = "provisioned"
+    DEPLOYED = "deployed"
+
 class GuestLinks(ObjectLinks):
     """The state of each link of a ``vcmp/guest``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def vlans(self) -> tuple[Link[_net.Vlan], ...]:
         """vlans."""
@@ -54,7 +77,7 @@ class Guest(Object):
     def allowed_slots(self) -> int | None:
         """allowed-slots."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def assigned_slots(self) -> int | None:
@@ -75,13 +98,13 @@ class Guest(Object):
     def initial_image(self) -> str | None:
         """initial-image."""
     @property
-    def management_gw(self) -> str | None:
+    def management_gw(self) -> addresses.Address | None:
         """management-gw."""
     @property
-    def management_ip(self) -> str | None:
+    def management_ip(self) -> GuestManagementIp | None:
         """management-ip."""
     @property
-    def management_network(self) -> str | None:
+    def management_network(self) -> GuestManagementNetwork | None:
         """management-network. Default: ``bridged``."""
     @property
     def min_slots(self) -> int | None:
@@ -96,7 +119,7 @@ class Guest(Object):
     def ssl_mode(self) -> str | None:
         """ssl-mode. Default: ``shared``."""
     @property
-    def state(self) -> str | None:
+    def state(self) -> GuestState | None:
         """state. Default: ``configured``."""
     @property
     def sym_unit_key(self) -> str | None:
@@ -135,6 +158,13 @@ class HealthSoftware(Object):
     Kind ``vcmp/health/software``. Access: refer.
     """
 
+class TrafficProfileLinks(ObjectLinks):
+    """The state of each link of a ``vcmp/traffic-profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class TrafficProfile(Object):
     """vcmp/traffic-profile.
 
@@ -142,7 +172,10 @@ class TrafficProfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TrafficProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def color_policer(self) -> str | None:
@@ -175,11 +208,15 @@ __all__ = [
     "Global",
     "Guest",
     "GuestLinks",
+    "GuestManagementIp",
+    "GuestManagementNetwork",
+    "GuestState",
     "HealthHaStatus",
     "HealthModuleProvision",
     "HealthPrompt",
     "HealthSoftware",
     "TrafficProfile",
+    "TrafficProfileLinks",
     "Vcmp",
     "VirtualDisk",
     "VirtualDiskTemplate",

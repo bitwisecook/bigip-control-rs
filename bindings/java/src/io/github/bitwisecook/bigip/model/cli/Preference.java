@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.cli;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -41,12 +44,12 @@ public final class Preference extends TypedObject implements Named<Preference> {
     /**
      * alias-path.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of each link, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> aliasPath() {
-        return readText("alias-path");
+    public Links<io.github.bitwisecook.bigip.model.sys.Folder> aliasPath() {
+        return readLinks("alias-path", null, io.github.bitwisecook.bigip.model.sys.Folder.class);
     }
 
     /**
@@ -56,8 +59,8 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> confirmEdit() {
-        return readText("confirm-edit");
+    public Optional<Boolean> confirmEdit() {
+        return readFlag("confirm-edit");
     }
 
     /**
@@ -78,19 +81,19 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> editor() {
-        return readText("editor");
+    public Optional<Editor> editor() {
+        return readWord("editor", Editor.values());
     }
 
     /**
-     * history-date-time.
+     * history-date-time. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> historyDateTime() {
-        return readText("history-date-time");
+    public Optional<Boolean> historyDateTime() {
+        return readFlag("history-date-time");
     }
 
     /**
@@ -122,8 +125,8 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> keymap() {
-        return readText("keymap");
+    public Optional<Keymap> keymap() {
+        return readWord("keymap", Keymap.values());
     }
 
     /**
@@ -133,8 +136,8 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> listAllProperties() {
-        return readText("list-all-properties");
+    public Optional<Boolean> listAllProperties() {
+        return readFlag("list-all-properties");
     }
 
     /**
@@ -144,19 +147,30 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pager() {
-        return readText("pager");
+    public Optional<Boolean> pager() {
+        return readFlag("pager");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -177,8 +191,8 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> showAliases() {
-        return readText("show-aliases");
+    public Optional<Boolean> showAliases() {
+        return readFlag("show-aliases");
     }
 
     /**
@@ -199,8 +213,8 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> statUnits() {
-        return readText("stat-units");
+    public Optional<StatUnits> statUnits() {
+        return readWord("stat-units", StatUnits.values());
     }
 
     /**
@@ -210,8 +224,8 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> suppressWarnings() {
-        return readText("suppress-warnings");
+    public Optional<List<String>> suppressWarnings() {
+        return readList("suppress-warnings", text -> text);
     }
 
     /**
@@ -232,8 +246,8 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tclSyntaxHighlighting() {
-        return readText("tcl-syntax-highlighting");
+    public Optional<Boolean> tclSyntaxHighlighting() {
+        return readFlag("tcl-syntax-highlighting");
     }
 
     /**
@@ -254,8 +268,8 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> video() {
-        return readText("video");
+    public Optional<Boolean> video() {
+        return readFlag("video");
     }
 
     /**
@@ -265,7 +279,135 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> warn() {
-        return readText("warn");
+    public Optional<Warn> warn() {
+        return readWord("warn", Warn.values());
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /** The words of <code>editor</code>. */
+    public enum Editor implements Word {
+        /** <code>nano</code>. */
+        NANO("nano"),
+        /** <code>vi</code>. */
+        VI("vi"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Editor(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>keymap</code>. */
+    public enum Keymap implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>emacs</code>. */
+        EMACS("emacs"),
+        /** <code>vi</code>. */
+        VI("vi"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Keymap(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>stat-units</code>. */
+    public enum StatUnits implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>exa</code>. */
+        EXA("exa"),
+        /** <code>gig</code>. */
+        GIG("gig"),
+        /** <code>kil</code>. */
+        KIL("kil"),
+        /** <code>meg</code>. */
+        MEG("meg"),
+        /** <code>peta</code>. */
+        PETA("peta"),
+        /** <code>raw</code>. */
+        RAW("raw"),
+        /** <code>tera</code>. */
+        TERA("tera"),
+        /** <code>yotta</code>. */
+        YOTTA("yotta"),
+        /** <code>zetta</code>. */
+        ZETTA("zetta"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        StatUnits(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>warn</code>. */
+    public enum Warn implements Word {
+        /** <code>bell</code>. */
+        BELL("bell"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>visual-bell</code>. */
+        VISUAL_BELL("visual-bell"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Warn(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

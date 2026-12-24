@@ -8,13 +8,18 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Optional;
 
 /**
  * apm/resource/client-traffic-classifier/entries.
  *
- * <p>Kind <code>apm/resource/client-traffic-classifier/entries</code>. Access: refer.
+ * <p>Kind <code>apm/resource/client-traffic-classifier/entries</code>. Access: read.
  */
 public final class ResourceClientTrafficClassifierEntry extends TypedObject
         implements Named<ResourceClientTrafficClassifierEntry> {
@@ -22,7 +27,7 @@ public final class ResourceClientTrafficClassifierEntry extends TypedObject
     public static final String KIND = "apm/resource/client-traffic-classifier/entries";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +38,129 @@ public final class ResourceClientTrafficClassifierEntry extends TypedObject
      */
     public ResourceClientTrafficClassifierEntry(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * client-rate-class.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ResourceClientRateClass> clientRateClass() {
+        return clientRateClassLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #clientRateClass}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ResourceClientRateClass>> clientRateClassLink() {
+        return readLink("client-rate-class", ResourceClientRateClass.class);
+    }
+
+    /**
+     * dst-ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> dstIp() {
+        return readAddress("dst-ip");
+    }
+
+    /**
+     * dst-mask.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> dstMask() {
+        return readNumberOrWord("dst-mask");
+    }
+
+    /**
+     * dst-port.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> dstPort() {
+        return readNumberOrWord("dst-port");
+    }
+
+    /**
+     * protocol.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> protocol() {
+        return readNumberOrWord("protocol");
+    }
+
+    /**
+     * src-ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> srcIp() {
+        return readAddress("src-ip");
+    }
+
+    /**
+     * src-mask.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> srcMask() {
+        return readNumberOrWord("src-mask");
+    }
+
+    /**
+     * src-port.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> srcPort() {
+        return readNumberOrWord("src-port");
     }
 }

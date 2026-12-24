@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -77,8 +78,8 @@ public final class Provision extends TypedObject implements Named<Provision> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> level() {
-        return readText("level");
+    public Optional<Level> level() {
+        return readWord("level", Level.values());
     }
 
     /**
@@ -90,5 +91,32 @@ public final class Provision extends TypedObject implements Named<Provision> {
      */
     public OptionalLong memoryRatio() {
         return readInteger("memory-ratio");
+    }
+
+    /** The words of <code>level</code>. */
+    public enum Level implements Word {
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        /** <code>dedicated</code>. */
+        DEDICATED("dedicated"),
+        /** <code>minimum</code>. */
+        MINIMUM("minimum"),
+        /** <code>nominal</code>. */
+        NOMINAL("nominal"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Level(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

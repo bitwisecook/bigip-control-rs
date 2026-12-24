@@ -107,7 +107,8 @@ public final class CipherRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public CipherRuleEdit setAppService(String value) {
+    public CipherRuleEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -128,7 +129,8 @@ public final class CipherRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public CipherRuleEdit setTmPartition(String value) {
+    public CipherRuleEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -140,6 +142,27 @@ public final class CipherRuleEdit extends Edit {
      */
     public CipherRuleEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
+    }
+
+    /**
+     * Sets: signature-algorithms.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public CipherRuleEdit setSignatureAlgorithms(String value) {
+        change("signature-algorithms", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>signature-algorithms</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherRuleEdit clearSignatureAlgorithms() {
+        clearField("signature-algorithms");
         return this;
     }
 }

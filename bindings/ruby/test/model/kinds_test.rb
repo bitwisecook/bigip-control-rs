@@ -29,7 +29,7 @@ class KindsTest < Minitest::Test
   def test_a_class_reads_typed_fields_of_an_observation
     view, _, checkout = loaded
     assert_equal POOL, checkout.name
-    assert_equal "round-robin", checkout.load_balancing_mode
+    assert_equal :round_robin, checkout.load_balancing_mode
     assert_nil checkout.description
     assert_equal [WEB1, WEB2], checkout.members.keys.sort
     member = checkout.members[WEB1]
@@ -168,6 +168,10 @@ class KindsTest < Minitest::Test
     refute inside.include?("10.1.3.1")
     refute inside.include?("::1")
     assert_equal 0, BigIP::Network.parse("any").prefix
+    ["10.0.0.1", "10.0.0.1/32", "10.1.2.3%5/8", "::1%2", "any", "any6%2", "::/0"].each do |text|
+      assert_equal text, BigIP::Network.parse(text).to_s
+    end
+    refute_equal BigIP::Network.parse("10.0.0.1"), BigIP::Network.parse("10.0.0.1/32")
     assert_raises(ArgumentError) { BigIP::Network.parse("10.0.0.0/33") }
     assert_raises(IPAddr::Error) { BigIP::Address.parse("web.example.test") }
   end

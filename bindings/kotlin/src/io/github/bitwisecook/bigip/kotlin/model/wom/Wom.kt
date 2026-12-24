@@ -11,7 +11,10 @@
 package io.github.bitwisecook.bigip.kotlin.model.wom
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Address
 import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.Network
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.wom.AdvertisedRoute
 import io.github.bitwisecook.bigip.model.wom.Deduplication
 import io.github.bitwisecook.bigip.model.wom.EndpointDiscovery
@@ -24,19 +27,23 @@ import io.github.bitwisecook.bigip.model.wom.RemoteEndpoint
 import io.github.bitwisecook.bigip.model.wom.ServerDiscovery
 
 /** app-service. */
-val AdvertisedRoute.appService: String?
+val AdvertisedRoute.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AdvertisedRoute.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val AdvertisedRoute.description: String?
     get() = description().orElse(null)
 
 /** dest. */
-val AdvertisedRoute.dest: String?
+val AdvertisedRoute.dest: Network?
     get() = dest().orElse(null)
 
 /** include. Default: `enabled`. */
-val AdvertisedRoute.include: String?
+val AdvertisedRoute.include: Boolean?
     get() = include().orElse(null)
 
 /** label. */
@@ -48,7 +55,7 @@ val AdvertisedRoute.metric: Long?
     get() = metric().orNull()
 
 /** origin. Default: `configured`. */
-val AdvertisedRoute.origin: String?
+val AdvertisedRoute.origin: AdvertisedRoute.Origin?
     get() = origin().orElse(null)
 
 /** active-codec. Default: `sdd-v2`. */
@@ -56,7 +63,7 @@ val Deduplication.activeCodec: String?
     get() = activeCodec().orElse(null)
 
 /** codec. Default: `sdd-v2`. */
-val Deduplication.codec: String?
+val Deduplication.codec: Deduplication.Codec?
     get() = codec().orElse(null)
 
 /** description. */
@@ -84,7 +91,7 @@ val Deduplication.maxEndpointCount: Long?
     get() = maxEndpointCount().orNull()
 
 /** auto-save. Default: `enabled`. */
-val EndpointDiscovery.autoSave: String?
+val EndpointDiscovery.autoSave: Boolean?
     get() = autoSave().orElse(null)
 
 /** description. */
@@ -92,11 +99,11 @@ val EndpointDiscovery.description: String?
     get() = description().orElse(null)
 
 /** discoverable. Default: `enabled`. */
-val EndpointDiscovery.discoverable: String?
+val EndpointDiscovery.discoverable: Boolean?
     get() = discoverable().orElse(null)
 
 /** discovered-endpoint. Default: `enabled`. */
-val EndpointDiscovery.discoveredEndpoint: String?
+val EndpointDiscovery.discoveredEndpoint: Boolean?
     get() = discoveredEndpoint().orElse(null)
 
 /** icmp-max-requests. Default: `1024`. */
@@ -116,15 +123,15 @@ val EndpointDiscovery.maxEndpointCount: Long?
     get() = maxEndpointCount().orNull()
 
 /** mode. Default: `enable-all`. */
-val EndpointDiscovery.mode: String?
+val EndpointDiscovery.mode: EndpointDiscovery.Mode?
     get() = mode().orElse(null)
 
 /** addresses. */
-val LocalEndpoint.addresses: String?
+val LocalEndpoint.addresses: List<ValueOrText<Address>>?
     get() = addresses().orElse(null)
 
 /** allow-nat. Default: `enabled`. */
-val LocalEndpoint.allowNat: String?
+val LocalEndpoint.allowNat: Boolean?
     get() = allowNat().orElse(null)
 
 /** description. */
@@ -132,11 +139,11 @@ val LocalEndpoint.description: String?
     get() = description().orElse(null)
 
 /** endpoint. Default: `enabled`. */
-val LocalEndpoint.endpoint: String?
+val LocalEndpoint.endpoint: Boolean?
     get() = endpoint().orElse(null)
 
 /** internal-forwarding. Default: `disabled`. */
-val LocalEndpoint.internalForwarding: String?
+val LocalEndpoint.internalForwarding: Boolean?
     get() = internalForwarding().orElse(null)
 
 /** ip-encap-mtu. */
@@ -148,19 +155,23 @@ val LocalEndpoint.ipEncapProfile: String?
     get() = ipEncapProfile().orElse(null)
 
 /** ip-encap-type. Default: `none`. */
-val LocalEndpoint.ipEncapType: String?
+val LocalEndpoint.ipEncapType: ValueOrText<LocalEndpoint.IpEncapType>?
     get() = ipEncapType().orElse(null)
 
 /** no-route. Default: `passthru`. */
-val LocalEndpoint.noRoute: String?
+val LocalEndpoint.noRoute: LocalEndpoint.NoRoute?
     get() = noRoute().orElse(null)
 
 /** server-ssl. */
-val LocalEndpoint.serverSsl: String?
+val LocalEndpoint.serverSsl: io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl?
     get() = serverSsl().orElse(null)
 
+/** The link of [serverSsl], with the name of its target. It does not follow the link. */
+val LocalEndpoint.serverSslLink: Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>?
+    get() = serverSslLink().orElse(null)
+
 /** snat. Default: `none`. */
-val LocalEndpoint.snat: String?
+val LocalEndpoint.snat: LocalEndpoint.Snat?
     get() = snat().orElse(null)
 
 /** tunnel-port. Default: `443`. */
@@ -168,55 +179,71 @@ val LocalEndpoint.tunnelPort: Long?
     get() = tunnelPort().orNull()
 
 /** app-service. */
-val ProfileCifs.appService: String?
+val ProfileCifs.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProfileCifs.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** defaults-from. */
-val ProfileCifs.defaultsFrom: String?
+val ProfileCifs.defaultsFrom: ProfileCifs?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileCifs.defaultsFromLink: Link<ProfileCifs>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val ProfileCifs.description: String?
     get() = description().orElse(null)
 
 /** fast-close. Default: `enabled`. */
-val ProfileCifs.fastClose: String?
+val ProfileCifs.fastClose: Boolean?
     get() = fastClose().orElse(null)
 
 /** fast-set-file-info. Default: `enabled`. */
-val ProfileCifs.fastSetFileInfo: String?
+val ProfileCifs.fastSetFileInfo: Boolean?
     get() = fastSetFileInfo().orElse(null)
 
 /** office-2003-extended. Default: `enabled`. */
-val ProfileCifs.office2003Extended: String?
+val ProfileCifs.office2003Extended: Boolean?
     get() = office2003Extended().orElse(null)
 
 /** tm-partition. */
-val ProfileCifs.tmPartition: String?
+val ProfileCifs.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ProfileCifs.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** read-ahead. Default: `enabled`. */
-val ProfileCifs.readAhead: String?
+val ProfileCifs.readAhead: Boolean?
     get() = readAhead().orElse(null)
 
 /** record-replay. Default: `enabled`. */
-val ProfileCifs.recordReplay: String?
+val ProfileCifs.recordReplay: Boolean?
     get() = recordReplay().orElse(null)
 
 /** write-behind. Default: `enabled`. */
-val ProfileCifs.writeBehind: String?
+val ProfileCifs.writeBehind: Boolean?
     get() = writeBehind().orElse(null)
 
 /** adaptive-compression. Default: `enabled`. */
-val ProfileIsession.adaptiveCompression: String?
+val ProfileIsession.adaptiveCompression: Boolean?
     get() = adaptiveCompression().orElse(null)
 
 /** app-service. */
-val ProfileIsession.appService: String?
+val ProfileIsession.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProfileIsession.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** compression. Default: `enabled`. */
-val ProfileIsession.compression: String?
+val ProfileIsession.compression: Boolean?
     get() = compression().orElse(null)
 
 /** compression-codecs. */
@@ -224,11 +251,11 @@ val ProfileIsession.compressionCodecs: List<String>?
     get() = compressionCodecs().orElse(null)
 
 /** data-encryption. Default: `disabled`. */
-val ProfileIsession.dataEncryption: String?
+val ProfileIsession.dataEncryption: Boolean?
     get() = dataEncryption().orElse(null)
 
 /** deduplication. Default: `enabled`. */
-val ProfileIsession.deduplication: String?
+val ProfileIsession.deduplication: Boolean?
     get() = deduplication().orElse(null)
 
 /** defaults-from. */
@@ -248,71 +275,96 @@ val ProfileIsession.description: String?
     get() = description().orElse(null)
 
 /** mode. Default: `enabled`. */
-val ProfileIsession.mode: String?
+val ProfileIsession.mode: Boolean?
     get() = mode().orElse(null)
 
 /** tm-partition. */
-val ProfileIsession.tmPartition: String?
+val ProfileIsession.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ProfileIsession.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** port-transparency. Default: `enabled`. */
-val ProfileIsession.portTransparency: String?
+val ProfileIsession.portTransparency: Boolean?
     get() = portTransparency().orElse(null)
 
 /** reuse-connection. Default: `enabled`. */
-val ProfileIsession.reuseConnection: String?
+val ProfileIsession.reuseConnection: Boolean?
     get() = reuseConnection().orElse(null)
 
 /** target-virtual. Default: `virtual-match-all`. */
-val ProfileIsession.targetVirtual: String?
+val ProfileIsession.targetVirtual: ProfileIsession.TargetVirtual?
     get() = targetVirtual().orElse(null)
 
 /** app-service. */
-val ProfileMapi.appService: String?
+val ProfileMapi.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProfileMapi.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** defaults-from. */
-val ProfileMapi.defaultsFrom: String?
+val ProfileMapi.defaultsFrom: ProfileMapi?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileMapi.defaultsFromLink: Link<ProfileMapi>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val ProfileMapi.description: String?
     get() = description().orElse(null)
 
 /** discover-exchange-servers. Default: `disabled`. */
-val ProfileMapi.discoverExchangeServers: String?
+val ProfileMapi.discoverExchangeServers: Boolean?
     get() = discoverExchangeServers().orElse(null)
 
 /** native-compression. Default: `disabled`. */
-val ProfileMapi.nativeCompression: String?
+val ProfileMapi.nativeCompression: Boolean?
     get() = nativeCompression().orElse(null)
 
 /** tm-partition. */
-val ProfileMapi.tmPartition: String?
+val ProfileMapi.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ProfileMapi.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** tm-partition. */
-val ProfilePassthruWocPlugin.tmPartition: String?
+val ProfilePassthruWocPlugin.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ProfilePassthruWocPlugin.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** address. */
-val RemoteEndpoint.address: String?
+val RemoteEndpoint.address: Address?
     get() = address().orElse(null)
 
 /** allow-routing. Default: `enabled`. */
-val RemoteEndpoint.allowRouting: String?
+val RemoteEndpoint.allowRouting: Boolean?
     get() = allowRouting().orElse(null)
 
 /** app-service. */
-val RemoteEndpoint.appService: String?
+val RemoteEndpoint.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val RemoteEndpoint.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** dedup-action. */
-val RemoteEndpoint.dedupAction: String?
+val RemoteEndpoint.dedupAction: RemoteEndpoint.DedupAction?
     get() = dedupAction().orElse(null)
 
 /** dedup-codec. Default: `sdd-v2`. */
-val RemoteEndpoint.dedupCodec: String?
+val RemoteEndpoint.dedupCodec: ValueOrText<RemoteEndpoint.DedupCodec>?
     get() = dedupCodec().orElse(null)
 
 /** description. */
@@ -320,11 +372,11 @@ val RemoteEndpoint.description: String?
     get() = description().orElse(null)
 
 /** endpoint. Default: `enabled`. */
-val RemoteEndpoint.endpoint: String?
+val RemoteEndpoint.endpoint: Boolean?
     get() = endpoint().orElse(null)
 
 /** internal-forwarding. Default: `default`. */
-val RemoteEndpoint.internalForwarding: String?
+val RemoteEndpoint.internalForwarding: RemoteEndpoint.InternalForwarding?
     get() = internalForwarding().orElse(null)
 
 /** ip-encap-mtu. */
@@ -336,23 +388,27 @@ val RemoteEndpoint.ipEncapProfile: String?
     get() = ipEncapProfile().orElse(null)
 
 /** ip-encap-type. Default: `default`. */
-val RemoteEndpoint.ipEncapType: String?
+val RemoteEndpoint.ipEncapType: ValueOrText<RemoteEndpoint.IpEncapType>?
     get() = ipEncapType().orElse(null)
 
 /** origin. Default: `configured`. */
-val RemoteEndpoint.origin: String?
+val RemoteEndpoint.origin: RemoteEndpoint.Origin?
     get() = origin().orElse(null)
 
 /** server-ssl. */
-val RemoteEndpoint.serverSsl: String?
+val RemoteEndpoint.serverSsl: io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl?
     get() = serverSsl().orElse(null)
 
+/** The link of [serverSsl], with the name of its target. It does not follow the link. */
+val RemoteEndpoint.serverSslLink: Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>?
+    get() = serverSslLink().orElse(null)
+
 /** snat. Default: `default`. */
-val RemoteEndpoint.snat: String?
+val RemoteEndpoint.snat: RemoteEndpoint.Snat?
     get() = snat().orElse(null)
 
 /** tunnel-encrypt. Default: `enabled`. */
-val RemoteEndpoint.tunnelEncrypt: String?
+val RemoteEndpoint.tunnelEncrypt: Boolean?
     get() = tunnelEncrypt().orElse(null)
 
 /** tunnel-port. Default: `443`. */
@@ -360,7 +416,7 @@ val RemoteEndpoint.tunnelPort: Long?
     get() = tunnelPort().orNull()
 
 /** auto-save. Default: `enabled`. */
-val ServerDiscovery.autoSave: String?
+val ServerDiscovery.autoSave: Boolean?
     get() = autoSave().orElse(null)
 
 /** description. */
@@ -368,7 +424,7 @@ val ServerDiscovery.description: String?
     get() = description().orElse(null)
 
 /** filter-mode. Default: `exclude`. */
-val ServerDiscovery.filterMode: String?
+val ServerDiscovery.filterMode: ServerDiscovery.FilterMode?
     get() = filterMode().orElse(null)
 
 /** idle-time-limit. Default: `0`. */
@@ -396,7 +452,7 @@ val ServerDiscovery.minPrefixLengthIpv6: Long?
     get() = minPrefixLengthIpv6().orNull()
 
 /** mode. Default: `enabled`. */
-val ServerDiscovery.mode: String?
+val ServerDiscovery.mode: Boolean?
     get() = mode().orElse(null)
 
 /** rtt-threshold. Default: `10`. */
@@ -404,9 +460,9 @@ val ServerDiscovery.rttThreshold: Long?
     get() = rttThreshold().orNull()
 
 /** subnet-filter. */
-val ServerDiscovery.subnetFilter: String?
+val ServerDiscovery.subnetFilter: List<ValueOrText<Network>>?
     get() = subnetFilter().orElse(null)
 
 /** time-unit. Default: `days`. */
-val ServerDiscovery.timeUnit: String?
+val ServerDiscovery.timeUnit: ServerDiscovery.TimeUnit?
     get() = timeUnit().orElse(null)

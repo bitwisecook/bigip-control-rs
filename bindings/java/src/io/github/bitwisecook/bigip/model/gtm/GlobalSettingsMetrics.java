@@ -10,7 +10,9 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -155,8 +157,10 @@ public final class GlobalSettingsMetrics extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> metricsCollectionProtocols() {
-        return readText("metrics-collection-protocols");
+    public Optional<List<MetricsCollectionProtocols>> metricsCollectionProtocols() {
+        return readList(
+                "metrics-collection-protocols",
+                text -> word(text, MetricsCollectionProtocols.values()));
     }
 
     /**
@@ -179,5 +183,32 @@ public final class GlobalSettingsMetrics extends TypedObject
      */
     public OptionalLong pathsRetry() {
         return readInteger("paths-retry");
+    }
+
+    /** The words of <code>metrics-collection-protocols</code>. */
+    public enum MetricsCollectionProtocols implements Word {
+        /** <code>dns-dot</code>. */
+        DNS_DOT("dns-dot"),
+        /** <code>dns-rev</code>. */
+        DNS_REV("dns-rev"),
+        /** <code>icmp</code>. */
+        ICMP("icmp"),
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        /** <code>udp</code>. */
+        UDP("udp"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MetricsCollectionProtocols(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

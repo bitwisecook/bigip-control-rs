@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,19 +46,32 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> algEnable() {
-        return readText("alg-enable");
+    public Optional<Boolean> algEnable() {
+        return readFlag("alg-enable");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -73,12 +88,23 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileSip> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileSip>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileSip.class);
     }
 
     /**
@@ -99,8 +125,8 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dialogAware() {
-        return readText("dialog-aware");
+    public Optional<Boolean> dialogAware() {
+        return readFlag("dialog-aware");
     }
 
     /**
@@ -121,8 +147,8 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableSipFirewall() {
-        return readText("enable-sip-firewall");
+    public Optional<Boolean> enableSipFirewall() {
+        return readFlag("enable-sip-firewall");
     }
 
     /**
@@ -132,8 +158,8 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> insertRecordRouteHeader() {
-        return readText("insert-record-route-header");
+    public Optional<Boolean> insertRecordRouteHeader() {
+        return readFlag("insert-record-route-header");
     }
 
     /**
@@ -143,30 +169,54 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> insertViaHeader() {
-        return readText("insert-via-header");
+    public Optional<Boolean> insertViaHeader() {
+        return readFlag("insert-via-header");
     }
 
     /**
      * log-profile.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logProfile() {
-        return readText("log-profile");
+    public Optional<AlgLogProfile> logProfile() {
+        return logProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #logProfile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AlgLogProfile>> logProfileLink() {
+        return readLink("log-profile", AlgLogProfile.class);
     }
 
     /**
      * log-publisher.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logPublisher() {
-        return readText("log-publisher");
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> logPublisher() {
+        return logPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #logPublisher}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            logPublisherLink() {
+        return readLink(
+                "log-publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
@@ -216,12 +266,23 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -242,8 +303,8 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rtpProxyStyle() {
-        return readText("rtp-proxy-style");
+    public Optional<RtpProxyStyle> rtpProxyStyle() {
+        return readWord("rtp-proxy-style", RtpProxyStyle.values());
     }
 
     /**
@@ -253,8 +314,8 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> secureViaHeader() {
-        return readText("secure-via-header");
+    public Optional<Boolean> secureViaHeader() {
+        return readFlag("secure-via-header");
     }
 
     /**
@@ -264,8 +325,8 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> security() {
-        return readText("security");
+    public Optional<Boolean> security() {
+        return readFlag("security");
     }
 
     /**
@@ -286,8 +347,8 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> terminateOnBye() {
-        return readText("terminate-on-bye");
+    public Optional<Boolean> terminateOnBye() {
+        return readFlag("terminate-on-bye");
     }
 
     /**
@@ -299,5 +360,28 @@ public final class ProfileSip extends TypedObject implements Named<ProfileSip> {
      */
     public Optional<String> userViaHeader() {
         return readText("user-via-header");
+    }
+
+    /** The words of <code>rtp-proxy-style</code>. */
+    public enum RtpProxyStyle implements Word {
+        /** <code>symmetric</code>. */
+        SYMMETRIC("symmetric"),
+        /** <code>restricted-by-ip-address</code>. */
+        RESTRICTED_BY_IP_ADDRESS("restricted-by-ip-address"),
+        /** <code>any-location</code>. */
+        ANY_LOCATION("any-location"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RtpProxyStyle(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

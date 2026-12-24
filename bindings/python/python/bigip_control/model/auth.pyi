@@ -9,6 +9,8 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import apm as _apm
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -27,6 +29,19 @@ class Auth(Object):
     Kind ``auth``. Access: refer.
     """
 
+class ApmAuthLinks(ObjectLinks):
+    """The state of each link of a ``auth/apm-auth``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[Partition]:
+        """tm-partition."""
+    @property
+    def profile_access(self) -> Link[_apm.ProfileAccess]:
+        """profile-access."""
+
 class ApmAuth(Object):
     """auth/apm-auth.
 
@@ -34,7 +49,10 @@ class ApmAuth(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ApmAuthLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def debug(self) -> str | None:
@@ -43,11 +61,59 @@ class ApmAuth(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> Partition | None:
         """tm-partition."""
     @property
-    def profile_access(self) -> str | None:
+    def profile_access(self) -> _apm.ProfileAccess | None:
         """profile-access."""
+
+class CertLdapScope(Word):
+    """The words of ``CertLdap.scope``."""
+
+    BASE = "base"
+    ONE = "one"
+    SUB = "sub"
+
+class CertLdapSsl(Word):
+    """The words of ``CertLdap.ssl``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class CertLdapSslCnameField(Word):
+    """The words of ``CertLdap.ssl_cname_field``."""
+
+    SUBJECTNAME_CN = "subjectname-cn"
+    SAN_OTHER = "san-other"
+    SAN_X400 = "san-x400"
+    SAN_DIRNAME = "san-dirname"
+    SAN_IPADD = "san-ipadd"
+    SAN_RID = "san-rid"
+
+class CertLdapSso(Word):
+    """The words of ``CertLdap.sso``."""
+
+    ON = "on"
+    OFF = "off"
+
+class CertLdapLinks(ObjectLinks):
+    """The state of each link of a ``auth/cert-ldap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[Partition]:
+        """tm-partition."""
+    @property
+    def ssl_ca_cert_file(self) -> Link[_sys.FileSslCert]:
+        """ssl-ca-cert-file."""
+    @property
+    def ssl_client_cert(self) -> Link[_sys.FileSslCert]:
+        """ssl-client-cert."""
+    @property
+    def ssl_client_key(self) -> Link[_sys.FileSslKey]:
+        """ssl-client-key."""
 
 class CertLdap(Object):
     """auth/cert-ldap.
@@ -56,7 +122,10 @@ class CertLdap(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> CertLdapLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def bind_dn(self) -> str | None:
@@ -68,13 +137,13 @@ class CertLdap(Object):
     def bind_timeout(self) -> int | None:
         """bind-timeout. Default: ``30``."""
     @property
-    def check_host_attr(self) -> str | None:
+    def check_host_attr(self) -> bool | None:
         """check-host-attr. Default: ``disabled``."""
     @property
-    def check_roles_group(self) -> str | None:
+    def check_roles_group(self) -> bool | None:
         """check-roles-group. Default: ``disabled``."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
@@ -86,10 +155,10 @@ class CertLdap(Object):
     def idle_timeout(self) -> int | None:
         """idle-timeout. Default: ``3600``."""
     @property
-    def ignore_auth_info_unavail(self) -> str | None:
+    def ignore_auth_info_unavail(self) -> bool | None:
         """ignore-auth-info-unavail. Default: ``no``."""
     @property
-    def ignore_unknown_user(self) -> str | None:
+    def ignore_unknown_user(self) -> bool | None:
         """ignore-unknown-user. Default: ``disabled``."""
     @property
     def login_attribute(self) -> str | None:
@@ -101,13 +170,13 @@ class CertLdap(Object):
     def login_name(self) -> str | None:
         """login-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``389``."""
     @property
-    def scope(self) -> str | None:
+    def scope(self) -> CertLdapScope | None:
         """scope. Default: ``sub``."""
     @property
     def search_base_dn(self) -> str | None:
@@ -116,41 +185,76 @@ class CertLdap(Object):
     def search_timeout(self) -> int | None:
         """search-timeout. Default: ``30``."""
     @property
-    def servers(self) -> str | None:
+    def servers(self) -> tuple[str, ...] | None:
         """servers."""
     @property
-    def ssl(self) -> str | None:
+    def ssl(self) -> CertLdapSsl | None:
         """ssl. Default: ``disabled``."""
     @property
-    def ssl_ca_cert_file(self) -> str | None:
+    def ssl_ca_cert_file(self) -> _sys.FileSslCert | None:
         """ssl-ca-cert-file."""
     @property
-    def ssl_check_peer(self) -> str | None:
+    def ssl_check_peer(self) -> bool | None:
         """ssl-check-peer. Default: ``disabled``."""
     @property
     def ssl_ciphers(self) -> str | None:
         """ssl-ciphers."""
     @property
-    def ssl_client_cert(self) -> str | None:
+    def ssl_client_cert(self) -> _sys.FileSslCert | None:
         """ssl-client-cert."""
     @property
-    def ssl_client_key(self) -> str | None:
+    def ssl_client_key(self) -> _sys.FileSslKey | None:
         """ssl-client-key."""
     @property
-    def ssl_cname_field(self) -> str | None:
+    def ssl_cname_field(self) -> CertLdapSslCnameField | None:
         """ssl-cname-field. Default: ``subjectname-cn``."""
     @property
     def ssl_cname_otheroid(self) -> str | None:
         """ssl-cname-otheroid."""
     @property
-    def sso(self) -> str | None:
+    def sso(self) -> CertLdapSso | None:
         """sso. Default: ``off``."""
     @property
     def version(self) -> int | None:
         """version. Default: ``3``."""
     @property
-    def warnings(self) -> str | None:
+    def warnings(self) -> bool | None:
         """warnings. Default: ``enabled``."""
+    @property
+    def referrals(self) -> bool | None:
+        """referrals. Default: ``yes``."""
+
+class LdapScope(Word):
+    """The words of ``Ldap.scope``."""
+
+    BASE = "base"
+    ONE = "one"
+    SUB = "sub"
+
+class LdapSsl(Word):
+    """The words of ``Ldap.ssl``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class LdapLinks(ObjectLinks):
+    """The state of each link of a ``auth/ldap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[Partition]:
+        """tm-partition."""
+    @property
+    def ssl_ca_cert_file(self) -> Link[_sys.FileSslCert]:
+        """ssl-ca-cert-file."""
+    @property
+    def ssl_client_cert(self) -> Link[_sys.FileSslCert]:
+        """ssl-client-cert."""
+    @property
+    def ssl_client_key(self) -> Link[_sys.FileSslKey]:
+        """ssl-client-key."""
 
 class Ldap(Object):
     """auth/ldap.
@@ -159,7 +263,10 @@ class Ldap(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LdapLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def bind_dn(self) -> str | None:
@@ -171,13 +278,13 @@ class Ldap(Object):
     def bind_timeout(self) -> int | None:
         """bind-timeout. Default: ``30``."""
     @property
-    def check_host_attr(self) -> str | None:
+    def check_host_attr(self) -> bool | None:
         """check-host-attr. Default: ``disabled``."""
     @property
-    def check_roles_group(self) -> str | None:
+    def check_roles_group(self) -> bool | None:
         """check-roles-group. Default: ``disabled``."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
@@ -195,22 +302,22 @@ class Ldap(Object):
     def idle_timeout(self) -> int | None:
         """idle-timeout. Default: ``3600``."""
     @property
-    def ignore_auth_info_unavail(self) -> str | None:
+    def ignore_auth_info_unavail(self) -> bool | None:
         """ignore-auth-info-unavail. Default: ``no``."""
     @property
-    def ignore_unknown_user(self) -> str | None:
+    def ignore_unknown_user(self) -> bool | None:
         """ignore-unknown-user. Default: ``disabled``."""
     @property
     def login_attribute(self) -> str | None:
         """login-attribute."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``389``."""
     @property
-    def scope(self) -> str | None:
+    def scope(self) -> LdapScope | None:
         """scope. Default: ``sub``."""
     @property
     def search_base_dn(self) -> str | None:
@@ -219,25 +326,25 @@ class Ldap(Object):
     def search_timeout(self) -> int | None:
         """search-timeout. Default: ``30``."""
     @property
-    def servers(self) -> str | None:
+    def servers(self) -> tuple[str, ...] | None:
         """servers."""
     @property
-    def ssl(self) -> str | None:
+    def ssl(self) -> LdapSsl | None:
         """ssl. Default: ``disabled``."""
     @property
-    def ssl_ca_cert_file(self) -> str | None:
+    def ssl_ca_cert_file(self) -> _sys.FileSslCert | None:
         """ssl-ca-cert-file."""
     @property
-    def ssl_check_peer(self) -> str | None:
+    def ssl_check_peer(self) -> bool | None:
         """ssl-check-peer. Default: ``disabled``."""
     @property
     def ssl_ciphers(self) -> str | None:
         """ssl-ciphers."""
     @property
-    def ssl_client_cert(self) -> str | None:
+    def ssl_client_cert(self) -> _sys.FileSslCert | None:
         """ssl-client-cert."""
     @property
-    def ssl_client_key(self) -> str | None:
+    def ssl_client_key(self) -> _sys.FileSslKey | None:
         """ssl-client-key."""
     @property
     def user_template(self) -> str | None:
@@ -246,8 +353,24 @@ class Ldap(Object):
     def version(self) -> int | None:
         """version. Default: ``3``."""
     @property
-    def warnings(self) -> str | None:
+    def warnings(self) -> bool | None:
         """warnings. Default: ``enabled``."""
+    @property
+    def group_member_attr(self) -> str | None:
+        """group-member-attr."""
+    @property
+    def include(self) -> str | None:
+        """include."""
+    @property
+    def referrals(self) -> bool | None:
+        """referrals. Default: ``yes``."""
+
+class LoginFailuresLinks(ObjectLinks):
+    """The state of each link of a ``auth/login-failures``."""
+
+    @property
+    def tm_partition(self) -> Link[Partition]:
+        """tm-partition."""
 
 class LoginFailures(Object):
     """auth/login-failures.
@@ -256,7 +379,10 @@ class LoginFailures(Object):
     """
 
     @property
-    def tm_partition(self) -> str | None:
+    def links(self) -> LoginFailuresLinks:
+        """Each link of the object with its state."""
+    @property
+    def tm_partition(self) -> Partition | None:
         """tm-partition."""
 
 class Partition(Object):
@@ -272,6 +398,13 @@ class Partition(Object):
     def description(self) -> str | None:
         """description."""
 
+class PasswordLinks(ObjectLinks):
+    """The state of each link of a ``auth/password``."""
+
+    @property
+    def tm_partition(self) -> Link[Partition]:
+        """tm-partition."""
+
 class Password(Object):
     """auth/password.
 
@@ -279,7 +412,10 @@ class Password(Object):
     """
 
     @property
-    def tm_partition(self) -> str | None:
+    def links(self) -> PasswordLinks:
+        """Each link of the object with its state."""
+    @property
+    def tm_partition(self) -> Partition | None:
         """tm-partition."""
 
 class PasswordPolicy(Object):
@@ -310,7 +446,7 @@ class PasswordPolicy(Object):
     def password_memory(self) -> int | None:
         """password-memory."""
     @property
-    def policy_enforcement(self) -> str | None:
+    def policy_enforcement(self) -> bool | None:
         """policy-enforcement."""
     @property
     def required_lowercase(self) -> int | None:
@@ -326,11 +462,32 @@ class PasswordPolicy(Object):
         """required-uppercase."""
     @property
     def lockout_duration(self) -> int | None:
-        """lockout-duration."""
+        """lockout-duration. Unit: seconds. Default: ``0``."""
+
+class RadiusServiceType(Word):
+    """The words of ``Radius.service_type``."""
+
+    DEFAULT = "default"
+    LOGIN = "login"
+    FRAMED = "framed"
+    CALLBACK_LOGIN = "callback-login"
+    CALLBACK_FRAMED = "callback-framed"
+    OUTBOUND = "outbound"
+    ADMINISTRATIVE = "administrative"
+    NAS_PROMPT = "nas-prompt"
+    AUTHENTICATE_ONLY = "authenticate-only"
+    CALL_CHECK = "call-check"
+    CALLBACK_ADMINISTRATIVE = "callback-administrative"
 
 class RadiusLinks(ObjectLinks):
     """The state of each link of a ``auth/radius``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[Partition]:
+        """tm-partition."""
     @property
     def servers(self) -> tuple[Link[RadiusServer], ...]:
         """servers."""
@@ -345,32 +502,42 @@ class Radius(Object):
     def links(self) -> RadiusLinks:
         """Each link of the object with its state."""
     @property
-    def accounting_bug(self) -> str | None:
+    def accounting_bug(self) -> bool | None:
         """accounting-bug. Default: ``disabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def client_id(self) -> str | None:
         """client-id."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> Partition | None:
         """tm-partition."""
     @property
     def retries(self) -> int | None:
         """retries. Default: ``3``."""
     @property
-    def service_type(self) -> str | None:
+    def service_type(self) -> RadiusServiceType | None:
         """service-type. Default: ``authenticate-only``."""
     @property
     def servers(self) -> Links[RadiusServer]:
         """servers."""
+
+class RadiusServerLinks(ObjectLinks):
+    """The state of each link of a ``auth/radius-server``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[Partition]:
+        """tm-partition."""
 
 class RadiusServer(Object):
     """auth/radius-server.
@@ -379,13 +546,16 @@ class RadiusServer(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> RadiusServerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
@@ -413,6 +583,43 @@ class RemoteRole(Object):
     def role_info(self) -> str | None:
         """role-info."""
 
+class RemoteRoleRoleInfoConsole(Word):
+    """The words of ``RemoteRoleRoleInfo.console``."""
+
+    DISABLED = "disabled"
+    TMSH = "tmsh"
+
+class RemoteRoleRoleInfoRole(Word):
+    """The words of ``RemoteRoleRoleInfo.role``."""
+
+    ACCELERATION_POLICY_EDITOR = "acceleration-policy-editor"
+    ADMIN = "admin"
+    FRAUD_PROTECTION_MANAGER = "fraud-protection-manager"
+    APPLICATION_EDITOR = "application-editor"
+    AUDITOR = "auditor"
+    CERTIFICATE_MANAGER = "certificate-manager"
+    FIREWALL_MANAGER = "firewall-manager"
+    GUEST = "guest"
+    IRULE_MANAGER = "irule-manager"
+    LOG_MANAGER = "log-manager"
+    MANAGER = "manager"
+    NO_ACCESS = "no-access"
+    OPERATOR = "operator"
+    RESOURCE_ADMIN = "resource-admin"
+    USER_MANAGER = "user-manager"
+    WEB_APPLICATION_SECURITY_ADMINISTRATOR = "web-application-security-administrator"
+    WEB_APPLICATION_SECURITY_EDITOR = "web-application-security-editor"
+    WEB_APPLICATION_SECURITY_OPERATIONS_ADMINISTRATOR = (
+        "web-application-security-operations-administrator"
+    )
+
+class RemoteRoleRoleInfoLinks(ObjectLinks):
+    """The state of each link of a ``auth/remote-role/role-info``."""
+
+    @property
+    def user_partition(self) -> Link[Partition]:
+        """user-partition."""
+
 class RemoteRoleRoleInfo(Object):
     """auth/remote-role/role-info.
 
@@ -420,13 +627,16 @@ class RemoteRoleRoleInfo(Object):
     """
 
     @property
+    def links(self) -> RemoteRoleRoleInfoLinks:
+        """Each link of the object with its state."""
+    @property
     def attribute(self) -> str | None:
         """attribute."""
     @property
-    def console(self) -> str | None:
+    def console(self) -> RemoteRoleRoleInfoConsole | None:
         """console."""
     @property
-    def deny(self) -> str | None:
+    def deny(self) -> bool | None:
         """deny."""
     @property
     def description(self) -> str | None:
@@ -435,11 +645,40 @@ class RemoteRoleRoleInfo(Object):
     def line_order(self) -> int | None:
         """line-order."""
     @property
-    def role(self) -> str | None:
+    def role(self) -> RemoteRoleRoleInfoRole | None:
         """role."""
     @property
-    def user_partition(self) -> str | None:
+    def user_partition(self) -> Partition | None:
         """user-partition."""
+
+class RemoteUserDefaultRole(Word):
+    """The words of ``RemoteUser.default_role``."""
+
+    ACCELERATION_POLICY_EDITOR = "acceleration-policy-editor"
+    ADMIN = "admin"
+    FRAUD_PROTECTION_MANAGER = "fraud-protection-manager"
+    APPLICATION_EDITOR = "application-editor"
+    AUDITOR = "auditor"
+    FIREWALL_MANAGER = "firewall-manager"
+    GUEST = "guest"
+    IRULE_MANAGER = "irule-manager"
+    LOG_MANAGER = "log-manager"
+    MANAGER = "manager"
+    NO_ACCESS = "no-access"
+    OPERATOR = "operator"
+    RESOURCE_ADMIN = "resource-admin"
+    USER_MANAGER = "user-manager"
+    WEB_APPLICATION_SECURITY_ADMINISTRATOR = "web-application-security-administrator"
+    WEB_APPLICATION_SECURITY_EDITOR = "web-application-security-editor"
+    WEB_APPLICATION_SECURITY_OPERATIONS_ADMINISTRATOR = (
+        "web-application-security-operations-administrator"
+    )
+
+class RemoteUserRemoteConsoleAccess(Word):
+    """The words of ``RemoteUser.remote_console_access``."""
+
+    DISABLED = "disabled"
+    TMSH = "tmsh"
 
 class RemoteUser(Object):
     """auth/remote-user.
@@ -451,14 +690,25 @@ class RemoteUser(Object):
     def default_partition(self) -> str | None:
         """default-partition."""
     @property
-    def default_role(self) -> str | None:
+    def default_role(self) -> RemoteUserDefaultRole | None:
         """default-role."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def remote_console_access(self) -> str | None:
+    def remote_console_access(self) -> RemoteUserRemoteConsoleAccess | None:
         """remote-console-access."""
+
+class SourceType(Word):
+    """The words of ``Source.type``."""
+
+    ACTIVE_DIRECTORY = "active-directory"
+    LDAP = "ldap"
+    LOCAL = "local"
+    RADIUS = "radius"
+    TACACS = "tacacs"
+    CERT_LDAP = "cert-ldap"
+    APM_AUTH = "apm-auth"
 
 class Source(Object):
     """auth/source.
@@ -470,11 +720,33 @@ class Source(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def fallback(self) -> str | None:
+    def fallback(self) -> bool | None:
         """fallback."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> SourceType | None:
         """type."""
+
+class TacacsAccounting(Word):
+    """The words of ``Tacacs.accounting``."""
+
+    SEND_TO_FIRST_SERVER = "send-to-first-server"
+    SEND_TO_ALL_SERVERS = "send-to-all-servers"
+
+class TacacsAuthentication(Word):
+    """The words of ``Tacacs.authentication``."""
+
+    USE_FIRST_SERVER = "use-first-server"
+    USE_ALL_SERVERS = "use-all-servers"
+
+class TacacsLinks(ObjectLinks):
+    """The state of each link of a ``auth/tacacs``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[Partition]:
+        """tm-partition."""
 
 class Tacacs(Object):
     """auth/tacacs.
@@ -483,25 +755,28 @@ class Tacacs(Object):
     """
 
     @property
-    def accounting(self) -> str | None:
+    def links(self) -> TacacsLinks:
+        """Each link of the object with its state."""
+    @property
+    def accounting(self) -> TacacsAccounting | None:
         """accounting. Default: ``send-to-first-server``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def authentication(self) -> str | None:
+    def authentication(self) -> TacacsAuthentication | None:
         """authentication. Default: ``use-first-server``."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def encryption(self) -> str | None:
+    def encryption(self) -> bool | None:
         """encryption. Default: ``enabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> Partition | None:
         """tm-partition."""
     @property
     def protocol(self) -> str | None:
@@ -510,7 +785,7 @@ class Tacacs(Object):
     def secret(self) -> str | None:
         """secret."""
     @property
-    def servers(self) -> str | None:
+    def servers(self) -> tuple[str, ...] | None:
         """servers."""
     @property
     def service(self) -> str | None:
@@ -519,6 +794,20 @@ class Tacacs(Object):
     def timeout(self) -> int | None:
         """timeout. Default: ``10``."""
 
+class UserShell(Word):
+    """The words of ``User.shell``."""
+
+    BASH = "bash"
+    NONE = "none"
+    TMSH = "tmsh"
+
+class UserLinks(ObjectLinks):
+    """The state of each link of a ``auth/user``."""
+
+    @property
+    def tm_partition(self) -> Link[Partition]:
+        """tm-partition."""
+
 class User(Object):
     """auth/user.
 
@@ -526,13 +815,16 @@ class User(Object):
     """
 
     @property
+    def links(self) -> UserLinks:
+        """Each link of the object with its state."""
+    @property
     def description(self) -> str | None:
         """description."""
     @property
     def encrypted_password(self) -> str | None:
         """encrypted-password."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -541,28 +833,55 @@ class User(Object):
     def prompt_for_password(self) -> bool | None:
         """prompt-for-password."""
     @property
-    def shell(self) -> str | None:
+    def shell(self) -> UserShell | None:
         """shell."""
     @property
     def session_limit(self) -> int | None:
-        """session-limit."""
+        """session-limit. Default: ``0``."""
+    @property
+    def where(self) -> str | None:
+        """where."""
 
 __all__ = [
     "ApmAuth",
+    "ApmAuthLinks",
     "Auth",
     "CertLdap",
+    "CertLdapLinks",
+    "CertLdapScope",
+    "CertLdapSsl",
+    "CertLdapSslCnameField",
+    "CertLdapSso",
     "Ldap",
+    "LdapLinks",
+    "LdapScope",
+    "LdapSsl",
     "LoginFailures",
+    "LoginFailuresLinks",
     "Partition",
     "Password",
+    "PasswordLinks",
     "PasswordPolicy",
     "Radius",
     "RadiusLinks",
     "RadiusServer",
+    "RadiusServerLinks",
+    "RadiusServiceType",
     "RemoteRole",
     "RemoteRoleRoleInfo",
+    "RemoteRoleRoleInfoConsole",
+    "RemoteRoleRoleInfoLinks",
+    "RemoteRoleRoleInfoRole",
     "RemoteUser",
+    "RemoteUserDefaultRole",
+    "RemoteUserRemoteConsoleAccess",
     "Source",
+    "SourceType",
     "Tacacs",
+    "TacacsAccounting",
+    "TacacsAuthentication",
+    "TacacsLinks",
     "User",
+    "UserLinks",
+    "UserShell",
 ]

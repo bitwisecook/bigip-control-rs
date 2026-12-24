@@ -36,7 +36,7 @@ fun main(args: Array<String>) = runBlocking {
         val modes = device.load(ProfileHttp2::class).get<ProfileHttp2>("/Common/modes").activationModes
         same(modes, listOf(ValueOrText.of(ActivationModes.ALPN), ValueOrText.text("h3")))
         val allow = device.load(Sshd::class).all<Sshd>().single().allow
-        same(allow?.map { it.toString() }, listOf("10.0.0.0/8", "192.0.2.5/32", "ALL"))
+        same(allow?.map { it.toString() }, listOf("10.0.0.0/8", "192.0.2.5", "ALL"))
         same(allow?.first(), ValueOrText.of(Network.parse("10.0.0.0/8")))
 
         val tx = device.transaction()

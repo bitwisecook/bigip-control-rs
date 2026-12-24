@@ -70,7 +70,17 @@ impl<'v> AliasPrivate<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -80,6 +90,32 @@ impl<'v> AliasPrivate<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn user(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("user")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// command.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn command(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("command")
     }
 }
 
@@ -111,8 +147,44 @@ impl<'v> AliasShared<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// command.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn command(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("command")
     }
 }
 
@@ -128,8 +200,8 @@ impl<'v> GlobalSettings<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn audit(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("audit")
+    pub fn audit(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("audit")
     }
 
     /// description.
@@ -184,16 +256,17 @@ impl<'v> Preference<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn alias_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("alias-path")
+    #[cfg(feature = "model-sys")]
+    pub fn alias_path(&self) -> Result<Links<'v, super::sys::Folder<'v>>, Error> {
+        self.0.links("alias-path")
     }
 
     /// confirm-edit. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn confirm_edit(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("confirm-edit")
+    pub fn confirm_edit(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("confirm-edit")
     }
 
     /// display-threshold. Default: `100`.
@@ -208,16 +281,16 @@ impl<'v> Preference<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn editor(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("editor")
+    pub fn editor(&self) -> Result<Option<PreferenceEditor>, Error> {
+        self.0.word("editor")
     }
 
-    /// history-date-time.
+    /// history-date-time. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn history_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("history-date-time")
+    pub fn history_date_time(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("history-date-time")
     }
 
     /// history-file-size. Default: `10000`.
@@ -240,31 +313,41 @@ impl<'v> Preference<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn keymap(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("keymap")
+    pub fn keymap(&self) -> Result<Option<PreferenceKeymap>, Error> {
+        self.0.word("keymap")
     }
 
     /// list-all-properties. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn list_all_properties(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("list-all-properties")
+    pub fn list_all_properties(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("list-all-properties")
     }
 
     /// pager. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn pager(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("pager")
+    pub fn pager(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("pager")
     }
 
     /// tm-partition.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -280,8 +363,8 @@ impl<'v> Preference<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn show_aliases(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("show-aliases")
+    pub fn show_aliases(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("show-aliases")
     }
 
     /// show-imported-versions. Default: `disabled`.
@@ -296,16 +379,16 @@ impl<'v> Preference<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn stat_units(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("stat-units")
+    pub fn stat_units(&self) -> Result<Option<PreferenceStatUnits>, Error> {
+        self.0.word("stat-units")
     }
 
     /// suppress-warnings. Default: `none`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn suppress_warnings(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("suppress-warnings")
+    pub fn suppress_warnings(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("suppress-warnings")
     }
 
     /// table-indent-width. Default: `2`.
@@ -320,8 +403,8 @@ impl<'v> Preference<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tcl_syntax_highlighting(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("tcl-syntax-highlighting")
+    pub fn tcl_syntax_highlighting(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("tcl-syntax-highlighting")
     }
 
     /// user.
@@ -336,16 +419,76 @@ impl<'v> Preference<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn video(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("video")
+    pub fn video(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("video")
     }
 
     /// warn. Default: `bell`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn warn(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("warn")
+    pub fn warn(&self) -> Result<Option<PreferenceWarn>, Error> {
+        self.0.word("warn")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+}
+
+words! {
+    /// The words of `editor` of `cli/preference`.
+    PreferenceEditor {
+        Nano = "nano",
+        Vi = "vi",
+    }
+}
+
+words! {
+    /// The words of `keymap` of `cli/preference`.
+    PreferenceKeymap {
+        Default = "default",
+        Emacs = "emacs",
+        Vi = "vi",
+    }
+}
+
+words! {
+    /// The words of `stat-units` of `cli/preference`.
+    PreferenceStatUnits {
+        Default = "default",
+        Exa = "exa",
+        Gig = "gig",
+        Kil = "kil",
+        Meg = "meg",
+        Peta = "peta",
+        Raw = "raw",
+        Tera = "tera",
+        Yotta = "yotta",
+        Zetta = "zetta",
+    }
+}
+
+words! {
+    /// The words of `warn` of `cli/preference`.
+    PreferenceWarn {
+        Bell = "bell",
+        Disabled = "disabled",
+        VisualBell = "visual-bell",
     }
 }
 
@@ -385,31 +528,85 @@ impl<'v> Script<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn total_signing_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("total-signing-status")
+    pub fn total_signing_status(&self) -> Result<Option<ScriptTotalSigningStatus>, Error> {
+        self.0.word("total-signing-status")
     }
 
     /// Result of the signature check. Default: `none`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn verification_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("verification-status")
+    pub fn verification_status(&self) -> Result<Option<ScriptVerificationStatus>, Error> {
+        self.0.word("verification-status")
     }
 
-    /// app-service.
+    /// Application service.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
+    }
+
+    /// Checksum of the script.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn script_checksum(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("script-checksum")
+    }
+
+    /// Signature of the script.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn script_signature(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("script-signature")
+    }
+
+    /// Key that signed the script. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn signing_key(&self) -> Result<Option<super::sys::FileSslKey<'v>>, Error> {
+        self.0.link("signing-key")
+    }
+
+    /// The full path of the target of [`signing_key`](Self::signing_key), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn signing_key_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("signing-key")
     }
 
     /// tm-partition.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -429,22 +626,6 @@ impl<'v> Script<'v> {
         self.0.text("public-cert")
     }
 
-    /// script-checksum.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn script_checksum(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("script-checksum")
-    }
-
-    /// script-signature.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn script_signature(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("script-signature")
-    }
-
     /// signing-action. Default: `none`.
     ///
     /// # Errors
@@ -452,23 +633,24 @@ impl<'v> Script<'v> {
     pub fn signing_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("signing-action")
     }
+}
 
-    /// signing-key.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    #[cfg(feature = "model-sys")]
-    pub fn signing_key(&self) -> Result<Option<super::sys::FileSslKey<'v>>, Error> {
-        self.0.link("signing-key")
+words! {
+    /// The words of `total-signing-status` of `cli/script`.
+    ScriptTotalSigningStatus {
+        Checksum = "checksum",
+        Init = "init",
+        NotAllSigned = "not-all-signed",
+        OneCertSigned = "one-cert-signed",
     }
+}
 
-    /// The full path of the target of [`signing_key`](Self::signing_key), also when the load did
-    /// not read it.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read this object.
-    pub fn signing_key_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("signing-key")
+words! {
+    /// The words of `verification-status` of `cli/script`.
+    ScriptVerificationStatus {
+        ChecksumVerified = "checksum-verified",
+        None = "none",
+        SignatureVerified = "signature-verified",
     }
 }
 
@@ -526,9 +708,9 @@ impl ScriptEdit<'_> {
 
     /// Sets `app-service`.
     ///
-    /// app-service.
-    pub fn set_app_service(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("app-service", Value::Text(value.into()));
+    /// Application service.
+    pub fn set_app_service(&mut self, path: &str) -> &mut Self {
+        self.0.set("app-service", link(path));
         self
     }
 
@@ -538,11 +720,39 @@ impl ScriptEdit<'_> {
         self
     }
 
+    /// Sets `script-checksum`.
+    ///
+    /// Checksum of the script.
+    pub fn set_script_checksum(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("script-checksum", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `script-checksum`.
+    pub fn clear_script_checksum(&mut self) -> &mut Self {
+        self.0.clear("script-checksum");
+        self
+    }
+
+    /// Sets `script-signature`.
+    ///
+    /// Signature of the script.
+    pub fn set_script_signature(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("script-signature", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `script-signature`.
+    pub fn clear_script_signature(&mut self) -> &mut Self {
+        self.0.clear("script-signature");
+        self
+    }
+
     /// Sets `tm-partition`.
     ///
     /// tm-partition.
-    pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("tm-partition", Value::Text(value.into()));
+    pub fn set_tm_partition(&mut self, path: &str) -> &mut Self {
+        self.0.set("tm-partition", link(path));
         self
     }
 
@@ -580,34 +790,6 @@ impl ScriptEdit<'_> {
         self
     }
 
-    /// Sets `script-checksum`.
-    ///
-    /// script-checksum.
-    pub fn set_script_checksum(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("script-checksum", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `script-checksum`.
-    pub fn clear_script_checksum(&mut self) -> &mut Self {
-        self.0.clear("script-checksum");
-        self
-    }
-
-    /// Sets `script-signature`.
-    ///
-    /// script-signature.
-    pub fn set_script_signature(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("script-signature", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `script-signature`.
-    pub fn clear_script_signature(&mut self) -> &mut Self {
-        self.0.clear("script-signature");
-        self
-    }
-
     /// Sets `signing-action`.
     ///
     /// signing-action. Default: `none`.
@@ -619,20 +801,6 @@ impl ScriptEdit<'_> {
     /// Clears `signing-action`.
     pub fn clear_signing_action(&mut self) -> &mut Self {
         self.0.clear("signing-action");
-        self
-    }
-
-    /// Sets `signing-key`.
-    ///
-    /// signing-key.
-    pub fn set_signing_key(&mut self, path: &str) -> &mut Self {
-        self.0.set("signing-key", link(path));
-        self
-    }
-
-    /// Clears `signing-key`.
-    pub fn clear_signing_key(&mut self) -> &mut Self {
-        self.0.clear("signing-key");
         self
     }
 }

@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -54,7 +55,28 @@ public final class DosUdpPortlist extends TypedObject implements Named<DosUdpPor
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> listType() {
-        return readText("list-type");
+    public Optional<ListType> listType() {
+        return readWord("list-type", ListType.values());
+    }
+
+    /** The words of <code>list-type</code>. */
+    public enum ListType implements Word {
+        /** <code>exclude-listed-ports</code>. */
+        EXCLUDE_LISTED_PORTS("exclude-listed-ports"),
+        /** <code>include-listed-ports</code>. */
+        INCLUDE_LISTED_PORTS("include-listed-ports"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ListType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

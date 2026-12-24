@@ -9,7 +9,10 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
 from bigip_control.model import cm as _cm
+from bigip_control.model import ltm as _ltm
+from bigip_control.model import security as _security
 from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
@@ -29,11 +32,50 @@ class Net(Object):
     Kind ``net``. Access: refer.
     """
 
+class AddressListLinks(ObjectLinks):
+    """The state of each link of a ``net/address-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class AddressList(Object):
     """net/address-list.
 
-    Kind ``net/address-list``. Access: refer.
+    Kind ``net/address-list``. Access: read.
     """
+
+    @property
+    def links(self) -> AddressListLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> tuple[str, ...] | None:
+        """address-lists."""
+    @property
+    def addresses(self) -> tuple[addresses.Address | str, ...] | None:
+        """addresses."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def fqdns(self) -> tuple[str, ...] | None:
+        """fqdns."""
+    @property
+    def geo(self) -> tuple[str, ...] | None:
+        """geo."""
+
+class ArpLinks(ObjectLinks):
+    """The state of each link of a ``net/arp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class Arp(Object):
     """net/arp.
@@ -42,19 +84,35 @@ class Arp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ArpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def ip_address(self) -> str | None:
+    def ip_address(self) -> addresses.Address | None:
         """ip-address."""
     @property
     def mac_address(self) -> str | None:
         """mac-address."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class BwcPolicyLinks(ObjectLinks):
+    """The state of each link of a ``net/bwc/policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class BwcPolicy(Object):
@@ -64,25 +122,28 @@ class BwcPolicy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> BwcPolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def dynamic(self) -> str | None:
+    def dynamic(self) -> bool | None:
         """dynamic. Default: ``disabled``."""
     @property
-    def ip_tos(self) -> str | None:
+    def ip_tos(self) -> int | str | None:
         """ip-tos. Default: ``255``."""
     @property
-    def link_qos(self) -> str | None:
+    def link_qos(self) -> int | str | None:
         """link-qos. Default: ``255``."""
     @property
     def log_period(self) -> int | None:
         """log-period. Default: ``2048``."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
     def max_rate(self) -> int | None:
@@ -94,14 +155,24 @@ class BwcPolicy(Object):
     def max_user_rate_pps(self) -> int | None:
         """max-user-rate-pps. Default: ``0``."""
     @property
-    def measure(self) -> str | None:
+    def measure(self) -> bool | None:
         """measure. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def traffic_priority_map(self) -> str | None:
         """traffic-priority-map."""
+
+class BwcPriorityGroupLinks(ObjectLinks):
+    """The state of each link of a ``net/bwc/priority-group``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class BwcPriorityGroup(Object):
     """net/bwc/priority-group.
@@ -110,13 +181,16 @@ class BwcPriorityGroup(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> BwcPriorityGroupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def priority_classes(self) -> str | None:
@@ -125,8 +199,25 @@ class BwcPriorityGroup(Object):
 class BwcPriorityGroupPriorityClass(Object):
     """net/bwc/priority-group/priority-classes.
 
-    Kind ``net/bwc/priority-group/priority-classes``. Access: refer.
+    Kind ``net/bwc/priority-group/priority-classes``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def weight_percentage(self) -> int | None:
+        """weight-percentage."""
+
+class BwcProbeLinks(ObjectLinks):
+    """The state of each link of a ``net/bwc/probe``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class BwcProbe(Object):
     """net/bwc/probe.
@@ -135,20 +226,43 @@ class BwcProbe(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> BwcProbeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def flow_id(self) -> str | None:
         """flow-id. Default: ``5``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class BwcTrafficGroupLinks(ObjectLinks):
+    """The state of each link of a ``net/bwc/traffic-group``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class BwcTrafficGroup(Object):
     """net/bwc/traffic-group.
 
-    Kind ``net/bwc/traffic-group``. Access: refer.
+    Kind ``net/bwc/traffic-group``. Access: read.
     """
+
+    @property
+    def links(self) -> BwcTrafficGroupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def dynamic(self) -> str | None:
+        """dynamic."""
 
 class CloneStats(Object):
     """net/clone-stats.
@@ -187,6 +301,25 @@ class Cmetrics(Object):
     def tmm(self) -> int | None:
         """tmm."""
 
+class CosGlobalSettingsPrecedence(Word):
+    """The words of ``CosGlobalSettings.precedence``."""
+
+    DSCP_ONLY = "dscp-only"
+    N8021P_ONLY = "8021p-only"
+
+class CosGlobalSettingsLinks(ObjectLinks):
+    """The state of each link of a ``net/cos/global-settings``."""
+
+    @property
+    def default_map_8021p(self) -> tuple[Link[CosMap8021p], ...]:
+        """default-map-8021p."""
+    @property
+    def default_map_dscp(self) -> tuple[Link[CosMapDscp], ...]:
+        """default-map-dscp."""
+    @property
+    def default_traffic_priority(self) -> Link[CosTrafficPriority]:
+        """default-traffic-priority."""
+
 class CosGlobalSettings(Object):
     """net/cos/global-settings.
 
@@ -194,13 +327,16 @@ class CosGlobalSettings(Object):
     """
 
     @property
-    def default_map_8021p(self) -> str | None:
+    def links(self) -> CosGlobalSettingsLinks:
+        """Each link of the object with its state."""
+    @property
+    def default_map_8021p(self) -> Links[CosMap8021p]:
         """default-map-8021p."""
     @property
-    def default_map_dscp(self) -> str | None:
+    def default_map_dscp(self) -> Links[CosMapDscp]:
         """default-map-dscp."""
     @property
-    def default_traffic_priority(self) -> str | None:
+    def default_traffic_priority(self) -> CosTrafficPriority | None:
         """default-traffic-priority."""
     @property
     def feature_disabled(self) -> bool | None:
@@ -209,8 +345,18 @@ class CosGlobalSettings(Object):
     def feature_enabled(self) -> bool | None:
         """feature-enabled. Default: ``false``."""
     @property
-    def precedence(self) -> str | None:
+    def precedence(self) -> CosGlobalSettingsPrecedence | None:
         """precedence. Default: ``8021p-only``."""
+
+class CosMap8021pLinks(ObjectLinks):
+    """The state of each link of a ``net/cos/map-8021p``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def traffic_priority(self) -> Link[CosTrafficPriority]:
+        """traffic-priority."""
 
 class CosMap8021p(Object):
     """net/cos/map-8021p.
@@ -219,14 +365,27 @@ class CosMap8021p(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> CosMap8021pLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def traffic_priority(self) -> str | None:
+    def traffic_priority(self) -> CosTrafficPriority | None:
         """traffic-priority."""
     @property
     def value(self) -> int | None:
         """value. Default: ``0``."""
+
+class CosMapDscpLinks(ObjectLinks):
+    """The state of each link of a ``net/cos/map-dscp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def traffic_priority(self) -> Link[CosTrafficPriority]:
+        """traffic-priority."""
 
 class CosMapDscp(Object):
     """net/cos/map-dscp.
@@ -235,14 +394,24 @@ class CosMapDscp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> CosMapDscpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def traffic_priority(self) -> str | None:
+    def traffic_priority(self) -> CosTrafficPriority | None:
         """traffic-priority."""
     @property
     def value(self) -> int | None:
         """value. Default: ``0``."""
+
+class CosTrafficPriorityLinks(ObjectLinks):
+    """The state of each link of a ``net/cos/traffic-priority``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class CosTrafficPriority(Object):
     """net/cos/traffic-priority.
@@ -251,11 +420,35 @@ class CosTrafficPriority(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> CosTrafficPriorityLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def weight(self) -> int | None:
         """weight."""
+    @property
+    def buffer(self) -> str | None:
+        """buffer."""
+
+class DagGlobalsIcmpHash(Word):
+    """The words of ``DagGlobals.icmp_hash``."""
+
+    ICMP = "icmp"
+    IPICMP = "ipicmp"
+
+class DagGlobalsRoundRobinMode(Word):
+    """The words of ``DagGlobals.round_robin_mode``."""
+
+    GLOBAL = "global"
+    LOCAL = "local"
+
+class DagGlobalsIcmpMonitorPriority(Word):
+    """The words of ``DagGlobals.icmp_monitor_priority``."""
+
+    HIGH = "high"
+    NORMAL = "normal"
 
 class DagGlobals(Object):
     """net/dag-globals.
@@ -267,18 +460,24 @@ class DagGlobals(Object):
     def dag_ipv6_prefix_len(self) -> int | None:
         """dag-ipv6-prefix-len. Default: ``128``."""
     @property
-    def icmp_hash(self) -> str | None:
+    def icmp_hash(self) -> DagGlobalsIcmpHash | None:
         """icmp-hash. Default: ``icmp``."""
     @property
-    def round_robin_mode(self) -> str | None:
+    def round_robin_mode(self) -> DagGlobalsRoundRobinMode | None:
         """round-robin-mode. Default: ``global``."""
     @property
-    def icmp_monitor_priority(self) -> str | None:
-        """icmp-monitor-priority."""
+    def icmp_monitor_priority(self) -> DagGlobalsIcmpMonitorPriority | None:
+        """icmp-monitor-priority. Default: ``normal``."""
 
 class DnsResolverLinks(ObjectLinks):
     """The state of each link of a ``net/dns-resolver``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def route_domain(self) -> Link[RouteDomain]:
         """route-domain."""
@@ -293,10 +492,10 @@ class DnsResolver(Object):
     def links(self) -> DnsResolverLinks:
         """Each link of the object with its state."""
     @property
-    def answer_default_zones(self) -> str | None:
+    def answer_default_zones(self) -> bool | None:
         """answer-default-zones. Default: ``no``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_size(self) -> int | None:
@@ -308,10 +507,10 @@ class DnsResolver(Object):
     def idx(self) -> int | None:
         """idx. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def randomize_query_name_case(self) -> str | None:
+    def randomize_query_name_case(self) -> bool | None:
         """randomize-query-name-case. Default: ``yes``."""
     @property
     def route_domain(self) -> RouteDomain | None:
@@ -319,6 +518,98 @@ class DnsResolver(Object):
     @property
     def type(self) -> str | None:
         """type. Default: ``cache-resolver``."""
+    @property
+    def use_ipv4(self) -> bool | None:
+        """use-ipv4. Default: ``yes``."""
+    @property
+    def use_ipv6(self) -> bool | None:
+        """use-ipv6. Default: ``yes``."""
+    @property
+    def use_tcp(self) -> bool | None:
+        """use-tcp. Default: ``yes``."""
+    @property
+    def use_udp(self) -> bool | None:
+        """use-udp. Default: ``yes``."""
+    @property
+    def create(self) -> str | None:
+        """create."""
+    @property
+    def modify(self) -> str | None:
+        """modify."""
+    @property
+    def nameserver_min_rtt(self) -> int | None:
+        """nameserver-min-rtt. Default: ``50``."""
+    @property
+    def nameserver_ttl(self) -> int | None:
+        """nameserver-ttl. Unit: seconds. Default: ``900``."""
+    @property
+    def outbound_msg_retry(self) -> int | None:
+        """outbound-msg-retry. Default: ``5``."""
+    @property
+    def prefetch(self) -> str | None:
+        """prefetch. Default: ``no``."""
+    @property
+    def qname_minimisation(self) -> str | None:
+        """qname-minimisation. Default: ``no``."""
+
+class DnsValidatingResolverLinks(ObjectLinks):
+    """The state of each link of a ``net/dns-validating-resolver``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DnsValidatingResolver(Object):
+    """net/dns-validating-resolver.
+
+    Kind ``net/dns-validating-resolver``. Access: read.
+    """
+
+    @property
+    def links(self) -> DnsValidatingResolverLinks:
+        """Each link of the object with its state."""
+    @property
+    def answer_default_zones(self) -> str | None:
+        """answer-default-zones. Default: ``no``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def cache_size(self) -> int | None:
+        """cache-size. Default: ``5767168``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def forward_zones(self) -> tuple[str, ...] | None:
+        """forward-zones."""
+    @property
+    def nameserver_min_rtt(self) -> int | None:
+        """nameserver-min-rtt. Default: ``50``."""
+    @property
+    def nameserver_ttl(self) -> int | None:
+        """nameserver-ttl. Default: ``900``."""
+    @property
+    def outbound_msg_retry(self) -> int | None:
+        """outbound-msg-retry. Default: ``5``."""
+    @property
+    def prefetch(self) -> str | None:
+        """prefetch. Default: ``no``."""
+    @property
+    def prefetch_key(self) -> str | None:
+        """prefetch-key. Default: ``yes``."""
+    @property
+    def qname_minimisation(self) -> str | None:
+        """qname-minimisation. Default: ``no``."""
+    @property
+    def randomize_query_name_case(self) -> str | None:
+        """randomize-query-name-case. Default: ``yes``."""
+    @property
+    def route_domain(self) -> str | None:
+        """route-domain."""
+    @property
+    def trust_anchors(self) -> tuple[str, ...] | None:
+        """trust-anchors."""
     @property
     def use_ipv4(self) -> str | None:
         """use-ipv4. Default: ``yes``."""
@@ -331,27 +622,13 @@ class DnsResolver(Object):
     @property
     def use_udp(self) -> str | None:
         """use-udp. Default: ``yes``."""
-    @property
-    def nameserver_min_rtt(self) -> int | None:
-        """nameserver-min-rtt."""
-    @property
-    def nameserver_ttl(self) -> int | None:
-        """nameserver-ttl."""
-    @property
-    def outbound_msg_retry(self) -> int | None:
-        """outbound-msg-retry."""
-    @property
-    def prefetch(self) -> str | None:
-        """prefetch."""
-    @property
-    def qname_minimisation(self) -> str | None:
-        """qname-minimisation."""
 
-class DnsValidatingResolver(Object):
-    """net/dns-validating-resolver.
+class F5opticsLinks(ObjectLinks):
+    """The state of each link of a ``net/f5optics``."""
 
-    Kind ``net/dns-validating-resolver``. Access: refer.
-    """
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class F5optics(Object):
     """net/f5optics.
@@ -360,11 +637,24 @@ class F5optics(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> F5opticsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def slot(self) -> str | None:
         """slot."""
+
+class FdbTunnelLinks(ObjectLinks):
+    """The state of each link of a ``net/fdb/tunnel``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class FdbTunnel(Object):
     """net/fdb/tunnel.
@@ -373,20 +663,59 @@ class FdbTunnel(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FdbTunnelLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def records(self) -> str | None:
         """records."""
 
+class FdbTunnelRecordLinks(ObjectLinks):
+    """The state of each link of a ``net/fdb/tunnel/records``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class FdbTunnelRecord(Object):
     """net/fdb/tunnel/records.
 
-    Kind ``net/fdb/tunnel/records``. Access: refer.
+    Kind ``net/fdb/tunnel/records``. Access: read.
     """
+
+    @property
+    def links(self) -> FdbTunnelRecordLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def endpoint(self) -> addresses.Address | None:
+        """endpoint."""
+    @property
+    def endpoints(self) -> tuple[str, ...] | None:
+        """endpoints."""
+    @property
+    def replicators(self) -> tuple[str, ...] | None:
+        """replicators."""
+
+class FdbVlanLinks(ObjectLinks):
+    """The state of each link of a ``net/fdb/vlan``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class FdbVlan(Object):
     """net/fdb/vlan.
@@ -395,10 +724,13 @@ class FdbVlan(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FdbVlanLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class IkeEvtStat(Object):
@@ -413,6 +745,76 @@ class IkeMsgStat(Object):
     Kind ``net/ike-msg-stat``. Access: refer.
     """
 
+class InterfaceBundle(Word):
+    """The words of ``Interface.bundle``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    NOT_SUPPORTED = "not-supported"
+
+class InterfaceBundleSpeed(Word):
+    """The words of ``Interface.bundle_speed``."""
+
+    N100G = "100G"
+    N40G = "40G"
+    NOT_SUPPORTED = "not-supported"
+
+class InterfaceFlowControl(Word):
+    """The words of ``Interface.flow_control``."""
+
+    NONE = "none"
+    RX = "rx"
+    TX = "tx"
+    TX_RX = "tx-rx"
+
+class InterfaceForwardErrorCorrection(Word):
+    """The words of ``Interface.forward_error_correction``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+    NOT_SUPPORTED = "not-supported"
+
+class InterfaceLldpAdmin(Word):
+    """The words of ``Interface.lldp_admin``."""
+
+    DISABLE = "disable"
+    RXONLY = "rxonly"
+    TXONLY = "txonly"
+    TXRX = "txrx"
+
+class InterfaceMediaFixed(Word):
+    """The words of ``Interface.media_fixed``."""
+
+    AUTO = "auto"
+    NO_PHY = "no-phy"
+
+class InterfaceMediaSfp(Word):
+    """The words of ``Interface.media_sfp``."""
+
+    AUTO = "auto"
+    NONE = "none"
+    NO_PHY = "no-phy"
+
+class InterfacePortFwdMode(Word):
+    """The words of ``Interface.port_fwd_mode``."""
+
+    L3 = "l3"
+    PASSIVE = "passive"
+    VIRTUAL_WIRE = "virtual-wire"
+
+class InterfacePreferPort(Word):
+    """The words of ``Interface.prefer_port``."""
+
+    FIXED = "fixed"
+    SFP = "sfp"
+
+class InterfaceStpLinkType(Word):
+    """The words of ``Interface.stp_link_type``."""
+
+    AUTO = "auto"
+    P2P = "p2p"
+    SHARED = "shared"
+
 class Interface(Object):
     """net/interface.
 
@@ -420,10 +822,10 @@ class Interface(Object):
     """
 
     @property
-    def bundle(self) -> str | None:
+    def bundle(self) -> InterfaceBundle | None:
         """bundle. Default: ``not-supported``."""
     @property
-    def bundle_speed(self) -> str | None:
+    def bundle_speed(self) -> InterfaceBundleSpeed | None:
         """bundle-speed. Default: ``not-supported``."""
     @property
     def description(self) -> str | None:
@@ -435,13 +837,13 @@ class Interface(Object):
     def enabled(self) -> bool | None:
         """enabled. Default: ``true``."""
     @property
-    def flow_control(self) -> str | None:
+    def flow_control(self) -> InterfaceFlowControl | None:
         """flow-control. Default: ``tx-rx``."""
     @property
-    def force_gigabit_fiber(self) -> str | None:
+    def force_gigabit_fiber(self) -> bool | None:
         """force-gigabit-fiber. Default: ``disabled``."""
     @property
-    def forward_error_correction(self) -> str | None:
+    def forward_error_correction(self) -> InterfaceForwardErrorCorrection | None:
         """forward-error-correction. Default: ``not-supported``."""
     @property
     def if_alias(self) -> str | None:
@@ -450,7 +852,7 @@ class Interface(Object):
     def if_index(self) -> int | None:
         """if-index. Default: ``0``."""
     @property
-    def lldp_admin(self) -> str | None:
+    def lldp_admin(self) -> InterfaceLldpAdmin | None:
         """lldp-admin. Default: ``txonly``."""
     @property
     def lldp_tlvmap(self) -> int | None:
@@ -465,13 +867,13 @@ class Interface(Object):
     def media_active(self) -> str | None:
         """media-active. Default: ``none``."""
     @property
-    def media_fixed(self) -> str | None:
+    def media_fixed(self) -> InterfaceMediaFixed | None:
         """media-fixed. Default: ``auto``."""
     @property
     def media_max(self) -> str | None:
         """media-max. Default: ``none``."""
     @property
-    def media_sfp(self) -> str | None:
+    def media_sfp(self) -> InterfaceMediaSfp | None:
         """media-sfp. Default: ``auto``."""
     @property
     def module_description(self) -> str | None:
@@ -480,10 +882,10 @@ class Interface(Object):
     def mtu(self) -> int | None:
         """mtu. Default: ``1500``."""
     @property
-    def port_fwd_mode(self) -> str | None:
+    def port_fwd_mode(self) -> InterfacePortFwdMode | None:
         """port-fwd-mode. Default: ``l3``."""
     @property
-    def prefer_port(self) -> str | None:
+    def prefer_port(self) -> InterfacePreferPort | None:
         """prefer-port. Default: ``sfp``."""
     @property
     def qinq_ethertype(self) -> str | None:
@@ -492,16 +894,16 @@ class Interface(Object):
     def serial(self) -> str | None:
         """serial."""
     @property
-    def stp(self) -> str | None:
+    def stp(self) -> bool | None:
         """stp. Default: ``enabled``."""
     @property
-    def stp_auto_edge_port(self) -> str | None:
+    def stp_auto_edge_port(self) -> bool | None:
         """stp-auto-edge-port. Default: ``enabled``."""
     @property
-    def stp_edge_port(self) -> str | None:
+    def stp_edge_port(self) -> bool | None:
         """stp-edge-port. Default: ``true``."""
     @property
-    def stp_link_type(self) -> str | None:
+    def stp_link_type(self) -> InterfaceStpLinkType | None:
         """stp-link-type. Default: ``auto``."""
     @property
     def stp_reset(self) -> bool | None:
@@ -520,10 +922,13 @@ class Interface(Object):
         """vendor-revision."""
     @property
     def lacp_port_priority(self) -> int | None:
-        """lacp-port-priority."""
+        """lacp-port-priority. Default: ``32786``."""
     @property
-    def link_traps_enabled(self) -> str | None:
-        """link-traps-enabled."""
+    def link_traps_enabled(self) -> bool | None:
+        """link-traps-enabled. Default: ``true``."""
+    @property
+    def span_mode(self) -> bool | None:
+        """span-mode."""
 
 class InterfaceCos(Object):
     """net/interface-cos.
@@ -543,11 +948,80 @@ class IpsecStat(Object):
     Kind ``net/ipsec-stat``. Access: refer.
     """
 
+class IpsecAccessIpsecLinks(ObjectLinks):
+    """The state of each link of a ``net/ipsec/access-ipsec``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class IpsecAccessIpsec(Object):
     """net/ipsec/access-ipsec.
 
-    Kind ``net/ipsec/access-ipsec``. Access: refer.
+    Kind ``net/ipsec/access-ipsec``. Access: read.
     """
+
+    @property
+    def links(self) -> IpsecAccessIpsecLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def ike_phase2_auth_algorithm(self) -> tuple[str, ...] | None:
+        """ike-phase2-auth-algorithm."""
+    @property
+    def ike_phase2_encrypt_algorithm(self) -> tuple[str, ...] | None:
+        """ike-phase2-encrypt-algorithm."""
+    @property
+    def ike_phase2_lifetime(self) -> int | None:
+        """ike-phase2-lifetime. Default: ``480``."""
+    @property
+    def ike_phase2_lifetime_kilobytes(self) -> int | None:
+        """ike-phase2-lifetime-kilobytes. Default: ``0``."""
+    @property
+    def ipcomp(self) -> str | None:
+        """ipcomp. Default: ``none``."""
+    @property
+    def lifetime(self) -> int | None:
+        """lifetime. Default: ``1440``."""
+    @property
+    def my_cert_file(self) -> str | None:
+        """my-cert-file."""
+    @property
+    def my_cert_key_file(self) -> str | None:
+        """my-cert-key-file."""
+    @property
+    def nat_traversal(self) -> str | None:
+        """nat-traversal. Default: ``force``."""
+    @property
+    def phase1_auth_method(self) -> str | None:
+        """phase1-auth-method. Default: ``rsa-signature``."""
+    @property
+    def phase1_encrypt_algorithm(self) -> tuple[str, ...] | None:
+        """phase1-encrypt-algorithm."""
+    @property
+    def phase1_hash_algorithm(self) -> tuple[str, ...] | None:
+        """phase1-hash-algorithm."""
+    @property
+    def phase1_perfect_forward_secrecy(self) -> tuple[str, ...] | None:
+        """phase1-perfect-forward-secrecy."""
+    @property
+    def phase1_prf(self) -> tuple[str, ...] | None:
+        """phase1-prf."""
+
+class IpsecIkeDaemonLogLevel(Word):
+    """The words of ``IpsecIkeDaemon.log_level``."""
+
+    ERROR = "error"
+    WARNING = "warning"
+    NOTIFY = "notify"
+    INFO = "info"
+    DEBUG = "debug"
+    DEBUG2 = "debug2"
 
 class IpsecIkeDaemonLinks(ObjectLinks):
     """The state of each link of a ``net/ipsec/ike-daemon``."""
@@ -575,7 +1049,7 @@ class IpsecIkeDaemon(Object):
     def isakmp_port(self) -> int | None:
         """isakmp-port. Default: ``500``."""
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> IpsecIkeDaemonLogLevel | None:
         """log-level. Default: ``info``."""
     @property
     def log_publisher(self) -> _sys.LogConfigPublisher | None:
@@ -583,6 +1057,102 @@ class IpsecIkeDaemon(Object):
     @property
     def natt_keep_alive(self) -> int | None:
         """natt-keep-alive. Default: ``0``."""
+
+class IpsecIkePeerGeneratePolicy(Word):
+    """The words of ``IpsecIkePeer.generate_policy``."""
+
+    OFF = "off"
+    ON = "on"
+    UNIQUE = "unique"
+
+class IpsecIkePeerMode(Word):
+    """The words of ``IpsecIkePeer.mode``."""
+
+    MAIN = "main"
+    AGGRESSIVE = "aggressive"
+
+class IpsecIkePeerMyIdType(Word):
+    """The words of ``IpsecIkePeer.my_id_type``."""
+
+    ADDRESS = "address"
+    ASN1DN = "asn1dn"
+    FQDN = "fqdn"
+    KEYID_TAG = "keyid-tag"
+    USER_FQDN = "user-fqdn"
+
+class IpsecIkePeerNatTraversal(Word):
+    """The words of ``IpsecIkePeer.nat_traversal``."""
+
+    ON = "on"
+    OFF = "off"
+    FORCE = "force"
+
+class IpsecIkePeerPeersCertType(Word):
+    """The words of ``IpsecIkePeer.peers_cert_type``."""
+
+    CERTFILE = "certfile"
+    NONE = "none"
+
+class IpsecIkePeerPeersIdType(Word):
+    """The words of ``IpsecIkePeer.peers_id_type``."""
+
+    ADDRESS = "address"
+    ASN1DN = "asn1dn"
+    FQDN = "fqdn"
+    KEYID_TAG = "keyid-tag"
+    USER_FQDN = "user-fqdn"
+
+class IpsecIkePeerPhase1AuthMethod(Word):
+    """The words of ``IpsecIkePeer.phase1_auth_method``."""
+
+    PRE_SHARED_KEY = "pre-shared-key"
+    RSA_SIGNATURE = "rsa-signature"
+    DSS = "dss"
+    ECDSA_256 = "ecdsa-256"
+    ECDSA_384 = "ecdsa-384"
+    ECDSA_521 = "ecdsa-521"
+
+class IpsecIkePeerPhase1EncryptAlgorithm(Word):
+    """The words of ``IpsecIkePeer.phase1_encrypt_algorithm``."""
+
+    N3DES = "3des"
+    AES = "aes"
+    BLOWFISH = "blowfish"
+    CAMELLIA = "camellia"
+    CAST128 = "cast128"
+    DES = "des"
+
+class IpsecIkePeerPhase1HashAlgorithm(Word):
+    """The words of ``IpsecIkePeer.phase1_hash_algorithm``."""
+
+    MD5 = "md5"
+    SHA1 = "sha1"
+    SHA256 = "sha256"
+    SHA384 = "sha384"
+    SHA512 = "sha512"
+
+class IpsecIkePeerPhase1PerfectForwardSecrecy(Word):
+    """The words of ``IpsecIkePeer.phase1_perfect_forward_secrecy``."""
+
+    MODP768 = "modp768"
+    MODP1024 = "modp1024"
+    MODP1536 = "modp1536"
+    MODP2048 = "modp2048"
+    MODP3072 = "modp3072"
+    MODP4096 = "modp4096"
+    MODP6144 = "modp6144"
+    MODP8192 = "modp8192"
+    ECP256 = "ecp256"
+    ECP384 = "ecp384"
+    ECP521 = "ecp521"
+
+class IpsecIkePeerPrf(Word):
+    """The words of ``IpsecIkePeer.prf``."""
+
+    SHA1 = "sha1"
+    SHA256 = "sha256"
+    SHA384 = "sha384"
+    SHA512 = "sha512"
 
 class IpsecIkePeerVersion(Word):
     """The words of ``IpsecIkePeer.version``."""
@@ -594,11 +1164,26 @@ class IpsecIkePeerLinks(ObjectLinks):
     """The state of each link of a ``net/ipsec/ike-peer``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def ca_cert_file(self) -> Link[_sys.FileSslCert]:
+        """ca-cert-file."""
+    @property
+    def crl_file(self) -> Link[_sys.FileSslCrl]:
+        """crl-file."""
+    @property
     def my_cert_file(self) -> Link[_sys.FileSslCert]:
         """my-cert-file."""
     @property
     def my_cert_key_file(self) -> Link[_sys.FileSslKey]:
         """my-cert-key-file."""
+    @property
+    def peers_cert_file(self) -> Link[_sys.FileSslCert]:
+        """peers-cert-file."""
+    @property
+    def traffic_selector(self) -> tuple[Link[IpsecTrafficSelector], ...]:
+        """traffic-selector."""
 
 class IpsecIkePeer(Object):
     """net/ipsec/ike-peer.
@@ -610,13 +1195,13 @@ class IpsecIkePeer(Object):
     def links(self) -> IpsecIkePeerLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def ca_cert_file(self) -> str | None:
+    def ca_cert_file(self) -> _sys.FileSslCert | None:
         """ca-cert-file."""
     @property
-    def crl_file(self) -> str | None:
+    def crl_file(self) -> _sys.FileSslCrl | None:
         """crl-file."""
     @property
     def description(self) -> str | None:
@@ -625,13 +1210,13 @@ class IpsecIkePeer(Object):
     def dpd_delay(self) -> int | None:
         """dpd-delay. Default: ``30``."""
     @property
-    def generate_policy(self) -> str | None:
+    def generate_policy(self) -> IpsecIkePeerGeneratePolicy | None:
         """generate-policy. Default: ``off``."""
     @property
     def lifetime(self) -> int | None:
         """lifetime. Default: ``1440``."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> IpsecIkePeerMode | None:
         """mode. Default: ``main``."""
     @property
     def my_cert_file(self) -> _sys.FileSslCert | None:
@@ -643,40 +1228,42 @@ class IpsecIkePeer(Object):
     def my_cert_key_passphrase(self) -> str | None:
         """my-cert-key-passphrase."""
     @property
-    def my_id_type(self) -> str | None:
+    def my_id_type(self) -> IpsecIkePeerMyIdType | None:
         """my-id-type. Default: ``address``."""
     @property
     def my_id_value(self) -> str | None:
         """my-id-value."""
     @property
-    def nat_traversal(self) -> str | None:
+    def nat_traversal(self) -> IpsecIkePeerNatTraversal | None:
         """nat-traversal. Default: ``off``."""
     @property
-    def passive(self) -> str | None:
+    def passive(self) -> bool | None:
         """passive. Default: ``false``."""
     @property
-    def peers_cert_file(self) -> str | None:
+    def peers_cert_file(self) -> _sys.FileSslCert | None:
         """peers-cert-file."""
     @property
-    def peers_cert_type(self) -> str | None:
+    def peers_cert_type(self) -> IpsecIkePeerPeersCertType | None:
         """peers-cert-type. Default: ``none``."""
     @property
-    def peers_id_type(self) -> str | None:
+    def peers_id_type(self) -> IpsecIkePeerPeersIdType | None:
         """peers-id-type. Default: ``address``."""
     @property
     def peers_id_value(self) -> str | None:
         """peers-id-value."""
     @property
-    def phase1_auth_method(self) -> str | None:
+    def phase1_auth_method(self) -> IpsecIkePeerPhase1AuthMethod | None:
         """phase1-auth-method. Default: ``rsa-signature``."""
     @property
-    def phase1_encrypt_algorithm(self) -> str | None:
+    def phase1_encrypt_algorithm(self) -> IpsecIkePeerPhase1EncryptAlgorithm | None:
         """phase1-encrypt-algorithm. Default: ``3des``."""
     @property
-    def phase1_hash_algorithm(self) -> str | None:
+    def phase1_hash_algorithm(self) -> IpsecIkePeerPhase1HashAlgorithm | None:
         """phase1-hash-algorithm. Default: ``sha256``."""
     @property
-    def phase1_perfect_forward_secrecy(self) -> str | None:
+    def phase1_perfect_forward_secrecy(
+        self,
+    ) -> IpsecIkePeerPhase1PerfectForwardSecrecy | None:
         """phase1-perfect-forward-secrecy. Default: ``modp1024``."""
     @property
     def preshared_key(self) -> str | None:
@@ -685,61 +1272,76 @@ class IpsecIkePeer(Object):
     def preshared_key_encrypted(self) -> str | None:
         """preshared-key-encrypted."""
     @property
-    def prf(self) -> str | None:
+    def prf(self) -> IpsecIkePeerPrf | None:
         """prf. Default: ``sha256``."""
     @property
-    def proxy_support(self) -> str | None:
+    def proxy_support(self) -> bool | None:
         """proxy-support. Default: ``enabled``."""
     @property
-    def remote_address(self) -> str | None:
+    def remote_address(self) -> addresses.Address | None:
         """remote-address."""
     @property
     def replay_window_size(self) -> int | None:
         """replay-window-size. Default: ``64``."""
     @property
-    def state(self) -> str | None:
+    def state(self) -> bool | None:
         """state. Default: ``enabled``."""
     @property
-    def traffic_selector(self) -> str | None:
+    def traffic_selector(self) -> Links[IpsecTrafficSelector]:
         """traffic-selector."""
     @property
-    def verify_cert(self) -> str | None:
+    def verify_cert(self) -> bool | None:
         """verify-cert. Default: ``false``."""
     @property
     def version(self) -> tuple[IpsecIkePeerVersion, ...] | None:
         """version. Default: ``v1``."""
     @property
-    def ip4_dhcp(self) -> str | None:
+    def access_policy_template(self) -> str | None:
+        """access-policy-template."""
+    @property
+    def address_list(self) -> str | None:
+        """address-list."""
+    @property
+    def debug_payloads(self) -> str | None:
+        """debug-payloads."""
+    @property
+    def ip_macro(self) -> str | None:
+        """ip-macro."""
+    @property
+    def ip4_dhcp(self) -> addresses.Address | None:
         """ip4-dhcp."""
     @property
-    def ip4_dns(self) -> str | None:
+    def ip4_dns(self) -> addresses.Address | None:
         """ip4-dns."""
     @property
-    def ip6_dhcp(self) -> str | None:
+    def ip6_dhcp(self) -> addresses.Address | None:
         """ip6-dhcp."""
     @property
-    def ip6_dns(self) -> str | None:
+    def ip6_dns(self) -> addresses.Address | None:
         """ip6-dns."""
     @property
     def is_access_ipsec(self) -> str | None:
-        """is-access-ipsec."""
+        """is-access-ipsec. Default: ``false``."""
     @property
     def local_port(self) -> int | None:
-        """local-port."""
+        """local-port. Default: ``0``."""
+    @property
+    def ocsp_cert_validator(self) -> str | None:
+        """ocsp-cert-validator."""
     @property
     def ocsp_ha_reauth(self) -> int | None:
-        """ocsp-ha-reauth."""
+        """ocsp-ha-reauth. Unit: minutes. Default: ``0``."""
     @property
     def ocsp_jitter_percent(self) -> int | None:
-        """ocsp-jitter-percent."""
+        """ocsp-jitter-percent. Unit: percent. Default: ``10``."""
     @property
     def ocsp_lifetime(self) -> int | None:
-        """ocsp-lifetime."""
+        """ocsp-lifetime. Unit: minutes. Default: ``0``."""
     @property
-    def ocsp_reauth_fail_open(self) -> str | None:
-        """ocsp-reauth-fail-open."""
+    def ocsp_reauth_fail_open(self) -> bool | None:
+        """ocsp-reauth-fail-open. Default: ``false``."""
     @property
-    def peer_dynamic_ip(self) -> str | None:
+    def peer_dynamic_ip(self) -> addresses.Address | None:
         """peer-dynamic-ip."""
     @property
     def phase1_encrypt_algorithms(self) -> tuple[str, ...] | None:
@@ -755,7 +1357,7 @@ class IpsecIkePeer(Object):
         """prfs."""
     @property
     def remote_port(self) -> int | None:
-        """remote-port."""
+        """remote-port. Default: ``0``."""
 
 class IpsecIkeSa(Object):
     """net/ipsec/ike-sa.
@@ -776,6 +1378,72 @@ class IpsecIkeSa(Object):
     def traffic_selector(self) -> str | None:
         """traffic-selector."""
 
+class IpsecIpsecPolicyIkePhase2AuthAlgorithm(Word):
+    """The words of ``IpsecIpsecPolicy.ike_phase2_auth_algorithm``."""
+
+    AES_GCM128 = "aes-gcm128"
+    AES_GCM192 = "aes-gcm192"
+    AES_GCM256 = "aes-gcm256"
+    AES_GMAC128 = "aes-gmac128"
+    AES_GMAC192 = "aes-gmac192"
+    AES_GMAC256 = "aes-gmac256"
+    SHA1 = "sha1"
+    SHA256 = "sha256"
+    SHA384 = "sha384"
+    SHA512 = "sha512"
+
+class IpsecIpsecPolicyIkePhase2EncryptAlgorithm(Word):
+    """The words of ``IpsecIpsecPolicy.ike_phase2_encrypt_algorithm``."""
+
+    N3DES = "3des"
+    AES128 = "aes128"
+    AES192 = "aes192"
+    AES256 = "aes256"
+    NULL = "null"
+    AES_GCM128 = "aes-gcm128"
+    AES_GCM192 = "aes-gcm192"
+    AES_GCM256 = "aes-gcm256"
+    AES_GMAC128 = "aes-gmac128"
+    AES_GMAC192 = "aes-gmac192"
+    AES_GMAC256 = "aes-gmac256"
+
+class IpsecIpsecPolicyIkePhase2PerfectForwardSecrecy(Word):
+    """The words of ``IpsecIpsecPolicy.ike_phase2_perfect_forward_secrecy``."""
+
+    MODP768 = "modp768"
+    MODP1024 = "modp1024"
+    MODP1536 = "modp1536"
+    MODP2048 = "modp2048"
+    MODP3072 = "modp3072"
+    MODP4096 = "modp4096"
+    MODP6144 = "modp6144"
+    MODP8192 = "modp8192"
+    NONE = "none"
+
+class IpsecIpsecPolicyIpcomp(Word):
+    """The words of ``IpsecIpsecPolicy.ipcomp``."""
+
+    DEFLATE = "deflate"
+    NONE = "none"
+    NULL = "null"
+
+class IpsecIpsecPolicyMode(Word):
+    """The words of ``IpsecIpsecPolicy.mode``."""
+
+    TRANSPORT = "transport"
+    TUNNEL = "tunnel"
+    INTERFACE = "interface"
+
+class IpsecIpsecPolicyLinks(ObjectLinks):
+    """The state of each link of a ``net/ipsec/ipsec-policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class IpsecIpsecPolicy(Object):
     """net/ipsec/ipsec-policy.
 
@@ -783,16 +1451,23 @@ class IpsecIpsecPolicy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IpsecIpsecPolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def ike_phase2_auth_algorithm(self) -> str | None:
+    def ike_phase2_auth_algorithm(
+        self,
+    ) -> IpsecIpsecPolicyIkePhase2AuthAlgorithm | None:
         """ike-phase2-auth-algorithm. Default: ``aes-gcm128``."""
     @property
-    def ike_phase2_encrypt_algorithm(self) -> str | None:
+    def ike_phase2_encrypt_algorithm(
+        self,
+    ) -> IpsecIpsecPolicyIkePhase2EncryptAlgorithm | None:
         """ike-phase2-encrypt-algorithm. Default: ``aes-gcm128``."""
     @property
     def ike_phase2_lifetime(self) -> int | None:
@@ -801,25 +1476,27 @@ class IpsecIpsecPolicy(Object):
     def ike_phase2_lifetime_kilobytes(self) -> int | None:
         """ike-phase2-lifetime-kilobytes. Default: ``0``."""
     @property
-    def ike_phase2_perfect_forward_secrecy(self) -> str | None:
+    def ike_phase2_perfect_forward_secrecy(
+        self,
+    ) -> IpsecIpsecPolicyIkePhase2PerfectForwardSecrecy | None:
         """ike-phase2-perfect-forward-secrecy. Default: ``none``."""
     @property
-    def ipcomp(self) -> str | None:
+    def ipcomp(self) -> IpsecIpsecPolicyIpcomp | None:
         """ipcomp. Default: ``none``."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> IpsecIpsecPolicyMode | None:
         """mode. Default: ``transport``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def protocol(self) -> str | None:
         """protocol. Default: ``esp``."""
     @property
-    def tunnel_local_address(self) -> str | None:
+    def tunnel_local_address(self) -> addresses.Address | None:
         """tunnel-local-address."""
     @property
-    def tunnel_remote_address(self) -> str | None:
+    def tunnel_remote_address(self) -> addresses.Address | None:
         """tunnel-remote-address."""
     @property
     def ike_phase2_auth_algorithms(self) -> tuple[str, ...] | None:
@@ -832,7 +1509,7 @@ class IpsecIpsecPolicy(Object):
         """ike-phase2-perfect-forward-secrecies."""
     @property
     def is_access_ipsec(self) -> str | None:
-        """is-access-ipsec."""
+        """is-access-ipsec. Default: ``false``."""
 
 class IpsecIpsecSa(Object):
     """net/ipsec/ipsec-sa.
@@ -856,6 +1533,25 @@ class IpsecIpsecSa(Object):
     def traffic_selector(self) -> str | None:
         """traffic-selector."""
 
+class IpsecManualSecurityAssociationEncryptAlgorithm(Word):
+    """The words of ``IpsecManualSecurityAssociation.encrypt_algorithm``."""
+
+    N3DES = "3des"
+    AES128 = "aes128"
+    AES192 = "aes192"
+    AES256 = "aes256"
+    NULL = "null"
+
+class IpsecManualSecurityAssociationLinks(ObjectLinks):
+    """The state of each link of a ``net/ipsec/manual-security-association``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def ipsec_policy(self) -> Link[IpsecIpsecPolicy]:
+        """ipsec-policy."""
+
 class IpsecManualSecurityAssociation(Object):
     """net/ipsec/manual-security-association.
 
@@ -863,7 +1559,10 @@ class IpsecManualSecurityAssociation(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IpsecManualSecurityAssociationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def auth_algorithm(self) -> str | None:
@@ -878,10 +1577,12 @@ class IpsecManualSecurityAssociation(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination_address(self) -> str | None:
+    def destination_address(self) -> addresses.Address | None:
         """destination-address."""
     @property
-    def encrypt_algorithm(self) -> str | None:
+    def encrypt_algorithm(
+        self,
+    ) -> IpsecManualSecurityAssociationEncryptAlgorithm | None:
         """encrypt-algorithm. Default: ``3des``."""
     @property
     def encrypt_key(self) -> str | None:
@@ -890,24 +1591,37 @@ class IpsecManualSecurityAssociation(Object):
     def encrypt_key_encrypted(self) -> str | None:
         """encrypt-key-encrypted."""
     @property
-    def ipsec_policy(self) -> str | None:
+    def ipsec_policy(self) -> IpsecIpsecPolicy | None:
         """ipsec-policy."""
     @property
     def protocol(self) -> str | None:
         """protocol. Default: ``esp``."""
     @property
-    def source_address(self) -> str | None:
+    def source_address(self) -> addresses.Address | None:
         """source-address."""
     @property
     def spi(self) -> int | None:
         """spi."""
 
+class IpsecTrafficSelectorDirection(Word):
+    """The words of ``IpsecTrafficSelector.direction``."""
+
+    BOTH = "both"
+    IN = "in"
+    OUT = "out"
+
 class IpsecTrafficSelectorLinks(ObjectLinks):
     """The state of each link of a ``net/ipsec/traffic-selector``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def ipsec_policy(self) -> Link[IpsecIpsecPolicy]:
         """ipsec-policy."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class IpsecTrafficSelector(Object):
     """net/ipsec/traffic-selector.
@@ -922,19 +1636,19 @@ class IpsecTrafficSelector(Object):
     def action(self) -> str | None:
         """action. Default: ``protect``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def destination_address(self) -> str | None:
+    def destination_address(self) -> addresses.Network | None:
         """destination-address."""
     @property
     def destination_port(self) -> int | None:
         """destination-port."""
     @property
-    def direction(self) -> str | None:
+    def direction(self) -> IpsecTrafficSelectorDirection | None:
         """direction. Default: ``both``."""
     @property
     def ip_protocol(self) -> int | None:
@@ -946,17 +1660,17 @@ class IpsecTrafficSelector(Object):
     def order(self) -> int | None:
         """order."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def source_address(self) -> str | None:
+    def source_address(self) -> addresses.Network | None:
         """source-address."""
     @property
     def source_port(self) -> int | None:
         """source-port."""
     @property
     def is_access_ipsec(self) -> str | None:
-        """is-access-ipsec."""
+        """is-access-ipsec. Default: ``false``."""
 
 class Ipv6SubscriberPrefix(Object):
     """net/ipv6-subscriber-prefix.
@@ -967,14 +1681,22 @@ class Ipv6SubscriberPrefix(Object):
 class Ipv6SubscriberPrefixLength(Object):
     """net/ipv6-subscriber-prefix-length.
 
-    Kind ``net/ipv6-subscriber-prefix-length``. Access: refer.
+    Kind ``net/ipv6-subscriber-prefix-length``. Access: read.
     """
+
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class LacpGlobals(Object):
     """net/lacp-globals.
 
-    Kind ``net/lacp-globals``. Access: refer.
+    Kind ``net/lacp-globals``. Access: read.
     """
+
+    @property
+    def system_priority(self) -> int | None:
+        """system-priority. Default: ``32768``."""
 
 class LldpGlobals(Object):
     """net/lldp-globals.
@@ -1036,11 +1758,21 @@ class MulticastGlobals(Object):
     def max_pending_routes(self) -> int | None:
         """max-pending-routes. Default: ``256``."""
     @property
-    def rate_limit(self) -> str | None:
+    def rate_limit(self) -> bool | None:
         """rate-limit. Default: ``enabled``."""
     @property
     def route_lookup_timeout(self) -> int | None:
         """route-lookup-timeout. Default: ``2``."""
+
+class NdpLinks(ObjectLinks):
+    """The state of each link of a ``net/ndp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class Ndp(Object):
     """net/ndp.
@@ -1049,20 +1781,44 @@ class Ndp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> NdpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def ip_address(self) -> str | None:
+    def ip_address(self) -> addresses.Address | None:
         """ip-address."""
     @property
     def mac_address(self) -> str | None:
         """mac-address."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class PacketFilterAction(Word):
+    """The words of ``PacketFilter.action``."""
+
+    ACCEPT = "accept"
+    CONTINUE = "continue"
+    DISCARD = "discard"
+    REJECT = "reject"
+
+class PacketFilterLinks(ObjectLinks):
+    """The state of each link of a ``net/packet-filter``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def rate_class(self) -> Link[RateShapingClass]:
+        """rate-class."""
+    @property
+    def vlan(self) -> Link[Vlan]:
+        """vlan."""
 
 class PacketFilter(Object):
     """net/packet-filter.
@@ -1071,10 +1827,13 @@ class PacketFilter(Object):
     """
 
     @property
-    def action(self) -> str | None:
+    def links(self) -> PacketFilterLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> PacketFilterAction | None:
         """action."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def bwc_policy(self) -> str | None:
@@ -1083,20 +1842,34 @@ class PacketFilter(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def logging(self) -> str | None:
+    def logging(self) -> bool | None:
         """logging. Default: ``disabled``."""
     @property
     def order(self) -> int | None:
         """order. Default: ``0``."""
     @property
-    def rate_class(self) -> str | None:
+    def rate_class(self) -> RateShapingClass | None:
         """rate-class."""
     @property
     def rule(self) -> str | None:
         """rule."""
     @property
-    def vlan(self) -> str | None:
+    def vlan(self) -> Vlan | None:
         """vlan."""
+
+class PacketFilterTrustedMacAddresses(Word):
+    """The words of ``PacketFilterTrusted.mac_addresses``."""
+
+    ADD = "add"
+    DELETE = "delete"
+    REPLACE_ALL_WITH = "replace-all-with"
+
+class PacketFilterTrustedLinks(ObjectLinks):
+    """The state of each link of a ``net/packet-filter-trusted``."""
+
+    @property
+    def vlans(self) -> tuple[Link[Vlan], ...]:
+        """vlans."""
 
 class PacketFilterTrusted(Object):
     """net/packet-filter-trusted.
@@ -1105,16 +1878,19 @@ class PacketFilterTrusted(Object):
     """
 
     @property
+    def links(self) -> PacketFilterTrustedLinks:
+        """Each link of the object with its state."""
+    @property
     def description(self) -> str | None:
         """description."""
     @property
-    def ip_addresses(self) -> str | None:
+    def ip_addresses(self) -> tuple[addresses.Address | str, ...] | None:
         """ip-addresses."""
     @property
-    def mac_addresses(self) -> str | None:
+    def mac_addresses(self) -> tuple[PacketFilterTrustedMacAddresses, ...] | None:
         """mac-addresses."""
     @property
-    def vlans(self) -> str | None:
+    def vlans(self) -> Links[Vlan]:
         """vlans."""
 
 class PacketTesterSecurity(Object):
@@ -1169,15 +1945,38 @@ class PacketTesterSecurity(Object):
     def urg(self) -> bool | None:
         """urg. Default: ``false``."""
 
+class PortListLinks(ObjectLinks):
+    """The state of each link of a ``net/port-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class PortList(Object):
     """net/port-list.
 
-    Kind ``net/port-list``. Access: refer.
+    Kind ``net/port-list``. Access: read.
     """
+
+    @property
+    def links(self) -> PortListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def port_lists(self) -> tuple[str, ...] | None:
+        """port-lists."""
 
 class PortMirrorLinks(ObjectLinks):
     """The state of each link of a ``net/port-mirror``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def interfaces(self) -> tuple[Link[Interface], ...]:
         """interfaces."""
@@ -1192,11 +1991,41 @@ class PortMirror(Object):
     def links(self) -> PortMirrorLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def interfaces(self) -> Links[Interface]:
         """interfaces."""
+
+class RateShapingClassDirection(Word):
+    """The words of ``RateShapingClass.direction``."""
+
+    ANY = "any"
+    TO_CLIENT = "to-client"
+    TO_SERVER = "to-server"
+
+class RateShapingClassDropPolicy(Word):
+    """The words of ``RateShapingClass.drop_policy``."""
+
+    FRED = "fred"
+    RED = "red"
+    TAIL = "tail"
+
+class RateShapingClassQueue(Word):
+    """The words of ``RateShapingClass.queue``."""
+
+    PFIFP = "pfifp"
+    SFQ = "sfq"
+
+class RateShapingClassLinks(ObjectLinks):
+    """The state of each link of a ``net/rate-shaping/class``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def parent_value(self) -> Link[RateShapingClass]:
+        """parent."""
 
 class RateShapingClass(Object):
     """net/rate-shaping/class.
@@ -1205,7 +2034,10 @@ class RateShapingClass(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> RateShapingClassLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def ceiling(self) -> int | None:
@@ -1217,19 +2049,19 @@ class RateShapingClass(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def direction(self) -> str | None:
+    def direction(self) -> RateShapingClassDirection | None:
         """direction. Default: ``any``."""
     @property
-    def drop_policy(self) -> str | None:
+    def drop_policy(self) -> RateShapingClassDropPolicy | None:
         """drop-policy. Default: ``tail``."""
     @property
     def max_burst(self) -> int | None:
         """max-burst. Default: ``0``."""
     @property
-    def parent_value(self) -> str | None:
+    def parent_value(self) -> RateShapingClass | None:
         """parent."""
     @property
-    def queue(self) -> str | None:
+    def queue(self) -> RateShapingClassQueue | None:
         """queue. Default: ``sfq``."""
     @property
     def rate(self) -> int | None:
@@ -1241,6 +2073,13 @@ class RateShapingClass(Object):
     def shaping_policy(self) -> str | None:
         """shaping-policy."""
 
+class RateShapingColorPolicerLinks(ObjectLinks):
+    """The state of each link of a ``net/rate-shaping/color-policer``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class RateShapingColorPolicer(Object):
     """net/rate-shaping/color-policer.
 
@@ -1248,10 +2087,13 @@ class RateShapingColorPolicer(Object):
     """
 
     @property
+    def links(self) -> RateShapingColorPolicerLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``drop-red``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def committed_burst_size(self) -> int | None:
@@ -1266,6 +2108,20 @@ class RateShapingColorPolicer(Object):
     def excess_burst_size(self) -> int | None:
         """excess-burst-size."""
 
+class RateShapingDropPolicyType(Word):
+    """The words of ``RateShapingDropPolicy.type``."""
+
+    FRED = "fred"
+    RED = "red"
+    TAIL = "tail"
+
+class RateShapingDropPolicyLinks(ObjectLinks):
+    """The state of each link of a ``net/rate-shaping/drop-policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class RateShapingDropPolicy(Object):
     """net/rate-shaping/drop-policy.
 
@@ -1273,7 +2129,10 @@ class RateShapingDropPolicy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> RateShapingDropPolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def average_packet_size(self) -> int | None:
@@ -1306,8 +2165,21 @@ class RateShapingDropPolicy(Object):
     def red_hard_limit(self) -> int | None:
         """red-hard-limit. Default: ``0``."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> RateShapingDropPolicyType | None:
         """type. Default: ``tail``."""
+
+class RateShapingQueueType(Word):
+    """The words of ``RateShapingQueue.type``."""
+
+    PFIFO = "pfifo"
+    SFQ = "sfq"
+
+class RateShapingQueueLinks(ObjectLinks):
+    """The state of each link of a ``net/rate-shaping/queue``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class RateShapingQueue(Object):
     """net/rate-shaping/queue.
@@ -1316,7 +2188,10 @@ class RateShapingQueue(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> RateShapingQueueLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -1337,8 +2212,21 @@ class RateShapingQueue(Object):
     def sfq_perturbation(self) -> int | None:
         """sfq-perturbation. Default: ``10``."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> RateShapingQueueType | None:
         """type."""
+
+class RateShapingShapingPolicyLinks(ObjectLinks):
+    """The state of each link of a ``net/rate-shaping/shaping-policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def drop_policy(self) -> Link[RateShapingDropPolicy]:
+        """drop-policy."""
+    @property
+    def queue(self) -> Link[RateShapingQueue]:
+        """queue."""
 
 class RateShapingShapingPolicy(Object):
     """net/rate-shaping/shaping-policy.
@@ -1347,7 +2235,10 @@ class RateShapingShapingPolicy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> RateShapingShapingPolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def ceiling_percentage(self) -> int | None:
@@ -1356,17 +2247,30 @@ class RateShapingShapingPolicy(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def drop_policy(self) -> str | None:
+    def drop_policy(self) -> RateShapingDropPolicy | None:
         """drop-policy."""
     @property
     def max_burst(self) -> int | None:
         """max-burst. Default: ``0``."""
     @property
-    def queue(self) -> str | None:
+    def queue(self) -> RateShapingQueue | None:
         """queue."""
     @property
     def rate_percentage(self) -> int | None:
         """rate-percentage. Default: ``0``."""
+
+class RouteLinks(ObjectLinks):
+    """The state of each link of a ``net/route``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
 
 class Route(Object):
     """net/route.
@@ -1375,7 +2279,10 @@ class Route(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> RouteLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def blackhole(self) -> bool | None:
@@ -1384,7 +2291,7 @@ class Route(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def gw(self) -> str | None:
+    def gw(self) -> addresses.Address | None:
         """gw."""
     @property
     def tm_interface(self) -> str | None:
@@ -1393,18 +2300,48 @@ class Route(Object):
     def mtu(self) -> int | None:
         """mtu."""
     @property
-    def network(self) -> str | None:
+    def network(self) -> addresses.Network | None:
         """network."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
+    @property
+    def interface(self) -> str | None:
+        """interface."""
 
 class RouteDomainLinks(ObjectLinks):
     """The state of each link of a ``net/route-domain``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def bwc_policy(self) -> Link[BwcPolicy]:
+        """bwc-policy."""
+    @property
+    def flow_eviction_policy(self) -> Link[_ltm.EvictionPolicy]:
+        """flow-eviction-policy."""
+    @property
+    def fw_enforced_policy(self) -> Link[_security.FirewallPolicy]:
+        """fw-enforced-policy."""
+    @property
+    def fw_staged_policy(self) -> Link[_security.FirewallPolicy]:
+        """fw-staged-policy."""
+    @property
+    def parent_value(self) -> Link[RouteDomain]:
+        """parent."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def security_nat_policy(self) -> Link[_security.NatPolicy]:
+        """security-nat-policy."""
+    @property
+    def service_policy(self) -> Link[ServicePolicy]:
+        """service-policy."""
     @property
     def vlans(self) -> tuple[Link[TunnelsTunnel], ...]:
         """vlans."""
@@ -1419,10 +2356,10 @@ class RouteDomain(Object):
     def links(self) -> RouteDomainLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def bwc_policy(self) -> str | None:
+    def bwc_policy(self) -> BwcPolicy | None:
         """bwc-policy."""
     @property
     def connection_limit(self) -> int | None:
@@ -1431,13 +2368,13 @@ class RouteDomain(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def flow_eviction_policy(self) -> str | None:
+    def flow_eviction_policy(self) -> _ltm.EvictionPolicy | None:
         """flow-eviction-policy."""
     @property
-    def fw_enforced_policy(self) -> str | None:
+    def fw_enforced_policy(self) -> _security.FirewallPolicy | None:
         """fw-enforced-policy."""
     @property
-    def fw_staged_policy(self) -> str | None:
+    def fw_staged_policy(self) -> _security.FirewallPolicy | None:
         """fw-staged-policy."""
     @property
     def id(self) -> int | None:
@@ -1446,19 +2383,19 @@ class RouteDomain(Object):
     def ip_intelligence_policy(self) -> str | None:
         """ip-intelligence-policy."""
     @property
-    def parent_value(self) -> str | None:
+    def parent_value(self) -> RouteDomain | None:
         """parent."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def security_nat_policy(self) -> str | None:
+    def security_nat_policy(self) -> _security.NatPolicy | None:
         """security-nat-policy."""
     @property
-    def service_policy(self) -> str | None:
+    def service_policy(self) -> ServicePolicy | None:
         """service-policy."""
     @property
-    def strict(self) -> str | None:
+    def strict(self) -> bool | None:
         """strict. Default: ``enabled``."""
     @property
     def throughput_capacity(self) -> int | None:
@@ -1481,6 +2418,19 @@ class RouteDomain(Object):
     @property
     def vlans(self) -> Links[TunnelsTunnel]:
         """vlans."""
+    @property
+    def routing_protocol(self) -> tuple[str, ...] | None:
+        """routing-protocol."""
+    @property
+    def security_packet_filter_policy(self) -> str | None:
+        """security-packet-filter-policy."""
+
+class RouteDomainFwActiveLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class RouteDomainFwActive(Object):
     """net/route-domain/fw-active.
@@ -1489,10 +2439,13 @@ class RouteDomainFwActive(Object):
     """
 
     @property
+    def links(self) -> RouteDomainFwActiveLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -1530,6 +2483,13 @@ class RouteDomainFwActive(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
+
+class RouteDomainFwEnforcedPolicyRuleLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class RouteDomainFwEnforcedPolicyRule(Object):
     """net/route-domain/fw-enforced-policy-rules.
@@ -1538,10 +2498,13 @@ class RouteDomainFwEnforcedPolicyRule(Object):
     """
 
     @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -1579,6 +2542,13 @@ class RouteDomainFwEnforcedPolicyRule(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
+
+class RouteDomainFwStagedPolicyRuleLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class RouteDomainFwStagedPolicyRule(Object):
     """net/route-domain/fw-staged-policy-rules.
@@ -1587,10 +2557,13 @@ class RouteDomainFwStagedPolicyRule(Object):
     """
 
     @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -1629,6 +2602,13 @@ class RouteDomainFwStagedPolicyRule(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
+class RouteDomainSecurityNatRuleLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/security-nat-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class RouteDomainSecurityNatRule(Object):
     """net/route-domain/security-nat-rules.
 
@@ -1636,7 +2616,10 @@ class RouteDomainSecurityNatRule(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> RouteDomainSecurityNatRuleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -1657,6 +2640,19 @@ class RouteDomainSecurityNatRule(Object):
     def status(self) -> str | None:
         """status. Default: ``enabled``."""
 
+class RouterAdvertisementLinks(ObjectLinks):
+    """The state of each link of a ``net/router-advertisement``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def vlan(self) -> Link[Vlan]:
+        """vlan."""
+
 class RouterAdvertisement(Object):
     """net/router-advertisement.
 
@@ -1664,7 +2660,10 @@ class RouterAdvertisement(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> RouterAdvertisementLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def current_hop_limit(self) -> int | None:
@@ -1697,7 +2696,7 @@ class RouterAdvertisement(Object):
     def other_config(self) -> bool | None:
         """other-config. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def reachable_time(self) -> int | None:
@@ -1706,17 +2705,24 @@ class RouterAdvertisement(Object):
     def retransmit_timer(self) -> int | None:
         """retransmit-timer. Default: ``0``."""
     @property
-    def router_lifetime(self) -> str | None:
+    def router_lifetime(self) -> int | str | None:
         """router-lifetime. Default: ``65535``."""
     @property
     def unmanaged(self) -> bool | None:
         """unmanaged. Default: ``false``."""
     @property
-    def vlan(self) -> str | None:
+    def vlan(self) -> Vlan | None:
         """vlan."""
     @property
     def prefixes(self) -> str | None:
         """prefixes."""
+
+class RouterAdvertisementPrefixLinks(ObjectLinks):
+    """The state of each link of a ``net/router-advertisement/prefixes``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class RouterAdvertisementPrefix(Object):
     """net/router-advertisement/prefixes.
@@ -1725,7 +2731,10 @@ class RouterAdvertisementPrefix(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> RouterAdvertisementPrefixLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def autonomous(self) -> bool | None:
@@ -1746,7 +2755,7 @@ class RouterAdvertisementPrefix(Object):
     def preferred_lifetime(self) -> int | None:
         """preferred-lifetime. Default: ``604800``."""
     @property
-    def prefix(self) -> str | None:
+    def prefix(self) -> addresses.Address | None:
         """prefix."""
     @property
     def prefix_length(self) -> int | None:
@@ -1755,23 +2764,85 @@ class RouterAdvertisementPrefix(Object):
     def valid_lifetime(self) -> int | None:
         """valid-lifetime. Default: ``2592000``."""
 
+class RoutingAccessListLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/access-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def route_domain(self) -> Link[RouteDomain]:
+        """route-domain."""
+
 class RoutingAccessList(Object):
     """net/routing/access-list.
 
-    Kind ``net/routing/access-list``. Access: refer.
+    Kind ``net/routing/access-list``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingAccessListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def entries(self) -> Mapping[str, RoutingAccessListEntry]:
+        """entries."""
+    @property
+    def route_domain(self) -> RouteDomain | None:
+        """route-domain."""
 
 class RoutingAccessListEntry(Object):
     """net/routing/access-list/entries.
 
-    Kind ``net/routing/access-list/entries``. Access: refer.
+    Kind ``net/routing/access-list/entries``. Access: read.
     """
+
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def destination(self) -> addresses.Address | None:
+        """destination."""
+    @property
+    def exact_match(self) -> bool | None:
+        """exact-match."""
+    @property
+    def source(self) -> addresses.Address | None:
+        """source."""
+
+class RoutingAsPathLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/as-path``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class RoutingAsPath(Object):
     """net/routing/as-path.
 
-    Kind ``net/routing/as-path``. Access: refer.
+    Kind ``net/routing/as-path``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingAsPathLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def entries(self) -> Mapping[str, RoutingAsPathEntry]:
+        """entries."""
+    @property
+    def route_domain(self) -> str | None:
+        """route-domain."""
 
 class RoutingAsPathEntry(Object):
     """net/routing/as-path/entries.
@@ -1779,95 +2850,567 @@ class RoutingAsPathEntry(Object):
     Kind ``net/routing/as-path/entries``. Access: refer.
     """
 
+class RoutingBfdLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bfd``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def route_domain(self) -> Link[RouteDomain]:
+        """route-domain."""
+
 class RoutingBfd(Object):
     """net/routing/bfd.
 
-    Kind ``net/routing/bfd``. Access: refer.
+    Kind ``net/routing/bfd``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingBfdLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def gtsm(self) -> bool | None:
+        """gtsm. Default: ``disabled``."""
+    @property
+    def gtsm_ttl(self) -> int | None:
+        """gtsm-ttl. Default: ``255``."""
+    @property
+    def multihop_peer(self) -> Mapping[str, RoutingBfdMultihopPeer]:
+        """multihop-peer."""
+    @property
+    def notification(self) -> bool | None:
+        """notification. Default: ``disabled``."""
+    @property
+    def route_domain(self) -> RouteDomain | None:
+        """route-domain."""
+    @property
+    def slow_timer(self) -> int | None:
+        """slow-timer. Default: ``1000``."""
+    @property
+    def vlan(self) -> Mapping[str, RoutingBfdVlan]:
+        """vlan."""
 
 class RoutingBfdMultihopPeer(Object):
     """net/routing/bfd/multihop-peer.
 
-    Kind ``net/routing/bfd/multihop-peer``. Access: refer.
+    Kind ``net/routing/bfd/multihop-peer``. Access: read.
     """
+
+    @property
+    def interval(self) -> str | None:
+        """interval."""
+    @property
+    def minrx(self) -> str | None:
+        """minrx."""
+    @property
+    def multiplier(self) -> str | None:
+        """multiplier."""
 
 class RoutingBfdVlan(Object):
     """net/routing/bfd/vlan.
 
-    Kind ``net/routing/bfd/vlan``. Access: refer.
+    Kind ``net/routing/bfd/vlan``. Access: read.
     """
+
+    @property
+    def enabled(self) -> bool | None:
+        """enabled."""
+    @property
+    def interval(self) -> str | None:
+        """interval."""
+    @property
+    def minrx(self) -> str | None:
+        """minrx."""
+    @property
+    def multiplier(self) -> str | None:
+        """multiplier."""
+
+class RoutingBgpLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def route_domain(self) -> Link[RouteDomain]:
+        """route-domain."""
 
 class RoutingBgp(Object):
     """net/routing/bgp.
 
-    Kind ``net/routing/bgp``. Access: refer.
+    Kind ``net/routing/bgp``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingBgpLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_infinite_hold_time(self) -> bool | None:
+        """allow-infinite-hold-time. Default: ``enabled``."""
+    @property
+    def always_compare_med(self) -> bool | None:
+        """always-compare-med. Default: ``disabled``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def client_to_client_reflection(self) -> bool | None:
+        """client-to-client-reflection. Default: ``enabled``."""
+    @property
+    def cluster_id(self) -> int | None:
+        """cluster-id."""
+    @property
+    def default_local_preference(self) -> int | None:
+        """default-local-preference. Default: ``100``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def deterministic_med(self) -> bool | None:
+        """deterministic-med. Default: ``disabled``."""
+    @property
+    def distance(self) -> Mapping[str, RoutingBgpDistance]:
+        """distance."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def enforce_first_as(self) -> bool | None:
+        """enforce-first-as. Default: ``disabled``."""
+    @property
+    def fast_external_failover(self) -> bool | None:
+        """fast-external-failover. Default: ``enabled``."""
+    @property
+    def hold_time(self) -> int | None:
+        """hold-time. Default: ``90``."""
+    @property
+    def keep_alive(self) -> int | None:
+        """keep-alive. Default: ``30``."""
+    @property
+    def local_as(self) -> int | None:
+        """local-as. Default: ``0``."""
+    @property
+    def log_neighbor_changes(self) -> bool | None:
+        """log-neighbor-changes. Default: ``disabled``."""
+    @property
+    def neighbor(self) -> Mapping[str, RoutingBgpNeighbor]:
+        """neighbor."""
+    @property
+    def network(self) -> Mapping[str, RoutingBgpNetwork]:
+        """network."""
+    @property
+    def peer_group(self) -> Mapping[str, RoutingBgpPeerGroup]:
+        """peer-group."""
+    @property
+    def profile(self) -> str | None:
+        """profile."""
+    @property
+    def route_domain(self) -> RouteDomain | None:
+        """route-domain."""
+    @property
+    def router_id(self) -> addresses.Address | None:
+        """router-id."""
+    @property
+    def scan_time(self) -> int | None:
+        """scan-time. Default: ``60``."""
+    @property
+    def synchronization(self) -> bool | None:
+        """synchronization. Default: ``disabled``."""
+    @property
+    def update_delay(self) -> int | None:
+        """update-delay. Default: ``120``."""
+    @property
+    def view_value(self) -> bool | None:
+        """view. Default: ``disabled``."""
+
+class RoutingBgpDistanceLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/distance``."""
+
+    @property
+    def access_list(self) -> Link[RoutingAccessList]:
+        """access-list."""
 
 class RoutingBgpDistance(Object):
     """net/routing/bgp/distance.
 
-    Kind ``net/routing/bgp/distance``. Access: refer.
+    Kind ``net/routing/bgp/distance``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingBgpDistanceLinks:
+        """Each link of the object with its state."""
+    @property
+    def access_list(self) -> RoutingAccessList | None:
+        """access-list."""
+    @property
+    def distance(self) -> int | None:
+        """distance."""
+
+class RoutingBgpNeighborLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/neighbor``."""
+
+    @property
+    def vlan(self) -> Link[Vlan]:
+        """vlan."""
 
 class RoutingBgpNeighbor(Object):
     """net/routing/bgp/neighbor.
 
-    Kind ``net/routing/bgp/neighbor``. Access: refer.
+    Kind ``net/routing/bgp/neighbor``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingBgpNeighborLinks:
+        """Each link of the object with its state."""
+    @property
+    def advertisement_interval(self) -> int | None:
+        """advertisement-interval."""
+    @property
+    def allow_infinite_hold_time(self) -> bool | None:
+        """allow-infinite-hold-time."""
+    @property
+    def as_origination_interval(self) -> int | None:
+        """as-origination-interval."""
+    @property
+    def collide_established(self) -> bool | None:
+        """collide-established."""
+    @property
+    def connect_timer(self) -> int | None:
+        """connect-timer."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def ebgp_multihop(self) -> int | None:
+        """ebgp-multihop."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled."""
+    @property
+    def enforce_multihop(self) -> bool | None:
+        """enforce-multihop."""
+    @property
+    def fall_over(self) -> str | None:
+        """fall-over."""
+    @property
+    def hold_time(self) -> int | None:
+        """hold-time."""
+    @property
+    def keep_alive(self) -> int | None:
+        """keep-alive."""
+    @property
+    def local_as(self) -> int | None:
+        """local-as."""
+    @property
+    def passive(self) -> bool | None:
+        """passive."""
+    @property
+    def peer_group(self) -> str | None:
+        """peer-group."""
+    @property
+    def port(self) -> int | None:
+        """port."""
+    @property
+    def remote_as(self) -> int | None:
+        """remote-as."""
+    @property
+    def restart_time(self) -> int | None:
+        """restart-time."""
+    @property
+    def update_source(self) -> str | None:
+        """update-source."""
+    @property
+    def version(self) -> int | None:
+        """version."""
+    @property
+    def vlan(self) -> Vlan | None:
+        """vlan."""
+
+class RoutingBgpNetworkLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/network``."""
+
+    @property
+    def route_map(self) -> Link[RoutingRouteMap]:
+        """route-map."""
 
 class RoutingBgpNetwork(Object):
     """net/routing/bgp/network.
 
-    Kind ``net/routing/bgp/network``. Access: refer.
+    Kind ``net/routing/bgp/network``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingBgpNetworkLinks:
+        """Each link of the object with its state."""
+    @property
+    def backdoor(self) -> bool | None:
+        """backdoor."""
+    @property
+    def route_map(self) -> RoutingRouteMap | None:
+        """route-map."""
 
 class RoutingBgpPeerGroup(Object):
     """net/routing/bgp/peer-group.
 
-    Kind ``net/routing/bgp/peer-group``. Access: refer.
+    Kind ``net/routing/bgp/peer-group``. Access: read.
     """
+
+    @property
+    def advertisement_interval(self) -> int | None:
+        """advertisement-interval."""
+    @property
+    def allow_infinite_hold_time(self) -> bool | None:
+        """allow-infinite-hold-time."""
+    @property
+    def as_origination_interval(self) -> int | None:
+        """as-origination-interval."""
+    @property
+    def collide_established(self) -> bool | None:
+        """collide-established."""
+    @property
+    def connect_timer(self) -> int | None:
+        """connect-timer."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def ebgp_multihop(self) -> int | None:
+        """ebgp-multihop."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled."""
+    @property
+    def enforce_multihop(self) -> bool | None:
+        """enforce-multihop."""
+    @property
+    def fall_over(self) -> str | None:
+        """fall-over."""
+    @property
+    def hold_time(self) -> int | None:
+        """hold-time."""
+    @property
+    def keep_alive(self) -> int | None:
+        """keep-alive."""
+    @property
+    def local_as(self) -> int | None:
+        """local-as."""
+    @property
+    def passive(self) -> bool | None:
+        """passive."""
+    @property
+    def port(self) -> int | None:
+        """port."""
+    @property
+    def remote_as(self) -> int | None:
+        """remote-as."""
+    @property
+    def restart_time(self) -> int | None:
+        """restart-time."""
+    @property
+    def update_source(self) -> str | None:
+        """update-source."""
+    @property
+    def version(self) -> int | None:
+        """version."""
+
+class RoutingCommunityListLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/community-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def route_domain(self) -> Link[RouteDomain]:
+        """route-domain."""
 
 class RoutingCommunityList(Object):
     """net/routing/community-list.
 
-    Kind ``net/routing/community-list``. Access: refer.
+    Kind ``net/routing/community-list``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingCommunityListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def entries(self) -> Mapping[str, RoutingCommunityListEntry]:
+        """entries."""
+    @property
+    def route_domain(self) -> RouteDomain | None:
+        """route-domain."""
+    @property
+    def type(self) -> str | None:
+        """type. Default: ``standard``."""
 
 class RoutingCommunityListEntry(Object):
     """net/routing/community-list/entries.
 
-    Kind ``net/routing/community-list/entries``. Access: refer.
+    Kind ``net/routing/community-list/entries``. Access: read.
     """
+
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def regex(self) -> str | None:
+        """regex."""
+
+class RoutingDebugLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/debug``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def route_domain(self) -> Link[RouteDomain]:
+        """route-domain."""
 
 class RoutingDebug(Object):
     """net/routing/debug.
 
-    Kind ``net/routing/debug``. Access: refer.
+    Kind ``net/routing/debug``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingDebugLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def bfd(self) -> tuple[str, ...] | None:
+        """bfd."""
+    @property
+    def bgp(self) -> tuple[str, ...] | None:
+        """bgp."""
+    @property
+    def nsm(self) -> tuple[str, ...] | None:
+        """nsm."""
+    @property
+    def route_domain(self) -> RouteDomain | None:
+        """route-domain."""
+
+class RoutingExtcommunityListLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/extcommunity-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def route_domain(self) -> Link[RouteDomain]:
+        """route-domain."""
 
 class RoutingExtcommunityList(Object):
     """net/routing/extcommunity-list.
 
-    Kind ``net/routing/extcommunity-list``. Access: refer.
+    Kind ``net/routing/extcommunity-list``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingExtcommunityListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def entries(self) -> Mapping[str, RoutingExtcommunityListEntry]:
+        """entries."""
+    @property
+    def route_domain(self) -> RouteDomain | None:
+        """route-domain."""
+    @property
+    def type(self) -> str | None:
+        """type. Default: ``standard``."""
 
 class RoutingExtcommunityListEntry(Object):
     """net/routing/extcommunity-list/entries.
 
-    Kind ``net/routing/extcommunity-list/entries``. Access: refer.
+    Kind ``net/routing/extcommunity-list/entries``. Access: read.
     """
+
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def regex(self) -> str | None:
+        """regex."""
+    @property
+    def rt(self) -> str | None:
+        """rt."""
+    @property
+    def soo(self) -> str | None:
+        """soo."""
+
+class RoutingPrefixListLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/prefix-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def route_domain(self) -> Link[RouteDomain]:
+        """route-domain."""
 
 class RoutingPrefixList(Object):
     """net/routing/prefix-list.
 
-    Kind ``net/routing/prefix-list``. Access: refer.
+    Kind ``net/routing/prefix-list``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingPrefixListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def entries(self) -> Mapping[str, RoutingPrefixListEntry]:
+        """entries."""
+    @property
+    def route_domain(self) -> RouteDomain | None:
+        """route-domain."""
 
 class RoutingPrefixListEntry(Object):
     """net/routing/prefix-list/entries.
 
-    Kind ``net/routing/prefix-list/entries``. Access: refer.
+    Kind ``net/routing/prefix-list/entries``. Access: read.
     """
+
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def prefix(self) -> addresses.Address | None:
+        """prefix."""
+    @property
+    def prefix_len_range(self) -> str | None:
+        """prefix-len-range."""
+
+class RoutingProfileBgpLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/profile/bgp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[RoutingProfileBgp]:
+        """defaults-from."""
 
 class RoutingProfileBgp(Object):
     """net/routing/profile/bgp.
@@ -1876,35 +3419,77 @@ class RoutingProfileBgp(Object):
     """
 
     @property
-    def adj_out(self) -> str | None:
+    def links(self) -> RoutingProfileBgpLinks:
+        """Each link of the object with its state."""
+    @property
+    def adj_out(self) -> bool | None:
         """adj-out."""
     @property
-    def aggregate_nexthop_check(self) -> str | None:
+    def aggregate_nexthop_check(self) -> bool | None:
         """aggregate-nexthop-check."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
     @property
     def as_local_count(self) -> int | None:
         """as-local-count."""
     @property
-    def bgp_multiple_instance(self) -> str | None:
+    def bgp_multiple_instance(self) -> bool | None:
         """bgp-multiple-instance."""
     @property
-    def extended_asn_cap(self) -> str | None:
+    def defaults_from(self) -> RoutingProfileBgp | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def extended_asn_cap(self) -> bool | None:
         """extended-asn-cap."""
     @property
-    def router_id(self) -> str | None:
+    def router_id(self) -> addresses.Address | None:
         """router-id."""
+
+class RoutingRouteMapLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/route-map``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def route_domain(self) -> Link[RouteDomain]:
+        """route-domain."""
 
 class RoutingRouteMap(Object):
     """net/routing/route-map.
 
-    Kind ``net/routing/route-map``. Access: refer.
+    Kind ``net/routing/route-map``. Access: read.
     """
+
+    @property
+    def links(self) -> RoutingRouteMapLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def entries(self) -> Mapping[str, RoutingRouteMapEntry]:
+        """entries."""
+    @property
+    def route_domain(self) -> RouteDomain | None:
+        """route-domain."""
 
 class RoutingRouteMapEntry(Object):
     """net/routing/route-map/entries.
 
-    Kind ``net/routing/route-map/entries``. Access: refer.
+    Kind ``net/routing/route-map/entries``. Access: read.
     """
+
+    @property
+    def action(self) -> str | None:
+        """action."""
 
 class RstCause(Object):
     """net/rst-cause.
@@ -1912,9 +3497,30 @@ class RstCause(Object):
     Kind ``net/rst-cause``. Access: refer.
     """
 
+class SelfAddressSource(Word):
+    """The words of ``Self.address_source``."""
+
+    FROM_MANAGEMENT = "from-management"
+    FROM_USER = "from-user"
+
 class SelfLinks(ObjectLinks):
     """The state of each link of a ``net/self``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def fw_enforced_policy(self) -> Link[_security.FirewallPolicy]:
+        """fw-enforced-policy."""
+    @property
+    def fw_staged_policy(self) -> Link[_security.FirewallPolicy]:
+        """fw-staged-policy."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def service_policy(self) -> Link[ServicePolicy]:
+        """service-policy."""
     @property
     def traffic_group(self) -> Link[_cm.TrafficGroup]:
         """traffic-group."""
@@ -1932,13 +3538,13 @@ class Self(Object):
     def links(self) -> SelfLinks:
         """Each link of the object with its state."""
     @property
-    def address(self) -> str | None:
+    def address(self) -> addresses.Network | None:
         """address."""
     @property
-    def address_source(self) -> str | None:
+    def address_source(self) -> SelfAddressSource | None:
         """address-source. Default: ``from-user``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -1947,19 +3553,19 @@ class Self(Object):
     def floating(self) -> str | None:
         """floating."""
     @property
-    def fw_enforced_policy(self) -> str | None:
+    def fw_enforced_policy(self) -> _security.FirewallPolicy | None:
         """fw-enforced-policy."""
     @property
-    def fw_staged_policy(self) -> str | None:
+    def fw_staged_policy(self) -> _security.FirewallPolicy | None:
         """fw-staged-policy."""
     @property
     def inherited_traffic_group(self) -> str | None:
         """inherited-traffic-group."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def service_policy(self) -> str | None:
+    def service_policy(self) -> ServicePolicy | None:
         """service-policy."""
     @property
     def traffic_group(self) -> _cm.TrafficGroup | None:
@@ -1982,6 +3588,9 @@ class Self(Object):
     @property
     def undefined(self) -> str | None:
         """undefined."""
+    @property
+    def allow_service(self) -> tuple[str, ...] | None:
+        """allow-service."""
 
 class SelfAllow(Object):
     """net/self-allow.
@@ -1993,6 +3602,13 @@ class SelfAllow(Object):
     def defaults(self) -> tuple[str, ...] | None:
         """defaults."""
 
+class SelfFwActiveLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class SelfFwActive(Object):
     """net/self/fw-active.
 
@@ -2000,10 +3616,13 @@ class SelfFwActive(Object):
     """
 
     @property
+    def links(self) -> SelfFwActiveLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -2041,6 +3660,13 @@ class SelfFwActive(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
+
+class SelfFwEnforcedPolicyRuleLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class SelfFwEnforcedPolicyRule(Object):
     """net/self/fw-enforced-policy-rules.
@@ -2049,10 +3675,13 @@ class SelfFwEnforcedPolicyRule(Object):
     """
 
     @property
+    def links(self) -> SelfFwEnforcedPolicyRuleLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -2090,6 +3719,13 @@ class SelfFwEnforcedPolicyRule(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
+
+class SelfFwStagedPolicyRuleLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class SelfFwStagedPolicyRule(Object):
     """net/self/fw-staged-policy-rules.
@@ -2098,10 +3734,13 @@ class SelfFwStagedPolicyRule(Object):
     """
 
     @property
+    def links(self) -> SelfFwStagedPolicyRuleLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -2140,6 +3779,22 @@ class SelfFwStagedPolicyRule(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
+class ServicePolicyLinks(ObjectLinks):
+    """The state of each link of a ``net/service-policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def port_misuse_policy(self) -> Link[_security.FirewallPortMisusePolicy]:
+        """port-misuse-policy."""
+    @property
+    def timer_policy(self) -> Link[TimerPolicy]:
+        """timer-policy."""
+
 class ServicePolicy(Object):
     """net/service-policy.
 
@@ -2147,19 +3802,22 @@ class ServicePolicy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ServicePolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def port_misuse_policy(self) -> str | None:
+    def port_misuse_policy(self) -> _security.FirewallPortMisusePolicy | None:
         """port-misuse-policy."""
     @property
-    def timer_policy(self) -> str | None:
+    def timer_policy(self) -> TimerPolicy | None:
         """timer-policy."""
 
 class SfcStats(Object):
@@ -2168,33 +3826,182 @@ class SfcStats(Object):
     Kind ``net/sfc-stats``. Access: refer.
     """
 
+class SfcChainLinks(ObjectLinks):
+    """The state of each link of a ``net/sfc/chain``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class SfcChain(Object):
     """net/sfc/chain.
 
-    Kind ``net/sfc/chain``. Access: refer.
+    Kind ``net/sfc/chain``. Access: read.
     """
+
+    @property
+    def links(self) -> SfcChainLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def chain_type(self) -> str | None:
+        """chain-type. Default: ``symmetric``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def hops(self) -> Mapping[str, SfcChainHop]:
+        """hops."""
+    @property
+    def path_id(self) -> int | None:
+        """path-id. Default: ``0``."""
+    @property
+    def start_service_index(self) -> int | None:
+        """start-service-index. Default: ``255``."""
+
+class SfcChainHopHopkey(Word):
+    """The words of ``SfcChainHop.hopkey``."""
+
+    SERVICE_INDEX = "service-index"
+    INTERFACE = "interface"
+
+class SfcChainHopLinks(ObjectLinks):
+    """The state of each link of a ``net/sfc/chain/hops``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def nexthop_service(self) -> Link[SfcSf]:
+        """nexthop-service."""
+    @property
+    def source_interface(self) -> Link[Vlan]:
+        """source-interface."""
 
 class SfcChainHop(Object):
     """net/sfc/chain/hops.
 
-    Kind ``net/sfc/chain/hops``. Access: refer.
+    Kind ``net/sfc/chain/hops``. Access: read.
     """
+
+    @property
+    def links(self) -> SfcChainHopLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def hopkey(self) -> SfcChainHopHopkey | None:
+        """hopkey."""
+    @property
+    def nexthop_endpoint_ip(self) -> addresses.Address | None:
+        """nexthop-endpoint-ip."""
+    @property
+    def nexthop_service(self) -> SfcSf | None:
+        """nexthop-service."""
+    @property
+    def service_index(self) -> int | None:
+        """service-index."""
+    @property
+    def source_interface(self) -> Vlan | None:
+        """source-interface."""
+
+class SfcHopLinks(ObjectLinks):
+    """The state of each link of a ``net/sfc/hop``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class SfcHop(Object):
     """net/sfc/hop.
 
-    Kind ``net/sfc/hop``. Access: refer.
+    Kind ``net/sfc/hop``. Access: read.
     """
+
+    @property
+    def links(self) -> SfcHopLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def hopkey(self) -> str | None:
+        """hopkey. Default: ``service-index``."""
+    @property
+    def nexthop_endpoint_ip(self) -> str | None:
+        """nexthop-endpoint-ip. Default: ``any6``."""
+    @property
+    def nexthop_service(self) -> str | None:
+        """nexthop-service."""
+    @property
+    def service_index(self) -> int | None:
+        """service-index. Default: ``0``."""
+    @property
+    def source_interface(self) -> str | None:
+        """source-interface."""
+
+class SfcSfLinks(ObjectLinks):
+    """The state of each link of a ``net/sfc/sf``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def pool_name(self) -> Link[_ltm.Pool]:
+        """pool-name."""
 
 class SfcSf(Object):
     """net/sfc/sf.
 
-    Kind ``net/sfc/sf``. Access: refer.
+    Kind ``net/sfc/sf``. Access: read.
     """
+
+    @property
+    def links(self) -> SfcSfLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def egress_interface(self) -> str | None:
+        """egress-interface."""
+    @property
+    def ingress_interface(self) -> str | None:
+        """ingress-interface."""
+    @property
+    def ip_address(self) -> addresses.Address | None:
+        """ip-address."""
+    @property
+    def nsh_aware(self) -> bool | None:
+        """nsh-aware. Default: ``disabled``."""
+    @property
+    def pool_name(self) -> _ltm.Pool | None:
+        """pool-name."""
+    @property
+    def virtual_name(self) -> str | None:
+        """virtual-name."""
 
 class StpLinks(ObjectLinks):
     """The state of each link of a ``net/stp``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def vlans(self) -> tuple[Link[Vlan], ...]:
         """vlans."""
@@ -2209,7 +4016,7 @@ class Stp(Object):
     def links(self) -> StpLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -2223,6 +4030,15 @@ class Stp(Object):
     @property
     def vlans(self) -> Links[Vlan]:
         """vlans."""
+
+class StpGlobalsMode(Word):
+    """The words of ``StpGlobals.mode``."""
+
+    DISABLED = "disabled"
+    MSTP = "mstp"
+    PASSTHRU = "passthru"
+    RSTP = "rstp"
+    STP = "stp"
 
 class StpGlobals(Object):
     """net/stp-globals.
@@ -2252,11 +4068,21 @@ class StpGlobals(Object):
     def max_hops(self) -> int | None:
         """max-hops. Default: ``20``."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> StpGlobalsMode | None:
         """mode. Default: ``passthru``."""
     @property
     def transmit_hold(self) -> int | None:
         """transmit-hold. Default: ``6``."""
+
+class TimerPolicyLinks(ObjectLinks):
+    """The state of each link of a ``net/timer-policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TimerPolicy(Object):
     """net/timer-policy.
@@ -2265,18 +4091,49 @@ class TimerPolicy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TimerPolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class TrunkDistributionHash(Word):
+    """The words of ``Trunk.distribution_hash``."""
+
+    DST_MAC = "dst-mac"
+    SRC_DST_IPPORT = "src-dst-ipport"
+    SRC_DST_MAC = "src-dst-mac"
+
+class TrunkLacpMode(Word):
+    """The words of ``Trunk.lacp_mode``."""
+
+    ACTIVE = "active"
+    PASSIVE = "passive"
+
+class TrunkLacpTimeout(Word):
+    """The words of ``Trunk.lacp_timeout``."""
+
+    SHORT = "short"
+    LONG = "long"
+
+class TrunkLinkSelectPolicy(Word):
+    """The words of ``Trunk.link_select_policy``."""
+
+    AUTO = "auto"
+    MAXIMUM_BANDWIDTH = "maximum-bandwidth"
 
 class TrunkLinks(ObjectLinks):
     """The state of each link of a ``net/trunk``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def interfaces(self) -> tuple[Link[Interface], ...]:
         """interfaces."""
@@ -2291,7 +4148,7 @@ class Trunk(Object):
     def links(self) -> TrunkLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def bandwidth(self) -> int | None:
@@ -2303,22 +4160,22 @@ class Trunk(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def distribution_hash(self) -> str | None:
+    def distribution_hash(self) -> TrunkDistributionHash | None:
         """distribution-hash. Default: ``src-dst-ipport``."""
     @property
     def id(self) -> int | None:
         """id. Default: ``65535``."""
     @property
-    def lacp(self) -> str | None:
+    def lacp(self) -> bool | None:
         """lacp. Default: ``disabled``."""
     @property
-    def lacp_mode(self) -> str | None:
+    def lacp_mode(self) -> TrunkLacpMode | None:
         """lacp-mode. Default: ``active``."""
     @property
-    def lacp_timeout(self) -> str | None:
+    def lacp_timeout(self) -> TrunkLacpTimeout | None:
         """lacp-timeout. Default: ``long``."""
     @property
-    def link_select_policy(self) -> str | None:
+    def link_select_policy(self) -> TrunkLinkSelectPolicy | None:
         """link-select-policy. Default: ``auto``."""
     @property
     def mac_address(self) -> str | None:
@@ -2330,7 +4187,7 @@ class Trunk(Object):
     def qinq_ethertype(self) -> str | None:
         """qinq-ethertype. Default: ``0x8100``."""
     @property
-    def stp(self) -> str | None:
+    def stp(self) -> bool | None:
         """stp. Default: ``enabled``."""
     @property
     def stp_reset(self) -> bool | None:
@@ -2348,8 +4205,28 @@ class Trunk(Object):
 class TunnelsEndpoint(Object):
     """net/tunnels/endpoint.
 
-    Kind ``net/tunnels/endpoint``. Access: refer.
+    Kind ``net/tunnels/endpoint``. Access: read.
     """
+
+    @property
+    def remote_address(self) -> str | None:
+        """remote-address."""
+    @property
+    def tunnel_name(self) -> str | None:
+        """tunnel-name."""
+
+class TunnelsEtheripLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/etherip``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[TunnelsEtherip]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TunnelsEtherip(Object):
     """net/tunnels/etherip.
@@ -2358,16 +4235,32 @@ class TunnelsEtherip(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TunnelsEtheripLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsEtherip | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class TunnelsFecLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/fec``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[TunnelsFec]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class TunnelsFec(Object):
@@ -2377,7 +4270,10 @@ class TunnelsFec(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TunnelsFecLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def decode_idle_timeout(self) -> int | None:
@@ -2389,7 +4285,7 @@ class TunnelsFec(Object):
     def decode_queues(self) -> int | None:
         """decode-queues. Default: ``32``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsFec | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -2401,19 +4297,19 @@ class TunnelsFec(Object):
     def keepalive_interval(self) -> int | None:
         """keepalive-interval. Default: ``5``."""
     @property
-    def lzo(self) -> str | None:
+    def lzo(self) -> bool | None:
         """lzo. Default: ``enabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def repair_adaptive(self) -> str | None:
+    def repair_adaptive(self) -> bool | None:
         """repair-adaptive. Default: ``enabled``."""
     @property
     def repair_packets(self) -> int | None:
         """repair-packets. Default: ``15``."""
     @property
-    def source_adaptive(self) -> str | None:
+    def source_adaptive(self) -> bool | None:
         """source-adaptive. Default: ``enabled``."""
     @property
     def source_packets(self) -> int | None:
@@ -2428,6 +4324,26 @@ class TunnelsFecStat(Object):
     Kind ``net/tunnels/fec-stat``. Access: refer.
     """
 
+class TunnelsGeneveFloodingType(Word):
+    """The words of ``TunnelsGeneve.flooding_type``."""
+
+    NONE = "none"
+    MULTICAST = "multicast"
+    MULTIPOINT = "multipoint"
+
+class TunnelsGeneveLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/geneve``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[TunnelsGeneve]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class TunnelsGeneve(Object):
     """net/tunnels/geneve.
 
@@ -2435,30 +4351,51 @@ class TunnelsGeneve(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TunnelsGeneveLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsGeneve | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def flooding_type(self) -> str | None:
+    def flooding_type(self) -> TunnelsGeneveFloodingType | None:
         """flooding-type. Default: ``multipoint``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``6081``."""
 
+class TunnelsGreEncapsulation(Word):
+    """The words of ``TunnelsGre.encapsulation``."""
+
+    STANDARD = "standard"
+    NVGRE = "nvgre"
+
+class TunnelsGreFloodingType(Word):
+    """The words of ``TunnelsGre.flooding_type``."""
+
+    NONE = "none"
+    MULTIPOINT = "multipoint"
+
 class TunnelsGreLinks(ObjectLinks):
     """The state of each link of a ``net/tunnels/gre``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[TunnelsGre]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TunnelsGre(Object):
     """net/tunnels/gre.
@@ -2470,7 +4407,7 @@ class TunnelsGre(Object):
     def links(self) -> TunnelsGreLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def defaults_from(self) -> TunnelsGre | None:
@@ -2479,27 +4416,39 @@ class TunnelsGre(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def encapsulation(self) -> str | None:
+    def encapsulation(self) -> TunnelsGreEncapsulation | None:
         """encapsulation. Default: ``standard``."""
     @property
-    def flooding_type(self) -> str | None:
+    def flooding_type(self) -> TunnelsGreFloodingType | None:
         """flooding-type. Default: ``none``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def rx_csum(self) -> str | None:
-        """rx-csum."""
+    def rx_csum(self) -> bool | None:
+        """rx-csum. Default: ``disabled``."""
     @property
-    def tx_csum(self) -> str | None:
-        """tx-csum."""
+    def tx_csum(self) -> bool | None:
+        """tx-csum. Default: ``disabled``."""
+
+class TunnelsIpipDsLite(Word):
+    """The words of ``TunnelsIpip.ds_lite``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
 
 class TunnelsIpipLinks(ObjectLinks):
     """The state of each link of a ``net/tunnels/ipip``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[TunnelsIpip]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TunnelsIpip(Object):
     """net/tunnels/ipip.
@@ -2511,7 +4460,7 @@ class TunnelsIpip(Object):
     def links(self) -> TunnelsIpipLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def defaults_from(self) -> TunnelsIpip | None:
@@ -2520,10 +4469,10 @@ class TunnelsIpip(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def ds_lite(self) -> str | None:
+    def ds_lite(self) -> TunnelsIpipDsLite | None:
         """ds-lite. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def proto(self) -> str | None:
@@ -2532,6 +4481,15 @@ class TunnelsIpip(Object):
 class TunnelsIpsecLinks(ObjectLinks):
     """The state of each link of a ``net/tunnels/ipsec``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[TunnelsIpsec]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def traffic_selector(self) -> Link[IpsecTrafficSelector]:
         """traffic-selector."""
@@ -2546,20 +4504,36 @@ class TunnelsIpsec(Object):
     def links(self) -> TunnelsIpsecLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsIpsec | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def traffic_selector(self) -> IpsecTrafficSelector | None:
         """traffic-selector."""
+
+class TunnelsLw4o6Links(ObjectLinks):
+    """The state of each link of a ``net/tunnels/lw4o6``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[TunnelsLw4o6]:
+        """defaults-from."""
+    @property
+    def lwtbl_file(self) -> Link[_sys.FileLwtunneltbl]:
+        """lwtbl-file."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TunnelsLw4o6(Object):
     """net/tunnels/lw4o6.
@@ -2568,26 +4542,42 @@ class TunnelsLw4o6(Object):
     """
 
     @property
-    def all_protocols_pass(self) -> str | None:
+    def links(self) -> TunnelsLw4o6Links:
+        """Each link of the object with its state."""
+    @property
+    def all_protocols_pass(self) -> bool | None:
         """all-protocols-pass. Default: ``disabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsLw4o6 | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def lwtbl_file(self) -> str | None:
+    def lwtbl_file(self) -> _sys.FileLwtunneltbl | None:
         """lwtbl-file."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def psid_length(self) -> int | None:
         """psid-length. Default: ``0``."""
+
+class TunnelsMapLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/map``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[TunnelsMap]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TunnelsMap(Object):
     """net/tunnels/map.
@@ -2596,10 +4586,13 @@ class TunnelsMap(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TunnelsMapLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsMap | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -2608,17 +4601,30 @@ class TunnelsMap(Object):
     def ea_bits_length(self) -> int | None:
         """ea-bits-length. Default: ``32``."""
     @property
-    def ip4_prefix(self) -> str | None:
+    def ip4_prefix(self) -> addresses.Network | None:
         """ip4-prefix."""
     @property
-    def ip6_prefix(self) -> str | None:
+    def ip6_prefix(self) -> addresses.Network | None:
         """ip6-prefix."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port_offset(self) -> int | None:
         """port-offset. Default: ``6``."""
+
+class TunnelsPppLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/ppp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[TunnelsPpp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TunnelsPpp(Object):
     """net/tunnels/ppp.
@@ -2627,10 +4633,13 @@ class TunnelsPpp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TunnelsPppLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsPpp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -2648,11 +4657,24 @@ class TunnelsPpp(Object):
     def lcp_echo_interval(self) -> int | None:
         """lcp-echo-interval. Default: ``30``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def vj(self) -> str | None:
+    def vj(self) -> bool | None:
         """vj. Default: ``disabled``."""
+
+class TunnelsTcpForwardLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/tcp-forward``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[TunnelsTcpForward]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TunnelsTcpForward(Object):
     """net/tunnels/tcp-forward.
@@ -2661,24 +4683,50 @@ class TunnelsTcpForward(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TunnelsTcpForwardLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsTcpForward | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class TunnelsTunnelAutoLasthop(Word):
+    """The words of ``TunnelsTunnel.auto_lasthop``."""
+
+    DEFAULT = "default"
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class TunnelsTunnelMode(Word):
+    """The words of ``TunnelsTunnel.mode``."""
+
+    BIDIRECTIONAL = "bidirectional"
+    INBOUND = "inbound"
+    OUTBOUND = "outbound"
 
 class TunnelsTunnelLinks(ObjectLinks):
     """The state of each link of a ``net/tunnels/tunnel``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
     def profile(self) -> Link[Object]:
         """profile."""
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group."""
 
 class TunnelsTunnel(Object):
     """net/tunnels/tunnel.
@@ -2690,10 +4738,10 @@ class TunnelsTunnel(Object):
     def links(self) -> TunnelsTunnelLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auto_lasthop(self) -> str | None:
+    def auto_lasthop(self) -> TunnelsTunnelAutoLasthop | None:
         """auto-lasthop. Default: ``default``."""
     @property
     def description(self) -> str | None:
@@ -2708,37 +4756,37 @@ class TunnelsTunnel(Object):
     def key(self) -> int | None:
         """key. Default: ``0``."""
     @property
-    def local_address(self) -> str | None:
+    def local_address(self) -> addresses.Address | None:
         """local-address."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> TunnelsTunnelMode | None:
         """mode. Default: ``bidirectional``."""
     @property
     def mtu(self) -> int | None:
         """mtu. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def profile(self) -> Object | None:
         """profile."""
     @property
-    def remote_address(self) -> str | None:
+    def remote_address(self) -> addresses.Address | None:
         """remote-address."""
     @property
-    def secondary_address(self) -> str | None:
+    def secondary_address(self) -> addresses.Address | None:
         """secondary-address."""
     @property
-    def tos(self) -> str | None:
+    def tos(self) -> int | str | None:
         """tos. Default: ``65535``."""
     @property
-    def traffic_group(self) -> str | None:
+    def traffic_group(self) -> _cm.TrafficGroup | None:
         """traffic-group."""
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent. Default: ``disabled``."""
     @property
-    def use_pmtu(self) -> str | None:
+    def use_pmtu(self) -> bool | None:
         """use-pmtu. Default: ``enabled``."""
     def _edit(self) -> TunnelsTunnelEdit: ...
 
@@ -2751,13 +4799,18 @@ class TunnelsTunnelEdit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
-    def auto_lasthop(self) -> str | None:
+    def auto_lasthop(self) -> TunnelsTunnelAutoLasthop | None:
         """auto-lasthop. Default: ``default``."""
     @auto_lasthop.setter
-    def auto_lasthop(self, value: str) -> None: ...
+    def auto_lasthop(
+        self,
+        value: TunnelsTunnelAutoLasthop | Literal["default", "enabled", "disabled"],
+    ) -> None: ...
     def clear_auto_lasthop(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -2784,16 +4837,18 @@ class TunnelsTunnelEdit(Edit):
     def key(self, value: int) -> None: ...
     def clear_key(self) -> None: ...
     @property
-    def local_address(self) -> str | None:
+    def local_address(self) -> addresses.Address | None:
         """local-address."""
     @local_address.setter
-    def local_address(self, value: str) -> None: ...
+    def local_address(self, value: addresses.Address | str) -> None: ...
     def clear_local_address(self) -> None: ...
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> TunnelsTunnelMode | None:
         """mode. Default: ``bidirectional``."""
     @mode.setter
-    def mode(self, value: str) -> None: ...
+    def mode(
+        self, value: TunnelsTunnelMode | Literal["bidirectional", "inbound", "outbound"]
+    ) -> None: ...
     def clear_mode(self) -> None: ...
     @property
     def mtu(self) -> int | None:
@@ -2805,7 +4860,9 @@ class TunnelsTunnelEdit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def profile(self) -> str | None:
@@ -2814,41 +4871,56 @@ class TunnelsTunnelEdit(Edit):
     def profile(self, value: Object | Key[Object] | str) -> None: ...
     def clear_profile(self) -> None: ...
     @property
-    def remote_address(self) -> str | None:
+    def remote_address(self) -> addresses.Address | None:
         """remote-address."""
     @remote_address.setter
-    def remote_address(self, value: str) -> None: ...
+    def remote_address(self, value: addresses.Address | str) -> None: ...
     def clear_remote_address(self) -> None: ...
     @property
-    def secondary_address(self) -> str | None:
+    def secondary_address(self) -> addresses.Address | None:
         """secondary-address."""
     @secondary_address.setter
-    def secondary_address(self, value: str) -> None: ...
+    def secondary_address(self, value: addresses.Address | str) -> None: ...
     def clear_secondary_address(self) -> None: ...
     @property
-    def tos(self) -> str | None:
+    def tos(self) -> int | str | None:
         """tos. Default: ``65535``."""
     @tos.setter
-    def tos(self, value: str) -> None: ...
+    def tos(self, value: int | str) -> None: ...
     def clear_tos(self) -> None: ...
     @property
     def traffic_group(self) -> str | None:
         """traffic-group."""
     @traffic_group.setter
-    def traffic_group(self, value: str) -> None: ...
+    def traffic_group(
+        self, value: _cm.TrafficGroup | Key[_cm.TrafficGroup] | str
+    ) -> None: ...
     def clear_traffic_group(self) -> None: ...
     @property
-    def transparent(self) -> str | None:
+    def transparent(self) -> bool | None:
         """transparent. Default: ``disabled``."""
     @transparent.setter
-    def transparent(self, value: str) -> None: ...
+    def transparent(self, value: bool) -> None: ...
     def clear_transparent(self) -> None: ...
     @property
-    def use_pmtu(self) -> str | None:
+    def use_pmtu(self) -> bool | None:
         """use-pmtu. Default: ``enabled``."""
     @use_pmtu.setter
-    def use_pmtu(self, value: str) -> None: ...
+    def use_pmtu(self, value: bool) -> None: ...
     def clear_use_pmtu(self) -> None: ...
+
+class TunnelsV6rdLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/v6rd``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[TunnelsV6rd]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TunnelsV6rd(Object):
     """net/tunnels/v6rd.
@@ -2857,36 +4929,59 @@ class TunnelsV6rd(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TunnelsV6rdLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsV6rd | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def ipv4prefix(self) -> str | None:
+    def ipv4prefix(self) -> addresses.Address | None:
         """ipv4prefix. Default: ``0.0.0.0``."""
     @property
     def ipv4prefixlen(self) -> int | None:
         """ipv4prefixlen. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def v6rdprefix(self) -> str | None:
+    def v6rdprefix(self) -> addresses.Address | None:
         """v6rdprefix."""
     @property
     def v6rdprefixlen(self) -> int | None:
         """v6rdprefixlen. Default: ``56``."""
 
+class TunnelsVxlanEncapsulationType(Word):
+    """The words of ``TunnelsVxlan.encapsulation_type``."""
+
+    VXLAN = "vxlan"
+    VXLAN_GPE = "vxlan-gpe"
+
+class TunnelsVxlanFloodingType(Word):
+    """The words of ``TunnelsVxlan.flooding_type``."""
+
+    NONE = "none"
+    MULTICAST = "multicast"
+    MULTIPOINT = "multipoint"
+    REPLICATOR = "replicator"
+
 class TunnelsVxlanLinks(ObjectLinks):
     """The state of each link of a ``net/tunnels/vxlan``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[TunnelsVxlan]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TunnelsVxlan(Object):
     """net/tunnels/vxlan.
@@ -2898,7 +4993,7 @@ class TunnelsVxlan(Object):
     def links(self) -> TunnelsVxlanLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def defaults_from(self) -> TunnelsVxlan | None:
@@ -2907,17 +5002,36 @@ class TunnelsVxlan(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def encapsulation_type(self) -> str | None:
+    def encapsulation_type(self) -> TunnelsVxlanEncapsulationType | None:
         """encapsulation-type. Default: ``vxlan``."""
     @property
-    def flooding_type(self) -> str | None:
+    def flooding_type(self) -> TunnelsVxlanFloodingType | None:
         """flooding-type. Default: ``multicast``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``4789``."""
+
+class TunnelsWccpWccpVersion(Word):
+    """The words of ``TunnelsWccp.wccp_version``."""
+
+    N1 = "1"
+    N2 = "2"
+
+class TunnelsWccpLinks(ObjectLinks):
+    """The state of each link of a ``net/tunnels/wccp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[TunnelsWccp]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class TunnelsWccp(Object):
     """net/tunnels/wccp.
@@ -2926,26 +5040,91 @@ class TunnelsWccp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TunnelsWccpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> TunnelsWccp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def rx_csum(self) -> str | None:
-        """rx-csum."""
+    def rx_csum(self) -> bool | None:
+        """rx-csum. Default: ``disabled``."""
     @property
-    def tx_csum(self) -> str | None:
-        """tx-csum."""
+    def tx_csum(self) -> bool | None:
+        """tx-csum. Default: ``disabled``."""
     @property
-    def wccp_version(self) -> str | None:
-        """wccp-version."""
+    def wccp_version(self) -> TunnelsWccpWccpVersion | None:
+        """wccp-version. Default: ``2``."""
+
+class VlanAutoLasthop(Word):
+    """The words of ``Vlan.auto_lasthop``."""
+
+    DEFAULT = "default"
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class VlanCmpHash(Word):
+    """The words of ``Vlan.cmp_hash``."""
+
+    DEFAULT = "default"
+    DST_IP = "dst-ip"
+    SRC_IP = "src-ip"
+    IPPORT = "ipport"
+
+class VlanDagTunnel(Word):
+    """The words of ``Vlan.dag_tunnel``."""
+
+    OUTER = "outer"
+    INNER = "inner"
+
+class VlanFailsafeAction(Word):
+    """The words of ``Vlan.failsafe_action``."""
+
+    FAILOVER = "failover"
+    FAILOVER_RESTART_TM = "failover-restart-tm"
+    REBOOT = "reboot"
+    RESTART_ALL = "restart-all"
+
+class VlanLearning(Word):
+    """The words of ``Vlan.learning``."""
+
+    DISABLE_DROP = "disable-drop"
+    DISABLE_FORWARD = "disable-forward"
+    ENABLE_FORWARD = "enable-forward"
+
+class VlanDagAdjustment(Word):
+    """The words of ``Vlan.dag_adjustment``."""
+
+    NONE = "none"
+    BIT_ROLL = "bit-roll"
+    XOR_5MID_XOR_5LOW = "xor-5mid-xor-5low"
+    NIBBLE_ROLL = "nibble-roll"
+
+class VlanFwdMode(Word):
+    """The words of ``Vlan.fwd_mode``."""
+
+    L3 = "l3"
+    PASSIVE = "passive"
+    VIRTUAL_WIRE = "virtual-wire"
+    NONE = "none"
+
+class VlanLinks(ObjectLinks):
+    """The state of each link of a ``net/vlan``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class Vlan(Object):
     """net/vlan.
@@ -2954,52 +5133,55 @@ class Vlan(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> VlanLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auto_lasthop(self) -> str | None:
+    def auto_lasthop(self) -> VlanAutoLasthop | None:
         """auto-lasthop. Default: ``default``."""
     @property
-    def cmp_hash(self) -> str | None:
+    def cmp_hash(self) -> VlanCmpHash | None:
         """cmp-hash. Default: ``default``."""
     @property
     def customer_tag(self) -> str | None:
         """customer-tag."""
     @property
-    def dag_round_robin(self) -> str | None:
+    def dag_round_robin(self) -> bool | None:
         """dag-round-robin. Default: ``disabled``."""
     @property
-    def dag_tunnel(self) -> str | None:
+    def dag_tunnel(self) -> VlanDagTunnel | None:
         """dag-tunnel. Default: ``outer``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def failsafe(self) -> str | None:
+    def failsafe(self) -> bool | None:
         """failsafe. Default: ``disabled``."""
     @property
-    def failsafe_action(self) -> str | None:
+    def failsafe_action(self) -> VlanFailsafeAction | None:
         """failsafe-action. Default: ``failover-restart-tm``."""
     @property
     def failsafe_timeout(self) -> int | None:
         """failsafe-timeout. Default: ``90``."""
     @property
-    def hardware_syncookie(self) -> str | None:
+    def hardware_syncookie(self) -> bool | None:
         """hardware-syncookie. Default: ``disabled``."""
     @property
     def if_index(self) -> int | None:
         """if-index. Default: ``0``."""
     @property
-    def learning(self) -> str | None:
+    def learning(self) -> VlanLearning | None:
         """learning. Default: ``enable-forward``."""
     @property
     def mtu(self) -> int | None:
         """mtu. Default: ``1500``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def source_checking(self) -> str | None:
+    def source_checking(self) -> bool | None:
         """source-checking. Default: ``disabled``."""
     @property
     def syn_flood_rate_limit(self) -> int | None:
@@ -3008,23 +5190,23 @@ class Vlan(Object):
     def syncache_threshold(self) -> int | None:
         """syncache-threshold. Default: ``6000``."""
     @property
-    def tag(self) -> int | None:
+    def tag(self) -> int | str | None:
         """tag. Default: ``0``."""
     @property
     def interfaces(self) -> str | None:
         """interfaces."""
     @property
-    def dag_adjustment(self) -> str | None:
-        """dag-adjustment."""
+    def dag_adjustment(self) -> VlanDagAdjustment | None:
+        """dag-adjustment. Default: ``xor-5mid-xor-5low``."""
     @property
-    def fwd_mode(self) -> str | None:
+    def fwd_mode(self) -> VlanFwdMode | None:
         """fwd-mode."""
     @property
     def ipv6_prefix_len(self) -> int | None:
-        """ipv6-prefix-len."""
+        """ipv6-prefix-len. Default: ``128``."""
     @property
     def nti(self) -> int | None:
-        """nti."""
+        """nti. Default: ``0``."""
 
 class VlanAllowed(Object):
     """net/vlan-allowed.
@@ -3032,9 +5214,30 @@ class VlanAllowed(Object):
     Kind ``net/vlan-allowed``. Access: refer.
     """
 
+class VlanGroupAutoLasthop(Word):
+    """The words of ``VlanGroup.auto_lasthop``."""
+
+    DEFAULT = "default"
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class VlanGroupMode(Word):
+    """The words of ``VlanGroup.mode``."""
+
+    OPAQUE = "opaque"
+    TRANSLUCENT = "translucent"
+    TRANSPARENT = "transparent"
+    VIRTUAL_WIRE = "virtual-wire"
+
 class VlanGroupLinks(ObjectLinks):
     """The state of each link of a ``net/vlan-group``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def members(self) -> tuple[Link[TunnelsTunnel], ...]:
         """members."""
@@ -3049,19 +5252,19 @@ class VlanGroup(Object):
     def links(self) -> VlanGroupLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auto_lasthop(self) -> str | None:
+    def auto_lasthop(self) -> VlanGroupAutoLasthop | None:
         """auto-lasthop. Default: ``default``."""
     @property
-    def bridge_in_standby(self) -> str | None:
+    def bridge_in_standby(self) -> bool | None:
         """bridge-in-standby. Default: ``disabled``."""
     @property
-    def bridge_multicast(self) -> str | None:
+    def bridge_multicast(self) -> bool | None:
         """bridge-multicast. Default: ``enabled``."""
     @property
-    def bridge_traffic(self) -> str | None:
+    def bridge_traffic(self) -> bool | None:
         """bridge-traffic. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
@@ -3070,17 +5273,37 @@ class VlanGroup(Object):
     def if_index(self) -> int | None:
         """if-index. Default: ``0``."""
     @property
-    def migration_keepalive(self) -> str | None:
+    def migration_keepalive(self) -> bool | None:
         """migration-keepalive. Default: ``disabled``."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> VlanGroupMode | None:
         """mode. Default: ``translucent``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def members(self) -> Links[TunnelsTunnel]:
         """members."""
+    @property
+    def proxy_excludes(self) -> tuple[str, ...] | None:
+        """proxy-excludes."""
+    @property
+    def vwire_propagate_linkstatus(self) -> str | None:
+        """vwire-propagate-linkstatus. Default: ``disabled``."""
+
+class VlanInterfaceTagMode(Word):
+    """The words of ``VlanInterface.tag_mode``."""
+
+    CUSTOMER = "customer"
+    DOUBLE = "double"
+    NONE = "none"
+
+class VlanInterfaceLinks(ObjectLinks):
+    """The state of each link of a ``net/vlan/interfaces``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class VlanInterface(Object):
     """net/vlan/interfaces.
@@ -3089,10 +5312,13 @@ class VlanInterface(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> VlanInterfaceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tag_mode(self) -> str | None:
+    def tag_mode(self) -> VlanInterfaceTagMode | None:
         """tag-mode. Default: ``none``."""
     @property
     def tagged(self) -> bool | None:
@@ -3101,6 +5327,13 @@ class VlanInterface(Object):
     def untagged(self) -> bool | None:
         """untagged. Default: ``false``."""
 
+class WccpLinks(ObjectLinks):
+    """The state of each link of a ``net/wccp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class Wccp(Object):
     """net/wccp.
 
@@ -3108,7 +5341,10 @@ class Wccp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> WccpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_timeout(self) -> int | None:
@@ -3120,6 +5356,62 @@ class Wccp(Object):
     def services(self) -> str | None:
         """services."""
 
+class WccpServiceHashFields(Word):
+    """The words of ``WccpService.hash_fields``."""
+
+    DEST_IP = "dest-ip"
+    DEST_PORT = "dest-port"
+    SRC_IP = "src-ip"
+    SRC_PORT = "src-port"
+    NONE = "none"
+
+class WccpServicePortType(Word):
+    """The words of ``WccpService.port_type``."""
+
+    NONE = "none"
+    DEST = "dest"
+    SOURCE = "source"
+
+class WccpServiceProtocol(Word):
+    """The words of ``WccpService.protocol``."""
+
+    TCP = "tcp"
+    UDP = "udp"
+
+class WccpServiceRedirectionMethod(Word):
+    """The words of ``WccpService.redirection_method``."""
+
+    GRE = "gre"
+    L2 = "l2"
+
+class WccpServiceReturnMethod(Word):
+    """The words of ``WccpService.return_method``."""
+
+    GRE = "gre"
+    L2 = "l2"
+
+class WccpServiceTrafficAssign(Word):
+    """The words of ``WccpService.traffic_assign``."""
+
+    HASH = "hash"
+    MASK = "mask"
+
+class WccpServiceAltHashFields(Word):
+    """The words of ``WccpService.alt_hash_fields``."""
+
+    DEST_IP = "dest-ip"
+    DEST_PORT = "dest-port"
+    SRC_IP = "src-ip"
+    SRC_PORT = "src-port"
+    NONE = "none"
+
+class WccpServiceLinks(ObjectLinks):
+    """The state of each link of a ``net/wccp/services``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class WccpService(Object):
     """net/wccp/services.
 
@@ -3127,16 +5419,19 @@ class WccpService(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> WccpServiceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def hash_fields(self) -> str | None:
+    def hash_fields(self) -> WccpServiceHashFields | None:
         """hash-fields."""
     @property
     def password(self) -> str | None:
         """password."""
     @property
-    def port_type(self) -> str | None:
+    def port_type(self) -> WccpServicePortType | None:
         """port-type. Default: ``none``."""
     @property
     def ports(self) -> int | None:
@@ -3145,69 +5440,126 @@ class WccpService(Object):
     def priority(self) -> int | None:
         """priority. Default: ``100``."""
     @property
-    def protocol(self) -> str | None:
+    def protocol(self) -> WccpServiceProtocol | None:
         """protocol. Default: ``tcp``."""
     @property
-    def redirection_method(self) -> str | None:
+    def redirection_method(self) -> WccpServiceRedirectionMethod | None:
         """redirection-method. Default: ``gre``."""
     @property
-    def return_method(self) -> str | None:
+    def return_method(self) -> WccpServiceReturnMethod | None:
         """return-method. Default: ``gre``."""
     @property
-    def routers(self) -> str | None:
+    def routers(self) -> tuple[addresses.Address | str, ...] | None:
         """routers."""
     @property
-    def traffic_assign(self) -> str | None:
+    def traffic_assign(self) -> WccpServiceTrafficAssign | None:
         """traffic-assign. Default: ``hash``."""
     @property
-    def tunnel_local_address(self) -> str | None:
+    def tunnel_local_address(self) -> addresses.Address | None:
         """tunnel-local-address."""
     @property
-    def tunnel_remote_addresses(self) -> str | None:
+    def tunnel_remote_addresses(self) -> tuple[addresses.Address | str, ...] | None:
         """tunnel-remote-addresses."""
     @property
     def weight(self) -> int | None:
         """weight. Default: ``50``."""
+    @property
+    def alt_hash_fields(self) -> WccpServiceAltHashFields | None:
+        """alt-hash-fields."""
+    @property
+    def custom_mask(self) -> int | None:
+        """custom-mask."""
 
 __all__ = [
     "AddressList",
+    "AddressListLinks",
     "Arp",
+    "ArpLinks",
     "BwcPolicy",
+    "BwcPolicyLinks",
     "BwcPriorityGroup",
+    "BwcPriorityGroupLinks",
     "BwcPriorityGroupPriorityClass",
     "BwcProbe",
+    "BwcProbeLinks",
     "BwcTrafficGroup",
+    "BwcTrafficGroupLinks",
     "CloneStats",
     "Cmetrics",
     "CosGlobalSettings",
+    "CosGlobalSettingsLinks",
+    "CosGlobalSettingsPrecedence",
     "CosMap8021p",
+    "CosMap8021pLinks",
     "CosMapDscp",
+    "CosMapDscpLinks",
     "CosTrafficPriority",
+    "CosTrafficPriorityLinks",
     "DagGlobals",
+    "DagGlobalsIcmpHash",
+    "DagGlobalsIcmpMonitorPriority",
+    "DagGlobalsRoundRobinMode",
     "DnsResolver",
     "DnsResolverLinks",
     "DnsValidatingResolver",
+    "DnsValidatingResolverLinks",
     "F5optics",
+    "F5opticsLinks",
     "FdbTunnel",
+    "FdbTunnelLinks",
     "FdbTunnelRecord",
+    "FdbTunnelRecordLinks",
     "FdbVlan",
+    "FdbVlanLinks",
     "IkeEvtStat",
     "IkeMsgStat",
     "Interface",
+    "InterfaceBundle",
+    "InterfaceBundleSpeed",
     "InterfaceCos",
     "InterfaceDdm",
+    "InterfaceFlowControl",
+    "InterfaceForwardErrorCorrection",
+    "InterfaceLldpAdmin",
+    "InterfaceMediaFixed",
+    "InterfaceMediaSfp",
+    "InterfacePortFwdMode",
+    "InterfacePreferPort",
+    "InterfaceStpLinkType",
     "IpsecAccessIpsec",
+    "IpsecAccessIpsecLinks",
     "IpsecIkeDaemon",
     "IpsecIkeDaemonLinks",
+    "IpsecIkeDaemonLogLevel",
     "IpsecIkePeer",
+    "IpsecIkePeerGeneratePolicy",
     "IpsecIkePeerLinks",
+    "IpsecIkePeerMode",
+    "IpsecIkePeerMyIdType",
+    "IpsecIkePeerNatTraversal",
+    "IpsecIkePeerPeersCertType",
+    "IpsecIkePeerPeersIdType",
+    "IpsecIkePeerPhase1AuthMethod",
+    "IpsecIkePeerPhase1EncryptAlgorithm",
+    "IpsecIkePeerPhase1HashAlgorithm",
+    "IpsecIkePeerPhase1PerfectForwardSecrecy",
+    "IpsecIkePeerPrf",
     "IpsecIkePeerVersion",
     "IpsecIkeSa",
     "IpsecIpsecPolicy",
+    "IpsecIpsecPolicyIkePhase2AuthAlgorithm",
+    "IpsecIpsecPolicyIkePhase2EncryptAlgorithm",
+    "IpsecIpsecPolicyIkePhase2PerfectForwardSecrecy",
+    "IpsecIpsecPolicyIpcomp",
+    "IpsecIpsecPolicyLinks",
+    "IpsecIpsecPolicyMode",
     "IpsecIpsecSa",
     "IpsecManualSecurityAssociation",
+    "IpsecManualSecurityAssociationEncryptAlgorithm",
+    "IpsecManualSecurityAssociationLinks",
     "IpsecStat",
     "IpsecTrafficSelector",
+    "IpsecTrafficSelectorDirection",
     "IpsecTrafficSelectorLinks",
     "Ipv6SubscriberPrefix",
     "Ipv6SubscriberPrefixLength",
@@ -3217,95 +5569,186 @@ __all__ = [
     "Mroute",
     "MulticastGlobals",
     "Ndp",
+    "NdpLinks",
     "Net",
     "PacketFilter",
+    "PacketFilterAction",
+    "PacketFilterLinks",
     "PacketFilterTrusted",
+    "PacketFilterTrustedLinks",
+    "PacketFilterTrustedMacAddresses",
     "PacketTesterSecurity",
     "PortList",
+    "PortListLinks",
     "PortMirror",
     "PortMirrorLinks",
     "RateShapingClass",
+    "RateShapingClassDirection",
+    "RateShapingClassDropPolicy",
+    "RateShapingClassLinks",
+    "RateShapingClassQueue",
     "RateShapingColorPolicer",
+    "RateShapingColorPolicerLinks",
     "RateShapingDropPolicy",
+    "RateShapingDropPolicyLinks",
+    "RateShapingDropPolicyType",
     "RateShapingQueue",
+    "RateShapingQueueLinks",
+    "RateShapingQueueType",
     "RateShapingShapingPolicy",
+    "RateShapingShapingPolicyLinks",
     "Route",
     "RouteDomain",
     "RouteDomainFwActive",
+    "RouteDomainFwActiveLinks",
     "RouteDomainFwEnforcedPolicyRule",
+    "RouteDomainFwEnforcedPolicyRuleLinks",
     "RouteDomainFwStagedPolicyRule",
+    "RouteDomainFwStagedPolicyRuleLinks",
     "RouteDomainLinks",
     "RouteDomainSecurityNatRule",
+    "RouteDomainSecurityNatRuleLinks",
+    "RouteLinks",
     "RouterAdvertisement",
+    "RouterAdvertisementLinks",
     "RouterAdvertisementPrefix",
+    "RouterAdvertisementPrefixLinks",
     "RoutingAccessList",
     "RoutingAccessListEntry",
+    "RoutingAccessListLinks",
     "RoutingAsPath",
     "RoutingAsPathEntry",
+    "RoutingAsPathLinks",
     "RoutingBfd",
+    "RoutingBfdLinks",
     "RoutingBfdMultihopPeer",
     "RoutingBfdVlan",
     "RoutingBgp",
     "RoutingBgpDistance",
+    "RoutingBgpDistanceLinks",
+    "RoutingBgpLinks",
     "RoutingBgpNeighbor",
+    "RoutingBgpNeighborLinks",
     "RoutingBgpNetwork",
+    "RoutingBgpNetworkLinks",
     "RoutingBgpPeerGroup",
     "RoutingCommunityList",
     "RoutingCommunityListEntry",
+    "RoutingCommunityListLinks",
     "RoutingDebug",
+    "RoutingDebugLinks",
     "RoutingExtcommunityList",
     "RoutingExtcommunityListEntry",
+    "RoutingExtcommunityListLinks",
     "RoutingPrefixList",
     "RoutingPrefixListEntry",
+    "RoutingPrefixListLinks",
     "RoutingProfileBgp",
+    "RoutingProfileBgpLinks",
     "RoutingRouteMap",
     "RoutingRouteMapEntry",
+    "RoutingRouteMapLinks",
     "RstCause",
     "Self",
+    "SelfAddressSource",
     "SelfAllow",
     "SelfFwActive",
+    "SelfFwActiveLinks",
     "SelfFwEnforcedPolicyRule",
+    "SelfFwEnforcedPolicyRuleLinks",
     "SelfFwStagedPolicyRule",
+    "SelfFwStagedPolicyRuleLinks",
     "SelfLinks",
     "ServicePolicy",
+    "ServicePolicyLinks",
     "SfcChain",
     "SfcChainHop",
+    "SfcChainHopHopkey",
+    "SfcChainHopLinks",
+    "SfcChainLinks",
     "SfcHop",
+    "SfcHopLinks",
     "SfcSf",
+    "SfcSfLinks",
     "SfcStats",
     "Stp",
     "StpGlobals",
+    "StpGlobalsMode",
     "StpLinks",
     "TimerPolicy",
+    "TimerPolicyLinks",
     "Trunk",
+    "TrunkDistributionHash",
+    "TrunkLacpMode",
+    "TrunkLacpTimeout",
+    "TrunkLinkSelectPolicy",
     "TrunkLinks",
     "TunnelsEndpoint",
     "TunnelsEtherip",
+    "TunnelsEtheripLinks",
     "TunnelsFec",
+    "TunnelsFecLinks",
     "TunnelsFecStat",
     "TunnelsGeneve",
+    "TunnelsGeneveFloodingType",
+    "TunnelsGeneveLinks",
     "TunnelsGre",
+    "TunnelsGreEncapsulation",
+    "TunnelsGreFloodingType",
     "TunnelsGreLinks",
     "TunnelsIpip",
+    "TunnelsIpipDsLite",
     "TunnelsIpipLinks",
     "TunnelsIpsec",
     "TunnelsIpsecLinks",
     "TunnelsLw4o6",
+    "TunnelsLw4o6Links",
     "TunnelsMap",
+    "TunnelsMapLinks",
     "TunnelsPpp",
+    "TunnelsPppLinks",
     "TunnelsTcpForward",
+    "TunnelsTcpForwardLinks",
     "TunnelsTunnel",
+    "TunnelsTunnelAutoLasthop",
     "TunnelsTunnelEdit",
     "TunnelsTunnelLinks",
+    "TunnelsTunnelMode",
     "TunnelsV6rd",
+    "TunnelsV6rdLinks",
     "TunnelsVxlan",
+    "TunnelsVxlanEncapsulationType",
+    "TunnelsVxlanFloodingType",
     "TunnelsVxlanLinks",
     "TunnelsWccp",
+    "TunnelsWccpLinks",
+    "TunnelsWccpWccpVersion",
     "Vlan",
     "VlanAllowed",
+    "VlanAutoLasthop",
+    "VlanCmpHash",
+    "VlanDagAdjustment",
+    "VlanDagTunnel",
+    "VlanFailsafeAction",
+    "VlanFwdMode",
     "VlanGroup",
+    "VlanGroupAutoLasthop",
     "VlanGroupLinks",
+    "VlanGroupMode",
     "VlanInterface",
+    "VlanInterfaceLinks",
+    "VlanInterfaceTagMode",
+    "VlanLearning",
+    "VlanLinks",
     "Wccp",
+    "WccpLinks",
     "WccpService",
+    "WccpServiceAltHashFields",
+    "WccpServiceHashFields",
+    "WccpServiceLinks",
+    "WccpServicePortType",
+    "WccpServiceProtocol",
+    "WccpServiceRedirectionMethod",
+    "WccpServiceReturnMethod",
+    "WccpServiceTrafficAssign",
 ]

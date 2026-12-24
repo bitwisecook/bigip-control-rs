@@ -9,7 +9,11 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $apiProtection from "./apiProtection.mjs";
+import type * as $auth from "./auth.mjs";
 import type * as $ltm from "./ltm.mjs";
+import type * as $net from "./net.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * apm.
@@ -42,9 +46,11 @@ export class AaaActiveDirectory extends $kinds.KindObject<
   /** admin-name. */
   get adminName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cleanup-cache. Default: `none`. */
-  get cleanupCache(): string | null;
+  get cleanupCache(): $kinds.Word<"pso" | "group" | "kerberos" | "none"> | null;
   /** description. */
   get description(): string | null;
   /** domain. */
@@ -56,19 +62,29 @@ export class AaaActiveDirectory extends $kinds.KindObject<
   /** kdc-lockout-duration. Default: `0`. */
   get kdcLockoutDuration(): number | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** padata. Default: `none`. */
   get padata(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** pso-cache-ttl. Default: `30`. */
   get psoCacheTtl(): number | null;
   /** timeout. Default: `15`. */
   get timeout(): number | null;
   /** use-pool. Default: `enabled`. */
   get usePool(): string | null;
+  /** kdc-validation. Default: `disabled`. */
+  get kdcValidation(): string | null;
+  /** keytab-file-obj. */
+  get keytabFileObj(): string | null;
+  /** service-name. */
+  get serviceName(): string | null;
 }
 
 /**
@@ -82,11 +98,15 @@ export class AaaActiveDirectoryTrustedDomains extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/active-directory-trusted-domains";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** root-domain. */
   get rootDomain(): string | null;
   /** trusted-domains. */
@@ -104,37 +124,45 @@ export class AaaCrldp extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/crldp";
   static readonly ACCESS: "read";
   /** address. */
-  get address(): string | null;
+  get address(): $kinds.Word<"any6"> | null;
   /** allow-nullcrl. Default: `false`. */
-  get allowNullcrl(): string | null;
+  get allowNullcrl(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** base-dn. */
   get baseDn(): string | null;
   /** cache-expire. Default: `86400`. */
-  get cacheExpire(): number | null;
+  get cacheExpire(): number | "none" | null;
   /** connection-timeout. Default: `15`. */
-  get connectionTimeout(): number | null;
+  get connectionTimeout(): number | "none" | null;
   /** description. */
   get description(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** port. Default: `389`. */
-  get port(): number | null;
+  get port(): number | "none" | null;
   /** reverse-dn. Default: `false`. */
-  get reverseDn(): string | null;
+  get reverseDn(): boolean | null;
   /** update-interval. Default: `0`. */
   get updateInterval(): number | null;
   /** use-issuer. Default: `false`. */
-  get useIssuer(): string | null;
+  get useIssuer(): boolean | null;
   /** use-pool. Default: `enabled`. */
-  get usePool(): string | null;
+  get usePool(): boolean | null;
   /** verify-sig. Default: `true`. */
-  get verifySig(): string | null;
+  get verifySig(): boolean | null;
+  /** max-cache-size. Default: `0`. */
+  get maxCacheSize(): number | null;
 }
 
 /**
@@ -147,10 +175,16 @@ export class AaaEndpointManagementSystem extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/aaa/endpoint-management-system";
   static readonly ACCESS: "read";
-  /** access-key. */
-  get accessKey(): string | null;
+  /**
+   * access-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get accessKey(): never;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** app-version. */
   get appVersion(): string | null;
   /** application-id. */
@@ -162,9 +196,11 @@ export class AaaEndpointManagementSystem extends $kinds.KindObject<
   /** fqdn. */
   get fqdn(): string | null;
   /** localdb. */
-  get localdb(): string | null;
+  get localdb(): AaaLocaldb | null;
+  /** The full path that `localdb` gives, also if the load did not read the object. */
+  get localdbName(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /**
    * mdm-token.
    *
@@ -172,7 +208,9 @@ export class AaaEndpointManagementSystem extends $kinds.KindObject<
    */
   get mdmToken(): never;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -182,41 +220,95 @@ export class AaaEndpointManagementSystem extends $kinds.KindObject<
   /** platform. */
   get platform(): string | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** port. Default: `443`. */
   get port(): number | null;
   /** serverssl-profile. */
-  get serversslProfile(): string | null;
+  get serversslProfile(): $ltm.ProfileServerSsl | null;
+  /** The full path that `serversslProfile` gives, also if the load did not read the object. */
+  get serversslProfileName(): string | null;
   /** sync-interval. Default: `240`. */
-  get syncInterval(): number | null;
+  get syncInterval(): number | "none" | null;
   /** type. Default: `none`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"airwatch" | "maas360" | "ms-intune"> | null;
   /** username. */
   get username(): string | null;
+  /** auth-url. */
+  get authUrl(): string | null;
+  /** client-id. */
+  get clientId(): string | null;
+  /** dns-resolver. */
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
+  /** graph-url. */
+  get graphUrl(): string | null;
+  /** tenant-id. */
+  get tenantId(): string | null;
 }
 
 /**
  * apm/aaa/f5-mfa-configuration.
  *
- * Kind `apm/aaa/f5-mfa-configuration`. Access: refer.
+ * Kind `apm/aaa/f5-mfa-configuration`. Access: read.
  */
 export class AaaF5MfaConfiguration extends $kinds.KindObject<
   "apm/aaa/f5-mfa-configuration"
 > {
   static readonly KIND: "apm/aaa/f5-mfa-configuration";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** f5-service-connector. */
+  get f5ServiceConnector(): AaaF5ServiceConnector | null;
+  /** The full path that `f5ServiceConnector` gives, also if the load did not read the object. */
+  get f5ServiceConnectorName(): string | null;
+  /** max-mobile-devices-per-user. Default: `1`. */
+  get maxMobileDevicesPerUser(): number | "none" | null;
+  /** permitted-devices-types. */
+  get permittedDevicesTypes(): readonly $kinds.Word<"mobile" | "totp">[] | null;
+  /** registration-sms-template. */
+  get registrationSmsTemplate(): string | null;
+  /** require-biometric. Default: `false`. */
+  get requireBiometric(): $kinds.Word<"true" | "false" | "none"> | null;
 }
 
 /**
  * apm/aaa/f5-service-connector.
  *
- * Kind `apm/aaa/f5-service-connector`. Access: refer.
+ * Kind `apm/aaa/f5-service-connector`. Access: read.
  */
 export class AaaF5ServiceConnector extends $kinds.KindObject<
   "apm/aaa/f5-service-connector"
 > {
   static readonly KIND: "apm/aaa/f5-service-connector";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** customer-id. */
+  get customerId(): string | null;
+  /**
+   * customer-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get customerKey(): never;
+  /** dns-resolver. */
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
+  /** serverssl-profile. */
+  get serversslProfile(): $ltm.ProfileServerSsl | null;
+  /** The full path that `serversslProfile` gives, also if the load did not read the object. */
+  get serversslProfileName(): string | null;
+  /** service-url. */
+  get serviceUrl(): string | null;
 }
 
 /**
@@ -230,11 +322,15 @@ export class AaaHttp extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/http";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auth-type. Default: `last`. */
-  get authType(): string | null;
+  get authType():
+    | $kinds.Word<"form-based" | "basic-ntlm" | "custom-post">
+    | null;
   /** content-type. Default: `last`. */
-  get contentType(): string | null;
+  get contentType(): $kinds.Word<"xml-utf8" | "url-encoded-utf8"> | null;
   /** custom-body. */
   get customBody(): string | null;
   /** description. */
@@ -246,7 +342,7 @@ export class AaaHttp extends $kinds.KindObject<
   /** form-fields. */
   get formFields(): string | null;
   /** form-method. Default: `post`. */
-  get formMethod(): string | null;
+  get formMethod(): $kinds.Word<"get" | "post"> | null;
   /**
    * form-password.
    *
@@ -256,39 +352,85 @@ export class AaaHttp extends $kinds.KindObject<
   /** form-username. */
   get formUsername(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** start-uri. */
   get startUri(): string | null;
   /** success-match-type. Default: `url`. */
-  get successMatchType(): string | null;
+  get successMatchType(): $kinds.Word<"url" | "cookie" | "exact-cookie"> | null;
   /** success-match-value. */
   get successMatchValue(): string | null;
+  /** connection-timeout. Default: `10`. */
+  get connectionTimeout(): number | null;
+  /** form-params. */
+  get formParams(): string | null;
+  /** request-timeout. Default: `60`. */
+  get requestTimeout(): number | null;
 }
 
 /**
  * apm/aaa/http-connector-request.
  *
- * Kind `apm/aaa/http-connector-request`. Access: refer.
+ * Kind `apm/aaa/http-connector-request`. Access: read.
  */
 export class AaaHttpConnectorRequest extends $kinds.KindObject<
   "apm/aaa/http-connector-request"
 > {
   static readonly KIND: "apm/aaa/http-connector-request";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** auth. Default: `none`. */
+  get auth(): string | null;
+  /** method. */
+  get method(): string | null;
+  /** request-body. */
+  get requestBody(): string | null;
+  /** request-headers. */
+  get requestHeaders(): string | null;
+  /** response-action. Default: `ignore`. */
+  get responseAction(): string | null;
+  /** response-headers. */
+  get responseHeaders(): string | null;
+  /** secure-variables. */
+  get secureVariables(): readonly string[] | null;
+  /** transport. */
+  get transport(): string | null;
+  /** url. */
+  get url(): string | null;
+  /** username. */
+  get username(): string | null;
 }
 
 /**
  * apm/aaa/http-connector-transport.
  *
- * Kind `apm/aaa/http-connector-transport`. Access: refer.
+ * Kind `apm/aaa/http-connector-transport`. Access: read.
  */
 export class AaaHttpConnectorTransport extends $kinds.KindObject<
   "apm/aaa/http-connector-transport"
 > {
   static readonly KIND: "apm/aaa/http-connector-transport";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** dns-resolver. */
+  get dnsResolver(): string | null;
+  /** max-response-size. Default: `32768`. */
+  get maxResponseSize(): number | null;
+  /** ssl-profile. */
+  get sslProfile(): string | null;
+  /** target-vs. */
+  get targetVs(): string | null;
+  /** timeout. Default: `5`. */
+  get timeout(): number | null;
 }
 
 /**
@@ -302,17 +444,27 @@ export class AaaKerberos extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/kerberos";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auth-realm. */
   get authRealm(): string | null;
   /** keytab-file-obj. */
-  get keytabFileObj(): string | null;
+  get keytabFileObj(): AaaKerberosKeytabFile | null;
+  /** The full path that `keytabFileObj` gives, also if the load did not read the object. */
+  get keytabFileObjName(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** service-name. */
   get serviceName(): string | null;
+  /** spn. */
+  get spn(): string | null;
+  /** spn-format. Default: `host-based-service`. */
+  get spnFormat(): string | null;
 }
 
 /**
@@ -326,7 +478,9 @@ export class AaaKerberosKeytabFile extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/kerberos-keytab-file";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
@@ -342,7 +496,9 @@ export class AaaKerberosKeytabFile extends $kinds.KindObject<
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
   get revision(): number | null;
   /** size. */
@@ -353,6 +509,12 @@ export class AaaKerberosKeytabFile extends $kinds.KindObject<
   get systemPath(): string | null;
   /** updated-by. */
   get updatedBy(): string | null;
+  /** ca-file. */
+  get caFile(): $sys.FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
 }
 
 /**
@@ -366,7 +528,7 @@ export class AaaLdap extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/ldap";
   static readonly ACCESS: "read";
   /** address. */
-  get address(): string | null;
+  get address(): $kinds.Word<"any6"> | null;
   /** admin-dn. */
   get adminDn(): string | null;
   /**
@@ -376,7 +538,9 @@ export class AaaLdap extends $kinds.KindObject<
    */
   get adminEncryptedPassword(): never;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** base-dn. */
   get baseDn(): string | null;
   /** cleanup-cache. Default: `none`. */
@@ -386,21 +550,27 @@ export class AaaLdap extends $kinds.KindObject<
   /** group-cache-ttl. Default: `30`. */
   get groupCacheTtl(): number | null;
   /** is-ldaps. Default: `false`. */
-  get isLdaps(): string | null;
+  get isLdaps(): boolean | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** port. Default: `389`. */
   get port(): number | null;
   /** serverssl-profile. */
-  get serversslProfile(): string | null;
+  get serversslProfile(): $ltm.ProfileServerSsl | null;
+  /** The full path that `serversslProfile` gives, also if the load did not read the object. */
+  get serversslProfileName(): string | null;
   /** timeout. Default: `15`. */
   get timeout(): number | null;
   /** use-pool. Default: `enabled`. */
-  get usePool(): string | null;
+  get usePool(): boolean | null;
 }
 
 /**
@@ -414,7 +584,9 @@ export class AaaLocaldb extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/localdb";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auto-dynamic-remove-interval. Default: `1800`. */
   get autoDynamicRemoveInterval(): number | null;
   /** auto-unlock-interval. Default: `600`. */
@@ -422,7 +594,9 @@ export class AaaLocaldb extends $kinds.KindObject<
   /** lockout-threshold. Default: `3`. */
   get lockoutThreshold(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -452,7 +626,7 @@ export class AaaOam extends $kinds.KindObject<
   /** accessgate-name. */
   get accessgateName(): string | null;
   /** action. Default: `noop`. */
-  get action(): string | null;
+  get action(): $kinds.Word<"config-accessgate" | "noop"> | null;
   /** admin-id. */
   get adminId(): string | null;
   /**
@@ -462,11 +636,13 @@ export class AaaOam extends $kinds.KindObject<
    */
   get adminPassword(): never;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** enable. Default: `true`. */
-  get enable(): string | null;
+  get enable(): boolean | null;
   /**
    * global-access-protocol-passphrase.
    *
@@ -474,11 +650,13 @@ export class AaaOam extends $kinds.KindObject<
    */
   get globalAccessProtocolPassphrase(): never;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** transport-security-mode. Default: `open`. */
-  get transportSecurityMode(): string | null;
+  get transportSecurityMode(): $kinds.Word<"cert" | "open" | "simple"> | null;
   /** accessgates. */
   get accessgates(): string | null;
 }
@@ -506,38 +684,66 @@ export class AaaOauthProvider extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/oauth-provider";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** authentication-uri. */
   get authenticationUri(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** token-uri. */
   get tokenUri(): string | null;
   /** token-validation-scope-uri. */
   get tokenValidationScopeUri(): string | null;
   /** type. Default: `f5`. */
-  get type(): string | null;
-  /** allow-self-signed-jwk-cert. */
+  get type():
+    | $kinds.Word<
+      | "custom"
+      | "f5"
+      | "facebook"
+      | "google"
+      | "ping"
+      | "azure-ad"
+      | "azure-ad-b2c"
+      | "ms-identity-platform2"
+      | "okta"
+    >
+    | null;
+  /** allow-self-signed-jwk-cert. Default: `yes`. */
   get allowSelfSignedJwkCert(): string | null;
-  /** discovery-interval. */
+  /** auto-jwt-config-name. */
+  get autoJwtConfigName(): OauthJwtConfig | null;
+  /** The full path that `autoJwtConfigName` gives, also if the load did not read the object. */
+  get autoJwtConfigNameName(): string | null;
+  /** discovery-interval. Default: `0`. */
   get discoveryInterval(): number | null;
-  /** ignore-expired-cert. */
+  /** ignore-expired-cert. Default: `false`. */
   get ignoreExpiredCert(): string | null;
-  /** introspect. */
+  /** introspect. Default: `undefined`. */
   get introspect(): string | null;
   /** last-discovery-time. */
   get lastDiscoveryTime(): string | null;
-  /** max-json-nesting-layers. */
+  /** manual-jwt-config-name. */
+  get manualJwtConfigName(): OauthJwtConfig | null;
+  /** The full path that `manualJwtConfigName` gives, also if the load did not read the object. */
+  get manualJwtConfigNameName(): string | null;
+  /** max-json-nesting-layers. Default: `8`. */
   get maxJsonNestingLayers(): number | null;
-  /** max-response-size. */
+  /** max-response-size. Default: `131072`. */
   get maxResponseSize(): number | null;
   /** openid-cfg-uri. */
   get openidCfgUri(): string | null;
-  /** save-json-payload. */
-  get saveJsonPayload(): string | null;
-  /** use-auto-jwt-config. */
+  /** save-json-payload. Default: `disabled`. */
+  get saveJsonPayload(): boolean | null;
+  /** trusted-ca-bundle. */
+  get trustedCaBundle(): $sys.FileSslCert | null;
+  /** The full path that `trustedCaBundle` gives, also if the load did not read the object. */
+  get trustedCaBundleName(): string | null;
+  /** use-auto-jwt-config. Default: `true`. */
   get useAutoJwtConfig(): string | null;
   /** userinfo-request-uri. */
   get userinfoRequestUri(): string | null;
@@ -554,13 +760,17 @@ export class AaaOauthRequest extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/oauth-request";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** method. Default: `post`. */
-  get method(): string | null;
+  get method(): $kinds.Word<"get" | "post"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. Default: `scope-data-request`. */
   get type(): string | null;
   /** uri. */
@@ -578,7 +788,9 @@ export class AaaOauthServer extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/oauth-server";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** client-id. */
   get clientId(): string | null;
   /**
@@ -588,15 +800,23 @@ export class AaaOauthServer extends $kinds.KindObject<
    */
   get clientSecret(): never;
   /** client-serverssl-profile-name. */
-  get clientServersslProfileName(): string | null;
+  get clientServersslProfileName(): $ltm.ProfileServerSsl | null;
+  /** The full path that `clientServersslProfileName` gives, also if the load did not read the object. */
+  get clientServersslProfileNameName(): string | null;
   /** dns-resolver-name. */
-  get dnsResolverName(): string | null;
+  get dnsResolverName(): $net.DnsResolver | null;
+  /** The full path that `dnsResolverName` gives, also if the load did not read the object. */
+  get dnsResolverNameName(): string | null;
   /** mode. Default: `client`. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"client" | "rs" | "client-rs"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** provider-name. */
-  get providerName(): string | null;
+  get providerName(): AaaOauthProvider | null;
+  /** The full path that `providerName` gives, also if the load did not read the object. */
+  get providerNameName(): string | null;
   /** resource-server-id. */
   get resourceServerId(): string | null;
   /**
@@ -606,11 +826,21 @@ export class AaaOauthServer extends $kinds.KindObject<
    */
   get resourceServerSecret(): never;
   /** resource-serverssl-profile-name. */
-  get resourceServersslProfileName(): string | null;
+  get resourceServersslProfileName(): $ltm.ProfileServerSsl | null;
+  /** The full path that `resourceServersslProfileName` gives, also if the load did not read the object. */
+  get resourceServersslProfileNameName(): string | null;
   /** token-validation-interval. Default: `60`. */
-  get tokenValidationInterval(): number | null;
+  get tokenValidationInterval(): number | "none" | null;
   /** rules. */
   get rules(): $kinds.Links<$ltm.Rule>;
+  /**
+   * client-jwe-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get clientJweKey(): never;
+  /** route-domain. */
+  get routeDomain(): string | null;
 }
 
 /**
@@ -624,37 +854,45 @@ export class AaaOcsp extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/ocsp";
   static readonly ACCESS: "read";
   /** allow-certs. Default: `true`. */
-  get allowCerts(): string | null;
+  get allowCerts(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** ca-file. */
-  get caFile(): string | null;
+  get caFile(): $sys.FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
   /** ca-path. */
   get caPath(): string | null;
   /** cert-id-digest. Default: `sha1`. */
-  get certIdDigest(): string | null;
+  get certIdDigest(): $kinds.Word<"sha1" | "md5"> | null;
   /** chain. Default: `true`. */
-  get chain(): string | null;
+  get chain(): boolean | null;
   /** check-certs. Default: `true`. */
-  get checkCerts(): string | null;
+  get checkCerts(): boolean | null;
   /** description. */
   get description(): string | null;
   /** explicit-ocsp. Default: `true`. */
-  get explicitOcsp(): string | null;
+  get explicitOcsp(): boolean | null;
   /** ignore-aia. Default: `false`. */
-  get ignoreAia(): string | null;
+  get ignoreAia(): boolean | null;
   /** intern. Default: `true`. */
-  get intern(): string | null;
+  get intern(): boolean | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** nonce. Default: `true`. */
-  get nonce(): string | null;
+  get nonce(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** sign-digest. Default: `sha1`. */
-  get signDigest(): string | null;
+  get signDigest(): $kinds.Word<"sha1" | "md5"> | null;
   /** sign-key. */
-  get signKey(): string | null;
+  get signKey(): $sys.FileSslKey | null;
+  /** The full path that `signKey` gives, also if the load did not read the object. */
+  get signKeyName(): string | null;
   /**
    * sign-key-passphrase.
    *
@@ -662,39 +900,55 @@ export class AaaOcsp extends $kinds.KindObject<
    */
   get signKeyPassphrase(): never;
   /** sign-other. */
-  get signOther(): string | null;
+  get signOther(): $sys.FileSslCert | null;
+  /** The full path that `signOther` gives, also if the load did not read the object. */
+  get signOtherName(): string | null;
   /** signer. */
-  get signer(): string | null;
+  get signer(): $sys.FileSslCert | null;
+  /** The full path that `signer` gives, also if the load did not read the object. */
+  get signerName(): string | null;
   /** status-age. Default: `0`. */
   get statusAge(): number | null;
   /** trust-other. Default: `false`. */
-  get trustOther(): string | null;
+  get trustOther(): boolean | null;
   /** url. */
   get url(): string | null;
   /** va-file. */
-  get vaFile(): string | null;
+  get vaFile(): $sys.FileSslCert | null;
+  /** The full path that `vaFile` gives, also if the load did not read the object. */
+  get vaFileName(): string | null;
   /** validity-period. Default: `300`. */
   get validityPeriod(): number | null;
   /** verify. Default: `true`. */
-  get verify(): string | null;
+  get verify(): boolean | null;
   /** verify-cert. Default: `true`. */
-  get verifyCert(): string | null;
+  get verifyCert(): boolean | null;
   /** verify-other. */
-  get verifyOther(): string | null;
+  get verifyOther(): $sys.FileSslCert | null;
+  /** The full path that `verifyOther` gives, also if the load did not read the object. */
+  get verifyOtherName(): string | null;
   /** verify-sig. Default: `true`. */
-  get verifySig(): string | null;
+  get verifySig(): boolean | null;
 }
 
 /**
  * apm/aaa/okta-connector.
  *
- * Kind `apm/aaa/okta-connector`. Access: refer.
+ * Kind `apm/aaa/okta-connector`. Access: read.
  */
 export class AaaOktaConnector extends $kinds.KindObject<
   "apm/aaa/okta-connector"
 > {
   static readonly KIND: "apm/aaa/okta-connector";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** domain. */
+  get domain(): string | null;
+  /** transport. */
+  get transport(): string | null;
 }
 
 /**
@@ -708,7 +962,9 @@ export class AaaPingAccessPropertiesFile extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/ping-access-properties-file";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
@@ -724,7 +980,9 @@ export class AaaPingAccessPropertiesFile extends $kinds.KindObject<
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
   get revision(): number | null;
   /** size. */
@@ -750,27 +1008,33 @@ export class AaaRadius extends $kinds.KindObject<
   /** acct-port. Default: `1813`. */
   get acctPort(): number | null;
   /** address. */
-  get address(): string | null;
+  get address(): $kinds.Word<"any6"> | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auth-port. Default: `1812`. */
   get authPort(): number | null;
   /** description. */
   get description(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** mode. Default: `auth`. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"acct" | "auth" | "both"> | null;
   /** nas-identifier. */
   get nasIdentifier(): string | null;
   /** nas-ip-address. */
-  get nasIpAddress(): string | null;
+  get nasIpAddress(): $kinds.Word<"any6"> | null;
   /** nas-ipv6-address. */
-  get nasIpv6Address(): string | null;
+  get nasIpv6Address(): $kinds.Word<"any6"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** radius-charset. Default: `cp1252`. */
   get radiusCharset(): string | null;
   /** retries. Default: `3`. */
@@ -782,11 +1046,26 @@ export class AaaRadius extends $kinds.KindObject<
    */
   get secret(): never;
   /** service-type. Default: `default`. */
-  get serviceType(): string | null;
+  get serviceType():
+    | $kinds.Word<
+      | "default"
+      | "login"
+      | "framed"
+      | "callback-login"
+      | "callback-framed"
+      | "outbound"
+      | "administrative"
+      | "nas-prompt"
+      | "authenticate-only"
+      | "callback-nas-promit"
+      | "call-check"
+      | "callback-administrative"
+    >
+    | null;
   /** timeout. Default: `5`. */
   get timeout(): number | null;
   /** use-pool. Default: `enabled`. */
-  get usePool(): string | null;
+  get usePool(): boolean | null;
 }
 
 /**
@@ -800,7 +1079,9 @@ export class AaaRsaAa extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/rsa-aa";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** caller-id. */
   get callerId(): string | null;
   /**
@@ -814,7 +1095,9 @@ export class AaaRsaAa extends $kinds.KindObject<
   /** organization. */
   get organization(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** soap-endpoint-url. */
   get soapEndpointUrl(): string | null;
 }
@@ -830,47 +1113,65 @@ export class AaaSaml extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/saml";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** artifact-resolution-service-name. */
-  get artifactResolutionServiceName(): string | null;
+  get artifactResolutionServiceName(): SamlArtifactResolutionService | null;
+  /** The full path that `artifactResolutionServiceName` gives, also if the load did not read the object. */
+  get artifactResolutionServiceNameName(): string | null;
   /** assertion-consumer-binding. Default: `http-post`. */
-  get assertionConsumerBinding(): string | null;
+  get assertionConsumerBinding():
+    | $kinds.Word<"http-artifact" | "http-post">
+    | null;
   /** auth-context-class-list. */
-  get authContextClassList(): string | null;
+  get authContextClassList(): SamlAuthContextClassList | null;
+  /** The full path that `authContextClassList` gives, also if the load did not read the object. */
+  get authContextClassListName(): string | null;
   /** auth-context-comparison-method. Default: `exact`. */
-  get authContextComparisonMethod(): string | null;
+  get authContextComparisonMethod():
+    | $kinds.Word<"better" | "exact" | "maximum" | "minimum">
+    | null;
   /** auth-context-methods. */
-  get authContextMethods(): string | null;
+  get authContextMethods(): readonly string[] | null;
   /** description. */
   get description(): string | null;
   /** entity-id. */
   get entityId(): string | null;
   /** export-metadata. */
-  get exportMetadata(): string | null;
+  get exportMetadata(): $kinds.Word<"no-signing" | "with-signing"> | null;
   /** force-authn. Default: `false`. */
-  get forceAuthn(): string | null;
+  get forceAuthn(): boolean | null;
   /** is-authn-request-signed. Default: `false`. */
-  get isAuthnRequestSigned(): string | null;
+  get isAuthnRequestSigned(): boolean | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** metadata-cert. */
-  get metadataCert(): string | null;
+  get metadataCert(): $sys.FileSslCert | null;
+  /** The full path that `metadataCert` gives, also if the load did not read the object. */
+  get metadataCertName(): string | null;
   /** metadata-file. */
   get metadataFile(): string | null;
   /** metadata-signkey. */
-  get metadataSignkey(): string | null;
+  get metadataSignkey(): $sys.FileSslKey | null;
+  /** The full path that `metadataSignkey` gives, also if the load did not read the object. */
+  get metadataSignkeyName(): string | null;
   /** name-id-policy-allow-create. Default: `true`. */
-  get nameIdPolicyAllowCreate(): string | null;
+  get nameIdPolicyAllowCreate(): boolean | null;
   /** name-id-policy-format. */
   get nameIdPolicyFormat(): string | null;
   /** name-id-policy-sp-name-qualifier. */
   get nameIdPolicySpNameQualifier(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** relay-state. */
   get relayState(): string | null;
   /** sp-certificate. */
-  get spCertificate(): string | null;
+  get spCertificate(): $sys.FileSslCert | null;
+  /** The full path that `spCertificate` gives, also if the load did not read the object. */
+  get spCertificateName(): string | null;
   /** sp-decryption-cert. */
   get spDecryptionCert(): string | null;
   /** sp-decryption-key. */
@@ -878,13 +1179,21 @@ export class AaaSaml extends $kinds.KindObject<
   /** sp-host. */
   get spHost(): string | null;
   /** sp-scheme. Default: `https`. */
-  get spScheme(): string | null;
+  get spScheme(): $kinds.Word<"http" | "https"> | null;
   /** sp-signkey. */
-  get spSignkey(): string | null;
+  get spSignkey(): $sys.FileSslKey | null;
+  /** The full path that `spSignkey` gives, also if the load did not read the object. */
+  get spSignkeyName(): string | null;
   /** want-assertion-encrypted. Default: `false`. */
-  get wantAssertionEncrypted(): string | null;
+  get wantAssertionEncrypted(): boolean | null;
   /** want-assertion-signed. Default: `true`. */
-  get wantAssertionSigned(): string | null;
+  get wantAssertionSigned(): boolean | null;
+  /** default-attribute-consuming-service. */
+  get defaultAttributeConsumingService(): SamlAttributeConsumingService | null;
+  /** The full path that `defaultAttributeConsumingService` gives, also if the load did not read the object. */
+  get defaultAttributeConsumingServiceName(): string | null;
+  /** provider-name. */
+  get providerName(): string | null;
 }
 
 /**
@@ -898,9 +1207,13 @@ export class AaaSamlIdpAutomation extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/saml-idp-automation";
   static readonly ACCESS: "read";
   /** aaa-saml-server. */
-  get aaaSamlServer(): string | null;
+  get aaaSamlServer(): AaaSaml | null;
+  /** The full path that `aaaSamlServer` gives, also if the load did not read the object. */
+  get aaaSamlServerName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** frequency. Default: `60`. */
@@ -912,9 +1225,11 @@ export class AaaSamlIdpAutomation extends $kinds.KindObject<
   /** metadata-matching-tag. */
   get metadataMatchingTag(): string | null;
   /** metadata-urls. */
-  get metadataUrls(): string | null;
+  get metadataUrls(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -928,9 +1243,11 @@ export class AaaSamlIdpConnector extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/saml-idp-connector";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** artifact-resolution-service-addr. */
-  get artifactResolutionServiceAddr(): string | null;
+  get artifactResolutionServiceAddr(): $kinds.Word<"any6"> | null;
   /** artifact-resolution-service-port. */
   get artifactResolutionServicePort(): number | null;
   /** artifact-resolution-service-url. */
@@ -952,25 +1269,33 @@ export class AaaSamlIdpConnector extends $kinds.KindObject<
   /** entity-id. */
   get entityId(): string | null;
   /** identity-location. Default: `subject`. */
-  get identityLocation(): string | null;
+  get identityLocation(): $kinds.Word<"attribute" | "subject"> | null;
   /** identity-location-attribute. */
   get identityLocationAttribute(): string | null;
   /** idp-certificate. */
-  get idpCertificate(): string | null;
+  get idpCertificate(): $sys.FileSslCert | null;
+  /** The full path that `idpCertificate` gives, also if the load did not read the object. */
+  get idpCertificateName(): string | null;
   /** import-metadata. */
   get importMetadata(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** metadata-cert. */
-  get metadataCert(): string | null;
+  get metadataCert(): $sys.FileSslCert | null;
+  /** The full path that `metadataCert` gives, also if the load did not read the object. */
+  get metadataCertName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** secondary-idp-certificate. */
   get secondaryIdpCertificate(): string | null;
   /** serverssl-profile-name. */
-  get serversslProfileName(): string | null;
+  get serversslProfileName(): $ltm.ProfileServerSsl | null;
+  /** The full path that `serversslProfileName` gives, also if the load did not read the object. */
+  get serversslProfileNameName(): string | null;
   /** sign-artifact-resolution-rq. Default: `false`. */
-  get signArtifactResolutionRq(): string | null;
+  get signArtifactResolutionRq(): boolean | null;
   /** signature-type. Default: `rsa-sha1`. */
   get signatureType(): string | null;
   /** single-logout-binding. Default: `http-post`. */
@@ -980,13 +1305,15 @@ export class AaaSamlIdpConnector extends $kinds.KindObject<
   /** single-logout-uri. */
   get singleLogoutUri(): string | null;
   /** sso-binding. Default: `http-post`. */
-  get ssoBinding(): string | null;
+  get ssoBinding(): $kinds.Word<"http-post" | "http-redirect"> | null;
   /** sso-uri. */
   get ssoUri(): string | null;
   /** want-authn-request-signed. Default: `false`. */
-  get wantAuthnRequestSigned(): string | null;
+  get wantAuthnRequestSigned(): boolean | null;
   /** want-detached-signature. Default: `false`. */
-  get wantDetachedSignature(): string | null;
+  get wantDetachedSignature(): boolean | null;
+  /** name-qualifier. */
+  get nameQualifier(): string | null;
 }
 
 /**
@@ -1000,15 +1327,19 @@ export class AaaSecurid extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/securid";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** source-ip. */
-  get sourceIp(): string | null;
+  get sourceIp(): $kinds.Word<"any6"> | null;
   /** config-files. */
   get configFiles(): string | null;
 }
@@ -1036,29 +1367,70 @@ export class AaaTacacsplus extends $kinds.KindObject<
   static readonly KIND: "apm/aaa/tacacsplus";
   static readonly ACCESS: "read";
   /** address. */
-  get address(): string | null;
+  get address(): $kinds.Word<"any6"> | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auth-service. Default: `ppp`. */
-  get authService(): string | null;
+  get authService():
+    | $kinds.Word<
+      | "arap"
+      | "enable"
+      | "fwproxy"
+      | "login"
+      | "nasi"
+      | "none"
+      | "ppp"
+      | "pt"
+      | "rcmd"
+      | "x25"
+    >
+    | null;
   /** auth-type. Default: `pap`. */
-  get authType(): string | null;
+  get authType():
+    | $kinds.Word<"arap" | "ascii" | "chap" | "mschap" | "pap">
+    | null;
   /** description. */
   get description(): string | null;
   /** encrypt. Default: `enabled`. */
-  get encrypt(): string | null;
+  get encrypt(): boolean | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** port. Default: `49`. */
   get port(): number | null;
   /** priv-lvl. Default: `min`. */
-  get privLvl(): string | null;
+  get privLvl(): $kinds.Word<"max" | "min" | "user"> | null;
   /** protocol. Default: `unknown`. */
-  get protocol(): string | null;
+  get protocol():
+    | $kinds.Word<
+      | "atalk"
+      | "deccp"
+      | "ftp"
+      | "http"
+      | "ip"
+      | "ipx"
+      | "lat"
+      | "lcp"
+      | "osicp"
+      | "pad"
+      | "rlogin"
+      | "telnet"
+      | "tn3270"
+      | "unknown"
+      | "vines"
+      | "vpdn"
+      | "xremote"
+    >
+    | null;
   /**
    * secret.
    *
@@ -1066,7 +1438,19 @@ export class AaaTacacsplus extends $kinds.KindObject<
    */
   get secret(): never;
   /** service. Default: `none`. */
-  get service(): string | null;
+  get service():
+    | $kinds.Word<
+      | "none"
+      | "arap"
+      | "connection"
+      | "firewall"
+      | "ppp"
+      | "shell"
+      | "slip"
+      | "system"
+      | "tty-daemon"
+    >
+    | null;
   /** use-pool. Default: `enabled`. */
   get usePool(): string | null;
 }
@@ -1100,19 +1484,23 @@ export class Acl extends $kinds.KindObject<
   /** acl-order. Default: `0`. */
   get aclOrder(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** entries. */
-  get entries(): string | null;
+  get entries(): readonly string[] | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** path-match-case. Default: `true`. */
-  get pathMatchCase(): string | null;
+  get pathMatchCase(): boolean | null;
   /** type. Default: `static`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"dynamic" | "static"> | null;
 }
 
 /**
@@ -1126,13 +1514,17 @@ export class ApmAvrConfig extends $kinds.KindObject<
   static readonly KIND: "apm/apm-avr-config";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** avr-collect-data. Default: `true`. */
-  get avrCollectData(): string | null;
+  get avrCollectData(): boolean | null;
   /** avr-sampling. Default: `true`. */
-  get avrSampling(): string | null;
+  get avrSampling(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1152,7 +1544,9 @@ export class Application extends $kinds.KindObject<
   /** app-family-id. */
   get appFamilyId(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** default-action. Default: `block`. */
   get defaultAction(): string | null;
   /** description. */
@@ -1160,7 +1554,9 @@ export class Application extends $kinds.KindObject<
   /** id. */
   get id(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1174,13 +1570,17 @@ export class ApplicationFamily extends $kinds.KindObject<
   static readonly KIND: "apm/application-family";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** id. */
   get id(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1194,11 +1594,13 @@ export class ApplicationFilter extends $kinds.KindObject<
   static readonly KIND: "apm/application-filter";
   static readonly ACCESS: "read";
   /** allowed-applications. */
-  get allowedApplications(): string | null;
+  get allowedApplications(): $kinds.Links<Application>;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** blocked-applications. */
-  get blockedApplications(): string | null;
+  get blockedApplications(): $kinds.Links<Application>;
   /** description. */
   get description(): string | null;
   /** int-allowed-applications. */
@@ -1206,7 +1608,9 @@ export class ApplicationFilter extends $kinds.KindObject<
   /** int-blocked-applications. */
   get intBlockedApplications(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1220,9 +1624,13 @@ export class ClientPackaging extends $kinds.KindObject<
   static readonly KIND: "apm/client-packaging";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1256,15 +1664,31 @@ export class ConfigurationCaptcha extends $kinds.KindObject<
   static readonly KIND: "apm/configuration/captcha";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** captcha-data-size. Default: `data-size-normal`. */
-  get captchaDataSize(): string | null;
+  get captchaDataSize():
+    | $kinds.Word<"data-size-compact" | "data-size-normal">
+    | null;
   /** captcha-data-theme. Default: `data-theme-light`. */
-  get captchaDataTheme(): string | null;
+  get captchaDataTheme():
+    | $kinds.Word<"data-theme-dark" | "data-theme-light">
+    | null;
   /** captcha-data-type. Default: `data-type-image`. */
-  get captchaDataType(): string | null;
+  get captchaDataType():
+    | $kinds.Word<"data-type-audio" | "data-type-image">
+    | null;
   /** captcha-theme. Default: `theme-red`. */
-  get captchaTheme(): string | null;
+  get captchaTheme():
+    | $kinds.Word<
+      | "theme-red"
+      | "theme-white"
+      | "theme-blackglass"
+      | "theme-clean"
+      | "theme-custom"
+    >
+    | null;
   /** challenge-url. Default: `www.google.com/recaptcha/api.js`. */
   get challengeUrl(): string | null;
   /** description. */
@@ -1274,7 +1698,9 @@ export class ConfigurationCaptcha extends $kinds.KindObject<
   /** noscript-url. Default: `www.google.com/recaptcha/api/fallback`. */
   get noscriptUrl(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * private-key.
    *
@@ -1282,7 +1708,7 @@ export class ConfigurationCaptcha extends $kinds.KindObject<
    */
   get privateKey(): never;
   /** proceed-on-verification-error. Default: `true`. */
-  get proceedOnVerificationError(): string | null;
+  get proceedOnVerificationError(): boolean | null;
   /** public-key. */
   get publicKey(): string | null;
   /**
@@ -1294,9 +1720,9 @@ export class ConfigurationCaptcha extends $kinds.KindObject<
   /** site-key. */
   get siteKey(): string | null;
   /** track-by-ip. Default: `true`. */
-  get trackByIp(): string | null;
+  get trackByIp(): boolean | null;
   /** track-by-username. Default: `true`. */
-  get trackByUsername(): string | null;
+  get trackByUsername(): boolean | null;
   /** verification-url. Default: `www.google.com/recaptcha/api/siteverify`. */
   get verificationUrl(): string | null;
 }
@@ -1304,49 +1730,115 @@ export class ConfigurationCaptcha extends $kinds.KindObject<
 /**
  * apm/ephemeral-auth/access-config.
  *
- * Kind `apm/ephemeral-auth/access-config`. Access: refer.
+ * Kind `apm/ephemeral-auth/access-config`. Access: read.
  */
 export class EphemeralAuthAccessConfig extends $kinds.KindObject<
   "apm/ephemeral-auth/access-config"
 > {
   static readonly KIND: "apm/ephemeral-auth/access-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** ephemeral-auth-auth-config. */
+  get ephemeralAuthAuthConfig(): string | null;
+  /** ephemeral-auth-ssh-security-config. */
+  get ephemeralAuthSshSecurityConfig(): string | null;
+  /** max-length. Default: `9`. */
+  get maxLength(): number | null;
+  /** min-digits. Default: `1`. */
+  get minDigits(): number | null;
+  /** min-length. Default: `9`. */
+  get minLength(): number | null;
+  /** min-lower-chars. Default: `1`. */
+  get minLowerChars(): number | null;
+  /** min-special-chars. Default: `1`. */
+  get minSpecialChars(): number | null;
+  /** min-upper-chars. Default: `1`. */
+  get minUpperChars(): number | null;
+  /** special-chars. */
+  get specialChars(): string | null;
+  /** user-ldap-dn-sess-var. */
+  get userLdapDnSessVar(): string | null;
 }
 
 /**
  * apm/ephemeral-auth/auth-config.
  *
- * Kind `apm/ephemeral-auth/auth-config`. Access: refer.
+ * Kind `apm/ephemeral-auth/auth-config`. Access: read.
  */
 export class EphemeralAuthAuthConfig extends $kinds.KindObject<
   "apm/ephemeral-auth/auth-config"
 > {
   static readonly KIND: "apm/ephemeral-auth/auth-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** enforce-ldap-auth. Default: `true`. */
+  get enforceLdapAuth(): string | null;
+  /** enforce-radius-auth. Default: `false`. */
+  get enforceRadiusAuth(): string | null;
+  /** expiry. Default: `5`. */
+  get expiry(): number | null;
+  /** one-time-usage. Default: `false`. */
+  get oneTimeUsage(): string | null;
 }
 
 /**
  * apm/ephemeral-auth/ldap-auth/profile.
  *
- * Kind `apm/ephemeral-auth/ldap-auth/profile`. Access: refer.
+ * Kind `apm/ephemeral-auth/ldap-auth/profile`. Access: read.
  */
 export class EphemeralAuthLdapAuthProfile extends $kinds.KindObject<
   "apm/ephemeral-auth/ldap-auth/profile"
 > {
   static readonly KIND: "apm/ephemeral-auth/ldap-auth/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** bypass-user-list. */
+  get bypassUserList(): readonly string[] | null;
+  /** defaults-from. */
+  get defaultsFrom(): EphemeralAuthLdapAuthProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** deny-user-list. */
+  get denyUserList(): readonly string[] | null;
+  /** description. */
+  get description(): string | null;
+  /** proxy-user-dn. */
+  get proxyUserDn(): string | null;
 }
 
 /**
  * apm/ephemeral-auth/radius-auth/client.
  *
- * Kind `apm/ephemeral-auth/radius-auth/client`. Access: refer.
+ * Kind `apm/ephemeral-auth/radius-auth/client`. Access: read.
  */
 export class EphemeralAuthRadiusAuthClient extends $kinds.KindObject<
   "apm/ephemeral-auth/radius-auth/client"
 > {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/client";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** nas-ip. Default: `any6`. */
+  get nasIp(): string | null;
+  /** vendor-name. Default: `cisco`. */
+  get vendorName(): string | null;
 }
 
 /**
@@ -1371,8 +1863,22 @@ export class EphemeralAuthRadiusAuthProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/profile";
   static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** bypass-user-list. */
+  get bypassUserList(): readonly string[] | null;
   /** clients. */
   get clients(): $kinds.Parts<EphemeralAuthRadiusAuthProfileClient>;
+  /** defaults-from. */
+  get defaultsFrom(): EphemeralAuthRadiusAuthProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** deny-user-list. */
+  get denyUserList(): readonly string[] | null;
+  /** description. */
+  get description(): string | null;
   /** enable-radius-attributes. */
   get enableRadiusAttributes(): string | null;
   /** radius-user-groups-sess-var. */
@@ -1396,13 +1902,19 @@ export class EphemeralAuthRadiusAuthProfileClient extends $kinds.KindObject<
 /**
  * apm/ephemeral-auth/ssh-security-config.
  *
- * Kind `apm/ephemeral-auth/ssh-security-config`. Access: refer.
+ * Kind `apm/ephemeral-auth/ssh-security-config`. Access: read.
  */
 export class EphemeralAuthSshSecurityConfig extends $kinds.KindObject<
   "apm/ephemeral-auth/ssh-security-config"
 > {
   static readonly KIND: "apm/ephemeral-auth/ssh-security-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -1416,7 +1928,9 @@ export class EpsecEpsecPackage extends $kinds.KindObject<
   static readonly KIND: "apm/epsec/epsec-package";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
@@ -1436,7 +1950,9 @@ export class EpsecEpsecPackage extends $kinds.KindObject<
   /** oesis-version. */
   get oesisVersion(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
   get revision(): number | null;
   /** size. */
@@ -1447,6 +1963,8 @@ export class EpsecEpsecPackage extends $kinds.KindObject<
   get updatedBy(): string | null;
   /** version. */
   get version(): string | null;
+  /** server. */
+  get server(): string | null;
 }
 
 /**
@@ -1460,19 +1978,33 @@ export class EpsecSoftwareStatus extends $kinds.KindObject<
   static readonly KIND: "apm/epsec/software-status";
   static readonly ACCESS: "read";
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
  * apm/kerberos/kerberos-auth.
  *
- * Kind `apm/kerberos/kerberos-auth`. Access: refer.
+ * Kind `apm/kerberos/kerberos-auth`. Access: read.
  */
 export class KerberosKerberosAuth extends $kinds.KindObject<
   "apm/kerberos/kerberos-auth"
 > {
   static readonly KIND: "apm/kerberos/kerberos-auth";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** aaa-kerberos-server. */
+  get aaaKerberosServer(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** extract-group-sids. Default: `false`. */
+  get extractGroupSids(): string | null;
+  /** group-sids-sess-var. */
+  get groupSidsSessVar(): string | null;
+  /** max-logon-attempt. Default: `3`. */
+  get maxLogonAttempt(): number | null;
 }
 
 /**
@@ -1498,11 +2030,15 @@ export class LogSetting extends $kinds.KindObject<
   static readonly KIND: "apm/log-setting";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1526,7 +2062,9 @@ export class NtlmMachineAccount extends $kinds.KindObject<
    */
   get administratorPassword(): never;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** domain-controller-fqdn. */
   get domainControllerFqdn(): string | null;
   /** domain-fqdn. */
@@ -1544,7 +2082,9 @@ export class NtlmMachineAccount extends $kinds.KindObject<
   /** netbios-domain-name. */
   get netbiosDomainName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1558,13 +2098,19 @@ export class NtlmNtlmAuth extends $kinds.KindObject<
   static readonly KIND: "apm/ntlm/ntlm-auth";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** dc-fqdn-list. */
-  get dcFqdnList(): string | null;
+  get dcFqdnList(): readonly string[] | null;
   /** machine-account-name. */
-  get machineAccountName(): string | null;
+  get machineAccountName(): NtlmMachineAccount | null;
+  /** The full path that `machineAccountName` gives, also if the load did not read the object. */
+  get machineAccountNameName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** service-id. */
   get serviceId(): number | null;
 }
@@ -1580,13 +2126,19 @@ export class OauthDbInstance extends $kinds.KindObject<
   static readonly KIND: "apm/oauth/db-instance";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** purge-frequency. Default: `daily`. */
-  get purgeFrequency(): string | null;
+  get purgeFrequency():
+    | $kinds.Word<"daily" | "hourly" | "monthly" | "never" | "weekly">
+    | null;
   /** purge-now. */
   get purgeNow(): boolean | null;
   /** purge-time. Default: `02:00`. */
@@ -1596,25 +2148,113 @@ export class OauthDbInstance extends $kinds.KindObject<
 /**
  * apm/oauth/jwk-config.
  *
- * Kind `apm/oauth/jwk-config`. Access: refer.
+ * Kind `apm/oauth/jwk-config`. Access: read.
  */
 export class OauthJwkConfig extends $kinds.KindObject<
   "apm/oauth/jwk-config"
 > {
   static readonly KIND: "apm/oauth/jwk-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** alg-type. Default: `none`. */
+  get algType():
+    | $kinds.Word<
+      | "none"
+      | "HS256"
+      | "HS384"
+      | "HS512"
+      | "RS256"
+      | "RS384"
+      | "RS512"
+      | "ES256"
+      | "ES384"
+    >
+    | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** auto-generated. Default: `false`. */
+  get autoGenerated(): $kinds.Word<"enabled" | "disabled"> | null;
+  /** cert. */
+  get cert(): $sys.FileSslCert | null;
+  /** The full path that `cert` gives, also if the load did not read the object. */
+  get certName(): string | null;
+  /** cert-chain. */
+  get certChain(): $sys.FileSslCert | null;
+  /** The full path that `certChain` gives, also if the load did not read the object. */
+  get certChainName(): string | null;
+  /** cert-key. */
+  get certKey(): $sys.FileSslKey | null;
+  /** The full path that `certKey` gives, also if the load did not read the object. */
+  get certKeyName(): string | null;
+  /** cert-thumbprint-sha1. */
+  get certThumbprintSha1(): string | null;
+  /** cert-thumbprint-sha256. */
+  get certThumbprintSha256(): string | null;
+  /** content-encryption-algorithm. Default: `a128gcm`. */
+  get contentEncryptionAlgorithm(): string | null;
+  /** curve. */
+  get curve(): string | null;
+  /** include-x5c. Default: `no`. */
+  get includeX5c(): $kinds.Word<"enabled" | "disabled"> | null;
+  /** jwk-config. */
+  get jwkConfig(): string | null;
+  /** jwt-type. Default: `jws`. */
+  get jwtType(): string | null;
+  /** key-encryption-algorithm. Default: `rsa-oaep`. */
+  get keyEncryptionAlgorithm(): string | null;
+  /** key-id. */
+  get keyId(): string | null;
+  /** key-type. Default: `rsa`. */
+  get keyType(): $kinds.Word<"rsa" | "octet" | "elliptic-curve"> | null;
+  /** key-use. Default: `signing`. */
+  get keyUse(): string | null;
+  /** modulus. */
+  get modulus(): string | null;
+  /** public-exponent. */
+  get publicExponent(): string | null;
+  /** x-coordinate. */
+  get xCoordinate(): string | null;
+  /** y-coordinate. */
+  get yCoordinate(): string | null;
 }
 
 /**
  * apm/oauth/jwt-config.
  *
- * Kind `apm/oauth/jwt-config`. Access: refer.
+ * Kind `apm/oauth/jwt-config`. Access: read.
  */
 export class OauthJwtConfig extends $kinds.KindObject<
   "apm/oauth/jwt-config"
 > {
   static readonly KIND: "apm/oauth/jwt-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** access-token-expires-in. Default: `0`. */
+  get accessTokenExpiresIn(): number | null;
+  /** allowed-keys. */
+  get allowedKeys(): $kinds.Parts<OauthJwtConfigAllowedKey>;
+  /** allowed-signing-algorithms. */
+  get allowedSigningAlgorithms(): readonly string[] | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** audience. */
+  get audience(): readonly string[] | null;
+  /** auto-generated. Default: `false`. */
+  get autoGenerated(): string | null;
+  /** blocked-keys. */
+  get blockedKeys(): $kinds.Parts<OauthJwtConfigBlockedKey>;
+  /** blocked-signing-algorithms. */
+  get blockedSigningAlgorithms(): readonly string[] | null;
+  /** issuer. */
+  get issuer(): string | null;
+  /** jwks-uri. */
+  get jwksUri(): string | null;
+  /** jwt-config. */
+  get jwtConfig(): string | null;
+  /** use-jwt-provider-list-settings. Default: `true`. */
+  get useJwtProviderListSettings(): string | null;
 }
 
 /**
@@ -1627,6 +2267,8 @@ export class OauthJwtConfigAllowedKey extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/jwt-config/allowed-keys";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): OauthJwtConfig;
 }
 
 /**
@@ -1639,18 +2281,30 @@ export class OauthJwtConfigBlockedKey extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/jwt-config/blocked-keys";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): OauthJwtConfig;
 }
 
 /**
  * apm/oauth/jwt-provider-list.
  *
- * Kind `apm/oauth/jwt-provider-list`. Access: refer.
+ * Kind `apm/oauth/jwt-provider-list`. Access: read.
  */
 export class OauthJwtProviderList extends $kinds.KindObject<
   "apm/oauth/jwt-provider-list"
 > {
   static readonly KIND: "apm/oauth/jwt-provider-list";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** access-token-expires-in. Default: `0`. */
+  get accessTokenExpiresIn(): number | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** jwt-provider-list. */
+  get jwtProviderList(): string | null;
+  /** providers. */
+  get providers(): $kinds.Parts<OauthJwtProviderListProvider>;
 }
 
 /**
@@ -1663,18 +2317,32 @@ export class OauthJwtProviderListProvider extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/jwt-provider-list/providers";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): OauthJwtProviderList;
 }
 
 /**
  * apm/oauth/oauth-claim.
  *
- * Kind `apm/oauth/oauth-claim`. Access: refer.
+ * Kind `apm/oauth/oauth-claim`. Access: read.
  */
 export class OauthOauthClaim extends $kinds.KindObject<
   "apm/oauth/oauth-claim"
 > {
   static readonly KIND: "apm/oauth/oauth-claim";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** claim-description. */
+  get claimDescription(): string | null;
+  /** claim-name. */
+  get claimName(): string | null;
+  /** claim-type. Default: `string`. */
+  get claimType(): $kinds.Word<"boolean" | "custom"> | null;
+  /** claim-value. */
+  get claimValue(): string | null;
 }
 
 /**
@@ -1694,11 +2362,13 @@ export class OauthOauthClientApp extends $kinds.KindObject<
   /** app-name. */
   get appName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auth-code-lifetime. Default: `5`. */
   get authCodeLifetime(): number | null;
   /** auth-type. Default: `secret`. */
-  get authType(): string | null;
+  get authType(): $kinds.Word<"none" | "secret" | "certificate"> | null;
   /** client-cert-dn. */
   get clientCertDn(): string | null;
   /** client-id. */
@@ -1712,11 +2382,13 @@ export class OauthOauthClientApp extends $kinds.KindObject<
   /** contact. */
   get contact(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** generate-refresh-token. Default: `true`. */
-  get generateRefreshToken(): string | null;
+  get generateRefreshToken(): boolean | null;
   /** grant-code. Default: `disabled`. */
-  get grantCode(): string | null;
+  get grantCode(): boolean | null;
   /**
    * grant-password. Default: `disabled`.
    *
@@ -1724,13 +2396,15 @@ export class OauthOauthClientApp extends $kinds.KindObject<
    */
   get grantPassword(): never;
   /** grant-token. Default: `disabled`. */
-  get grantToken(): string | null;
+  get grantToken(): boolean | null;
   /** logo-url. */
   get logoUrl(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** redirect-uris. */
-  get redirectUris(): string | null;
+  get redirectUris(): readonly string[] | null;
   /** refresh-token-lifetime. Default: `480`. */
   get refreshTokenLifetime(): number | null;
   /** refresh-token-usage-limit. Default: `64`. */
@@ -1742,9 +2416,9 @@ export class OauthOauthClientApp extends $kinds.KindObject<
    */
   get regenerateClientSecret(): never;
   /** reuse-access-token. Default: `false`. */
-  get reuseAccessToken(): string | null;
+  get reuseAccessToken(): boolean | null;
   /** reuse-refresh-token. Default: `false`. */
-  get reuseRefreshToken(): string | null;
+  get reuseRefreshToken(): boolean | null;
   /** shadow-client-id. */
   get shadowClientId(): string | null;
   /**
@@ -1754,11 +2428,41 @@ export class OauthOauthClientApp extends $kinds.KindObject<
    */
   get shadowClientSecret(): never;
   /** use-profile-token-mgmt-settings. Default: `true`. */
-  get useProfileTokenMgmtSettings(): string | null;
+  get useProfileTokenMgmtSettings(): boolean | null;
   /** website-url. */
   get websiteUrl(): string | null;
   /** scopes. */
   get scopes(): $kinds.Links<OauthOauthScope>;
+  /** allow-plain-code-challenge. Default: `enabled`. */
+  get allowPlainCodeChallenge(): boolean | null;
+  /** audience. */
+  get audience(): readonly string[] | null;
+  /** id-token-claims. */
+  get idTokenClaims(): $kinds.Parts<OauthOauthClientAppIdTokenClaim>;
+  /** id-token-lifetime. Default: `5`. */
+  get idTokenLifetime(): number | null;
+  /** jwt-access-token-claims. */
+  get jwtAccessTokenClaims(): $kinds.Parts<
+    OauthOauthClientAppJwtAccessTokenClaim
+  >;
+  /** jwt-access-token-lifetime. Default: `5`. */
+  get jwtAccessTokenLifetime(): number | null;
+  /** jwt-refresh-token-lifetime. Default: `60`. */
+  get jwtRefreshTokenLifetime(): number | null;
+  /** openid-connect. Default: `disabled`. */
+  get openidConnect(): boolean | null;
+  /** policy-url. */
+  get policyUrl(): string | null;
+  /** require-pkce. Default: `disabled`. */
+  get requirePkce(): boolean | null;
+  /** software-id. */
+  get softwareId(): string | null;
+  /** software-version. */
+  get softwareVersion(): string | null;
+  /** tos-url. */
+  get tosUrl(): string | null;
+  /** userinfo-claims. */
+  get userinfoClaims(): $kinds.Parts<OauthOauthClientAppUserinfoClaim>;
 }
 
 /**
@@ -1771,6 +2475,8 @@ export class OauthOauthClientAppIdTokenClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/oauth-client-app/id-token-claims";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): OauthOauthClientApp;
 }
 
 /**
@@ -1783,6 +2489,8 @@ export class OauthOauthClientAppJwtAccessTokenClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/oauth-client-app/jwt-access-token-claims";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): OauthOauthClientApp;
 }
 
 /**
@@ -1807,6 +2515,8 @@ export class OauthOauthClientAppUserinfoClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/oauth-client-app/userinfo-claims";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): OauthOauthClientApp;
 }
 
 /**
@@ -1820,13 +2530,17 @@ export class OauthOauthResourceServer extends $kinds.KindObject<
   static readonly KIND: "apm/oauth/oauth-resource-server";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auth-type. Default: `certificate`. */
-  get authType(): string | null;
+  get authType(): $kinds.Word<"none" | "secret" | "certificate"> | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * regenerate-resource-server-secret.
    *
@@ -1864,11 +2578,17 @@ export class OauthOauthScope extends $kinds.KindObject<
   static readonly KIND: "apm/oauth/oauth-scope";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** scope-description. */
   get scopeDescription(): string | null;
   /** scope-name. */
@@ -1952,13 +2672,17 @@ export class PolicyAccessPolicy extends $kinds.KindObject<
   /** Caption. */
   get caption(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** macros. */
-  get macros(): string | null;
+  get macros(): readonly string[] | null;
   /** max-macro-loop-count. Default: `1`. */
   get maxMacroLoopCount(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. Default: `access-policy`. */
   get type(): string | null;
 }
@@ -1974,13 +2698,13 @@ export interface PolicyAccessPolicyFields {
   /** Caption. */
   caption?: string;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** macros. */
-  macros?: string;
+  macros?: readonly string[];
   /** max-macro-loop-count. Default: `1`. */
   maxMacroLoopCount?: number | bigint;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** type. Default: `access-policy`. */
   type?: string;
 }
@@ -2011,37 +2735,49 @@ export class PolicyAgentAaaActiveDirectory extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-active-directory";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auth-max-logon-attempt. Default: `3`. */
   get authMaxLogonAttempt(): number | null;
   /** fetch-nested-groups. Default: `false`. */
-  get fetchNestedGroups(): string | null;
+  get fetchNestedGroups(): boolean | null;
   /** fetch-primary-group. Default: `false`. */
   get fetchPrimaryGroup(): string | null;
   /** hints. Default: `false`. */
-  get hints(): string | null;
+  get hints(): boolean | null;
   /** max-pwd-reset-attempt. Default: `3`. */
   get maxPwdResetAttempt(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pwd-complexity-check. Default: `false`. */
   get pwdComplexityCheck(): string | null;
   /** pwd-expiry-warn-days. Default: `0`. */
   get pwdExpiryWarnDays(): number | null;
   /** query-attrname. */
-  get queryAttrname(): string | null;
+  get queryAttrname(): readonly string[] | null;
   /** query-filter. */
   get queryFilter(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaActiveDirectory | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
   /** show-extended-error. Default: `false`. */
-  get showExtendedError(): string | null;
+  get showExtendedError(): boolean | null;
   /** trusted-domains. */
   get trustedDomains(): string | null;
   /** type. Default: `last`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"query" | "auth" | "last"> | null;
   /** upn. Default: `false`. */
-  get upn(): string | null;
+  get upn(): boolean | null;
+  /** fetch-primary-groups. */
+  get fetchPrimaryGroups(): boolean | null;
+  /** group-names-sess-var. */
+  get groupNamesSessVar(): string | null;
+  /** group-sids-sess-var. */
+  get groupSidsSessVar(): string | null;
 }
 
 /**
@@ -2055,11 +2791,15 @@ export class PolicyAgentAaaClientCert extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-client-cert";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** mode. Default: `request`. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"request" | "require"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2073,35 +2813,61 @@ export class PolicyAgentAaaCrldp extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-crldp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaCrldp | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
 }
 
 /**
  * apm/policy/agent/aaa-f5-mfa-device-registration.
  *
- * Kind `apm/policy/agent/aaa-f5-mfa-device-registration`. Access: refer.
+ * Kind `apm/policy/agent/aaa-f5-mfa-device-registration`. Access: read.
  */
 export class PolicyAgentAaaF5MfaDeviceRegistration extends $kinds.KindObject<
   "apm/policy/agent/aaa-f5-mfa-device-registration"
 > {
   static readonly KIND: "apm/policy/agent/aaa-f5-mfa-device-registration";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** customization-group. */
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
+  /** f5-mfa-configuration. */
+  get f5MfaConfiguration(): string | null;
 }
 
 /**
  * apm/policy/agent/aaa-f5-mfa-user-verification.
  *
- * Kind `apm/policy/agent/aaa-f5-mfa-user-verification`. Access: refer.
+ * Kind `apm/policy/agent/aaa-f5-mfa-user-verification`. Access: read.
  */
 export class PolicyAgentAaaF5MfaUserVerification extends $kinds.KindObject<
   "apm/policy/agent/aaa-f5-mfa-user-verification"
 > {
   static readonly KIND: "apm/policy/agent/aaa-f5-mfa-user-verification";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** customization-group. */
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
+  /** f5-mfa-configuration. */
+  get f5MfaConfiguration(): string | null;
 }
 
 /**
@@ -2115,13 +2881,19 @@ export class PolicyAgentAaaHttp extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-http";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaHttp | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
 }
 
 /**
@@ -2135,9 +2907,13 @@ export class PolicyAgentAaaIdentity extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-identity";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2151,33 +2927,41 @@ export class PolicyAgentAaaLdap extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-ldap";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** attr-name. */
-  get attrName(): string | null;
+  get attrName(): readonly string[] | null;
   /** filter. */
   get filter(): string | null;
   /** group-member-scope. Default: `none`. */
-  get groupMemberScope(): string | null;
+  get groupMemberScope(): $kinds.Word<"none" | "direct" | "all"> | null;
   /** group-membership-scope. Default: `none`. */
-  get groupMembershipScope(): string | null;
+  get groupMembershipScope(): $kinds.Word<"none" | "direct" | "all"> | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): number | null;
   /** max-pwd-reset-attempt. Default: `3`. */
   get maxPwdResetAttempt(): number | null;
   /** modify-type. Default: `add`. */
-  get modifyType(): string | null;
+  get modifyType():
+    | $kinds.Word<"add" | "modify" | "delete" | "modify-last">
+    | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pwd-complexity-check. Default: `false`. */
   get pwdComplexityCheck(): string | null;
   /** search-dn. */
   get searchDn(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaLdap | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
   /** show-extended-error. Default: `false`. */
-  get showExtendedError(): string | null;
+  get showExtendedError(): boolean | null;
   /** type. Default: `last`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"query" | "auth" | "modify" | "last"> | null;
   /** user-dn. */
   get userDn(): string | null;
 }
@@ -2193,13 +2977,19 @@ export class PolicyAgentAaaLocaldb extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-localdb";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** localdb-instance. */
-  get localdbInstance(): string | null;
+  get localdbInstance(): AaaLocaldb | null;
+  /** The full path that `localdbInstance` gives, also if the load did not read the object. */
+  get localdbInstanceName(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2213,9 +3003,13 @@ export class PolicyAgentAaaMadm extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-madm";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
   get server(): string | null;
 }
@@ -2232,13 +3026,17 @@ export class PolicyAgentAaaManagedEndpointNotification
   static readonly KIND: "apm/policy/agent/aaa-managed-endpoint-notification";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** message. */
   get message(): string | null;
   /** message-title. Default: `Message`. */
   get messageTitle(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
   get server(): string | null;
 }
@@ -2254,7 +3052,9 @@ export class PolicyAgentAaaManagedEndpointQuery extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-managed-endpoint-query";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** apps-info. Default: `false`. */
   get appsInfo(): string | null;
   /** location-info. Default: `false`. */
@@ -2262,7 +3062,9 @@ export class PolicyAgentAaaManagedEndpointQuery extends $kinds.KindObject<
   /** network-info. Default: `false`. */
   get networkInfo(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** security-info. Default: `false`. */
   get securityInfo(): string | null;
   /** server. */
@@ -2282,9 +3084,13 @@ export class PolicyAgentAaaManagedEndpointStatus extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-managed-endpoint-status";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
   get server(): string | null;
 }
@@ -2300,27 +3106,59 @@ export class PolicyAgentAaaOauth extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-oauth";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auth-redirect-request. */
-  get authRedirectRequest(): string | null;
+  get authRedirectRequest(): AaaOauthRequest | null;
+  /** The full path that `authRedirectRequest` gives, also if the load did not read the object. */
+  get authRedirectRequestName(): string | null;
   /** grant-type. Default: `authorization-code`. */
   get grantType(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** redirection-uri. Default: `https://%{session.server.network.name}/oauth/client/redirect`. */
   get redirectionUri(): string | null;
   /** scope. */
   get scope(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaOauthServer | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
   /** token-refresh-request. */
-  get tokenRefreshRequest(): string | null;
+  get tokenRefreshRequest(): AaaOauthRequest | null;
+  /** The full path that `tokenRefreshRequest` gives, also if the load did not read the object. */
+  get tokenRefreshRequestName(): string | null;
   /** token-request. */
-  get tokenRequest(): string | null;
+  get tokenRequest(): AaaOauthRequest | null;
+  /** The full path that `tokenRequest` gives, also if the load did not read the object. */
+  get tokenRequestName(): string | null;
   /** type. Default: `client`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"client" | "scope"> | null;
   /** validation-scopes-request. */
-  get validationScopesRequest(): string | null;
+  get validationScopesRequest(): AaaOauthRequest | null;
+  /** The full path that `validationScopesRequest` gives, also if the load did not read the object. */
+  get validationScopesRequestName(): string | null;
+  /** dynamicserver. */
+  get dynamicserver(): string | null;
+  /** jwt-provider-list. */
+  get jwtProviderList(): string | null;
+  /** openid-connect. Default: `disabled`. */
+  get openidConnect(): string | null;
+  /** openid-flow-type. Default: `code`. */
+  get openidFlowType(): string | null;
+  /** openid-hybrid-response-type. Default: `code-idtoken`. */
+  get openidHybridResponseType(): string | null;
+  /** openid-userinfo-request. */
+  get openidUserinfoRequest(): string | null;
+  /** response. */
+  get response(): string | null;
+  /** token-validation-mode. Default: `external`. */
+  get tokenValidationMode(): string | null;
+  /** using-dynamic-server. Default: `disabled`. */
+  get usingDynamicServer(): string | null;
 }
 
 /**
@@ -2334,13 +3172,19 @@ export class PolicyAgentAaaOcsp extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-ocsp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** certificate-type. Default: `user`. */
   get certificateType(): string | null;
   /** ocsp-responder. */
-  get ocspResponder(): string | null;
+  get ocspResponder(): AaaOcsp | null;
+  /** The full path that `ocspResponder` gives, also if the load did not read the object. */
+  get ocspResponderName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2354,15 +3198,23 @@ export class PolicyAgentAaaRadius extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-radius";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaRadius | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
   /** show-extended-error. Default: `false`. */
-  get showExtendedError(): string | null;
+  get showExtendedError(): boolean | null;
+  /** username-source. */
+  get usernameSource(): string | null;
 }
 
 /**
@@ -2378,7 +3230,9 @@ export class PolicyAgentAaaRsaAa extends $kinds.KindObject<
   /** answer-complexity-check. Default: `true`. */
   get answerComplexityCheck(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** device-auth-option. Default: `nobind`. */
   get deviceAuthOption(): string | null;
   /** device-auth-option-remember-me. Default: `false`. */
@@ -2406,7 +3260,9 @@ export class PolicyAgentAaaRsaAa extends $kinds.KindObject<
   /** out-of-band-phone-min-phone-num. Default: `1`. */
   get outOfBandPhoneMinPhoneNum(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** security-question. Default: `true`. */
   get securityQuestion(): string | null;
   /** security-question-challenge-num. Default: `1`. */
@@ -2442,11 +3298,27 @@ export class PolicyAgentAaaSaml extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-saml";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaSaml | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
+  /** attr-consuming-service-session-var. */
+  get attrConsumingServiceSessionVar(): string | null;
+  /** attribute-consuming-service. */
+  get attributeConsumingService(): SamlAttributeConsumingService | null;
+  /** The full path that `attributeConsumingService` gives, also if the load did not read the object. */
+  get attributeConsumingServiceName(): string | null;
+  /** force-authn. Default: `use-aaa-server-setting`. */
+  get forceAuthn(): string | null;
+  /** force-authn-session-var. */
+  get forceAuthnSessionVar(): string | null;
 }
 
 /**
@@ -2460,15 +3332,23 @@ export class PolicyAgentAaaSecurid extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/aaa-securid";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaSecurid | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
   /** show-extended-error. Default: `false`. */
-  get showExtendedError(): string | null;
+  get showExtendedError(): boolean | null;
+  /** username-source. */
+  get usernameSource(): string | null;
 }
 
 /**
@@ -2482,11 +3362,19 @@ export class PolicyAgentAcctRadius extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/acct-radius";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaRadius | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
+  /** username-source. */
+  get usernameSource(): string | null;
 }
 
 /**
@@ -2500,47 +3388,77 @@ export class PolicyAgentAcctTacacsplus extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/acct-tacacsplus";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaTacacsplus | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
 }
 
 /**
  * apm/policy/agent/api-authentication.
  *
- * Kind `apm/policy/agent/api-authentication`. Access: refer.
+ * Kind `apm/policy/agent/api-authentication`. Access: read.
  */
 export class PolicyAgentApiAuthentication extends $kinds.KindObject<
   "apm/policy/agent/api-authentication"
 > {
   static readonly KIND: "apm/policy/agent/api-authentication";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
  * apm/policy/agent/api-rate-limiting.
  *
- * Kind `apm/policy/agent/api-rate-limiting`. Access: refer.
+ * Kind `apm/policy/agent/api-rate-limiting`. Access: read.
  */
 export class PolicyAgentApiRateLimiting extends $kinds.KindObject<
   "apm/policy/agent/api-rate-limiting"
 > {
   static readonly KIND: "apm/policy/agent/api-rate-limiting";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** enable-blacklist. Default: `enabled`. */
+  get enableBlacklist(): string | null;
+  /** enable-whitelist. Default: `disabled`. */
+  get enableWhitelist(): string | null;
+  /** rate-limiting-configs. */
+  get rateLimitingConfigs(): readonly string[] | null;
+  /** response. */
+  get response(): string | null;
 }
 
 /**
  * apm/policy/agent/api-server-selection.
  *
- * Kind `apm/policy/agent/api-server-selection`. Access: refer.
+ * Kind `apm/policy/agent/api-server-selection`. Access: read.
  */
 export class PolicyAgentApiServerSelection extends $kinds.KindObject<
   "apm/policy/agent/api-server-selection"
 > {
   static readonly KIND: "apm/policy/agent/api-server-selection";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** server. */
+  get server(): $apiProtection.Server | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
 }
 
 /**
@@ -2554,11 +3472,15 @@ export class PolicyAgentApplicationFilterLookup extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/application-filter-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** filter-name. */
   get filterName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2572,9 +3494,13 @@ export class PolicyAgentApplicationLookup extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/application-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2588,29 +3514,45 @@ export class PolicyAgentCategoryLookup extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/category-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** input. Default: `sni`. */
   get input(): string | null;
   /** lookup-type. Default: `custom-first`. */
   get lookupType(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** reset-on-failure. Default: `enable`. */
   get resetOnFailure(): string | null;
   /** safe-search. Default: `enable`. */
   get safeSearch(): string | null;
+  /** type. Default: `standard`. */
+  get type(): string | null;
 }
 
 /**
  * apm/policy/agent/client-information.
  *
- * Kind `apm/policy/agent/client-information`. Access: refer.
+ * Kind `apm/policy/agent/client-information`. Access: read.
  */
 export class PolicyAgentClientInformation extends $kinds.KindObject<
   "apm/policy/agent/client-information"
 > {
   static readonly KIND: "apm/policy/agent/client-information";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** allow-unsigned-client-info. Default: `false`. */
+  get allowUnsignedClientInfo(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** certificate-file. */
+  get certificateFile(): string | null;
+  /** type. Default: `standard`. */
+  get type(): string | null;
 }
 
 /**
@@ -2624,11 +3566,17 @@ export class PolicyAgentDecisionBox extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/decision-box";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. Default: `decision-box`. */
   get type(): string | null;
 }
@@ -2644,9 +3592,13 @@ export class PolicyAgentDynamicAcl extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/dynamic-acl";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2660,7 +3612,9 @@ export class PolicyAgentEmail extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/email";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-body. */
   get emailBody(): string | null;
   /** email-cc. */
@@ -2672,7 +3626,9 @@ export class PolicyAgentEmail extends $kinds.KindObject<
   /** email-subject. */
   get emailSubject(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** smtp-config-name. */
   get smtpConfigName(): string | null;
 }
@@ -2680,13 +3636,17 @@ export class PolicyAgentEmail extends $kinds.KindObject<
 /**
  * apm/policy/agent/ending-abort.
  *
- * Kind `apm/policy/agent/ending-abort`. Access: refer.
+ * Kind `apm/policy/agent/ending-abort`. Access: read.
  */
 export class PolicyAgentEndingAbort extends $kinds.KindObject<
   "apm/policy/agent/ending-abort"
 > {
   static readonly KIND: "apm/policy/agent/ending-abort";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -2700,9 +3660,13 @@ export class PolicyAgentEndingAllow extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/ending-allow";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2716,13 +3680,17 @@ export class PolicyAgentEndingDeny extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/ending-deny";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** customization-group. */
   get customizationGroup(): PolicyCustomizationGroup | null;
   /** The full path that `customizationGroup` gives, also if the load did not read the object. */
   get customizationGroupName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2736,11 +3704,15 @@ export class PolicyAgentEndingRedirect extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/ending-redirect";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** close-session. Default: `true`. */
-  get closeSession(): string | null;
+  get closeSession(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** url. */
   get url(): string | null;
 }
@@ -2756,9 +3728,15 @@ export class PolicyAgentEndingReject extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/ending-reject";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** response. */
+  get response(): string | null;
 }
 
 /**
@@ -2772,23 +3750,31 @@ export class PolicyAgentEndpointCheckMachineCert extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/endpoint-check-machine-cert";
   static readonly ACCESS: "read";
   /** allow-elevation. Default: `true`. */
-  get allowElevation(): string | null;
+  get allowElevation(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** ca-profile-name. */
-  get caProfileName(): string | null;
+  get caProfileName(): $ltm.ProfileCertificateAuthority | null;
+  /** The full path that `caProfileName` gives, also if the load did not read the object. */
+  get caProfileNameName(): string | null;
   /** issuer. */
   get issuer(): string | null;
   /** ocsp-responder-name. */
-  get ocspResponderName(): string | null;
+  get ocspResponderName(): $ltm.AuthOcspResponder | null;
+  /** The full path that `ocspResponderName` gives, also if the load did not read the object. */
+  get ocspResponderNameName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** save-cert. Default: `false`. */
-  get saveCert(): string | null;
+  get saveCert(): boolean | null;
   /** serial-number. */
   get serialNumber(): string | null;
   /** store-location. Default: `machine`. */
-  get storeLocation(): string | null;
+  get storeLocation(): $kinds.Word<"machine" | "user"> | null;
   /** store-name. */
   get storeName(): string | null;
   /** subject-alt-name. */
@@ -2808,17 +3794,31 @@ export class PolicyAgentEndpointCheckSoftware extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/endpoint-check-software";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** check-list-type. Default: `required`. */
-  get checkListType(): string | null;
+  get checkListType(): $kinds.Word<"required" | "allow" | "deny"> | null;
   /** collect. Default: `true`. */
-  get collect(): string | null;
+  get collect(): boolean | null;
   /** continuous-check. Default: `false`. */
-  get continuousCheck(): string | null;
+  get continuousCheck(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. Default: `antivirus`. */
-  get type(): string | null;
+  get type():
+    | $kinds.Word<
+      | "antivirus"
+      | "firewall"
+      | "patch-management"
+      | "antispyware"
+      | "peer-to-peer"
+      | "hard-disk-encryption"
+      | "health-agent"
+    >
+    | null;
   /** items. */
   get items(): string | null;
 }
@@ -2846,13 +3846,17 @@ export class PolicyAgentEndpointLinuxCheckFile extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/endpoint-linux-check-file";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** continuous-check. Default: `false`. */
-  get continuousCheck(): string | null;
+  get continuousCheck(): boolean | null;
   /** files. */
-  get files(): string | null;
+  get files(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2866,13 +3870,17 @@ export class PolicyAgentEndpointLinuxCheckProcess extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/endpoint-linux-check-process";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** continuous-check. Default: `false`. */
-  get continuousCheck(): string | null;
+  get continuousCheck(): boolean | null;
   /** expression. */
   get expression(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2886,13 +3894,17 @@ export class PolicyAgentEndpointMacCheckFile extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/endpoint-mac-check-file";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** continuous-check. Default: `false`. */
-  get continuousCheck(): string | null;
+  get continuousCheck(): boolean | null;
   /** files. */
-  get files(): string | null;
+  get files(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2906,13 +3918,17 @@ export class PolicyAgentEndpointMacCheckProcess extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/endpoint-mac-check-process";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** continuous-check. Default: `false`. */
-  get continuousCheck(): string | null;
+  get continuousCheck(): boolean | null;
   /** expression. */
   get expression(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2926,9 +3942,13 @@ export class PolicyAgentEndpointMachineInfo extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/endpoint-machine-info";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2944,13 +3964,19 @@ export class PolicyAgentEndpointWindowsBrowserCacheCleaner
     "apm/policy/agent/endpoint-windows-browser-cache-cleaner";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-clean-type. Default: `all`. */
-  get cacheCleanType(): string | null;
+  get cacheCleanType():
+    | $kinds.Word<
+      "all" | "all-except-css-js" | "all-except-img-css-js" | "none"
+    >
+    | null;
   /** clean-passwords. Default: `false`. */
-  get cleanPasswords(): string | null;
+  get cleanPasswords(): boolean | null;
   /** empty-recycle-bin. Default: `false`. */
-  get emptyRecycleBin(): string | null;
+  get emptyRecycleBin(): boolean | null;
   /** empty-temp-folder. Default: `false`. */
   get emptyTempFolder(): string | null;
   /** idle-timeout. Default: `0`. */
@@ -2958,11 +3984,13 @@ export class PolicyAgentEndpointWindowsBrowserCacheCleaner
   /** idle-timeout-screen-lock. Default: `0`. */
   get idleTimeoutScreenLock(): number | null;
   /** monitor-webtop. Default: `false`. */
-  get monitorWebtop(): string | null;
+  get monitorWebtop(): $kinds.Word<"enable" | "disable" | "false"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** remove-connection-entry. Default: `false`. */
-  get removeConnectionEntry(): string | null;
+  get removeConnectionEntry(): boolean | null;
 }
 
 /**
@@ -2976,13 +4004,17 @@ export class PolicyAgentEndpointWindowsCheckFile extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/endpoint-windows-check-file";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** continuous-check. Default: `false`. */
-  get continuousCheck(): string | null;
+  get continuousCheck(): boolean | null;
   /** files. */
-  get files(): string | null;
+  get files(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2996,13 +4028,17 @@ export class PolicyAgentEndpointWindowsCheckProcess extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/endpoint-windows-check-process";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** continuous-check. Default: `false`. */
-  get continuousCheck(): string | null;
+  get continuousCheck(): boolean | null;
   /** expression. */
   get expression(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -3016,25 +4052,35 @@ export class PolicyAgentEndpointWindowsCheckRegistry extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/endpoint-windows-check-registry";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** continuous-check. Default: `false`. */
-  get continuousCheck(): string | null;
+  get continuousCheck(): boolean | null;
   /** expression. */
   get expression(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
  * apm/policy/agent/endpoint-windows-group-policy.
  *
- * Kind `apm/policy/agent/endpoint-windows-group-policy`. Access: refer.
+ * Kind `apm/policy/agent/endpoint-windows-group-policy`. Access: read.
  */
 export class PolicyAgentEndpointWindowsGroupPolicy extends $kinds.KindObject<
   "apm/policy/agent/endpoint-windows-group-policy"
 > {
   static readonly KIND: "apm/policy/agent/endpoint-windows-group-policy";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** policy-file. */
+  get policyFile(): readonly string[] | null;
 }
 
 /**
@@ -3048,9 +4094,13 @@ export class PolicyAgentEndpointWindowsInfoOs extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/endpoint-windows-info-os";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -3065,21 +4115,25 @@ export class PolicyAgentEndpointWindowsProtectedWorkspace
   static readonly KIND: "apm/policy/agent/endpoint-windows-protected-workspace";
   static readonly ACCESS: "read";
   /** allow-burn-cid. Default: `false`. */
-  get allowBurnCid(): string | null;
+  get allowBurnCid(): boolean | null;
   /** allow-printer-use. Default: `true`. */
-  get allowPrinterUse(): string | null;
+  get allowPrinterUse(): boolean | null;
   /** allow-user-switch. Default: `true`. */
-  get allowUserSwitch(): string | null;
+  get allowUserSwitch(): boolean | null;
   /** allowed-network-shares. */
-  get allowedNetworkShares(): string | null;
+  get allowedNetworkShares(): readonly string[] | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** clean-memory-on-exit. Default: `false`. */
   get cleanMemoryOnExit(): string | null;
   /** close-google-desktop-search. Default: `true`. */
-  get closeGoogleDesktopSearch(): string | null;
+  get closeGoogleDesktopSearch(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server-group-name. */
   get serverGroupName(): string | null;
   /** storage-location-selection. Default: `false`. */
@@ -3089,19 +4143,25 @@ export class PolicyAgentEndpointWindowsProtectedWorkspace
   /** storage-persistence. Default: `false`. */
   get storagePersistence(): string | null;
   /** usb-flash-access. Default: `none`. */
-  get usbFlashAccess(): string | null;
+  get usbFlashAccess(): $kinds.Word<"all" | "ironkey" | "none"> | null;
 }
 
 /**
  * apm/policy/agent/event-wait.
  *
- * Kind `apm/policy/agent/event-wait`. Access: refer.
+ * Kind `apm/policy/agent/event-wait`. Access: read.
  */
 export class PolicyAgentEventWait extends $kinds.KindObject<
   "apm/policy/agent/event-wait"
 > {
   static readonly KIND: "apm/policy/agent/event-wait";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** event-name. Default: `ssl-client-hello`. */
+  get eventName(): string | null;
 }
 
 /**
@@ -3115,11 +4175,15 @@ export class PolicyAgentExternalLogonPage extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/external-logon-page";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** split-username. Default: `false`. */
-  get splitUsername(): string | null;
+  get splitUsername(): boolean | null;
   /** uri. */
   get uri(): string | null;
 }
@@ -3127,13 +4191,19 @@ export class PolicyAgentExternalLogonPage extends $kinds.KindObject<
 /**
  * apm/policy/agent/http-connector.
  *
- * Kind `apm/policy/agent/http-connector`. Access: refer.
+ * Kind `apm/policy/agent/http-connector`. Access: read.
  */
 export class PolicyAgentHttpConnector extends $kinds.KindObject<
   "apm/policy/agent/http-connector"
 > {
   static readonly KIND: "apm/policy/agent/http-connector";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** request-name. */
+  get requestName(): string | null;
 }
 
 /**
@@ -3147,33 +4217,53 @@ export class PolicyAgentHttpHeaderModify extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/http-header-modify";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
  * apm/policy/agent/ip-geolocation-lookup.
  *
- * Kind `apm/policy/agent/ip-geolocation-lookup`. Access: refer.
+ * Kind `apm/policy/agent/ip-geolocation-lookup`. Access: read.
  */
 export class PolicyAgentIpGeolocationLookup extends $kinds.KindObject<
   "apm/policy/agent/ip-geolocation-lookup"
 > {
   static readonly KIND: "apm/policy/agent/ip-geolocation-lookup";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** input. Default: `client`. */
+  get input(): string | null;
+  /** reset-on-failure. Default: `enable`. */
+  get resetOnFailure(): string | null;
 }
 
 /**
  * apm/policy/agent/ip-reputation-lookup.
  *
- * Kind `apm/policy/agent/ip-reputation-lookup`. Access: refer.
+ * Kind `apm/policy/agent/ip-reputation-lookup`. Access: read.
  */
 export class PolicyAgentIpReputationLookup extends $kinds.KindObject<
   "apm/policy/agent/ip-reputation-lookup"
 > {
   static readonly KIND: "apm/policy/agent/ip-reputation-lookup";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** input. Default: `client`. */
+  get input(): string | null;
+  /** reset-on-failure. Default: `enable`. */
+  get resetOnFailure(): string | null;
 }
 
 /**
@@ -3187,11 +4277,17 @@ export class PolicyAgentIruleEvent extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/irule-event";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** id. */
   get id(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** expect-data. Default: `http`. */
+  get expectData(): string | null;
 }
 
 /**
@@ -3205,16 +4301,22 @@ export class PolicyAgentKerberos extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/kerberos";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** request-based-auth. Default: `true`. */
   get requestBasedAuth(): string | null;
   /** server. */
-  get server(): string | null;
-  /** extract-group-sids. */
+  get server(): AaaKerberos | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
+  /** extract-group-sids. Default: `false`. */
   get extractGroupSids(): string | null;
   /** group-sids-sess-var. */
   get groupSidsSessVar(): string | null;
@@ -3223,13 +4325,17 @@ export class PolicyAgentKerberos extends $kinds.KindObject<
 /**
  * apm/policy/agent/l7-protocol-lookup.
  *
- * Kind `apm/policy/agent/l7-protocol-lookup`. Access: refer.
+ * Kind `apm/policy/agent/l7-protocol-lookup`. Access: read.
  */
 export class PolicyAgentL7ProtocolLookup extends $kinds.KindObject<
   "apm/policy/agent/l7-protocol-lookup"
 > {
   static readonly KIND: "apm/policy/agent/l7-protocol-lookup";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -3245,11 +4351,17 @@ export class PolicyAgentLocaldb extends $kinds.KindObject<
   /** allow-create-user. Default: `false`. */
   get allowCreateUser(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** localdb-instance. */
-  get localdbInstance(): string | null;
+  get localdbInstance(): AaaLocaldb | null;
+  /** The full path that `localdbInstance` gives, also if the load did not read the object. */
+  get localdbInstanceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** user-name. Default: `session.logon.last.username`. */
   get userName(): string | null;
 }
@@ -3265,13 +4377,17 @@ export class PolicyAgentLogging extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/logging";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** log-message. */
   get logMessage(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** variables. */
-  get variables(): string | null;
+  get variables(): readonly string[] | null;
 }
 
 /**
@@ -3285,49 +4401,59 @@ export class PolicyAgentLogonPage extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/logon-page";
   static readonly ACCESS: "read";
   /** aaa-captcha-configuration. */
-  get aaaCaptchaConfiguration(): string | null;
+  get aaaCaptchaConfiguration(): ConfigurationCaptcha | null;
+  /** The full path that `aaaCaptchaConfiguration` gives, also if the load did not read the object. */
+  get aaaCaptchaConfigurationName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** basic-auth-realm. */
   get basicAuthRealm(): string | null;
   /** citrix-client-auth-type. Default: `domain-only`. */
   get citrixClientAuthType(): string | null;
   /** clean-sess-var1. Default: `false`. */
-  get cleanSessVar1(): string | null;
+  get cleanSessVar1(): boolean | null;
   /** clean-sess-var2. Default: `false`. */
-  get cleanSessVar2(): string | null;
+  get cleanSessVar2(): boolean | null;
   /** clean-sess-var3. Default: `false`. */
-  get cleanSessVar3(): string | null;
+  get cleanSessVar3(): boolean | null;
   /** clean-sess-var4. Default: `false`. */
-  get cleanSessVar4(): string | null;
+  get cleanSessVar4(): boolean | null;
   /** clean-sess-var5. Default: `false`. */
-  get cleanSessVar5(): string | null;
+  get cleanSessVar5(): boolean | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** field-modifiable1. Default: `true`. */
-  get fieldModifiable1(): string | null;
+  get fieldModifiable1(): boolean | null;
   /** field-modifiable2. Default: `true`. */
-  get fieldModifiable2(): string | null;
+  get fieldModifiable2(): boolean | null;
   /** field-modifiable3. Default: `true`. */
-  get fieldModifiable3(): string | null;
+  get fieldModifiable3(): boolean | null;
   /** field-modifiable4. Default: `true`. */
-  get fieldModifiable4(): string | null;
+  get fieldModifiable4(): boolean | null;
   /** field-modifiable5. Default: `true`. */
-  get fieldModifiable5(): string | null;
+  get fieldModifiable5(): boolean | null;
   /** field-type2. Default: `password`. */
-  get fieldType2(): string | null;
+  get fieldType2(): $kinds.Word<"checkbox"> | null;
   /** field-type3. Default: `none`. */
-  get fieldType3(): string | null;
+  get fieldType3(): $kinds.Word<"checkbox"> | null;
   /** field-type4. Default: `none`. */
-  get fieldType4(): string | null;
+  get fieldType4(): $kinds.Word<"checkbox"> | null;
   /** field-type5. Default: `none`. */
-  get fieldType5(): string | null;
+  get fieldType5(): $kinds.Word<"checkbox"> | null;
   /** fieldtype1. Default: `text`. */
-  get fieldtype1(): string | null;
+  get fieldtype1(): $kinds.Word<"checkbox"> | null;
   /** http-401-auth-level. Default: `none`. */
-  get http401AuthLevel(): string | null;
+  get http401AuthLevel():
+    | $kinds.Word<"basic" | "basic-negotiate" | "negotiate" | "none">
+    | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** post-var-name1. Default: `username`. */
   get postVarName1(): string | null;
   /** post-var-name2. Default: `password`. */
@@ -3359,15 +4485,27 @@ export class PolicyAgentLogonPage extends $kinds.KindObject<
   /** sess-var-name5. Default: `field5`. */
   get sessVarName5(): string | null;
   /** split-username. Default: `false`. */
-  get splitUsername(): string | null;
+  get splitUsername(): boolean | null;
   /** type. Default: `form-based`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"401" | "form-based"> | null;
   /** vmware-view-auth-label. */
   get vmwareViewAuthLabel(): string | null;
   /** vmware-view-domains. */
   get vmwareViewDomains(): string | null;
   /** vmware-view-logon-screen. Default: `windows-password`. */
   get vmwareViewLogonScreen(): string | null;
+  /** aaa-kerberos-server. */
+  get aaaKerberosServer(): string | null;
+  /** session-var-name1. */
+  get sessionVarName1(): number | "none" | null;
+  /** session-var-name2. */
+  get sessionVarName2(): number | "none" | null;
+  /** session-var-name3. */
+  get sessionVarName3(): number | "none" | null;
+  /** session-var-name4. */
+  get sessionVarName4(): number | "none" | null;
+  /** session-var-name5. */
+  get sessionVarName5(): number | "none" | null;
 }
 
 /**
@@ -3381,11 +4519,17 @@ export class PolicyAgentMessageBox extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/message-box";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -3401,15 +4545,21 @@ export class PolicyAgentOam extends $kinds.KindObject<
   /** action. Default: `auth`. */
   get action(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaOam | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
   /** show-extended-error. Default: `false`. */
-  get showExtendedError(): string | null;
+  get showExtendedError(): boolean | null;
   /** url. */
   get url(): string | null;
 }
@@ -3425,25 +4575,45 @@ export class PolicyAgentOauthAuthz extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/oauth-authz";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** prompt-for-authorization. Default: `true`. */
-  get promptForAuthorization(): string | null;
+  get promptForAuthorization(): boolean | null;
+  /** audience. */
+  get audience(): readonly string[] | null;
+  /** subject. */
+  get subject(): string | null;
 }
 
 /**
  * apm/policy/agent/okta-mfa.
  *
- * Kind `apm/policy/agent/okta-mfa`. Access: refer.
+ * Kind `apm/policy/agent/okta-mfa`. Access: read.
  */
 export class PolicyAgentOktaMfa extends $kinds.KindObject<
   "apm/policy/agent/okta-mfa"
 > {
   static readonly KIND: "apm/policy/agent/okta-mfa";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** connector. */
+  get connector(): string | null;
+  /** customization-group. */
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
 }
 
 /**
@@ -3457,13 +4627,17 @@ export class PolicyAgentOtpGenerate extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/otp-generate";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** otp-length. Default: `6`. */
   get otpLength(): number | null;
   /** otp-timeout. Default: `300`. */
   get otpTimeout(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -3477,11 +4651,17 @@ export class PolicyAgentOtpVerify extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/otp-verify";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** otp-source. */
+  get otpSource(): string | null;
 }
 
 /**
@@ -3495,9 +4675,13 @@ export class PolicyAgentProtocolLookup extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/protocol-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -3511,9 +4695,13 @@ export class PolicyAgentProxySelect extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/proxy-select";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3521,23 +4709,31 @@ export class PolicyAgentProxySelect extends $kinds.KindObject<
    */
   get password(): never;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** upstream-proxy-mode. Default: `explicit`. */
   get upstreamProxyMode(): string | null;
   /** username. */
   get username(): string | null;
+  /** header-entries. */
+  get headerEntries(): readonly string[] | null;
 }
 
 /**
  * apm/policy/agent/request-classification.
  *
- * Kind `apm/policy/agent/request-classification`. Access: refer.
+ * Kind `apm/policy/agent/request-classification`. Access: read.
  */
 export class PolicyAgentRequestClassification extends $kinds.KindObject<
   "apm/policy/agent/request-classification"
 > {
   static readonly KIND: "apm/policy/agent/request-classification";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -3551,13 +4747,19 @@ export class PolicyAgentResourceAssign extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/resource-assign";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rules. */
-  get rules(): string | null;
+  get rules(): readonly string[] | null;
   /** type. Default: `general`. */
-  get type(): string | null;
+  get type():
+    | $kinds.Word<"acls" | "general" | "resources" | "webtop-and-webtop-links">
+    | null;
 }
 
 /**
@@ -3575,11 +4777,15 @@ export class PolicyAgentResponseAnalytics extends $kinds.KindObject<
   /** analytics-max-buffer-time. Default: `60`. */
   get analyticsMaxBufferTime(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** excluded-content-types. */
-  get excludedContentTypes(): string | null;
+  get excludedContentTypes(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** reset-on-failure. Default: `enable`. */
   get resetOnFailure(): string | null;
   /** type. Default: `response-analytics`. */
@@ -3589,13 +4795,21 @@ export class PolicyAgentResponseAnalytics extends $kinds.KindObject<
 /**
  * apm/policy/agent/response-selection.
  *
- * Kind `apm/policy/agent/response-selection`. Access: refer.
+ * Kind `apm/policy/agent/response-selection`. Access: read.
  */
 export class PolicyAgentResponseSelection extends $kinds.KindObject<
   "apm/policy/agent/response-selection"
 > {
   static readonly KIND: "apm/policy/agent/response-selection";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** response. */
+  get response(): $apiProtection.Response | null;
+  /** The full path that `response` gives, also if the load did not read the object. */
+  get responseName(): string | null;
 }
 
 /**
@@ -3609,65 +4823,91 @@ export class PolicyAgentRouteDomainSelection extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/route-domain-selection";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** route-domain. */
-  get routeDomain(): string | null;
+  get routeDomain(): number | "none" | null;
   /** snat. Default: `automap`. */
-  get snat(): string | null;
+  get snat(): $kinds.Word<"automap"> | null;
   /** snatpool. */
-  get snatpool(): string | null;
+  get snatpool(): $ltm.Snatpool | null;
+  /** The full path that `snatpool` gives, also if the load did not read the object. */
+  get snatpoolName(): string | null;
 }
 
 /**
  * apm/policy/agent/server-cert-response-control.
  *
- * Kind `apm/policy/agent/server-cert-response-control`. Access: refer.
+ * Kind `apm/policy/agent/server-cert-response-control`. Access: read.
  */
 export class PolicyAgentServerCertResponseControl extends $kinds.KindObject<
   "apm/policy/agent/server-cert-response-control"
 > {
   static readonly KIND: "apm/policy/agent/server-cert-response-control";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** action. Default: `ignore`. */
+  get action(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
  * apm/policy/agent/server-cert-status.
  *
- * Kind `apm/policy/agent/server-cert-status`. Access: refer.
+ * Kind `apm/policy/agent/server-cert-status`. Access: read.
  */
 export class PolicyAgentServerCertStatus extends $kinds.KindObject<
   "apm/policy/agent/server-cert-status"
 > {
   static readonly KIND: "apm/policy/agent/server-cert-status";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
  * apm/policy/agent/service-connect.
  *
- * Kind `apm/policy/agent/service-connect`. Access: refer.
+ * Kind `apm/policy/agent/service-connect`. Access: read.
  */
 export class PolicyAgentServiceConnect extends $kinds.KindObject<
   "apm/policy/agent/service-connect"
 > {
   static readonly KIND: "apm/policy/agent/service-connect";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** connector-profile. */
+  get connectorProfile(): string | null;
 }
 
 /**
  * apm/policy/agent/session-check.
  *
- * Kind `apm/policy/agent/session-check`. Access: refer.
+ * Kind `apm/policy/agent/session-check`. Access: read.
  */
 export class PolicyAgentSessionCheck extends $kinds.KindObject<
   "apm/policy/agent/session-check"
 > {
   static readonly KIND: "apm/policy/agent/session-check";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -3681,9 +4921,13 @@ export class PolicyAgentSslBypassLookup extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/ssl-bypass-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -3699,21 +4943,33 @@ export class PolicyAgentSslBypassSet extends $kinds.KindObject<
   /** action. Default: `bypass`. */
   get action(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** bypass-on-ssl-client-hello. Default: `false`. */
+  get bypassOnSslClientHello(): string | null;
+  /** incomplete-action. Default: `default`. */
+  get incompleteAction(): string | null;
 }
 
 /**
  * apm/policy/agent/ssl-check.
  *
- * Kind `apm/policy/agent/ssl-check`. Access: refer.
+ * Kind `apm/policy/agent/ssl-check`. Access: read.
  */
 export class PolicyAgentSslCheck extends $kinds.KindObject<
   "apm/policy/agent/ssl-check"
 > {
   static readonly KIND: "apm/policy/agent/ssl-check";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -3727,9 +4983,13 @@ export class PolicyAgentSsoConfigurationSelect extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/sso-configuration-select";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** sso-name. */
   get ssoName(): string | null;
 }
@@ -3745,13 +5005,19 @@ export class PolicyAgentTacacsplus extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/tacacsplus";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** server. */
-  get server(): string | null;
+  get server(): AaaTacacsplus | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
 }
 
 /**
@@ -3765,11 +5031,15 @@ export class PolicyAgentUrlFilterLookup extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/url-filter-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** filter-name. */
   get filterName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -3783,13 +5053,25 @@ export class PolicyAgentVariableAssign extends $kinds.KindObject<
   static readonly KIND: "apm/policy/agent/variable-assign";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. Default: `general`. */
-  get type(): string | null;
+  get type():
+    | $kinds.Word<
+      | "citrix-smart-access"
+      | "general"
+      | "intranet-webtop"
+      | "sso-cred-mapping"
+      | "virtual-keyboard"
+    >
+    | null;
   /** variables. */
-  get variables(): string | null;
+  get variables(): readonly string[] | null;
 }
 
 /**
@@ -3803,7 +5085,9 @@ export class PolicyCustomizationGroup extends $kinds.KindObject<
   static readonly KIND: "apm/policy/customization-group";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
@@ -3819,7 +5103,9 @@ export class PolicyCustomizationGroup extends $kinds.KindObject<
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
   get revision(): number | null;
   /** size. */
@@ -3839,13 +5125,35 @@ export class PolicyCustomizationGroup extends $kinds.KindObject<
 /**
  * apm/policy/customization-group-set.
  *
- * Kind `apm/policy/customization-group-set`. Access: refer.
+ * Kind `apm/policy/customization-group-set`. Access: read.
  */
 export class PolicyCustomizationGroupSet extends $kinds.KindObject<
   "apm/policy/customization-group-set"
 > {
   static readonly KIND: "apm/policy/customization-group-set";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** accept-languages. */
+  get acceptLanguages(): readonly string[] | null;
+  /** access-policy. */
+  get accessPolicy(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** customization-group. */
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
+  /** default-language. */
+  get defaultLanguage(): string | null;
+  /** eps-group. */
+  get epsGroup(): string | null;
+  /** errormap-group. */
+  get errormapGroup(): string | null;
+  /** framework-installation-group. */
+  get frameworkInstallationGroup(): string | null;
+  /** general-ui-group. */
+  get generalUiGroup(): string | null;
 }
 
 /**
@@ -3873,19 +5181,25 @@ export class PolicyCustomizationLanguages extends $kinds.KindObject<
   /** available. */
   get available(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
  * apm/policy/customization-source.
  *
- * Kind `apm/policy/customization-source`. Access: refer.
+ * Kind `apm/policy/customization-source`. Access: read.
  */
 export class PolicyCustomizationSource extends $kinds.KindObject<
   "apm/policy/customization-source"
 > {
   static readonly KIND: "apm/policy/customization-source";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -3899,7 +5213,9 @@ export class PolicyImageFile extends $kinds.KindObject<
   static readonly KIND: "apm/policy/image-file";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
@@ -3917,7 +5233,9 @@ export class PolicyImageFile extends $kinds.KindObject<
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
   get revision(): number | null;
   /** size. */
@@ -3949,13 +5267,17 @@ export class PolicyPolicyItem extends $kinds.KindObject<
   /** Agents. */
   get agents(): $kinds.Links<PolicyPolicyItemAgentsTarget>;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** loop. Default: `false`. */
   get loop(): string | null;
   /** macro. */
   get macro(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rules. */
   get rules(): string | null;
 }
@@ -3971,13 +5293,13 @@ export interface PolicyPolicyItemFields {
   /** Agents. */
   agents?: $kinds.LinksInput<PolicyPolicyItemAgentsTarget["kind"]>;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** loop. Default: `false`. */
   loop?: string;
   /** macro. */
   macro?: string;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** rules. */
   rules?: string;
 }
@@ -4016,9 +5338,13 @@ export class PolicyPsyncData extends $kinds.KindObject<
   /** has-location-specific. */
   get hasLocationSpecific(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** psync-data-file. */
-  get psyncDataFile(): string | null;
+  get psyncDataFile(): PolicyPsyncDataFile | null;
+  /** The full path that `psyncDataFile` gives, also if the load did not read the object. */
+  get psyncDataFileName(): string | null;
   /** psync-objdef-file. */
   get psyncObjdefFile(): string | null;
   /** psync-objlist-file. */
@@ -4040,7 +5366,9 @@ export class PolicyPsyncDataFile extends $kinds.KindObject<
   static readonly KIND: "apm/policy/psync-data-file";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
@@ -4056,7 +5384,9 @@ export class PolicyPsyncDataFile extends $kinds.KindObject<
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
   get revision(): number | null;
   /** size. */
@@ -4076,9 +5406,13 @@ export class PolicyPsyncDynamicResource extends $kinds.KindObject<
   static readonly KIND: "apm/policy/psync-dynamic-resource";
   static readonly ACCESS: "read";
   /** access-profile. */
-  get accessProfile(): string | null;
+  get accessProfile(): ProfileAccess | null;
+  /** The full path that `accessProfile` gives, also if the load did not read the object. */
+  get accessProfileName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** resource-name. */
   get resourceName(): string | null;
   /** resource-type. */
@@ -4102,11 +5436,15 @@ export class PolicyPsyncHistory extends $kinds.KindObject<
   /** device-group. */
   get deviceGroup(): string | null;
   /** lso-def-false-obj-list. */
-  get lsoDefFalseObjList(): string | null;
+  get lsoDefFalseObjList(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** psync-data-file. */
-  get psyncDataFile(): string | null;
+  get psyncDataFile(): PolicyPsyncDataFile | null;
+  /** The full path that `psyncDataFile` gives, also if the load did not read the object. */
+  get psyncDataFileName(): string | null;
   /** psync-objdef-file. */
   get psyncObjdefFile(): string | null;
   /** psync-objlist-file. */
@@ -4138,7 +5476,9 @@ export class PolicyPsyncStatus extends $kinds.KindObject<
   /** create-time. */
   get createTime(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** source-device. */
   get sourceDevice(): string | null;
   /** sync-description. */
@@ -4186,9 +5526,11 @@ export class ProfileAccess extends $kinds.KindObject<
   /** Maximum session timeout. Default: `604800`. */
   get maxSessionTimeout(): number | null;
   /** accept-languages. */
-  get acceptLanguages(): string | null;
+  get acceptLanguages(): readonly string[] | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** customization-group. */
   get customizationGroup(): PolicyCustomizationGroup | null;
   /** The full path that `customizationGroup` gives, also if the load did not read the object. */
@@ -4202,7 +5544,7 @@ export class ProfileAccess extends $kinds.KindObject<
   /** domain-cookie. */
   get domainCookie(): string | null;
   /** domain-mode. Default: `single-domain`. */
-  get domainMode(): string | null;
+  get domainMode(): $kinds.Word<"single-domain" | "multi-domain"> | null;
   /** eps-group. */
   get epsGroup(): PolicyCustomizationGroup | null;
   /** The full path that `epsGroup` gives, also if the load did not read the object. */
@@ -4212,7 +5554,9 @@ export class ProfileAccess extends $kinds.KindObject<
   /** The full path that `errormapGroup` gives, also if the load did not read the object. */
   get errormapGroupName(): string | null;
   /** exchange-profile. */
-  get exchangeProfile(): string | null;
+  get exchangeProfile(): ProfileExchange | null;
+  /** The full path that `exchangeProfile` gives, also if the load did not read the object. */
+  get exchangeProfileName(): string | null;
   /** framework-installation-group. */
   get frameworkInstallationGroup(): PolicyCustomizationGroup | null;
   /** The full path that `frameworkInstallationGroup` gives, also if the load did not read the object. */
@@ -4222,49 +5566,72 @@ export class ProfileAccess extends $kinds.KindObject<
   /** The full path that `generalUiGroup` gives, also if the load did not read the object. */
   get generalUiGroupName(): string | null;
   /** generation-action. Default: `noop`. */
-  get generationAction(): string | null;
+  get generationAction(): $kinds.Word<"increment" | "noop"> | null;
   /** httponly-cookie. Default: `false`. */
-  get httponlyCookie(): string | null;
+  get httponlyCookie(): boolean | null;
   /** logout-uri-include. */
-  get logoutUriInclude(): string | null;
+  get logoutUriInclude(): readonly string[] | null;
   /** logout-uri-timeout. Default: `5`. */
   get logoutUriTimeout(): number | null;
   /** max-concurrent-sessions. Default: `0`. */
-  get maxConcurrentSessions(): number | null;
+  get maxConcurrentSessions(): number | "none" | null;
   /** max-concurrent-users. Default: `0`. */
-  get maxConcurrentUsers(): number | null;
+  get maxConcurrentUsers(): number | "none" | null;
   /** max-failure-delay. Default: `5`. */
   get maxFailureDelay(): number | null;
   /** max-in-progress-sessions. Default: `128`. */
-  get maxInProgressSessions(): number | null;
+  get maxInProgressSessions(): number | "none" | null;
   /** min-failure-delay. Default: `2`. */
   get minFailureDelay(): number | null;
   /** modified-since-last-policy-sync. Default: `true`. */
   get modifiedSinceLastPolicySync(): string | null;
   /** ntlm-auth-name. */
-  get ntlmAuthName(): string | null;
+  get ntlmAuthName(): NtlmNtlmAuth | null;
+  /** The full path that `ntlmAuthName` gives, also if the load did not read the object. */
+  get ntlmAuthNameName(): string | null;
   /** oauth-profile. */
-  get oauthProfile(): string | null;
+  get oauthProfile(): ProfileOauth | null;
+  /** The full path that `oauthProfile` gives, also if the load did not read the object. */
+  get oauthProfileName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** persistent-cookie. Default: `false`. */
-  get persistentCookie(): string | null;
+  get persistentCookie(): boolean | null;
   /** primary-auth-service. */
   get primaryAuthService(): string | null;
   /** restrict-to-single-client-ip. Default: `false`. */
-  get restrictToSingleClientIp(): string | null;
+  get restrictToSingleClientIp(): boolean | null;
   /** scope. Default: `profile`. */
-  get scope(): string | null;
+  get scope():
+    | $kinds.Word<"profile" | "virtual-server" | "global" | "named" | "public">
+    | null;
   /** secure-cookie. Default: `true`. */
-  get secureCookie(): string | null;
+  get secureCookie(): boolean | null;
   /** sso-name. */
-  get ssoName(): string | null;
+  get ssoName(): ProfileAccessSsoNameTarget | null;
+  /** The full path that `ssoName` gives, also if the load did not read the object. */
+  get ssoNameName(): string | null;
   /** type. Default: `all`. */
-  get type(): string | null;
+  get type():
+    | $kinds.Word<
+      | "all"
+      | "identity-service"
+      | "ltm-apm"
+      | "oauth-resource-server"
+      | "rdg-rap"
+      | "ssl-vpn"
+      | "sso"
+      | "swg-explicit"
+      | "swg-transparent"
+      | "system-authentication"
+    >
+    | null;
   /** use-http-503-on-error. Default: `false`. */
-  get useHttp503OnError(): string | null;
+  get useHttp503OnError(): boolean | null;
   /** user-identity-method. Default: `http`. */
-  get userIdentityMethod(): string | null;
+  get userIdentityMethod(): $kinds.Word<"http" | "ip-address"> | null;
   /** domain-groups. */
   get domainGroups(): string | null;
   /** log-settings. */
@@ -4282,9 +5649,9 @@ export interface ProfileAccessFields {
   /** Maximum session timeout. Default: `604800`. */
   maxSessionTimeout?: number | bigint;
   /** accept-languages. */
-  acceptLanguages?: string;
+  acceptLanguages?: readonly string[];
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** customization-group. */
   customizationGroup?: $kinds.LinkInput<"apm/policy/customization-group">;
   /** default-language. */
@@ -4294,13 +5661,13 @@ export interface ProfileAccessFields {
   /** domain-cookie. */
   domainCookie?: string;
   /** domain-mode. Default: `single-domain`. */
-  domainMode?: string;
+  domainMode?: "single-domain" | "multi-domain";
   /** eps-group. */
   epsGroup?: $kinds.LinkInput<"apm/policy/customization-group">;
   /** errormap-group. */
   errormapGroup?: $kinds.LinkInput<"apm/policy/customization-group">;
   /** exchange-profile. */
-  exchangeProfile?: string;
+  exchangeProfile?: $kinds.LinkInput<"apm/profile/exchange">;
   /** framework-installation-group. */
   frameworkInstallationGroup?: $kinds.LinkInput<
     "apm/policy/customization-group"
@@ -4308,49 +5675,60 @@ export interface ProfileAccessFields {
   /** general-ui-group. */
   generalUiGroup?: $kinds.LinkInput<"apm/policy/customization-group">;
   /** generation-action. Default: `noop`. */
-  generationAction?: string;
+  generationAction?: $kinds.Word<"increment" | "noop">;
   /** httponly-cookie. Default: `false`. */
-  httponlyCookie?: string;
+  httponlyCookie?: boolean;
   /** logout-uri-include. */
-  logoutUriInclude?: string;
+  logoutUriInclude?: readonly string[];
   /** logout-uri-timeout. Default: `5`. */
   logoutUriTimeout?: number | bigint;
   /** max-concurrent-sessions. Default: `0`. */
-  maxConcurrentSessions?: number | bigint;
+  maxConcurrentSessions?: number | bigint | "none";
   /** max-concurrent-users. Default: `0`. */
-  maxConcurrentUsers?: number | bigint;
+  maxConcurrentUsers?: number | bigint | "none";
   /** max-failure-delay. Default: `5`. */
   maxFailureDelay?: number | bigint;
   /** max-in-progress-sessions. Default: `128`. */
-  maxInProgressSessions?: number | bigint;
+  maxInProgressSessions?: number | bigint | "none";
   /** min-failure-delay. Default: `2`. */
   minFailureDelay?: number | bigint;
   /** modified-since-last-policy-sync. Default: `true`. */
   modifiedSinceLastPolicySync?: string;
   /** ntlm-auth-name. */
-  ntlmAuthName?: string;
+  ntlmAuthName?: $kinds.LinkInput<"apm/ntlm/ntlm-auth">;
   /** oauth-profile. */
-  oauthProfile?: string;
+  oauthProfile?: $kinds.LinkInput<"apm/profile/oauth">;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** persistent-cookie. Default: `false`. */
-  persistentCookie?: string;
+  persistentCookie?: boolean;
   /** primary-auth-service. */
   primaryAuthService?: string;
   /** restrict-to-single-client-ip. Default: `false`. */
-  restrictToSingleClientIp?: string;
+  restrictToSingleClientIp?: boolean;
   /** scope. Default: `profile`. */
-  scope?: string;
+  scope?: "profile" | "virtual-server" | "global" | "named" | "public";
   /** secure-cookie. Default: `true`. */
-  secureCookie?: string;
+  secureCookie?: boolean;
   /** sso-name. */
-  ssoName?: string;
+  ssoName?: $kinds.LinkInput<ProfileAccessSsoNameTarget["kind"]>;
   /** type. Default: `all`. */
-  type?: string;
+  type?: $kinds.Word<
+    | "all"
+    | "identity-service"
+    | "ltm-apm"
+    | "oauth-resource-server"
+    | "rdg-rap"
+    | "ssl-vpn"
+    | "sso"
+    | "swg-explicit"
+    | "swg-transparent"
+    | "system-authentication"
+  >;
   /** use-http-503-on-error. Default: `false`. */
-  useHttp503OnError?: string;
+  useHttp503OnError?: boolean;
   /** user-identity-method. Default: `http`. */
-  userIdentityMethod?: string;
+  userIdentityMethod?: $kinds.Word<"http" | "ip-address">;
   /** domain-groups. */
   domainGroups?: string;
   /** log-settings. */
@@ -4395,9 +5773,11 @@ export class ProfileConnectivity extends $kinds.KindObject<
   static readonly KIND: "apm/profile/connectivity";
   static readonly ACCESS: "read";
   /** adaptive-compression. Default: `enabled`. */
-  get adaptiveCompression(): string | null;
+  get adaptiveCompression(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** citrix-client-bundle. Default: `default-citrix-client-bundle`. */
   get citrixClientBundle(): ResourceRemoteDesktopCitrixClientBundle | null;
   /** The full path that `citrixClientBundle` gives, also if the load did not read the object. */
@@ -4405,7 +5785,7 @@ export class ProfileConnectivity extends $kinds.KindObject<
   /** compress-buffer-size. Default: `4096`. */
   get compressBufferSize(): number | null;
   /** compress-cpu-saver. Default: `true`. */
-  get compressCpuSaver(): string | null;
+  get compressCpuSaver(): boolean | null;
   /** compress-cpu-saver-high. Default: `90`. */
   get compressCpuSaverHigh(): number | null;
   /** compress-cpu-saver-low. Default: `75`. */
@@ -4417,17 +5797,21 @@ export class ProfileConnectivity extends $kinds.KindObject<
   /** compress-gzip-window-size. Default: `16384`. */
   get compressGzipWindowSize(): number | null;
   /** compress-ingress. Default: `false`. */
-  get compressIngress(): string | null;
+  get compressIngress(): boolean | null;
   /** compress-preferred-method. Default: `zlib`. */
   get compressPreferredMethod(): string | null;
   /** compression. Default: `enabled`. */
-  get compression(): string | null;
+  get compression(): boolean | null;
   /** compression-codecs. */
   get compressionCodecs(): readonly string[] | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileConnectivity | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** deflate-compression-level. Default: `1`. */
   get deflateCompressionLevel(): number | null;
   /** description. */
@@ -4435,17 +5819,23 @@ export class ProfileConnectivity extends $kinds.KindObject<
   /** fec-name. */
   get fecName(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** tunnel-name. */
-  get tunnelName(): string | null;
+  get tunnelName(): $net.TunnelsTunnel | null;
+  /** The full path that `tunnelName` gives, also if the load did not read the object. */
+  get tunnelNameName(): string | null;
   /** client-policy. */
   get clientPolicy(): string | null;
   /** allow-tls-fallback. */
   get allowTlsFallback(): string | null;
   /** apm-clients-log-level. */
   get apmClientsLogLevel(): string | null;
+  /** from. */
+  get from(): string | null;
   /** vpn-profile-type. */
   get vpnProfileType(): string | null;
 }
@@ -4475,9 +5865,13 @@ export class ProfileEca extends $kinds.KindObject<
   static readonly KIND: "apm/profile/eca";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -4491,45 +5885,73 @@ export class ProfileExchange extends $kinds.KindObject<
   static readonly KIND: "apm/profile/exchange";
   static readonly ACCESS: "read";
   /** active-sync-auth-type. Default: `basic`. */
-  get activeSyncAuthType(): string | null;
+  get activeSyncAuthType(): $kinds.Word<"basic" | "ntlm" | "basic-ntlm"> | null;
   /** active-sync-sso-config. */
-  get activeSyncSsoConfig(): string | null;
+  get activeSyncSsoConfig(): ProfileExchangeActiveSyncSsoConfigTarget | null;
+  /** The full path that `activeSyncSsoConfig` gives, also if the load did not read the object. */
+  get activeSyncSsoConfigName(): string | null;
   /** active-sync-url. */
   get activeSyncUrl(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auto-discover-auth-type. Default: `basic`. */
-  get autoDiscoverAuthType(): string | null;
+  get autoDiscoverAuthType():
+    | $kinds.Word<"basic" | "ntlm" | "basic-ntlm">
+    | null;
   /** auto-discover-sso-config. */
-  get autoDiscoverSsoConfig(): string | null;
+  get autoDiscoverSsoConfig():
+    | ProfileExchangeAutoDiscoverSsoConfigTarget
+    | null;
+  /** The full path that `autoDiscoverSsoConfig` gives, also if the load did not read the object. */
+  get autoDiscoverSsoConfigName(): string | null;
   /** auto-discover-url. */
   get autoDiscoverUrl(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileExchange | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** ntlm-auth-name. */
-  get ntlmAuthName(): string | null;
+  get ntlmAuthName(): NtlmNtlmAuth | null;
+  /** The full path that `ntlmAuthName` gives, also if the load did not read the object. */
+  get ntlmAuthNameName(): string | null;
   /** offline-address-book-auth-type. Default: `basic`. */
-  get offlineAddressBookAuthType(): string | null;
+  get offlineAddressBookAuthType():
+    | $kinds.Word<"basic" | "ntlm" | "basic-ntlm">
+    | null;
   /** offline-address-book-sso-config. */
-  get offlineAddressBookSsoConfig(): string | null;
+  get offlineAddressBookSsoConfig():
+    | ProfileExchangeOfflineAddressBookSsoConfigTarget
+    | null;
+  /** The full path that `offlineAddressBookSsoConfig` gives, also if the load did not read the object. */
+  get offlineAddressBookSsoConfigName(): string | null;
   /** offline-address-book-url. */
   get offlineAddressBookUrl(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rpc-over-http-auth-type. Default: `basic`. */
-  get rpcOverHttpAuthType(): string | null;
+  get rpcOverHttpAuthType():
+    | $kinds.Word<"basic" | "ntlm" | "basic-ntlm">
+    | null;
   /** rpc-over-http-sso-config. */
-  get rpcOverHttpSsoConfig(): string | null;
+  get rpcOverHttpSsoConfig(): ProfileExchangeRpcOverHttpSsoConfigTarget | null;
+  /** The full path that `rpcOverHttpSsoConfig` gives, also if the load did not read the object. */
+  get rpcOverHttpSsoConfigName(): string | null;
   /** rpc-over-http-url. */
   get rpcOverHttpUrl(): string | null;
   /** user-agent-pattern-for-utf8. */
   get userAgentPatternForUtf8(): string | null;
   /** web-service-auth-type. Default: `basic`. */
-  get webServiceAuthType(): string | null;
+  get webServiceAuthType(): $kinds.Word<"basic" | "ntlm" | "basic-ntlm"> | null;
   /** web-service-sso-config. */
-  get webServiceSsoConfig(): string | null;
+  get webServiceSsoConfig(): ProfileExchangeWebServiceSsoConfigTarget | null;
+  /** The full path that `webServiceSsoConfig` gives, also if the load did not read the object. */
+  get webServiceSsoConfigName(): string | null;
   /** web-service-url. */
   get webServiceUrl(): string | null;
 }
@@ -4547,7 +5969,9 @@ export class ProfileOauth extends $kinds.KindObject<
   /** access-token-lifetime. Default: `5`. */
   get accessTokenLifetime(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auth-code-lifetime. Default: `5`. */
   get authCodeLifetime(): number | null;
   /** auth-url. Default: `/f5-oauth2/v1/authorize`. */
@@ -4557,11 +5981,15 @@ export class ProfileOauth extends $kinds.KindObject<
   /** The full path that `dbInstance` gives, also if the load did not read the object. */
   get dbInstanceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileOauth | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** generate-refresh-token. Default: `true`. */
-  get generateRefreshToken(): string | null;
+  get generateRefreshToken(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** per-user-token-limit. Default: `255`. */
   get perUserTokenLimit(): number | null;
   /** refresh-token-lifetime. Default: `480`. */
@@ -4569,9 +5997,9 @@ export class ProfileOauth extends $kinds.KindObject<
   /** refresh-token-usage-limit. Default: `64`. */
   get refreshTokenUsageLimit(): number | null;
   /** reuse-access-token. Default: `false`. */
-  get reuseAccessToken(): string | null;
+  get reuseAccessToken(): boolean | null;
   /** reuse-refresh-token. Default: `false`. */
-  get reuseRefreshToken(): string | null;
+  get reuseRefreshToken(): boolean | null;
   /** token-introspection-url. Default: `/f5-oauth2/v1/introspect`. */
   get tokenIntrospectionUrl(): string | null;
   /** token-issuance-url. Default: `/f5-oauth2/v1/token`. */
@@ -4583,7 +6011,11 @@ export class ProfileOauth extends $kinds.KindObject<
   /** resource-servers. */
   get resourceServers(): $kinds.Links<OauthOauthResourceServer>;
   /** allow-plain-code-challenge. */
-  get allowPlainCodeChallenge(): string | null;
+  get allowPlainCodeChallenge():
+    | $kinds.Word<"enalbed" | "disabled" | "enabled">
+    | null;
+  /** audience. */
+  get audience(): readonly string[] | null;
   /** client-registration-url. */
   get clientRegistrationUrl(): string | null;
   /** dynamic-client-auth-type-cert. */
@@ -4606,8 +6038,14 @@ export class ProfileOauth extends $kinds.KindObject<
   get idTokenClaims(): $kinds.Parts<ProfileOauthIdTokenClaim>;
   /** id-token-lifetime. */
   get idTokenLifetime(): number | null;
+  /** id-token-primary-key. */
+  get idTokenPrimaryKey(): OauthJwkConfig | null;
+  /** The full path that `idTokenPrimaryKey` gives, also if the load did not read the object. */
+  get idTokenPrimaryKeyName(): string | null;
   /** ignore-expired-cert. */
-  get ignoreExpiredCert(): string | null;
+  get ignoreExpiredCert(): boolean | null;
+  /** issuer. */
+  get issuer(): string | null;
   /** jwks-url. */
   get jwksUrl(): string | null;
   /** jwt-access-token-claims. */
@@ -4615,7 +6053,13 @@ export class ProfileOauth extends $kinds.KindObject<
   /** jwt-access-token-lifetime. */
   get jwtAccessTokenLifetime(): number | null;
   /** jwt-ec-signature-format. */
-  get jwtEcSignatureFormat(): string | null;
+  get jwtEcSignatureFormat(): $kinds.Word<"binary" | "der"> | null;
+  /**
+   * jwt-refresh-token-enc-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get jwtRefreshTokenEncKey(): never;
   /** jwt-refresh-token-lifetime. */
   get jwtRefreshTokenLifetime(): number | null;
   /** jwt-type. */
@@ -4623,15 +6067,27 @@ export class ProfileOauth extends $kinds.KindObject<
   /** openid-cfg-url. */
   get openidCfgUrl(): string | null;
   /** openid-connect. */
-  get openidConnect(): string | null;
+  get openidConnect(): boolean | null;
+  /** primary-key. */
+  get primaryKey(): OauthJwkConfig | null;
+  /** The full path that `primaryKey` gives, also if the load did not read the object. */
+  get primaryKeyName(): string | null;
   /** require-pkce. */
-  get requirePkce(): string | null;
+  get requirePkce(): boolean | null;
   /** rotation-keys. */
   get rotationKeys(): $kinds.Parts<ProfileOauthRotationKey>;
   /** subject. */
   get subject(): string | null;
+  /** trusted-ca-bundle. */
+  get trustedCaBundle(): $sys.FileSslCert | null;
+  /** The full path that `trustedCaBundle` gives, also if the load did not read the object. */
+  get trustedCaBundleName(): string | null;
   /** userinfo-claims. */
   get userinfoClaims(): $kinds.Parts<ProfileOauthUserinfoClaim>;
+  /** userinfo-primary-key. */
+  get userinfoPrimaryKey(): OauthJwkConfig | null;
+  /** The full path that `userinfoPrimaryKey` gives, also if the load did not read the object. */
+  get userinfoPrimaryKeyName(): string | null;
   /** userinfo-url. */
   get userinfoUrl(): string | null;
 }
@@ -4755,9 +6211,13 @@ export class ProfileOauthplugin extends $kinds.KindObject<
   static readonly KIND: "apm/profile/oauthplugin";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -4771,13 +6231,19 @@ export class ProfilePingAccess extends $kinds.KindObject<
   static readonly KIND: "apm/profile/ping-access";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** ping-access-properties. */
   get pingAccessProperties(): string | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** serverssl-profile. */
   get serversslProfile(): string | null;
   /** use-https. Default: `true`. */
@@ -4795,13 +6261,19 @@ export class ProfileRemoteDesktop extends $kinds.KindObject<
   static readonly KIND: "apm/profile/remote-desktop";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileRemoteDesktop | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** location-specific. Default: `false`. */
   get locationSpecific(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -4815,17 +6287,25 @@ export class ProfileVdi extends $kinds.KindObject<
   static readonly KIND: "apm/profile/vdi";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** citrix-storefront-replacement. Default: `disabled`. */
-  get citrixStorefrontReplacement(): string | null;
+  get citrixStorefrontReplacement(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileVdi | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** msrdp-ntlm-auth-name. */
-  get msrdpNtlmAuthName(): string | null;
+  get msrdpNtlmAuthName(): NtlmNtlmAuth | null;
+  /** The full path that `msrdpNtlmAuthName` gives, also if the load did not read the object. */
+  get msrdpNtlmAuthNameName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** vmware-view-udp-transport. */
   get vmwareViewUdpTransport(): string | null;
 }
@@ -4841,21 +6321,33 @@ export class ProfileVmwareView extends $kinds.KindObject<
   static readonly KIND: "apm/profile/vmware-view";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
  * apm/profile/webssh.
  *
- * Kind `apm/profile/webssh`. Access: refer.
+ * Kind `apm/profile/webssh`. Access: read.
  */
 export class ProfileWebssh extends $kinds.KindObject<
   "apm/profile/webssh"
 > {
   static readonly KIND: "apm/profile/webssh";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** defaults-from. */
+  get defaultsFrom(): ProfileWebssh | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
 }
 
 /**
@@ -4869,11 +6361,15 @@ export class ReportCustomReport extends $kinds.KindObject<
   static readonly KIND: "apm/report/custom-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** constraints. */
-  get constraints(): string | null;
+  get constraints(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -4889,7 +6385,9 @@ export class ReportCustomReportField extends $kinds.KindObject<
   /** alias. */
   get alias(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** field-id. */
   get fieldId(): number | null;
   /** field-position. */
@@ -4897,11 +6395,15 @@ export class ReportCustomReportField extends $kinds.KindObject<
   /** tm-name. */
   get tmName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** report-name. */
-  get reportName(): string | null;
+  get reportName(): ReportCustomReport | null;
+  /** The full path that `reportName` gives, also if the load did not read the object. */
+  get reportNameName(): string | null;
   /** sort-direction. Default: `unsorted`. */
-  get sortDirection(): string | null;
+  get sortDirection(): $kinds.Word<"asc" | "desc" | "unsorted"> | null;
   /** sort-order. Default: `0`. */
   get sortOrder(): number | null;
 }
@@ -4917,9 +6419,13 @@ export class ReportDefaultReport extends $kinds.KindObject<
   static readonly KIND: "apm/report/default-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** report-name. */
   get reportName(): string | null;
   /** user. */
@@ -4937,9 +6443,13 @@ export class ReportFavoriteReport extends $kinds.KindObject<
   static readonly KIND: "apm/report/favorite-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** report-name. */
   get reportName(): string | null;
   /** report-type. Default: `builtin`. */
@@ -4960,9 +6470,15 @@ export class ResourceAddressSpace extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/address-space";
   static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** cfg-uri. */
+  get cfgUri(): string | null;
   /** description. */
   get description(): string | null;
-  /** discovery-interval. */
+  /** discovery-interval. Default: `0`. */
   get discoveryInterval(): number | null;
   /** dns. */
   get dns(): readonly string[] | null;
@@ -4972,9 +6488,13 @@ export class ResourceAddressSpace extends $kinds.KindObject<
   get ipv6(): readonly string[] | null;
   /** last-discovery-time. */
   get lastDiscoveryTime(): string | null;
-  /** max-response-size. */
+  /** max-response-size. Default: `131072`. */
   get maxResponseSize(): number | null;
-  /** type. */
+  /** trusted-ca-bundle. */
+  get trustedCaBundle(): $sys.FileSslCert | null;
+  /** The full path that `trustedCaBundle` gives, also if the load did not read the object. */
+  get trustedCaBundleName(): string | null;
+  /** type. Default: `custom`. */
   get type(): string | null;
 }
 
@@ -4991,9 +6511,11 @@ export class ResourceAppTunnel extends $kinds.KindObject<
   /** acl-order. Default: `0`. */
   get aclOrder(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** application-launch-warning. Default: `true`. */
-  get applicationLaunchWarning(): string | null;
+  get applicationLaunchWarning(): boolean | null;
   /** customization-group. */
   get customizationGroup(): string | null;
   /** description. */
@@ -5001,11 +6523,21 @@ export class ResourceAppTunnel extends $kinds.KindObject<
   /** java-tunnel. Default: `false`. */
   get javaTunnel(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. Default: `app-tunnel`. */
-  get type(): string | null;
+  get type():
+    | $kinds.Word<
+      | "app-tunnel"
+      | "last"
+      | "network-access"
+      | "remote-desktop"
+      | "web-application"
+    >
+    | null;
   /** apps. */
   get apps(): string | null;
 }
@@ -5033,7 +6565,9 @@ export class ResourceClientRateClass extends $kinds.KindObject<
   static readonly KIND: "apm/resource/client-rate-class";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** burst. Default: `0`. */
   get burst(): number | null;
   /** ceiling. Default: `0`. */
@@ -5043,15 +6577,19 @@ export class ResourceClientRateClass extends $kinds.KindObject<
   /** dscp. Default: `-1`. */
   get dscp(): number | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** mode. Default: `borrow`. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"borrow" | "discard" | "shape"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rate. */
   get rate(): number | null;
   /** type. Default: `best-effort`. */
-  get type(): string | null;
+  get type():
+    | $kinds.Word<"best-effort" | "controlled-load" | "guaranteed">
+    | null;
 }
 
 /**
@@ -5065,11 +6603,15 @@ export class ResourceClientTrafficClassifier extends $kinds.KindObject<
   static readonly KIND: "apm/resource/client-traffic-classifier";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** entries. */
   get entries(): string | null;
 }
@@ -5077,13 +6619,35 @@ export class ResourceClientTrafficClassifier extends $kinds.KindObject<
 /**
  * apm/resource/client-traffic-classifier/entries.
  *
- * Kind `apm/resource/client-traffic-classifier/entries`. Access: refer.
+ * Kind `apm/resource/client-traffic-classifier/entries`. Access: read.
  */
 export class ResourceClientTrafficClassifierEntry extends $kinds.KindObject<
   "apm/resource/client-traffic-classifier/entries"
 > {
   static readonly KIND: "apm/resource/client-traffic-classifier/entries";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** client-rate-class. */
+  get clientRateClass(): ResourceClientRateClass | null;
+  /** The full path that `clientRateClass` gives, also if the load did not read the object. */
+  get clientRateClassName(): string | null;
+  /** dst-ip. */
+  get dstIp(): string | null;
+  /** dst-mask. */
+  get dstMask(): number | "none" | null;
+  /** dst-port. */
+  get dstPort(): number | "none" | null;
+  /** protocol. */
+  get protocol(): number | "none" | null;
+  /** src-ip. */
+  get srcIp(): string | null;
+  /** src-mask. */
+  get srcMask(): number | "none" | null;
+  /** src-port. */
+  get srcPort(): number | "none" | null;
 }
 
 /**
@@ -5097,13 +6661,17 @@ export class ResourceIpv6Leasepool extends $kinds.KindObject<
   static readonly KIND: "apm/resource/ipv6-leasepool";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -5117,13 +6685,17 @@ export class ResourceLeasepool extends $kinds.KindObject<
   static readonly KIND: "apm/resource/leasepool";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -5137,137 +6709,169 @@ export class ResourceNetworkAccess extends $kinds.KindObject<
   static readonly KIND: "apm/resource/network-access";
   static readonly ACCESS: "read";
   /** address-space-dhcp-requests-excluded. Default: `true`. */
-  get addressSpaceDhcpRequestsExcluded(): string | null;
+  get addressSpaceDhcpRequestsExcluded(): boolean | null;
   /** address-space-exclude-dns-name. */
-  get addressSpaceExcludeDnsName(): string | null;
+  get addressSpaceExcludeDnsName(): readonly string[] | null;
   /** address-space-exclude-subnet. */
-  get addressSpaceExcludeSubnet(): string | null;
+  get addressSpaceExcludeSubnet(): readonly string[] | null;
   /** address-space-include-dns-name. */
-  get addressSpaceIncludeDnsName(): string | null;
+  get addressSpaceIncludeDnsName(): readonly string[] | null;
   /** address-space-include-subnet. */
-  get addressSpaceIncludeSubnet(): string | null;
+  get addressSpaceIncludeSubnet(): readonly string[] | null;
   /** address-space-loc-dns-servers-excluded. Default: `false`. */
-  get addressSpaceLocDnsServersExcluded(): string | null;
+  get addressSpaceLocDnsServersExcluded(): boolean | null;
   /** address-space-local-subnets-excluded. Default: `false`. */
-  get addressSpaceLocalSubnetsExcluded(): string | null;
+  get addressSpaceLocalSubnetsExcluded(): boolean | null;
   /** address-space-protect. Default: `false`. */
-  get addressSpaceProtect(): string | null;
+  get addressSpaceProtect(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** application-launch. */
-  get applicationLaunch(): string | null;
+  get applicationLaunch(): readonly string[] | null;
   /** application-launch-warning. Default: `true`. */
-  get applicationLaunchWarning(): string | null;
+  get applicationLaunchWarning(): boolean | null;
   /** auto-launch. Default: `false`. */
-  get autoLaunch(): string | null;
+  get autoLaunch(): boolean | null;
   /** client-interface-speed. Default: `100000000`. */
-  get clientInterfaceSpeed(): number | null;
+  get clientInterfaceSpeed(): number | "none" | null;
   /** client-ip-filter-engine. Default: `false`. */
-  get clientIpFilterEngine(): string | null;
+  get clientIpFilterEngine(): boolean | null;
   /** client-power-management. Default: `ignore`. */
-  get clientPowerManagement(): string | null;
+  get clientPowerManagement():
+    | $kinds.Word<"ignore" | "prevent" | "terminate">
+    | null;
   /** client-proxy. Default: `false`. */
-  get clientProxy(): string | null;
+  get clientProxy(): boolean | null;
   /** client-proxy-address. */
-  get clientProxyAddress(): string | null;
+  get clientProxyAddress(): $kinds.Word<"any6"> | null;
   /** client-proxy-enforce-subnets. Default: `true`. */
-  get clientProxyEnforceSubnets(): string | null;
+  get clientProxyEnforceSubnets(): boolean | null;
   /** client-proxy-exclusion-list. */
-  get clientProxyExclusionList(): string | null;
+  get clientProxyExclusionList(): readonly string[] | null;
   /** client-proxy-ignore-auto-config-error. Default: `false`. */
-  get clientProxyIgnoreAutoConfigError(): string | null;
+  get clientProxyIgnoreAutoConfigError(): boolean | null;
   /** client-proxy-local-bypass. Default: `false`. */
-  get clientProxyLocalBypass(): string | null;
+  get clientProxyLocalBypass(): boolean | null;
   /** client-proxy-port. */
-  get clientProxyPort(): number | null;
+  get clientProxyPort(): number | "none" | null;
   /** client-proxy-script. */
   get clientProxyScript(): string | null;
   /** client-proxy-use-http-pac. Default: `false`. */
-  get clientProxyUseHttpPac(): string | null;
+  get clientProxyUseHttpPac(): boolean | null;
   /** client-proxy-use-local-proxy. Default: `false`. */
-  get clientProxyUseLocalProxy(): string | null;
+  get clientProxyUseLocalProxy(): boolean | null;
   /** client-traffic-classifier. */
-  get clientTrafficClassifier(): string | null;
+  get clientTrafficClassifier(): ResourceClientTrafficClassifier | null;
+  /** The full path that `clientTrafficClassifier` gives, also if the load did not read the object. */
+  get clientTrafficClassifierName(): string | null;
   /** client-tray-icon. Default: `true`. */
   get clientTrayIcon(): string | null;
   /** compression. Default: `none`. */
-  get compression(): string | null;
+  get compression(): $kinds.Word<"gzip"> | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** description. */
   get description(): string | null;
   /** dns-enforce-search-order. Default: `true`. */
   get dnsEnforceSearchOrder(): string | null;
   /** dns-primary. */
-  get dnsPrimary(): string | null;
+  get dnsPrimary(): $kinds.Word<"any6"> | null;
   /** dns-register-connection. */
   get dnsRegisterConnection(): string | null;
   /** dns-secondary. */
-  get dnsSecondary(): string | null;
+  get dnsSecondary(): $kinds.Word<"any6"> | null;
   /** dns-suffix. */
   get dnsSuffix(): string | null;
   /** dns-use-dns-suffix-for-registration. */
   get dnsUseDnsSuffixForRegistration(): string | null;
   /** drive-mapping. */
-  get driveMapping(): string | null;
+  get driveMapping(): readonly string[] | null;
   /** dtls. Default: `false`. */
-  get dtls(): string | null;
+  get dtls(): boolean | null;
   /** dtls-port. Default: `4433`. */
-  get dtlsPort(): number | null;
+  get dtlsPort(): number | "none" | null;
   /** execute-logoff-scripts. Default: `false`. */
-  get executeLogoffScripts(): string | null;
+  get executeLogoffScripts(): boolean | null;
   /** idle-timeout-threshold. Default: `0`. */
-  get idleTimeoutThreshold(): number | null;
+  get idleTimeoutThreshold(): number | "none" | null;
   /** idle-timeout-window. Default: `0`. */
-  get idleTimeoutWindow(): number | null;
+  get idleTimeoutWindow(): number | "none" | null;
   /** ipv6-address-space-exclude-subnet. */
-  get ipv6AddressSpaceExcludeSubnet(): string | null;
+  get ipv6AddressSpaceExcludeSubnet(): readonly string[] | null;
   /** ipv6-address-space-include-subnet. */
-  get ipv6AddressSpaceIncludeSubnet(): string | null;
+  get ipv6AddressSpaceIncludeSubnet(): readonly string[] | null;
   /** ipv6-dns-primary. */
-  get ipv6DnsPrimary(): string | null;
+  get ipv6DnsPrimary(): $kinds.Word<"any6"> | null;
   /** ipv6-dns-secondary. */
-  get ipv6DnsSecondary(): string | null;
+  get ipv6DnsSecondary(): $kinds.Word<"any6"> | null;
   /** ipv6-leasepool-name. */
-  get ipv6LeasepoolName(): string | null;
+  get ipv6LeasepoolName(): ResourceIpv6Leasepool | null;
+  /** The full path that `ipv6LeasepoolName` gives, also if the load did not read the object. */
+  get ipv6LeasepoolNameName(): string | null;
   /** leasepool-name. */
-  get leasepoolName(): string | null;
+  get leasepoolName(): ResourceLeasepool | null;
+  /** The full path that `leasepoolName` gives, also if the load did not read the object. */
+  get leasepoolNameName(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** microsoft-network-client. Default: `true`. */
-  get microsoftNetworkClient(): string | null;
+  get microsoftNetworkClient(): boolean | null;
   /** microsoft-network-server. Default: `false`. */
-  get microsoftNetworkServer(): string | null;
+  get microsoftNetworkServer(): boolean | null;
   /** network-tunnel. Default: `enabled`. */
-  get networkTunnel(): string | null;
+  get networkTunnel(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** preserve-source-port-strict. Default: `none`. */
   get preserveSourcePortStrict(): string | null;
   /** provide-client-cert. Default: `true`. */
-  get provideClientCert(): string | null;
+  get provideClientCert(): boolean | null;
   /** proxy-arp. Default: `false`. */
-  get proxyArp(): string | null;
+  get proxyArp(): boolean | null;
   /** snat. Default: `automap`. */
   get snat(): string | null;
   /** snatpool. */
-  get snatpool(): string | null;
+  get snatpool(): $ltm.Snatpool | null;
+  /** The full path that `snatpool` gives, also if the load did not read the object. */
+  get snatpoolName(): string | null;
   /** split-tunneling. Default: `false`. */
-  get splitTunneling(): string | null;
+  get splitTunneling(): boolean | null;
   /** static-host. */
-  get staticHost(): string | null;
+  get staticHost(): readonly string[] | null;
   /** supported-ip-version. Default: `ipv4`. */
-  get supportedIpVersion(): string | null;
+  get supportedIpVersion(): $kinds.Word<"ipv4" | "ipv4-ipv6"> | null;
   /** sync-with-active-directory. Default: `false`. */
-  get syncWithActiveDirectory(): string | null;
+  get syncWithActiveDirectory(): boolean | null;
   /** type. Default: `network-access`. */
-  get type(): string | null;
+  get type():
+    | $kinds.Word<
+      | "app-tunnel"
+      | "last"
+      | "network-access"
+      | "remote-desktop"
+      | "web-application"
+    >
+    | null;
   /** wins-primary. */
-  get winsPrimary(): string | null;
+  get winsPrimary(): $kinds.Word<"any6"> | null;
   /** wins-secondary. */
-  get winsSecondary(): string | null;
+  get winsSecondary(): $kinds.Word<"any6"> | null;
   /** optimized-app. */
   get optimizedApp(): string | null;
+  /** address-space-exclude. */
+  get addressSpaceExclude(): $kinds.Parts<
+    ResourceNetworkAccessAddressSpaceExclude
+  >;
+  /** address-space-include. */
+  get addressSpaceInclude(): $kinds.Parts<
+    ResourceNetworkAccessAddressSpaceInclude
+  >;
 }
 
 /**
@@ -5280,6 +6884,8 @@ export class ResourceNetworkAccessAddressSpaceExclude extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/network-access/address-space-exclude";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): ResourceNetworkAccess;
 }
 
 /**
@@ -5292,6 +6898,8 @@ export class ResourceNetworkAccessAddressSpaceInclude extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/network-access/address-space-include";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): ResourceNetworkAccess;
 }
 
 /**
@@ -5319,49 +6927,57 @@ export class ResourcePortalAccess extends $kinds.KindObject<
   /** acl-order. Default: `0`. */
   get aclOrder(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** application-uri. */
   get applicationUri(): string | null;
   /** css-patching. Default: `true`. */
-  get cssPatching(): string | null;
+  get cssPatching(): boolean | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** description. */
   get description(): string | null;
   /** flash-patching. Default: `true`. */
-  get flashPatching(): string | null;
+  get flashPatching(): boolean | null;
   /** host-replace-string. */
   get hostReplaceString(): string | null;
   /** host-search-strings. */
   get hostSearchStrings(): string | null;
   /** html-patching. Default: `true`. */
-  get htmlPatching(): string | null;
+  get htmlPatching(): boolean | null;
   /** java-patching. Default: `false`. */
   get javaPatching(): string | null;
   /** javascript-patching. Default: `true`. */
-  get javascriptPatching(): string | null;
+  get javascriptPatching(): boolean | null;
   /** link-type. Default: `uri`. */
   get linkType(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** patching-type. Default: `full-patch`. */
-  get patchingType(): string | null;
+  get patchingType(): $kinds.Word<"full-patch" | "min-patch"> | null;
   /** path-match-case. Default: `true`. */
-  get pathMatchCase(): string | null;
+  get pathMatchCase(): boolean | null;
   /** proxy-host. */
   get proxyHost(): string | null;
   /** proxy-port. */
   get proxyPort(): number | null;
   /** publish-on-webtop. Default: `false`. */
-  get publishOnWebtop(): string | null;
+  get publishOnWebtop(): boolean | null;
   /** sandbox-file. */
   get sandboxFile(): string | null;
   /** scheme-patching. Default: `false`. */
-  get schemePatching(): string | null;
+  get schemePatching(): boolean | null;
   /** items. */
   get items(): string | null;
+  /** ephemeral-auth. Default: `false`. */
+  get ephemeralAuth(): string | null;
 }
 
 /**
@@ -5389,37 +7005,45 @@ export class ResourceRemoteDesktopCitrix extends $kinds.KindObject<
   /** acl-order. Default: `0`. */
   get aclOrder(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auto-launch. Default: `disabled`. */
   get autoLaunch(): string | null;
   /** auto-logon. Default: `disabled`. */
-  get autoLogon(): string | null;
+  get autoLogon(): boolean | null;
   /** broker-auth. Default: `password`. */
   get brokerAuth(): string | null;
   /** custom-parameters. */
   get customParameters(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** description. */
   get description(): string | null;
   /** domain-source. Default: `session.logon.last.domain`. */
-  get domainSource(): string | null;
+  get domainSource(): $kinds.Word<"session.logon.last.domain"> | null;
   /** enable-serverside-ssl. Default: `disabled`. */
-  get enableServersideSsl(): string | null;
+  get enableServersideSsl(): boolean | null;
   /** host. */
   get host(): string | null;
   /** ip. */
-  get ip(): string | null;
+  get ip(): $kinds.Word<"any6"> | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** log. Default: `none`. */
   get log(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** password-source. Default: `session.logon.last.password`. */
-  get passwordSource(): string | null;
+  get passwordSource(): $kinds.Word<"session.logon.last.password"> | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** port. */
   get port(): number | null;
   /** sso-config-name. */
@@ -5427,7 +7051,7 @@ export class ResourceRemoteDesktopCitrix extends $kinds.KindObject<
   /** terminal-type. Default: `none`. */
   get terminalType(): string | null;
   /** username-source. Default: `session.logon.last.username`. */
-  get usernameSource(): string | null;
+  get usernameSource(): $kinds.Word<"session.logon.last.username"> | null;
 }
 
 /**
@@ -5441,23 +7065,31 @@ export class ResourceRemoteDesktopCitrixClientBundle extends $kinds.KindObject<
   static readonly KIND: "apm/resource/remote-desktop/citrix-client-bundle";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** download-url. Default: `receiver.citrix.com`. */
   get downloadUrl(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** sb-windows-package. */
   get sbWindowsPackage(): string | null;
   /** windows-download-url. */
   get windowsDownloadUrl(): string | null;
   /** windows-min-version. */
   get windowsMinVersion(): string | null;
+  /** packages. */
+  get packages(): string | null;
+  /** windows-package. */
+  get windowsPackage(): string | null;
 }
 
 /**
  * apm/resource/remote-desktop/citrix-client-package-file.
  *
- * Kind `apm/resource/remote-desktop/citrix-client-package-file`. Access: refer.
+ * Kind `apm/resource/remote-desktop/citrix-client-package-file`. Access: read.
  */
 export class ResourceRemoteDesktopCitrixClientPackageFile
   extends $kinds.KindObject<
@@ -5465,19 +7097,55 @@ export class ResourceRemoteDesktopCitrixClientPackageFile
   > {
   static readonly KIND:
     "apm/resource/remote-desktop/citrix-client-package-file";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** location-specific. */
+  get locationSpecific(): boolean | null;
+  /** original-file-name. */
+  get originalFileName(): string | null;
+  /** source-path. */
+  get sourcePath(): string | null;
 }
 
 /**
  * apm/resource/remote-desktop/quest.
  *
- * Kind `apm/resource/remote-desktop/quest`. Access: refer.
+ * Kind `apm/resource/remote-desktop/quest`. Access: read.
  */
 export class ResourceRemoteDesktopQuest extends $kinds.KindObject<
   "apm/resource/remote-desktop/quest"
 > {
   static readonly KIND: "apm/resource/remote-desktop/quest";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** auto-logon. */
+  get autoLogon(): boolean | null;
+  /** description. */
+  get description(): string | null;
+  /** domain-source. */
+  get domainSource(): $kinds.Word<"session.logon.last.domain"> | null;
+  /** enable-serverside-ssl. */
+  get enableServersideSsl(): boolean | null;
+  /** host. */
+  get host(): string | null;
+  /** ip. */
+  get ip(): string | null;
+  /** location-specific. */
+  get locationSpecific(): boolean | null;
+  /** pool. */
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** port. */
+  get port(): string | null;
+  /** username-source. */
+  get usernameSource(): $kinds.Word<"session.logon.last.username"> | null;
 }
 
 /**
@@ -5493,43 +7161,51 @@ export class ResourceRemoteDesktopRdp extends $kinds.KindObject<
   /** acl-order. Default: `0`. */
   get aclOrder(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** application. */
   get application(): string | null;
   /** auto-logon. Default: `disabled`. */
-  get autoLogon(): string | null;
+  get autoLogon(): boolean | null;
   /** color-depth. Default: `32-bit`. */
   get colorDepth(): string | null;
   /** custom-parameters. */
   get customParameters(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** description. */
   get description(): string | null;
   /** domain-source. Default: `session.logon.last.domain`. */
-  get domainSource(): string | null;
+  get domainSource(): $kinds.Word<"session.logon.last.domain"> | null;
   /** enable-serverside-ssl. Default: `disabled`. */
   get enableServersideSsl(): string | null;
   /** host. */
   get host(): string | null;
   /** ip. */
-  get ip(): string | null;
+  get ip(): $kinds.Word<"any6"> | null;
   /** java-client. Default: `disabled`. */
   get javaClient(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** log. Default: `none`. */
   get log(): string | null;
   /** native-client. Default: `disabled`. */
   get nativeClient(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** password-source. Default: `session.logon.last.password`. */
-  get passwordSource(): string | null;
+  get passwordSource(): $kinds.Word<"session.logon.last.password"> | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** port. */
-  get port(): number | null;
+  get port(): number | "none" | null;
   /** rdp-cache-bitmaps. Default: `true`. */
   get rdpCacheBitmaps(): string | null;
   /** rdp-plugins. */
@@ -5561,7 +7237,7 @@ export class ResourceRemoteDesktopRdp extends $kinds.KindObject<
   /** user-defined-dst. Default: `disabled`. */
   get userDefinedDst(): string | null;
   /** username-source. Default: `session.logon.last.username`. */
-  get usernameSource(): string | null;
+  get usernameSource(): $kinds.Word<"session.logon.last.username"> | null;
   /** window-height. Default: `600`. */
   get windowHeight(): number | null;
   /** window-percent-of-desktop. Default: `90`. */
@@ -5587,43 +7263,53 @@ export class ResourceRemoteDesktopVmwareView extends $kinds.KindObject<
   /** acl-order. Default: `0`. */
   get aclOrder(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auto-logon. Default: `disabled`. */
-  get autoLogon(): string | null;
+  get autoLogon(): boolean | null;
   /** broker-auth. Default: `password`. */
   get brokerAuth(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** description. */
   get description(): string | null;
   /** domain-source. Default: `session.logon.last.domain`. */
-  get domainSource(): string | null;
+  get domainSource(): $kinds.Word<"session.logon.last.domain"> | null;
   /** enable-serverside-ssl. Default: `disabled`. */
-  get enableServersideSsl(): string | null;
+  get enableServersideSsl(): boolean | null;
   /** host. */
   get host(): string | null;
   /** ip. */
-  get ip(): string | null;
+  get ip(): $kinds.Word<"any6"> | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** log. Default: `none`. */
   get log(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** password-source. Default: `session.logon.last.password`. */
-  get passwordSource(): string | null;
+  get passwordSource(): $kinds.Word<"session.logon.last.password"> | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** port. */
   get port(): number | null;
   /** sso-config-name. */
   get ssoConfigName(): string | null;
   /** sso-saml-resource. */
-  get ssoSamlResource(): string | null;
+  get ssoSamlResource(): SsoSamlResource | null;
+  /** The full path that `ssoSamlResource` gives, also if the load did not read the object. */
+  get ssoSamlResourceName(): string | null;
   /** terminal-type. Default: `none`. */
   get terminalType(): string | null;
   /** username-source. Default: `session.logon.last.username`. */
-  get usernameSource(): string | null;
+  get usernameSource(): $kinds.Word<"session.logon.last.username"> | null;
 }
 
 /**
@@ -5645,7 +7331,9 @@ export class ResourceSandbox extends $kinds.KindObject<
   /** max-size. Default: `0`. */
   get maxSize(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** files. */
   get files(): string | null;
 }
@@ -5653,25 +7341,59 @@ export class ResourceSandbox extends $kinds.KindObject<
 /**
  * apm/resource/sandbox/files.
  *
- * Kind `apm/resource/sandbox/files`. Access: refer.
+ * Kind `apm/resource/sandbox/files`. Access: read.
  */
 export class ResourceSandboxFile extends $kinds.KindObject<
   "apm/resource/sandbox/files"
 > {
   static readonly KIND: "apm/resource/sandbox/files";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** content-type. */
+  get contentType(): string | null;
+  /** file-type. */
+  get fileType():
+    | $kinds.Word<"citrix-bundle" | "customization" | "unknown">
+    | null;
+  /** filename. */
+  get filename(): string | null;
+  /** folder. */
+  get folder(): string | null;
+  /** local-path. */
+  get localPath(): string | null;
 }
 
 /**
  * apm/resource/webssh-resource.
  *
- * Kind `apm/resource/webssh-resource`. Access: refer.
+ * Kind `apm/resource/webssh-resource`. Access: read.
  */
 export class ResourceWebsshResource extends $kinds.KindObject<
   "apm/resource/webssh-resource"
 > {
   static readonly KIND: "apm/resource/webssh-resource";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** customization-group. */
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** host. */
+  get host(): string | null;
+  /** ip. Default: `any6`. */
+  get ip(): string | null;
+  /** location-specific. Default: `true`. */
+  get locationSpecific(): string | null;
+  /** port. Default: `0`. */
+  get port(): number | null;
+  /** pua-auth-name. */
+  get puaAuthName(): string | null;
+  /** publish-on-webtop. Default: `true`. */
+  get publishOnWebtop(): string | null;
 }
 
 /**
@@ -5685,9 +7407,13 @@ export class ResourceWebtop extends $kinds.KindObject<
   static readonly KIND: "apm/resource/webtop";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** description. */
   get description(): string | null;
   /** fallback-section-initial-state. Default: `expanded`. */
@@ -5695,11 +7421,13 @@ export class ResourceWebtop extends $kinds.KindObject<
   /** link-type. Default: `uri`. */
   get linkType(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** minimize-to-tray. Default: `true`. */
-  get minimizeToTray(): string | null;
+  get minimizeToTray(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** portal-access-start-uri. */
   get portalAccessStartUri(): string | null;
   /** sandbox-file. */
@@ -5709,9 +7437,11 @@ export class ResourceWebtop extends $kinds.KindObject<
   /** show-url-entry-field. Default: `true`. */
   get showUrlEntryField(): string | null;
   /** warn-when-closed. Default: `true`. */
-  get warnWhenClosed(): string | null;
+  get warnWhenClosed(): boolean | null;
   /** webtop-type. Default: `last`. */
-  get webtopType(): string | null;
+  get webtopType():
+    | $kinds.Word<"full" | "last" | "network-access" | "portal-access">
+    | null;
 }
 
 /**
@@ -5725,21 +7455,29 @@ export class ResourceWebtopLink extends $kinds.KindObject<
   static readonly KIND: "apm/resource/webtop-link";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** application-uri. */
   get applicationUri(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** description. */
   get description(): string | null;
   /** link-type. Default: `uri`. */
   get linkType(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** sandbox-file. */
   get sandboxFile(): string | null;
+  /** ephemeral-auth. Default: `false`. */
+  get ephemeralAuth(): string | null;
 }
 
 /**
@@ -5753,9 +7491,13 @@ export class ResourceWebtopSection extends $kinds.KindObject<
   static readonly KIND: "apm/resource/webtop-section";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** description. */
   get description(): string | null;
   /** display-order. Default: `0`. */
@@ -5763,7 +7505,9 @@ export class ResourceWebtopSection extends $kinds.KindObject<
   /** initial-state. Default: `expanded`. */
   get initialState(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** sort-resources. Default: `by-priority`. */
   get sortResources(): string | null;
 }
@@ -5779,13 +7523,17 @@ export class RiskClass extends $kinds.KindObject<
   static readonly KIND: "apm/risk-class";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** categories. */
   get categories(): number | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -5799,13 +7547,15 @@ export class SamlArtifactResolutionService extends $kinds.KindObject<
   static readonly KIND: "apm/saml/artifact-resolution-service";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** artifact-resolution-service-host. */
   get artifactResolutionServiceHost(): string | null;
   /** artifact-resolution-service-port. Default: `443`. */
   get artifactResolutionServicePort(): number | null;
   /** artifact-send-method. Default: `http-redirect`. */
-  get artifactSendMethod(): string | null;
+  get artifactSendMethod(): $kinds.Word<"http-post" | "http-redirect"> | null;
   /** artifact-validity. Default: `60`. */
   get artifactValidity(): number | null;
   /**
@@ -5819,39 +7569,67 @@ export class SamlArtifactResolutionService extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** virtual-server-name. */
-  get virtualServerName(): string | null;
+  get virtualServerName(): $ltm.Virtual | null;
+  /** The full path that `virtualServerName` gives, also if the load did not read the object. */
+  get virtualServerNameName(): string | null;
   /** want-artifact-resolution-rq-encrypted. Default: `false`. */
   get wantArtifactResolutionRqEncrypted(): string | null;
   /** want-artifact-resolution-rq-signed. Default: `true`. */
-  get wantArtifactResolutionRqSigned(): string | null;
+  get wantArtifactResolutionRqSigned(): boolean | null;
 }
 
 /**
  * apm/saml/attribute-consuming-service.
  *
- * Kind `apm/saml/attribute-consuming-service`. Access: refer.
+ * Kind `apm/saml/attribute-consuming-service`. Access: read.
  */
 export class SamlAttributeConsumingService extends $kinds.KindObject<
   "apm/saml/attribute-consuming-service"
 > {
   static readonly KIND: "apm/saml/attribute-consuming-service";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** attributes. */
+  get attributes(): $kinds.Parts<SamlAttributeConsumingServiceAttribute>;
+  /** service-description. */
+  get serviceDescription(): string | null;
+  /** service-name. */
+  get serviceName(): string | null;
 }
 
 /**
  * apm/saml/attribute-consuming-service/attributes.
  *
- * Kind `apm/saml/attribute-consuming-service/attributes`. Access: refer.
+ * Kind `apm/saml/attribute-consuming-service/attributes`. Access: read.
  */
 export class SamlAttributeConsumingServiceAttribute extends $kinds.KindObject<
   "apm/saml/attribute-consuming-service/attributes"
 > {
   static readonly KIND: "apm/saml/attribute-consuming-service/attributes";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): SamlAttributeConsumingService;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** attribute-name. */
+  get attributeName(): string | null;
+  /** friendly-name. */
+  get friendlyName(): string | null;
+  /** is-required. */
+  get isRequired(): string | null;
+  /** name-format. */
+  get nameFormat(): string | null;
 }
 
 /**
@@ -5865,11 +7643,15 @@ export class SamlAuthContextClassList extends $kinds.KindObject<
   static readonly KIND: "apm/saml/auth-context-class-list";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -5895,9 +7677,13 @@ export class SsoBasic extends $kinds.KindObject<
   static readonly KIND: "apm/sso/basic";
   static readonly ACCESS: "read";
   /** apm-log-config. */
-  get apmLogConfig(): string | null;
+  get apmLogConfig(): LogSetting | null;
+  /** The full path that `apmLogConfig` gives, also if the load did not read the object. */
+  get apmLogConfigName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** external-access-management. Default: `none`. */
   get externalAccessManagement(): string | null;
   /** location-specific. Default: `false`. */
@@ -5905,15 +7691,21 @@ export class SsoBasic extends $kinds.KindObject<
   /** method. Default: `none`. */
   get method(): string | null;
   /** oam-server. */
-  get oamServer(): string | null;
+  get oamServer(): AaaOam | null;
+  /** The full path that `oamServer` gives, also if the load did not read the object. */
+  get oamServerName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** password-source. Default: `session.sso.token.last.password`. */
-  get passwordSource(): string | null;
+  get passwordSource(): $kinds.Word<"session.sso.token.last.password"> | null;
   /** username-conversion. Default: `disabled`. */
-  get usernameConversion(): string | null;
+  get usernameConversion(): boolean | null;
   /** username-source. Default: `session.sso.token.last.username`. */
-  get usernameSource(): string | null;
+  get usernameSource(): $kinds.Word<"session.sso.token.last.username"> | null;
+  /** ephemeral-auth-auth-config. */
+  get ephemeralAuthAuthConfig(): string | null;
 }
 
 /**
@@ -5927,15 +7719,19 @@ export class SsoFormBased extends $kinds.KindObject<
   static readonly KIND: "apm/sso/form-based";
   static readonly ACCESS: "read";
   /** apm-log-config. */
-  get apmLogConfig(): string | null;
+  get apmLogConfig(): LogSetting | null;
+  /** The full path that `apmLogConfig` gives, also if the load did not read the object. */
+  get apmLogConfigName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** form-action. */
   get formAction(): string | null;
   /** form-field. */
   get formField(): string | null;
   /** form-method. Default: `post`. */
-  get formMethod(): string | null;
+  get formMethod(): $kinds.Word<"get" | "post"> | null;
   /**
    * form-password.
    *
@@ -5947,21 +7743,29 @@ export class SsoFormBased extends $kinds.KindObject<
   /** method. Default: `none`. */
   get method(): string | null;
   /** oam-server. */
-  get oamServer(): string | null;
+  get oamServer(): AaaOam | null;
+  /** The full path that `oamServer` gives, also if the load did not read the object. */
+  get oamServerName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** passthru. Default: `false`. */
   get passthru(): string | null;
   /** password-source. Default: `session.sso.token.last.password`. */
-  get passwordSource(): string | null;
+  get passwordSource(): $kinds.Word<"session.sso.token.last.password"> | null;
   /** start-uri. */
   get startUri(): string | null;
   /** success-match-type. Default: `none`. */
-  get successMatchType(): string | null;
+  get successMatchType(): $kinds.Word<"cookie" | "none" | "url"> | null;
   /** success-match-value. */
   get successMatchValue(): string | null;
   /** username-source. Default: `session.sso.token.last.username`. */
-  get usernameSource(): string | null;
+  get usernameSource(): $kinds.Word<"session.sso.token.last.username"> | null;
+  /** ephemeral-auth-auth-config. */
+  get ephemeralAuthAuthConfig(): string | null;
+  /** external-access-management. */
+  get externalAccessManagement(): $kinds.Word<"oam"> | null;
 }
 
 /**
@@ -5975,15 +7779,25 @@ export class SsoFormBasedv2 extends $kinds.KindObject<
   static readonly KIND: "apm/sso/form-basedv2";
   static readonly ACCESS: "read";
   /** apm-log-config. */
-  get apmLogConfig(): string | null;
+  get apmLogConfig(): LogSetting | null;
+  /** The full path that `apmLogConfig` gives, also if the load did not read the object. */
+  get apmLogConfigName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** log-level. Default: `notice`. */
-  get logLevel(): string | null;
+  get logLevel():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice" | "warn"
+    >
+    | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** passthrough-mode. Default: `false`. */
   get passthroughMode(): string | null;
   /** forms. */
@@ -5993,13 +7807,15 @@ export class SsoFormBasedv2 extends $kinds.KindObject<
 /**
  * apm/sso/form-basedv2/forms.
  *
- * Kind `apm/sso/form-basedv2/forms`. Access: refer.
+ * Kind `apm/sso/form-basedv2/forms`. Access: read.
  */
 export class SsoFormBasedv2Form extends $kinds.KindObject<
   "apm/sso/form-basedv2/forms"
 > {
   static readonly KIND: "apm/sso/form-basedv2/forms";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** request-value. */
+  get requestValue(): string | null;
 }
 
 /**
@@ -6021,29 +7837,37 @@ export class SsoKerberos extends $kinds.KindObject<
    */
   get accountPassword(): never;
   /** apm-log-config. */
-  get apmLogConfig(): string | null;
+  get apmLogConfig(): LogSetting | null;
+  /** The full path that `apmLogConfig` gives, also if the load did not read the object. */
+  get apmLogConfigName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** kdc. */
   get kdc(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** method. Default: `none`. */
   get method(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** realm. */
   get realm(): string | null;
   /** send-authorization. Default: `always`. */
-  get sendAuthorization(): string | null;
+  get sendAuthorization(): $kinds.Word<"401" | "always"> | null;
   /** spn-pattern. */
   get spnPattern(): string | null;
   /** ticket-lifetime. Default: `600`. */
-  get ticketLifetime(): number | null;
+  get ticketLifetime(): number | "none" | null;
   /** user-realm-source. Default: `session.logon.last.domain`. */
   get userRealmSource(): string | null;
   /** username-source. Default: `session.sso.token.last.username`. */
   get usernameSource(): string | null;
+  /** upn-support. Default: `disabled`. */
+  get upnSupport(): boolean | null;
 }
 
 /**
@@ -6057,29 +7881,37 @@ export class SsoNtlmv1 extends $kinds.KindObject<
   static readonly KIND: "apm/sso/ntlmv1";
   static readonly ACCESS: "read";
   /** apm-log-config. */
-  get apmLogConfig(): string | null;
+  get apmLogConfig(): LogSetting | null;
+  /** The full path that `apmLogConfig` gives, also if the load did not read the object. */
+  get apmLogConfigName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** domain-source. Default: `session.logon.last.domain`. */
-  get domainSource(): string | null;
+  get domainSource(): $kinds.Word<"session.logon.last.domain"> | null;
   /** external-access-management. Default: `none`. */
   get externalAccessManagement(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** method. Default: `none`. */
   get method(): string | null;
   /** ntlm-domain. */
   get ntlmDomain(): string | null;
   /** oam-server. */
-  get oamServer(): string | null;
+  get oamServer(): AaaOam | null;
+  /** The full path that `oamServer` gives, also if the load did not read the object. */
+  get oamServerName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** password-source. Default: `session.sso.token.last.password`. */
-  get passwordSource(): string | null;
+  get passwordSource(): $kinds.Word<"session.sso.token.last.password"> | null;
   /** username-conversion. Default: `disabled`. */
-  get usernameConversion(): string | null;
+  get usernameConversion(): boolean | null;
   /** username-source. Default: `session.sso.token.last.username`. */
-  get usernameSource(): string | null;
+  get usernameSource(): $kinds.Word<"session.sso.token.last.username"> | null;
 }
 
 /**
@@ -6093,29 +7925,37 @@ export class SsoNtlmv2 extends $kinds.KindObject<
   static readonly KIND: "apm/sso/ntlmv2";
   static readonly ACCESS: "read";
   /** apm-log-config. */
-  get apmLogConfig(): string | null;
+  get apmLogConfig(): LogSetting | null;
+  /** The full path that `apmLogConfig` gives, also if the load did not read the object. */
+  get apmLogConfigName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** domain-source. Default: `session.logon.last.domain`. */
-  get domainSource(): string | null;
+  get domainSource(): $kinds.Word<"session.logon.last.domain"> | null;
   /** external-access-management. Default: `none`. */
   get externalAccessManagement(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** method. Default: `none`. */
   get method(): string | null;
   /** ntlm-domain. */
   get ntlmDomain(): string | null;
   /** oam-server. */
-  get oamServer(): string | null;
+  get oamServer(): AaaOam | null;
+  /** The full path that `oamServer` gives, also if the load did not read the object. */
+  get oamServerName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** password-source. Default: `session.sso.token.last.password`. */
-  get passwordSource(): string | null;
+  get passwordSource(): $kinds.Word<"session.sso.token.last.password"> | null;
   /** username-conversion. Default: `disabled`. */
-  get usernameConversion(): string | null;
+  get usernameConversion(): boolean | null;
   /** username-source. Default: `session.sso.token.last.username`. */
-  get usernameSource(): string | null;
+  get usernameSource(): $kinds.Word<"session.sso.token.last.username"> | null;
 }
 
 /**
@@ -6129,15 +7969,55 @@ export class SsoOauthBearer extends $kinds.KindObject<
   static readonly KIND: "apm/sso/oauth-bearer";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** method. Default: `none`. */
   get method(): string | null;
   /** oauth-server. */
-  get oauthServer(): string | null;
+  get oauthServer(): AaaOauthServer | null;
+  /** The full path that `oauthServer` gives, also if the load did not read the object. */
+  get oauthServerName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** apm-log-config. */
+  get apmLogConfig(): string | null;
+  /** audience. */
+  get audience(): readonly string[] | null;
+  /** enable-token-cache. Default: `true`. */
+  get enableTokenCache(): string | null;
+  /** ignore-expired-cert. Default: `false`. */
+  get ignoreExpiredCert(): string | null;
+  /** issuer. */
+  get issuer(): string | null;
+  /** jwt-access-token-lifetime. Default: `5`. */
+  get jwtAccessTokenLifetime(): number | null;
+  /** jwt-provider-list. */
+  get jwtProviderList(): string | null;
+  /** jwt-type. Default: `jws`. */
+  get jwtType(): string | null;
+  /** scope. */
+  get scope(): string | null;
+  /** send-token-always. Default: `true`. */
+  get sendTokenAlways(): string | null;
+  /** send-token-on-400. Default: `false`. */
+  get sendTokenOn400(): string | null;
+  /** send-token-on-401. Default: `false`. */
+  get sendTokenOn401(): string | null;
+  /** send-token-on-403. Default: `false`. */
+  get sendTokenOn403(): string | null;
+  /** signing-key. */
+  get signingKey(): string | null;
+  /** subject. */
+  get subject(): string | null;
+  /** token-source. Default: `passthrough`. */
+  get tokenSource(): string | null;
+  /** token-validation-mode. Default: `external`. */
+  get tokenValidationMode(): string | null;
 }
 
 /**
@@ -6163,61 +8043,101 @@ export class SsoSaml extends $kinds.KindObject<
   static readonly KIND: "apm/sso/saml";
   static readonly ACCESS: "read";
   /** apm-log-config. */
-  get apmLogConfig(): string | null;
+  get apmLogConfig(): LogSetting | null;
+  /** The full path that `apmLogConfig` gives, also if the load did not read the object. */
+  get apmLogConfigName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** artifact-resolution-service-name. */
-  get artifactResolutionServiceName(): string | null;
+  get artifactResolutionServiceName(): SamlArtifactResolutionService | null;
+  /** The full path that `artifactResolutionServiceName` gives, also if the load did not read the object. */
+  get artifactResolutionServiceNameName(): string | null;
   /** assertion-validity. Default: `600`. */
   get assertionValidity(): number | null;
   /** attributes. */
-  get attributes(): string | null;
+  get attributes(): readonly string[] | null;
   /** auth-context-class-list. */
-  get authContextClassList(): string | null;
+  get authContextClassList(): SamlAuthContextClassList | null;
+  /** The full path that `authContextClassList` gives, also if the load did not read the object. */
+  get authContextClassListName(): string | null;
   /** auth-context-method. Default: `urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport`. */
   get authContextMethod(): string | null;
   /** description. */
   get description(): string | null;
   /** encrypt-subject. Default: `false`. */
-  get encryptSubject(): string | null;
+  get encryptSubject(): boolean | null;
   /** encryption-type-subject. Default: `aes128`. */
-  get encryptionTypeSubject(): string | null;
+  get encryptionTypeSubject():
+    | $kinds.Word<"aes128" | "aes192" | "aes256">
+    | null;
   /** entity-id. */
   get entityId(): string | null;
   /** export-metadata. */
-  get exportMetadata(): string | null;
+  get exportMetadata(): $kinds.Word<"no-signing" | "with-signing"> | null;
   /** idp-certificate. */
-  get idpCertificate(): string | null;
+  get idpCertificate(): $sys.FileSslCert | null;
+  /** The full path that `idpCertificate` gives, also if the load did not read the object. */
+  get idpCertificateName(): string | null;
   /** idp-host. */
   get idpHost(): string | null;
   /** idp-scheme. Default: `https`. */
-  get idpScheme(): string | null;
+  get idpScheme(): $kinds.Word<"http" | "https"> | null;
   /** idp-signkey. */
-  get idpSignkey(): string | null;
+  get idpSignkey(): $sys.FileSslKey | null;
+  /** The full path that `idpSignkey` gives, also if the load did not read the object. */
+  get idpSignkeyName(): string | null;
   /** key-transport-algorithm. Default: `rsa-oaep`. */
-  get keyTransportAlgorithm(): string | null;
+  get keyTransportAlgorithm(): $kinds.Word<"rsa-oaep" | "rsa-v1.5"> | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** log-level. Default: `notice`. */
-  get logLevel(): string | null;
+  get logLevel():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice" | "warn"
+    >
+    | null;
   /** metadata-cert. */
-  get metadataCert(): string | null;
+  get metadataCert(): $sys.FileSslCert | null;
+  /** The full path that `metadataCert` gives, also if the load did not read the object. */
+  get metadataCertName(): string | null;
   /** metadata-file. */
   get metadataFile(): string | null;
   /** metadata-signkey. */
-  get metadataSignkey(): string | null;
+  get metadataSignkey(): $sys.FileSslKey | null;
+  /** The full path that `metadataSignkey` gives, also if the load did not read the object. */
+  get metadataSignkeyName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** saml-profiles. Default: `web-browser-sso`. */
-  get samlProfiles(): string | null;
+  get samlProfiles(): readonly $kinds.Word<"ecp" | "web-browser-sso">[] | null;
   /** sso-service-binding. Default: `http-post`. */
   get ssoServiceBinding(): string | null;
   /** subject-type. Default: `email-address`. */
-  get subjectType(): string | null;
+  get subjectType():
+    | $kinds.Word<
+      | "email-address"
+      | "kerberos"
+      | "transient"
+      | "entity"
+      | "persistent"
+      | "unspecified"
+      | "x509-subject"
+    >
+    | null;
   /** subject-value. */
   get subjectValue(): string | null;
   /** sp-connectors. */
   get spConnectors(): $kinds.Links<SsoSamlSpConnector>;
+  /** idp-certificate-session-var. */
+  get idpCertificateSessionVar(): string | null;
+  /** idp-signkey-session-var. */
+  get idpSignkeySessionVar(): string | null;
+  /** name-qualifier. */
+  get nameQualifier(): string | null;
 }
 
 /**
@@ -6231,43 +8151,79 @@ export class SsoSamlResource extends $kinds.KindObject<
   static readonly KIND: "apm/sso/saml-resource";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** description. */
   get description(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** publish-on-webtop. Default: `true`. */
-  get publishOnWebtop(): string | null;
+  get publishOnWebtop(): boolean | null;
   /** sso-config-saml. */
-  get ssoConfigSaml(): string | null;
+  get ssoConfigSaml(): SsoSaml | null;
+  /** The full path that `ssoConfigSaml` gives, also if the load did not read the object. */
+  get ssoConfigSamlName(): string | null;
 }
 
 /**
  * apm/sso/saml-sp-automation.
  *
- * Kind `apm/sso/saml-sp-automation`. Access: refer.
+ * Kind `apm/sso/saml-sp-automation`. Access: read.
  */
 export class SsoSamlSpAutomation extends $kinds.KindObject<
   "apm/sso/saml-sp-automation"
 > {
   static readonly KIND: "apm/sso/saml-sp-automation";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** dns-resolver-name. */
+  get dnsResolverName(): $net.DnsResolver | null;
+  /** The full path that `dnsResolverName` gives, also if the load did not read the object. */
+  get dnsResolverNameName(): string | null;
+  /** frequency. Default: `60`. */
+  get frequency(): number | null;
+  /** metadata-urls. */
+  get metadataUrls(): $kinds.Parts<SsoSamlSpAutomationMetadataUrl>;
+  /** serverssl-profile-name. */
+  get serversslProfileName(): $ltm.ProfileServerSsl | null;
+  /** The full path that `serversslProfileName` gives, also if the load did not read the object. */
+  get serversslProfileNameName(): string | null;
+  /** sp-obj-name-tag. */
+  get spObjNameTag(): string | null;
+  /** sso-config-saml. */
+  get ssoConfigSaml(): SsoSaml | null;
+  /** The full path that `ssoConfigSaml` gives, also if the load did not read the object. */
+  get ssoConfigSamlName(): string | null;
 }
 
 /**
  * apm/sso/saml-sp-automation/metadata-urls.
  *
- * Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: refer.
+ * Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: read.
  */
 export class SsoSamlSpAutomationMetadataUrl extends $kinds.KindObject<
   "apm/sso/saml-sp-automation/metadata-urls"
 > {
   static readonly KIND: "apm/sso/saml-sp-automation/metadata-urls";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): SsoSamlSpAutomation;
+  /** url-value. */
+  get urlValue(): string | null;
 }
 
 /**
@@ -6281,7 +8237,9 @@ export class SsoSamlSpConnector extends $kinds.KindObject<
   static readonly KIND: "apm/sso/saml-sp-connector";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** artifact-resolution-service-addr. */
   get artifactResolutionServiceAddr(): string | null;
   /** artifact-resolution-service-port. */
@@ -6307,19 +8265,23 @@ export class SsoSamlSpConnector extends $kinds.KindObject<
   /** encrypt-artifact-resolution-rq. Default: `false`. */
   get encryptArtifactResolutionRq(): string | null;
   /** encryption-type. Default: `aes128`. */
-  get encryptionType(): string | null;
+  get encryptionType(): $kinds.Word<"aes128" | "aes192" | "aes256"> | null;
   /** entity-id. */
   get entityId(): string | null;
   /** import-metadata. */
   get importMetadata(): string | null;
   /** is-authn-request-signed. Default: `false`. */
-  get isAuthnRequestSigned(): string | null;
+  get isAuthnRequestSigned(): boolean | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** metadata-cert. */
-  get metadataCert(): string | null;
+  get metadataCert(): $sys.FileSslCert | null;
+  /** The full path that `metadataCert` gives, also if the load did not read the object. */
+  get metadataCertName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** relay-state. */
   get relayState(): string | null;
   /** serverssl-profile-name. */
@@ -6327,7 +8289,9 @@ export class SsoSamlSpConnector extends $kinds.KindObject<
   /** sign-artifact-resolution-rq. Default: `false`. */
   get signArtifactResolutionRq(): string | null;
   /** signature-type. Default: `rsa-sha1`. */
-  get signatureType(): string | null;
+  get signatureType():
+    | $kinds.Word<"rsa-sha1" | "rsa-sha256" | "rsa-sha384" | "rsa-sha512">
+    | null;
   /** single-logout-binding. Default: `http-post`. */
   get singleLogoutBinding(): string | null;
   /** single-logout-response-uri. */
@@ -6335,19 +8299,29 @@ export class SsoSamlSpConnector extends $kinds.KindObject<
   /** single-logout-uri. */
   get singleLogoutUri(): string | null;
   /** sp-certificate. */
-  get spCertificate(): string | null;
+  get spCertificate(): $sys.FileSslCert | null;
+  /** The full path that `spCertificate` gives, also if the load did not read the object. */
+  get spCertificateName(): string | null;
   /** sp-encryption-certificate. */
   get spEncryptionCertificate(): string | null;
   /** want-assertion-encrypted. Default: `false`. */
-  get wantAssertionEncrypted(): string | null;
+  get wantAssertionEncrypted(): boolean | null;
   /** want-assertion-signed. Default: `true`. */
-  get wantAssertionSigned(): string | null;
+  get wantAssertionSigned(): boolean | null;
   /** want-response-signed. Default: `false`. */
-  get wantResponseSigned(): string | null;
+  get wantResponseSigned(): boolean | null;
+  /** automation-object. */
+  get automationObject(): string | null;
+  /** multi-domain-location. */
+  get multiDomainLocation(): string | null;
   /** single-logout-uri-path. */
   get singleLogoutUriPath(): string | null;
-  /** sp-location. */
-  get spLocation(): string | null;
+  /** sp-location. Default: `external`. */
+  get spLocation():
+    | $kinds.Word<"external" | "internal" | "internal-multi-domain">
+    | null;
+  /** sp-name-qualifier. */
+  get spNameQualifier(): string | null;
 }
 
 /**
@@ -6361,9 +8335,13 @@ export class SwgContentType extends $kinds.KindObject<
   static readonly KIND: "apm/swg-content-type";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -6377,7 +8355,9 @@ export class SwgScheme extends $kinds.KindObject<
   static readonly KIND: "apm/swg-scheme";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** content-scanning. Default: `recommended`. */
   get contentScanning(): string | null;
   /** content-scanning-max-buffer-size. Default: `1048576`. */
@@ -6389,7 +8369,9 @@ export class SwgScheme extends $kinds.KindObject<
   /** excluded-content-types. */
   get excludedContentTypes(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** safe-search. Default: `enable`. */
   get safeSearch(): string | null;
   /** swg-service-failure-action. Default: `block`. */
@@ -6407,13 +8389,15 @@ export class UrlFilter extends $kinds.KindObject<
   static readonly KIND: "apm/url-filter";
   static readonly ACCESS: "read";
   /** allowed-categories. */
-  get allowedCategories(): string | null;
+  get allowedCategories(): readonly string[] | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** blocked-categories. */
-  get blockedCategories(): string | null;
+  get blockedCategories(): readonly string[] | null;
   /** confirmed-categories. */
-  get confirmedCategories(): string | null;
+  get confirmedCategories(): readonly string[] | null;
   /** description. */
   get description(): string | null;
   /** int-allowed-cats. */
@@ -6423,7 +8407,9 @@ export class UrlFilter extends $kinds.KindObject<
   /** int-confirmed-cats. */
   get intConfirmedCats(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** url-filter-type. Default: `url-filter-swg`. */
   get urlFilterType(): string | null;
 }
@@ -6516,3 +8502,87 @@ export type PolicyPolicyItemAgentsTarget =
   | PolicyAgentTacacsplus
   | PolicyAgentUrlFilterLookup
   | PolicyAgentVariableAssign;
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type ProfileAccessSsoNameTarget =
+  | SsoBasic
+  | SsoFormBased
+  | SsoFormBasedv2
+  | SsoKerberos
+  | SsoNtlmv1
+  | SsoNtlmv2
+  | SsoOauthBearer
+  | SsoSaml
+  | SsoSamlResource
+  | SsoSamlSpAutomation
+  | SsoSamlSpConnector;
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type ProfileExchangeActiveSyncSsoConfigTarget =
+  | SsoBasic
+  | SsoFormBased
+  | SsoFormBasedv2
+  | SsoKerberos
+  | SsoNtlmv1
+  | SsoNtlmv2
+  | SsoOauthBearer
+  | SsoSaml
+  | SsoSamlResource
+  | SsoSamlSpAutomation
+  | SsoSamlSpConnector;
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type ProfileExchangeAutoDiscoverSsoConfigTarget =
+  | SsoBasic
+  | SsoFormBased
+  | SsoFormBasedv2
+  | SsoKerberos
+  | SsoNtlmv1
+  | SsoNtlmv2
+  | SsoOauthBearer
+  | SsoSaml
+  | SsoSamlResource
+  | SsoSamlSpAutomation
+  | SsoSamlSpConnector;
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type ProfileExchangeOfflineAddressBookSsoConfigTarget =
+  | SsoBasic
+  | SsoFormBased
+  | SsoFormBasedv2
+  | SsoKerberos
+  | SsoNtlmv1
+  | SsoNtlmv2
+  | SsoOauthBearer
+  | SsoSaml
+  | SsoSamlResource
+  | SsoSamlSpAutomation
+  | SsoSamlSpConnector;
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type ProfileExchangeRpcOverHttpSsoConfigTarget =
+  | SsoBasic
+  | SsoFormBased
+  | SsoFormBasedv2
+  | SsoKerberos
+  | SsoNtlmv1
+  | SsoNtlmv2
+  | SsoOauthBearer
+  | SsoSaml
+  | SsoSamlResource
+  | SsoSamlSpAutomation
+  | SsoSamlSpConnector;
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type ProfileExchangeWebServiceSsoConfigTarget =
+  | SsoBasic
+  | SsoFormBased
+  | SsoFormBasedv2
+  | SsoKerberos
+  | SsoNtlmv1
+  | SsoNtlmv2
+  | SsoOauthBearer
+  | SsoSaml
+  | SsoSamlResource
+  | SsoSamlSpAutomation
+  | SsoSamlSpConnector;

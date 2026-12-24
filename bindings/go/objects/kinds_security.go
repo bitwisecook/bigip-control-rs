@@ -7,6 +7,7 @@ package objects
 
 import (
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
 // Security is an object of the kind security.
@@ -49,53 +50,74 @@ func (o SecurityAnalyticsSettings) CollectAllDosStatistic() (string, error) {
 }
 
 // CollectedStatsExternalLogging returns collected-stats-external-logging. collected-stats-external-logging.
-func (o SecurityAnalyticsSettings) CollectedStatsExternalLogging() (string, error) {
-	return text(o.node, "collected-stats-external-logging")
+func (o SecurityAnalyticsSettings) CollectedStatsExternalLogging() (bool, error) {
+	return flag(o.node, "collected-stats-external-logging")
 }
 
 // CollectedStatsInternalLogging returns collected-stats-internal-logging. collected-stats-internal-logging. Default: enabled.
-func (o SecurityAnalyticsSettings) CollectedStatsInternalLogging() (string, error) {
-	return text(o.node, "collected-stats-internal-logging")
+func (o SecurityAnalyticsSettings) CollectedStatsInternalLogging() (bool, error) {
+	return flag(o.node, "collected-stats-internal-logging")
 }
 
 // TmName returns tm-name. tm-name.
 func (o SecurityAnalyticsSettings) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityAnalyticsSettings) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecurityAnalyticsSettings.TmPartition] with its state.
+func (o SecurityAnalyticsSettings) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Publisher returns publisher. publisher.
-func (o SecurityAnalyticsSettings) Publisher() (string, error) { return text(o.node, "publisher") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityAnalyticsSettings) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o SecurityAnalyticsSettings) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PublisherLink returns the link of [SecurityAnalyticsSettings.Publisher] with its state.
+func (o SecurityAnalyticsSettings) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
 
-// DNSCollectStats returns dns-collect-stats. dns-collect-stats.
+// Publisher follows the link publisher. publisher.
+func (o SecurityAnalyticsSettings) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
+
+// SMTPConfigLink returns the link of [SecurityAnalyticsSettings.SMTPConfig] with its state.
+func (o SecurityAnalyticsSettings) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o SecurityAnalyticsSettings) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DNSCollectStats returns dns-collect-stats. dns-collect-stats. Default: enabled.
 func (o SecurityAnalyticsSettings) DNSCollectStats() (string, error) {
 	return text(o.node, "dns-collect-stats")
 }
 
-// Dosl3CollectStats returns dosl3-collect-stats. dosl3-collect-stats.
+// Dosl3CollectStats returns dosl3-collect-stats. dosl3-collect-stats. Default: enabled.
 func (o SecurityAnalyticsSettings) Dosl3CollectStats() (string, error) {
 	return text(o.node, "dosl3-collect-stats")
 }
 
-// FwACLCollectStats returns fw-acl-collect-stats. fw-acl-collect-stats.
+// FwACLCollectStats returns fw-acl-collect-stats. fw-acl-collect-stats. Default: enabled.
 func (o SecurityAnalyticsSettings) FwACLCollectStats() (string, error) {
 	return text(o.node, "fw-acl-collect-stats")
 }
 
-// FwDropsCollectStats returns fw-drops-collect-stats. fw-drops-collect-stats.
+// FwDropsCollectStats returns fw-drops-collect-stats. fw-drops-collect-stats. Default: enabled.
 func (o SecurityAnalyticsSettings) FwDropsCollectStats() (string, error) {
 	return text(o.node, "fw-drops-collect-stats")
 }
 
-// IPReputationCollectStats returns ip-reputation-collect-stats. ip-reputation-collect-stats.
+// IPReputationCollectStats returns ip-reputation-collect-stats. ip-reputation-collect-stats. Default: enabled.
 func (o SecurityAnalyticsSettings) IPReputationCollectStats() (string, error) {
 	return text(o.node, "ip-reputation-collect-stats")
 }
 
-// SIPCollectStats returns sip-collect-stats. sip-collect-stats.
+// SIPCollectStats returns sip-collect-stats. sip-collect-stats. Default: enabled.
 func (o SecurityAnalyticsSettings) SIPCollectStats() (string, error) {
 	return text(o.node, "sip-collect-stats")
 }
@@ -147,9 +169,14 @@ func (o SecurityAntiFraudEngineUpdate) Message() (string, error) { return text(o
 // TmName returns tm-name. tm-name.
 func (o SecurityAntiFraudEngineUpdate) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityAntiFraudEngineUpdate) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityAntiFraudEngineUpdate.TmPartition] with its state.
+func (o SecurityAntiFraudEngineUpdate) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityAntiFraudEngineUpdate) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // ProgressStatus returns progress-status. progress-status. Default: none.
@@ -184,8 +211,8 @@ func (o SecurityAntiFraudProfile) Ref() Ref[SecurityAntiFraudProfile] {
 }
 
 // AlertClientSideCaching returns alert-client-side-caching. alert-client-side-caching. Default: enabled.
-func (o SecurityAntiFraudProfile) AlertClientSideCaching() (string, error) {
-	return text(o.node, "alert-client-side-caching")
+func (o SecurityAntiFraudProfile) AlertClientSideCaching() (bool, error) {
+	return flag(o.node, "alert-client-side-caching")
 }
 
 // AlertIdentifier returns alert-identifier. alert-identifier.
@@ -196,12 +223,22 @@ func (o SecurityAntiFraudProfile) AlertIdentifier() (string, error) {
 // AlertPath returns alert-path. alert-path. Default: /rstats/.
 func (o SecurityAntiFraudProfile) AlertPath() (string, error) { return text(o.node, "alert-path") }
 
-// AlertPool returns alert-pool. alert-pool.
-func (o SecurityAntiFraudProfile) AlertPool() (string, error) { return text(o.node, "alert-pool") }
+// AlertPoolLink returns the link of [SecurityAntiFraudProfile.AlertPool] with its state.
+func (o SecurityAntiFraudProfile) AlertPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "alert-pool")
+}
 
-// AlertPublisher returns alert-publisher. alert-publisher.
-func (o SecurityAntiFraudProfile) AlertPublisher() (string, error) {
-	return text(o.node, "alert-publisher")
+// AlertPool follows the link alert-pool. alert-pool.
+func (o SecurityAntiFraudProfile) AlertPool() (LTMPool, error) { return o.AlertPoolLink().Get() }
+
+// AlertPublisherLink returns the link of [SecurityAntiFraudProfile.AlertPublisher] with its state.
+func (o SecurityAntiFraudProfile) AlertPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "alert-publisher")
+}
+
+// AlertPublisher follows the link alert-publisher. alert-publisher.
+func (o SecurityAntiFraudProfile) AlertPublisher() (SysLogConfigPublisher, error) {
+	return o.AlertPublisherLink().Get()
 }
 
 // AlertTokenHeader returns alert-token-header. alert-token-header. Default: Alert-Token.
@@ -209,8 +246,15 @@ func (o SecurityAntiFraudProfile) AlertTokenHeader() (string, error) {
 	return text(o.node, "alert-token-header")
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityAntiFraudProfile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityAntiFraudProfile.AppService] with its state.
+func (o SecurityAntiFraudProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityAntiFraudProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // BeforeLoadFunction returns before-load-function. before-load-function.
 func (o SecurityAntiFraudProfile) BeforeLoadFunction() (string, error) {
@@ -232,9 +276,14 @@ func (o SecurityAntiFraudProfile) CheckPathInfo() (string, error) {
 	return text(o.node, "check-path-info")
 }
 
-// CloudServicePool returns cloud-service-pool. cloud-service-pool.
-func (o SecurityAntiFraudProfile) CloudServicePool() (string, error) {
-	return text(o.node, "cloud-service-pool")
+// CloudServicePoolLink returns the link of [SecurityAntiFraudProfile.CloudServicePool] with its state.
+func (o SecurityAntiFraudProfile) CloudServicePoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "cloud-service-pool")
+}
+
+// CloudServicePool follows the link cloud-service-pool. cloud-service-pool.
+func (o SecurityAntiFraudProfile) CloudServicePool() (LTMPool, error) {
+	return o.CloudServicePoolLink().Get()
 }
 
 // ConfigLocation returns config-location. config-location. Default: /UGZKSAIVUD/.
@@ -242,17 +291,22 @@ func (o SecurityAntiFraudProfile) ConfigLocation() (string, error) {
 	return text(o.node, "config-location")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o SecurityAntiFraudProfile) DefaultsFrom() (string, error) {
-	return text(o.node, "defaults-from")
+// DefaultsFromLink returns the link of [SecurityAntiFraudProfile.DefaultsFrom] with its state.
+func (o SecurityAntiFraudProfile) DefaultsFromLink() Link[SecurityAntiFraudProfile] {
+	return linkOf[SecurityAntiFraudProfile](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o SecurityAntiFraudProfile) DefaultsFrom() (SecurityAntiFraudProfile, error) {
+	return o.DefaultsFromLink().Get()
 }
 
 // Description returns description. description.
 func (o SecurityAntiFraudProfile) Description() (string, error) { return text(o.node, "description") }
 
 // EncryptionStagingMode returns encryption-staging-mode. encryption-staging-mode. Default: disabled.
-func (o SecurityAntiFraudProfile) EncryptionStagingMode() (string, error) {
-	return text(o.node, "encryption-staging-mode")
+func (o SecurityAntiFraudProfile) EncryptionStagingMode() (bool, error) {
+	return flag(o.node, "encryption-staging-mode")
 }
 
 // GUITypeBitmask returns gui-type-bitmask. gui-type-bitmask. Default: 30.
@@ -270,12 +324,24 @@ func (o SecurityAntiFraudProfile) JavascriptLocation() (string, error) {
 	return text(o.node, "javascript-location")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityAntiFraudProfile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecurityAntiFraudProfile.TmPartition] with its state.
+func (o SecurityAntiFraudProfile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// RiskEnginePublisher returns risk-engine-publisher. risk-engine-publisher.
-func (o SecurityAntiFraudProfile) RiskEnginePublisher() (string, error) {
-	return text(o.node, "risk-engine-publisher")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityAntiFraudProfile) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// RiskEnginePublisherLink returns the link of [SecurityAntiFraudProfile.RiskEnginePublisher] with its state.
+func (o SecurityAntiFraudProfile) RiskEnginePublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "risk-engine-publisher")
+}
+
+// RiskEnginePublisher follows the link risk-engine-publisher. risk-engine-publisher.
+func (o SecurityAntiFraudProfile) RiskEnginePublisher() (SysLogConfigPublisher, error) {
+	return o.RiskEnginePublisherLink().Get()
 }
 
 // SuggestedUsernameHeader returns suggested-username-header. suggested-username-header. Default: Ajax-Username.
@@ -295,6 +361,34 @@ func (o SecurityAntiFraudProfile) WhitelistCustomAlerts() (string, error) {
 
 // Users returns users. users.
 func (o SecurityAntiFraudProfile) Users() (string, error) { return text(o.node, "users") }
+
+// DummyAlertHTMLMaximumLength returns dummy-alert-html-maximum-length. dummy-alert-html-maximum-length.
+func (o SecurityAntiFraudProfile) DummyAlertHTMLMaximumLength() (int64, error) {
+	return integer(o.node, "dummy-alert-html-maximum-length")
+}
+
+// Geolocation returns geolocation. geolocation.
+func (o SecurityAntiFraudProfile) Geolocation() (bool, error) { return flag(o.node, "geolocation") }
+
+// JavascriptGraceThreshold returns javascript-grace-threshold. javascript-grace-threshold.
+func (o SecurityAntiFraudProfile) JavascriptGraceThreshold() (int64, error) {
+	return integer(o.node, "javascript-grace-threshold")
+}
+
+// JavascriptRemovalLocation returns javascript-removal-location. javascript-removal-location.
+func (o SecurityAntiFraudProfile) JavascriptRemovalLocation() (string, error) {
+	return text(o.node, "javascript-removal-location")
+}
+
+// LocalSyslogPublisherLink returns the link of [SecurityAntiFraudProfile.LocalSyslogPublisher] with its state.
+func (o SecurityAntiFraudProfile) LocalSyslogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "local-syslog-publisher")
+}
+
+// LocalSyslogPublisher follows the link local-syslog-publisher. local-syslog-publisher.
+func (o SecurityAntiFraudProfile) LocalSyslogPublisher() (SysLogConfigPublisher, error) {
+	return o.LocalSyslogPublisherLink().Get()
+}
 
 // SecurityAntiFraudProfileRule is an object of the kind security/anti-fraud/profile/rules.
 //
@@ -433,9 +527,14 @@ func (o SecurityAntiFraudSignaturesUpdate) Message() (string, error) { return te
 // TmName returns tm-name. tm-name.
 func (o SecurityAntiFraudSignaturesUpdate) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityAntiFraudSignaturesUpdate) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityAntiFraudSignaturesUpdate.TmPartition] with its state.
+func (o SecurityAntiFraudSignaturesUpdate) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityAntiFraudSignaturesUpdate) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // ProgressStatus returns progress-status. progress-status. Default: none.
@@ -452,8 +551,8 @@ func (o SecurityAntiFraudSignaturesUpdate) ProgressStatusDatetime() (string, err
 func (o SecurityAntiFraudSignaturesUpdate) Readme() (string, error) { return text(o.node, "readme") }
 
 // UpdateAutomatically returns update-automatically. update-automatically. Default: disabled.
-func (o SecurityAntiFraudSignaturesUpdate) UpdateAutomatically() (string, error) {
-	return text(o.node, "update-automatically")
+func (o SecurityAntiFraudSignaturesUpdate) UpdateAutomatically() (bool, error) {
+	return flag(o.node, "update-automatically")
 }
 
 // SecurityBlacklistPublisherAllBlacklistPublisher is an object of the kind security/blacklist-publisher/all-blacklist-publisher.
@@ -496,14 +595,24 @@ func (o SecurityBlacklistPublisherBlacklistPublisherStats) Ref() Ref[SecurityBla
 	return Ref[SecurityBlacklistPublisherBlacklistPublisherStats]{o.NativeKey()}
 }
 
-// CategoryName returns category-name. category-name.
-func (o SecurityBlacklistPublisherBlacklistPublisherStats) CategoryName() (string, error) {
-	return text(o.node, "category-name")
+// CategoryNameLink returns the link of [SecurityBlacklistPublisherBlacklistPublisherStats.CategoryName] with its state.
+func (o SecurityBlacklistPublisherBlacklistPublisherStats) CategoryNameLink() Link[SecurityBlacklistPublisherCategory] {
+	return linkOf[SecurityBlacklistPublisherCategory](o.node, "category-name")
 }
 
-// ProfileName returns profile-name. profile-name.
-func (o SecurityBlacklistPublisherBlacklistPublisherStats) ProfileName() (string, error) {
-	return text(o.node, "profile-name")
+// CategoryName follows the link category-name. category-name.
+func (o SecurityBlacklistPublisherBlacklistPublisherStats) CategoryName() (SecurityBlacklistPublisherCategory, error) {
+	return o.CategoryNameLink().Get()
+}
+
+// ProfileNameLink returns the link of [SecurityBlacklistPublisherBlacklistPublisherStats.ProfileName] with its state.
+func (o SecurityBlacklistPublisherBlacklistPublisherStats) ProfileNameLink() Link[SecurityBlacklistPublisherProfile] {
+	return linkOf[SecurityBlacklistPublisherProfile](o.node, "profile-name")
+}
+
+// ProfileName follows the link profile-name. profile-name.
+func (o SecurityBlacklistPublisherBlacklistPublisherStats) ProfileName() (SecurityBlacklistPublisherProfile, error) {
+	return o.ProfileNameLink().Get()
 }
 
 // SecurityBlacklistPublisherByAddr is an object of the kind security/blacklist-publisher/by-addr.
@@ -564,19 +673,49 @@ func (o SecurityBlacklistPublisherCategory) Ref() Ref[SecurityBlacklistPublisher
 	return Ref[SecurityBlacklistPublisherCategory]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityBlacklistPublisherCategory) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityBlacklistPublisherCategory.AppService] with its state.
+func (o SecurityBlacklistPublisherCategory) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityBlacklistPublisherCategory) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o SecurityBlacklistPublisherCategory) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [SecurityBlacklistPublisherCategory.TmPartition] with its state.
+func (o SecurityBlacklistPublisherCategory) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityBlacklistPublisherCategory) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // ProfileNames follows the links profile-names. profile-names.
 func (o SecurityBlacklistPublisherCategory) ProfileNames() Links[SecurityBlacklistPublisherProfile] {
 	return linksOf[SecurityBlacklistPublisherProfile](o.node, "profile-names", "")
+}
+
+// SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementAction is a word of the method BGPFlowspecAdvertisementAction of [SecurityBlacklistPublisherProfile]. A device of a later version
+// can give another word.
+type SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementAction string
+
+// The words that the catalogue has.
+const (
+	SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementActionDrop      SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementAction = "drop"
+	SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementActionRateLimit SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementAction = "rate-limit"
+	SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementActionQos       SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementAction = "qos"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementAction) Known() bool {
+	switch word {
+	case SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementActionDrop, SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementActionRateLimit, SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementActionQos:
+		return true
+	}
+	return false
 }
 
 // SecurityBlacklistPublisherProfile is an object of the kind security/blacklist-publisher/profile.
@@ -597,9 +736,14 @@ func (o SecurityBlacklistPublisherProfile) Ref() Ref[SecurityBlacklistPublisherP
 	return Ref[SecurityBlacklistPublisherProfile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityBlacklistPublisherProfile) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityBlacklistPublisherProfile.AppService] with its state.
+func (o SecurityBlacklistPublisherProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityBlacklistPublisherProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -607,24 +751,59 @@ func (o SecurityBlacklistPublisherProfile) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityBlacklistPublisherProfile) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityBlacklistPublisherProfile.TmPartition] with its state.
+func (o SecurityBlacklistPublisherProfile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityBlacklistPublisherProfile) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // RouteAdvertisementNexthop returns route-advertisement-nexthop. route-advertisement-nexthop.
-func (o SecurityBlacklistPublisherProfile) RouteAdvertisementNexthop() (string, error) {
-	return text(o.node, "route-advertisement-nexthop")
+func (o SecurityBlacklistPublisherProfile) RouteAdvertisementNexthop() (model.Address, error) {
+	return address(o.node, "route-advertisement-nexthop")
 }
 
-// RouteDomain returns route-domain. route-domain.
-func (o SecurityBlacklistPublisherProfile) RouteDomain() (string, error) {
-	return text(o.node, "route-domain")
+// RouteDomainLink returns the link of [SecurityBlacklistPublisherProfile.RouteDomain] with its state.
+func (o SecurityBlacklistPublisherProfile) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
 }
 
-// TrafficGroup returns traffic-group. traffic-group. Default: none.
-func (o SecurityBlacklistPublisherProfile) TrafficGroup() (string, error) {
-	return text(o.node, "traffic-group")
+// RouteDomain follows the link route-domain. route-domain.
+func (o SecurityBlacklistPublisherProfile) RouteDomain() (NetRouteDomain, error) {
+	return o.RouteDomainLink().Get()
+}
+
+// TrafficGroupLink returns the link of [SecurityBlacklistPublisherProfile.TrafficGroup] with its state.
+func (o SecurityBlacklistPublisherProfile) TrafficGroupLink() Link[CmTrafficGroup] {
+	return linkOf[CmTrafficGroup](o.node, "traffic-group")
+}
+
+// TrafficGroup follows the link traffic-group. traffic-group. Default: none.
+func (o SecurityBlacklistPublisherProfile) TrafficGroup() (CmTrafficGroup, error) {
+	return o.TrafficGroupLink().Get()
+}
+
+// BGPFlowspecAdvertisementAction returns bgp-flowspec-advertisement-action. bgp-flowspec-advertisement-action.
+func (o SecurityBlacklistPublisherProfile) BGPFlowspecAdvertisementAction() (SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementAction, error) {
+	return word[SecurityBlacklistPublisherProfileBGPFlowspecAdvertisementAction](o.node, "bgp-flowspec-advertisement-action")
+}
+
+// BGPFlowspecDscpValue returns bgp-flowspec-dscp-value. bgp-flowspec-dscp-value.
+func (o SecurityBlacklistPublisherProfile) BGPFlowspecDscpValue() (int64, error) {
+	return integer(o.node, "bgp-flowspec-dscp-value")
+}
+
+// BGPFlowspecRateLimit returns bgp-flowspec-rate-limit. bgp-flowspec-rate-limit.
+func (o SecurityBlacklistPublisherProfile) BGPFlowspecRateLimit() (int64, error) {
+	return integer(o.node, "bgp-flowspec-rate-limit")
+}
+
+// RouteAdvertisementNexthopV6 returns route-advertisement-nexthop-v6. route-advertisement-nexthop-v6.
+func (o SecurityBlacklistPublisherProfile) RouteAdvertisementNexthopV6() (model.Address, error) {
+	return address(o.node, "route-advertisement-nexthop-v6")
 }
 
 // SecurityBotDefenseAnomaly is an object of the kind security/bot-defense/anomaly.
@@ -712,9 +891,14 @@ func (o SecurityBotDefenseASMProfile) Ref() Ref[SecurityBotDefenseASMProfile] {
 	return Ref[SecurityBotDefenseASMProfile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityBotDefenseASMProfile) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityBotDefenseASMProfile.AppService] with its state.
+func (o SecurityBotDefenseASMProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityBotDefenseASMProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Flags returns flags. flags. Default: 0.
@@ -725,9 +909,14 @@ func (o SecurityBotDefenseASMProfile) InjectJavascript() (string, error) {
 	return text(o.node, "inject-javascript")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityBotDefenseASMProfile) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityBotDefenseASMProfile.TmPartition] with its state.
+func (o SecurityBotDefenseASMProfile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityBotDefenseASMProfile) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SendBruteForceChallenge returns send-brute-force-challenge. send-brute-force-challenge. Default: disabled.
@@ -889,6 +1078,85 @@ func (o SecurityBotDefenseMicroServiceClass) Ref() Ref[SecurityBotDefenseMicroSe
 	return Ref[SecurityBotDefenseMicroServiceClass]{o.NativeKey()}
 }
 
+// SecurityBotDefenseProfileCrossDomainRequests is a word of the method CrossDomainRequests of [SecurityBotDefenseProfile]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileCrossDomainRequests string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileCrossDomainRequestsAllowAll            SecurityBotDefenseProfileCrossDomainRequests = "allow-all"
+	SecurityBotDefenseProfileCrossDomainRequestsValidateBulk        SecurityBotDefenseProfileCrossDomainRequests = "validate-bulk"
+	SecurityBotDefenseProfileCrossDomainRequestsValidateUponRequest SecurityBotDefenseProfileCrossDomainRequests = "validate-upon-request"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileCrossDomainRequests) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileCrossDomainRequestsAllowAll, SecurityBotDefenseProfileCrossDomainRequestsValidateBulk, SecurityBotDefenseProfileCrossDomainRequestsValidateUponRequest:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileDeviceidMode is a word of the method DeviceidMode of [SecurityBotDefenseProfile]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileDeviceidMode string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileDeviceidModeGenerateAfterAccess  SecurityBotDefenseProfileDeviceidMode = "generate-after-access"
+	SecurityBotDefenseProfileDeviceidModeGenerateBeforeAccess SecurityBotDefenseProfileDeviceidMode = "generate-before-access"
+	SecurityBotDefenseProfileDeviceidModeNone                 SecurityBotDefenseProfileDeviceidMode = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileDeviceidMode) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileDeviceidModeGenerateAfterAccess, SecurityBotDefenseProfileDeviceidModeGenerateBeforeAccess, SecurityBotDefenseProfileDeviceidModeNone:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileEnforcementMode is a word of the method EnforcementMode of [SecurityBotDefenseProfile]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileEnforcementMode string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileEnforcementModeBlocking    SecurityBotDefenseProfileEnforcementMode = "blocking"
+	SecurityBotDefenseProfileEnforcementModeTransparent SecurityBotDefenseProfileEnforcementMode = "transparent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileEnforcementMode) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileEnforcementModeBlocking, SecurityBotDefenseProfileEnforcementModeTransparent:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileTemplate is a word of the method Template of [SecurityBotDefenseProfile]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileTemplate string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileTemplateBalanced SecurityBotDefenseProfileTemplate = "balanced"
+	SecurityBotDefenseProfileTemplateRelaxed  SecurityBotDefenseProfileTemplate = "relaxed"
+	SecurityBotDefenseProfileTemplateStrict   SecurityBotDefenseProfileTemplate = "strict"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileTemplate) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileTemplateBalanced, SecurityBotDefenseProfileTemplateRelaxed, SecurityBotDefenseProfileTemplateStrict:
+		return true
+	}
+	return false
+}
+
 // SecurityBotDefenseProfile is an object of the kind security/bot-defense/profile.
 //
 // security/bot-defense/profile.
@@ -923,8 +1191,18 @@ func (o SecurityBotDefenseProfile) AnomalyOverrides() (Parts[SecurityBotDefenseP
 }
 
 // APIAccessStrictMitigation returns api-access-strict-mitigation. api-access-strict-mitigation.
-func (o SecurityBotDefenseProfile) APIAccessStrictMitigation() (string, error) {
-	return text(o.node, "api-access-strict-mitigation")
+func (o SecurityBotDefenseProfile) APIAccessStrictMitigation() (bool, error) {
+	return flag(o.node, "api-access-strict-mitigation")
+}
+
+// AppServiceLink returns the link of [SecurityBotDefenseProfile.AppService] with its state.
+func (o SecurityBotDefenseProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityBotDefenseProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // BrowserMitigationAction returns browser-mitigation-action. browser-mitigation-action.
@@ -938,23 +1216,36 @@ func (o SecurityBotDefenseProfile) ClassOverrides() (Parts[SecurityBotDefensePro
 }
 
 // CrossDomainRequests returns cross-domain-requests. cross-domain-requests.
-func (o SecurityBotDefenseProfile) CrossDomainRequests() (string, error) {
-	return text(o.node, "cross-domain-requests")
+func (o SecurityBotDefenseProfile) CrossDomainRequests() (SecurityBotDefenseProfileCrossDomainRequests, error) {
+	return word[SecurityBotDefenseProfileCrossDomainRequests](o.node, "cross-domain-requests")
 }
 
+// DefaultsFromLink returns the link of [SecurityBotDefenseProfile.DefaultsFrom] with its state.
+func (o SecurityBotDefenseProfile) DefaultsFromLink() Link[SecurityBotDefenseProfile] {
+	return linkOf[SecurityBotDefenseProfile](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o SecurityBotDefenseProfile) DefaultsFrom() (SecurityBotDefenseProfile, error) {
+	return o.DefaultsFromLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityBotDefenseProfile) Description() (string, error) { return text(o.node, "description") }
+
 // DeviceidMode returns deviceid-mode. deviceid-mode.
-func (o SecurityBotDefenseProfile) DeviceidMode() (string, error) {
-	return text(o.node, "deviceid-mode")
+func (o SecurityBotDefenseProfile) DeviceidMode() (SecurityBotDefenseProfileDeviceidMode, error) {
+	return word[SecurityBotDefenseProfileDeviceidMode](o.node, "deviceid-mode")
 }
 
 // DosAttackStrictMitigation returns dos-attack-strict-mitigation. dos-attack-strict-mitigation.
-func (o SecurityBotDefenseProfile) DosAttackStrictMitigation() (string, error) {
-	return text(o.node, "dos-attack-strict-mitigation")
+func (o SecurityBotDefenseProfile) DosAttackStrictMitigation() (bool, error) {
+	return flag(o.node, "dos-attack-strict-mitigation")
 }
 
 // EnforcementMode returns enforcement-mode. enforcement-mode.
-func (o SecurityBotDefenseProfile) EnforcementMode() (string, error) {
-	return text(o.node, "enforcement-mode")
+func (o SecurityBotDefenseProfile) EnforcementMode() (SecurityBotDefenseProfileEnforcementMode, error) {
+	return word[SecurityBotDefenseProfileEnforcementMode](o.node, "enforcement-mode")
 }
 
 // EnforcementReadinessPeriod returns enforcement-readiness-period. enforcement-readiness-period.
@@ -978,8 +1269,13 @@ func (o SecurityBotDefenseProfile) MicroServices() (Parts[SecurityBotDefenseProf
 }
 
 // PerformChallengeInTransparent returns perform-challenge-in-transparent. perform-challenge-in-transparent.
-func (o SecurityBotDefenseProfile) PerformChallengeInTransparent() (string, error) {
-	return text(o.node, "perform-challenge-in-transparent")
+func (o SecurityBotDefenseProfile) PerformChallengeInTransparent() (bool, error) {
+	return flag(o.node, "perform-challenge-in-transparent")
+}
+
+// RedirectToPoolName returns redirect-to-pool-name. redirect-to-pool-name.
+func (o SecurityBotDefenseProfile) RedirectToPoolName() (string, error) {
+	return text(o.node, "redirect-to-pool-name")
 }
 
 // SignatureCategoryOverrides returns the parts signature-category-overrides. signature-category-overrides.
@@ -993,13 +1289,13 @@ func (o SecurityBotDefenseProfile) SignatureOverrides() (Parts[SecurityBotDefens
 }
 
 // SignatureStagingUponUpdate returns signature-staging-upon-update. signature-staging-upon-update.
-func (o SecurityBotDefenseProfile) SignatureStagingUponUpdate() (string, error) {
-	return text(o.node, "signature-staging-upon-update")
+func (o SecurityBotDefenseProfile) SignatureStagingUponUpdate() (bool, error) {
+	return flag(o.node, "signature-staging-upon-update")
 }
 
 // SinglePageApplication returns single-page-application. single-page-application.
-func (o SecurityBotDefenseProfile) SinglePageApplication() (string, error) {
-	return text(o.node, "single-page-application")
+func (o SecurityBotDefenseProfile) SinglePageApplication() (bool, error) {
+	return flag(o.node, "single-page-application")
 }
 
 // SiteDomains returns the parts site-domains. site-domains.
@@ -1013,18 +1309,44 @@ func (o SecurityBotDefenseProfile) StagedSignatures() (Parts[SecurityBotDefenseP
 }
 
 // Template returns template. template.
-func (o SecurityBotDefenseProfile) Template() (string, error) { return text(o.node, "template") }
+func (o SecurityBotDefenseProfile) Template() (SecurityBotDefenseProfileTemplate, error) {
+	return word[SecurityBotDefenseProfileTemplate](o.node, "template")
+}
 
 // Whitelist returns the parts whitelist. whitelist.
 func (o SecurityBotDefenseProfile) Whitelist() (Parts[SecurityBotDefenseProfileWhitelist], error) {
 	return partsOf[SecurityBotDefenseProfileWhitelist](o.node, "whitelist")
 }
 
+// SecurityBotDefenseProfileAnomalyCategoryOverrideAction is a word of the method Action of [SecurityBotDefenseProfileAnomalyCategoryOverride]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileAnomalyCategoryOverrideAction string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileAnomalyCategoryOverrideActionAlarm          SecurityBotDefenseProfileAnomalyCategoryOverrideAction = "alarm"
+	SecurityBotDefenseProfileAnomalyCategoryOverrideActionBlock          SecurityBotDefenseProfileAnomalyCategoryOverrideAction = "block"
+	SecurityBotDefenseProfileAnomalyCategoryOverrideActionCaptcha        SecurityBotDefenseProfileAnomalyCategoryOverrideAction = "captcha"
+	SecurityBotDefenseProfileAnomalyCategoryOverrideActionNone           SecurityBotDefenseProfileAnomalyCategoryOverrideAction = "none"
+	SecurityBotDefenseProfileAnomalyCategoryOverrideActionTCPReset       SecurityBotDefenseProfileAnomalyCategoryOverrideAction = "tcp-reset"
+	SecurityBotDefenseProfileAnomalyCategoryOverrideActionRedirectToPool SecurityBotDefenseProfileAnomalyCategoryOverrideAction = "redirect-to-pool"
+	SecurityBotDefenseProfileAnomalyCategoryOverrideActionHoneypotPage   SecurityBotDefenseProfileAnomalyCategoryOverrideAction = "honeypot-page"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileAnomalyCategoryOverrideAction) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileAnomalyCategoryOverrideActionAlarm, SecurityBotDefenseProfileAnomalyCategoryOverrideActionBlock, SecurityBotDefenseProfileAnomalyCategoryOverrideActionCaptcha, SecurityBotDefenseProfileAnomalyCategoryOverrideActionNone, SecurityBotDefenseProfileAnomalyCategoryOverrideActionTCPReset, SecurityBotDefenseProfileAnomalyCategoryOverrideActionRedirectToPool, SecurityBotDefenseProfileAnomalyCategoryOverrideActionHoneypotPage:
+		return true
+	}
+	return false
+}
+
 // SecurityBotDefenseProfileAnomalyCategoryOverride is an object of the kind security/bot-defense/profile/anomaly-category-overrides.
 //
 // security/bot-defense/profile/anomaly-category-overrides.
 //
-// Kind security/bot-defense/profile/anomaly-category-overrides. Access: refer.
+// Kind security/bot-defense/profile/anomaly-category-overrides. Access: read.
 type SecurityBotDefenseProfileAnomalyCategoryOverride struct{ node }
 
 // KindSecurityBotDefenseProfileAnomalyCategoryOverride is the kind of [SecurityBotDefenseProfileAnomalyCategoryOverride], for a load.
@@ -1038,6 +1360,45 @@ func (SecurityBotDefenseProfileAnomalyCategoryOverride) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseProfileAnomalyCategoryOverride) Ref() Ref[SecurityBotDefenseProfileAnomalyCategoryOverride] {
 	return Ref[SecurityBotDefenseProfileAnomalyCategoryOverride]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseProfileAnomalyCategoryOverride) Action() (SecurityBotDefenseProfileAnomalyCategoryOverrideAction, error) {
+	return word[SecurityBotDefenseProfileAnomalyCategoryOverrideAction](o.node, "action")
+}
+
+// AppServiceLink returns the link of [SecurityBotDefenseProfileAnomalyCategoryOverride.AppService] with its state.
+func (o SecurityBotDefenseProfileAnomalyCategoryOverride) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityBotDefenseProfileAnomalyCategoryOverride) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// SecurityBotDefenseProfileAnomalyOverrideAction is a word of the method Action of [SecurityBotDefenseProfileAnomalyOverride]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileAnomalyOverrideAction string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileAnomalyOverrideActionAlarm          SecurityBotDefenseProfileAnomalyOverrideAction = "alarm"
+	SecurityBotDefenseProfileAnomalyOverrideActionBlock          SecurityBotDefenseProfileAnomalyOverrideAction = "block"
+	SecurityBotDefenseProfileAnomalyOverrideActionCaptcha        SecurityBotDefenseProfileAnomalyOverrideAction = "captcha"
+	SecurityBotDefenseProfileAnomalyOverrideActionNone           SecurityBotDefenseProfileAnomalyOverrideAction = "none"
+	SecurityBotDefenseProfileAnomalyOverrideActionTCPReset       SecurityBotDefenseProfileAnomalyOverrideAction = "tcp-reset"
+	SecurityBotDefenseProfileAnomalyOverrideActionRedirectToPool SecurityBotDefenseProfileAnomalyOverrideAction = "redirect-to-pool"
+	SecurityBotDefenseProfileAnomalyOverrideActionHoneypotPage   SecurityBotDefenseProfileAnomalyOverrideAction = "honeypot-page"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileAnomalyOverrideAction) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileAnomalyOverrideActionAlarm, SecurityBotDefenseProfileAnomalyOverrideActionBlock, SecurityBotDefenseProfileAnomalyOverrideActionCaptcha, SecurityBotDefenseProfileAnomalyOverrideActionNone, SecurityBotDefenseProfileAnomalyOverrideActionTCPReset, SecurityBotDefenseProfileAnomalyOverrideActionRedirectToPool, SecurityBotDefenseProfileAnomalyOverrideActionHoneypotPage:
+		return true
+	}
+	return false
 }
 
 // SecurityBotDefenseProfileAnomalyOverride is an object of the kind security/bot-defense/profile/anomaly-overrides.
@@ -1061,8 +1422,8 @@ func (o SecurityBotDefenseProfileAnomalyOverride) Ref() Ref[SecurityBotDefensePr
 }
 
 // Action returns action. action.
-func (o SecurityBotDefenseProfileAnomalyOverride) Action() (string, error) {
-	return text(o.node, "action")
+func (o SecurityBotDefenseProfileAnomalyOverride) Action() (SecurityBotDefenseProfileAnomalyOverrideAction, error) {
+	return word[SecurityBotDefenseProfileAnomalyOverrideAction](o.node, "action")
 }
 
 // SecurityBotDefenseProfileClassOverride is an object of the kind security/bot-defense/profile/class-overrides.
@@ -1105,11 +1466,55 @@ func (o SecurityBotDefenseProfileExternalDomain) Ref() Ref[SecurityBotDefensePro
 	return Ref[SecurityBotDefenseProfileExternalDomain]{o.NativeKey()}
 }
 
+// SecurityBotDefenseProfileMicroServiceAction is a word of the method Action of [SecurityBotDefenseProfileMicroService]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileMicroServiceAction string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileMicroServiceActionAlarm          SecurityBotDefenseProfileMicroServiceAction = "alarm"
+	SecurityBotDefenseProfileMicroServiceActionBlock          SecurityBotDefenseProfileMicroServiceAction = "block"
+	SecurityBotDefenseProfileMicroServiceActionCaptcha        SecurityBotDefenseProfileMicroServiceAction = "captcha"
+	SecurityBotDefenseProfileMicroServiceActionNone           SecurityBotDefenseProfileMicroServiceAction = "none"
+	SecurityBotDefenseProfileMicroServiceActionTCPReset       SecurityBotDefenseProfileMicroServiceAction = "tcp-reset"
+	SecurityBotDefenseProfileMicroServiceActionRedirectToPool SecurityBotDefenseProfileMicroServiceAction = "redirect-to-pool"
+	SecurityBotDefenseProfileMicroServiceActionHoneypotPage   SecurityBotDefenseProfileMicroServiceAction = "honeypot-page"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileMicroServiceAction) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileMicroServiceActionAlarm, SecurityBotDefenseProfileMicroServiceActionBlock, SecurityBotDefenseProfileMicroServiceActionCaptcha, SecurityBotDefenseProfileMicroServiceActionNone, SecurityBotDefenseProfileMicroServiceActionTCPReset, SecurityBotDefenseProfileMicroServiceActionRedirectToPool, SecurityBotDefenseProfileMicroServiceActionHoneypotPage:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileMicroServiceEnforcementMode is a word of the method EnforcementMode of [SecurityBotDefenseProfileMicroService]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileMicroServiceEnforcementMode string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileMicroServiceEnforcementModeBlocking       SecurityBotDefenseProfileMicroServiceEnforcementMode = "blocking"
+	SecurityBotDefenseProfileMicroServiceEnforcementModeProfileDefault SecurityBotDefenseProfileMicroServiceEnforcementMode = "profile-default"
+	SecurityBotDefenseProfileMicroServiceEnforcementModeTransparent    SecurityBotDefenseProfileMicroServiceEnforcementMode = "transparent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileMicroServiceEnforcementMode) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileMicroServiceEnforcementModeBlocking, SecurityBotDefenseProfileMicroServiceEnforcementModeProfileDefault, SecurityBotDefenseProfileMicroServiceEnforcementModeTransparent:
+		return true
+	}
+	return false
+}
+
 // SecurityBotDefenseProfileMicroService is an object of the kind security/bot-defense/profile/micro-services.
 //
 // security/bot-defense/profile/micro-services.
 //
-// Kind security/bot-defense/profile/micro-services. Access: refer.
+// Kind security/bot-defense/profile/micro-services. Access: read.
 type SecurityBotDefenseProfileMicroService struct{ node }
 
 // KindSecurityBotDefenseProfileMicroService is the kind of [SecurityBotDefenseProfileMicroService], for a load.
@@ -1123,6 +1528,66 @@ func (SecurityBotDefenseProfileMicroService) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseProfileMicroService) Ref() Ref[SecurityBotDefenseProfileMicroService] {
 	return Ref[SecurityBotDefenseProfileMicroService]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseProfileMicroService) Action() (SecurityBotDefenseProfileMicroServiceAction, error) {
+	return word[SecurityBotDefenseProfileMicroServiceAction](o.node, "action")
+}
+
+// ClassOverrides returns the parts class-overrides. class-overrides.
+func (o SecurityBotDefenseProfileMicroService) ClassOverrides() (Parts[SecurityBotDefenseProfileMicroServiceClassOverride], error) {
+	return partsOf[SecurityBotDefenseProfileMicroServiceClassOverride](o.node, "class-overrides")
+}
+
+// Description returns description. description.
+func (o SecurityBotDefenseProfileMicroService) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// DetectionThreshold returns detection-threshold. detection-threshold.
+func (o SecurityBotDefenseProfileMicroService) DetectionThreshold() (int64, error) {
+	return integer(o.node, "detection-threshold")
+}
+
+// DetectionTime returns detection-time. detection-time.
+func (o SecurityBotDefenseProfileMicroService) DetectionTime() (int64, error) {
+	return integer(o.node, "detection-time")
+}
+
+// EnforcementMode returns enforcement-mode. enforcement-mode.
+func (o SecurityBotDefenseProfileMicroService) EnforcementMode() (SecurityBotDefenseProfileMicroServiceEnforcementMode, error) {
+	return word[SecurityBotDefenseProfileMicroServiceEnforcementMode](o.node, "enforcement-mode")
+}
+
+// Hostname returns hostname. hostname.
+func (o SecurityBotDefenseProfileMicroService) Hostname() (string, error) {
+	return text(o.node, "hostname")
+}
+
+// MatchOrder returns match-order. match-order.
+func (o SecurityBotDefenseProfileMicroService) MatchOrder() (int64, error) {
+	return integer(o.node, "match-order")
+}
+
+// MitigationTime returns mitigation-time. mitigation-time.
+func (o SecurityBotDefenseProfileMicroService) MitigationTime() (int64, error) {
+	return integer(o.node, "mitigation-time")
+}
+
+// TypeLink returns the link of [SecurityBotDefenseProfileMicroService.Type] with its state.
+func (o SecurityBotDefenseProfileMicroService) TypeLink() Link[SecurityBotDefenseMicroService] {
+	return linkOf[SecurityBotDefenseMicroService](o.node, "type")
+}
+
+// Type follows the link type. type.
+func (o SecurityBotDefenseProfileMicroService) Type() (SecurityBotDefenseMicroService, error) {
+	return o.TypeLink().Get()
+}
+
+// URLs returns the parts urls. urls.
+func (o SecurityBotDefenseProfileMicroService) URLs() (Parts[SecurityBotDefenseProfileMicroServiceURL], error) {
+	return partsOf[SecurityBotDefenseProfileMicroServiceURL](o.node, "urls")
 }
 
 // SecurityBotDefenseProfileMicroServiceClassOverride is an object of the kind security/bot-defense/profile/micro-services/class-overrides.
@@ -1149,7 +1614,7 @@ func (o SecurityBotDefenseProfileMicroServiceClassOverride) Ref() Ref[SecurityBo
 //
 // security/bot-defense/profile/micro-services/urls.
 //
-// Kind security/bot-defense/profile/micro-services/urls. Access: refer.
+// Kind security/bot-defense/profile/micro-services/urls. Access: read.
 type SecurityBotDefenseProfileMicroServiceURL struct{ node }
 
 // KindSecurityBotDefenseProfileMicroServiceURL is the kind of [SecurityBotDefenseProfileMicroServiceURL], for a load.
@@ -1165,11 +1630,43 @@ func (o SecurityBotDefenseProfileMicroServiceURL) Ref() Ref[SecurityBotDefensePr
 	return Ref[SecurityBotDefenseProfileMicroServiceURL]{o.NativeKey()}
 }
 
+// MatchOrder returns match-order. match-order.
+func (o SecurityBotDefenseProfileMicroServiceURL) MatchOrder() (int64, error) {
+	return integer(o.node, "match-order")
+}
+
+// URL returns url. url.
+func (o SecurityBotDefenseProfileMicroServiceURL) URL() (string, error) { return text(o.node, "url") }
+
+// SecurityBotDefenseProfileSignatureCategoryOverrideAction is a word of the method Action of [SecurityBotDefenseProfileSignatureCategoryOverride]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileSignatureCategoryOverrideAction string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileSignatureCategoryOverrideActionAlarm          SecurityBotDefenseProfileSignatureCategoryOverrideAction = "alarm"
+	SecurityBotDefenseProfileSignatureCategoryOverrideActionBlock          SecurityBotDefenseProfileSignatureCategoryOverrideAction = "block"
+	SecurityBotDefenseProfileSignatureCategoryOverrideActionCaptcha        SecurityBotDefenseProfileSignatureCategoryOverrideAction = "captcha"
+	SecurityBotDefenseProfileSignatureCategoryOverrideActionNone           SecurityBotDefenseProfileSignatureCategoryOverrideAction = "none"
+	SecurityBotDefenseProfileSignatureCategoryOverrideActionTCPReset       SecurityBotDefenseProfileSignatureCategoryOverrideAction = "tcp-reset"
+	SecurityBotDefenseProfileSignatureCategoryOverrideActionRedirectToPool SecurityBotDefenseProfileSignatureCategoryOverrideAction = "redirect-to-pool"
+	SecurityBotDefenseProfileSignatureCategoryOverrideActionHoneypotPage   SecurityBotDefenseProfileSignatureCategoryOverrideAction = "honeypot-page"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileSignatureCategoryOverrideAction) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileSignatureCategoryOverrideActionAlarm, SecurityBotDefenseProfileSignatureCategoryOverrideActionBlock, SecurityBotDefenseProfileSignatureCategoryOverrideActionCaptcha, SecurityBotDefenseProfileSignatureCategoryOverrideActionNone, SecurityBotDefenseProfileSignatureCategoryOverrideActionTCPReset, SecurityBotDefenseProfileSignatureCategoryOverrideActionRedirectToPool, SecurityBotDefenseProfileSignatureCategoryOverrideActionHoneypotPage:
+		return true
+	}
+	return false
+}
+
 // SecurityBotDefenseProfileSignatureCategoryOverride is an object of the kind security/bot-defense/profile/signature-category-overrides.
 //
 // security/bot-defense/profile/signature-category-overrides.
 //
-// Kind security/bot-defense/profile/signature-category-overrides. Access: refer.
+// Kind security/bot-defense/profile/signature-category-overrides. Access: read.
 type SecurityBotDefenseProfileSignatureCategoryOverride struct{ node }
 
 // KindSecurityBotDefenseProfileSignatureCategoryOverride is the kind of [SecurityBotDefenseProfileSignatureCategoryOverride], for a load.
@@ -1185,11 +1682,41 @@ func (o SecurityBotDefenseProfileSignatureCategoryOverride) Ref() Ref[SecurityBo
 	return Ref[SecurityBotDefenseProfileSignatureCategoryOverride]{o.NativeKey()}
 }
 
+// Action returns action. action.
+func (o SecurityBotDefenseProfileSignatureCategoryOverride) Action() (SecurityBotDefenseProfileSignatureCategoryOverrideAction, error) {
+	return word[SecurityBotDefenseProfileSignatureCategoryOverrideAction](o.node, "action")
+}
+
+// SecurityBotDefenseProfileSignatureOverrideAction is a word of the method Action of [SecurityBotDefenseProfileSignatureOverride]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileSignatureOverrideAction string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileSignatureOverrideActionAlarm          SecurityBotDefenseProfileSignatureOverrideAction = "alarm"
+	SecurityBotDefenseProfileSignatureOverrideActionBlock          SecurityBotDefenseProfileSignatureOverrideAction = "block"
+	SecurityBotDefenseProfileSignatureOverrideActionCaptcha        SecurityBotDefenseProfileSignatureOverrideAction = "captcha"
+	SecurityBotDefenseProfileSignatureOverrideActionNone           SecurityBotDefenseProfileSignatureOverrideAction = "none"
+	SecurityBotDefenseProfileSignatureOverrideActionRateLimit      SecurityBotDefenseProfileSignatureOverrideAction = "rate-limit"
+	SecurityBotDefenseProfileSignatureOverrideActionTCPReset       SecurityBotDefenseProfileSignatureOverrideAction = "tcp-reset"
+	SecurityBotDefenseProfileSignatureOverrideActionRedirectToPool SecurityBotDefenseProfileSignatureOverrideAction = "redirect-to-pool"
+	SecurityBotDefenseProfileSignatureOverrideActionHoneypotPage   SecurityBotDefenseProfileSignatureOverrideAction = "honeypot-page"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileSignatureOverrideAction) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileSignatureOverrideActionAlarm, SecurityBotDefenseProfileSignatureOverrideActionBlock, SecurityBotDefenseProfileSignatureOverrideActionCaptcha, SecurityBotDefenseProfileSignatureOverrideActionNone, SecurityBotDefenseProfileSignatureOverrideActionRateLimit, SecurityBotDefenseProfileSignatureOverrideActionTCPReset, SecurityBotDefenseProfileSignatureOverrideActionRedirectToPool, SecurityBotDefenseProfileSignatureOverrideActionHoneypotPage:
+		return true
+	}
+	return false
+}
+
 // SecurityBotDefenseProfileSignatureOverride is an object of the kind security/bot-defense/profile/signature-overrides.
 //
 // security/bot-defense/profile/signature-overrides.
 //
-// Kind security/bot-defense/profile/signature-overrides. Access: refer.
+// Kind security/bot-defense/profile/signature-overrides. Access: read.
 type SecurityBotDefenseProfileSignatureOverride struct{ node }
 
 // KindSecurityBotDefenseProfileSignatureOverride is the kind of [SecurityBotDefenseProfileSignatureOverride], for a load.
@@ -1203,6 +1730,16 @@ func (SecurityBotDefenseProfileSignatureOverride) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseProfileSignatureOverride) Ref() Ref[SecurityBotDefenseProfileSignatureOverride] {
 	return Ref[SecurityBotDefenseProfileSignatureOverride]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseProfileSignatureOverride) Action() (SecurityBotDefenseProfileSignatureOverrideAction, error) {
+	return word[SecurityBotDefenseProfileSignatureOverrideAction](o.node, "action")
+}
+
+// RateLimitTps returns rate-limit-tps. rate-limit-tps.
+func (o SecurityBotDefenseProfileSignatureOverride) RateLimitTps() (int64, error) {
+	return integer(o.node, "rate-limit-tps")
 }
 
 // SecurityBotDefenseProfileSiteDomain is an object of the kind security/bot-defense/profile/site-domains.
@@ -1266,13 +1803,18 @@ func (o SecurityBotDefenseProfileWhitelist) Ref() Ref[SecurityBotDefenseProfileW
 }
 
 // DisableMitigation returns disable-mitigation. disable-mitigation.
-func (o SecurityBotDefenseProfileWhitelist) DisableMitigation() (string, error) {
-	return text(o.node, "disable-mitigation")
+func (o SecurityBotDefenseProfileWhitelist) DisableMitigation() (bool, error) {
+	return flag(o.node, "disable-mitigation")
 }
 
 // DisableVerification returns disable-verification. disable-verification.
-func (o SecurityBotDefenseProfileWhitelist) DisableVerification() (string, error) {
-	return text(o.node, "disable-verification")
+func (o SecurityBotDefenseProfileWhitelist) DisableVerification() (bool, error) {
+	return flag(o.node, "disable-verification")
+}
+
+// Geolocation returns geolocation. geolocation.
+func (o SecurityBotDefenseProfileWhitelist) Geolocation() (string, error) {
+	return text(o.node, "geolocation")
 }
 
 // MatchOrder returns match-order. match-order.
@@ -1281,12 +1823,33 @@ func (o SecurityBotDefenseProfileWhitelist) MatchOrder() (int64, error) {
 }
 
 // SourceAddress returns source-address. source-address.
-func (o SecurityBotDefenseProfileWhitelist) SourceAddress() (string, error) {
-	return text(o.node, "source-address")
+func (o SecurityBotDefenseProfileWhitelist) SourceAddress() (model.Network, error) {
+	return network(o.node, "source-address")
 }
 
 // URL returns url. url.
 func (o SecurityBotDefenseProfileWhitelist) URL() (string, error) { return text(o.node, "url") }
+
+// SecurityBotDefenseSignatureRisk is a word of the method Risk of [SecurityBotDefenseSignature]. A device of a later version
+// can give another word.
+type SecurityBotDefenseSignatureRisk string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseSignatureRiskHigh   SecurityBotDefenseSignatureRisk = "high"
+	SecurityBotDefenseSignatureRiskLow    SecurityBotDefenseSignatureRisk = "low"
+	SecurityBotDefenseSignatureRiskMedium SecurityBotDefenseSignatureRisk = "medium"
+	SecurityBotDefenseSignatureRiskNa     SecurityBotDefenseSignatureRisk = "na"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseSignatureRisk) Known() bool {
+	switch word {
+	case SecurityBotDefenseSignatureRiskHigh, SecurityBotDefenseSignatureRiskLow, SecurityBotDefenseSignatureRiskMedium, SecurityBotDefenseSignatureRiskNa:
+		return true
+	}
+	return false
+}
 
 // SecurityBotDefenseSignature is an object of the kind security/bot-defense/signature.
 //
@@ -1306,6 +1869,16 @@ func (o SecurityBotDefenseSignature) Ref() Ref[SecurityBotDefenseSignature] {
 	return Ref[SecurityBotDefenseSignature]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [SecurityBotDefenseSignature.AppService] with its state.
+func (o SecurityBotDefenseSignature) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityBotDefenseSignature) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
 // CategoryLink returns the link of [SecurityBotDefenseSignature.Category] with its state.
 func (o SecurityBotDefenseSignature) CategoryLink() Link[SecurityBotDefenseSignatureCategory] {
 	return linkOf[SecurityBotDefenseSignatureCategory](o.node, "category")
@@ -1316,8 +1889,23 @@ func (o SecurityBotDefenseSignature) Category() (SecurityBotDefenseSignatureCate
 	return o.CategoryLink().Get()
 }
 
-// Risk returns risk. risk.
-func (o SecurityBotDefenseSignature) Risk() (string, error) { return text(o.node, "risk") }
+// Domains returns domains. domains.
+func (o SecurityBotDefenseSignature) Domains() ([]string, error) {
+	return list(o.node, "domains", asWord[string])
+}
+
+// Risk returns risk. risk. Default: medium.
+func (o SecurityBotDefenseSignature) Risk() (SecurityBotDefenseSignatureRisk, error) {
+	return word[SecurityBotDefenseSignatureRisk](o.node, "risk")
+}
+
+// Rule returns rule. rule.
+func (o SecurityBotDefenseSignature) Rule() (string, error) { return text(o.node, "rule") }
+
+// SignatureReferences returns signature-references. signature-references.
+func (o SecurityBotDefenseSignature) SignatureReferences() (string, error) {
+	return text(o.node, "signature-references")
+}
 
 // UserDefined returns user-defined. user-defined.
 func (o SecurityBotDefenseSignature) UserDefined() (string, error) {
@@ -1342,6 +1930,26 @@ func (SecurityBotDefenseSignatureCategory) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseSignatureCategory) Ref() Ref[SecurityBotDefenseSignatureCategory] {
 	return Ref[SecurityBotDefenseSignatureCategory]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityBotDefenseSignatureCategory.AppService] with its state.
+func (o SecurityBotDefenseSignatureCategory) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityBotDefenseSignatureCategory) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ClassLink returns the link of [SecurityBotDefenseSignatureCategory.Class] with its state.
+func (o SecurityBotDefenseSignatureCategory) ClassLink() Link[SecurityBotDefenseClass] {
+	return linkOf[SecurityBotDefenseClass](o.node, "class")
+}
+
+// Class follows the link class. class.
+func (o SecurityBotDefenseSignatureCategory) Class() (SecurityBotDefenseClass, error) {
+	return o.ClassLink().Get()
 }
 
 // TmClassLink returns the link of [SecurityBotDefenseSignatureCategory.TmClass] with its state.
@@ -1408,6 +2016,31 @@ func (SecurityCloudServicesApplication) Kind() string { return KindSecurityCloud
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityCloudServicesApplication) Ref() Ref[SecurityCloudServicesApplication] {
 	return Ref[SecurityCloudServicesApplication]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityCloudServicesApplication.AppService] with its state.
+func (o SecurityCloudServicesApplication) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityCloudServicesApplication) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ApplicationID returns application-id. application-id.
+func (o SecurityCloudServicesApplication) ApplicationID() (string, error) {
+	return text(o.node, "application-id")
+}
+
+// Description returns description. description.
+func (o SecurityCloudServicesApplication) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Endpoints returns endpoints. endpoints.
+func (o SecurityCloudServicesApplication) Endpoints() ([]string, error) {
+	return list(o.node, "endpoints", asWord[string])
 }
 
 // Parameters returns the parts parameters. parameters.
@@ -1512,7 +2145,7 @@ func (o SecurityCloudServicesCmd) Ref() Ref[SecurityCloudServicesCmd] {
 //
 // security/cloud-services/connector.
 //
-// Kind security/cloud-services/connector. Access: refer.
+// Kind security/cloud-services/connector. Access: read.
 type SecurityCloudServicesConnector struct{ node }
 
 // KindSecurityCloudServicesConnector is the kind of [SecurityCloudServicesConnector], for a load.
@@ -1526,11 +2159,69 @@ func (o SecurityCloudServicesConnector) Ref() Ref[SecurityCloudServicesConnector
 	return Ref[SecurityCloudServicesConnector]{o.NativeKey()}
 }
 
+// ActivationNote returns activation-note. activation-note.
+func (o SecurityCloudServicesConnector) ActivationNote() (string, error) {
+	return text(o.node, "activation-note")
+}
+
+// ActivationTime returns activation-time. activation-time.
+func (o SecurityCloudServicesConnector) ActivationTime() (string, error) {
+	return text(o.node, "activation-time")
+}
+
+// AppServiceLink returns the link of [SecurityCloudServicesConnector.AppService] with its state.
+func (o SecurityCloudServicesConnector) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityCloudServicesConnector) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ClientsideKey returns clientside-key. clientside-key.
+func (o SecurityCloudServicesConnector) ClientsideKey() (string, error) {
+	return text(o.node, "clientside-key")
+}
+
+// ClientsideURL returns clientside-url. clientside-url.
+func (o SecurityCloudServicesConnector) ClientsideURL() (string, error) {
+	return text(o.node, "clientside-url")
+}
+
+// ControlKey returns control-key. control-key.
+func (o SecurityCloudServicesConnector) ControlKey() (string, error) {
+	return text(o.node, "control-key")
+}
+
+// ControlURL returns control-url. control-url.
+func (o SecurityCloudServicesConnector) ControlURL() (string, error) {
+	return text(o.node, "control-url")
+}
+
+// DeploymentID returns deployment-id. deployment-id.
+func (o SecurityCloudServicesConnector) DeploymentID() (string, error) {
+	return text(o.node, "deployment-id")
+}
+
+// Description returns description. description.
+func (o SecurityCloudServicesConnector) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// ExpirationTime returns expiration-time. expiration-time.
+func (o SecurityCloudServicesConnector) ExpirationTime() (string, error) {
+	return text(o.node, "expiration-time")
+}
+
+// Params returns params. params.
+func (o SecurityCloudServicesConnector) Params() (string, error) { return text(o.node, "params") }
+
 // SecurityCloudServicesEndpoint is an object of the kind security/cloud-services/endpoint.
 //
 // security/cloud-services/endpoint.
 //
-// Kind security/cloud-services/endpoint. Access: refer.
+// Kind security/cloud-services/endpoint. Access: read.
 type SecurityCloudServicesEndpoint struct{ node }
 
 // KindSecurityCloudServicesEndpoint is the kind of [SecurityCloudServicesEndpoint], for a load.
@@ -1542,6 +2233,59 @@ func (SecurityCloudServicesEndpoint) Kind() string { return KindSecurityCloudSer
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityCloudServicesEndpoint) Ref() Ref[SecurityCloudServicesEndpoint] {
 	return Ref[SecurityCloudServicesEndpoint]{o.NativeKey()}
+}
+
+// API returns the parts api. api.
+func (o SecurityCloudServicesEndpoint) API() (Parts[SecurityCloudServicesEndpointAPI], error) {
+	return partsOf[SecurityCloudServicesEndpointAPI](o.node, "api")
+}
+
+// AppServiceLink returns the link of [SecurityCloudServicesEndpoint.AppService] with its state.
+func (o SecurityCloudServicesEndpoint) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityCloudServicesEndpoint) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CacheSize returns cache-size. cache-size. Default: 0.
+func (o SecurityCloudServicesEndpoint) CacheSize() (int64, error) {
+	return integer(o.node, "cache-size")
+}
+
+// Compression returns compression. compression. Default: disabled.
+func (o SecurityCloudServicesEndpoint) Compression() (string, error) {
+	return text(o.node, "compression")
+}
+
+// Description returns description. description.
+func (o SecurityCloudServicesEndpoint) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// DNSResolver returns dns-resolver. dns-resolver.
+func (o SecurityCloudServicesEndpoint) DNSResolver() (string, error) {
+	return text(o.node, "dns-resolver")
+}
+
+// Hostname returns hostname. hostname.
+func (o SecurityCloudServicesEndpoint) Hostname() (string, error) { return text(o.node, "hostname") }
+
+// MaxConnections returns max-connections. max-connections. Default: 0.
+func (o SecurityCloudServicesEndpoint) MaxConnections() (int64, error) {
+	return integer(o.node, "max-connections")
+}
+
+// ServiceClass returns service-class. service-class.
+func (o SecurityCloudServicesEndpoint) ServiceClass() (string, error) {
+	return text(o.node, "service-class")
+}
+
+// SSLProfile returns ssl-profile. ssl-profile.
+func (o SecurityCloudServicesEndpoint) SSLProfile() (string, error) {
+	return text(o.node, "ssl-profile")
 }
 
 // SecurityCloudServicesEndpointStats is an object of the kind security/cloud-services/endpoint-stats.
@@ -1600,6 +2344,16 @@ func (o SecurityDatasyncBackgroundTasks) Ref() Ref[SecurityDatasyncBackgroundTas
 	return Ref[SecurityDatasyncBackgroundTasks]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [SecurityDatasyncBackgroundTasks.AppService] with its state.
+func (o SecurityDatasyncBackgroundTasks) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDatasyncBackgroundTasks) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
 // DailyStartTime returns daily-start-time. daily-start-time.
 func (o SecurityDatasyncBackgroundTasks) DailyStartTime() (string, error) {
 	return text(o.node, "daily-start-time")
@@ -1638,15 +2392,27 @@ func (o SecurityDatasyncDeviceStats) ActivationEpoch() (int64, error) {
 	return integer(o.node, "activation-epoch")
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDatasyncDeviceStats) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityDatasyncDeviceStats.AppService] with its state.
+func (o SecurityDatasyncDeviceStats) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDatasyncDeviceStats) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Device returns device. device.
 func (o SecurityDatasyncDeviceStats) Device() (string, error) { return text(o.node, "device") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityDatasyncDeviceStats) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityDatasyncDeviceStats.TmPartition] with its state.
+func (o SecurityDatasyncDeviceStats) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityDatasyncDeviceStats) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // ProfileChksum returns profile-chksum. profile-chksum.
@@ -1667,6 +2433,27 @@ func (o SecurityDatasyncDeviceStats) RowsInUse() (int64, error) {
 // Table returns table. table. Default: error.
 func (o SecurityDatasyncDeviceStats) Table() (string, error) { return text(o.node, "table") }
 
+// SecurityDatasyncGlobalProfileRSAExp is a word of the method RSAExp of [SecurityDatasyncGlobalProfile]. A device of a later version
+// can give another word.
+type SecurityDatasyncGlobalProfileRSAExp string
+
+// The words that the catalogue has.
+const (
+	SecurityDatasyncGlobalProfileRSAExpNone    SecurityDatasyncGlobalProfileRSAExp = "none"
+	SecurityDatasyncGlobalProfileRSAExpRSA3    SecurityDatasyncGlobalProfileRSAExp = "rsa-3"
+	SecurityDatasyncGlobalProfileRSAExpRSAF4   SecurityDatasyncGlobalProfileRSAExp = "rsa-f4"
+	SecurityDatasyncGlobalProfileRSAExpDefault SecurityDatasyncGlobalProfileRSAExp = "default"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDatasyncGlobalProfileRSAExp) Known() bool {
+	switch word {
+	case SecurityDatasyncGlobalProfileRSAExpNone, SecurityDatasyncGlobalProfileRSAExpRSA3, SecurityDatasyncGlobalProfileRSAExpRSAF4, SecurityDatasyncGlobalProfileRSAExpDefault:
+		return true
+	}
+	return false
+}
+
 // SecurityDatasyncGlobalProfile is an object of the kind security/datasync/global-profile.
 //
 // security/datasync/global-profile.
@@ -1686,13 +2473,18 @@ func (o SecurityDatasyncGlobalProfile) Ref() Ref[SecurityDatasyncGlobalProfile] 
 }
 
 // ActivationEpoch returns activation-epoch. activation-epoch. Default: 2147483647.
-func (o SecurityDatasyncGlobalProfile) ActivationEpoch() (string, error) {
-	return text(o.node, "activation-epoch")
+func (o SecurityDatasyncGlobalProfile) ActivationEpoch() (Number, error) {
+	return number(o.node, "activation-epoch")
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDatasyncGlobalProfile) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityDatasyncGlobalProfile.AppService] with its state.
+func (o SecurityDatasyncGlobalProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDatasyncGlobalProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // CreateTimestamp returns create-timestamp. create-timestamp. Default: 0.
@@ -1701,12 +2493,14 @@ func (o SecurityDatasyncGlobalProfile) CreateTimestamp() (int64, error) {
 }
 
 // DeactivationEpoch returns deactivation-epoch. deactivation-epoch. Default: 2147483647.
-func (o SecurityDatasyncGlobalProfile) DeactivationEpoch() (string, error) {
-	return text(o.node, "deactivation-epoch")
+func (o SecurityDatasyncGlobalProfile) DeactivationEpoch() (Number, error) {
+	return number(o.node, "deactivation-epoch")
 }
 
 // GraceTime returns grace-time. grace-time. Default: 2147483647.
-func (o SecurityDatasyncGlobalProfile) GraceTime() (string, error) { return text(o.node, "grace-time") }
+func (o SecurityDatasyncGlobalProfile) GraceTime() (Number, error) {
+	return number(o.node, "grace-time")
+}
 
 // HashAlg returns hash-alg. hash-alg. Default: default.
 func (o SecurityDatasyncGlobalProfile) HashAlg() (string, error) { return text(o.node, "hash-alg") }
@@ -1718,10 +2512,10 @@ func (o SecurityDatasyncGlobalProfile) MACAlg() (string, error) { return text(o.
 func (o SecurityDatasyncGlobalProfile) MasterKey() (string, error) { return text(o.node, "master-key") }
 
 // MaxRows returns max-rows. max-rows. Default: 2147483647.
-func (o SecurityDatasyncGlobalProfile) MaxRows() (string, error) { return text(o.node, "max-rows") }
+func (o SecurityDatasyncGlobalProfile) MaxRows() (Number, error) { return number(o.node, "max-rows") }
 
 // MinRows returns min-rows. min-rows. Default: 2147483647.
-func (o SecurityDatasyncGlobalProfile) MinRows() (string, error) { return text(o.node, "min-rows") }
+func (o SecurityDatasyncGlobalProfile) MinRows() (Number, error) { return number(o.node, "min-rows") }
 
 // ModeOfOp returns mode-of-op. mode-of-op. Default: default.
 func (o SecurityDatasyncGlobalProfile) ModeOfOp() (string, error) { return text(o.node, "mode-of-op") }
@@ -1729,26 +2523,33 @@ func (o SecurityDatasyncGlobalProfile) ModeOfOp() (string, error) { return text(
 // Params returns params. params.
 func (o SecurityDatasyncGlobalProfile) Params() (string, error) { return text(o.node, "params") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityDatasyncGlobalProfile) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityDatasyncGlobalProfile.TmPartition] with its state.
+func (o SecurityDatasyncGlobalProfile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityDatasyncGlobalProfile) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // RegenInterval returns regen-interval. regen-interval. Default: 2147483647.
-func (o SecurityDatasyncGlobalProfile) RegenInterval() (string, error) {
-	return text(o.node, "regen-interval")
+func (o SecurityDatasyncGlobalProfile) RegenInterval() (Number, error) {
+	return number(o.node, "regen-interval")
 }
 
 // RegenTimeOffset returns regen-time-offset. regen-time-offset. Default: 2147483647.
-func (o SecurityDatasyncGlobalProfile) RegenTimeOffset() (string, error) {
-	return text(o.node, "regen-time-offset")
+func (o SecurityDatasyncGlobalProfile) RegenTimeOffset() (Number, error) {
+	return number(o.node, "regen-time-offset")
 }
 
 // RSABits returns rsa-bits. rsa-bits. Default: 2147483647.
-func (o SecurityDatasyncGlobalProfile) RSABits() (string, error) { return text(o.node, "rsa-bits") }
+func (o SecurityDatasyncGlobalProfile) RSABits() (Number, error) { return number(o.node, "rsa-bits") }
 
 // RSAExp returns rsa-exp. rsa-exp. Default: default.
-func (o SecurityDatasyncGlobalProfile) RSAExp() (string, error) { return text(o.node, "rsa-exp") }
+func (o SecurityDatasyncGlobalProfile) RSAExp() (SecurityDatasyncGlobalProfileRSAExp, error) {
+	return word[SecurityDatasyncGlobalProfileRSAExp](o.node, "rsa-exp")
+}
 
 // ScrambleAlg returns scramble-alg. scramble-alg. Default: default.
 func (o SecurityDatasyncGlobalProfile) ScrambleAlg() (string, error) {
@@ -1757,6 +2558,47 @@ func (o SecurityDatasyncGlobalProfile) ScrambleAlg() (string, error) {
 
 // Table returns table. table. Default: error.
 func (o SecurityDatasyncGlobalProfile) Table() (string, error) { return text(o.node, "table") }
+
+// SecurityDatasyncLocalProfileDsArea is a word of the method DsArea of [SecurityDatasyncLocalProfile]. A device of a later version
+// can give another word.
+type SecurityDatasyncLocalProfileDsArea string
+
+// The words that the catalogue has.
+const (
+	SecurityDatasyncLocalProfileDsAreaNone SecurityDatasyncLocalProfileDsArea = "none"
+	SecurityDatasyncLocalProfileDsAreaASM  SecurityDatasyncLocalProfileDsArea = "asm"
+	SecurityDatasyncLocalProfileDsAreaFps  SecurityDatasyncLocalProfileDsArea = "fps"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDatasyncLocalProfileDsArea) Known() bool {
+	switch word {
+	case SecurityDatasyncLocalProfileDsAreaNone, SecurityDatasyncLocalProfileDsAreaASM, SecurityDatasyncLocalProfileDsAreaFps:
+		return true
+	}
+	return false
+}
+
+// SecurityDatasyncLocalProfileOfflineUntilGen is a word of the method OfflineUntilGen of [SecurityDatasyncLocalProfile]. A device of a later version
+// can give another word.
+type SecurityDatasyncLocalProfileOfflineUntilGen string
+
+// The words that the catalogue has.
+const (
+	SecurityDatasyncLocalProfileOfflineUntilGenEnable   SecurityDatasyncLocalProfileOfflineUntilGen = "enable"
+	SecurityDatasyncLocalProfileOfflineUntilGenDisable  SecurityDatasyncLocalProfileOfflineUntilGen = "disable"
+	SecurityDatasyncLocalProfileOfflineUntilGenDisabled SecurityDatasyncLocalProfileOfflineUntilGen = "disabled"
+	SecurityDatasyncLocalProfileOfflineUntilGenEnabled  SecurityDatasyncLocalProfileOfflineUntilGen = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDatasyncLocalProfileOfflineUntilGen) Known() bool {
+	switch word {
+	case SecurityDatasyncLocalProfileOfflineUntilGenEnable, SecurityDatasyncLocalProfileOfflineUntilGenDisable, SecurityDatasyncLocalProfileOfflineUntilGenDisabled, SecurityDatasyncLocalProfileOfflineUntilGenEnabled:
+		return true
+	}
+	return false
+}
 
 // SecurityDatasyncLocalProfile is an object of the kind security/datasync/local-profile.
 //
@@ -1776,16 +2618,23 @@ func (o SecurityDatasyncLocalProfile) Ref() Ref[SecurityDatasyncLocalProfile] {
 	return Ref[SecurityDatasyncLocalProfile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDatasyncLocalProfile) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityDatasyncLocalProfile.AppService] with its state.
+func (o SecurityDatasyncLocalProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDatasyncLocalProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // BufSize returns buf-size. buf-size.
 func (o SecurityDatasyncLocalProfile) BufSize() (int64, error) { return integer(o.node, "buf-size") }
 
 // DsArea returns ds-area. ds-area. Default: none.
-func (o SecurityDatasyncLocalProfile) DsArea() (string, error) { return text(o.node, "ds-area") }
+func (o SecurityDatasyncLocalProfile) DsArea() (SecurityDatasyncLocalProfileDsArea, error) {
+	return word[SecurityDatasyncLocalProfileDsArea](o.node, "ds-area")
+}
 
 // GenPauseSec returns gen-pause-sec. gen-pause-sec.
 func (o SecurityDatasyncLocalProfile) GenPauseSec() (int64, error) {
@@ -1803,8 +2652,8 @@ func (o SecurityDatasyncLocalProfile) KeepConfFiles() (int64, error) {
 }
 
 // MaxGenRows returns max-gen-rows. max-gen-rows.
-func (o SecurityDatasyncLocalProfile) MaxGenRows() (string, error) {
-	return text(o.node, "max-gen-rows")
+func (o SecurityDatasyncLocalProfile) MaxGenRows() (Number, error) {
+	return number(o.node, "max-gen-rows")
 }
 
 // MinCPUPercent returns min-cpu-percent. min-cpu-percent.
@@ -1816,14 +2665,14 @@ func (o SecurityDatasyncLocalProfile) MinCPUPercent() (int64, error) {
 func (o SecurityDatasyncLocalProfile) MinMemMb() (int64, error) { return integer(o.node, "min-mem-mb") }
 
 // OfflineUntilGen returns offline-until-gen. offline-until-gen.
-func (o SecurityDatasyncLocalProfile) OfflineUntilGen() (string, error) {
-	return text(o.node, "offline-until-gen")
+func (o SecurityDatasyncLocalProfile) OfflineUntilGen() (SecurityDatasyncLocalProfileOfflineUntilGen, error) {
+	return word[SecurityDatasyncLocalProfileOfflineUntilGen](o.node, "offline-until-gen")
 }
 
 // RowsBulk returns rows-bulk. rows-bulk.
 func (o SecurityDatasyncLocalProfile) RowsBulk() (int64, error) { return integer(o.node, "rows-bulk") }
 
-// MaxIowaitPercent returns max-iowait-percent. max-iowait-percent.
+// MaxIowaitPercent returns max-iowait-percent. max-iowait-percent. Default: 0.
 func (o SecurityDatasyncLocalProfile) MaxIowaitPercent() (int64, error) {
 	return integer(o.node, "max-iowait-percent")
 }
@@ -1846,8 +2695,15 @@ func (o SecurityDatasyncUpdateFile) Ref() Ref[SecurityDatasyncUpdateFile] {
 	return Ref[SecurityDatasyncUpdateFile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDatasyncUpdateFile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityDatasyncUpdateFile.AppService] with its state.
+func (o SecurityDatasyncUpdateFile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDatasyncUpdateFile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o SecurityDatasyncUpdateFile) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -1881,9 +2737,14 @@ func (o SecurityDatasyncUpdateFile) OriginalCreateTime() (string, error) {
 	return text(o.node, "original-create-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityDatasyncUpdateFile) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityDatasyncUpdateFile.TmPartition] with its state.
+func (o SecurityDatasyncUpdateFile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityDatasyncUpdateFile) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Revision returns revision. revision. Default: 0.
@@ -1938,7 +2799,7 @@ func (o SecurityDebugMatcher) Ref() Ref[SecurityDebugMatcher] {
 //
 // security/debug/register.
 //
-// Kind security/debug/register. Access: refer.
+// Kind security/debug/register. Access: read.
 type SecurityDebugRegister struct{ node }
 
 // KindSecurityDebugRegister is the kind of [SecurityDebugRegister], for a load.
@@ -1950,6 +2811,36 @@ func (SecurityDebugRegister) Kind() string { return KindSecurityDebugRegister }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityDebugRegister) Ref() Ref[SecurityDebugRegister] {
 	return Ref[SecurityDebugRegister]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityDebugRegister) Description() (string, error) { return text(o.node, "description") }
+
+// MatchIPVersion returns match-ip-version. match-ip-version.
+func (o SecurityDebugRegister) MatchIPVersion() (bool, error) {
+	return flag(o.node, "match-ip-version")
+}
+
+// Protocol returns protocol. protocol.
+func (o SecurityDebugRegister) Protocol() (string, error) { return text(o.node, "protocol") }
+
+// SecurityDeviceIDAttributeCollect is a word of the method Collect of [SecurityDeviceIDAttribute]. A device of a later version
+// can give another word.
+type SecurityDeviceIDAttributeCollect string
+
+// The words that the catalogue has.
+const (
+	SecurityDeviceIDAttributeCollectEnabled  SecurityDeviceIDAttributeCollect = "enabled"
+	SecurityDeviceIDAttributeCollectDisabled SecurityDeviceIDAttributeCollect = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDeviceIDAttributeCollect) Known() bool {
+	switch word {
+	case SecurityDeviceIDAttributeCollectEnabled, SecurityDeviceIDAttributeCollectDisabled:
+		return true
+	}
+	return false
 }
 
 // SecurityDeviceIDAttribute is an object of the kind security/device-id/attribute.
@@ -1970,10 +2861,22 @@ func (o SecurityDeviceIDAttribute) Ref() Ref[SecurityDeviceIDAttribute] {
 	return Ref[SecurityDeviceIDAttribute]{o.NativeKey()}
 }
 
-// Collect returns collect. collect.
-func (o SecurityDeviceIDAttribute) Collect() (string, error) { return text(o.node, "collect") }
+// AppServiceLink returns the link of [SecurityDeviceIDAttribute.AppService] with its state.
+func (o SecurityDeviceIDAttribute) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// ID returns id. id.
+// AppService follows the link app-service. app-service.
+func (o SecurityDeviceIDAttribute) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Collect returns collect. collect.
+func (o SecurityDeviceIDAttribute) Collect() ([]SecurityDeviceIDAttributeCollect, error) {
+	return list(o.node, "collect", asWord[SecurityDeviceIDAttributeCollect])
+}
+
+// ID returns id. id. Default: 0.
 func (o SecurityDeviceIDAttribute) ID() (int64, error) { return integer(o.node, "id") }
 
 // SecurityDeviceDeviceContext is an object of the kind security/device/device-context.
@@ -2002,8 +2905,15 @@ func (o SecurityDeviceDeviceContext) Description() (string, error) {
 // TmName returns tm-name. tm-name.
 func (o SecurityDeviceDeviceContext) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// NATPolicy returns nat-policy. nat-policy.
-func (o SecurityDeviceDeviceContext) NATPolicy() (string, error) { return text(o.node, "nat-policy") }
+// NATPolicyLink returns the link of [SecurityDeviceDeviceContext.NATPolicy] with its state.
+func (o SecurityDeviceDeviceContext) NATPolicyLink() Link[SecurityNATPolicy] {
+	return linkOf[SecurityNATPolicy](o.node, "nat-policy")
+}
+
+// NATPolicy follows the link nat-policy. nat-policy.
+func (o SecurityDeviceDeviceContext) NATPolicy() (SecurityNATPolicy, error) {
+	return o.NATPolicyLink().Get()
+}
 
 // NATRules returns nat-rules. nat-rules.
 func (o SecurityDeviceDeviceContext) NATRules() (string, error) { return text(o.node, "nat-rules") }
@@ -2028,9 +2938,14 @@ func (o SecurityDeviceDeviceContextNATRules) Ref() Ref[SecurityDeviceDeviceConte
 	return Ref[SecurityDeviceDeviceContextNATRules]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDeviceDeviceContextNATRules) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityDeviceDeviceContextNATRules.AppService] with its state.
+func (o SecurityDeviceDeviceContextNATRules) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDeviceDeviceContextNATRules) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // SecurityDNSProfile is an object of the kind security/dns/profile.
@@ -2051,16 +2966,28 @@ func (o SecurityDNSProfile) Ref() Ref[SecurityDNSProfile] {
 	return Ref[SecurityDNSProfile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDNSProfile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityDNSProfile.AppService] with its state.
+func (o SecurityDNSProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDNSProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // HeaderOpcodeExclusion returns header-opcode-exclusion. header-opcode-exclusion.
 func (o SecurityDNSProfile) HeaderOpcodeExclusion() (string, error) {
 	return text(o.node, "header-opcode-exclusion")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityDNSProfile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecurityDNSProfile.TmPartition] with its state.
+func (o SecurityDNSProfile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityDNSProfile) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // QueryTypeFilter returns query-type-filter. query-type-filter.
 func (o SecurityDNSProfile) QueryTypeFilter() (string, error) {
@@ -2212,7 +3139,7 @@ func (o SecurityDosAutoThresholdsTpsBased) Ref() Ref[SecurityDosAutoThresholdsTp
 //
 // security/dos/autodos-file-object.
 //
-// Kind security/dos/autodos-file-object. Access: refer.
+// Kind security/dos/autodos-file-object. Access: read.
 type SecurityDosAutodosFileObject struct{ node }
 
 // KindSecurityDosAutodosFileObject is the kind of [SecurityDosAutodosFileObject], for a load.
@@ -2226,11 +3153,59 @@ func (o SecurityDosAutodosFileObject) Ref() Ref[SecurityDosAutodosFileObject] {
 	return Ref[SecurityDosAutodosFileObject]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [SecurityDosAutodosFileObject.AppService] with its state.
+func (o SecurityDosAutodosFileObject) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosAutodosFileObject) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CAFileLink returns the link of [SecurityDosAutodosFileObject.CAFile] with its state.
+func (o SecurityDosAutodosFileObject) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o SecurityDosAutodosFileObject) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o SecurityDosAutodosFileObject) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
+}
+
+// SourcePath returns source-path. source-path.
+func (o SecurityDosAutodosFileObject) SourcePath() (string, error) {
+	return text(o.node, "source-path")
+}
+
+// SecurityDosBehavioralSignatureStatus is a word of the method Status of [SecurityDosBehavioralSignature]. A device of a later version
+// can give another word.
+type SecurityDosBehavioralSignatureStatus string
+
+// The words that the catalogue has.
+const (
+	SecurityDosBehavioralSignatureStatusApproved SecurityDosBehavioralSignatureStatus = "approved"
+	SecurityDosBehavioralSignatureStatusNew      SecurityDosBehavioralSignatureStatus = "new"
+	SecurityDosBehavioralSignatureStatusRevoked  SecurityDosBehavioralSignatureStatus = "revoked"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosBehavioralSignatureStatus) Known() bool {
+	switch word {
+	case SecurityDosBehavioralSignatureStatusApproved, SecurityDosBehavioralSignatureStatusNew, SecurityDosBehavioralSignatureStatusRevoked:
+		return true
+	}
+	return false
+}
+
 // SecurityDosBehavioralSignature is an object of the kind security/dos/behavioral-signature.
 //
 // security/dos/behavioral-signature.
 //
-// Kind security/dos/behavioral-signature. Access: refer.
+// Kind security/dos/behavioral-signature. Access: read.
 type SecurityDosBehavioralSignature struct{ node }
 
 // KindSecurityDosBehavioralSignature is the kind of [SecurityDosBehavioralSignature], for a load.
@@ -2242,6 +3217,50 @@ func (SecurityDosBehavioralSignature) Kind() string { return KindSecurityDosBeha
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityDosBehavioralSignature) Ref() Ref[SecurityDosBehavioralSignature] {
 	return Ref[SecurityDosBehavioralSignature]{o.NativeKey()}
+}
+
+// Alias returns alias. alias.
+func (o SecurityDosBehavioralSignature) Alias() (string, error) { return text(o.node, "alias") }
+
+// AppServiceLink returns the link of [SecurityDosBehavioralSignature.AppService] with its state.
+func (o SecurityDosBehavioralSignature) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosBehavioralSignature) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// OriginVs returns origin-vs. origin-vs.
+func (o SecurityDosBehavioralSignature) OriginVs() (string, error) { return text(o.node, "origin-vs") }
+
+// Shared returns shared. shared. Default: enabled.
+func (o SecurityDosBehavioralSignature) Shared() (string, error) { return text(o.node, "shared") }
+
+// Status returns status. status. Default: new.
+func (o SecurityDosBehavioralSignature) Status() (SecurityDosBehavioralSignatureStatus, error) {
+	return word[SecurityDosBehavioralSignatureStatus](o.node, "status")
+}
+
+// SecurityDosBotSignatureRisk is a word of the method Risk of [SecurityDosBotSignature]. A device of a later version
+// can give another word.
+type SecurityDosBotSignatureRisk string
+
+// The words that the catalogue has.
+const (
+	SecurityDosBotSignatureRiskHigh   SecurityDosBotSignatureRisk = "high"
+	SecurityDosBotSignatureRiskLow    SecurityDosBotSignatureRisk = "low"
+	SecurityDosBotSignatureRiskMedium SecurityDosBotSignatureRisk = "medium"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosBotSignatureRisk) Known() bool {
+	switch word {
+	case SecurityDosBotSignatureRiskHigh, SecurityDosBotSignatureRiskLow, SecurityDosBotSignatureRiskMedium:
+		return true
+	}
+	return false
 }
 
 // SecurityDosBotSignature is an object of the kind security/dos/bot-signature.
@@ -2262,20 +3281,45 @@ func (o SecurityDosBotSignature) Ref() Ref[SecurityDosBotSignature] {
 	return Ref[SecurityDosBotSignature]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDosBotSignature) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityDosBotSignature.AppService] with its state.
+func (o SecurityDosBotSignature) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// Category returns category. category.
-func (o SecurityDosBotSignature) Category() (string, error) { return text(o.node, "category") }
+// AppService follows the link app-service. app-service.
+func (o SecurityDosBotSignature) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CategoryLink returns the link of [SecurityDosBotSignature.Category] with its state.
+func (o SecurityDosBotSignature) CategoryLink() Link[SecurityDosBotSignatureCategory] {
+	return linkOf[SecurityDosBotSignatureCategory](o.node, "category")
+}
+
+// Category follows the link category. category.
+func (o SecurityDosBotSignature) Category() (SecurityDosBotSignatureCategory, error) {
+	return o.CategoryLink().Get()
+}
 
 // Domains returns domains. domains.
-func (o SecurityDosBotSignature) Domains() (string, error) { return text(o.node, "domains") }
+func (o SecurityDosBotSignature) Domains() ([]string, error) {
+	return list(o.node, "domains", asWord[string])
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityDosBotSignature) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecurityDosBotSignature.TmPartition] with its state.
+func (o SecurityDosBotSignature) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityDosBotSignature) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // Risk returns risk. risk. Default: medium.
-func (o SecurityDosBotSignature) Risk() (string, error) { return text(o.node, "risk") }
+func (o SecurityDosBotSignature) Risk() (SecurityDosBotSignatureRisk, error) {
+	return word[SecurityDosBotSignatureRisk](o.node, "risk")
+}
 
 // Rule returns rule. rule.
 func (o SecurityDosBotSignature) Rule() (string, error) { return text(o.node, "rule") }
@@ -2287,6 +3331,25 @@ func (o SecurityDosBotSignature) SignatureReferences() (string, error) {
 
 // UserDefined returns user-defined. user-defined. Default: true.
 func (o SecurityDosBotSignature) UserDefined() (string, error) { return text(o.node, "user-defined") }
+
+// SecurityDosBotSignatureCategoryType is a word of the method Type of [SecurityDosBotSignatureCategory]. A device of a later version
+// can give another word.
+type SecurityDosBotSignatureCategoryType string
+
+// The words that the catalogue has.
+const (
+	SecurityDosBotSignatureCategoryTypeBenign    SecurityDosBotSignatureCategoryType = "benign"
+	SecurityDosBotSignatureCategoryTypeMalicious SecurityDosBotSignatureCategoryType = "malicious"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosBotSignatureCategoryType) Known() bool {
+	switch word {
+	case SecurityDosBotSignatureCategoryTypeBenign, SecurityDosBotSignatureCategoryTypeMalicious:
+		return true
+	}
+	return false
+}
 
 // SecurityDosBotSignatureCategory is an object of the kind security/dos/bot-signature-category.
 //
@@ -2306,22 +3369,54 @@ func (o SecurityDosBotSignatureCategory) Ref() Ref[SecurityDosBotSignatureCatego
 	return Ref[SecurityDosBotSignatureCategory]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDosBotSignatureCategory) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityDosBotSignatureCategory.AppService] with its state.
+func (o SecurityDosBotSignatureCategory) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityDosBotSignatureCategory) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o SecurityDosBotSignatureCategory) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [SecurityDosBotSignatureCategory.TmPartition] with its state.
+func (o SecurityDosBotSignatureCategory) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityDosBotSignatureCategory) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Type returns type. type. Default: malicious.
-func (o SecurityDosBotSignatureCategory) Type() (string, error) { return text(o.node, "type") }
+func (o SecurityDosBotSignatureCategory) Type() (SecurityDosBotSignatureCategoryType, error) {
+	return word[SecurityDosBotSignatureCategoryType](o.node, "type")
+}
 
 // UserDefined returns user-defined. user-defined. Default: true.
 func (o SecurityDosBotSignatureCategory) UserDefined() (string, error) {
 	return text(o.node, "user-defined")
+}
+
+// SecurityDosDeviceConfigThresholdSensitivity is a word of the method ThresholdSensitivity of [SecurityDosDeviceConfig]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigThresholdSensitivity string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigThresholdSensitivityLow    SecurityDosDeviceConfigThresholdSensitivity = "low"
+	SecurityDosDeviceConfigThresholdSensitivityMedium SecurityDosDeviceConfigThresholdSensitivity = "medium"
+	SecurityDosDeviceConfigThresholdSensitivityHigh   SecurityDosDeviceConfigThresholdSensitivity = "high"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigThresholdSensitivity) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigThresholdSensitivityLow, SecurityDosDeviceConfigThresholdSensitivityMedium, SecurityDosDeviceConfigThresholdSensitivityHigh:
+		return true
+	}
+	return false
 }
 
 // SecurityDosDeviceConfig is an object of the kind security/dos/device-config.
@@ -2347,15 +3442,39 @@ func (o SecurityDosDeviceConfig) AutoThresholdSensitivity() (int64, error) {
 	return integer(o.node, "auto-threshold-sensitivity")
 }
 
-// LogPublisher returns log-publisher. log-publisher.
-func (o SecurityDosDeviceConfig) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
+// LogPublisherLink returns the link of [SecurityDosDeviceConfig.LogPublisher] with its state.
+func (o SecurityDosDeviceConfig) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityDosDeviceConfig) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityDosDeviceConfig) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
+// TmPartitionLink returns the link of [SecurityDosDeviceConfig.TmPartition] with its state.
+func (o SecurityDosDeviceConfig) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityDosDeviceConfig) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // ThresholdSensitivity returns threshold-sensitivity. threshold-sensitivity. Default: medium.
-func (o SecurityDosDeviceConfig) ThresholdSensitivity() (string, error) {
-	return text(o.node, "threshold-sensitivity")
+func (o SecurityDosDeviceConfig) ThresholdSensitivity() (SecurityDosDeviceConfigThresholdSensitivity, error) {
+	return word[SecurityDosDeviceConfigThresholdSensitivity](o.node, "threshold-sensitivity")
+}
+
+// IPUncommonProtolistLink returns the link of [SecurityDosDeviceConfig.IPUncommonProtolist] with its state.
+func (o SecurityDosDeviceConfig) IPUncommonProtolistLink() Link[SecurityDosIPUncommonProtolist] {
+	return linkOf[SecurityDosIPUncommonProtolist](o.node, "ip-uncommon-protolist")
+}
+
+// IPUncommonProtolist follows the link ip-uncommon-protolist. ip-uncommon-protolist.
+func (o SecurityDosDeviceConfig) IPUncommonProtolist() (SecurityDosIPUncommonProtolist, error) {
+	return o.IPUncommonProtolistLink().Get()
 }
 
 // SecurityDosDNSNxdomainStat is an object of the kind security/dos/dns-nxdomain-stat.
@@ -2376,11 +3495,150 @@ func (o SecurityDosDNSNxdomainStat) Ref() Ref[SecurityDosDNSNxdomainStat] {
 	return Ref[SecurityDosDNSNxdomainStat]{o.NativeKey()}
 }
 
+// SecurityDosDosSignatureApprovalState is a word of the method ApprovalState of [SecurityDosDosSignature]. A device of a later version
+// can give another word.
+type SecurityDosDosSignatureApprovalState string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDosSignatureApprovalStateUnapproved       SecurityDosDosSignatureApprovalState = "unapproved"
+	SecurityDosDosSignatureApprovalStateManuallyApproved SecurityDosDosSignatureApprovalState = "manually-approved"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDosSignatureApprovalState) Known() bool {
+	switch word {
+	case SecurityDosDosSignatureApprovalStateUnapproved, SecurityDosDosSignatureApprovalStateManuallyApproved:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDosSignatureFamily is a word of the method Family of [SecurityDosDosSignature]. A device of a later version
+// can give another word.
+type SecurityDosDosSignatureFamily string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDosSignatureFamilyDNS     SecurityDosDosSignatureFamily = "dns"
+	SecurityDosDosSignatureFamilyNetwork SecurityDosDosSignatureFamily = "network"
+	SecurityDosDosSignatureFamilyHTTP    SecurityDosDosSignatureFamily = "http"
+	SecurityDosDosSignatureFamilyTLS     SecurityDosDosSignatureFamily = "tls"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDosSignatureFamily) Known() bool {
+	switch word {
+	case SecurityDosDosSignatureFamilyDNS, SecurityDosDosSignatureFamilyNetwork, SecurityDosDosSignatureFamilyHTTP, SecurityDosDosSignatureFamilyTLS:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDosSignatureOrigin is a word of the method Origin of [SecurityDosDosSignature]. A device of a later version
+// can give another word.
+type SecurityDosDosSignatureOrigin string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDosSignatureOriginDynamicBdos SecurityDosDosSignatureOrigin = "dynamic-bdos"
+	SecurityDosDosSignatureOriginUserDefined SecurityDosDosSignatureOrigin = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDosSignatureOrigin) Known() bool {
+	switch word {
+	case SecurityDosDosSignatureOriginDynamicBdos, SecurityDosDosSignatureOriginUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDosSignatureShareabilityState is a word of the method ShareabilityState of [SecurityDosDosSignature]. A device of a later version
+// can give another word.
+type SecurityDosDosSignatureShareabilityState string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDosSignatureShareabilityStateNotShareable   SecurityDosDosSignatureShareabilityState = "not-shareable"
+	SecurityDosDosSignatureShareabilityStateFullyShareable SecurityDosDosSignatureShareabilityState = "fully-shareable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDosSignatureShareabilityState) Known() bool {
+	switch word {
+	case SecurityDosDosSignatureShareabilityStateNotShareable, SecurityDosDosSignatureShareabilityStateFullyShareable:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDosSignatureState is a word of the method State of [SecurityDosDosSignature]. A device of a later version
+// can give another word.
+type SecurityDosDosSignatureState string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDosSignatureStateDisabled   SecurityDosDosSignatureState = "disabled"
+	SecurityDosDosSignatureStateLearnOnly  SecurityDosDosSignatureState = "learn-only"
+	SecurityDosDosSignatureStateDetectOnly SecurityDosDosSignatureState = "detect-only"
+	SecurityDosDosSignatureStateMitigate   SecurityDosDosSignatureState = "mitigate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDosSignatureState) Known() bool {
+	switch word {
+	case SecurityDosDosSignatureStateDisabled, SecurityDosDosSignatureStateLearnOnly, SecurityDosDosSignatureStateDetectOnly, SecurityDosDosSignatureStateMitigate:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDosSignatureThresholdMode is a word of the method ThresholdMode of [SecurityDosDosSignature]. A device of a later version
+// can give another word.
+type SecurityDosDosSignatureThresholdMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDosSignatureThresholdModeManual                     SecurityDosDosSignatureThresholdMode = "manual"
+	SecurityDosDosSignatureThresholdModeManualMultiplierMitigation SecurityDosDosSignatureThresholdMode = "manual-multiplier-mitigation"
+	SecurityDosDosSignatureThresholdModeStressBasedMitigation      SecurityDosDosSignatureThresholdMode = "stress-based-mitigation"
+	SecurityDosDosSignatureThresholdModeFullyAutomatic             SecurityDosDosSignatureThresholdMode = "fully-automatic"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDosSignatureThresholdMode) Known() bool {
+	switch word {
+	case SecurityDosDosSignatureThresholdModeManual, SecurityDosDosSignatureThresholdModeManualMultiplierMitigation, SecurityDosDosSignatureThresholdModeStressBasedMitigation, SecurityDosDosSignatureThresholdModeFullyAutomatic:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDosSignatureType is a word of the method Type of [SecurityDosDosSignature]. A device of a later version
+// can give another word.
+type SecurityDosDosSignatureType string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDosSignatureTypeDynamic    SecurityDosDosSignatureType = "dynamic"
+	SecurityDosDosSignatureTypePersistent SecurityDosDosSignatureType = "persistent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDosSignatureType) Known() bool {
+	switch word {
+	case SecurityDosDosSignatureTypeDynamic, SecurityDosDosSignatureTypePersistent:
+		return true
+	}
+	return false
+}
+
 // SecurityDosDosSignature is an object of the kind security/dos/dos-signature.
 //
 // security/dos/dos-signature.
 //
-// Kind security/dos/dos-signature. Access: refer.
+// Kind security/dos/dos-signature. Access: read.
 type SecurityDosDosSignature struct{ node }
 
 // KindSecurityDosDosSignature is the kind of [SecurityDosDosSignature], for a load.
@@ -2394,11 +3652,107 @@ func (o SecurityDosDosSignature) Ref() Ref[SecurityDosDosSignature] {
 	return Ref[SecurityDosDosSignature]{o.NativeKey()}
 }
 
+// Alias returns alias. alias.
+func (o SecurityDosDosSignature) Alias() (string, error) { return text(o.node, "alias") }
+
+// AppServiceLink returns the link of [SecurityDosDosSignature.AppService] with its state.
+func (o SecurityDosDosSignature) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosDosSignature) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ApprovalState returns approval-state. approval-state. Default: unapproved.
+func (o SecurityDosDosSignature) ApprovalState() (SecurityDosDosSignatureApprovalState, error) {
+	return word[SecurityDosDosSignatureApprovalState](o.node, "approval-state")
+}
+
+// Description returns description. description.
+func (o SecurityDosDosSignature) Description() (string, error) { return text(o.node, "description") }
+
+// Family returns family. family.
+func (o SecurityDosDosSignature) Family() (SecurityDosDosSignatureFamily, error) {
+	return word[SecurityDosDosSignatureFamily](o.node, "family")
+}
+
+// HardwareOffload returns hardware-offload. hardware-offload. Default: enabled.
+func (o SecurityDosDosSignature) HardwareOffload() (bool, error) {
+	return flag(o.node, "hardware-offload")
+}
+
+// ManualDetectionThreshold returns manual-detection-threshold. manual-detection-threshold. Default: infinite.
+func (o SecurityDosDosSignature) ManualDetectionThreshold() (Number, error) {
+	return number(o.node, "manual-detection-threshold")
+}
+
+// ManualMitigationThreshold returns manual-mitigation-threshold. manual-mitigation-threshold. Default: infinite.
+func (o SecurityDosDosSignature) ManualMitigationThreshold() (Number, error) {
+	return number(o.node, "manual-mitigation-threshold")
+}
+
+// MultiplierMitigationPercentage returns multiplier-mitigation-percentage. multiplier-mitigation-percentage. Default: inherited-default.
+func (o SecurityDosDosSignature) MultiplierMitigationPercentage() (Number, error) {
+	return number(o.node, "multiplier-mitigation-percentage")
+}
+
+// Origin returns origin. origin. Default: user-defined.
+func (o SecurityDosDosSignature) Origin() (SecurityDosDosSignatureOrigin, error) {
+	return word[SecurityDosDosSignatureOrigin](o.node, "origin")
+}
+
+// ParentContext returns parent-context. parent-context.
+func (o SecurityDosDosSignature) ParentContext() (string, error) {
+	return text(o.node, "parent-context")
+}
+
+// ParentContextType returns parent-context-type. parent-context-type. Default: unspecified.
+func (o SecurityDosDosSignature) ParentContextType() (string, error) {
+	return text(o.node, "parent-context-type")
+}
+
+// ParentProfile returns parent-profile. parent-profile.
+func (o SecurityDosDosSignature) ParentProfile() (string, error) {
+	return text(o.node, "parent-profile")
+}
+
+// Predicates returns predicates. predicates.
+func (o SecurityDosDosSignature) Predicates() ([]string, error) {
+	return list(o.node, "predicates", asWord[string])
+}
+
+// ShareabilityState returns shareability-state. shareability-state. Default: not-shareable.
+func (o SecurityDosDosSignature) ShareabilityState() (SecurityDosDosSignatureShareabilityState, error) {
+	return word[SecurityDosDosSignatureShareabilityState](o.node, "shareability-state")
+}
+
+// State returns state. state. Default: disabled.
+func (o SecurityDosDosSignature) State() (SecurityDosDosSignatureState, error) {
+	return word[SecurityDosDosSignatureState](o.node, "state")
+}
+
+// Tags returns tags. tags.
+func (o SecurityDosDosSignature) Tags() ([]string, error) {
+	return list(o.node, "tags", asWord[string])
+}
+
+// ThresholdMode returns threshold-mode. threshold-mode. Default: manual.
+func (o SecurityDosDosSignature) ThresholdMode() (SecurityDosDosSignatureThresholdMode, error) {
+	return word[SecurityDosDosSignatureThresholdMode](o.node, "threshold-mode")
+}
+
+// Type returns type. type. Default: persistent.
+func (o SecurityDosDosSignature) Type() (SecurityDosDosSignatureType, error) {
+	return word[SecurityDosDosSignatureType](o.node, "type")
+}
+
 // SecurityDosDynamicSignatures is an object of the kind security/dos/dynamic-signatures.
 //
 // security/dos/dynamic-signatures.
 //
-// Kind security/dos/dynamic-signatures. Access: refer.
+// Kind security/dos/dynamic-signatures. Access: read.
 type SecurityDosDynamicSignatures struct{ node }
 
 // KindSecurityDosDynamicSignatures is the kind of [SecurityDosDynamicSignatures], for a load.
@@ -2411,6 +3765,37 @@ func (SecurityDosDynamicSignatures) Kind() string { return KindSecurityDosDynami
 func (o SecurityDosDynamicSignatures) Ref() Ref[SecurityDosDynamicSignatures] {
 	return Ref[SecurityDosDynamicSignatures]{o.NativeKey()}
 }
+
+// AppServiceLink returns the link of [SecurityDosDynamicSignatures.AppService] with its state.
+func (o SecurityDosDynamicSignatures) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosDynamicSignatures) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ContextName returns context-name. context-name.
+func (o SecurityDosDynamicSignatures) ContextName() (string, error) {
+	return text(o.node, "context-name")
+}
+
+// DetectionThreshold returns detection-threshold. detection-threshold. Default: 0.
+func (o SecurityDosDynamicSignatures) DetectionThreshold() (int64, error) {
+	return integer(o.node, "detection-threshold")
+}
+
+// Enforce returns enforce. enforce. Default: disabled.
+func (o SecurityDosDynamicSignatures) Enforce() (bool, error) { return flag(o.node, "enforce") }
+
+// MitigationThreshold returns mitigation-threshold. mitigation-threshold. Default: 0.
+func (o SecurityDosDynamicSignatures) MitigationThreshold() (int64, error) {
+	return integer(o.node, "mitigation-threshold")
+}
+
+// Status returns status. status. Default: enabled.
+func (o SecurityDosDynamicSignatures) Status() (bool, error) { return flag(o.node, "status") }
 
 // SecurityDosIPUncommonProtolist is an object of the kind security/dos/ip-uncommon-protolist.
 //
@@ -2467,7 +3852,7 @@ func (o SecurityDosIpv6ExtHdr) FrameTypes() ([]string, error) {
 //
 // security/dos/l4bdos-file-object.
 //
-// Kind security/dos/l4bdos-file-object. Access: refer.
+// Kind security/dos/l4bdos-file-object. Access: read.
 type SecurityDosL4bdosFileObject struct{ node }
 
 // KindSecurityDosL4bdosFileObject is the kind of [SecurityDosL4bdosFileObject], for a load.
@@ -2480,6 +3865,37 @@ func (SecurityDosL4bdosFileObject) Kind() string { return KindSecurityDosL4bdosF
 func (o SecurityDosL4bdosFileObject) Ref() Ref[SecurityDosL4bdosFileObject] {
 	return Ref[SecurityDosL4bdosFileObject]{o.NativeKey()}
 }
+
+// AppServiceLink returns the link of [SecurityDosL4bdosFileObject.AppService] with its state.
+func (o SecurityDosL4bdosFileObject) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosL4bdosFileObject) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CAFileLink returns the link of [SecurityDosL4bdosFileObject.CAFile] with its state.
+func (o SecurityDosL4bdosFileObject) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o SecurityDosL4bdosFileObject) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o SecurityDosL4bdosFileObject) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
+}
+
+// ContextName returns context-name. context-name.
+func (o SecurityDosL4bdosFileObject) ContextName() (string, error) {
+	return text(o.node, "context-name")
+}
+
+// SourcePath returns source-path. source-path.
+func (o SecurityDosL4bdosFileObject) SourcePath() (string, error) { return text(o.node, "source-path") }
 
 // SecurityDosNetworkWhitelist is an object of the kind security/dos/network-whitelist.
 //
@@ -2499,10 +3915,13 @@ func (o SecurityDosNetworkWhitelist) Ref() Ref[SecurityDosNetworkWhitelist] {
 	return Ref[SecurityDosNetworkWhitelist]{o.NativeKey()}
 }
 
-// AddressList returns address-list. address-list.
-func (o SecurityDosNetworkWhitelist) AddressList() (string, error) {
-	return text(o.node, "address-list")
+// AddressListLink returns the link of [SecurityDosNetworkWhitelist.AddressList] with its state.
+func (o SecurityDosNetworkWhitelist) AddressListLink() Link[Object] {
+	return linkOf[Object](o.node, "address-list")
 }
+
+// AddressList follows the link address-list. address-list.
+func (o SecurityDosNetworkWhitelist) AddressList() (Object, error) { return o.AddressListLink().Get() }
 
 // Description returns description. description.
 func (o SecurityDosNetworkWhitelist) Description() (string, error) {
@@ -2527,25 +3946,45 @@ func (o SecurityDosProfile) Ref() Ref[SecurityDosProfile] {
 	return Ref[SecurityDosProfile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDosProfile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityDosProfile.AppService] with its state.
+func (o SecurityDosProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SecurityDosProfile) Description() (string, error) { return text(o.node, "description") }
 
-// HTTPWhitelist returns http-whitelist. http-whitelist.
-func (o SecurityDosProfile) HTTPWhitelist() (string, error) { return text(o.node, "http-whitelist") }
+// HTTPWhitelistLink returns the link of [SecurityDosProfile.HTTPWhitelist] with its state.
+func (o SecurityDosProfile) HTTPWhitelistLink() Link[Object] {
+	return linkOf[Object](o.node, "http-whitelist")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityDosProfile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// HTTPWhitelist follows the link http-whitelist. http-whitelist.
+func (o SecurityDosProfile) HTTPWhitelist() (Object, error) { return o.HTTPWhitelistLink().Get() }
+
+// TmPartitionLink returns the link of [SecurityDosProfile.TmPartition] with its state.
+func (o SecurityDosProfile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityDosProfile) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ThresholdSensitivity returns threshold-sensitivity. threshold-sensitivity. Default: medium.
 func (o SecurityDosProfile) ThresholdSensitivity() (string, error) {
 	return text(o.node, "threshold-sensitivity")
 }
 
-// Whitelist returns whitelist. whitelist.
-func (o SecurityDosProfile) Whitelist() (string, error) { return text(o.node, "whitelist") }
+// WhitelistLink returns the link of [SecurityDosProfile.Whitelist] with its state.
+func (o SecurityDosProfile) WhitelistLink() Link[Object] { return linkOf[Object](o.node, "whitelist") }
+
+// Whitelist follows the link whitelist. whitelist.
+func (o SecurityDosProfile) Whitelist() (Object, error) { return o.WhitelistLink().Get() }
 
 // Application returns application. application.
 func (o SecurityDosProfile) Application() (string, error) { return text(o.node, "application") }
@@ -2564,6 +4003,11 @@ func (o SecurityDosProfile) CreationTime() (string, error) { return text(o.node,
 
 // CreationUser returns creation-user. creation-user.
 func (o SecurityDosProfile) CreationUser() (string, error) { return text(o.node, "creation-user") }
+
+// CustomSignatures returns the parts custom-signatures. custom-signatures.
+func (o SecurityDosProfile) CustomSignatures() (Parts[SecurityDosProfileCustomSignature], error) {
+	return partsOf[SecurityDosProfileCustomSignature](o.node, "custom-signatures")
+}
 
 // LastModifiedTime returns last-modified-time. last-modified-time.
 func (o SecurityDosProfile) LastModifiedTime() (string, error) {
@@ -2591,19 +4035,24 @@ func (o SecurityDosProfileApplication) Ref() Ref[SecurityDosProfileApplication] 
 	return Ref[SecurityDosProfileApplication]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDosProfileApplication) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityDosProfileApplication.AppService] with its state.
+func (o SecurityDosProfileApplication) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileApplication) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // SinglePageApplication returns single-page-application. single-page-application. Default: disabled.
-func (o SecurityDosProfileApplication) SinglePageApplication() (string, error) {
-	return text(o.node, "single-page-application")
+func (o SecurityDosProfileApplication) SinglePageApplication() (bool, error) {
+	return flag(o.node, "single-page-application")
 }
 
 // TriggerIrule returns trigger-irule. trigger-irule.
-func (o SecurityDosProfileApplication) TriggerIrule() (string, error) {
-	return text(o.node, "trigger-irule")
+func (o SecurityDosProfileApplication) TriggerIrule() (bool, error) {
+	return flag(o.node, "trigger-irule")
 }
 
 // URLPatterns returns url-patterns. url-patterns.
@@ -2611,11 +4060,80 @@ func (o SecurityDosProfileApplication) URLPatterns() (string, error) {
 	return text(o.node, "url-patterns")
 }
 
+// Fastl4AccelerationProfileLink returns the link of [SecurityDosProfileApplication.Fastl4AccelerationProfile] with its state.
+func (o SecurityDosProfileApplication) Fastl4AccelerationProfileLink() Link[LTMProfileFastl4] {
+	return linkOf[LTMProfileFastl4](o.node, "fastl4-acceleration-profile")
+}
+
+// Fastl4AccelerationProfile follows the link fastl4-acceleration-profile. fastl4-acceleration-profile.
+func (o SecurityDosProfileApplication) Fastl4AccelerationProfile() (LTMProfileFastl4, error) {
+	return o.Fastl4AccelerationProfileLink().Get()
+}
+
+// RtbhDurationSec returns rtbh-duration-sec. rtbh-duration-sec.
+func (o SecurityDosProfileApplication) RtbhDurationSec() (int64, error) {
+	return integer(o.node, "rtbh-duration-sec")
+}
+
+// RtbhEnable returns rtbh-enable. rtbh-enable.
+func (o SecurityDosProfileApplication) RtbhEnable() (bool, error) { return flag(o.node, "rtbh-enable") }
+
+// ScrubbingDurationSec returns scrubbing-duration-sec. scrubbing-duration-sec.
+func (o SecurityDosProfileApplication) ScrubbingDurationSec() (int64, error) {
+	return integer(o.node, "scrubbing-duration-sec")
+}
+
+// ScrubbingEnable returns scrubbing-enable. scrubbing-enable.
+func (o SecurityDosProfileApplication) ScrubbingEnable() (bool, error) {
+	return flag(o.node, "scrubbing-enable")
+}
+
+// SecurityDosProfileCustomSignatureState is a word of the method State of [SecurityDosProfileCustomSignature]. A device of a later version
+// can give another word.
+type SecurityDosProfileCustomSignatureState string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileCustomSignatureStateDetectOnly SecurityDosProfileCustomSignatureState = "detect-only"
+	SecurityDosProfileCustomSignatureStateDisabled   SecurityDosProfileCustomSignatureState = "disabled"
+	SecurityDosProfileCustomSignatureStateLearnOnly  SecurityDosProfileCustomSignatureState = "learn-only"
+	SecurityDosProfileCustomSignatureStateMitigate   SecurityDosProfileCustomSignatureState = "mitigate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileCustomSignatureState) Known() bool {
+	switch word {
+	case SecurityDosProfileCustomSignatureStateDetectOnly, SecurityDosProfileCustomSignatureStateDisabled, SecurityDosProfileCustomSignatureStateLearnOnly, SecurityDosProfileCustomSignatureStateMitigate:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileCustomSignatureThresholdMode is a word of the method ThresholdMode of [SecurityDosProfileCustomSignature]. A device of a later version
+// can give another word.
+type SecurityDosProfileCustomSignatureThresholdMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileCustomSignatureThresholdModeFullyAutomatic        SecurityDosProfileCustomSignatureThresholdMode = "fully-automatic"
+	SecurityDosProfileCustomSignatureThresholdModeManual                SecurityDosProfileCustomSignatureThresholdMode = "manual"
+	SecurityDosProfileCustomSignatureThresholdModeStressBasedMitigation SecurityDosProfileCustomSignatureThresholdMode = "stress-based-mitigation"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileCustomSignatureThresholdMode) Known() bool {
+	switch word {
+	case SecurityDosProfileCustomSignatureThresholdModeFullyAutomatic, SecurityDosProfileCustomSignatureThresholdModeManual, SecurityDosProfileCustomSignatureThresholdModeStressBasedMitigation:
+		return true
+	}
+	return false
+}
+
 // SecurityDosProfileCustomSignature is an object of the kind security/dos/profile/custom-signatures.
 //
 // security/dos/profile/custom-signatures.
 //
-// Kind security/dos/profile/custom-signatures. Access: refer.
+// Kind security/dos/profile/custom-signatures. Access: read.
 type SecurityDosProfileCustomSignature struct{ node }
 
 // KindSecurityDosProfileCustomSignature is the kind of [SecurityDosProfileCustomSignature], for a load.
@@ -2627,6 +4145,26 @@ func (SecurityDosProfileCustomSignature) Kind() string { return KindSecurityDosP
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityDosProfileCustomSignature) Ref() Ref[SecurityDosProfileCustomSignature] {
 	return Ref[SecurityDosProfileCustomSignature]{o.NativeKey()}
+}
+
+// ManualDetectionThreshold returns manual-detection-threshold. manual-detection-threshold.
+func (o SecurityDosProfileCustomSignature) ManualDetectionThreshold() (int64, error) {
+	return integer(o.node, "manual-detection-threshold")
+}
+
+// ManualMitigationThreshold returns manual-mitigation-threshold. manual-mitigation-threshold.
+func (o SecurityDosProfileCustomSignature) ManualMitigationThreshold() (int64, error) {
+	return integer(o.node, "manual-mitigation-threshold")
+}
+
+// State returns state. state.
+func (o SecurityDosProfileCustomSignature) State() (SecurityDosProfileCustomSignatureState, error) {
+	return word[SecurityDosProfileCustomSignatureState](o.node, "state")
+}
+
+// ThresholdMode returns threshold-mode. threshold-mode.
+func (o SecurityDosProfileCustomSignature) ThresholdMode() (SecurityDosProfileCustomSignatureThresholdMode, error) {
+	return word[SecurityDosProfileCustomSignatureThresholdMode](o.node, "threshold-mode")
 }
 
 // SecurityDosProfileDosNetwork is an object of the kind security/dos/profile/dos-network.
@@ -2647,14 +4185,24 @@ func (o SecurityDosProfileDosNetwork) Ref() Ref[SecurityDosProfileDosNetwork] {
 	return Ref[SecurityDosProfileDosNetwork]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDosProfileDosNetwork) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityDosProfileDosNetwork.AppService] with its state.
+func (o SecurityDosProfileDosNetwork) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileDosNetwork) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // BehavioralAnalysis returns behavioral-analysis. behavioral-analysis. Default: disabled.
 func (o SecurityDosProfileDosNetwork) BehavioralAnalysis() (string, error) {
 	return text(o.node, "behavioral-analysis")
+}
+
+// MultiplierMitigationPercentage returns multiplier-mitigation-percentage. multiplier-mitigation-percentage.
+func (o SecurityDosProfileDosNetwork) MultiplierMitigationPercentage() (int64, error) {
+	return integer(o.node, "multiplier-mitigation-percentage")
 }
 
 // SecurityDosProfileProtocolDNS is an object of the kind security/dos/profile/protocol-dns.
@@ -2675,9 +4223,14 @@ func (o SecurityDosProfileProtocolDNS) Ref() Ref[SecurityDosProfileProtocolDNS] 
 	return Ref[SecurityDosProfileProtocolDNS]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDosProfileProtocolDNS) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityDosProfileProtocolDNS.AppService] with its state.
+func (o SecurityDosProfileProtocolDNS) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileProtocolDNS) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ProtErrAtckRateIncr returns prot-err-atck-rate-incr. prot-err-atck-rate-incr. Default: 500.
@@ -2718,9 +4271,14 @@ func (o SecurityDosProfileProtocolSIP) Ref() Ref[SecurityDosProfileProtocolSIP] 
 	return Ref[SecurityDosProfileProtocolSIP]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityDosProfileProtocolSIP) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityDosProfileProtocolSIP.AppService] with its state.
+func (o SecurityDosProfileProtocolSIP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileProtocolSIP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ProtErrAtckRateIncrease returns prot-err-atck-rate-increase. prot-err-atck-rate-increase. Default: 500.
@@ -2741,6 +4299,11 @@ func (o SecurityDosProfileProtocolSIP) ProtErrAtckRateThreshold() (int64, error)
 // ProtErrAttackDetection returns prot-err-attack-detection. prot-err-attack-detection. Default: disabled.
 func (o SecurityDosProfileProtocolSIP) ProtErrAttackDetection() (string, error) {
 	return text(o.node, "prot-err-attack-detection")
+}
+
+// MultiplierMitigationPercentage returns multiplier-mitigation-percentage. multiplier-mitigation-percentage.
+func (o SecurityDosProfileProtocolSIP) MultiplierMitigationPercentage() (int64, error) {
+	return integer(o.node, "multiplier-mitigation-percentage")
 }
 
 // SecurityDosSpvaStats is an object of the kind security/dos/spva-stats.
@@ -2779,6 +4342,25 @@ func (o SecurityDosStressStats) Ref() Ref[SecurityDosStressStats] {
 	return Ref[SecurityDosStressStats]{o.NativeKey()}
 }
 
+// SecurityDosUDPPortlistListType is a word of the method ListType of [SecurityDosUDPPortlist]. A device of a later version
+// can give another word.
+type SecurityDosUDPPortlistListType string
+
+// The words that the catalogue has.
+const (
+	SecurityDosUDPPortlistListTypeExcludeListedPorts SecurityDosUDPPortlistListType = "exclude-listed-ports"
+	SecurityDosUDPPortlistListTypeIncludeListedPorts SecurityDosUDPPortlistListType = "include-listed-ports"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosUDPPortlistListType) Known() bool {
+	switch word {
+	case SecurityDosUDPPortlistListTypeExcludeListedPorts, SecurityDosUDPPortlistListTypeIncludeListedPorts:
+		return true
+	}
+	return false
+}
+
 // SecurityDosUDPPortlist is an object of the kind security/dos/udp-portlist.
 //
 // security/dos/udp-portlist.
@@ -2801,7 +4383,9 @@ func (o SecurityDosUDPPortlist) Ref() Ref[SecurityDosUDPPortlist] {
 func (o SecurityDosUDPPortlist) Description() (string, error) { return text(o.node, "description") }
 
 // ListType returns list-type. list-type.
-func (o SecurityDosUDPPortlist) ListType() (string, error) { return text(o.node, "list-type") }
+func (o SecurityDosUDPPortlist) ListType() (SecurityDosUDPPortlistListType, error) {
+	return word[SecurityDosUDPPortlistListType](o.node, "list-type")
+}
 
 // SecurityDosVirtual is an object of the kind security/dos/virtual.
 //
@@ -2839,17 +4423,29 @@ func (o SecurityFirewallAddressList) Ref() Ref[SecurityFirewallAddressList] {
 	return Ref[SecurityFirewallAddressList]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallAddressList) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityFirewallAddressList.AppService] with its state.
+func (o SecurityFirewallAddressList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallAddressList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SecurityFirewallAddressList) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityFirewallAddressList) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityFirewallAddressList.TmPartition] with its state.
+func (o SecurityFirewallAddressList) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityFirewallAddressList) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SecurityFirewallConfigChangeLog is an object of the kind security/firewall/config-change-log.
@@ -2875,9 +4471,14 @@ func (o SecurityFirewallConfigChangeLog) LogChanges() (string, error) {
 	return text(o.node, "log-changes")
 }
 
-// LogPublisher returns log-publisher. log-publisher.
-func (o SecurityFirewallConfigChangeLog) LogPublisher() (string, error) {
-	return text(o.node, "log-publisher")
+// LogPublisherLink returns the link of [SecurityFirewallConfigChangeLog.LogPublisher] with its state.
+func (o SecurityFirewallConfigChangeLog) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityFirewallConfigChangeLog) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
 }
 
 // SecurityFirewallConfigEntityID is an object of the kind security/firewall/config-entity-id.
@@ -2973,9 +4574,14 @@ func (o SecurityFirewallFqdnEntity) Ref() Ref[SecurityFirewallFqdnEntity] {
 // ID returns id. id.
 func (o SecurityFirewallFqdnEntity) ID() (int64, error) { return integer(o.node, "id") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityFirewallFqdnEntity) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityFirewallFqdnEntity.TmPartition] with its state.
+func (o SecurityFirewallFqdnEntity) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityFirewallFqdnEntity) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SecurityFirewallFqdnInfo is an object of the kind security/firewall/fqdn-info.
@@ -3022,9 +4628,14 @@ func (o SecurityFirewallGlobalFqdnPolicy) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// DNSResolver returns dns-resolver. dns-resolver.
-func (o SecurityFirewallGlobalFqdnPolicy) DNSResolver() (string, error) {
-	return text(o.node, "dns-resolver")
+// DNSResolverLink returns the link of [SecurityFirewallGlobalFqdnPolicy.DNSResolver] with its state.
+func (o SecurityFirewallGlobalFqdnPolicy) DNSResolverLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver")
+}
+
+// DNSResolver follows the link dns-resolver. dns-resolver.
+func (o SecurityFirewallGlobalFqdnPolicy) DNSResolver() (NetDNSResolver, error) {
+	return o.DNSResolverLink().Get()
 }
 
 // TmName returns tm-name. tm-name.
@@ -3033,6 +4644,16 @@ func (o SecurityFirewallGlobalFqdnPolicy) TmName() (string, error) { return text
 // RefreshInterval returns refresh-interval. refresh-interval. Default: 60.
 func (o SecurityFirewallGlobalFqdnPolicy) RefreshInterval() (int64, error) {
 	return integer(o.node, "refresh-interval")
+}
+
+// AppServiceLink returns the link of [SecurityFirewallGlobalFqdnPolicy.AppService] with its state.
+func (o SecurityFirewallGlobalFqdnPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallGlobalFqdnPolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // SecurityFirewallGlobalRules is an object of the kind security/firewall/global-rules.
@@ -3058,22 +4679,37 @@ func (o SecurityFirewallGlobalRules) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// EnforcedPolicy returns enforced-policy. enforced-policy.
-func (o SecurityFirewallGlobalRules) EnforcedPolicy() (string, error) {
-	return text(o.node, "enforced-policy")
+// EnforcedPolicyLink returns the link of [SecurityFirewallGlobalRules.EnforcedPolicy] with its state.
+func (o SecurityFirewallGlobalRules) EnforcedPolicyLink() Link[SecurityFirewallPolicy] {
+	return linkOf[SecurityFirewallPolicy](o.node, "enforced-policy")
+}
+
+// EnforcedPolicy follows the link enforced-policy. enforced-policy.
+func (o SecurityFirewallGlobalRules) EnforcedPolicy() (SecurityFirewallPolicy, error) {
+	return o.EnforcedPolicyLink().Get()
 }
 
 // TmName returns tm-name. tm-name.
 func (o SecurityFirewallGlobalRules) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// ServicePolicy returns service-policy. service-policy.
-func (o SecurityFirewallGlobalRules) ServicePolicy() (string, error) {
-	return text(o.node, "service-policy")
+// ServicePolicyLink returns the link of [SecurityFirewallGlobalRules.ServicePolicy] with its state.
+func (o SecurityFirewallGlobalRules) ServicePolicyLink() Link[NetServicePolicy] {
+	return linkOf[NetServicePolicy](o.node, "service-policy")
 }
 
-// StagedPolicy returns staged-policy. staged-policy.
-func (o SecurityFirewallGlobalRules) StagedPolicy() (string, error) {
-	return text(o.node, "staged-policy")
+// ServicePolicy follows the link service-policy. service-policy.
+func (o SecurityFirewallGlobalRules) ServicePolicy() (NetServicePolicy, error) {
+	return o.ServicePolicyLink().Get()
+}
+
+// StagedPolicyLink returns the link of [SecurityFirewallGlobalRules.StagedPolicy] with its state.
+func (o SecurityFirewallGlobalRules) StagedPolicyLink() Link[SecurityFirewallPolicy] {
+	return linkOf[SecurityFirewallPolicy](o.node, "staged-policy")
+}
+
+// StagedPolicy follows the link staged-policy. staged-policy.
+func (o SecurityFirewallGlobalRules) StagedPolicy() (SecurityFirewallPolicy, error) {
+	return o.StagedPolicyLink().Get()
 }
 
 // Active returns active. active. The device sets it.
@@ -3107,9 +4743,14 @@ func (o SecurityFirewallGlobalRulesActive) Ref() Ref[SecurityFirewallGlobalRules
 	return Ref[SecurityFirewallGlobalRulesActive]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallGlobalRulesActive) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityFirewallGlobalRulesActive.AppService] with its state.
+func (o SecurityFirewallGlobalRulesActive) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallGlobalRulesActive) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // SecurityFirewallGlobalRulesEnforcedPolicyRules is an object of the kind security/firewall/global-rules/enforced-policy-rules.
@@ -3132,9 +4773,14 @@ func (o SecurityFirewallGlobalRulesEnforcedPolicyRules) Ref() Ref[SecurityFirewa
 	return Ref[SecurityFirewallGlobalRulesEnforcedPolicyRules]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallGlobalRulesEnforcedPolicyRules) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityFirewallGlobalRulesEnforcedPolicyRules.AppService] with its state.
+func (o SecurityFirewallGlobalRulesEnforcedPolicyRules) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallGlobalRulesEnforcedPolicyRules) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // SecurityFirewallGlobalRulesStagedPolicyRules is an object of the kind security/firewall/global-rules/staged-policy-rules.
@@ -3157,9 +4803,14 @@ func (o SecurityFirewallGlobalRulesStagedPolicyRules) Ref() Ref[SecurityFirewall
 	return Ref[SecurityFirewallGlobalRulesStagedPolicyRules]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallGlobalRulesStagedPolicyRules) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityFirewallGlobalRulesStagedPolicyRules.AppService] with its state.
+func (o SecurityFirewallGlobalRulesStagedPolicyRules) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallGlobalRulesStagedPolicyRules) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // SecurityFirewallIpiCategoryInfo is an object of the kind security/firewall/ipi-category-info.
@@ -3209,6 +4860,45 @@ func (o SecurityFirewallManagementIPRules) TmName() (string, error) { return tex
 // Rules returns rules. rules.
 func (o SecurityFirewallManagementIPRules) Rules() (string, error) { return text(o.node, "rules") }
 
+// SecurityFirewallManagementIPRulesRulesStatus is a word of the method Status of [SecurityFirewallManagementIPRulesRules]. A device of a later version
+// can give another word.
+type SecurityFirewallManagementIPRulesRulesStatus string
+
+// The words that the catalogue has.
+const (
+	SecurityFirewallManagementIPRulesRulesStatusDisabled  SecurityFirewallManagementIPRulesRulesStatus = "disabled"
+	SecurityFirewallManagementIPRulesRulesStatusEnabled   SecurityFirewallManagementIPRulesRulesStatus = "enabled"
+	SecurityFirewallManagementIPRulesRulesStatusScheduled SecurityFirewallManagementIPRulesRulesStatus = "scheduled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityFirewallManagementIPRulesRulesStatus) Known() bool {
+	switch word {
+	case SecurityFirewallManagementIPRulesRulesStatusDisabled, SecurityFirewallManagementIPRulesRulesStatusEnabled, SecurityFirewallManagementIPRulesRulesStatusScheduled:
+		return true
+	}
+	return false
+}
+
+// SecurityFirewallManagementIPRulesRulesUUID is a word of the method UUID of [SecurityFirewallManagementIPRulesRules]. A device of a later version
+// can give another word.
+type SecurityFirewallManagementIPRulesRulesUUID string
+
+// The words that the catalogue has.
+const (
+	SecurityFirewallManagementIPRulesRulesUUIDNone         SecurityFirewallManagementIPRulesRulesUUID = "none"
+	SecurityFirewallManagementIPRulesRulesUUIDAutoGenerate SecurityFirewallManagementIPRulesRulesUUID = "auto-generate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityFirewallManagementIPRulesRulesUUID) Known() bool {
+	switch word {
+	case SecurityFirewallManagementIPRulesRulesUUIDNone, SecurityFirewallManagementIPRulesRulesUUIDAutoGenerate:
+		return true
+	}
+	return false
+}
+
 // SecurityFirewallManagementIPRulesRules is an object of the kind security/firewall/management-ip-rules/rules.
 //
 // security/firewall/management-ip-rules/rules.
@@ -3234,9 +4924,14 @@ func (o SecurityFirewallManagementIPRulesRules) Action() (string, error) {
 	return text(o.node, "action")
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallManagementIPRulesRules) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityFirewallManagementIPRulesRules.AppService] with its state.
+func (o SecurityFirewallManagementIPRulesRules) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallManagementIPRulesRules) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ContainerName returns container-name. container-name.
@@ -3255,7 +4950,7 @@ func (o SecurityFirewallManagementIPRulesRules) IPProtocol() (string, error) {
 }
 
 // Log returns log. log. Default: no.
-func (o SecurityFirewallManagementIPRulesRules) Log() (string, error) { return text(o.node, "log") }
+func (o SecurityFirewallManagementIPRulesRules) Log() (bool, error) { return flag(o.node, "log") }
 
 // PlaceAfter returns place-after. place-after.
 func (o SecurityFirewallManagementIPRulesRules) PlaceAfter() (string, error) {
@@ -3267,19 +4962,34 @@ func (o SecurityFirewallManagementIPRulesRules) PlaceBefore() (string, error) {
 	return text(o.node, "place-before")
 }
 
-// RuleList returns rule-list. rule-list.
-func (o SecurityFirewallManagementIPRulesRules) RuleList() (string, error) {
-	return text(o.node, "rule-list")
+// RuleListLink returns the link of [SecurityFirewallManagementIPRulesRules.RuleList] with its state.
+func (o SecurityFirewallManagementIPRulesRules) RuleListLink() Link[SecurityFirewallRuleList] {
+	return linkOf[SecurityFirewallRuleList](o.node, "rule-list")
 }
 
-// Schedule returns schedule. schedule.
-func (o SecurityFirewallManagementIPRulesRules) Schedule() (string, error) {
-	return text(o.node, "schedule")
+// RuleList follows the link rule-list. rule-list.
+func (o SecurityFirewallManagementIPRulesRules) RuleList() (SecurityFirewallRuleList, error) {
+	return o.RuleListLink().Get()
+}
+
+// ScheduleLink returns the link of [SecurityFirewallManagementIPRulesRules.Schedule] with its state.
+func (o SecurityFirewallManagementIPRulesRules) ScheduleLink() Link[SecurityFirewallSchedule] {
+	return linkOf[SecurityFirewallSchedule](o.node, "schedule")
+}
+
+// Schedule follows the link schedule. schedule.
+func (o SecurityFirewallManagementIPRulesRules) Schedule() (SecurityFirewallSchedule, error) {
+	return o.ScheduleLink().Get()
 }
 
 // Status returns status. status. Default: enabled.
-func (o SecurityFirewallManagementIPRulesRules) Status() (string, error) {
-	return text(o.node, "status")
+func (o SecurityFirewallManagementIPRulesRules) Status() (SecurityFirewallManagementIPRulesRulesStatus, error) {
+	return word[SecurityFirewallManagementIPRulesRulesStatus](o.node, "status")
+}
+
+// UUID returns uuid. uuid.
+func (o SecurityFirewallManagementIPRulesRules) UUID() (SecurityFirewallManagementIPRulesRulesUUID, error) {
+	return word[SecurityFirewallManagementIPRulesRulesUUID](o.node, "uuid")
 }
 
 // SecurityFirewallMatchingRule is an object of the kind security/firewall/matching-rule.
@@ -3391,8 +5101,15 @@ func (o SecurityFirewallPolicy) Rules() (Parts[SecurityFirewallPolicyRule], erro
 	return partsOf[SecurityFirewallPolicyRule](o.node, "rules")
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityFirewallPolicy.AppService] with its state.
+func (o SecurityFirewallPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CopyFrom returns copy-from. copy-from.
 func (o SecurityFirewallPolicy) CopyFrom() (string, error) { return text(o.node, "copy-from") }
@@ -3400,8 +5117,15 @@ func (o SecurityFirewallPolicy) CopyFrom() (string, error) { return text(o.node,
 // Description returns description. description.
 func (o SecurityFirewallPolicy) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityFirewallPolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecurityFirewallPolicy.TmPartition] with its state.
+func (o SecurityFirewallPolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityFirewallPolicy) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SecurityFirewallPolicyEdit changes one security/firewall/policy in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -3425,8 +5149,8 @@ func (e SecurityFirewallPolicyEdit) RemoveRules(name string) SecurityFirewallPol
 }
 
 // SetAppService sets app-service. app-service.
-func (e SecurityFirewallPolicyEdit) SetAppService(value string) SecurityFirewallPolicyEdit {
-	e.set("app-service", native.Text(value))
+func (e SecurityFirewallPolicyEdit) SetAppService(target Named[SysApplicationService]) SecurityFirewallPolicyEdit {
+	linkTo(e.edit, "app-service", target)
 	return e
 }
 
@@ -3461,8 +5185,8 @@ func (e SecurityFirewallPolicyEdit) ClearDescription() SecurityFirewallPolicyEdi
 }
 
 // SetTmPartition sets tm-partition. tm-partition.
-func (e SecurityFirewallPolicyEdit) SetTmPartition(value string) SecurityFirewallPolicyEdit {
-	e.set("tm-partition", native.Text(value))
+func (e SecurityFirewallPolicyEdit) SetTmPartition(target Named[AuthPartition]) SecurityFirewallPolicyEdit {
+	linkTo(e.edit, "tm-partition", target)
 	return e
 }
 
@@ -3470,6 +5194,26 @@ func (e SecurityFirewallPolicyEdit) SetTmPartition(value string) SecurityFirewal
 func (e SecurityFirewallPolicyEdit) ClearTmPartition() SecurityFirewallPolicyEdit {
 	e.clear("tm-partition")
 	return e
+}
+
+// SecurityFirewallPolicyRuleStatus is a word of the method Status of [SecurityFirewallPolicyRule]. A device of a later version
+// can give another word.
+type SecurityFirewallPolicyRuleStatus string
+
+// The words that the catalogue has.
+const (
+	SecurityFirewallPolicyRuleStatusDisabled  SecurityFirewallPolicyRuleStatus = "disabled"
+	SecurityFirewallPolicyRuleStatusEnabled   SecurityFirewallPolicyRuleStatus = "enabled"
+	SecurityFirewallPolicyRuleStatusScheduled SecurityFirewallPolicyRuleStatus = "scheduled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityFirewallPolicyRuleStatus) Known() bool {
+	switch word {
+	case SecurityFirewallPolicyRuleStatusDisabled, SecurityFirewallPolicyRuleStatusEnabled, SecurityFirewallPolicyRuleStatusScheduled:
+		return true
+	}
+	return false
 }
 
 // SecurityFirewallPolicyRule is an object of the kind security/firewall/policy/rules.
@@ -3498,8 +5242,15 @@ func (o SecurityFirewallPolicyRule) SourceAddressLists() Links[SecurityFirewallA
 // Action returns action. action. Default: none.
 func (o SecurityFirewallPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallPolicyRule) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityFirewallPolicyRule.AppService] with its state.
+func (o SecurityFirewallPolicyRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPolicyRule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SecurityFirewallPolicyRule) Description() (string, error) { return text(o.node, "description") }
@@ -3507,8 +5258,13 @@ func (o SecurityFirewallPolicyRule) Description() (string, error) { return text(
 // IPProtocol returns ip-protocol. ip-protocol.
 func (o SecurityFirewallPolicyRule) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
 
-// Irule returns irule. irule.
-func (o SecurityFirewallPolicyRule) Irule() (string, error) { return text(o.node, "irule") }
+// IruleLink returns the link of [SecurityFirewallPolicyRule.Irule] with its state.
+func (o SecurityFirewallPolicyRule) IruleLink() Link[LTMRule] {
+	return linkOf[LTMRule](o.node, "irule")
+}
+
+// Irule follows the link irule. irule.
+func (o SecurityFirewallPolicyRule) Irule() (LTMRule, error) { return o.IruleLink().Get() }
 
 // IruleSampleRate returns irule-sample-rate. irule-sample-rate. Default: 1.
 func (o SecurityFirewallPolicyRule) IruleSampleRate() (int64, error) {
@@ -3516,7 +5272,7 @@ func (o SecurityFirewallPolicyRule) IruleSampleRate() (int64, error) {
 }
 
 // Log returns log. log. Default: no.
-func (o SecurityFirewallPolicyRule) Log() (string, error) { return text(o.node, "log") }
+func (o SecurityFirewallPolicyRule) Log() (bool, error) { return flag(o.node, "log") }
 
 // PlaceAfter returns place-after. place-after.
 func (o SecurityFirewallPolicyRule) PlaceAfter() (string, error) { return text(o.node, "place-after") }
@@ -3526,23 +5282,49 @@ func (o SecurityFirewallPolicyRule) PlaceBefore() (string, error) {
 	return text(o.node, "place-before")
 }
 
-// RuleList returns rule-list. rule-list.
-func (o SecurityFirewallPolicyRule) RuleList() (string, error) { return text(o.node, "rule-list") }
+// RuleListLink returns the link of [SecurityFirewallPolicyRule.RuleList] with its state.
+func (o SecurityFirewallPolicyRule) RuleListLink() Link[SecurityFirewallRuleList] {
+	return linkOf[SecurityFirewallRuleList](o.node, "rule-list")
+}
 
-// Schedule returns schedule. schedule.
-func (o SecurityFirewallPolicyRule) Schedule() (string, error) { return text(o.node, "schedule") }
+// RuleList follows the link rule-list. rule-list.
+func (o SecurityFirewallPolicyRule) RuleList() (SecurityFirewallRuleList, error) {
+	return o.RuleListLink().Get()
+}
 
-// ServicePolicy returns service-policy. service-policy.
-func (o SecurityFirewallPolicyRule) ServicePolicy() (string, error) {
-	return text(o.node, "service-policy")
+// ScheduleLink returns the link of [SecurityFirewallPolicyRule.Schedule] with its state.
+func (o SecurityFirewallPolicyRule) ScheduleLink() Link[SecurityFirewallSchedule] {
+	return linkOf[SecurityFirewallSchedule](o.node, "schedule")
+}
+
+// Schedule follows the link schedule. schedule.
+func (o SecurityFirewallPolicyRule) Schedule() (SecurityFirewallSchedule, error) {
+	return o.ScheduleLink().Get()
+}
+
+// ServicePolicyLink returns the link of [SecurityFirewallPolicyRule.ServicePolicy] with its state.
+func (o SecurityFirewallPolicyRule) ServicePolicyLink() Link[NetServicePolicy] {
+	return linkOf[NetServicePolicy](o.node, "service-policy")
+}
+
+// ServicePolicy follows the link service-policy. service-policy.
+func (o SecurityFirewallPolicyRule) ServicePolicy() (NetServicePolicy, error) {
+	return o.ServicePolicyLink().Get()
 }
 
 // Status returns status. status. Default: enabled.
-func (o SecurityFirewallPolicyRule) Status() (string, error) { return text(o.node, "status") }
+func (o SecurityFirewallPolicyRule) Status() (SecurityFirewallPolicyRuleStatus, error) {
+	return word[SecurityFirewallPolicyRuleStatus](o.node, "status")
+}
 
-// VirtualServer returns virtual-server. virtual-server.
-func (o SecurityFirewallPolicyRule) VirtualServer() (string, error) {
-	return text(o.node, "virtual-server")
+// VirtualServerLink returns the link of [SecurityFirewallPolicyRule.VirtualServer] with its state.
+func (o SecurityFirewallPolicyRule) VirtualServerLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual-server")
+}
+
+// VirtualServer follows the link virtual-server. virtual-server.
+func (o SecurityFirewallPolicyRule) VirtualServer() (LTMVirtual, error) {
+	return o.VirtualServerLink().Get()
 }
 
 // SecurityFirewallPolicyRuleEdit changes one security/firewall/policy/rules in a transaction. A Set method sets a field, and a
@@ -3575,8 +5357,8 @@ func (e SecurityFirewallPolicyRuleEdit) ClearAction() SecurityFirewallPolicyRule
 }
 
 // SetAppService sets app-service. app-service.
-func (e SecurityFirewallPolicyRuleEdit) SetAppService(value string) SecurityFirewallPolicyRuleEdit {
-	e.set("app-service", native.Text(value))
+func (e SecurityFirewallPolicyRuleEdit) SetAppService(target Named[SysApplicationService]) SecurityFirewallPolicyRuleEdit {
+	linkTo(e.edit, "app-service", target)
 	return e
 }
 
@@ -3611,8 +5393,8 @@ func (e SecurityFirewallPolicyRuleEdit) ClearIPProtocol() SecurityFirewallPolicy
 }
 
 // SetIrule sets irule. irule.
-func (e SecurityFirewallPolicyRuleEdit) SetIrule(value string) SecurityFirewallPolicyRuleEdit {
-	e.set("irule", native.Text(value))
+func (e SecurityFirewallPolicyRuleEdit) SetIrule(target Named[LTMRule]) SecurityFirewallPolicyRuleEdit {
+	linkTo(e.edit, "irule", target)
 	return e
 }
 
@@ -3635,8 +5417,8 @@ func (e SecurityFirewallPolicyRuleEdit) ClearIruleSampleRate() SecurityFirewallP
 }
 
 // SetLog sets log. log. Default: no.
-func (e SecurityFirewallPolicyRuleEdit) SetLog(value string) SecurityFirewallPolicyRuleEdit {
-	e.set("log", native.Text(value))
+func (e SecurityFirewallPolicyRuleEdit) SetLog(value bool) SecurityFirewallPolicyRuleEdit {
+	e.toggle("log", value, "yes", "no")
 	return e
 }
 
@@ -3671,8 +5453,8 @@ func (e SecurityFirewallPolicyRuleEdit) ClearPlaceBefore() SecurityFirewallPolic
 }
 
 // SetRuleList sets rule-list. rule-list.
-func (e SecurityFirewallPolicyRuleEdit) SetRuleList(value string) SecurityFirewallPolicyRuleEdit {
-	e.set("rule-list", native.Text(value))
+func (e SecurityFirewallPolicyRuleEdit) SetRuleList(target Named[SecurityFirewallRuleList]) SecurityFirewallPolicyRuleEdit {
+	linkTo(e.edit, "rule-list", target)
 	return e
 }
 
@@ -3683,8 +5465,8 @@ func (e SecurityFirewallPolicyRuleEdit) ClearRuleList() SecurityFirewallPolicyRu
 }
 
 // SetSchedule sets schedule. schedule.
-func (e SecurityFirewallPolicyRuleEdit) SetSchedule(value string) SecurityFirewallPolicyRuleEdit {
-	e.set("schedule", native.Text(value))
+func (e SecurityFirewallPolicyRuleEdit) SetSchedule(target Named[SecurityFirewallSchedule]) SecurityFirewallPolicyRuleEdit {
+	linkTo(e.edit, "schedule", target)
 	return e
 }
 
@@ -3695,8 +5477,8 @@ func (e SecurityFirewallPolicyRuleEdit) ClearSchedule() SecurityFirewallPolicyRu
 }
 
 // SetServicePolicy sets service-policy. service-policy.
-func (e SecurityFirewallPolicyRuleEdit) SetServicePolicy(value string) SecurityFirewallPolicyRuleEdit {
-	e.set("service-policy", native.Text(value))
+func (e SecurityFirewallPolicyRuleEdit) SetServicePolicy(target Named[NetServicePolicy]) SecurityFirewallPolicyRuleEdit {
+	linkTo(e.edit, "service-policy", target)
 	return e
 }
 
@@ -3707,8 +5489,8 @@ func (e SecurityFirewallPolicyRuleEdit) ClearServicePolicy() SecurityFirewallPol
 }
 
 // SetStatus sets status. status. Default: enabled.
-func (e SecurityFirewallPolicyRuleEdit) SetStatus(value string) SecurityFirewallPolicyRuleEdit {
-	e.set("status", native.Text(value))
+func (e SecurityFirewallPolicyRuleEdit) SetStatus(value SecurityFirewallPolicyRuleStatus) SecurityFirewallPolicyRuleEdit {
+	e.word("status", string(value), value.Known())
 	return e
 }
 
@@ -3719,8 +5501,8 @@ func (e SecurityFirewallPolicyRuleEdit) ClearStatus() SecurityFirewallPolicyRule
 }
 
 // SetVirtualServer sets virtual-server. virtual-server.
-func (e SecurityFirewallPolicyRuleEdit) SetVirtualServer(value string) SecurityFirewallPolicyRuleEdit {
-	e.set("virtual-server", native.Text(value))
+func (e SecurityFirewallPolicyRuleEdit) SetVirtualServer(target Named[LTMVirtual]) SecurityFirewallPolicyRuleEdit {
+	linkTo(e.edit, "virtual-server", target)
 	return e
 }
 
@@ -3748,14 +5530,28 @@ func (o SecurityFirewallPortList) Ref() Ref[SecurityFirewallPortList] {
 	return Ref[SecurityFirewallPortList]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallPortList) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityFirewallPortList.AppService] with its state.
+func (o SecurityFirewallPortList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPortList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SecurityFirewallPortList) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityFirewallPortList) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecurityFirewallPortList.TmPartition] with its state.
+func (o SecurityFirewallPortList) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityFirewallPortList) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SecurityFirewallPortMisusePolicy is an object of the kind security/firewall/port-misuse-policy.
 //
@@ -3775,9 +5571,14 @@ func (o SecurityFirewallPortMisusePolicy) Ref() Ref[SecurityFirewallPortMisusePo
 	return Ref[SecurityFirewallPortMisusePolicy]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallPortMisusePolicy) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityFirewallPortMisusePolicy.AppService] with its state.
+func (o SecurityFirewallPortMisusePolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPortMisusePolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -3786,18 +5587,23 @@ func (o SecurityFirewallPortMisusePolicy) Description() (string, error) {
 }
 
 // DropOnL7Mismatch returns drop-on-l7-mismatch. drop-on-l7-mismatch. Default: yes.
-func (o SecurityFirewallPortMisusePolicy) DropOnL7Mismatch() (string, error) {
-	return text(o.node, "drop-on-l7-mismatch")
+func (o SecurityFirewallPortMisusePolicy) DropOnL7Mismatch() (bool, error) {
+	return flag(o.node, "drop-on-l7-mismatch")
 }
 
 // LogOnL7Mismatch returns log-on-l7-mismatch. log-on-l7-mismatch. Default: no.
-func (o SecurityFirewallPortMisusePolicy) LogOnL7Mismatch() (string, error) {
-	return text(o.node, "log-on-l7-mismatch")
+func (o SecurityFirewallPortMisusePolicy) LogOnL7Mismatch() (bool, error) {
+	return flag(o.node, "log-on-l7-mismatch")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityFirewallPortMisusePolicy) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityFirewallPortMisusePolicy.TmPartition] with its state.
+func (o SecurityFirewallPortMisusePolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityFirewallPortMisusePolicy) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SecurityFirewallRuleList is an object of the kind security/firewall/rule-list.
@@ -3818,17 +5624,70 @@ func (o SecurityFirewallRuleList) Ref() Ref[SecurityFirewallRuleList] {
 	return Ref[SecurityFirewallRuleList]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallRuleList) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityFirewallRuleList.AppService] with its state.
+func (o SecurityFirewallRuleList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallRuleList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SecurityFirewallRuleList) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityFirewallRuleList) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecurityFirewallRuleList.TmPartition] with its state.
+func (o SecurityFirewallRuleList) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityFirewallRuleList) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // Rules returns rules. rules.
 func (o SecurityFirewallRuleList) Rules() (string, error) { return text(o.node, "rules") }
+
+// SecurityFirewallRuleListRuleStatus is a word of the method Status of [SecurityFirewallRuleListRule]. A device of a later version
+// can give another word.
+type SecurityFirewallRuleListRuleStatus string
+
+// The words that the catalogue has.
+const (
+	SecurityFirewallRuleListRuleStatusDisabled  SecurityFirewallRuleListRuleStatus = "disabled"
+	SecurityFirewallRuleListRuleStatusEnabled   SecurityFirewallRuleListRuleStatus = "enabled"
+	SecurityFirewallRuleListRuleStatusScheduled SecurityFirewallRuleListRuleStatus = "scheduled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityFirewallRuleListRuleStatus) Known() bool {
+	switch word {
+	case SecurityFirewallRuleListRuleStatusDisabled, SecurityFirewallRuleListRuleStatusEnabled, SecurityFirewallRuleListRuleStatusScheduled:
+		return true
+	}
+	return false
+}
+
+// SecurityFirewallRuleListRuleUUID is a word of the method UUID of [SecurityFirewallRuleListRule]. A device of a later version
+// can give another word.
+type SecurityFirewallRuleListRuleUUID string
+
+// The words that the catalogue has.
+const (
+	SecurityFirewallRuleListRuleUUIDNone         SecurityFirewallRuleListRuleUUID = "none"
+	SecurityFirewallRuleListRuleUUIDAutoGenerate SecurityFirewallRuleListRuleUUID = "auto-generate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityFirewallRuleListRuleUUID) Known() bool {
+	switch word {
+	case SecurityFirewallRuleListRuleUUIDNone, SecurityFirewallRuleListRuleUUIDAutoGenerate:
+		return true
+	}
+	return false
+}
 
 // SecurityFirewallRuleListRule is an object of the kind security/firewall/rule-list/rules.
 //
@@ -3851,9 +5710,14 @@ func (o SecurityFirewallRuleListRule) Ref() Ref[SecurityFirewallRuleListRule] {
 // Action returns action. action. Default: none.
 func (o SecurityFirewallRuleListRule) Action() (string, error) { return text(o.node, "action") }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallRuleListRule) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityFirewallRuleListRule.AppService] with its state.
+func (o SecurityFirewallRuleListRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallRuleListRule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -3866,8 +5730,13 @@ func (o SecurityFirewallRuleListRule) IPProtocol() (string, error) {
 	return text(o.node, "ip-protocol")
 }
 
-// Irule returns irule. irule.
-func (o SecurityFirewallRuleListRule) Irule() (string, error) { return text(o.node, "irule") }
+// IruleLink returns the link of [SecurityFirewallRuleListRule.Irule] with its state.
+func (o SecurityFirewallRuleListRule) IruleLink() Link[LTMRule] {
+	return linkOf[LTMRule](o.node, "irule")
+}
+
+// Irule follows the link irule. irule.
+func (o SecurityFirewallRuleListRule) Irule() (LTMRule, error) { return o.IruleLink().Get() }
 
 // IruleSampleRate returns irule-sample-rate. irule-sample-rate. Default: 1.
 func (o SecurityFirewallRuleListRule) IruleSampleRate() (int64, error) {
@@ -3875,7 +5744,7 @@ func (o SecurityFirewallRuleListRule) IruleSampleRate() (int64, error) {
 }
 
 // Log returns log. log. Default: no.
-func (o SecurityFirewallRuleListRule) Log() (string, error) { return text(o.node, "log") }
+func (o SecurityFirewallRuleListRule) Log() (bool, error) { return flag(o.node, "log") }
 
 // PlaceAfter returns place-after. place-after.
 func (o SecurityFirewallRuleListRule) PlaceAfter() (string, error) {
@@ -3887,20 +5756,69 @@ func (o SecurityFirewallRuleListRule) PlaceBefore() (string, error) {
 	return text(o.node, "place-before")
 }
 
-// Schedule returns schedule. schedule.
-func (o SecurityFirewallRuleListRule) Schedule() (string, error) { return text(o.node, "schedule") }
+// ScheduleLink returns the link of [SecurityFirewallRuleListRule.Schedule] with its state.
+func (o SecurityFirewallRuleListRule) ScheduleLink() Link[SecurityFirewallSchedule] {
+	return linkOf[SecurityFirewallSchedule](o.node, "schedule")
+}
 
-// ServicePolicy returns service-policy. service-policy.
-func (o SecurityFirewallRuleListRule) ServicePolicy() (string, error) {
-	return text(o.node, "service-policy")
+// Schedule follows the link schedule. schedule.
+func (o SecurityFirewallRuleListRule) Schedule() (SecurityFirewallSchedule, error) {
+	return o.ScheduleLink().Get()
+}
+
+// ServicePolicyLink returns the link of [SecurityFirewallRuleListRule.ServicePolicy] with its state.
+func (o SecurityFirewallRuleListRule) ServicePolicyLink() Link[NetServicePolicy] {
+	return linkOf[NetServicePolicy](o.node, "service-policy")
+}
+
+// ServicePolicy follows the link service-policy. service-policy.
+func (o SecurityFirewallRuleListRule) ServicePolicy() (NetServicePolicy, error) {
+	return o.ServicePolicyLink().Get()
 }
 
 // Status returns status. status. Default: enabled.
-func (o SecurityFirewallRuleListRule) Status() (string, error) { return text(o.node, "status") }
+func (o SecurityFirewallRuleListRule) Status() (SecurityFirewallRuleListRuleStatus, error) {
+	return word[SecurityFirewallRuleListRuleStatus](o.node, "status")
+}
 
-// VirtualServer returns virtual-server. virtual-server.
-func (o SecurityFirewallRuleListRule) VirtualServer() (string, error) {
-	return text(o.node, "virtual-server")
+// VirtualServerLink returns the link of [SecurityFirewallRuleListRule.VirtualServer] with its state.
+func (o SecurityFirewallRuleListRule) VirtualServerLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual-server")
+}
+
+// VirtualServer follows the link virtual-server. virtual-server.
+func (o SecurityFirewallRuleListRule) VirtualServer() (LTMVirtual, error) {
+	return o.VirtualServerLink().Get()
+}
+
+// ClassificationPolicy returns classification-policy. classification-policy.
+func (o SecurityFirewallRuleListRule) ClassificationPolicy() (string, error) {
+	return text(o.node, "classification-policy")
+}
+
+// IPsProfileLink returns the link of [SecurityFirewallRuleListRule.IPsProfile] with its state.
+func (o SecurityFirewallRuleListRule) IPsProfileLink() Link[SecurityProtocolInspectionProfile] {
+	return linkOf[SecurityProtocolInspectionProfile](o.node, "ips-profile")
+}
+
+// IPsProfile follows the link ips-profile. ips-profile.
+func (o SecurityFirewallRuleListRule) IPsProfile() (SecurityProtocolInspectionProfile, error) {
+	return o.IPsProfileLink().Get()
+}
+
+// RuleListLink returns the link of [SecurityFirewallRuleListRule.RuleList] with its state.
+func (o SecurityFirewallRuleListRule) RuleListLink() Link[SecurityFirewallRuleList] {
+	return linkOf[SecurityFirewallRuleList](o.node, "rule-list")
+}
+
+// RuleList follows the link rule-list. rule-list.
+func (o SecurityFirewallRuleListRule) RuleList() (SecurityFirewallRuleList, error) {
+	return o.RuleListLink().Get()
+}
+
+// UUID returns uuid. uuid.
+func (o SecurityFirewallRuleListRule) UUID() (SecurityFirewallRuleListRuleUUID, error) {
+	return word[SecurityFirewallRuleListRuleUUID](o.node, "uuid")
 }
 
 // SecurityFirewallRuleStat is an object of the kind security/firewall/rule-stat.
@@ -3939,8 +5857,15 @@ func (o SecurityFirewallSchedule) Ref() Ref[SecurityFirewallSchedule] {
 	return Ref[SecurityFirewallSchedule]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallSchedule) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityFirewallSchedule.AppService] with its state.
+func (o SecurityFirewallSchedule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallSchedule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // DailyHourEnd returns daily-hour-end. daily-hour-end. Default: 86400.
 func (o SecurityFirewallSchedule) DailyHourEnd() (string, error) {
@@ -3968,8 +5893,15 @@ func (o SecurityFirewallSchedule) DaysOfWeek() (string, error) { return text(o.n
 // Description returns description. description.
 func (o SecurityFirewallSchedule) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityFirewallSchedule) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecurityFirewallSchedule.TmPartition] with its state.
+func (o SecurityFirewallSchedule) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityFirewallSchedule) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SecurityFirewallUserDomain is an object of the kind security/firewall/user-domain.
 //
@@ -3989,8 +5921,15 @@ func (o SecurityFirewallUserDomain) Ref() Ref[SecurityFirewallUserDomain] {
 	return Ref[SecurityFirewallUserDomain]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallUserDomain) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityFirewallUserDomain.AppService] with its state.
+func (o SecurityFirewallUserDomain) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallUserDomain) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SecurityFirewallUserDomain) Description() (string, error) { return text(o.node, "description") }
@@ -3998,9 +5937,19 @@ func (o SecurityFirewallUserDomain) Description() (string, error) { return text(
 // Domain returns domain. domain.
 func (o SecurityFirewallUserDomain) Domain() (string, error) { return text(o.node, "domain") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityFirewallUserDomain) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityFirewallUserDomain.TmPartition] with its state.
+func (o SecurityFirewallUserDomain) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityFirewallUserDomain) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// IfmapService returns ifmap-service. ifmap-service.
+func (o SecurityFirewallUserDomain) IfmapService() ([]string, error) {
+	return list(o.node, "ifmap-service", asWord[string])
 }
 
 // SecurityFirewallUserGroupEntity is an object of the kind security/firewall/user-group-entity.
@@ -4021,17 +5970,27 @@ func (o SecurityFirewallUserGroupEntity) Ref() Ref[SecurityFirewallUserGroupEnti
 	return Ref[SecurityFirewallUserGroupEntity]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallUserGroupEntity) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityFirewallUserGroupEntity.AppService] with its state.
+func (o SecurityFirewallUserGroupEntity) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallUserGroupEntity) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ID returns id. id.
 func (o SecurityFirewallUserGroupEntity) ID() (int64, error) { return integer(o.node, "id") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityFirewallUserGroupEntity) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityFirewallUserGroupEntity.TmPartition] with its state.
+func (o SecurityFirewallUserGroupEntity) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityFirewallUserGroupEntity) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SecurityFirewallUserList is an object of the kind security/firewall/user-list.
@@ -4052,14 +6011,28 @@ func (o SecurityFirewallUserList) Ref() Ref[SecurityFirewallUserList] {
 	return Ref[SecurityFirewallUserList]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityFirewallUserList) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityFirewallUserList.AppService] with its state.
+func (o SecurityFirewallUserList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallUserList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SecurityFirewallUserList) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityFirewallUserList) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecurityFirewallUserList.TmPartition] with its state.
+func (o SecurityFirewallUserList) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityFirewallUserList) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SecurityFirewallUUIDDefaultAutogenerate is an object of the kind security/firewall/uuid-default-autogenerate.
 //
@@ -4105,7 +6078,7 @@ func (o SecurityFlowspecRouteInjectorFlowspecAdvertisedRouteInfo) Ref() Ref[Secu
 //
 // security/flowspec-route-injector/profile.
 //
-// Kind security/flowspec-route-injector/profile. Access: refer.
+// Kind security/flowspec-route-injector/profile. Access: read.
 type SecurityFlowspecRouteInjectorProfile struct{ node }
 
 // KindSecurityFlowspecRouteInjectorProfile is the kind of [SecurityFlowspecRouteInjectorProfile], for a load.
@@ -4121,11 +6094,56 @@ func (o SecurityFlowspecRouteInjectorProfile) Ref() Ref[SecurityFlowspecRouteInj
 	return Ref[SecurityFlowspecRouteInjectorProfile]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [SecurityFlowspecRouteInjectorProfile.AppService] with its state.
+func (o SecurityFlowspecRouteInjectorProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFlowspecRouteInjectorProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFlowspecRouteInjectorProfile) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// MaxFlowspecRoutesLimit returns max-flowspec-routes-limit. max-flowspec-routes-limit.
+func (o SecurityFlowspecRouteInjectorProfile) MaxFlowspecRoutesLimit() (int64, error) {
+	return integer(o.node, "max-flowspec-routes-limit")
+}
+
+// Neighbor returns the parts neighbor. neighbor.
+func (o SecurityFlowspecRouteInjectorProfile) Neighbor() (Parts[SecurityFlowspecRouteInjectorProfileNeighbor], error) {
+	return partsOf[SecurityFlowspecRouteInjectorProfileNeighbor](o.node, "neighbor")
+}
+
+// RouteDomainLink returns the link of [SecurityFlowspecRouteInjectorProfile.RouteDomain] with its state.
+func (o SecurityFlowspecRouteInjectorProfile) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o SecurityFlowspecRouteInjectorProfile) RouteDomain() (NetRouteDomain, error) {
+	return o.RouteDomainLink().Get()
+}
+
+// Rules returns the parts rules. rules.
+func (o SecurityFlowspecRouteInjectorProfile) Rules() (Parts[SecurityFlowspecRouteInjectorProfileRule], error) {
+	return partsOf[SecurityFlowspecRouteInjectorProfileRule](o.node, "rules")
+}
+
+// SecurityLogProfile returns security-log-profile. security-log-profile.
+func (o SecurityFlowspecRouteInjectorProfile) SecurityLogProfile() (string, error) {
+	return text(o.node, "security-log-profile")
+}
+
 // SecurityFlowspecRouteInjectorProfileNeighbor is an object of the kind security/flowspec-route-injector/profile/neighbor.
 //
 // security/flowspec-route-injector/profile/neighbor.
 //
-// Kind security/flowspec-route-injector/profile/neighbor. Access: refer.
+// Kind security/flowspec-route-injector/profile/neighbor. Access: read.
 type SecurityFlowspecRouteInjectorProfileNeighbor struct{ node }
 
 // KindSecurityFlowspecRouteInjectorProfileNeighbor is the kind of [SecurityFlowspecRouteInjectorProfileNeighbor], for a load.
@@ -4139,6 +6157,56 @@ func (SecurityFlowspecRouteInjectorProfileNeighbor) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityFlowspecRouteInjectorProfileNeighbor) Ref() Ref[SecurityFlowspecRouteInjectorProfileNeighbor] {
 	return Ref[SecurityFlowspecRouteInjectorProfileNeighbor]{o.NativeKey()}
+}
+
+// AdjOut returns adj-out. adj-out.
+func (o SecurityFlowspecRouteInjectorProfileNeighbor) AdjOut() (bool, error) {
+	return flag(o.node, "adj-out")
+}
+
+// BGPMultipleInstance returns bgp-multiple-instance. bgp-multiple-instance.
+func (o SecurityFlowspecRouteInjectorProfileNeighbor) BGPMultipleInstance() (bool, error) {
+	return flag(o.node, "bgp-multiple-instance")
+}
+
+// ExtendedAsnCap returns extended-asn-cap. extended-asn-cap.
+func (o SecurityFlowspecRouteInjectorProfileNeighbor) ExtendedAsnCap() (bool, error) {
+	return flag(o.node, "extended-asn-cap")
+}
+
+// GracefulRestart returns graceful-restart. graceful-restart.
+func (o SecurityFlowspecRouteInjectorProfileNeighbor) GracefulRestart() (bool, error) {
+	return flag(o.node, "graceful-restart")
+}
+
+// GracefulRestartTime returns graceful-restart-time. graceful-restart-time.
+func (o SecurityFlowspecRouteInjectorProfileNeighbor) GracefulRestartTime() (int64, error) {
+	return integer(o.node, "graceful-restart-time")
+}
+
+// HoldTime returns hold-time. hold-time.
+func (o SecurityFlowspecRouteInjectorProfileNeighbor) HoldTime() (int64, error) {
+	return integer(o.node, "hold-time")
+}
+
+// LocalAddress returns local-address. local-address.
+func (o SecurityFlowspecRouteInjectorProfileNeighbor) LocalAddress() (model.Address, error) {
+	return address(o.node, "local-address")
+}
+
+// LocalAs returns local-as. local-as.
+func (o SecurityFlowspecRouteInjectorProfileNeighbor) LocalAs() (int64, error) {
+	return integer(o.node, "local-as")
+}
+
+// RemoteAs returns remote-as. remote-as.
+func (o SecurityFlowspecRouteInjectorProfileNeighbor) RemoteAs() (int64, error) {
+	return integer(o.node, "remote-as")
+}
+
+// RouterID returns router-id. router-id.
+func (o SecurityFlowspecRouteInjectorProfileNeighbor) RouterID() (model.Address, error) {
+	return address(o.node, "router-id")
 }
 
 // SecurityFlowspecRouteInjectorProfileRule is an object of the kind security/flowspec-route-injector/profile/rules.
@@ -4179,8 +6247,15 @@ func (o SecurityHTTPFileType) Ref() Ref[SecurityHTTPFileType] {
 	return Ref[SecurityHTTPFileType]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityHTTPFileType) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityHTTPFileType.AppService] with its state.
+func (o SecurityHTTPFileType) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityHTTPFileType) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // SecurityHTTPMandatoryHeader is an object of the kind security/http/mandatory-header.
 //
@@ -4200,8 +6275,15 @@ func (o SecurityHTTPMandatoryHeader) Ref() Ref[SecurityHTTPMandatoryHeader] {
 	return Ref[SecurityHTTPMandatoryHeader]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityHTTPMandatoryHeader) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityHTTPMandatoryHeader.AppService] with its state.
+func (o SecurityHTTPMandatoryHeader) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityHTTPMandatoryHeader) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // SecurityHTTPProfile is an object of the kind security/http/profile.
 //
@@ -4221,8 +6303,15 @@ func (o SecurityHTTPProfile) Ref() Ref[SecurityHTTPProfile] {
 	return Ref[SecurityHTTPProfile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityHTTPProfile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityHTTPProfile.AppService] with its state.
+func (o SecurityHTTPProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityHTTPProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CaseInsensitive returns case-insensitive. case-insensitive. Default: true.
 func (o SecurityHTTPProfile) CaseInsensitive() (bool, error) { return flag(o.node, "case-insensitive") }
@@ -4230,14 +6319,46 @@ func (o SecurityHTTPProfile) CaseInsensitive() (bool, error) { return flag(o.nod
 // CaseSensitive returns case-sensitive. case-sensitive. Default: true.
 func (o SecurityHTTPProfile) CaseSensitive() (bool, error) { return flag(o.node, "case-sensitive") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o SecurityHTTPProfile) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [SecurityHTTPProfile.DefaultsFrom] with its state.
+func (o SecurityHTTPProfile) DefaultsFromLink() Link[SecurityHTTPProfile] {
+	return linkOf[SecurityHTTPProfile](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o SecurityHTTPProfile) DefaultsFrom() (SecurityHTTPProfile, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o SecurityHTTPProfile) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityHTTPProfile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecurityHTTPProfile.TmPartition] with its state.
+func (o SecurityHTTPProfile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityHTTPProfile) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// SecurityIPIntelligenceBlacklistCategoryBlMatchDirection is a word of the method BlMatchDirection of [SecurityIPIntelligenceBlacklistCategory]. A device of a later version
+// can give another word.
+type SecurityIPIntelligenceBlacklistCategoryBlMatchDirection string
+
+// The words that the catalogue has.
+const (
+	SecurityIPIntelligenceBlacklistCategoryBlMatchDirectionDestination          SecurityIPIntelligenceBlacklistCategoryBlMatchDirection = "destination"
+	SecurityIPIntelligenceBlacklistCategoryBlMatchDirectionSource               SecurityIPIntelligenceBlacklistCategoryBlMatchDirection = "source"
+	SecurityIPIntelligenceBlacklistCategoryBlMatchDirectionSourceAndDestination SecurityIPIntelligenceBlacklistCategoryBlMatchDirection = "source-and-destination"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityIPIntelligenceBlacklistCategoryBlMatchDirection) Known() bool {
+	switch word {
+	case SecurityIPIntelligenceBlacklistCategoryBlMatchDirectionDestination, SecurityIPIntelligenceBlacklistCategoryBlMatchDirectionSource, SecurityIPIntelligenceBlacklistCategoryBlMatchDirectionSourceAndDestination:
+		return true
+	}
+	return false
+}
 
 // SecurityIPIntelligenceBlacklistCategory is an object of the kind security/ip-intelligence/blacklist-category.
 //
@@ -4259,14 +6380,19 @@ func (o SecurityIPIntelligenceBlacklistCategory) Ref() Ref[SecurityIPIntelligenc
 	return Ref[SecurityIPIntelligenceBlacklistCategory]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityIPIntelligenceBlacklistCategory) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityIPIntelligenceBlacklistCategory.AppService] with its state.
+func (o SecurityIPIntelligenceBlacklistCategory) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityIPIntelligenceBlacklistCategory) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // BlMatchDirection returns bl-match-direction. bl-match-direction. Default: source.
-func (o SecurityIPIntelligenceBlacklistCategory) BlMatchDirection() (string, error) {
-	return text(o.node, "bl-match-direction")
+func (o SecurityIPIntelligenceBlacklistCategory) BlMatchDirection() (SecurityIPIntelligenceBlacklistCategoryBlMatchDirection, error) {
+	return word[SecurityIPIntelligenceBlacklistCategoryBlMatchDirection](o.node, "bl-match-direction")
 }
 
 // Description returns description. description.
@@ -4274,9 +6400,14 @@ func (o SecurityIPIntelligenceBlacklistCategory) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityIPIntelligenceBlacklistCategory) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityIPIntelligenceBlacklistCategory.TmPartition] with its state.
+func (o SecurityIPIntelligenceBlacklistCategory) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityIPIntelligenceBlacklistCategory) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SecurityIPIntelligenceCategory is an object of the kind security/ip-intelligence/category.
@@ -4321,9 +6452,14 @@ func (o SecurityIPIntelligenceFeedList) Ref() Ref[SecurityIPIntelligenceFeedList
 	return Ref[SecurityIPIntelligenceFeedList]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityIPIntelligenceFeedList) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityIPIntelligenceFeedList.AppService] with its state.
+func (o SecurityIPIntelligenceFeedList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityIPIntelligenceFeedList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -4331,9 +6467,14 @@ func (o SecurityIPIntelligenceFeedList) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityIPIntelligenceFeedList) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityIPIntelligenceFeedList.TmPartition] with its state.
+func (o SecurityIPIntelligenceFeedList) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityIPIntelligenceFeedList) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SecurityIPIntelligenceFqdnEntity is an object of the kind security/ip-intelligence/fqdn-entity.
@@ -4379,17 +6520,37 @@ func (o SecurityIPIntelligenceGlobalPolicy) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// IPIntelligencePolicy returns ip-intelligence-policy. ip-intelligence-policy.
-func (o SecurityIPIntelligenceGlobalPolicy) IPIntelligencePolicy() (string, error) {
-	return text(o.node, "ip-intelligence-policy")
+// IPIntelligencePolicyLink returns the link of [SecurityIPIntelligenceGlobalPolicy.IPIntelligencePolicy] with its state.
+func (o SecurityIPIntelligenceGlobalPolicy) IPIntelligencePolicyLink() Link[SecurityIPIntelligencePolicy] {
+	return linkOf[SecurityIPIntelligencePolicy](o.node, "ip-intelligence-policy")
+}
+
+// IPIntelligencePolicy follows the link ip-intelligence-policy. ip-intelligence-policy.
+func (o SecurityIPIntelligenceGlobalPolicy) IPIntelligencePolicy() (SecurityIPIntelligencePolicy, error) {
+	return o.IPIntelligencePolicyLink().Get()
 }
 
 // TmName returns tm-name. tm-name.
 func (o SecurityIPIntelligenceGlobalPolicy) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityIPIntelligenceGlobalPolicy) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityIPIntelligenceGlobalPolicy.TmPartition] with its state.
+func (o SecurityIPIntelligenceGlobalPolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityIPIntelligenceGlobalPolicy) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// AppServiceLink returns the link of [SecurityIPIntelligenceGlobalPolicy.AppService] with its state.
+func (o SecurityIPIntelligenceGlobalPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityIPIntelligenceGlobalPolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // SecurityIPIntelligenceInfo is an object of the kind security/ip-intelligence/info.
@@ -4413,14 +6574,62 @@ func (o SecurityIPIntelligenceInfo) Ref() Ref[SecurityIPIntelligenceInfo] {
 // Address returns address. address.
 func (o SecurityIPIntelligenceInfo) Address() (string, error) { return text(o.node, "address") }
 
-// RouteDomain returns route-domain. route-domain.
-func (o SecurityIPIntelligenceInfo) RouteDomain() (string, error) {
-	return text(o.node, "route-domain")
+// RouteDomainLink returns the link of [SecurityIPIntelligenceInfo.RouteDomain] with its state.
+func (o SecurityIPIntelligenceInfo) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
 }
 
-// VirtualServer returns virtual-server. virtual-server.
-func (o SecurityIPIntelligenceInfo) VirtualServer() (string, error) {
-	return text(o.node, "virtual-server")
+// RouteDomain follows the link route-domain. route-domain.
+func (o SecurityIPIntelligenceInfo) RouteDomain() (NetRouteDomain, error) {
+	return o.RouteDomainLink().Get()
+}
+
+// VirtualServerLink returns the link of [SecurityIPIntelligenceInfo.VirtualServer] with its state.
+func (o SecurityIPIntelligenceInfo) VirtualServerLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual-server")
+}
+
+// VirtualServer follows the link virtual-server. virtual-server.
+func (o SecurityIPIntelligenceInfo) VirtualServer() (LTMVirtual, error) {
+	return o.VirtualServerLink().Get()
+}
+
+// SecurityIPIntelligencePolicyDefaultAction is a word of the method DefaultAction of [SecurityIPIntelligencePolicy]. A device of a later version
+// can give another word.
+type SecurityIPIntelligencePolicyDefaultAction string
+
+// The words that the catalogue has.
+const (
+	SecurityIPIntelligencePolicyDefaultActionAccept SecurityIPIntelligencePolicyDefaultAction = "accept"
+	SecurityIPIntelligencePolicyDefaultActionDrop   SecurityIPIntelligencePolicyDefaultAction = "drop"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityIPIntelligencePolicyDefaultAction) Known() bool {
+	switch word {
+	case SecurityIPIntelligencePolicyDefaultActionAccept, SecurityIPIntelligencePolicyDefaultActionDrop:
+		return true
+	}
+	return false
+}
+
+// SecurityIPIntelligencePolicyDefaultLogBlacklistHitOnly is a word of the method DefaultLogBlacklistHitOnly of [SecurityIPIntelligencePolicy]. A device of a later version
+// can give another word.
+type SecurityIPIntelligencePolicyDefaultLogBlacklistHitOnly string
+
+// The words that the catalogue has.
+const (
+	SecurityIPIntelligencePolicyDefaultLogBlacklistHitOnlyNo  SecurityIPIntelligencePolicyDefaultLogBlacklistHitOnly = "no"
+	SecurityIPIntelligencePolicyDefaultLogBlacklistHitOnlyYes SecurityIPIntelligencePolicyDefaultLogBlacklistHitOnly = "yes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityIPIntelligencePolicyDefaultLogBlacklistHitOnly) Known() bool {
+	switch word {
+	case SecurityIPIntelligencePolicyDefaultLogBlacklistHitOnlyNo, SecurityIPIntelligencePolicyDefaultLogBlacklistHitOnlyYes:
+		return true
+	}
+	return false
 }
 
 // SecurityIPIntelligencePolicy is an object of the kind security/ip-intelligence/policy.
@@ -4441,24 +6650,29 @@ func (o SecurityIPIntelligencePolicy) Ref() Ref[SecurityIPIntelligencePolicy] {
 	return Ref[SecurityIPIntelligencePolicy]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityIPIntelligencePolicy) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityIPIntelligencePolicy.AppService] with its state.
+func (o SecurityIPIntelligencePolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityIPIntelligencePolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // DefaultAction returns default-action. default-action. Default: drop.
-func (o SecurityIPIntelligencePolicy) DefaultAction() (string, error) {
-	return text(o.node, "default-action")
+func (o SecurityIPIntelligencePolicy) DefaultAction() (SecurityIPIntelligencePolicyDefaultAction, error) {
+	return word[SecurityIPIntelligencePolicyDefaultAction](o.node, "default-action")
 }
 
 // DefaultLogBlacklistHitOnly returns default-log-blacklist-hit-only. default-log-blacklist-hit-only. Default: no.
-func (o SecurityIPIntelligencePolicy) DefaultLogBlacklistHitOnly() (string, error) {
-	return text(o.node, "default-log-blacklist-hit-only")
+func (o SecurityIPIntelligencePolicy) DefaultLogBlacklistHitOnly() (SecurityIPIntelligencePolicyDefaultLogBlacklistHitOnly, error) {
+	return word[SecurityIPIntelligencePolicyDefaultLogBlacklistHitOnly](o.node, "default-log-blacklist-hit-only")
 }
 
 // DefaultLogBlacklistWhitelistHit returns default-log-blacklist-whitelist-hit. default-log-blacklist-whitelist-hit. Default: no.
-func (o SecurityIPIntelligencePolicy) DefaultLogBlacklistWhitelistHit() (string, error) {
-	return text(o.node, "default-log-blacklist-whitelist-hit")
+func (o SecurityIPIntelligencePolicy) DefaultLogBlacklistWhitelistHit() (bool, error) {
+	return flag(o.node, "default-log-blacklist-whitelist-hit")
 }
 
 // Description returns description. description.
@@ -4466,9 +6680,14 @@ func (o SecurityIPIntelligencePolicy) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityIPIntelligencePolicy) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityIPIntelligencePolicy.TmPartition] with its state.
+func (o SecurityIPIntelligencePolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityIPIntelligencePolicy) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // FeedLists follows the links feed-lists. feed-lists.
@@ -4628,9 +6847,14 @@ func (o SecurityLogNetworkStorageField) Ref() Ref[SecurityLogNetworkStorageField
 	return Ref[SecurityLogNetworkStorageField]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityLogNetworkStorageField) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityLogNetworkStorageField.AppService] with its state.
+func (o SecurityLogNetworkStorageField) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogNetworkStorageField) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // SecurityLogProfile is an object of the kind security/log/profile.
@@ -4651,31 +6875,58 @@ func (o SecurityLogProfile) Ref() Ref[SecurityLogProfile] {
 	return Ref[SecurityLogProfile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityLogProfile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityLogProfile.AppService] with its state.
+func (o SecurityLogProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // BuiltIn returns built-in. built-in. Default: disabled.
-func (o SecurityLogProfile) BuiltIn() (string, error) { return text(o.node, "built-in") }
+func (o SecurityLogProfile) BuiltIn() (bool, error) { return flag(o.node, "built-in") }
 
 // Description returns description. description.
 func (o SecurityLogProfile) Description() (string, error) { return text(o.node, "description") }
 
-// DosNetworkPublisher returns dos-network-publisher. dos-network-publisher.
-func (o SecurityLogProfile) DosNetworkPublisher() (string, error) {
-	return text(o.node, "dos-network-publisher")
+// DosNetworkPublisherLink returns the link of [SecurityLogProfile.DosNetworkPublisher] with its state.
+func (o SecurityLogProfile) DosNetworkPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "dos-network-publisher")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityLogProfile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
-
-// ProtocolDNSDosPublisher returns protocol-dns-dos-publisher. protocol-dns-dos-publisher.
-func (o SecurityLogProfile) ProtocolDNSDosPublisher() (string, error) {
-	return text(o.node, "protocol-dns-dos-publisher")
+// DosNetworkPublisher follows the link dos-network-publisher. dos-network-publisher.
+func (o SecurityLogProfile) DosNetworkPublisher() (SysLogConfigPublisher, error) {
+	return o.DosNetworkPublisherLink().Get()
 }
 
-// ProtocolSIPDosPublisher returns protocol-sip-dos-publisher. protocol-sip-dos-publisher.
-func (o SecurityLogProfile) ProtocolSIPDosPublisher() (string, error) {
-	return text(o.node, "protocol-sip-dos-publisher")
+// TmPartitionLink returns the link of [SecurityLogProfile.TmPartition] with its state.
+func (o SecurityLogProfile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityLogProfile) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// ProtocolDNSDosPublisherLink returns the link of [SecurityLogProfile.ProtocolDNSDosPublisher] with its state.
+func (o SecurityLogProfile) ProtocolDNSDosPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "protocol-dns-dos-publisher")
+}
+
+// ProtocolDNSDosPublisher follows the link protocol-dns-dos-publisher. protocol-dns-dos-publisher.
+func (o SecurityLogProfile) ProtocolDNSDosPublisher() (SysLogConfigPublisher, error) {
+	return o.ProtocolDNSDosPublisherLink().Get()
+}
+
+// ProtocolSIPDosPublisherLink returns the link of [SecurityLogProfile.ProtocolSIPDosPublisher] with its state.
+func (o SecurityLogProfile) ProtocolSIPDosPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "protocol-sip-dos-publisher")
+}
+
+// ProtocolSIPDosPublisher follows the link protocol-sip-dos-publisher. protocol-sip-dos-publisher.
+func (o SecurityLogProfile) ProtocolSIPDosPublisher() (SysLogConfigPublisher, error) {
+	return o.ProtocolSIPDosPublisherLink().Get()
 }
 
 // Application returns application. application.
@@ -4690,6 +6941,11 @@ func (o SecurityLogProfile) ProtocolDNS() (string, error) { return text(o.node, 
 // ProtocolSIP returns protocol-sip. protocol-sip.
 func (o SecurityLogProfile) ProtocolSIP() (string, error) { return text(o.node, "protocol-sip") }
 
+// Antifraud returns the parts antifraud. antifraud.
+func (o SecurityLogProfile) Antifraud() (Parts[SecurityLogProfileAntifraud], error) {
+	return partsOf[SecurityLogProfileAntifraud](o.node, "antifraud")
+}
+
 // Hidden returns hidden. hidden.
 func (o SecurityLogProfile) Hidden() (string, error) { return text(o.node, "hidden") }
 
@@ -4697,7 +6953,7 @@ func (o SecurityLogProfile) Hidden() (string, error) { return text(o.node, "hidd
 //
 // security/log/profile/antifraud.
 //
-// Kind security/log/profile/antifraud. Access: refer.
+// Kind security/log/profile/antifraud. Access: read.
 type SecurityLogProfileAntifraud struct{ node }
 
 // KindSecurityLogProfileAntifraud is the kind of [SecurityLogProfileAntifraud], for a load.
@@ -4709,6 +6965,31 @@ func (SecurityLogProfileAntifraud) Kind() string { return KindSecurityLogProfile
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityLogProfileAntifraud) Ref() Ref[SecurityLogProfileAntifraud] {
 	return Ref[SecurityLogProfileAntifraud]{o.NativeKey()}
+}
+
+// EncodeFields follows the links encode-fields. encode-fields.
+func (o SecurityLogProfileAntifraud) EncodeFields() Links[SecurityLogAntifraudStorageField] {
+	return linksOf[SecurityLogAntifraudStorageField](o.node, "encode-fields", "")
+}
+
+// Events returns the parts events. events.
+func (o SecurityLogProfileAntifraud) Events() (Parts[SecurityLogProfileAntifraudEvent], error) {
+	return partsOf[SecurityLogProfileAntifraudEvent](o.node, "events")
+}
+
+// RateLimitTemplate returns rate-limit-template. rate-limit-template.
+func (o SecurityLogProfileAntifraud) RateLimitTemplate() (string, error) {
+	return text(o.node, "rate-limit-template")
+}
+
+// RemotePublisherLink returns the link of [SecurityLogProfileAntifraud.RemotePublisher] with its state.
+func (o SecurityLogProfileAntifraud) RemotePublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "remote-publisher")
+}
+
+// RemotePublisher follows the link remote-publisher. remote-publisher.
+func (o SecurityLogProfileAntifraud) RemotePublisher() (SysLogConfigPublisher, error) {
+	return o.RemotePublisherLink().Get()
 }
 
 // SecurityLogProfileAntifraudEvent is an object of the kind security/log/profile/antifraud/events.
@@ -4729,6 +7010,132 @@ func (o SecurityLogProfileAntifraudEvent) Ref() Ref[SecurityLogProfileAntifraudE
 	return Ref[SecurityLogProfileAntifraudEvent]{o.NativeKey()}
 }
 
+// SecurityLogProfileApplicationFacility is a word of the method Facility of [SecurityLogProfileApplication]. A device of a later version
+// can give another word.
+type SecurityLogProfileApplicationFacility string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileApplicationFacilityLocal0 SecurityLogProfileApplicationFacility = "local0"
+	SecurityLogProfileApplicationFacilityLocal1 SecurityLogProfileApplicationFacility = "local1"
+	SecurityLogProfileApplicationFacilityLocal2 SecurityLogProfileApplicationFacility = "local2"
+	SecurityLogProfileApplicationFacilityLocal3 SecurityLogProfileApplicationFacility = "local3"
+	SecurityLogProfileApplicationFacilityLocal4 SecurityLogProfileApplicationFacility = "local4"
+	SecurityLogProfileApplicationFacilityLocal5 SecurityLogProfileApplicationFacility = "local5"
+	SecurityLogProfileApplicationFacilityLocal6 SecurityLogProfileApplicationFacility = "local6"
+	SecurityLogProfileApplicationFacilityLocal7 SecurityLogProfileApplicationFacility = "local7"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileApplicationFacility) Known() bool {
+	switch word {
+	case SecurityLogProfileApplicationFacilityLocal0, SecurityLogProfileApplicationFacilityLocal1, SecurityLogProfileApplicationFacilityLocal2, SecurityLogProfileApplicationFacilityLocal3, SecurityLogProfileApplicationFacilityLocal4, SecurityLogProfileApplicationFacilityLocal5, SecurityLogProfileApplicationFacilityLocal6, SecurityLogProfileApplicationFacilityLocal7:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileApplicationLogicOperation is a word of the method LogicOperation of [SecurityLogProfileApplication]. A device of a later version
+// can give another word.
+type SecurityLogProfileApplicationLogicOperation string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileApplicationLogicOperationAnd SecurityLogProfileApplicationLogicOperation = "and"
+	SecurityLogProfileApplicationLogicOperationOr  SecurityLogProfileApplicationLogicOperation = "or"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileApplicationLogicOperation) Known() bool {
+	switch word {
+	case SecurityLogProfileApplicationLogicOperationAnd, SecurityLogProfileApplicationLogicOperationOr:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileApplicationMaximumEntryLength is a word of the method MaximumEntryLength of [SecurityLogProfileApplication]. A device of a later version
+// can give another word.
+type SecurityLogProfileApplicationMaximumEntryLength string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileApplicationMaximumEntryLengthN1k  SecurityLogProfileApplicationMaximumEntryLength = "1k"
+	SecurityLogProfileApplicationMaximumEntryLengthN2k  SecurityLogProfileApplicationMaximumEntryLength = "2k"
+	SecurityLogProfileApplicationMaximumEntryLengthN10k SecurityLogProfileApplicationMaximumEntryLength = "10k"
+	SecurityLogProfileApplicationMaximumEntryLengthN64k SecurityLogProfileApplicationMaximumEntryLength = "64k"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileApplicationMaximumEntryLength) Known() bool {
+	switch word {
+	case SecurityLogProfileApplicationMaximumEntryLengthN1k, SecurityLogProfileApplicationMaximumEntryLengthN2k, SecurityLogProfileApplicationMaximumEntryLengthN10k, SecurityLogProfileApplicationMaximumEntryLengthN64k:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileApplicationProtocol is a word of the method Protocol of [SecurityLogProfileApplication]. A device of a later version
+// can give another word.
+type SecurityLogProfileApplicationProtocol string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileApplicationProtocolUDP        SecurityLogProfileApplicationProtocol = "udp"
+	SecurityLogProfileApplicationProtocolTCP        SecurityLogProfileApplicationProtocol = "tcp"
+	SecurityLogProfileApplicationProtocolTCPRfc3195 SecurityLogProfileApplicationProtocol = "tcp-rfc3195"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileApplicationProtocol) Known() bool {
+	switch word {
+	case SecurityLogProfileApplicationProtocolUDP, SecurityLogProfileApplicationProtocolTCP, SecurityLogProfileApplicationProtocolTCPRfc3195:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileApplicationRemoteStorage is a word of the method RemoteStorage of [SecurityLogProfileApplication]. A device of a later version
+// can give another word.
+type SecurityLogProfileApplicationRemoteStorage string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileApplicationRemoteStorageNone     SecurityLogProfileApplicationRemoteStorage = "none"
+	SecurityLogProfileApplicationRemoteStorageRemote   SecurityLogProfileApplicationRemoteStorage = "remote"
+	SecurityLogProfileApplicationRemoteStorageSplunk   SecurityLogProfileApplicationRemoteStorage = "splunk"
+	SecurityLogProfileApplicationRemoteStorageArcsight SecurityLogProfileApplicationRemoteStorage = "arcsight"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileApplicationRemoteStorage) Known() bool {
+	switch word {
+	case SecurityLogProfileApplicationRemoteStorageNone, SecurityLogProfileApplicationRemoteStorageRemote, SecurityLogProfileApplicationRemoteStorageSplunk, SecurityLogProfileApplicationRemoteStorageArcsight:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileApplicationResponseLogging is a word of the method ResponseLogging of [SecurityLogProfileApplication]. A device of a later version
+// can give another word.
+type SecurityLogProfileApplicationResponseLogging string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileApplicationResponseLoggingNone    SecurityLogProfileApplicationResponseLogging = "none"
+	SecurityLogProfileApplicationResponseLoggingIllegal SecurityLogProfileApplicationResponseLogging = "illegal"
+	SecurityLogProfileApplicationResponseLoggingAll     SecurityLogProfileApplicationResponseLogging = "all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileApplicationResponseLogging) Known() bool {
+	switch word {
+	case SecurityLogProfileApplicationResponseLoggingNone, SecurityLogProfileApplicationResponseLoggingIllegal, SecurityLogProfileApplicationResponseLoggingAll:
+		return true
+	}
+	return false
+}
+
 // SecurityLogProfileApplication is an object of the kind security/log/profile/application.
 //
 // security/log/profile/application.
@@ -4747,37 +7154,44 @@ func (o SecurityLogProfileApplication) Ref() Ref[SecurityLogProfileApplication] 
 	return Ref[SecurityLogProfileApplication]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityLogProfileApplication) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityLogProfileApplication.AppService] with its state.
+func (o SecurityLogProfileApplication) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProfileApplication) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Facility returns facility. facility. Default: local0.
-func (o SecurityLogProfileApplication) Facility() (string, error) { return text(o.node, "facility") }
+func (o SecurityLogProfileApplication) Facility() (SecurityLogProfileApplicationFacility, error) {
+	return word[SecurityLogProfileApplicationFacility](o.node, "facility")
+}
 
 // GuaranteeLogging returns guarantee-logging. guarantee-logging. Default: disabled.
-func (o SecurityLogProfileApplication) GuaranteeLogging() (string, error) {
-	return text(o.node, "guarantee-logging")
+func (o SecurityLogProfileApplication) GuaranteeLogging() (bool, error) {
+	return flag(o.node, "guarantee-logging")
 }
 
 // GuaranteeResponseLogging returns guarantee-response-logging. guarantee-response-logging. Default: disabled.
-func (o SecurityLogProfileApplication) GuaranteeResponseLogging() (string, error) {
-	return text(o.node, "guarantee-response-logging")
+func (o SecurityLogProfileApplication) GuaranteeResponseLogging() (bool, error) {
+	return flag(o.node, "guarantee-response-logging")
 }
 
 // LocalStorage returns local-storage. local-storage. Default: enabled.
-func (o SecurityLogProfileApplication) LocalStorage() (string, error) {
-	return text(o.node, "local-storage")
+func (o SecurityLogProfileApplication) LocalStorage() (bool, error) {
+	return flag(o.node, "local-storage")
 }
 
 // LogicOperation returns logic-operation. logic-operation. Default: or.
-func (o SecurityLogProfileApplication) LogicOperation() (string, error) {
-	return text(o.node, "logic-operation")
+func (o SecurityLogProfileApplication) LogicOperation() (SecurityLogProfileApplicationLogicOperation, error) {
+	return word[SecurityLogProfileApplicationLogicOperation](o.node, "logic-operation")
 }
 
 // MaximumEntryLength returns maximum-entry-length. maximum-entry-length. Default: 2k.
-func (o SecurityLogProfileApplication) MaximumEntryLength() (string, error) {
-	return text(o.node, "maximum-entry-length")
+func (o SecurityLogProfileApplication) MaximumEntryLength() (SecurityLogProfileApplicationMaximumEntryLength, error) {
+	return word[SecurityLogProfileApplicationMaximumEntryLength](o.node, "maximum-entry-length")
 }
 
 // MaximumHeaderSize returns maximum-header-size. maximum-header-size. Default: 0.
@@ -4796,21 +7210,23 @@ func (o SecurityLogProfileApplication) MaximumRequestSize() (string, error) {
 }
 
 // Protocol returns protocol. protocol. Default: tcp.
-func (o SecurityLogProfileApplication) Protocol() (string, error) { return text(o.node, "protocol") }
+func (o SecurityLogProfileApplication) Protocol() (SecurityLogProfileApplicationProtocol, error) {
+	return word[SecurityLogProfileApplicationProtocol](o.node, "protocol")
+}
 
 // RemoteStorage returns remote-storage. remote-storage. Default: none.
-func (o SecurityLogProfileApplication) RemoteStorage() (string, error) {
-	return text(o.node, "remote-storage")
+func (o SecurityLogProfileApplication) RemoteStorage() (SecurityLogProfileApplicationRemoteStorage, error) {
+	return word[SecurityLogProfileApplicationRemoteStorage](o.node, "remote-storage")
 }
 
 // ReportAnomalies returns report-anomalies. report-anomalies. Default: disabled.
-func (o SecurityLogProfileApplication) ReportAnomalies() (string, error) {
-	return text(o.node, "report-anomalies")
+func (o SecurityLogProfileApplication) ReportAnomalies() (bool, error) {
+	return flag(o.node, "report-anomalies")
 }
 
 // ResponseLogging returns response-logging. response-logging. Default: none.
-func (o SecurityLogProfileApplication) ResponseLogging() (string, error) {
-	return text(o.node, "response-logging")
+func (o SecurityLogProfileApplication) ResponseLogging() (SecurityLogProfileApplicationResponseLogging, error) {
+	return word[SecurityLogProfileApplicationResponseLogging](o.node, "response-logging")
 }
 
 // FilterGUIConfigLevel returns filter-gui-config-level. filter-gui-config-level.
@@ -4851,11 +7267,25 @@ func (o SecurityLogProfileNetwork) Ref() Ref[SecurityLogProfileNetwork] {
 	return Ref[SecurityLogProfileNetwork]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityLogProfileNetwork) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityLogProfileNetwork.AppService] with its state.
+func (o SecurityLogProfileNetwork) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// Publisher returns publisher. publisher.
-func (o SecurityLogProfileNetwork) Publisher() (string, error) { return text(o.node, "publisher") }
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProfileNetwork) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// PublisherLink returns the link of [SecurityLogProfileNetwork.Publisher] with its state.
+func (o SecurityLogProfileNetwork) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o SecurityLogProfileNetwork) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
 
 // SecurityLogProfileProtocolDNS is an object of the kind security/log/profile/protocol-dns.
 //
@@ -4875,13 +7305,25 @@ func (o SecurityLogProfileProtocolDNS) Ref() Ref[SecurityLogProfileProtocolDNS] 
 	return Ref[SecurityLogProfileProtocolDNS]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityLogProfileProtocolDNS) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityLogProfileProtocolDNS.AppService] with its state.
+func (o SecurityLogProfileProtocolDNS) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// Publisher returns publisher. publisher.
-func (o SecurityLogProfileProtocolDNS) Publisher() (string, error) { return text(o.node, "publisher") }
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProfileProtocolDNS) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// PublisherLink returns the link of [SecurityLogProfileProtocolDNS.Publisher] with its state.
+func (o SecurityLogProfileProtocolDNS) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o SecurityLogProfileProtocolDNS) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
 
 // SecurityLogProfileProtocolSIP is an object of the kind security/log/profile/protocol-sip.
 //
@@ -4901,13 +7343,25 @@ func (o SecurityLogProfileProtocolSIP) Ref() Ref[SecurityLogProfileProtocolSIP] 
 	return Ref[SecurityLogProfileProtocolSIP]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityLogProfileProtocolSIP) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityLogProfileProtocolSIP.AppService] with its state.
+func (o SecurityLogProfileProtocolSIP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
-// Publisher returns publisher. publisher.
-func (o SecurityLogProfileProtocolSIP) Publisher() (string, error) { return text(o.node, "publisher") }
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProfileProtocolSIP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// PublisherLink returns the link of [SecurityLogProfileProtocolSIP.Publisher] with its state.
+func (o SecurityLogProfileProtocolSIP) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o SecurityLogProfileProtocolSIP) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
 
 // SecurityLogProtocolDNSStorageField is an object of the kind security/log/protocol-dns-storage-field.
 //
@@ -4929,9 +7383,14 @@ func (o SecurityLogProtocolDNSStorageField) Ref() Ref[SecurityLogProtocolDNSStor
 	return Ref[SecurityLogProtocolDNSStorageField]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityLogProtocolDNSStorageField) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityLogProtocolDNSStorageField.AppService] with its state.
+func (o SecurityLogProtocolDNSStorageField) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProtocolDNSStorageField) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // SecurityLogProtocolSIPStorageField is an object of the kind security/log/protocol-sip-storage-field.
@@ -4954,9 +7413,14 @@ func (o SecurityLogProtocolSIPStorageField) Ref() Ref[SecurityLogProtocolSIPStor
 	return Ref[SecurityLogProtocolSIPStorageField]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityLogProtocolSIPStorageField) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityLogProtocolSIPStorageField.AppService] with its state.
+func (o SecurityLogProtocolSIPStorageField) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProtocolSIPStorageField) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // SecurityLogRemoteFormat is an object of the kind security/log/remote-format.
@@ -4977,8 +7441,15 @@ func (o SecurityLogRemoteFormat) Ref() Ref[SecurityLogRemoteFormat] {
 	return Ref[SecurityLogRemoteFormat]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityLogRemoteFormat) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityLogRemoteFormat.AppService] with its state.
+func (o SecurityLogRemoteFormat) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogRemoteFormat) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Format returns format. format.
 func (o SecurityLogRemoteFormat) Format() (string, error) { return text(o.node, "format") }
@@ -5001,8 +7472,15 @@ func (o SecurityLogStorageField) Ref() Ref[SecurityLogStorageField] {
 	return Ref[SecurityLogStorageField]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityLogStorageField) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityLogStorageField.AppService] with its state.
+func (o SecurityLogStorageField) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogStorageField) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Format returns format. format. Default: s.
 func (o SecurityLogStorageField) Format() (string, error) { return text(o.node, "format") }
@@ -5051,6 +7529,25 @@ func (o SecurityMaliciousSourcesIPAddresses) Ref() Ref[SecurityMaliciousSourcesI
 	return Ref[SecurityMaliciousSourcesIPAddresses]{o.NativeKey()}
 }
 
+// SecurityNATDestinationTranslationType is a word of the method Type of [SecurityNATDestinationTranslation]. A device of a later version
+// can give another word.
+type SecurityNATDestinationTranslationType string
+
+// The words that the catalogue has.
+const (
+	SecurityNATDestinationTranslationTypeStaticNAT SecurityNATDestinationTranslationType = "static-nat"
+	SecurityNATDestinationTranslationTypeStaticPat SecurityNATDestinationTranslationType = "static-pat"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityNATDestinationTranslationType) Known() bool {
+	switch word {
+	case SecurityNATDestinationTranslationTypeStaticNAT, SecurityNATDestinationTranslationTypeStaticPat:
+		return true
+	}
+	return false
+}
+
 // SecurityNATDestinationTranslation is an object of the kind security/nat/destination-translation.
 //
 // security/nat/destination-translation.
@@ -5069,9 +7566,14 @@ func (o SecurityNATDestinationTranslation) Ref() Ref[SecurityNATDestinationTrans
 	return Ref[SecurityNATDestinationTranslation]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityNATDestinationTranslation) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityNATDestinationTranslation.AppService] with its state.
+func (o SecurityNATDestinationTranslation) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATDestinationTranslation) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -5079,13 +7581,20 @@ func (o SecurityNATDestinationTranslation) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityNATDestinationTranslation) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityNATDestinationTranslation.TmPartition] with its state.
+func (o SecurityNATDestinationTranslation) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityNATDestinationTranslation) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Type returns type. type.
-func (o SecurityNATDestinationTranslation) Type() (string, error) { return text(o.node, "type") }
+func (o SecurityNATDestinationTranslation) Type() (SecurityNATDestinationTranslationType, error) {
+	return word[SecurityNATDestinationTranslationType](o.node, "type")
+}
 
 // SecurityNATPbaDebug is an object of the kind security/nat/pba-debug.
 //
@@ -5121,14 +7630,26 @@ func (SecurityNATPolicy) Kind() string { return KindSecurityNATPolicy }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityNATPolicy) Ref() Ref[SecurityNATPolicy] { return Ref[SecurityNATPolicy]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SecurityNATPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityNATPolicy.AppService] with its state.
+func (o SecurityNATPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATPolicy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SecurityNATPolicy) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityNATPolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecurityNATPolicy.TmPartition] with its state.
+func (o SecurityNATPolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityNATPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Rules returns rules. rules.
 func (o SecurityNATPolicy) Rules() (string, error) { return text(o.node, "rules") }
@@ -5151,8 +7672,15 @@ func (o SecurityNATPolicyRule) Ref() Ref[SecurityNATPolicyRule] {
 	return Ref[SecurityNATPolicyRule]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityNATPolicyRule) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecurityNATPolicyRule.AppService] with its state.
+func (o SecurityNATPolicyRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATPolicyRule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SecurityNATPolicyRule) Description() (string, error) { return text(o.node, "description") }
@@ -5160,8 +7688,15 @@ func (o SecurityNATPolicyRule) Description() (string, error) { return text(o.nod
 // IPProtocol returns ip-protocol. ip-protocol.
 func (o SecurityNATPolicyRule) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
 
-// LogProfile returns log-profile. log-profile.
-func (o SecurityNATPolicyRule) LogProfile() (string, error) { return text(o.node, "log-profile") }
+// LogProfileLink returns the link of [SecurityNATPolicyRule.LogProfile] with its state.
+func (o SecurityNATPolicyRule) LogProfileLink() Link[SecurityLogProfile] {
+	return linkOf[SecurityLogProfile](o.node, "log-profile")
+}
+
+// LogProfile follows the link log-profile. log-profile.
+func (o SecurityNATPolicyRule) LogProfile() (SecurityLogProfile, error) {
+	return o.LogProfileLink().Get()
+}
 
 // PlaceAfter returns place-after. place-after.
 func (o SecurityNATPolicyRule) PlaceAfter() (string, error) { return text(o.node, "place-after") }
@@ -5170,7 +7705,67 @@ func (o SecurityNATPolicyRule) PlaceAfter() (string, error) { return text(o.node
 func (o SecurityNATPolicyRule) PlaceBefore() (string, error) { return text(o.node, "place-before") }
 
 // Status returns status. status. Default: enabled.
-func (o SecurityNATPolicyRule) Status() (string, error) { return text(o.node, "status") }
+func (o SecurityNATPolicyRule) Status() (bool, error) { return flag(o.node, "status") }
+
+// SecurityNATSourceTranslationInboundMode is a word of the method InboundMode of [SecurityNATSourceTranslation]. A device of a later version
+// can give another word.
+type SecurityNATSourceTranslationInboundMode string
+
+// The words that the catalogue has.
+const (
+	SecurityNATSourceTranslationInboundModeEndpointIndependentFiltering SecurityNATSourceTranslationInboundMode = "endpoint-independent-filtering"
+	SecurityNATSourceTranslationInboundModeExplicit                     SecurityNATSourceTranslationInboundMode = "explicit"
+	SecurityNATSourceTranslationInboundModeNone                         SecurityNATSourceTranslationInboundMode = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityNATSourceTranslationInboundMode) Known() bool {
+	switch word {
+	case SecurityNATSourceTranslationInboundModeEndpointIndependentFiltering, SecurityNATSourceTranslationInboundModeExplicit, SecurityNATSourceTranslationInboundModeNone:
+		return true
+	}
+	return false
+}
+
+// SecurityNATSourceTranslationPatMode is a word of the method PatMode of [SecurityNATSourceTranslation]. A device of a later version
+// can give another word.
+type SecurityNATSourceTranslationPatMode string
+
+// The words that the catalogue has.
+const (
+	SecurityNATSourceTranslationPatModeDeterministic SecurityNATSourceTranslationPatMode = "deterministic"
+	SecurityNATSourceTranslationPatModeNapt          SecurityNATSourceTranslationPatMode = "napt"
+	SecurityNATSourceTranslationPatModePba           SecurityNATSourceTranslationPatMode = "pba"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityNATSourceTranslationPatMode) Known() bool {
+	switch word {
+	case SecurityNATSourceTranslationPatModeDeterministic, SecurityNATSourceTranslationPatModeNapt, SecurityNATSourceTranslationPatModePba:
+		return true
+	}
+	return false
+}
+
+// SecurityNATSourceTranslationType is a word of the method Type of [SecurityNATSourceTranslation]. A device of a later version
+// can give another word.
+type SecurityNATSourceTranslationType string
+
+// The words that the catalogue has.
+const (
+	SecurityNATSourceTranslationTypeDynamicPat SecurityNATSourceTranslationType = "dynamic-pat"
+	SecurityNATSourceTranslationTypeStaticNAT  SecurityNATSourceTranslationType = "static-nat"
+	SecurityNATSourceTranslationTypeStaticPat  SecurityNATSourceTranslationType = "static-pat"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityNATSourceTranslationType) Known() bool {
+	switch word {
+	case SecurityNATSourceTranslationTypeDynamicPat, SecurityNATSourceTranslationTypeStaticNAT, SecurityNATSourceTranslationTypeStaticPat:
+		return true
+	}
+	return false
+}
 
 // SecurityNATSourceTranslation is an object of the kind security/nat/source-translation.
 //
@@ -5190,9 +7785,14 @@ func (o SecurityNATSourceTranslation) Ref() Ref[SecurityNATSourceTranslation] {
 	return Ref[SecurityNATSourceTranslation]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecurityNATSourceTranslation) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SecurityNATSourceTranslation.AppService] with its state.
+func (o SecurityNATSourceTranslation) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATSourceTranslation) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // ClientConnectionLimit returns client-connection-limit. client-connection-limit. Default: 0.
@@ -5216,44 +7816,71 @@ func (o SecurityNATSourceTranslation) EgressInterfacesEnabled() (bool, error) {
 }
 
 // HairpinMode returns hairpin-mode. hairpin-mode. Default: disabled.
-func (o SecurityNATSourceTranslation) HairpinMode() (string, error) {
-	return text(o.node, "hairpin-mode")
+func (o SecurityNATSourceTranslation) HairpinMode() (bool, error) {
+	return flag(o.node, "hairpin-mode")
 }
 
 // ICMPEcho returns icmp-echo. icmp-echo. Default: disabled.
-func (o SecurityNATSourceTranslation) ICMPEcho() (string, error) { return text(o.node, "icmp-echo") }
+func (o SecurityNATSourceTranslation) ICMPEcho() (bool, error) { return flag(o.node, "icmp-echo") }
 
 // InboundMode returns inbound-mode. inbound-mode. Default: none.
-func (o SecurityNATSourceTranslation) InboundMode() (string, error) {
-	return text(o.node, "inbound-mode")
+func (o SecurityNATSourceTranslation) InboundMode() (SecurityNATSourceTranslationInboundMode, error) {
+	return word[SecurityNATSourceTranslationInboundMode](o.node, "inbound-mode")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecurityNATSourceTranslation) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SecurityNATSourceTranslation.TmPartition] with its state.
+func (o SecurityNATSourceTranslation) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecurityNATSourceTranslation) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // PatMode returns pat-mode. pat-mode. Default: napt.
-func (o SecurityNATSourceTranslation) PatMode() (string, error) { return text(o.node, "pat-mode") }
+func (o SecurityNATSourceTranslation) PatMode() (SecurityNATSourceTranslationPatMode, error) {
+	return word[SecurityNATSourceTranslationPatMode](o.node, "pat-mode")
+}
 
 // RouteAdvertisement returns route-advertisement. route-advertisement. Default: disabled.
-func (o SecurityNATSourceTranslation) RouteAdvertisement() (string, error) {
-	return text(o.node, "route-advertisement")
+func (o SecurityNATSourceTranslation) RouteAdvertisement() (bool, error) {
+	return flag(o.node, "route-advertisement")
 }
 
 // Type returns type. type.
-func (o SecurityNATSourceTranslation) Type() (string, error) { return text(o.node, "type") }
+func (o SecurityNATSourceTranslation) Type() (SecurityNATSourceTranslationType, error) {
+	return word[SecurityNATSourceTranslationType](o.node, "type")
+}
 
 // EgressInterfaces follows the links egress-interfaces. egress-interfaces.
 func (o SecurityNATSourceTranslation) EgressInterfaces() Links[NetTunnelsTunnel] {
 	return linksOf[NetTunnelsTunnel](o.node, "egress-interfaces", "")
 }
 
+// EifTimeout returns eif-timeout. eif-timeout.
+func (o SecurityNATSourceTranslation) EifTimeout() (int64, error) {
+	return integer(o.node, "eif-timeout")
+}
+
+// ExcludeAddressLists follows the links exclude-address-lists. exclude-address-lists.
+func (o SecurityNATSourceTranslation) ExcludeAddressLists() Links[Object] {
+	return linksOf[Object](o.node, "exclude-address-lists", "")
+}
+
+// ExcludeAddresses returns exclude-addresses. exclude-addresses.
+func (o SecurityNATSourceTranslation) ExcludeAddresses() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "exclude-addresses", orText(model.ParseNetwork))
+}
+
+// ProxyARP returns proxy-arp. proxy-arp.
+func (o SecurityNATSourceTranslation) ProxyARP() (bool, error) { return flag(o.node, "proxy-arp") }
+
 // SecurityPacketFilterDefaultRules is an object of the kind security/packet-filter/default-rules.
 //
 // security/packet-filter/default-rules.
 //
-// Kind security/packet-filter/default-rules. Access: refer.
+// Kind security/packet-filter/default-rules. Access: read.
 type SecurityPacketFilterDefaultRules struct{ node }
 
 // KindSecurityPacketFilterDefaultRules is the kind of [SecurityPacketFilterDefaultRules], for a load.
@@ -5267,11 +7894,21 @@ func (o SecurityPacketFilterDefaultRules) Ref() Ref[SecurityPacketFilterDefaultR
 	return Ref[SecurityPacketFilterDefaultRules]{o.NativeKey()}
 }
 
+// PolicyLink returns the link of [SecurityPacketFilterDefaultRules.Policy] with its state.
+func (o SecurityPacketFilterDefaultRules) PolicyLink() Link[SecurityPacketFilterPolicy] {
+	return linkOf[SecurityPacketFilterPolicy](o.node, "policy")
+}
+
+// Policy follows the link policy. policy.
+func (o SecurityPacketFilterDefaultRules) Policy() (SecurityPacketFilterPolicy, error) {
+	return o.PolicyLink().Get()
+}
+
 // SecurityPacketFilterPolicy is an object of the kind security/packet-filter/policy.
 //
 // security/packet-filter/policy.
 //
-// Kind security/packet-filter/policy. Access: refer.
+// Kind security/packet-filter/policy. Access: read.
 type SecurityPacketFilterPolicy struct{ node }
 
 // KindSecurityPacketFilterPolicy is the kind of [SecurityPacketFilterPolicy], for a load.
@@ -5285,11 +7922,38 @@ func (o SecurityPacketFilterPolicy) Ref() Ref[SecurityPacketFilterPolicy] {
 	return Ref[SecurityPacketFilterPolicy]{o.NativeKey()}
 }
 
+// Description returns description. description.
+func (o SecurityPacketFilterPolicy) Description() (string, error) { return text(o.node, "description") }
+
+// Rules returns the parts rules. rules.
+func (o SecurityPacketFilterPolicy) Rules() (Parts[SecurityPacketFilterPolicyRule], error) {
+	return partsOf[SecurityPacketFilterPolicyRule](o.node, "rules")
+}
+
+// SecurityPacketFilterPolicyRuleAction is a word of the method Action of [SecurityPacketFilterPolicyRule]. A device of a later version
+// can give another word.
+type SecurityPacketFilterPolicyRuleAction string
+
+// The words that the catalogue has.
+const (
+	SecurityPacketFilterPolicyRuleActionAccept SecurityPacketFilterPolicyRuleAction = "accept"
+	SecurityPacketFilterPolicyRuleActionDrop   SecurityPacketFilterPolicyRuleAction = "drop"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityPacketFilterPolicyRuleAction) Known() bool {
+	switch word {
+	case SecurityPacketFilterPolicyRuleActionAccept, SecurityPacketFilterPolicyRuleActionDrop:
+		return true
+	}
+	return false
+}
+
 // SecurityPacketFilterPolicyRule is an object of the kind security/packet-filter/policy/rules.
 //
 // security/packet-filter/policy/rules.
 //
-// Kind security/packet-filter/policy/rules. Access: refer.
+// Kind security/packet-filter/policy/rules. Access: read.
 type SecurityPacketFilterPolicyRule struct{ node }
 
 // KindSecurityPacketFilterPolicyRule is the kind of [SecurityPacketFilterPolicyRule], for a load.
@@ -5302,6 +7966,22 @@ func (SecurityPacketFilterPolicyRule) Kind() string { return KindSecurityPacketF
 func (o SecurityPacketFilterPolicyRule) Ref() Ref[SecurityPacketFilterPolicyRule] {
 	return Ref[SecurityPacketFilterPolicyRule]{o.NativeKey()}
 }
+
+// Action returns action. action.
+func (o SecurityPacketFilterPolicyRule) Action() (SecurityPacketFilterPolicyRuleAction, error) {
+	return word[SecurityPacketFilterPolicyRuleAction](o.node, "action")
+}
+
+// Description returns description. description.
+func (o SecurityPacketFilterPolicyRule) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Log returns log. log.
+func (o SecurityPacketFilterPolicyRule) Log() (bool, error) { return flag(o.node, "log") }
+
+// Status returns status. status.
+func (o SecurityPacketFilterPolicyRule) Status() (bool, error) { return flag(o.node, "status") }
 
 // SecurityPacketFilterRuleStat is an object of the kind security/packet-filter/rule-stat.
 //
@@ -5661,7 +8341,7 @@ func (o SecurityProtocolInspectionAutoUpdateStatus) Ref() Ref[SecurityProtocolIn
 //
 // security/protocol-inspection/common-config.
 //
-// Kind security/protocol-inspection/common-config. Access: refer.
+// Kind security/protocol-inspection/common-config. Access: read.
 type SecurityProtocolInspectionCommonConfig struct{ node }
 
 // KindSecurityProtocolInspectionCommonConfig is the kind of [SecurityProtocolInspectionCommonConfig], for a load.
@@ -5675,6 +8355,31 @@ func (SecurityProtocolInspectionCommonConfig) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityProtocolInspectionCommonConfig) Ref() Ref[SecurityProtocolInspectionCommonConfig] {
 	return Ref[SecurityProtocolInspectionCommonConfig]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityProtocolInspectionCommonConfig.AppService] with its state.
+func (o SecurityProtocolInspectionCommonConfig) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityProtocolInspectionCommonConfig) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Compliance returns compliance. compliance.
+func (o SecurityProtocolInspectionCommonConfig) Compliance() ([]string, error) {
+	return list(o.node, "compliance", asWord[string])
+}
+
+// Description returns description. description.
+func (o SecurityProtocolInspectionCommonConfig) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Service returns service. service.
+func (o SecurityProtocolInspectionCommonConfig) Service() ([]string, error) {
+	return list(o.node, "service", asWord[string])
 }
 
 // SecurityProtocolInspectionCommonConfigComplianceMeta is an object of the kind security/protocol-inspection/common-config-compliance-meta.
@@ -5841,7 +8546,7 @@ func (o SecurityProtocolInspectionLearningSuggestions) Ref() Ref[SecurityProtoco
 //
 // security/protocol-inspection/profile.
 //
-// Kind security/protocol-inspection/profile. Access: refer.
+// Kind security/protocol-inspection/profile. Access: read.
 type SecurityProtocolInspectionProfile struct{ node }
 
 // KindSecurityProtocolInspectionProfile is the kind of [SecurityProtocolInspectionProfile], for a load.
@@ -5853,6 +8558,81 @@ func (SecurityProtocolInspectionProfile) Kind() string { return KindSecurityProt
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityProtocolInspectionProfile) Ref() Ref[SecurityProtocolInspectionProfile] {
 	return Ref[SecurityProtocolInspectionProfile]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityProtocolInspectionProfile.AppService] with its state.
+func (o SecurityProtocolInspectionProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityProtocolInspectionProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AutoAddNewInspections returns auto-add-new-inspections. auto-add-new-inspections.
+func (o SecurityProtocolInspectionProfile) AutoAddNewInspections() (string, error) {
+	return text(o.node, "auto-add-new-inspections")
+}
+
+// AutoPublishSuggestion returns auto-publish-suggestion. auto-publish-suggestion.
+func (o SecurityProtocolInspectionProfile) AutoPublishSuggestion() (string, error) {
+	return text(o.node, "auto-publish-suggestion")
+}
+
+// AvrStatCollect returns avr-stat-collect. avr-stat-collect.
+func (o SecurityProtocolInspectionProfile) AvrStatCollect() (string, error) {
+	return text(o.node, "avr-stat-collect")
+}
+
+// CommonConfigLink returns the link of [SecurityProtocolInspectionProfile.CommonConfig] with its state.
+func (o SecurityProtocolInspectionProfile) CommonConfigLink() Link[SecurityProtocolInspectionCommonConfig] {
+	return linkOf[SecurityProtocolInspectionCommonConfig](o.node, "common-config")
+}
+
+// CommonConfig follows the link common-config. common-config.
+func (o SecurityProtocolInspectionProfile) CommonConfig() (SecurityProtocolInspectionCommonConfig, error) {
+	return o.CommonConfigLink().Get()
+}
+
+// CommonConfigMergeType returns common-config-merge-type. common-config-merge-type.
+func (o SecurityProtocolInspectionProfile) CommonConfigMergeType() (string, error) {
+	return text(o.node, "common-config-merge-type")
+}
+
+// ComplianceEnable returns compliance-enable. compliance-enable.
+func (o SecurityProtocolInspectionProfile) ComplianceEnable() (string, error) {
+	return text(o.node, "compliance-enable")
+}
+
+// DefaultsFromLink returns the link of [SecurityProtocolInspectionProfile.DefaultsFrom] with its state.
+func (o SecurityProtocolInspectionProfile) DefaultsFromLink() Link[SecurityProtocolInspectionProfile] {
+	return linkOf[SecurityProtocolInspectionProfile](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o SecurityProtocolInspectionProfile) DefaultsFrom() (SecurityProtocolInspectionProfile, error) {
+	return o.DefaultsFromLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityProtocolInspectionProfile) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Services returns services. services.
+func (o SecurityProtocolInspectionProfile) Services() ([]string, error) {
+	return list(o.node, "services", asWord[string])
+}
+
+// SignatureEnable returns signature-enable. signature-enable.
+func (o SecurityProtocolInspectionProfile) SignatureEnable() (string, error) {
+	return text(o.node, "signature-enable")
+}
+
+// StagingPeriod returns staging-period. staging-period.
+func (o SecurityProtocolInspectionProfile) StagingPeriod() (int64, error) {
+	return integer(o.node, "staging-period")
 }
 
 // SecurityProtocolInspectionProfileStatus is an object of the kind security/protocol-inspection/profile-status.
@@ -5953,11 +8733,132 @@ func (o SecurityProtocolInspectionServiceConfigObjects) Ref() Ref[SecurityProtoc
 	return Ref[SecurityProtocolInspectionServiceConfigObjects]{o.NativeKey()}
 }
 
+// SecurityProtocolInspectionSignatureAccuracy is a word of the method Accuracy of [SecurityProtocolInspectionSignature]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionSignatureAccuracy string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionSignatureAccuracyHigh   SecurityProtocolInspectionSignatureAccuracy = "high"
+	SecurityProtocolInspectionSignatureAccuracyLow    SecurityProtocolInspectionSignatureAccuracy = "low"
+	SecurityProtocolInspectionSignatureAccuracyMedium SecurityProtocolInspectionSignatureAccuracy = "medium"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionSignatureAccuracy) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionSignatureAccuracyHigh, SecurityProtocolInspectionSignatureAccuracyLow, SecurityProtocolInspectionSignatureAccuracyMedium:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionSignatureAction is a word of the method Action of [SecurityProtocolInspectionSignature]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionSignatureAction string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionSignatureActionAccept SecurityProtocolInspectionSignatureAction = "accept"
+	SecurityProtocolInspectionSignatureActionDrop   SecurityProtocolInspectionSignatureAction = "drop"
+	SecurityProtocolInspectionSignatureActionReject SecurityProtocolInspectionSignatureAction = "reject"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionSignatureAction) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionSignatureActionAccept, SecurityProtocolInspectionSignatureActionDrop, SecurityProtocolInspectionSignatureActionReject:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionSignatureDirection is a word of the method Direction of [SecurityProtocolInspectionSignature]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionSignatureDirection string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionSignatureDirectionAny      SecurityProtocolInspectionSignatureDirection = "any"
+	SecurityProtocolInspectionSignatureDirectionToClient SecurityProtocolInspectionSignatureDirection = "to-client"
+	SecurityProtocolInspectionSignatureDirectionToServer SecurityProtocolInspectionSignatureDirection = "to-server"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionSignatureDirection) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionSignatureDirectionAny, SecurityProtocolInspectionSignatureDirectionToClient, SecurityProtocolInspectionSignatureDirectionToServer:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionSignaturePerformanceImpact is a word of the method PerformanceImpact of [SecurityProtocolInspectionSignature]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionSignaturePerformanceImpact string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionSignaturePerformanceImpactHigh   SecurityProtocolInspectionSignaturePerformanceImpact = "high"
+	SecurityProtocolInspectionSignaturePerformanceImpactLow    SecurityProtocolInspectionSignaturePerformanceImpact = "low"
+	SecurityProtocolInspectionSignaturePerformanceImpactMedium SecurityProtocolInspectionSignaturePerformanceImpact = "medium"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionSignaturePerformanceImpact) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionSignaturePerformanceImpactHigh, SecurityProtocolInspectionSignaturePerformanceImpactLow, SecurityProtocolInspectionSignaturePerformanceImpactMedium:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionSignatureProtocol is a word of the method Protocol of [SecurityProtocolInspectionSignature]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionSignatureProtocol string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionSignatureProtocolAny SecurityProtocolInspectionSignatureProtocol = "any"
+	SecurityProtocolInspectionSignatureProtocolTCP SecurityProtocolInspectionSignatureProtocol = "tcp"
+	SecurityProtocolInspectionSignatureProtocolUDP SecurityProtocolInspectionSignatureProtocol = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionSignatureProtocol) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionSignatureProtocolAny, SecurityProtocolInspectionSignatureProtocolTCP, SecurityProtocolInspectionSignatureProtocolUDP:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionSignatureRisk is a word of the method Risk of [SecurityProtocolInspectionSignature]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionSignatureRisk string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionSignatureRiskCritical SecurityProtocolInspectionSignatureRisk = "critical"
+	SecurityProtocolInspectionSignatureRiskHigh     SecurityProtocolInspectionSignatureRisk = "high"
+	SecurityProtocolInspectionSignatureRiskLow      SecurityProtocolInspectionSignatureRisk = "low"
+	SecurityProtocolInspectionSignatureRiskMedium   SecurityProtocolInspectionSignatureRisk = "medium"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionSignatureRisk) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionSignatureRiskCritical, SecurityProtocolInspectionSignatureRiskHigh, SecurityProtocolInspectionSignatureRiskLow, SecurityProtocolInspectionSignatureRiskMedium:
+		return true
+	}
+	return false
+}
+
 // SecurityProtocolInspectionSignature is an object of the kind security/protocol-inspection/signature.
 //
 // security/protocol-inspection/signature.
 //
-// Kind security/protocol-inspection/signature. Access: refer.
+// Kind security/protocol-inspection/signature. Access: read.
 type SecurityProtocolInspectionSignature struct{ node }
 
 // KindSecurityProtocolInspectionSignature is the kind of [SecurityProtocolInspectionSignature], for a load.
@@ -5971,6 +8872,110 @@ func (SecurityProtocolInspectionSignature) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityProtocolInspectionSignature) Ref() Ref[SecurityProtocolInspectionSignature] {
 	return Ref[SecurityProtocolInspectionSignature]{o.NativeKey()}
+}
+
+// Accuracy returns accuracy. accuracy.
+func (o SecurityProtocolInspectionSignature) Accuracy() (SecurityProtocolInspectionSignatureAccuracy, error) {
+	return word[SecurityProtocolInspectionSignatureAccuracy](o.node, "accuracy")
+}
+
+// Action returns action. action.
+func (o SecurityProtocolInspectionSignature) Action() (SecurityProtocolInspectionSignatureAction, error) {
+	return word[SecurityProtocolInspectionSignatureAction](o.node, "action")
+}
+
+// AppServiceLink returns the link of [SecurityProtocolInspectionSignature.AppService] with its state.
+func (o SecurityProtocolInspectionSignature) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityProtocolInspectionSignature) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AttackType returns attack-type. attack-type.
+func (o SecurityProtocolInspectionSignature) AttackType() (string, error) {
+	return text(o.node, "attack-type")
+}
+
+// Description returns description. description.
+func (o SecurityProtocolInspectionSignature) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Direction returns direction. direction.
+func (o SecurityProtocolInspectionSignature) Direction() (SecurityProtocolInspectionSignatureDirection, error) {
+	return word[SecurityProtocolInspectionSignatureDirection](o.node, "direction")
+}
+
+// Documentation returns documentation. documentation.
+func (o SecurityProtocolInspectionSignature) Documentation() (string, error) {
+	return text(o.node, "documentation")
+}
+
+// ID returns id. id.
+func (o SecurityProtocolInspectionSignature) ID() (int64, error) { return integer(o.node, "id") }
+
+// LastUpdated returns last-updated. last-updated.
+func (o SecurityProtocolInspectionSignature) LastUpdated() (string, error) {
+	return text(o.node, "last-updated")
+}
+
+// Log returns log. log.
+func (o SecurityProtocolInspectionSignature) Log() (bool, error) { return flag(o.node, "log") }
+
+// PerformanceImpact returns performance-impact. performance-impact.
+func (o SecurityProtocolInspectionSignature) PerformanceImpact() (SecurityProtocolInspectionSignaturePerformanceImpact, error) {
+	return word[SecurityProtocolInspectionSignaturePerformanceImpact](o.node, "performance-impact")
+}
+
+// Protocol returns protocol. protocol.
+func (o SecurityProtocolInspectionSignature) Protocol() (SecurityProtocolInspectionSignatureProtocol, error) {
+	return word[SecurityProtocolInspectionSignatureProtocol](o.node, "protocol")
+}
+
+// ReferenceLinks returns reference-links. reference-links.
+func (o SecurityProtocolInspectionSignature) ReferenceLinks() (string, error) {
+	return text(o.node, "reference-links")
+}
+
+// References returns references. references.
+func (o SecurityProtocolInspectionSignature) References() (string, error) {
+	return text(o.node, "references")
+}
+
+// Revision returns revision. revision.
+func (o SecurityProtocolInspectionSignature) Revision() (int64, error) {
+	return integer(o.node, "revision")
+}
+
+// Risk returns risk. risk.
+func (o SecurityProtocolInspectionSignature) Risk() (SecurityProtocolInspectionSignatureRisk, error) {
+	return word[SecurityProtocolInspectionSignatureRisk](o.node, "risk")
+}
+
+// ServiceLink returns the link of [SecurityProtocolInspectionSignature.Service] with its state.
+func (o SecurityProtocolInspectionSignature) ServiceLink() Link[SecurityProtocolInspectionService] {
+	return linkOf[SecurityProtocolInspectionService](o.node, "service")
+}
+
+// Service follows the link service. service.
+func (o SecurityProtocolInspectionSignature) Service() (SecurityProtocolInspectionService, error) {
+	return o.ServiceLink().Get()
+}
+
+// Sig returns sig. sig.
+func (o SecurityProtocolInspectionSignature) Sig() (string, error) { return text(o.node, "sig") }
+
+// Systems returns systems. systems.
+func (o SecurityProtocolInspectionSignature) Systems() (string, error) {
+	return text(o.node, "systems")
+}
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityProtocolInspectionSignature) UserDefined() (bool, error) {
+	return flag(o.node, "user-defined")
 }
 
 // SecurityProtocolInspectionStaging is an object of the kind security/protocol-inspection/staging.
@@ -6089,7 +9094,7 @@ func (o SecurityScrubberDwblScrubberStat) Ref() Ref[SecurityScrubberDwblScrubber
 //
 // security/scrubber/profile.
 //
-// Kind security/scrubber/profile. Access: refer.
+// Kind security/scrubber/profile. Access: read.
 type SecurityScrubberProfile struct{ node }
 
 // KindSecurityScrubberProfile is the kind of [SecurityScrubberProfile], for a load.
@@ -6102,6 +9107,32 @@ func (SecurityScrubberProfile) Kind() string { return KindSecurityScrubberProfil
 func (o SecurityScrubberProfile) Ref() Ref[SecurityScrubberProfile] {
 	return Ref[SecurityScrubberProfile]{o.NativeKey()}
 }
+
+// AdvertisementTTL returns advertisement-ttl. advertisement-ttl.
+func (o SecurityScrubberProfile) AdvertisementTTL() (int64, error) {
+	return integer(o.node, "advertisement-ttl")
+}
+
+// AppServiceLink returns the link of [SecurityScrubberProfile.AppService] with its state.
+func (o SecurityScrubberProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityScrubberProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Limit returns limit. limit.
+func (o SecurityScrubberProfile) Limit() (string, error) { return text(o.node, "limit") }
+
+// ScrubberNetflowProtectedServer returns the parts scrubber-netflow-protected-server. scrubber-netflow-protected-server.
+func (o SecurityScrubberProfile) ScrubberNetflowProtectedServer() (Parts[SecurityScrubberProfileScrubberNetflowProtectedServer], error) {
+	return partsOf[SecurityScrubberProfileScrubberNetflowProtectedServer](o.node, "scrubber-netflow-protected-server")
+}
+
+// Value returns value. value.
+func (o SecurityScrubberProfile) Value() (string, error) { return text(o.node, "value") }
 
 // SecurityScrubberProfileScrubberCategory is an object of the kind security/scrubber/profile/scrubber-categories.
 //
@@ -6123,11 +9154,53 @@ func (o SecurityScrubberProfileScrubberCategory) Ref() Ref[SecurityScrubberProfi
 	return Ref[SecurityScrubberProfileScrubberCategory]{o.NativeKey()}
 }
 
+// SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod is a word of the method AdvertisementMethod of [SecurityScrubberProfileScrubberNetflowProtectedServer]. A device of a later version
+// can give another word.
+type SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod string
+
+// The words that the catalogue has.
+const (
+	SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethodBGPFlowspecMethod SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod = "bgp-flowspec-method"
+	SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethodBGPMethod         SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod = "bgp-method"
+	SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethodNoneMethod        SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod = "none-method"
+	SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethodSilverlineMethod  SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod = "silverline-method"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod) Known() bool {
+	switch word {
+	case SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethodBGPFlowspecMethod, SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethodBGPMethod, SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethodNoneMethod, SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethodSilverlineMethod:
+		return true
+	}
+	return false
+}
+
+// SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementAction is a word of the method BGPFlowspecAdvertisementAction of [SecurityScrubberProfileScrubberNetflowProtectedServer]. A device of a later version
+// can give another word.
+type SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementAction string
+
+// The words that the catalogue has.
+const (
+	SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementActionDrop      SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementAction = "drop"
+	SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementActionRedirect  SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementAction = "redirect"
+	SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementActionRateLimit SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementAction = "rate-limit"
+	SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementActionQos       SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementAction = "qos"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementAction) Known() bool {
+	switch word {
+	case SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementActionDrop, SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementActionRedirect, SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementActionRateLimit, SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementActionQos:
+		return true
+	}
+	return false
+}
+
 // SecurityScrubberProfileScrubberNetflowProtectedServer is an object of the kind security/scrubber/profile/scrubber-netflow-protected-server.
 //
 // security/scrubber/profile/scrubber-netflow-protected-server.
 //
-// Kind security/scrubber/profile/scrubber-netflow-protected-server. Access: refer.
+// Kind security/scrubber/profile/scrubber-netflow-protected-server. Access: read.
 type SecurityScrubberProfileScrubberNetflowProtectedServer struct{ node }
 
 // KindSecurityScrubberProfileScrubberNetflowProtectedServer is the kind of [SecurityScrubberProfileScrubberNetflowProtectedServer], for a load.
@@ -6141,6 +9214,61 @@ func (SecurityScrubberProfileScrubberNetflowProtectedServer) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityScrubberProfileScrubberNetflowProtectedServer) Ref() Ref[SecurityScrubberProfileScrubberNetflowProtectedServer] {
 	return Ref[SecurityScrubberProfileScrubberNetflowProtectedServer]{o.NativeKey()}
+}
+
+// AdvertisementMethod returns advertisement-method. advertisement-method.
+func (o SecurityScrubberProfileScrubberNetflowProtectedServer) AdvertisementMethod() (SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod, error) {
+	return word[SecurityScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod](o.node, "advertisement-method")
+}
+
+// AppServiceLink returns the link of [SecurityScrubberProfileScrubberNetflowProtectedServer.AppService] with its state.
+func (o SecurityScrubberProfileScrubberNetflowProtectedServer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityScrubberProfileScrubberNetflowProtectedServer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// BGPFlowspecAdvertisementAction returns bgp-flowspec-advertisement-action. bgp-flowspec-advertisement-action.
+func (o SecurityScrubberProfileScrubberNetflowProtectedServer) BGPFlowspecAdvertisementAction() (SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementAction, error) {
+	return word[SecurityScrubberProfileScrubberNetflowProtectedServerBGPFlowspecAdvertisementAction](o.node, "bgp-flowspec-advertisement-action")
+}
+
+// BGPFlowspecDscpValue returns bgp-flowspec-dscp-value. bgp-flowspec-dscp-value.
+func (o SecurityScrubberProfileScrubberNetflowProtectedServer) BGPFlowspecDscpValue() (int64, error) {
+	return integer(o.node, "bgp-flowspec-dscp-value")
+}
+
+// BGPFlowspecRateLimit returns bgp-flowspec-rate-limit. bgp-flowspec-rate-limit.
+func (o SecurityScrubberProfileScrubberNetflowProtectedServer) BGPFlowspecRateLimit() (int64, error) {
+	return integer(o.node, "bgp-flowspec-rate-limit")
+}
+
+// BlacklistCategoryLink returns the link of [SecurityScrubberProfileScrubberNetflowProtectedServer.BlacklistCategory] with its state.
+func (o SecurityScrubberProfileScrubberNetflowProtectedServer) BlacklistCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "blacklist-category")
+}
+
+// BlacklistCategory follows the link blacklist-category. blacklist-category.
+func (o SecurityScrubberProfileScrubberNetflowProtectedServer) BlacklistCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.BlacklistCategoryLink().Get()
+}
+
+// NextHop returns next-hop. next-hop.
+func (o SecurityScrubberProfileScrubberNetflowProtectedServer) NextHop() (model.Address, error) {
+	return address(o.node, "next-hop")
+}
+
+// NextHopV6 returns next-hop-v6. next-hop-v6.
+func (o SecurityScrubberProfileScrubberNetflowProtectedServer) NextHopV6() (model.Address, error) {
+	return address(o.node, "next-hop-v6")
+}
+
+// RouteDomainName returns route-domain-name. route-domain-name.
+func (o SecurityScrubberProfileScrubberNetflowProtectedServer) RouteDomainName() (string, error) {
+	return text(o.node, "route-domain-name")
 }
 
 // SecurityScrubberProfileScrubberRtDomain is an object of the kind security/scrubber/profile/scrubber-rt-domain.
@@ -6225,7 +9353,7 @@ func (o SecurityScrubberUnredirect) Ref() Ref[SecurityScrubberUnredirect] {
 //
 // security/shared-objects/address-list.
 //
-// Kind security/shared-objects/address-list. Access: refer.
+// Kind security/shared-objects/address-list. Access: read.
 type SecuritySharedObjectsAddressList struct{ node }
 
 // KindSecuritySharedObjectsAddressList is the kind of [SecuritySharedObjectsAddressList], for a load.
@@ -6239,11 +9367,46 @@ func (o SecuritySharedObjectsAddressList) Ref() Ref[SecuritySharedObjectsAddress
 	return Ref[SecuritySharedObjectsAddressList]{o.NativeKey()}
 }
 
+// AddressLists returns address-lists. address-lists.
+func (o SecuritySharedObjectsAddressList) AddressLists() ([]string, error) {
+	return list(o.node, "address-lists", asWord[string])
+}
+
+// Addresses returns addresses. addresses.
+func (o SecuritySharedObjectsAddressList) Addresses() ([]string, error) {
+	return list(o.node, "addresses", asWord[string])
+}
+
+// AppServiceLink returns the link of [SecuritySharedObjectsAddressList.AppService] with its state.
+func (o SecuritySharedObjectsAddressList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecuritySharedObjectsAddressList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecuritySharedObjectsAddressList) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Fqdns returns fqdns. fqdns.
+func (o SecuritySharedObjectsAddressList) Fqdns() ([]string, error) {
+	return list(o.node, "fqdns", asWord[string])
+}
+
+// Geo returns geo. geo.
+func (o SecuritySharedObjectsAddressList) Geo() ([]string, error) {
+	return list(o.node, "geo", asWord[string])
+}
+
 // SecuritySharedObjectsPortList is an object of the kind security/shared-objects/port-list.
 //
 // security/shared-objects/port-list.
 //
-// Kind security/shared-objects/port-list. Access: refer.
+// Kind security/shared-objects/port-list. Access: read.
 type SecuritySharedObjectsPortList struct{ node }
 
 // KindSecuritySharedObjectsPortList is the kind of [SecuritySharedObjectsPortList], for a load.
@@ -6255,6 +9418,26 @@ func (SecuritySharedObjectsPortList) Kind() string { return KindSecuritySharedOb
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecuritySharedObjectsPortList) Ref() Ref[SecuritySharedObjectsPortList] {
 	return Ref[SecuritySharedObjectsPortList]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecuritySharedObjectsPortList.AppService] with its state.
+func (o SecuritySharedObjectsPortList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecuritySharedObjectsPortList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecuritySharedObjectsPortList) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// PortLists returns port-lists. port-lists.
+func (o SecuritySharedObjectsPortList) PortLists() ([]string, error) {
+	return list(o.node, "port-lists", asWord[string])
 }
 
 // SecuritySSHCiphers is an object of the kind security/ssh/ciphers.
@@ -6275,6 +9458,27 @@ func (o SecuritySSHCiphers) Ref() Ref[SecuritySSHCiphers] {
 	return Ref[SecuritySSHCiphers]{o.NativeKey()}
 }
 
+// SecuritySSHProfileLangEnvTolerance is a word of the method LangEnvTolerance of [SecuritySSHProfile]. A device of a later version
+// can give another word.
+type SecuritySSHProfileLangEnvTolerance string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileLangEnvToleranceAny          SecuritySSHProfileLangEnvTolerance = "any"
+	SecuritySSHProfileLangEnvToleranceCommon       SecuritySSHProfileLangEnvTolerance = "common"
+	SecuritySSHProfileLangEnvToleranceDefaultValue SecuritySSHProfileLangEnvTolerance = "default-value"
+	SecuritySSHProfileLangEnvToleranceNone         SecuritySSHProfileLangEnvTolerance = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileLangEnvTolerance) Known() bool {
+	switch word {
+	case SecuritySSHProfileLangEnvToleranceAny, SecuritySSHProfileLangEnvToleranceCommon, SecuritySSHProfileLangEnvToleranceDefaultValue, SecuritySSHProfileLangEnvToleranceNone:
+		return true
+	}
+	return false
+}
+
 // SecuritySSHProfile is an object of the kind security/ssh/profile.
 //
 // security/ssh/profile.
@@ -6293,14 +9497,26 @@ func (o SecuritySSHProfile) Ref() Ref[SecuritySSHProfile] {
 	return Ref[SecuritySSHProfile]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecuritySSHProfile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecuritySSHProfile.AppService] with its state.
+func (o SecuritySSHProfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecuritySSHProfile) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SecuritySSHProfile) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SecuritySSHProfile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SecuritySSHProfile.TmPartition] with its state.
+func (o SecuritySSHProfile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SecuritySSHProfile) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Timeout returns timeout. timeout. Default: 0.
 func (o SecuritySSHProfile) Timeout() (int64, error) { return integer(o.node, "timeout") }
@@ -6310,6 +9526,11 @@ func (o SecuritySSHProfile) AuthInfo() (string, error) { return text(o.node, "au
 
 // Rules returns rules. rules.
 func (o SecuritySSHProfile) Rules() (string, error) { return text(o.node, "rules") }
+
+// LangEnvTolerance returns lang-env-tolerance. lang-env-tolerance.
+func (o SecuritySSHProfile) LangEnvTolerance() (SecuritySSHProfileLangEnvTolerance, error) {
+	return word[SecuritySSHProfileLangEnvTolerance](o.node, "lang-env-tolerance")
+}
 
 // SecuritySSHProfileAuthInfo is an object of the kind security/ssh/profile/auth-info.
 //
@@ -6329,8 +9550,15 @@ func (o SecuritySSHProfileAuthInfo) Ref() Ref[SecuritySSHProfileAuthInfo] {
 	return Ref[SecuritySSHProfileAuthInfo]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecuritySSHProfileAuthInfo) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecuritySSHProfileAuthInfo.AppService] with its state.
+func (o SecuritySSHProfileAuthInfo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecuritySSHProfileAuthInfo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // SecuritySSHProfileRule is an object of the kind security/ssh/profile/rules.
 //
@@ -6350,20 +9578,27 @@ func (o SecuritySSHProfileRule) Ref() Ref[SecuritySSHProfileRule] {
 	return Ref[SecuritySSHProfileRule]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SecuritySSHProfileRule) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SecuritySSHProfileRule.AppService] with its state.
+func (o SecuritySSHProfileRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecuritySSHProfileRule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SecuritySSHProfileRule) Description() (string, error) { return text(o.node, "description") }
 
 // IdentityGroups returns identity-groups. identity-groups.
-func (o SecuritySSHProfileRule) IdentityGroups() (string, error) {
-	return text(o.node, "identity-groups")
+func (o SecuritySSHProfileRule) IdentityGroups() ([]string, error) {
+	return list(o.node, "identity-groups", asWord[string])
 }
 
 // IdentityUsers returns identity-users. identity-users.
-func (o SecuritySSHProfileRule) IdentityUsers() (string, error) {
-	return text(o.node, "identity-users")
+func (o SecuritySSHProfileRule) IdentityUsers() ([]string, error) {
+	return list(o.node, "identity-users", asWord[string])
 }
 
 // Log returns log. log. Default: no.
@@ -6400,7 +9635,7 @@ func (o SecuritySSHSshpluginStats) VsName() (string, error) { return text(o.node
 //
 // security/zone.
 //
-// Kind security/zone. Access: refer.
+// Kind security/zone. Access: read.
 type SecurityZone struct{ node }
 
 // KindSecurityZone is the kind of [SecurityZone], for a load.
@@ -6411,3 +9646,6 @@ func (SecurityZone) Kind() string { return KindSecurityZone }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityZone) Ref() Ref[SecurityZone] { return Ref[SecurityZone]{o.NativeKey()} }
+
+// VLANs follows the links vlans. vlans.
+func (o SecurityZone) VLANs() Links[Object] { return linksOf[Object](o.node, "vlans", "") }

@@ -8,8 +8,12 @@ package io.github.bitwisecook.bigip.model.wom;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,8 +48,8 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> address() {
-        return readText("address");
+    public Optional<Address> address() {
+        return readAddress("address");
     }
 
     /**
@@ -55,19 +59,32 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowRouting() {
-        return readText("allow-routing");
+    public Optional<Boolean> allowRouting() {
+        return readFlag("allow-routing");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -77,8 +94,8 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dedupAction() {
-        return readText("dedup-action");
+    public Optional<DedupAction> dedupAction() {
+        return readWord("dedup-action", DedupAction.values());
     }
 
     /**
@@ -88,8 +105,8 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dedupCodec() {
-        return readText("dedup-codec");
+    public Optional<ValueOrText<DedupCodec>> dedupCodec() {
+        return readOpenWord("dedup-codec", DedupCodec.values());
     }
 
     /**
@@ -110,8 +127,8 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> endpoint() {
-        return readText("endpoint");
+    public Optional<Boolean> endpoint() {
+        return readFlag("endpoint");
     }
 
     /**
@@ -121,8 +138,8 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> internalForwarding() {
-        return readText("internal-forwarding");
+    public Optional<InternalForwarding> internalForwarding() {
+        return readWord("internal-forwarding", InternalForwarding.values());
     }
 
     /**
@@ -154,8 +171,8 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipEncapType() {
-        return readText("ip-encap-type");
+    public Optional<ValueOrText<IpEncapType>> ipEncapType() {
+        return readOpenWord("ip-encap-type", IpEncapType.values());
     }
 
     /**
@@ -165,19 +182,30 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> origin() {
-        return readText("origin");
+    public Optional<Origin> origin() {
+        return readWord("origin", Origin.values());
     }
 
     /**
      * server-ssl.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> serverSsl() {
-        return readText("server-ssl");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl> serverSsl() {
+        return serverSslLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #serverSsl}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>> serverSslLink() {
+        return readLink("server-ssl", io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl.class);
     }
 
     /**
@@ -187,8 +215,8 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> snat() {
-        return readText("snat");
+    public Optional<Snat> snat() {
+        return readWord("snat", Snat.values());
     }
 
     /**
@@ -198,8 +226,8 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tunnelEncrypt() {
-        return readText("tunnel-encrypt");
+    public Optional<Boolean> tunnelEncrypt() {
+        return readFlag("tunnel-encrypt");
     }
 
     /**
@@ -211,5 +239,145 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
      */
     public OptionalLong tunnelPort() {
         return readInteger("tunnel-port");
+    }
+
+    /** The words of <code>dedup-action</code>. */
+    public enum DedupAction implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>cache-refresh</code>. */
+        CACHE_REFRESH("cache-refresh"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DedupAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>dedup-codec</code>. */
+    public enum DedupCodec implements Word {
+        /** <code>sdd-v2</code>. */
+        SDD_V2("sdd-v2"),
+        /** <code>sdd-v3</code>. */
+        SDD_V3("sdd-v3"),
+        ;
+
+        private final String text;
+
+        DedupCodec(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>internal-forwarding</code>. */
+    public enum InternalForwarding implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        InternalForwarding(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ip-encap-type</code>. */
+    public enum IpEncapType implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>gre</code>. */
+        GRE("gre"),
+        /** <code>ipip</code>. */
+        IPIP("ipip"),
+        /** <code>ipsec</code>. */
+        IPSEC("ipsec"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        IpEncapType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>origin</code>. */
+    public enum Origin implements Word {
+        /** <code>configured</code>. */
+        CONFIGURED("configured"),
+        /** <code>discovered</code>. */
+        DISCOVERED("discovered"),
+        /** <code>manually-saved</code>. */
+        MANUALLY_SAVED("manually-saved"),
+        /** <code>persistable</code>. */
+        PERSISTABLE("persistable"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Origin(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>snat</code>. */
+    public enum Snat implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>local</code>. */
+        LOCAL("local"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>remote</code>. */
+        REMOTE("remote"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Snat(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

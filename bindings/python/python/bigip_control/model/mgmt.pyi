@@ -30,20 +30,50 @@ class Mgmt(Object):
 class SharedSettingsApiStatusAvailability(Object):
     """mgmt/shared/settings/api-status/availability.
 
-    Kind ``mgmt/shared/settings/api-status/availability``. Access: refer.
+    Kind ``mgmt/shared/settings/api-status/availability``. Access: read.
     """
+
+    @property
+    def deprecatedapiallowed(self) -> bool | None:
+        """deprecatedapiallowed."""
+    @property
+    def earlyaccessapiallowed(self) -> bool | None:
+        """earlyaccessapiallowed."""
+    @property
+    def testonlyapiallowed(self) -> bool | None:
+        """testonlyapiallowed."""
 
 class SharedSettingsApiStatusLogResource(Object):
     """mgmt/shared/settings/api-status/log/resource.
 
-    Kind ``mgmt/shared/settings/api-status/log/resource``. Access: refer.
+    Kind ``mgmt/shared/settings/api-status/log/resource``. Access: read.
     """
+
+    @property
+    def deprecatedapiallowed(self) -> bool | None:
+        """deprecatedapiallowed."""
+    @property
+    def earlyaccessapiallowed(self) -> bool | None:
+        """earlyaccessapiallowed."""
+    @property
+    def testonlyapiallowed(self) -> bool | None:
+        """testonlyapiallowed."""
 
 class SharedSettingsApiStatusLogResourceProperty(Object):
     """mgmt/shared/settings/api-status/log/resource-property.
 
-    Kind ``mgmt/shared/settings/api-status/log/resource-property``. Access: refer.
+    Kind ``mgmt/shared/settings/api-status/log/resource-property``. Access: read.
     """
+
+    @property
+    def deprecatedapiallowed(self) -> bool | None:
+        """deprecatedapiallowed."""
+    @property
+    def earlyaccessapiallowed(self) -> bool | None:
+        """earlyaccessapiallowed."""
+    @property
+    def testonlyapiallowed(self) -> bool | None:
+        """testonlyapiallowed."""
 
 __all__ = [
     "Mgmt",

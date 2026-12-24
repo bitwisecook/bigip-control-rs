@@ -8,10 +8,12 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -41,23 +43,47 @@ public final class RouteDomain extends TypedObject implements Named<RouteDomain>
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * bwc-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> bwcPolicy() {
-        return readText("bwc-policy");
+    public Optional<BwcPolicy> bwcPolicy() {
+        return bwcPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #bwcPolicy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BwcPolicy>> bwcPolicyLink() {
+        return readLink("bwc-policy", BwcPolicy.class);
     }
 
     /**
@@ -85,34 +111,78 @@ public final class RouteDomain extends TypedObject implements Named<RouteDomain>
     /**
      * flow-eviction-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> flowEvictionPolicy() {
-        return readText("flow-eviction-policy");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.EvictionPolicy> flowEvictionPolicy() {
+        return flowEvictionPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #flowEvictionPolicy}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.EvictionPolicy>>
+            flowEvictionPolicyLink() {
+        return readLink(
+                "flow-eviction-policy", io.github.bitwisecook.bigip.model.ltm.EvictionPolicy.class);
     }
 
     /**
      * fw-enforced-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fwEnforcedPolicy() {
-        return readText("fw-enforced-policy");
+    public Optional<io.github.bitwisecook.bigip.model.security.FirewallPolicy> fwEnforcedPolicy() {
+        return fwEnforcedPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fwEnforcedPolicy}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.security.FirewallPolicy>>
+            fwEnforcedPolicyLink() {
+        return readLink(
+                "fw-enforced-policy",
+                io.github.bitwisecook.bigip.model.security.FirewallPolicy.class);
     }
 
     /**
      * fw-staged-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fwStagedPolicy() {
-        return readText("fw-staged-policy");
+    public Optional<io.github.bitwisecook.bigip.model.security.FirewallPolicy> fwStagedPolicy() {
+        return fwStagedPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fwStagedPolicy}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.security.FirewallPolicy>>
+            fwStagedPolicyLink() {
+        return readLink(
+                "fw-staged-policy",
+                io.github.bitwisecook.bigip.model.security.FirewallPolicy.class);
     }
 
     /**
@@ -140,45 +210,92 @@ public final class RouteDomain extends TypedObject implements Named<RouteDomain>
     /**
      * parent.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> parentValue() {
-        return readText("parent");
+    public Optional<RouteDomain> parentValue() {
+        return parentValueLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #parentValue}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<RouteDomain>> parentValueLink() {
+        return readLink("parent", RouteDomain.class);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * security-nat-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> securityNatPolicy() {
-        return readText("security-nat-policy");
+    public Optional<io.github.bitwisecook.bigip.model.security.NatPolicy> securityNatPolicy() {
+        return securityNatPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #securityNatPolicy}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.security.NatPolicy>>
+            securityNatPolicyLink() {
+        return readLink(
+                "security-nat-policy", io.github.bitwisecook.bigip.model.security.NatPolicy.class);
     }
 
     /**
      * service-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> servicePolicy() {
-        return readText("service-policy");
+    public Optional<ServicePolicy> servicePolicy() {
+        return servicePolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #servicePolicy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ServicePolicy>> servicePolicyLink() {
+        return readLink("service-policy", ServicePolicy.class);
     }
 
     /**
@@ -188,8 +305,8 @@ public final class RouteDomain extends TypedObject implements Named<RouteDomain>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> strict() {
-        return readText("strict");
+    public Optional<Boolean> strict() {
+        return readFlag("strict");
     }
 
     /**
@@ -267,5 +384,27 @@ public final class RouteDomain extends TypedObject implements Named<RouteDomain>
      */
     public Links<TunnelsTunnel> vlans() {
         return readLinks("vlans", null, TunnelsTunnel.class);
+    }
+
+    /**
+     * routing-protocol.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> routingProtocol() {
+        return readList("routing-protocol", text -> text);
+    }
+
+    /**
+     * security-packet-filter-policy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> securityPacketFilterPolicy() {
+        return readText("security-packet-filter-policy");
     }
 }

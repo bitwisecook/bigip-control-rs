@@ -8,11 +8,13 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.MonitorRule;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
@@ -71,8 +73,8 @@ public final class Pool extends TypedObject implements Named<Pool> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> loadBalancingMode() {
-        return readText("load-balancing-mode");
+    public Optional<ValueOrText<LoadBalancingMode>> loadBalancingMode() {
+        return readOpenWord("load-balancing-mode", LoadBalancingMode.values());
     }
 
     /**
@@ -312,23 +314,47 @@ public final class Pool extends TypedObject implements Named<Pool> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -349,8 +375,62 @@ public final class Pool extends TypedObject implements Named<Pool> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Links<io.github.bitwisecook.bigip.model.net.TunnelsGre> profiles() {
-        return readLinks("profiles", null, io.github.bitwisecook.bigip.model.net.TunnelsGre.class);
+    public Links<BigipObject> profiles() {
+        return readLinks("profiles", null, BigipObject.class);
+    }
+
+    /** The words of <code>load-balancing-mode</code>. */
+    public enum LoadBalancingMode implements Word {
+        /** <code>dynamic-ratio-member</code>. */
+        DYNAMIC_RATIO_MEMBER("dynamic-ratio-member"),
+        /** <code>dynamic-ratio-node</code>. */
+        DYNAMIC_RATIO_NODE("dynamic-ratio-node"),
+        /** <code>fastest-app-response</code>. */
+        FASTEST_APP_RESPONSE("fastest-app-response"),
+        /** <code>fastest-node</code>. */
+        FASTEST_NODE("fastest-node"),
+        /** <code>least-connections-members</code>. */
+        LEAST_CONNECTIONS_MEMBERS("least-connections-members"),
+        /** <code>least-connections-node</code>. */
+        LEAST_CONNECTIONS_NODE("least-connections-node"),
+        /** <code>least-sessions</code>. */
+        LEAST_SESSIONS("least-sessions"),
+        /** <code>observed-member</code>. */
+        OBSERVED_MEMBER("observed-member"),
+        /** <code>observed-node</code>. */
+        OBSERVED_NODE("observed-node"),
+        /** <code>predictive-member</code>. */
+        PREDICTIVE_MEMBER("predictive-member"),
+        /** <code>predictive-node</code>. */
+        PREDICTIVE_NODE("predictive-node"),
+        /** <code>ratio-least-connections-member</code>. */
+        RATIO_LEAST_CONNECTIONS_MEMBER("ratio-least-connections-member"),
+        /** <code>ratio-least-connections-node</code>. */
+        RATIO_LEAST_CONNECTIONS_NODE("ratio-least-connections-node"),
+        /** <code>ratio-member</code>. */
+        RATIO_MEMBER("ratio-member"),
+        /** <code>ratio-node</code>. */
+        RATIO_NODE("ratio-node"),
+        /** <code>ratio-session</code>. */
+        RATIO_SESSION("ratio-session"),
+        /** <code>round-robin</code>. */
+        ROUND_ROBIN("round-robin"),
+        /** <code>weighted-least-connections-member</code>. */
+        WEIGHTED_LEAST_CONNECTIONS_MEMBER("weighted-least-connections-member"),
+        /** <code>weighted-least-connections-node</code>. */
+        WEIGHTED_LEAST_CONNECTIONS_NODE("weighted-least-connections-node"),
+        ;
+
+        private final String text;
+
+        LoadBalancingMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>min-up-members-action</code>. */
