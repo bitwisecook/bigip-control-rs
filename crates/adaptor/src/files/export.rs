@@ -23,8 +23,8 @@ pub struct Permit {
     pub save: bool,
     /// The export of a UCS or an SCF without encryption from a device in FIPS
     /// mode or Common Criteria mode, or whose mode the SDK cannot read. It also
-    /// sends a save that the device can refuse because its db variable
-    /// `security.configexport` is `false`.
+    /// permits the save while the db variable `security.configexport` is
+    /// `false`.
     pub unencrypted_export: bool,
 }
 
