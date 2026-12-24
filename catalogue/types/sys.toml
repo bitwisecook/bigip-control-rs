@@ -1,22 +1,55 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 #
-# Written by tools/collect-lab-types.py. Types and links for reading.
+# Written by tools/collect-types.py. Types and links for reading.
 
 [source]
 name = "types-sys"
-origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab; F5's public tmsh reference of 21.1.0, https://docs.f5.com/cli/tmsh-reference/21.1.0/"
 scope = "public"
 layer = "reviewed"
 
 [[record]]
 part = "model"
 record = "field"
-id = "sys/application/apl-script#api-anonymous"
+id = "sys/aom#ipmi"
+facts = { keywords = ["disabled"] }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "model"
+record = "field"
+id = "sys/aom#media-redirection"
+facts = { keywords = ["disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/aom#readonly"
+facts = { keywords = ["disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/aom#vkvm"
+facts = { keywords = ["disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/aom#webui"
+facts = { keywords = ["disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/appiq/config#host-ip"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/apl-script#api-anonymous"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -27,29 +60,392 @@ facts = { name = "apiAnonymous" }
 [[record]]
 part = "model"
 record = "field"
-id = "sys/application/apl-script#signing-key"
+id = "sys/application/apl-script#ignore-verification"
+facts = { keywords = ["true", "false"], closed = true }
 
-[record.facts]
-form = "link"
-to = ["sys/file/ssl-key"]
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/apl-script#signing-key"
+facts = { to = ["sys/file/ssl-key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/apl-script#total-signing-status"
+facts = { keywords = ["init", "one-cert-signed"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/apl-script#verification-status"
+facts = { keywords = ["none", "signature-verified"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/custom-stat#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/service#device-group"
+facts = { to = ["cm/device-group"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#lists"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#lists"
+facts = { name = "lists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#lists/encrypted"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#lists/encrypted"
+facts = { name = "encrypted" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#lists/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#lists/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#lists/value"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#lists/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#metadata/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#metadata/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/service#strict-updates"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#tables"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#tables"
+facts = { name = "tables" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#tables/column-names"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#tables/column-names"
+facts = { name = "columnNames" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#tables/encrypted-columns"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#tables/encrypted-columns"
+facts = { name = "encryptedColumns" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#tables/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#tables/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#tables/rows"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#tables/rows"
+facts = { name = "rows" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#tables/rows/row"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#tables/rows/row"
+facts = { name = "row" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/service#traffic-group"
+facts = { to = ["cm/traffic-group"], keywords = ["default", "non-default"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#variables"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#variables"
+facts = { name = "variables" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#variables/encrypted"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#variables/encrypted"
+facts = { name = "encrypted" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#variables/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#variables/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#variables/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#variables/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/template#ignore-verification"
+facts = { keywords = ["false"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/template#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/template#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/template#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/template#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/template#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/template#metadata/value"
+facts = { name = "value" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "sys/application/template#signing-key"
+facts = { to = ["sys/file/ssl-key"], form = "link" }
 
-[record.facts]
-form = "link"
-to = ["sys/file/ssl-key"]
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/template/actions#definition"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/template/actions#definition"
+facts = { name = "definition" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/template/actions#definition/html-help"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/template/actions#definition/html-help"
+facts = { name = "htmlHelp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/template/actions#definition/implementation"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/template/actions#definition/implementation"
+facts = { name = "implementation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/template/actions#definition/presentation"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/template/actions#definition/presentation"
+facts = { name = "presentation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/template/actions#definition/role-acl"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/template/actions#definition/role-acl"
+facts = { name = "roleAcl" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/template/actions#definition/run-as"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/template/actions#definition/run-as"
+facts = { name = "runAs" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "sys/application/template/actions#html-help"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -61,10 +457,7 @@ facts = { name = "htmlHelp" }
 part = "model"
 record = "field"
 id = "sys/application/template/actions#implementation"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -76,10 +469,7 @@ facts = { name = "implementation" }
 part = "model"
 record = "field"
 id = "sys/application/template/actions#presentation"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -90,311 +480,476 @@ facts = { name = "presentation" }
 [[record]]
 part = "model"
 record = "field"
+id = "sys/application/template/actions#role-acl"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/application/template/actions#role-acl"
+facts = { name = "roleAcl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/cluster#address"
+facts = { keywords = ["none"], form = "network" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/cluster#alt-address"
+facts = { form = "network", keywords = ["none"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/cluster#alt-address"
+facts = { name = "altAddress" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/cluster#members"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/cluster#members"
+facts = { name = "members" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/cluster#members/address"
+facts = { form = "address", keywords = ["none"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/cluster#members/address"
+facts = { name = "address" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/cluster#members/alt-address"
+facts = { form = "address", keywords = ["none"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/cluster#members/alt-address"
+facts = { name = "altAddress" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/cluster#members/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/cluster#members/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/cluster#members/priming"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/cluster#members/priming"
+facts = { name = "priming" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/cluster#min-up-members-enabled"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/connection#flow-accel-type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/connection#flow-accel-type"
+facts = { name = "flowAccelType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/connection#max-result-limit"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/connection#max-result-limit"
+facts = { name = "maxResultLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/connection#virtual-server"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/connection#virtual-server"
+facts = { name = "virtualServer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/core#bigd-action"
+facts = { form = "text", keywords = ["skip", "rotate"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/core#bigd-action"
+facts = { name = "bigdAction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/core#bigd-manage"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/core#bigd-manage"
+facts = { name = "bigdManage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/core#bigd-max"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/core#bigd-max"
+facts = { name = "bigdMax" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/core#mcpd-action"
+facts = { form = "text", keywords = ["skip", "rotate"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/core#mcpd-action"
+facts = { name = "mcpdAction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/core#mcpd-manage"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/core#mcpd-manage"
+facts = { name = "mcpdManage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/core#mcpd-max"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/core#mcpd-max"
+facts = { name = "mcpdMax" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/core#retention"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/core#retention"
+facts = { name = "retention" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/core#tmm-action"
+facts = { form = "text", keywords = ["skip", "rotate"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/core#tmm-action"
+facts = { name = "tmmAction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/core#tmm-manage"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/core#tmm-manage"
+facts = { name = "tmmManage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/core#tmm-max"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/core#tmm-max"
+facts = { name = "tmmMax" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acceleration-strategy#fixed-ratio"
+facts = { form = "integer", default = "1000" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acceleration-strategy#fixed-ratio"
+facts = { name = "fixedRatio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#accepted-tos"
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#accepted-tos"
+facts = { name = "acceptedTos" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#account-action"
+facts = { form = "text", keywords = ["activate", "deactivate", "update", "none"], closed = true, default = "none" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#account-action"
+facts = { name = "accountAction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#account-key"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#account-key"
+facts = { name = "accountKey" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#account-status"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#account-status"
+facts = { name = "accountStatus" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#account-url"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#account-url"
+facts = { name = "accountUrl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#challenge-type"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#challenge-type"
+facts = { name = "challengeType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#contacts"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#contacts"
+facts = { name = "contacts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#crl-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#crl-name"
+facts = { name = "crlName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#directory-url"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#directory-url"
+facts = { name = "directoryUrl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#eab-algorithm"
+facts = { form = "text", default = "HS256" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#eab-algorithm"
+facts = { name = "eabAlgorithm" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#eab-kid"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#eab-kid"
+facts = { name = "eabKid" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#internal-proxy"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#internal-proxy"
+facts = { name = "internalProxy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/acme-provider#trusted-ca-cert"
+facts = { form = "link", to = ["sys/file/ssl-cert"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/acme-provider#trusted-ca-cert"
+facts = { name = "trustedCaCert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/allow-key-export#value"
+facts = { form = "text", default = "enabled" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/allow-key-export#value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/ca-bundle-manager#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/ca-bundle-manager#exclude-url"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/ca-bundle-manager#exclude-url"
+facts = { name = "excludeUrl" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "sys/crypto/ca-bundle-manager#trusted-ca-bundle"
-
-[record.facts]
-form = "link"
-to = ["sys/file/ssl-cert"]
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
 
 [[record]]
 part = "model"
 record = "field"
-id = "sys/crypto/cert#fingerprint"
-
-[record.facts]
-form = "text"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/crypto/cert#fingerprint"
-facts = { name = "fingerprint" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/diags/ihealth#no-ihealth"
-
-[record.facts]
-form = "text"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/diags/ihealth#no-ihealth"
-facts = { name = "noIhealth" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/ecm/config#nodes-dyn-disc"
-
-[record.facts]
-form = "text"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/ecm/config#nodes-dyn-disc"
-facts = { name = "nodesDynDisc" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/ecm/config#nodes-dyn-disc-upd"
-
-[record.facts]
-form = "text"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/ecm/config#nodes-dyn-disc-upd"
-facts = { name = "nodesDynDiscUpd" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/ecm/config#tenant-id"
-
-[record.facts]
-form = "text"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/ecm/config#tenant-id"
-facts = { name = "tenantId" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/global-settings#gui-audit"
-
-[record.facts]
-form = "text"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/global-settings#gui-audit"
-facts = { name = "guiAudit" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/global-settings#gui-expired-cert-alert"
-
-[record.facts]
-form = "text"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/global-settings#gui-expired-cert-alert"
-facts = { name = "guiExpiredCertAlert" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/global-settings#ssh-max-session-limit"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/global-settings#ssh-max-session-limit"
-facts = { name = "sshMaxSessionLimit" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/global-settings#ssh-max-session-limit-per-user"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/global-settings#ssh-max-session-limit-per-user"
-facts = { name = "sshMaxSessionLimitPerUser" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/global-settings#ssh-root-session-limit"
-
-[record.facts]
-form = "text"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/global-settings#ssh-root-session-limit"
-facts = { name = "sshRootSessionLimit" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/global-settings#ssh-session-limit"
-
-[record.facts]
-form = "text"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/global-settings#ssh-session-limit"
-facts = { name = "sshSessionLimit" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/httpd#api-ratelimit"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/httpd#api-ratelimit"
-facts = { name = "apiRatelimit" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/httpd#api-ratelimit-errcode"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/httpd#api-ratelimit-errcode"
-facts = { name = "apiRatelimitErrcode" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/httpd#api-requestlimit"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/httpd#api-requestlimit"
-facts = { name = "apiRequestlimit" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/httpd#max-connections-per-client"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/httpd#max-connections-per-client"
-facts = { name = "maxConnectionsPerClient" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/httpd#max-workers"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/httpd#max-workers"
-facts = { name = "maxWorkers" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/httpd#mpm-type"
-
-[record.facts]
-form = "text"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/httpd#mpm-type"
-facts = { name = "mpmType" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/httpd#request-timeout"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/httpd#request-timeout"
-facts = { name = "requestTimeout" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/httpd#ssl-ocsp-use-request-nonce"
-
-[record.facts]
-form = "text"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/httpd#ssl-ocsp-use-request-nonce"
-facts = { name = "sslOcspUseRequestNonce" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "sys/management-ovsdb#bfd-disabled"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
-
-[[record]]
-part = "rest"
-record = "field"
-id = "sys/management-ovsdb#bfd-disabled"
-facts = { name = "bfdDisabled" }
+id = "sys/crypto/ca-bundle-manager#update-now"
+facts = { keywords = ["yes", "no"], closed = true }
 
 [[record]]
 part = "model"
@@ -470,6 +1025,372 @@ facts = { name = "publicKeyType" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "sys/crypto/cert#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert#cert-validation-options"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert#consumer"
+facts = { keywords = ["enterprise-manager", "iquery", "iquery-big3d", "ltm", "webserver"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert#fingerprint"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert#fingerprint"
+facts = { name = "fingerprint" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert#issuer-cert"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert#key"
+facts = { to = ["sys/file/ssl-key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#additional-headers"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#additional-headers"
+facts = { name = "additionalHeaders" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#authority"
+facts = { form = "text", keywords = ["comodo", "digicert", "godaddy", "symantec"], closed = true }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#authority"
+facts = { name = "authority" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#auto-renew"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, default = "yes" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#auto-renew"
+facts = { name = "autoRenew" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#base-url"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#base-url"
+facts = { name = "baseUrl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#ca-cert"
+facts = { form = "link", to = ["sys/file/ssl-cert"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#ca-cert"
+facts = { name = "caCert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#client-cert"
+facts = { form = "link", to = ["sys/file/ssl-cert"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#client-cert"
+facts = { name = "clientCert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#client-key"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#client-key"
+facts = { name = "clientKey" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#internal-proxy"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#internal-proxy"
+facts = { name = "internalProxy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#login-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#login-name"
+facts = { name = "loginName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#order-info"
+facts = { form = "text", default = "none" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#order-info"
+facts = { name = "orderInfo" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-order-manager#validity-days"
+facts = { form = "integer", default = "0" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-order-manager#validity-days"
+facts = { name = "validityDays" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/crl#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-validator/crl#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/crl#internal-proxy"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-validator/crl#internal-proxy"
+facts = { name = "internalProxy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/crl#strict-revocation-check"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert-validator/crl#strict-revocation-check"
+facts = { name = "strictRevocationCheck" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/ocsp#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/ocsp#cache-timeout"
+facts = { keywords = ["indefinite"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/ocsp#dns-resolver"
+facts = { to = ["net/dns-resolver"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/ocsp#proxy-server-pool"
+facts = { to = ["ltm/pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/ocsp#route-domain"
+facts = { to = ["net/route-domain"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/ocsp#sign-hash"
+facts = { keywords = ["sha1", "sha256"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/ocsp#signer-cert"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/ocsp#signer-key"
+facts = { to = ["sys/file/ssl-key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/ocsp#strict-resp-cert-check"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/ocsp#timeout"
+facts = { keywords = ["indefinite"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert-validator/ocsp#trusted-responders"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/client#addr"
+facts = { keywords = ["any6"], form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/client#max-retries"
+facts = { keywords = ["infinite"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/crl#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/csr#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/csr#basic-constraints"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/csr#basic-constraints"
+facts = { name = "basicConstraints" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/csr#consumer"
+facts = { keywords = ["enterprise-manager", "iquery", "iquery-big3d", "ltm", "webserver"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/csr#key"
+facts = { to = ["sys/file/ssl-key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/csr#key-usage"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/csr#key-usage"
+facts = { name = "keyUsage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/fips/external-hsm#pkcs11-lib-path"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/fips/external-hsm#pkcs11-lib-path"
+facts = { name = "pkcs11LibPath" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/fips/external-hsm#vendor"
+facts = { closed = true, keywords = ["thales", "safenet", "auto", "none"] }
+
+[[record]]
+part = "model"
 record = "member"
 id = "sys/crypto/fips/key#api-raw-values"
 facts = { form = "block" }
@@ -494,6 +1415,306 @@ facts = { name = "apiAnonymous" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "sys/crypto/key#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key#basic-constraints"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/key#basic-constraints"
+facts = { name = "basicConstraints" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key#cert-order-manager"
+facts = { form = "parts", to = ["sys/crypto/key/cert-order-manager"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/key#cert-order-manager"
+facts = { name = "certOrderManager" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key#consumer"
+facts = { keywords = ["enterprise-manager", "iquery", "iquery-big3d", "ltm", "webserver"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key#curve-name"
+facts = { keywords = ["prime256v1", "secp384r1", "secp521r1", "none"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key#key-size"
+facts = { keywords = ["512", "1024", "2048", "4096"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key#key-type"
+facts = { keywords = ["dsa-private", "ec-private", "rsa-private"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key#key-usage"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/key#key-usage"
+facts = { name = "keyUsage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key#nethsm-partition-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/key#nethsm-partition-name"
+facts = { name = "nethsmPartitionName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key#security-type"
+facts = { keywords = ["fips", "normal", "nethsm"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key/cert-order-manager#check-status"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/key/cert-order-manager#check-status"
+facts = { name = "checkStatus" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key/cert-order-manager#order-id"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/key/cert-order-manager#order-id"
+facts = { name = "orderId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key/cert-order-manager#order-type"
+facts = { form = "text", keywords = ["cancel", "new", "renew", "revoke"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/key/cert-order-manager#order-type"
+facts = { name = "orderType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/key/cert-order-manager#revoke-reason"
+facts = { form = "text", keywords = ["AACompromise", "affiliationChanged", "cessationOfOperation", "removeFromCRL", "unspecified", "CACompromise", "certificateHold", "keyCompromise", "privilegeWithdrawn", "superseded"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/key/cert-order-manager#revoke-reason"
+facts = { name = "revokeReason" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/pkcs12#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/server#addr"
+facts = { keywords = ["any6"], form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/server#clients"
+facts = { items = "network", form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-ha#heartbeat"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-ha#heartbeat-action"
+facts = { keywords = ["go-offline", "go-offline-downlinks-restart", "go-offline-restart", "reboot", "restart", "restart-all"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-ha#not-running-action"
+facts = { keywords = ["go-offline-downlinks"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-ha#running"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/clusterd#log-level"
+facts = { keywords = ["critical", "debug", "error", "informational", "notice", "warning"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/csyncd#log-level"
+facts = { keywords = ["critical", "debug", "error", "informational", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/icr-eventd#log-level"
+facts = { keywords = ["critical", "debug", "error", "informational", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/icrd#audit"
+facts = { keywords = ["none", "modifications", "all"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/lind#log-level"
+facts = { keywords = ["critical", "debug", "error", "informational", "notice", "warning"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/mcpd#audit"
+facts = { keywords = ["all", "disabled", "enabled", "verbose"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/mcpd#log-level"
+facts = { keywords = ["alert", "critical", "debug", "emergency", "error", "informational", "notice", "panic", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/tmm#arp-log-level"
+facts = { keywords = ["debug", "error", "informational", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/tmm#http-compression-log-level"
+facts = { keywords = ["debug", "error", "informational", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/tmm#http-log-level"
+facts = { keywords = ["debug", "error", "informational", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/tmm#ip-log-level"
+facts = { keywords = ["debug", "informational", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/tmm#irule-log-level"
+facts = { keywords = ["debug", "error", "informational", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/tmm#layer4-log-level"
+facts = { keywords = ["debug", "informational", "notice"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/tmm#net-log-level"
+facts = { keywords = ["critical", "debug", "error", "informational", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/tmm#os-log-level"
+facts = { keywords = ["alert", "critical", "debug", "emergency", "error", "informational", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/tmm#pva-log-level"
+facts = { keywords = ["debug", "informational", "notice"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/daemon-log-settings/tmm#ssl-log-level"
+facts = { keywords = ["alert", "critical", "debug", "emergency", "error", "informational", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/datastor#disk"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/diags/ihealth#no-ihealth"
+facts = { form = "text", keywords = ["false"], default = "false" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/diags/ihealth#no-ihealth"
+facts = { name = "noIhealth" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/diags/ihealth-result#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "sys/disk/directory#api-raw-values"
 facts = { form = "block" }
@@ -515,6 +1736,66 @@ part = "rest"
 record = "member"
 id = "sys/disk/directory#api-raw-values/api-anonymous"
 facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/disk/logical-disk#mode"
+facts = { keywords = ["mixed", "none"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/dns#name-servers"
+facts = { items = "address", form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/dns#search"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/dynad/instrumentation#active"
+facts = { form = "text", default = "false" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/dynad/instrumentation#active"
+facts = { name = "active" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/dynad/key#key"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/dynad/key#key"
+facts = { name = "key" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/dynad/settings#development-mode"
+facts = { form = "text", default = "false" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/dynad/settings#development-mode"
+facts = { name = "developmentMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ecm/cloud-provider#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -527,6 +1808,18 @@ part = "rest"
 record = "member"
 id = "sys/ecm/cloud-provider#property-template"
 facts = { name = "propertyTemplate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ecm/cloud-provider#property-template/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ecm/cloud-provider#property-template/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -554,6 +1847,72 @@ facts = { name = "validValues" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "sys/ecm/config#cloud-provider-properties"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ecm/config#dns-resolver"
+facts = { to = ["net/dns-resolver"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ecm/config#hosts-ip"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ecm/config#nodes"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/ecm/config#nodes"
+facts = { name = "nodes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ecm/config#nodes-dyn-disc"
+facts = { form = "text", keywords = ["enabled"], default = "enabled" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/ecm/config#nodes-dyn-disc"
+facts = { name = "nodesDynDisc" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ecm/config#nodes-dyn-disc-upd"
+facts = { form = "text", keywords = ["disabled"], default = "disabled" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/ecm/config#nodes-dyn-disc-upd"
+facts = { name = "nodesDynDiscUpd" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ecm/config#tenant-id"
+facts = { form = "text", default = "default" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/ecm/config#tenant-id"
+facts = { name = "tenantId" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "sys/failover#api-raw-values"
 facts = { form = "block" }
@@ -575,6 +1934,1410 @@ part = "rest"
 record = "member"
 id = "sys/failover#api-raw-values/api-anonymous"
 facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/apache-ssl-cert#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/apache-ssl-cert#ca-file"
+facts = { form = "link", to = ["sys/file/ssl-cert"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/apache-ssl-cert#ca-file"
+facts = { name = "caFile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/apache-ssl-cert#certificate-verification"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/apache-ssl-cert#certificate-verification"
+facts = { name = "certificateVerification" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/browser-capabilities-db#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/browser-capabilities-db#ca-file"
+facts = { form = "link", to = ["sys/file/ssl-cert"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/browser-capabilities-db#ca-file"
+facts = { name = "caFile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/browser-capabilities-db#certificate-verification"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/browser-capabilities-db#certificate-verification"
+facts = { name = "certificateVerification" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/dashboard-viewset#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/data-group#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/data-group#ca-file"
+facts = { form = "link", to = ["sys/file/ssl-cert"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/data-group#ca-file"
+facts = { name = "caFile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/data-group#certificate-verification"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/data-group#certificate-verification"
+facts = { name = "certificateVerification" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/data-group#data-group-description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/data-group#data-group-description"
+facts = { name = "dataGroupDescription" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/data-group#data-group-name"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/data-group#data-group-name"
+facts = { name = "dataGroupName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/data-group#type"
+facts = { keywords = ["integer", "ip", "string"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/device-capabilities-db#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/device-capabilities-db#ca-file"
+facts = { form = "link", to = ["sys/file/ssl-cert"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/device-capabilities-db#ca-file"
+facts = { name = "caFile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/device-capabilities-db#certificate-verification"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/device-capabilities-db#certificate-verification"
+facts = { name = "certificateVerification" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/external-monitor#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/external-monitor#ca-file"
+facts = { form = "link", to = ["sys/file/ssl-cert"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/external-monitor#ca-file"
+facts = { name = "caFile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/external-monitor#certificate-verification"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/external-monitor#certificate-verification"
+facts = { name = "certificateVerification" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ifile#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ifile#ca-file"
+facts = { form = "link", to = ["sys/file/ssl-cert"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/ifile#ca-file"
+facts = { name = "caFile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ifile#certificate-verification"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/ifile#certificate-verification"
+facts = { name = "certificateVerification" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/lwtunneltbl#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/lwtunneltbl#ca-file"
+facts = { form = "link", to = ["sys/file/ssl-cert"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/lwtunneltbl#ca-file"
+facts = { name = "caFile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/lwtunneltbl#certificate-verification"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/lwtunneltbl#certificate-verification"
+facts = { name = "certificateVerification" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/rewrite-rule#local-path"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/rewrite-rule#local-path"
+facts = { name = "localPath" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-cert#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-cert#cert-validation-options"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-cert#is-bundle"
+facts = { keywords = ["false", "true"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-crl#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-crl#ca-file"
+facts = { form = "link", to = ["sys/file/ssl-cert"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/ssl-crl#ca-file"
+facts = { name = "caFile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-crl#certificate-verification"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/ssl-crl#certificate-verification"
+facts = { name = "certificateVerification" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-csr#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-key#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/system-ssl-cert#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/system-ssl-key#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/folder#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/folder#device-group"
+facts = { to = ["cm/device-group"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/folder#hidden"
+facts = { keywords = ["false"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/folder#inherited-devicegroup"
+facts = { keywords = ["false", "true"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/folder#inherited-traffic-group"
+facts = { keywords = ["false", "true"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/folder#no-ref-check"
+facts = { keywords = ["false", "true"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/folder#traffic-group"
+facts = { to = ["cm/traffic-group"], keywords = ["default", "non-default"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/fpga/firmware-config#type"
+facts = { keywords = ["l4-performance-fpga", "l7-intelligent-fpga", "standard-balanced-fpga", "traffic-acceleration-fpga"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/fpga/info#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#custom-addr"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#failsafe-action"
+facts = { keywords = ["go-offline", "reboot", "restart-all", "go-offline-restart-tm", "failover-restart-tm"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#gui-audit"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#gui-audit"
+facts = { name = "guiAudit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#gui-expired-cert-alert"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "enabled" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#gui-expired-cert-alert"
+facts = { name = "guiExpiredCertAlert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#gui-security-banner"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#gui-setup"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#host-addr-mode"
+facts = { keywords = ["custom", "management", "state-mirror"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#lcd-display"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#led-locator"
+facts = { keywords = ["disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#mgmt-dhcp"
+facts = { keywords = ["dhcpv4", "dhcpv6", "disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#net-reboot"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#quiet-boot"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/global-settings#remote-host"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/global-settings#remote-host"
+facts = { name = "remoteHost" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/global-settings#remote-host/addr"
+facts = { form = "address" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/global-settings#remote-host/addr"
+facts = { name = "addr" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/global-settings#remote-host/hostname"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/global-settings#remote-host/hostname"
+facts = { name = "hostname" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/global-settings#remote-host/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/global-settings#remote-host/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#ssh-max-session-limit"
+facts = { form = "integer", default = "10" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#ssh-max-session-limit"
+facts = { name = "sshMaxSessionLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#ssh-max-session-limit-per-user"
+facts = { form = "integer", default = "-1" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#ssh-max-session-limit-per-user"
+facts = { name = "sshMaxSessionLimitPerUser" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#ssh-root-session-limit"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#ssh-root-session-limit"
+facts = { name = "sshRootSessionLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#ssh-session-limit"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#ssh-session-limit"
+facts = { name = "sshSessionLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ha-group#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#clusters"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#clusters"
+facts = { name = "clusters" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#clusters/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#clusters/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#clusters/minimum-threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#clusters/minimum-threshold"
+facts = { name = "minimumThreshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#clusters/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#clusters/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#clusters/threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#clusters/threshold"
+facts = { name = "threshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#clusters/weight"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#clusters/weight"
+facts = { name = "weight" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#pools"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#pools"
+facts = { name = "pools" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#pools/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#pools/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#pools/minimum-threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#pools/minimum-threshold"
+facts = { name = "minimumThreshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#pools/name"
+facts = { form = "link", to = ["ltm/pool"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#pools/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#pools/threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#pools/threshold"
+facts = { name = "threshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#pools/weight"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#pools/weight"
+facts = { name = "weight" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#trunks"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#trunks"
+facts = { name = "trunks" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#trunks/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#trunks/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#trunks/minimum-threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#trunks/minimum-threshold"
+facts = { name = "minimumThreshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#trunks/name"
+facts = { form = "link", to = ["net/trunk"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#trunks/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#trunks/threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#trunks/threshold"
+facts = { name = "threshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ha-group#trunks/weight"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#trunks/weight"
+facts = { name = "weight" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#api-ratelimit"
+facts = { form = "integer", default = "150" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#api-ratelimit"
+facts = { name = "apiRatelimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#api-ratelimit-errcode"
+facts = { form = "integer", default = "429" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#api-ratelimit-errcode"
+facts = { name = "apiRatelimitErrcode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#api-requestlimit"
+facts = { form = "integer", default = "20" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#api-requestlimit"
+facts = { name = "apiRequestlimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#auth-pam-dashboard-timeout"
+facts = { keywords = ["off", "on"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#auth-pam-validate-ip"
+facts = { keywords = ["off", "on"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#hostname-lookup"
+facts = { keywords = ["double", "off", "on"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#log-level"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "error", "info", "notice", "warn"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#max-connections-per-client"
+facts = { form = "integer", default = "20" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#max-connections-per-client"
+facts = { name = "maxConnectionsPerClient" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#max-workers"
+facts = { form = "integer", default = "25" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#max-workers"
+facts = { name = "maxWorkers" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#mpm-type"
+facts = { form = "text", keywords = ["worker"], default = "worker" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#mpm-type"
+facts = { name = "mpmType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#redirect-http-to-https"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#request-timeout"
+facts = { form = "integer", default = "300" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#request-timeout"
+facts = { name = "requestTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#ssl-ocsp-enable"
+facts = { keywords = ["on", "off"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#ssl-ocsp-override-responder"
+facts = { keywords = ["on", "off"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#ssl-ocsp-use-request-nonce"
+facts = { form = "text", keywords = ["on", "off"], closed = true, default = "on" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#ssl-ocsp-use-request-nonce"
+facts = { name = "sslOcspUseRequestNonce" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#ssl-verify-client"
+facts = { keywords = ["no", "require", "optional", "optional-no-ca"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/iapp-restricted-key#restricted-key"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/iapp-restricted-key#restricted-key"
+facts = { name = "restrictedKey" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/iapprestricted/key#restricted-key"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/iapprestricted/key#restricted-key"
+facts = { name = "restrictedKey" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/event#context"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/periodic#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/periodic#arguments"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/periodic#script"
+facts = { to = ["sys/icall/script"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/periodic#status"
+facts = { keywords = ["active", "inactive"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/perpetual#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/perpetual#script"
+facts = { to = ["sys/icall/script"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/perpetual#status"
+facts = { keywords = ["active", "inactive", "suspend"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/perpetual/subscriptions#event-name"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/icall/handler/perpetual/subscriptions#event-name"
+facts = { name = "eventName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/icall/handler/perpetual/subscriptions#filters"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/icall/handler/perpetual/subscriptions#filters"
+facts = { name = "filters" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/icall/handler/perpetual/subscriptions#filters/match-algorithm"
+facts = { form = "text", keywords = ["accept-all", "exact", "subnet", "glob", "regex"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/icall/handler/perpetual/subscriptions#filters/match-algorithm"
+facts = { name = "matchAlgorithm" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/icall/handler/perpetual/subscriptions#filters/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/icall/handler/perpetual/subscriptions#filters/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/triggered#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/triggered#script"
+facts = { to = ["sys/icall/script"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/triggered#status"
+facts = { keywords = ["active", "inactive"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/triggered/subscriptions#event-name"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/icall/handler/triggered/subscriptions#event-name"
+facts = { name = "eventName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/icall/handler/triggered/subscriptions#filters"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/icall/handler/triggered/subscriptions#filters"
+facts = { name = "filters" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/icall/handler/triggered/subscriptions#filters/match-algorithm"
+facts = { form = "text", keywords = ["accept-all", "exact", "subnet", "glob", "regex"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/icall/handler/triggered/subscriptions#filters/match-algorithm"
+facts = { name = "matchAlgorithm" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/icall/handler/triggered/subscriptions#filters/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/icall/handler/triggered/subscriptions#filters/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/istats-trigger#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/publisher#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/script#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/icall/script#events"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/icall/script#events"
+facts = { name = "events" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/icall/script#events/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/icall/script#events/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/icall/script#events/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/icall/script#events/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/internal-proxy#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/internal-proxy#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/internal-proxy#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/internal-proxy#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/internal-proxy#dns-resolver"
+facts = { form = "link", to = ["net/dns-resolver"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/internal-proxy#dns-resolver"
+facts = { name = "dnsResolver" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/internal-proxy#proxy-server-pool"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/internal-proxy#proxy-server-pool"
+facts = { name = "proxyServerPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/internal-proxy#route-domain"
+facts = { form = "link", to = ["net/route-domain"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/internal-proxy#route-domain"
+facts = { name = "routeDomain" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ipfix/element#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ipfix/element#data-type"
+facts = { keywords = ["boolean", "datetime-microseconds", "datetime-milliseconds", "datetime-nanoseconds", "datetime-seconds", "float32", "float64", "ipv4-address", "ipv6-address", "macaddress", "octetarray", "signed16", "signed32", "signed64", "signed8", "unsigned16", "unsigned32", "unsigned64", "unsigned8", "string"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/arcsight#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/arcsight#forward-to"
+facts = { to = ["sys/log-config/destination/*"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/ipfix#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/ipfix#pool-name"
+facts = { to = ["ltm/pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/ipfix#protocol-version"
+facts = { keywords = ["ipfix", "netflow-9"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/ipfix#serverssl-profile"
+facts = { to = ["ltm/profile/server-ssl"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/local-syslog#default-facility"
+facts = { keywords = ["local0", "local1", "local2", "local3", "local4", "local5", "local6", "local7"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/local-syslog#default-severity"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warn"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/management-port#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/management-port#ip-address"
+facts = { keywords = ["any6"], form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/management-port#protocol"
+facts = { keywords = ["tcp", "udp"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/remote-high-speed-log#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/remote-high-speed-log#distribution"
+facts = { keywords = ["adaptive", "balanced", "replicated"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/remote-high-speed-log#pool-name"
+facts = { to = ["ltm/pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/remote-high-speed-log#protocol"
+facts = { keywords = ["tcp", "udp"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/remote-syslog#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/remote-syslog#default-facility"
+facts = { keywords = ["local0", "local1", "local2", "local3", "local4", "local5", "local6", "local7"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/remote-syslog#default-severity"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warn"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/remote-syslog#format"
+facts = { keywords = ["legacy-bigip", "rfc3164", "rfc5424"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/remote-syslog#remote-high-speed-log"
+facts = { to = ["sys/log-config/destination/management-port", "sys/log-config/destination/remote-high-speed-log"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/splunk#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/destination/splunk#forward-to"
+facts = { to = ["sys/log-config/destination/*"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/filter#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/filter#level"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warn"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/filter#publisher"
+facts = { to = ["sys/log-config/publisher"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/filter#source"
+facts = { keywords = ["accesscontrol", "accessperrequest", "adapt", "adfs-proxy", "alertd", "all", "api-protection", "apmacl", "arp", "authz", "autodiscd", "autodosd", "avr", "based", "bcm56xxd", "bdosd", "big3d", "big3dshim", "bigd", "bigdb", "bigdbd", "bigpipe", "bigstart", "bp", "keymgmtd", "checkcert", "chmand", "cifs", "clusterd", "coapi", "common", "common-f5logging", "common-fpdd", "config-db", "connapi", "cs", "cssd", "csyncd", "daemon", "debugd", "deflate", "devmgmtd", "diameter", "dmon", "dosprotect", "dummy", "dwbld", "dynad", "eca", "em-admin", "em-alert", "em-clientlib", "em-common", "em-device", "em-discovery", "em-file", "em-lib", "em-report", "em-stats", "em-swim", "errdefsd", "eventd", "evrouted", "fflag", "fips", "firewall-FQDN", "firewall-nat", "fix", "ftp", "get-dossier", "gtmd", "gtp", "guestagentd", "ha", "ha-table", "halmsg", "hclientd", "hornet-lib", "hornet-nest", "hornet-nest-flow-manager", "hornet-nest-updater", "hornet-neuron-updater", "hornet-server", "hornet-text-client", "hostagentd", "http", "htconnector", "hwctl", "hwpd", "icrd", "imap", "ipfix", "ipfix-proxy", "ipfixirules", "iprepd", "ipsec", "isession", "istatsd", "ivs", "lacpd", "layer4", "libhal", "lind", "lldpd", "localdb", "lopd", "lsn", "lsnapi", "mamidbridged", "map", "mapi", "mcp", "mcpd", "mcpd-apm", "mcpd-asm", "mcpd-centmgmt", "mcpd-clustering", "mcpd-dev", "mcpd-dpi", "mcpd-firewall", "mcpd-framework", "mcpd-gtm", "mcpd-ips", "mcpd-ltm", "mcpd-net", "mcpd-pem", "mcpd-sys", "mcpd-wam", "mcpd-woc", "mdm", "mgmt-acld", "mr", "mrsip", "msgbusd", "mysqlhad", "natstatsd", "net", "no-source", "packet-filter", "pccd", "pcp", "pem", "pfmand", "pgadmind", "pkcs11d", "pktclass", "plugin", "policy", "pop3", "portal-access", "pptp", "probe-plusplus", "promptstatusd", "provisioning", "pva", "pvad", "qkcloud", "radius", "ramcache", "rba", "rewrite", "rtsp", "rules", "saas", "saspd", "scim", "scriptd", "sctp", "sdmd", "sflow", "shell", "shmmapd", "smtps", "snmp", "sod", "spolicy", "ssl", "ssl-c3d", "ssl-certificate", "ssl-client-auth", "ssl-forward-proxy", "ssl-handshake", "ssl-orchestrator", "sso", "stated", "statsd", "statusd", "stmm", "stpd", "subagents", "swg", "syscall", "system-check", "tamd", "tcl-checker", "tcpdump", "tftp", "tmm", "tmm-tcp", "tmrouted", "tmsh", "ts", "tunnel", "urlc", "urldb", "urldbmgrd", "vcmpd", "vdi", "vxland", "webssh", "websso", "woc-plugin", "wr-urldbd", "xconfig", "xdb", "zfd", "zxfrd", "gpa", "cryptod", "icr-eventd", "ips", "dpi"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-config/publisher#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -602,6 +3365,336 @@ facts = { name = "name" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "sys/log-rotate#ilx-schedule"
+facts = { keywords = ["daily"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ltcfg-class/fields#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ltcfg-instance/fields#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-dhcp#request-options"
+facts = { closed = true, keywords = ["add", "delete", "modify", "replace-all-with"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-dhcp#send-options"
+facts = { closed = true, keywords = ["add", "delete", "modify", "replace-all-with"], form = "list" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/management-dhcp#supersede-options"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/management-dhcp#supersede-options"
+facts = { name = "supersedeOptions" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/management-dhcp#supersede-options/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/management-dhcp#supersede-options/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/management-dhcp#supersede-options/value"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/management-dhcp#supersede-options/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ip#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#bfd-disabled"
+facts = { form = "flag", default = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/management-ovsdb#bfd-disabled"
+facts = { name = "bfdDisabled" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#bfd-route-domain"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/management-ovsdb#bfd-route-domain"
+facts = { name = "bfdRouteDomain" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#ca-cert-file"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#cert-file"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#cert-key-file"
+facts = { to = ["sys/file/ssl-key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#controller-addresses"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#flooding-type"
+facts = { keywords = ["multipoint", "replicator"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#log-level"
+facts = { keywords = ["info"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#logical-routing-type"
+facts = { keywords = ["none", "backhaul"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#tunnel-floating-addresses"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#tunnel-local-address"
+facts = { keywords = ["any6"], form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#tunnel-maintenance-mode"
+facts = { keywords = ["active", "passive"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-proxy-config#proxy-ip-addr"
+facts = { keywords = ["any6"], form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-route#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-route#gateway"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-route#network"
+facts = { form = "network" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-route#type"
+facts = { keywords = ["interface", "blackhole", "gateway"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp#servers"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#address"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#default-entry"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#ignore"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#kod"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#limited"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#low-priority-trap"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#mask"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#no-modify"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#no-peer"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#no-query"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#no-serve-packets"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#no-trap"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#no-trust"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#non-ntp-port"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#ntp-port"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp/restrict#version"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/outbound-smtp#from-line-override"
+facts = { keywords = ["disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/pfman/consumer#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/pfman/consumer#state"
+facts = { form = "text", keywords = ["up", "down", "reset"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/pfman/consumer#state"
+facts = { name = "state" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/pfman/device#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/pfman/device#state"
+facts = { form = "text", keywords = ["up", "down", "reset"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/pfman/device#state"
+facts = { name = "state" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "sys/pptp-call-info#api-raw-values"
 facts = { form = "block" }
@@ -623,6 +3716,18 @@ part = "rest"
 record = "member"
 id = "sys/pptp-call-info#api-raw-values/api-anonymous"
 facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/provision#level"
+facts = { keywords = ["custom", "dedicated", "minimum", "nominal", "none"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/scriptd#log-level"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warn"], closed = true }
 
 [[record]]
 part = "model"
@@ -662,6 +3767,114 @@ facts = { name = "Default" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "sys/service#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/service#sys-service-id"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/service#sys-service-id"
+facts = { name = "sysServiceId" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/service#sys-service-id/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/service#sys-service-id/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/service#sys-service-id/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/service#sys-service-id/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/sflow/data-source/http#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/sflow/data-source/interface#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/sflow/data-source/vlan#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/sflow/receiver#address"
+facts = { keywords = ["any6"], form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/sflow/receiver#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/sflow/receiver#state"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/smtp-server#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/smtp-server#encrypted-connection"
+facts = { keywords = ["none", "tls", "ssl"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#agent-trap"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#auth-trap"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#bigip-traps"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
 record = "member"
 id = "sys/snmp#disk-monitors"
 facts = { form = "blocks", key = "name" }
@@ -671,6 +3884,18 @@ part = "rest"
 record = "member"
 id = "sys/snmp#disk-monitors"
 facts = { name = "diskMonitors" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#disk-monitors/description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#disk-monitors/description"
+facts = { name = "description" }
 
 [[record]]
 part = "model"
@@ -688,7 +3913,7 @@ facts = { name = "minspace" }
 part = "model"
 record = "member"
 id = "sys/snmp#disk-monitors/minspace-type"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["size", "percent"], closed = true }
 
 [[record]]
 part = "rest"
@@ -735,8 +3960,20 @@ facts = { name = "processMonitors" }
 [[record]]
 part = "model"
 record = "member"
-id = "sys/snmp#process-monitors/max-processes"
+id = "sys/snmp#process-monitors/description"
 facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#process-monitors/description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#process-monitors/max-processes"
+facts = { form = "integer", keywords = ["infinity"] }
 
 [[record]]
 part = "rest"
@@ -779,6 +4016,258 @@ part = "rest"
 record = "member"
 id = "sys/snmp#process-monitors/process"
 facts = { name = "process" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#snmpv1"
+facts = { keywords = ["enabled", "disabled", "enable"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#snmpv2"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/snmp#snmpv2"
+facts = { name = "snmpv2" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#snmpv2c"
+facts = { keywords = ["enable"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#trap-source"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#v1-traps"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v1-traps"
+facts = { name = "v1Traps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#v1-traps/description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v1-traps/description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#v1-traps/host"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v1-traps/host"
+facts = { name = "host" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#v1-traps/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v1-traps/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#v1-traps/port"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v1-traps/port"
+facts = { name = "port" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#v2-traps"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v2-traps"
+facts = { name = "v2Traps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#v2-traps/description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v2-traps/description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#v2-traps/host"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v2-traps/host"
+facts = { name = "host" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#v2-traps/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v2-traps/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#v2-traps/port"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v2-traps/port"
+facts = { name = "port" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp/communities#access"
+facts = { keywords = ["ro", "rw"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp/communities#ipv6"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp/traps#auth-protocol"
+facts = { keywords = ["md5", "sha", "none"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp/traps#privacy-protocol"
+facts = { keywords = ["aes", "des", "none"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp/traps#security-level"
+facts = { keywords = ["auth-no-privacy", "auth-privacy", "no-auth-no-privacy"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp/traps#version"
+facts = { keywords = ["2c"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp/users#access"
+facts = { keywords = ["ro", "rw"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp/users#auth-protocol"
+facts = { keywords = ["md5", "sha", "none"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp/users#privacy-protocol"
+facts = { keywords = ["aes", "des", "none"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp/users#security-level"
+facts = { keywords = ["auth-no-privacy", "auth-privacy", "no-auth-no-privacy"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/software/block-device-hotfix#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/software/block-device-image#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/software/image#verified"
+facts = { keywords = ["yes"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/software/update#auto-check"
+facts = { keywords = ["disabled", "enabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/software/update#auto-phonehome"
+facts = { keywords = ["disabled", "enabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/software/update#frequency"
+facts = { keywords = ["weekly"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/software/update-status#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -839,3 +4328,339 @@ part = "rest"
 record = "member"
 id = "sys/software/volume#media/size"
 facts = { name = "size" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/sshd#banner"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/sshd#log-level"
+facts = { keywords = ["debug", "debug1", "debug2", "debug3", "error", "fatal", "info", "quiet", "verbose"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/sshd#login"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/state-mirroring#addr"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/state-mirroring#peer-addr"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/state-mirroring#secondary-addr"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/state-mirroring#secondary-peer-addr"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/state-mirroring#state"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#auth-priv-from"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#auth-priv-to"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#clustered-host-name"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/syslog#clustered-host-name"
+facts = { name = "clusteredHostName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#clustered-message-slot"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#console-log"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#cron-from"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#cron-to"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#daemon-from"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#daemon-to"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#iso-date"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#kern-from"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#kern-to"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#local6-from"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#local6-to"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#mail-from"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#mail-to"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#messages-from"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#messages-to"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/syslog#remote-servers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/syslog#remote-servers"
+facts = { name = "remoteServers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/syslog#remote-servers/host"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/syslog#remote-servers/host"
+facts = { name = "host" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/syslog#remote-servers/local-ip"
+facts = { form = "address" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/syslog#remote-servers/local-ip"
+facts = { name = "localIp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/syslog#remote-servers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/syslog#remote-servers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/syslog#remote-servers/remote-port"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/syslog#remote-servers/remote-port"
+facts = { name = "remotePort" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#user-log-from"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/syslog#user-log-to"
+facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice", "warning"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/turboflex/profile-config#type"
+facts = { form = "text", keywords = ["turboflex-adc", "turboflex-highspeed-layer4", "turboflex-security", "turboflex-base", "turboflex-low-latency", "turboflex-dns", "turboflex-private-cloud", "turbofelx-asym-security"], default = "turboflex-adc" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/turboflex/profile-config#type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/url-db/download-result#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/url-db/download-schedule#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/url-db/download-schedule#download-now"
+facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/url-db/download-schedule#status"
+facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/url-db/download-schedule#use-proxy"
+facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/url-db/url-category#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/url-db/url-category#default-action"
+facts = { keywords = ["allow", "block", "confirm"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/url-db/url-category#is-custom"
+facts = { keywords = ["false"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/url-db/url-category#is-recategory"
+facts = { keywords = ["false"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/url-db/url-category#urls"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/url-db/url-category#urls"
+facts = { name = "urls" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/url-db/url-category#urls/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/url-db/url-category#urls/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/url-db/url-category#urls/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/url-db/url-category#urls/name"
+facts = { name = "name" }

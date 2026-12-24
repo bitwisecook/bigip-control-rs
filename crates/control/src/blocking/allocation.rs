@@ -229,7 +229,7 @@ impl Allocations {
         let view = self
             .adaptor
             .device(&object.authority)?
-            .load(call, Read::key(key.clone()))?;
+            .load_live(call, Read::key(key.clone()))?;
         Ok((key, view))
     }
 }

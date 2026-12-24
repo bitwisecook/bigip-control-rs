@@ -72,6 +72,7 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Unit, Problem> {
     Ok(Unit {
         key: baseline.key.clone(),
         route: ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: None,
         baseline_digest: baseline_digest(baseline),

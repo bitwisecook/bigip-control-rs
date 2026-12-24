@@ -97,7 +97,7 @@ fn plan(adaptor: &Adaptor, path: &ServingPath, call: &Call) -> Result<TrafficPla
     let pools = [pool(&path.cohorts[0].pool), pool(&path.cohorts[1].pool)];
     let mut keys = vec![wide_ip.clone()];
     keys.extend(pools.iter().cloned());
-    let view = device.load(call, &keys)?;
+    let view = device.load_live(call, &keys)?;
     if view
         .observation(&wide_ip)
         .is_none_or(|o| o.presence != bigip_object::Presence::Present)

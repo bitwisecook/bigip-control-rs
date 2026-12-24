@@ -25,9 +25,10 @@
 //! # Ok::<(), bigip_control::Error>(())
 //! ```
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
-use std::sync::{Arc, PoisonError, RwLock};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
+use std::time::Duration;
 
 use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
@@ -36,7 +37,8 @@ use bigip_adaptor::files::{
 };
 use bigip_adaptor::port::{Guarantee, Unit};
 use bigip_adaptor::{
-    Appliance, Bound, DeviceIdentity, ObservationSource, Preview, Read, Source, View,
+    Appliance, Bound, Cached, Changes, DeviceIdentity, ObservationSource, Preview, Read, Source,
+    View,
 };
 use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
@@ -63,7 +65,8 @@ mod release;
 mod traffic;
 
 pub use allocation::Allocations;
-pub use drivers::{Driver, Drivers};
+pub use bigip_adaptor::cache::{CacheOptions, CacheStatus};
+pub use drivers::Driver;
 pub use release::{TrafficControl, TrafficScopes};
 
 pub use bigip_execution::estate::{Closure, EstateState, Phase, ReleasePolicy, SyncParticipant};
@@ -225,6 +228,11 @@ struct Registered {
     gate: Arc<Gate>,
     connections: Vec<Connection>,
     rest: Option<Arc<dyn HttpExchange>>,
+    /// The caches in the driver of the device.
+    caches: Vec<Cached>,
+    /// The runs in doubt that the caches know. `None` before the first read of
+    /// the journal.
+    doubts: Arc<Mutex<Option<BTreeSet<String>>>>,
 }
 
 struct Shared {
@@ -262,21 +270,24 @@ impl std::fmt::Debug for Adaptor {
 }
 
 impl Adaptor {
-    /// Opens an adaptor for the drivers of each authority: one driver, or a
-    /// list in order. It puts the credentials provider in each connection
-    /// that has none. No I/O.
+    /// Opens an adaptor for the driver of each authority: a real driver, a
+    /// cache, or a list, nested in any order. It puts the credentials provider
+    /// in each connection that has none. No I/O.
     ///
     /// # Errors
     /// `invalid`, code `bigip.adaptor.duplicate`, for an authority that has
     /// drivers twice, and code `bigip.adaptor.drivers` for drivers that do not
     /// go together.
-    pub fn open<'a, D: Into<Drivers>>(
+    pub fn open<'a, D: Into<Driver>>(
         drivers: impl IntoIterator<Item = (&'a str, D)>,
         providers: Providers,
     ) -> Result<Self, Error> {
         let mut devices = BTreeMap::new();
+        // A device can be the ConfigSync peer of another one, so a write to one
+        // empties the caches of all.
+        let changes = Changes::default();
         for (authority, entry) in drivers {
-            let entry: Drivers = entry.into();
+            let entry: Driver = entry.into();
             if devices.contains_key(authority) {
                 return Err(Problem::new(
                     Class::Invalid,
@@ -287,8 +298,10 @@ impl Adaptor {
             }
             entry.fill(providers.credentials.as_ref());
             let reader = entry.reader(authority);
-            let (reads, writes) = entry.bind(authority, &providers)?;
-            let appliance = Appliance::new(authority, reads, writes);
+            let changes = changes.peer();
+            let opened = entry.open(authority, &providers, &changes)?;
+            let appliance =
+                Appliance::new(authority, opened.reads, opened.writes).with_changes(changes);
             let appliance = match reader {
                 Some(reader) => appliance.with_access_reader(reader),
                 None => appliance,
@@ -309,6 +322,8 @@ impl Adaptor {
                     gate: Arc::new(Gate::default()),
                     connections: entry.connections(),
                     rest: entry.rest(),
+                    caches: opened.caches,
+                    doubts: Arc::default(),
                 },
             );
         }
@@ -374,6 +389,8 @@ impl Adaptor {
                 gate,
                 connections,
                 rest,
+                caches: vec![],
+                doubts: Arc::default(),
             },
         );
     }
@@ -475,10 +492,6 @@ impl Adaptor {
     /// transaction for about 60 seconds, so this call can take a minute or more. If
     /// the run is then still in doubt, a later call settles it.
     ///
-    /// While the device still works on a commit, it can hold the read of its
-    /// transaction for about 60 seconds, so this call can take a minute or more. If
-    /// the run is then still in doubt, a later call settles it.
-    ///
     /// # Errors
     /// The problem of the journal.
     pub fn recover(&self, call: &Call) -> Result<Vec<RunStatus>, Error> {
@@ -520,6 +533,37 @@ impl Adaptor {
                 )
                 .into()
             })
+    }
+
+    /// The caches of a device, which then know each run in doubt of the journal,
+    /// also those of an earlier process.
+    fn caches(&self, authority: &str) -> Result<Vec<Cached>, Error> {
+        let (caches, doubts, appliance) = {
+            let devices = self.0.devices.read();
+            let devices = devices.unwrap_or_else(PoisonError::into_inner);
+            match devices.get(authority) {
+                Some(r) if !r.caches.is_empty() => {
+                    (r.caches.clone(), r.doubts.clone(), r.appliance.clone())
+                }
+                _ => return Ok(vec![]),
+            }
+        };
+        let mut known = doubts.lock().unwrap_or_else(PoisonError::into_inner);
+        if known.as_ref().is_none_or(|known| !known.is_empty()) {
+            let now: BTreeSet<String> = bigip_execution::unsettled(&*self.0.store, authority)?
+                .into_iter()
+                .map(|run| format!("journal {}", run.0))
+                .collect();
+            let old = known.take().unwrap_or_default();
+            for run in now.difference(&old) {
+                appliance.changes().begin(run);
+            }
+            for run in old.difference(&now) {
+                appliance.changes().end(run);
+            }
+            *known = Some(now);
+        }
+        Ok(caches)
     }
 
     fn with_executor<T>(
@@ -1022,11 +1066,74 @@ impl Device {
         Ok(appliance.session_access(call)?.cloned())
     }
 
-    /// Loads objects into an immutable view.
+    /// Loads objects into an immutable view. If the driver of the device has a
+    /// cache, the view can have an answer that the cache kept, and
+    /// [`View::read_at`] gives the time of the oldest one. A cache never
+    /// answers a transaction, a readback or a recovery.
     ///
     /// # Errors
     /// The problem of the source.
     pub fn load(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
+        self.load_kept(call, read, Duration::MAX)
+    }
+
+    /// As [`Self::load`], and the device answers. The caches keep the answer.
+    /// An archive that is open stays as it was: open a new device for a changed
+    /// file.
+    ///
+    /// # Errors
+    /// The problem of the source.
+    pub fn load_fresh(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
+        self.load_kept(call, read, Duration::ZERO)
+    }
+
+    /// As [`Self::load`], with answers that are less than `max_age` old.
+    ///
+    /// # Errors
+    /// The problem of the source.
+    pub fn load_kept(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+        max_age: Duration,
+    ) -> Result<View, Error> {
+        self.adaptor.caches(&self.authority)?;
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.load_kept(call, read, max_age)?)
+    }
+
+    /// The key of each object of a kind, without its settings. It uses the
+    /// caches as [`Self::load`] does.
+    ///
+    /// # Errors
+    /// The problem of the source, or `invalid` for an unknown kind.
+    pub fn names(&self, call: &Call, kind: &str) -> Result<Vec<ObjectRef>, Error> {
+        self.adaptor.caches(&self.authority)?;
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.names_kept(call, &bigip_object::Kind::new(kind), Duration::MAX)?)
+    }
+
+    /// What each cache in the driver holds, in the order of the driver, with an
+    /// inner cache before the outer one. No I/O to the device.
+    ///
+    /// # Errors
+    /// The problem of the journal.
+    pub fn caches(&self) -> Result<Vec<CacheStatus>, Error> {
+        let caches = self.adaptor.caches(&self.authority)?;
+        Ok(caches.iter().map(Cached::status).collect())
+    }
+
+    /// Empties each cache of the device, for example after a change in the GUI.
+    ///
+    /// # Errors
+    /// `not-found` for an authority that the adaptor does not have.
+    pub fn clear_caches(&self) -> Result<(), Error> {
+        self.adaptor.appliance(&self.authority)?.changes().empty();
+        Ok(())
+    }
+
+    /// Loads objects past each cache, for work that leads to a write.
+    fn load_live(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
         Ok(self.adaptor.appliance(&self.authority)?.load(call, read)?)
     }
 
@@ -1064,7 +1171,7 @@ impl Device {
     ) -> Result<crate::baseline::network::Settings, Error> {
         use crate::baseline::network::Settings;
         let key = service.key();
-        let view = self.load(call, Read::keys([key.clone()]))?;
+        let view = self.load_live(call, Read::keys([key.clone()]))?;
         view.observation(&key)
             .and_then(Settings::observed)
             .ok_or_else(|| {
@@ -1127,7 +1234,7 @@ impl Device {
         key: &ObjectRef,
     ) -> Result<S::State, Error> {
         use bigip_planner::baseline::step;
-        let view = self.load(call, Read::keys([key.clone()]))?;
+        let view = self.load_live(call, Read::keys([key.clone()]))?;
         view.observation(key)
             .and_then(|found| step::observed::<S>(key, found))
             .ok_or_else(|| step::incomplete(format!("no complete state of {key} was read")).into())
@@ -1339,7 +1446,7 @@ impl Device {
     ) -> Result<crate::baseline::software::Inventory, Error> {
         use crate::baseline::software;
         let key = software::key();
-        let view = self.load(call, Read::keys([key.clone()]))?;
+        let view = self.load_live(call, Read::keys([key.clone()]))?;
         view.observation(&key)
             .and_then(software::observed)
             .ok_or_else(|| {
@@ -1363,7 +1470,7 @@ impl Device {
     ) -> Result<crate::baseline::software_boot::Evidence, Error> {
         use crate::baseline::software_boot;
         let key = software_boot::key();
-        let view = self.load(call, Read::keys([key.clone()]))?;
+        let view = self.load_live(call, Read::keys([key.clone()]))?;
         let evidence = view
             .observation(&key)
             .and_then(software_boot::observed)
@@ -1971,7 +2078,7 @@ impl Device {
                 .into());
             }
         }
-        let live = self.load(call, keys)?;
+        let live = self.load_live(call, keys)?;
         let store = &self.adaptor.0.store;
         let at = now_seconds();
         let mut writes = Vec::new();
@@ -2384,7 +2491,7 @@ pub struct Transaction {
     /// True when the program accepts an ordered plan.
     ordered: bool,
     /// How long a prepared run waits for the program before it aborts.
-    hold_limit: std::time::Duration,
+    hold_limit: Duration,
     /// The owner that the transaction changes objects for.
     owner: Option<String>,
     /// The edits and owner supplied together by a typed onboarding or workload entry point.
@@ -2399,7 +2506,7 @@ pub struct Transaction {
 }
 
 /// The hold limit of a prepared transaction when the program sets none.
-pub const HOLD_LIMIT: std::time::Duration = std::time::Duration::from_secs(300);
+pub const HOLD_LIMIT: Duration = Duration::from_secs(300);
 
 /// What a transaction does with a step that has no inverse.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -2636,7 +2743,7 @@ impl Transaction {
         ));
         keys.sort();
         keys.dedup();
-        self.baseline = Some(self.device.load(call, &keys)?);
+        self.baseline = Some(self.device.load_live(call, &keys)?);
         // The evidence of each secret: the token that the journal says this
         // library last wrote to the field, if the object did not change after
         // that write. The device never gives the value, and the `$M$` text
@@ -2943,7 +3050,7 @@ impl Transaction {
 
     /// Sets how long a prepared transaction waits for the program before
     /// it aborts. The default is [`HOLD_LIMIT`].
-    pub fn set_hold_limit(&mut self, limit: std::time::Duration) {
+    pub fn set_hold_limit(&mut self, limit: Duration) {
         self.hold_limit = limit;
     }
 
@@ -3036,7 +3143,7 @@ struct Keeper {
 type Stop = (std::sync::Mutex<bool>, std::sync::Condvar);
 
 /// Waits for the stop. A stop from before the wait counts: its notification does not come again.
-fn stopped_within((flag, wake): &Stop, limit: std::time::Duration) -> bool {
+fn stopped_within((flag, wake): &Stop, limit: Duration) -> bool {
     let stopped = flag.lock().unwrap_or_else(PoisonError::into_inner);
     let (stopped, _) = wake
         .wait_timeout_while(stopped, limit, |stopped| !*stopped)
@@ -3051,7 +3158,7 @@ impl Prepared {
         let thread = {
             let (run, stop, estate) = (run.clone(), Arc::clone(&stop), estate.clone());
             std::thread::spawn(move || {
-                let every = std::time::Duration::from_secs(bigip_execution::LOCK_SECONDS / 4);
+                let every = Duration::from_secs(bigip_execution::LOCK_SECONDS / 4);
                 while !stopped_within(&stop, every) {
                     let kept = run.adaptor.with_executor(&run.authority, |e| {
                         Ok(e.for_estate(estate.as_deref())

@@ -9,16 +9,19 @@
 
 import type { InspectOptionsStylized } from "node:util";
 import "../adaptor/native.mjs";
-import { offline } from "../adaptor/call.mjs";
+import { native, offline, unwrap } from "../adaptor/call.mjs";
 import { argumentError, localError } from "../adaptor/errors.mjs";
+import type { ViewHandle } from "../adaptor/host.mjs";
+import { keyFrom } from "../adaptor/key.mjs";
+import { viewOf } from "../adaptor/view.mjs";
 import type { View } from "../adaptor/view.mjs";
 import { FixedMap, frozen, inspect, made, mark, onlyLibrary, shown } from "../internal.mjs";
 import type { Inspect } from "../internal.mjs";
-import { objectIn } from "../model/_kinds.mjs";
+import { objectAt, objectIn } from "../model/_kinds.mjs";
 import type { KindObject } from "../model/_kinds.mjs";
 import type { JsonValue } from "../model/_values.mjs";
 
-export type { JsonValue };
+export type { JsonValue, KindObject, View };
 
 /** A word of a set that can have others. An editor still suggests the known words. */
 export type Word<W extends string> = W | (string & {});
@@ -84,6 +87,8 @@ interface More {
   readonly others?: Facts & { readonly as: "objects" | "entries" };
   readonly abstract?: true;
   readonly secretName?: true;
+  /** `view` is a document with native objects, and `object` is a block that gives one of them. */
+  readonly native?: "view" | "object";
 }
 
 type ClassRow = readonly [name: string, id: string, parent: string | null, properties: Record<string, Facts>, more: More];
@@ -122,6 +127,7 @@ class Source {
   readonly #links: ReadonlyMap<string, Link>;
   readonly #objects = new Map<string, DocumentObject>();
   readonly #wrong: ReadonlyMap<string, Finding>;
+  #native: { readonly view: View; readonly handle: ViewHandle } | null = null;
   /** The links to each path. */
   #users: Map<string, Link[]> | null = null;
 
@@ -168,6 +174,23 @@ class Source {
     if (typeof value === "string") return this.#links.get(path);
     if (!isObject(value)) return undefined;
     return ["use", "bigip", "cm", "link"].map(name => this.#links.get(join(path, name))).find(link => link !== undefined);
+  }
+
+  /** The view of the native objects of the document. */
+  native(): { readonly view: View; readonly handle: ViewHandle } {
+    if (this.#native === null) {
+      const raw = unwrap(native().declaredView(JSON.stringify(this.json)));
+      this.#native = { view: viewOf(raw), handle: raw.handle as ViewHandle };
+    }
+    return this.#native;
+  }
+
+  /** The native object of a resource of the document. */
+  nativeObject(path: string): KindObject {
+    const index = /^\/resources\/(\d+)$/.exec(path)?.[1];
+    if (index === undefined) throw argumentError("a resource has an object only in its whole document");
+    const { view, handle } = this.native();
+    return objectAt(view, keyFrom(unwrap(native().viewDeclared(handle, Number(index)))));
   }
 
   usersOf(path: string): readonly Link[] {
@@ -381,6 +404,10 @@ function contentOf(object: DocumentObject): object {
       content[name] = mark("<unknown>");
       continue;
     }
+    if (built?.more.native === "object" && facts?.free) {
+      content[name] = mark("<the properties of object>");
+      continue;
+    }
     let title = stepsOf(from.shown(path)).at(-1) as string;
     // Each name that is a secret has a row of its own.
     while (Object.hasOwn(content, title)) title += "*";
@@ -468,7 +495,7 @@ function entriesOf(object: DocumentObject, facts: Facts): ReadonlyMap<string, un
 
 /** A document of an engine that extends BIG-IP, with its objects, its links and its check. It cannot change. */
 export class Document<R = unknown> {
-  /** The engine: `as3`, `do` or `fast`. */
+  /** The engine, such as `as3`. */
   readonly engine: string;
   /** The version of the engine that the types are from. */
   readonly version: string;
@@ -539,6 +566,12 @@ function build([name, id, , rows, more]: ClassRow, above: Built | undefined): Bu
       configurable: true,
       get(this: DocumentObject) { return others.as === "objects" ? objectsOf(this) : entriesOf(this, others); },
     });
+  }
+  if (more.native) {
+    const get = more.native === "view"
+      ? function (this: DocumentObject) { return source(this.node).native().view; }
+      : function (this: DocumentObject) { return source(this.node).nativeObject(this.node.path); };
+    Object.defineProperty(Class.prototype, more.native, { configurable: true, get });
   }
   const built = { id, Class, properties, more };
   builtOf.set(Class, built);

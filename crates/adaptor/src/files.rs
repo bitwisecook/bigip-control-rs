@@ -26,6 +26,7 @@ use bigip_transport_shell_over_rest::ShellOverRest;
 use sha2::{Digest as _, Sha256};
 
 use crate::access::Access;
+use crate::cache::{Changes, Ongoing};
 
 pub mod artefact;
 mod export;
@@ -108,6 +109,7 @@ impl FileSession {
             permit: false,
             partition_only: access.grants.partition_only(),
             areas: vec![],
+            changes: None,
         }
         .with_access(access)
     }
@@ -657,6 +659,7 @@ pub struct Transfer {
     permit: bool,
     partition_only: bool,
     areas: Vec<AreaCapability>,
+    changes: Option<Changes>,
 }
 
 impl fmt::Debug for Transfer {
@@ -669,7 +672,7 @@ impl fmt::Debug for Transfer {
             .field("permit_unencrypted_export", &self.permit)
             .field("partition_only", &self.partition_only)
             .field("areas", &self.areas)
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 
@@ -692,6 +695,17 @@ fn quote(path: &str) -> String {
 }
 
 impl Transfer {
+    /// The same transfer, whose writes empty the caches of the device.
+    #[must_use]
+    pub fn watched_by(mut self, changes: &Changes) -> Self {
+        self.changes = Some(changes.clone());
+        self
+    }
+
+    fn writing(&self) -> Option<Ongoing> {
+        self.changes.as_ref().map(|changes| changes.during("file"))
+    }
+
     /// The file transfer of a session with this access, and no carrier yet.
     #[must_use]
     pub fn new(access: &Access) -> Self {
@@ -703,6 +717,7 @@ impl Transfer {
             permit: false,
             partition_only: access.grants.partition_only(),
             areas: vec![],
+            changes: None,
         }
         .with_access(access)
     }
@@ -1222,6 +1237,7 @@ impl FileTransfer for Transfer {
                 "the source does not have the size or the digest that it gives",
             )));
         }
+        let _writes = self.writing();
         if let Err(problem) = self.send(call, carrier, &file, &content) {
             return Err(self.clean_up(call, &file, problem));
         }
@@ -1253,6 +1269,7 @@ impl FileTransfer for Transfer {
     }
 
     fn remove(&self, call: &Call, file: &DeviceFile) -> Result<(), FileError> {
+        let _writes = self.writing();
         self.delete(call, file)
     }
 }

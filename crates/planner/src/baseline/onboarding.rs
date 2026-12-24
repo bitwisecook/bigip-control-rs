@@ -85,7 +85,8 @@ pub enum History {
 pub struct InspectionFailure {
     /// The result code of DO.
     pub code: u16,
-    /// Each property that the schema of DO does not accept, with the rule.
+    /// Each property that the schema of DO does not accept, with the rule, and
+    /// each message of BIG-IP by its ID. It is never empty for a reply of DO.
     pub reasons: Vec<String>,
 }
 

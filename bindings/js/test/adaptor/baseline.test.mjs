@@ -78,7 +78,7 @@ class Lab {
     if (path === "/mgmt/tm/sys/license") {
       return statistics(path, { licensedVersion: "21.1.0", licenseEndDate: "2027/01/06", registrationKey: "fixture-key" });
     }
-    if (path === "/mgmt/tm/cm/device") return json({ items: [{ selfDevice: "true", machineId: "fixture" }] });
+    if (path === "/mgmt/tm/cm/device") return json({ items: [{ selfDevice: "true", machineId: "fixture", baseMac: "02:00:00:00:00:01" }] });
     if (path === "/mgmt/shared/iapp/blocks") return json({ items: [] });
     if (path === TASKS) return this.#package(sent);
     if (path === `${TASKS}/${QUERY}`) {

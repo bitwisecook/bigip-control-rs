@@ -43,6 +43,7 @@ pub(crate) fn object_path(key: &ObjectRef) -> String {
 
 use super::{extensions, iapps, iapps_lx, onboarding, script};
 use crate::baseline::first_contact::{self, Probe};
+use crate::codec::tmsh::software;
 use crate::codec::zonerunner::{is_zonerunner, unreached};
 use crate::port::{
     ChangeSet, Fence, Guarantee, Need, Outcome, Proof, QueueReceipt, Receipt, Recorder, Step,
@@ -571,6 +572,15 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             (text("fullPath").unwrap_or_default().into(), text("asmSync"))
         }))
         .map(Some)
+    }
+
+    fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
+        let reply = self.driver.get(call, software::REST_MEMBERS)?;
+        if reply["items"].as_array().is_none_or(Vec::is_empty) {
+            let reply = self.driver.get(call, software::REST_HARDWARE)?;
+            return Ok(software::rest_hardware_member(&reply));
+        }
+        Ok(software::rest_member(&reply))
     }
 
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
@@ -1449,6 +1459,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
                 routes.dedup();
                 routes.join("+")
             },
+            driver: None,
             guarantee: Guarantee::AtomicFenced,
             baseline: object.provenance.revision,
             fence: fence_name(owner, &digest),
@@ -1927,6 +1938,10 @@ impl<E: HttpExchange> crate::codec::firewall::Compiler for RestCodec<E> {
 }
 
 impl<E: HttpExchange> Transactions for RestCodec<E> {
+    fn engines(&self) -> bool {
+        true
+    }
+
     fn carries_secrets(&self) -> Result<(), Problem> {
         self.driver.carries_secrets()
     }

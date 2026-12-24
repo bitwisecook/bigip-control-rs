@@ -54,13 +54,17 @@ change which routes are available and the shapes of the fields.
   bigip-adaptor fail on a record that does not resolve. The public catalogue
   has no such record yet, as each one needs a scan or a capture of the pages
   of a device.
-- `types/` has one pack for each module, with the types and links that the
-  REST replies of a device in the lab prove. `tools/collect-lab-types.py` writes
-  them. A type there is for reading, and permits no write. A field with
-  `unstated = "unread"` has no known default, so a configuration text that does
-  not state it does not prove its value. A `member` record has a property in a
-  nested block, such as `ltm/profile/http#explicit-proxy/tunnel-name`. Nothing
-  reads the `member` records yet.
+- `types/` has one pack for each module, with the types, words and links that
+  the REST replies of a device in the lab and F5's public tmsh reference prove.
+  `tools/collect-types.py` writes them. `tools/tmsh_reference.py` reads the
+  syntax of the reference, `tools/type-links.toml` gives the kinds that an
+  option names, and `tools/type-facts.tsv` has the corrections. A type there is
+  for reading, and permits no write. A field with `unstated = "unread"` has no
+  known default, so a configuration text that does not state it does not prove
+  its value. `closed` stands only where the page gives all the words, and the
+  default and each word that the lab shows are in them. A `member` record has a
+  property in a nested block, such as `ltm/profile/http#explicit-proxy/tunnel-name`.
+  Nothing reads the `member` records yet.
 - `catalogue.toml` lists the inputs of the compiler, with the origin and the
   scope of each one.
 

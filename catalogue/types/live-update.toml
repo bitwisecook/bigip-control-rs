@@ -1,11 +1,11 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 #
-# Written by tools/collect-lab-types.py. Types and links for reading.
+# Written by tools/collect-types.py. Types and links for reading.
 
 [source]
 name = "types-live-update"
-origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab; F5's public tmsh reference of 21.1.0, https://docs.f5.com/cli/tmsh-reference/21.1.0/"
 scope = "public"
 layer = "reviewed"
 
@@ -13,10 +13,7 @@ layer = "reviewed"
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/installations#id"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -28,10 +25,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/installations#last-update-micros"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+facts = { form = "integer", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -43,10 +37,7 @@ facts = { name = "lastUpdateMicros" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/installations#load-date-time"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -58,10 +49,7 @@ facts = { name = "loadDateTime" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/installations#status"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -73,10 +61,7 @@ facts = { name = "status" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/update-files#create-date-time"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -88,10 +73,7 @@ facts = { name = "createDateTime" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/update-files#filename"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -103,10 +85,7 @@ facts = { name = "filename" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/update-files#id"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -118,10 +97,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/update-files#is-file-available"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -133,10 +109,7 @@ facts = { name = "isFileAvailable" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/update-files#is-file-manually-uploaded"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -148,10 +121,7 @@ facts = { name = "isFileManuallyUploaded" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/update-files#is-genesis"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -163,10 +133,7 @@ facts = { name = "isGenesis" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/update-files#md5"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -178,10 +145,7 @@ facts = { name = "md5" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/installations#id"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -193,10 +157,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/installations#last-update-micros"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+facts = { form = "integer", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -208,10 +169,7 @@ facts = { name = "lastUpdateMicros" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/installations#load-date-time"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -223,10 +181,7 @@ facts = { name = "loadDateTime" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/installations#status"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -238,10 +193,7 @@ facts = { name = "status" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/update-files#create-date-time"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -253,10 +205,7 @@ facts = { name = "createDateTime" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/update-files#filename"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -268,10 +217,7 @@ facts = { name = "filename" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/update-files#id"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -283,10 +229,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/update-files#is-file-available"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -298,10 +241,7 @@ facts = { name = "isFileAvailable" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/update-files#is-file-manually-uploaded"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -313,10 +253,7 @@ facts = { name = "isFileManuallyUploaded" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/update-files#is-genesis"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -328,10 +265,7 @@ facts = { name = "isGenesis" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/update-files#md5"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -343,10 +277,7 @@ facts = { name = "md5" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/installations#id"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -358,10 +289,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/installations#last-update-micros"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+facts = { form = "integer", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -373,10 +301,7 @@ facts = { name = "lastUpdateMicros" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/installations#load-date-time"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -388,10 +313,7 @@ facts = { name = "loadDateTime" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/installations#status"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -403,10 +325,7 @@ facts = { name = "status" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/update-files#create-date-time"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -418,10 +337,7 @@ facts = { name = "createDateTime" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/update-files#filename"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -433,10 +349,7 @@ facts = { name = "filename" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/update-files#id"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -448,10 +361,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/update-files#is-file-available"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -463,10 +373,7 @@ facts = { name = "isFileAvailable" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/update-files#is-file-manually-uploaded"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -478,10 +385,7 @@ facts = { name = "isFileManuallyUploaded" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/update-files#is-genesis"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -493,10 +397,7 @@ facts = { name = "isGenesis" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/update-files#md5"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -508,10 +409,7 @@ facts = { name = "md5" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/installations#id"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -523,10 +421,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/installations#last-update-micros"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+facts = { form = "integer", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -538,10 +433,7 @@ facts = { name = "lastUpdateMicros" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/installations#load-date-time"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -553,10 +445,7 @@ facts = { name = "loadDateTime" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/installations#status"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -568,10 +457,7 @@ facts = { name = "status" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/update-files#create-date-time"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -583,10 +469,7 @@ facts = { name = "createDateTime" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/update-files#filename"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -598,10 +481,7 @@ facts = { name = "filename" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/update-files#id"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -613,10 +493,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/update-files#is-file-available"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -628,10 +505,7 @@ facts = { name = "isFileAvailable" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/update-files#is-file-manually-uploaded"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -643,10 +517,7 @@ facts = { name = "isFileManuallyUploaded" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/update-files#is-genesis"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -658,10 +529,7 @@ facts = { name = "isGenesis" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/update-files#md5"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -673,10 +541,7 @@ facts = { name = "md5" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/installations#id"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -688,10 +553,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/installations#last-update-micros"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+facts = { form = "integer", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -703,10 +565,7 @@ facts = { name = "lastUpdateMicros" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/installations#load-date-time"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -718,10 +577,7 @@ facts = { name = "loadDateTime" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/installations#status"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -733,10 +589,7 @@ facts = { name = "status" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/update-files#create-date-time"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -748,10 +601,7 @@ facts = { name = "createDateTime" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/update-files#filename"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -763,10 +613,7 @@ facts = { name = "filename" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/update-files#id"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -778,10 +625,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/update-files#is-file-available"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -793,10 +637,7 @@ facts = { name = "isFileAvailable" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/update-files#is-file-manually-uploaded"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -808,10 +649,7 @@ facts = { name = "isFileManuallyUploaded" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/update-files#is-genesis"
-
-[record.facts]
-form = "flag"
-unstated = "unread"
+facts = { form = "flag", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -823,10 +661,7 @@ facts = { name = "isGenesis" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/update-files#md5"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"

@@ -315,8 +315,9 @@ pub mod application {
     /// Declarative API workload documents and their offline rehearsal.
     pub mod declared {
         pub use bigip_adaptor::codec::declared::{
-            Action, ApplicationRead, Applications, Blocker, Change, Check, Comparison, Doubt,
-            ObservedApplication, ObservedResource, Plan, PlanError, ResourceAction, Unconfirmed,
+            Action, ApplicationRead, Applications, Blocker, Change, Check, Comparison,
+            DeclaredView, Doubt, ObservedApplication, ObservedResource, Plan, PlanError,
+            ResourceAction, Unconfirmed, document_view,
         };
         #[cfg(not(target_family = "wasm"))]
         pub use bigip_adaptor::codec::declared::{Applied, ApplyError, Fault, Rehearsal};

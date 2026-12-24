@@ -1,0 +1,1882 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-types.py. Types and links for reading.
+
+[source]
+name = "types-wam"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab; F5's public tmsh reference of 21.1.0, https://docs.f5.com/cli/tmsh-reference/21.1.0/"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/ad-policy#ad-insertion-order"
+facts = { keywords = ["random", "sequential"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/ad-policy#ads"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/ad-policy#ads"
+facts = { name = "ads" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/ad-policy#ads/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/ad-policy#ads/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/ad-policy#ads/preroll"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/ad-policy#ads/preroll"
+facts = { name = "preroll" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/ad-policy#ads/url"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/ad-policy#ads/url"
+facts = { name = "url" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/application#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/application#collect-roi-statistics"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/application#hosts"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/application#hosts"
+facts = { name = "hosts" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/application#hosts/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/application#hosts/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/application#hosts/code"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/application#hosts/code"
+facts = { name = "code" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/application#hosts/subdomain-number-of-http"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/application#hosts/subdomain-number-of-http"
+facts = { name = "subdomainNumberOfHttp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/application#hosts/subdomain-number-of-https"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/application#hosts/subdomain-number-of-https"
+facts = { name = "subdomainNumberOfHttps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/application#hosts/subdomain-prefix"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/application#hosts/subdomain-prefix"
+facts = { name = "subdomainPrefix" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/application#info-header"
+facts = { keywords = ["none", "standard", "debug"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/application#multibox"
+facts = { keywords = ["disabled", "farm", "symmetric"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/application#perf-monitor"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/application#roi-report-collect-statistics"
+facts = { keywords = ["caching-bytes-saved", "client-ibred-links", "compression-bytes-saved", "icc-refed-links", "inlined-links", "caching-requests-saved", "client-ibred-links-recd", "icc-inlined-links", "image-opt-bytes-saved", "minification-bytes-saved"], closed = true, form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/application#roi-report-email-addresses"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/application#roi-report-frequency"
+facts = { keywords = ["every-month", "every-week"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/application#send-metadata"
+facts = { keywords = ["never", "always", "uncompressed"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/domain/list#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/domain/list#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/domain/list#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/domain/list#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/domain/list#domains"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/domain/list#domains"
+facts = { name = "domains" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/object-type#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/object-type#compression"
+facts = { keywords = ["disabled", "policy-controlled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/object-type#extensions"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/object-type#extensions"
+facts = { name = "extensions" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/object-type#extensions/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/object-type#extensions/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/object-type#extensions/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/object-type#extensions/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/object-type#mime-types"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/object-type#mime-types"
+facts = { name = "mimeTypes" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/object-type#mime-types/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/object-type#mime-types/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/object-type#mime-types/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/object-type#mime-types/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/object-type#symmetric-compression"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy#code"
+facts = { form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#always-proxy"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#always-proxy"
+facts = { name = "alwaysProxy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#arg-alias"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#arg-alias"
+facts = { name = "argAlias" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#arg-direction"
+facts = { form = "text", keywords = ["left-to-right", "right-to-left"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#arg-direction"
+facts = { name = "argDirection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#arg-name"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#arg-name"
+facts = { name = "argName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#arg-ordinal"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#arg-ordinal"
+facts = { name = "argOrdinal" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-compression"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-compression"
+facts = { name = "assemblyCompression" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-compression-ows"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-compression-ows"
+facts = { name = "assemblyCompressionOws" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-concatenation"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-concatenation"
+facts = { name = "assemblyConcatenation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-concatenation-sets"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-concatenation-sets"
+facts = { name = "assemblyConcatenationSets" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-css-inlining"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-css-inlining"
+facts = { name = "assemblyCssInlining" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-css-inlining-urls"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-css-inlining-urls"
+facts = { name = "assemblyCssInliningUrls" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-css-reorder"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-css-reorder"
+facts = { name = "assemblyCssReorder" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-css-reorder-cache-size"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-css-reorder-cache-size"
+facts = { name = "assemblyCssReorderCacheSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-css-reorder-urls"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-css-reorder-urls"
+facts = { name = "assemblyCssReorderUrls" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-dns-prefetch"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-dns-prefetch"
+facts = { name = "assemblyDnsPrefetch" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-dns-prefetch-domain-lists"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-dns-prefetch-domain-lists"
+facts = { name = "assemblyDnsPrefetchDomainLists" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-dns-prefetch-https-automatic"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-dns-prefetch-https-automatic"
+facts = { name = "assemblyDnsPrefetchHttpsAutomatic" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-dns-prefetch-https-enable"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-dns-prefetch-https-enable"
+facts = { name = "assemblyDnsPrefetchHttpsEnable" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-ibr"
+facts = { form = "text", keywords = ["enable", "disable"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-ibr"
+facts = { name = "assemblyIbr" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-css-inlining-max-size"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-css-inlining-max-size"
+facts = { name = "assemblyIccCssInliningMaxSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-force"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-force"
+facts = { name = "assemblyIccForce" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-image-max-size"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-image-max-size"
+facts = { name = "assemblyIccImageMaxSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-js-inlining-max-size"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-js-inlining-max-size"
+facts = { name = "assemblyIccJsInliningMaxSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-max-num-urls"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-max-num-urls"
+facts = { name = "assemblyIccMaxNumUrls" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-min-client-expiry"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-icc-min-client-expiry"
+facts = { name = "assemblyIccMinClientExpiry" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-image-inlining"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-image-inlining"
+facts = { name = "assemblyImageInlining" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-image-inlining-max-size"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-image-inlining-max-size"
+facts = { name = "assemblyImageInliningMaxSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-image-inlining-urls"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-image-inlining-urls"
+facts = { name = "assemblyImageInliningUrls" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-intelligent-client-cache"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-intelligent-client-cache"
+facts = { name = "assemblyIntelligentClientCache" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-js-inlining"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-js-inlining"
+facts = { name = "assemblyJsInlining" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-js-inlining-urls"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-js-inlining-urls"
+facts = { name = "assemblyJsInliningUrls" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-js-reorder"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-js-reorder"
+facts = { name = "assemblyJsReorder" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-js-reorder-cache-size"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-js-reorder-cache-size"
+facts = { name = "assemblyJsReorderCacheSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-js-reorder-urls"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-js-reorder-urls"
+facts = { name = "assemblyJsReorderUrls" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-minification"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-minification"
+facts = { name = "assemblyMinification" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-multiconnect"
+facts = { form = "text", keywords = ["enable", "disable"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-multiconnect"
+facts = { name = "assemblyMulticonnect" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-on-proxies"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-on-proxies"
+facts = { name = "assemblyOnProxies" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#assembly-pdf-linearization"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#assembly-pdf-linearization"
+facts = { name = "assemblyPdfLinearization" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#cache-complete-only"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#cache-complete-only"
+facts = { name = "cacheCompleteOnly" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#cache-first-hit"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#cache-first-hit"
+facts = { name = "cacheFirstHit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#cache-mode"
+facts = { form = "text", keywords = ["memory-and-disk", "memory-only"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#cache-mode"
+facts = { name = "cacheMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#cache-priority"
+facts = { form = "text", keywords = ["low", "medium", "high"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#cache-priority"
+facts = { name = "cachePriority" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#cache-stand-in-period"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#cache-stand-in-period"
+facts = { name = "cacheStandInPeriod" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#code"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#code"
+facts = { name = "code" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#coherency"
+facts = { form = "text", keywords = ["blade", "cluster"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#coherency"
+facts = { name = "coherency" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#defaults-from"
+facts = { form = "link", to = ["wam/policy/nodes"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#factor"
+facts = { form = "text", keywords = ["preserve", "1x1", "2x1", "1x2", "2x2"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#factor"
+facts = { name = "factor" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#jpeg-progressive-encoding"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#jpeg-progressive-encoding"
+facts = { name = "jpegProgressiveEncoding" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#jpeg-quality"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#jpeg-quality"
+facts = { name = "jpegQuality" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#jpeg-quality-is-relative"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#jpeg-quality-is-relative"
+facts = { name = "jpegQualityIsRelative" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#jpeg-strip-exif"
+facts = { form = "text", keywords = ["no", "yes", "if-safe", "make-safe"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#jpeg-strip-exif"
+facts = { name = "jpegStripExif" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#jpeg-strip-keeps-copyright"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#jpeg-strip-keeps-copyright"
+facts = { name = "jpegStripKeepsCopyright" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#jpegxr-quality"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#jpegxr-quality"
+facts = { name = "jpegxrQuality" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-cache-control-extensions"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-cache-control-extensions"
+facts = { name = "lifetimeCacheControlExtensions" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-cache-max-age"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-cache-max-age"
+facts = { name = "lifetimeCacheMaxAge" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-honor-ows"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-honor-ows"
+facts = { name = "lifetimeHonorOws" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-honor-ows-values"
+facts = { form = "list", keywords = ["all-values", "no-cache", "no-store", "no-transform", "max-age", "must-revalidate", "private", "proxy-revalidate", "s-maxage"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-honor-ows-values"
+facts = { name = "lifetimeHonorOwsValues" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-honor-request"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-honor-request"
+facts = { name = "lifetimeHonorRequest" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-honor-request-values"
+facts = { form = "list", keywords = ["all-values", "no-cache", "no-store", "no-transform", "max-age", "max-stale", "min-fresh"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-honor-request-values"
+facts = { name = "lifetimeHonorRequestValues" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-http-heuristic"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-http-heuristic"
+facts = { name = "lifetimeHttpHeuristic" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-insert-no-cache"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-insert-no-cache"
+facts = { name = "lifetimeInsertNoCache" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-preserve-response"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-preserve-response"
+facts = { name = "lifetimePreserveResponse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-preserve-response-values"
+facts = { form = "list", keywords = ["all-values", "no-cache", "no-store", "no-transform", "max-age", "must-revalidate", "private", "proxy-revalidate", "s-maxage", "custom-extension"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-preserve-response-values"
+facts = { name = "lifetimePreserveResponseValues" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-response-max-age"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-response-max-age"
+facts = { name = "lifetimeResponseMaxAge" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-response-s-maxage"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-response-s-maxage"
+facts = { name = "lifetimeResponseSMaxage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-stand-in-codes"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-stand-in-codes"
+facts = { name = "lifetimeStandInCodes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#lifetime-use-heuristic"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#lifetime-use-heuristic"
+facts = { name = "lifetimeUseHeuristic" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#none"
+facts = { form = "text", keywords = ["proxy", "proxy-override"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#none"
+facts = { name = "none" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#object-max-size"
+facts = { form = "integer", keywords = ["from-profile"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#object-max-size"
+facts = { name = "objectMaxSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#object-min-size"
+facts = { form = "integer", keywords = ["from-profile"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#object-min-size"
+facts = { name = "objectMinSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#optimize-for-client"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#optimize-for-client"
+facts = { name = "optimizeForClient" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#optimize-image"
+facts = { form = "text", keywords = ["none", "to-jpeg", "to-gif", "to-png", "to-tiff"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#optimize-image"
+facts = { name = "optimizeImage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#options"
+facts = { form = "list", keywords = ["hidden", "nodelete", "nowrite"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#options"
+facts = { name = "options" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#order"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#order"
+facts = { name = "order" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#png-256-colors"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#png-256-colors"
+facts = { name = "png256Colors" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#request-queueing"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#request-queueing"
+facts = { name = "requestQueueing" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#response-codes-cached"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#response-codes-cached"
+facts = { name = "responseCodesCached" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#value-case-sensitive"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#value-case-sensitive"
+facts = { name = "valueCaseSensitive" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes#values"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes#values"
+facts = { name = "values" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes#values/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes#values/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes#values/can-be-empty"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes#values/can-be-empty"
+facts = { name = "canBeEmpty" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes#values/can-be-missing"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes#values/can-be-missing"
+facts = { name = "canBeMissing" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes#values/invert-match"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes#values/invert-match"
+facts = { name = "invertMatch" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#video-acceleration-ad-policy"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#video-acceleration-ad-policy"
+facts = { name = "videoAccelerationAdPolicy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#video-optimization-ad-frequency"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#video-optimization-ad-frequency"
+facts = { name = "videoOptimizationAdFrequency" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#video-optimization-fast-start"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#video-optimization-fast-start"
+facts = { name = "videoOptimizationFastStart" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#video-optimization-insert-ad"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#video-optimization-insert-ad"
+facts = { name = "videoOptimizationInsertAd" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#video-optimization-max-bitrate"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#video-optimization-max-bitrate"
+facts = { name = "videoOptimizationMaxBitrate" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#video-optimization-preroll-ad"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#video-optimization-preroll-ad"
+facts = { name = "videoOptimizationPrerollAd" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#viewstate-cache"
+facts = { form = "text", keywords = ["yes", "no"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#viewstate-cache"
+facts = { name = "viewstateCache" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#viewstate-cache-size"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#viewstate-cache-size"
+facts = { name = "viewstateCacheSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#viewstate-tag"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#viewstate-tag"
+facts = { name = "viewstateTag" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#webp-quality"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#webp-quality"
+facts = { name = "webpQuality" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/invalidations#active"
+facts = { keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/invalidations#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/invalidations#broadcast"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/invalidations/cache-content#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/invalidations/cache-content#arg-direction"
+facts = { keywords = ["left-to-right", "right-to-left"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/invalidations/cache-content#request-data-direction"
+facts = { keywords = ["left-to-right", "right-to-left"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/invalidations/cache-content#request-data-type"
+facts = { keywords = ["host", "path", "extension", "method", "query-param", "unnamed-query-param", "path-segment", "cookie", "user-agent", "referrer", "protocol", "header", "client-ip"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/invalidations/cache-content#value-case-sensitive"
+facts = { keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/invalidations/cache-content#values"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/invalidations/cache-content#values"
+facts = { name = "values" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/invalidations/cache-content#values/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/invalidations/cache-content#values/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/invalidations/cache-content#values/can-be-empty"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/invalidations/cache-content#values/can-be-empty"
+facts = { name = "canBeEmpty" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/invalidations/cache-content#values/can-be-missing"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/invalidations/cache-content#values/can-be-missing"
+facts = { name = "canBeMissing" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/invalidations/cache-content#values/invert-match"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/invalidations/cache-content#values/invert-match"
+facts = { name = "invertMatch" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/invalidations/request#values/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/invalidations/request#values/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/matching#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/matching#arg-direction"
+facts = { keywords = ["left-to-right", "right-to-left"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/matching#value-case-sensitive"
+facts = { keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/matching#values"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/matching#values"
+facts = { name = "values" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/matching#values/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/matching#values/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/matching#values/can-be-empty"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/matching#values/can-be-empty"
+facts = { name = "canBeEmpty" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/matching#values/can-be-missing"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/matching#values/can-be-missing"
+facts = { name = "canBeMissing" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/matching#values/invert-match"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/matching#values/invert-match"
+facts = { name = "invertMatch" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/proxy#values/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/proxy#values/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/proxy-override#values/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/proxy-override#values/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/substitutions#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/substitutions#dst-direction"
+facts = { keywords = ["left-to-right", "right-to-left"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/substitutions#dst-type"
+facts = { keywords = ["query-param", "unnamed-query-param", "path-segment"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/substitutions#dst-urls"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/substitutions#src-direction"
+facts = { keywords = ["left-to-right", "right-to-left"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/substitutions#src-type"
+facts = { keywords = ["randomizer", "request-url", "query-param", "unnamed-query-param", "path-segment"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/substitutions#src-url"
+facts = { keywords = ["absolute", "relative"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/variation#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/variation#arg-all"
+facts = { keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/variation#arg-ambiguous-as-unnamed"
+facts = { keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/variation#arg-direction"
+facts = { keywords = ["left-to-right", "right-to-left"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/variation#value-case-sensitive"
+facts = { keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/variation#values"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/variation#values"
+facts = { name = "values" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/variation#values/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/variation#values/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/variation#values/cache-as"
+facts = { form = "text", keywords = ["same", "different"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/variation#values/cache-as"
+facts = { name = "cacheAs" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/variation#values/can-be-empty"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/variation#values/can-be-empty"
+facts = { name = "canBeEmpty" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/variation#values/can-be-missing"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/variation#values/can-be-missing"
+facts = { name = "canBeMissing" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/variation#values/invert-match"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/variation#values/invert-match"
+facts = { name = "invertMatch" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/variation#values/match-all"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/variation#values/match-all"
+facts = { name = "matchAll" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/resource/concat-set#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/resource/concat-set#type"
+facts = { keywords = ["css", "js"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/resource/domain-list#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/resource/domain-list#domains"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/resource/url#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/resource/url#type"
+facts = { keywords = ["css", "js"] }

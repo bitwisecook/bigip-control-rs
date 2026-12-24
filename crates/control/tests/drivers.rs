@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use bigip_control::blocking::{self, Driver, Drivers, Providers};
+use bigip_control::blocking::{self, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -32,15 +32,15 @@ fn resolver() -> Arc<dyn bigip_control::secret::SecretResolver> {
     })
 }
 
-fn open(drivers: Drivers) -> Result<blocking::Adaptor, Error> {
+fn open(drivers: Driver) -> Result<blocking::Adaptor, Error> {
     blocking::Adaptor::open(
         [("east-a", drivers)],
         Providers::in_memory().secrets(resolver()),
     )
 }
 
-fn tmsh_then_rest(device: &Device) -> Drivers {
-    Drivers::from([
+fn tmsh_then_rest(device: &Device) -> Driver {
+    Driver::from([
         Driver::from(TmshDriver::new(Connection::tmsh(device.clone()))),
         Driver::from(RestDriver::new(Connection::exchange(device.clone()))),
     ])
@@ -105,7 +105,7 @@ fn a_change_that_one_driver_carries_whole_stays_one_switch() -> Result<(), Error
 #[test]
 fn a_change_that_the_first_driver_carries_stays_in_one_group() -> Result<(), Error> {
     let device = device();
-    let adaptor = open(Drivers::from([
+    let adaptor = open(Driver::from([
         Driver::from(RestDriver::new(Connection::exchange(device.clone()))),
         Driver::from(TmshDriver::new(Connection::tmsh(device.clone()))),
     ]))?;
@@ -134,7 +134,7 @@ fn a_change_that_the_first_driver_carries_stays_in_one_group() -> Result<(), Err
 #[test]
 fn a_read_uses_the_next_driver_only_after_not_sent() -> Result<(), Error> {
     let device = device();
-    let adaptor = open(Drivers::from([
+    let adaptor = open(Driver::from([
         Driver::from(RestDriver::new(Connection::exchange(device.clone()))),
         Driver::from(TmshDriver::new(Connection::tmsh(device.clone()))),
     ]))?;
@@ -159,7 +159,7 @@ fn a_read_uses_the_next_driver_only_after_not_sent() -> Result<(), Error> {
 
     // A reply that may have come is not `NotSent`: no fallback.
     let device = self::device();
-    let adaptor = open(Drivers::from([
+    let adaptor = open(Driver::from([
         Driver::from(RestDriver::new(Connection::exchange(device.clone()))),
         Driver::from(TmshDriver::new(Connection::tmsh(device.clone()))),
     ]))?;

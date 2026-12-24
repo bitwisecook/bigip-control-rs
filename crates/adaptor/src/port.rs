@@ -356,6 +356,10 @@ pub struct Unit {
     pub key: ObjectRef,
     /// The opaque route, such as `route:ltm-pool-member:1`.
     pub route: String,
+    /// The name of the driver that carries it, among the drivers of the device.
+    /// The journal keeps it, so a recovery asks the same driver. `None` in a
+    /// journal of an older version: the first driver that knows the route.
+    pub driver: Option<String>,
     /// The guarantee.
     pub guarantee: Guarantee,
     /// The revision of the baseline.
@@ -645,7 +649,7 @@ impl Unit {
     /// The stored form, for the journal. It is lossless.
     #[must_use]
     pub fn to_json(&self) -> Json {
-        json!({
+        let mut unit = json!({
             "key": key_json(&self.key), "route": self.route, "guarantee": self.guarantee.as_str(),
             "baseline": self.baseline, "baseline_digest": self.baseline_digest, "fence": self.fence,
             "guard": self.guard.iter().map(Step::to_json).collect::<Vec<_>>(),
@@ -655,7 +659,20 @@ impl Unit {
             "expect": self.expect.iter().map(Expect::to_json).collect::<Vec<_>>(),
             "needs": self.needs.iter().map(|n| json!([n.kind, n.operation, n.route])).collect::<Vec<_>>(),
             "operations": self.operations.iter().map(operation_json).collect::<Vec<_>>(),
-        })
+        });
+        if let Some(driver) = &self.driver {
+            unit["driver"] = json!(driver);
+        }
+        unit
+    }
+
+    /// Names the driver of the unit and of each unit that it joins, where no
+    /// driver has a name yet.
+    pub(crate) fn carried_by(&mut self, name: &str) {
+        self.driver.get_or_insert_with(|| name.to_owned());
+        for unit in &mut self.joined {
+            unit.carried_by(name);
+        }
     }
 
     /// Reads the stored form.
@@ -678,6 +695,7 @@ impl Unit {
         Some(Self {
             key: json_key(&value["key"])?,
             route: text(&value["route"])?,
+            driver: text(&value["driver"]),
             guarantee: Guarantee::parse(value["guarantee"].as_str()),
             baseline: value["baseline"].as_u64(),
             baseline_digest: text(&value["baseline_digest"])?,
@@ -2184,6 +2202,22 @@ pub trait Transactions: Send + Sync {
         None
     }
 
+    /// The names of the drivers that it sends through, in order. Empty for a
+    /// codec, which has no name of its own.
+    fn drivers(&self) -> Vec<String> {
+        vec![]
+    }
+
+    /// True if it reaches the services of iControl REST, such as iApps LX.
+    fn engines(&self) -> bool {
+        false
+    }
+
+    /// True if it can send tmsh commands, also through one driver of a list.
+    fn shell(&self) -> bool {
+        self.tmsh()
+    }
+
     /// True when the units of this codec go in a tmsh `cli transaction`.
     fn tmsh(&self) -> bool {
         false
@@ -2490,6 +2524,7 @@ mod tests {
         let mut unit = Unit {
             key: ObjectRef::new("ltm/pool", "/P/checkout"),
             route: "r".into(),
+            driver: None,
             guarantee: Guarantee::AtomicFenced,
             baseline: None,
             baseline_digest: String::new(),
@@ -2652,6 +2687,7 @@ mod tests {
         let unit = |expect| Unit {
             key: pool.clone(),
             route: "r".into(),
+            driver: None,
             guarantee: Guarantee::AtomicFenced,
             baseline: None,
             baseline_digest: "d".into(),
@@ -2699,6 +2735,7 @@ mod tests {
         let unit = Unit {
             key: pool.clone(),
             route: "rest-transaction".into(),
+            driver: None,
             guarantee: Guarantee::AtomicFenced,
             baseline: Some(7),
             baseline_digest: "d".into(),

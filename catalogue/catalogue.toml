@@ -113,6 +113,14 @@ path = "types/cm.toml"
 form = "pack"
 
 [[input]]
+path = "types/gtm.toml"
+form = "pack"
+
+[[input]]
+path = "types/ilx.toml"
+form = "pack"
+
+[[input]]
 path = "types/live-update.toml"
 form = "pack"
 
@@ -121,7 +129,15 @@ path = "types/ltm.toml"
 form = "pack"
 
 [[input]]
+path = "types/mgmt.toml"
+form = "pack"
+
+[[input]]
 path = "types/net.toml"
+form = "pack"
+
+[[input]]
+path = "types/pem.toml"
 form = "pack"
 
 [[input]]
@@ -134,6 +150,14 @@ form = "pack"
 
 [[input]]
 path = "types/sys.toml"
+form = "pack"
+
+[[input]]
+path = "types/vcmp.toml"
+form = "pack"
+
+[[input]]
+path = "types/wam.toml"
 form = "pack"
 
 [[input]]

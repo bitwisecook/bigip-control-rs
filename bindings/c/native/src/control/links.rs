@@ -12,7 +12,7 @@ use crate::ffi::Out;
 
 use super::error::{ErrorHandle, ErrorOut, Outcome, borrowed, done, invalid, status, text};
 use super::key::{KeyHandle, key_of};
-use super::value::text_in;
+use super::value::{optional, text_in};
 use super::view::ViewHandle;
 
 struct LinkEntry {
@@ -53,16 +53,6 @@ pub(super) fn observed<'v>(
     let (view, key) = (view_of(view)?, key_of(key)?);
     let object = view.get(key).ok_or_else(|| not_loaded(key))?;
     object.observation().ok_or_else(|| not_loaded(key))
-}
-
-/// # Safety
-/// The value is NULL or a readable C string.
-unsafe fn optional<'a>(value: *const c_char, what: &str) -> Outcome<Option<&'a str>> {
-    if value.is_null() {
-        return Ok(None);
-    }
-    // SAFETY: the caller promises it.
-    unsafe { text_in(value, what) }.map(Some)
 }
 
 /// The links of a field of an object or a part, in the order of the device.

@@ -5,16 +5,17 @@
 
 use std::ffi::{CString, c_char};
 
-use bigip_control::{FieldState, Observation, Presence};
+use bigip_control::application::declared::document_view;
+use bigip_control::{FieldState, Observation, Presence, Problem};
 use bigip_control_protocol::model::ViewMessage;
 
 use crate::ffi::Out;
 
 use super::connection::encode;
-use super::error::{ErrorOut, borrowed, invalid, text, text_out};
+use super::error::{ErrorOut, borrowed, done, invalid, status, text, text_out};
 use super::key::KeyHandle;
 use super::preview::copy;
-use super::value::{CValue, OwnedValue, VALUE_TEXT, text_in};
+use super::value::{CValue, OwnedValue, VALUE_TEXT, optional, text_in};
 
 /// The state of a field.
 pub const FIELD_KNOWN: u32 = 0;
@@ -165,6 +166,8 @@ pub struct ViewHandle {
     authority: CString,
     observations: Vec<ObservationHandle>,
     differences: Vec<DifferenceHandle>,
+    /// The object of each resource, for a view of a document.
+    declared: Vec<Result<KeyHandle, Problem>>,
     /// The view itself, for a call that compares with it, such as an adoption.
     pub(super) view: bigip_control::View,
 }
@@ -187,6 +190,7 @@ impl ViewHandle {
                 .values()
                 .map(ObservationHandle::new)
                 .collect(),
+            declared: Vec::new(),
             view: view.clone(),
             refused: view.refused().keys().map(|k| text(&k.path())).collect(),
         }
@@ -203,6 +207,62 @@ pub extern "C" fn bigip_view_refused_count(view: Option<&ViewHandle>) -> usize {
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_view_refused_at(view: Option<&ViewHandle>, index: usize) -> *const c_char {
     borrowed(view.and_then(|view| view.refused.get(index)))
+}
+
+/// The view of a document of the Declarative API, without I/O.
+///
+/// # Safety
+/// The document is a readable C string, and so is the authority if it is not
+/// NULL.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_declared_view(
+    authority: *const c_char,
+    document: *const c_char,
+    out: Out<'_, Option<Box<ViewHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises readable strings.
+        let (authority, document) = unsafe {
+            (
+                optional(authority, "authority")?,
+                text_in(document, "document")?,
+            )
+        };
+        // The error of the parser can have a value of the document.
+        let document =
+            serde_json::from_str(document).map_err(|_| invalid("the document is not JSON"))?;
+        let found = document_view(authority.unwrap_or_default(), &document)?;
+        let declared = found.objects.into_iter();
+        Ok(ViewHandle {
+            declared: declared.map(|object| object.map(KeyHandle::new)).collect(),
+            ..ViewHandle::new(&found.view)
+        })
+    })
+}
+
+/// The object of a resource, by the index of the resource in its document.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_declared<'v>(
+    view: Option<&'v ViewHandle>,
+    index: usize,
+    out: Out<'_, Option<&'v KeyHandle>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let mut found = None;
+    let result = done(error, || {
+        let view = view.ok_or_else(|| invalid("missing view"))?;
+        let object = view
+            .declared
+            .get(index)
+            .ok_or_else(|| invalid("the view has no resource with this index"))?;
+        found = Some(object.as_ref().map_err(Clone::clone)?);
+        Ok(())
+    });
+    if let Some(out) = out {
+        out.write(found);
+    }
+    result
 }
 
 /// Frees a view and everything that it lent. NULL is safe.

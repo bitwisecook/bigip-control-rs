@@ -15,7 +15,7 @@ use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions as _, 
 use bigip_adaptor::{Appliance, Bound, Writes};
 use bigip_control::baseline::license::{self, LicenseFile, LicenseStep, Running};
 use bigip_control::baseline::trust::{AddPeer, Authority};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers, Transaction};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers, Transaction};
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Problem};
@@ -351,7 +351,7 @@ impl Lab {
 
     fn device(&self) -> Device {
         let driver = TmshDriver::new(Connection::tmsh(self.fixture.clone()));
-        Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory())
+        Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory())
             .unwrap()
             .device("edge")
             .unwrap()

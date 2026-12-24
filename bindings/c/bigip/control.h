@@ -497,6 +497,31 @@ bigip_result bigip_device_statistics(const bigip_device *device, const bigip_vie
 bigip_result bigip_device_statistics_tagged(const bigip_device *device, const bigip_view *view,
                                             const char *kind, const bigip_call *call,
                                             char **json, bigip_error **error);
+/**
+ * The view of a document of the Declarative API: each resource is an object of its native kind, with
+ * its types and its links. No I/O, and no device. The document does not have to be one that the
+ * device accepts.
+ *
+ * An object has its full name in the folder of the application. A short name of another object is
+ * opaque, because only the device can tell which object it finds. A field that the document does not
+ * give fails in bigip_view_check_field() with `bigip.view.not-provided`. A secret has no text.
+ * @param authority Name for the objects, or NULL.
+ * @param document JSON text of the document.
+ * @param view View. Free it with bigip_view_free().
+ * @param error Error if the text is not such a document. It has no value of the document.
+ */
+bigip_result bigip_declared_view(const char *authority, const char *document, bigip_view **view,
+                                 bigip_error **error);
+/**
+ * The object of a resource, in a view from bigip_declared_view(). It fails for a resource that is no
+ * object, such as one with an unknown kind, and for an index after the last resource.
+ * @param view View of the document.
+ * @param index Index of the resource in `resources` of the document.
+ * @param key Object, lent until the view is freed.
+ * @param error Error if the call fails.
+ */
+bigip_result bigip_view_declared(const bigip_view *view, size_t index, const bigip_key **key,
+                                 bigip_error **error);
 void bigip_view_free(bigip_view *view);
 const char *bigip_view_authority(const bigip_view *view);
 size_t bigip_view_count(const bigip_view *view);
