@@ -530,7 +530,11 @@ impl Device {
     pub fn protect_virtual(&self, name: &str, policy: &str) {
         let mut state = self.state();
         let profiles = state.virtuals.entry(name.into()).or_default();
-        profiles.push("/Common/websecurity".into());
+        for needed in ["/Common/http", "/Common/websecurity"] {
+            if !profiles.iter().any(|one| one == needed) {
+                profiles.push(needed.into());
+            }
+        }
         let (partition, short) = policy[1..].split_once('/').expect("a full name");
         let item = json!({"name": short, "partition": partition, "fullPath": policy});
         let policies = json!({"link": "x", "isSubcollection": true, "items": [item]});
@@ -1843,7 +1847,11 @@ impl State {
                 });
                 reply(200, &json!({"items": items.collect::<Vec<_>>()}))
             }
-            Some((state, _)) => reply(200, &json!({"transId": id, "state": state})),
+            Some((state, commands)) => {
+                let open = state == "STARTED" && !commands.is_empty();
+                let state = if open { "UPDATING" } else { state };
+                reply(200, &json!({"transId": id, "state": state}))
+            }
             None => error(404, &format!("Transaction {id} not found")),
         }
     }

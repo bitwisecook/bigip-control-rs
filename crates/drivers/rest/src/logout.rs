@@ -94,7 +94,8 @@ impl Drop for Group {
 }
 
 fn settle(logouts: &[Receiver<()>]) {
-    if BACKGROUND.load(Ordering::Relaxed) {
+    // A browser has no clock here, and no logout either.
+    if logouts.is_empty() || BACKGROUND.load(Ordering::Relaxed) {
         return;
     }
     let end = Instant::now() + LIMIT;

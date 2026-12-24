@@ -1149,6 +1149,12 @@ facts = { class = "stale", advice = "refresh", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.inherited"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.irreversible"
 facts = { class = "unsupported", advice = "never", template = "" }
 

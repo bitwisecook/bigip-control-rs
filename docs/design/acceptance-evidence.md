@@ -3,8 +3,8 @@
 This matrix supports the [release checklist](../plan.md#acceptance-and-release)
 and the [design milestones](layers.md#milestones). It lists each case that a
 milestone names, the test that shows it, and the gap if there is none. The
-review of 2026-12-23 used control `b19f4bef`, `bigip-shared-object-v2` and
-`bigip-connections-v1.1`. The sections after the matrix keep earlier results
+review of 2026-12-24 used control `443981d4` (the tag `bigip-control-v2`),
+`bigip-shared-object-v5` and `bigip-connections-v1.1`. The sections after the matrix keep earlier results
 with their revisions.
 
 The states are:
@@ -22,11 +22,11 @@ The states are:
 | --- | --- | --- |
 | 1. Contracts | Fixtures complete | Each binding checks the version of the native ABI. |
 | 2. Vertical slice | Fixtures complete | The slice does not run in each installed package. |
-| 3. Operation breadth | Open | The install of a certificate has fixtures only (G5). Resets of counters, and a direct edit under a declaration have no live record (G6, G7). |
-| 4. Mixed-driver policy release | Open | The firewall-rule edit has fixtures only (G8, LAB-89). The staged release passes live in LAB-23, and LAB-79 checks the traffic on one guest. The pair is left for LAB-28. |
+| 3. Operation breadth | Partial | The live records are complete. No test commits a rename through a driver, or restores a device as a boundary for old baselines. |
+| 4. Mixed-driver policy release | Open | The staged release passes live in LAB-23, the firewall-rule edit in LAB-89, and the traffic on one guest in LAB-79. The pair is left for LAB-28. The firewall-rule edit has no test from a binding or an estate stage (G8). |
 | 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
-| 6. Installed languages | Open | Each package runs its own tests against its installed files (G10). Swift and Kotlin pass on Linux only (G11), and the hosted package matrix has not run. |
-| 7. Estate boundaries | Open | The exclusion of DNS is an input (G9). LAB-03 fails on `b19f4bef`, and LAB-92 repeats it. LAB-04 to LAB-06 have not run. |
+| 6. Installed languages | Open | Each package runs its own tests against its installed files (G10). Swift and Kotlin pass on Linux only (G11), and the hosted package matrix has not passed. |
+| 7. Estate boundaries | Open | The exclusion of DNS is an input (G9). LAB-03 to LAB-06 and LAB-92 pass. A change of another writer between the last read and the inverse is lost, which is a stated limit. |
 
 ## Milestone 1, contracts
 
@@ -65,15 +65,15 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | --- | --- | --- |
 | Read, list and compare | [load.rs](../../crates/adaptor/tests/load.rs) `a_device_that_changes_is_read_again`, `a_whole_archive_proves_what_is_missing` | Fixture |
 | Create, adopt, transfer and retire | [adopt.rs](../../crates/control/tests/adopt.rs) with the limit of a list of fields and the revert of a create under it, [creates.rs](../../crates/adaptor/tests/creates.rs), [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `retirement_rechecks_ownership_and_incoming_references_before_sweeping` | Partial. A claim can be given up and taken by another owner. A transfer in one step has no code |
-| Patch fields, keyed collections and ordered lists | [entries.rs](../../crates/execution/tests/entries.rs), [adaptor rest.rs](../../crates/adaptor/src/codec/rest.rs) `the_irules_of_a_virtual_server_are_replaced_and_cleared_in_order` | Fixture for pools and DNS. The raw forms pass live in LAB-64 to LAB-69, and pool members over REST in LAB-86. A new DNS server has fixtures, and LAB-81 repeats it. An ordered firewall rule: [firewall.rs](../../crates/execution/tests/firewall.rs) |
+| Patch fields, keyed collections and ordered lists | [entries.rs](../../crates/execution/tests/entries.rs), [adaptor rest.rs](../../crates/adaptor/src/codec/rest.rs) `the_irules_of_a_virtual_server_are_replaced_and_cleared_in_order` | Fixture for pools and DNS. The raw forms pass live in LAB-64 to LAB-69, and pool members over REST in LAB-86. A new DNS server passes live in LAB-81. An ordered firewall rule: [firewall.rs](../../crates/execution/tests/firewall.rs) |
 | Replace, move scope, rename, share a dependency | [draft_order](../../crates/control/tests/draft_order/main.rs) `a_rename_copies_or_moves`, `two_objects_cannot_share_an_address_even_briefly` | Partial. The tests cover the order of the plan. No test commits a rename through a driver |
 | Publish, apply or import a policy or source | [cycle_paths.rs](../../crates/execution/tests/cycle_paths.rs), [copies.rs](../../crates/execution/tests/copies.rs), [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live in LAB-22 and LAB-23 |
-| Install a certificate, a key or a data group file | [file_objects.rs](../../crates/control/tests/file_objects.rs) `a_new_certificate_goes_beside_the_old_one_and_a_profile_switches_to_it`, `a_data_group_takes_its_file_only_at_creation`, [device_files.rs](../../crates/control/tests/device_files.rs) for an upload | Fixture. **Gap G5**: no live record. An install needs an administrator with a shell. The entries in `cert-key-chain` of a client SSL profile have a fixture test ([options.rs](../../crates/execution/tests/options.rs) `the_certificates_of_a_profile_are_made_changed_and_given_back`). The RSA entry also follows `cert` and `key` (LAB-94), so a preview refuses a plan that gives both |
+| Install a certificate, a key or a data group file | [file_objects.rs](../../crates/control/tests/file_objects.rs) `a_new_certificate_goes_beside_the_old_one_and_a_profile_switches_to_it`, `a_data_group_takes_its_file_only_at_creation`, [device_files.rs](../../crates/control/tests/device_files.rs) for an upload | Fixture. Live in LAB-94. BIG-IP refuses another file for a data group that exists, so the preview refuses it too. An install needs an administrator with a shell. The entries in `cert-key-chain` of a client SSL profile have a fixture test ([options.rs](../../crates/execution/tests/options.rs) `the_certificates_of_a_profile_are_made_changed_and_given_back`). The RSA entry also follows `cert` and `key` (LAB-94), so a preview refuses a plan that gives both |
 | Live traffic and controls | [slice.rs](../../crates/execution/tests/slice.rs) `an_operator_disable_after_admission_is_kept_by_a_new_attempt`, [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `estate_withdraws_publication_and_waits_for_drain_before_restoring_sites` | Fixture |
-| Save, sync, fail over or restore | [config_sync.rs](../../crates/execution/tests/config_sync.rs), [traffic.rs](../../crates/control/tests/traffic.rs), [device_ha.rs](../../crates/control/tests/device_ha.rs) | Partial. A restore as a boundary for old baselines has no test. Saves of a partition are open in LAB-18, failover passes in LAB-70 on `7d65b683` |
-| Run a task, make a snapshot, reset counters | [device_files.rs](../../crates/control/tests/device_files.rs) `encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save`, [extensions.rs](../../crates/control/tests/extensions.rs) | Partial. A reset of counters: [device_counters.rs](../../crates/control/tests/device_counters.rs). **Gap G6** for a live record |
+| Save, sync, fail over or restore | [config_sync.rs](../../crates/execution/tests/config_sync.rs), [traffic.rs](../../crates/control/tests/traffic.rs), [device_ha.rs](../../crates/control/tests/device_ha.rs) | Partial. A restore as a boundary for old baselines has no test. Saves of a partition pass in LAB-18, and failover in LAB-70 on `7d65b683` |
+| Run a task, make a snapshot, reset counters | [device_files.rs](../../crates/control/tests/device_files.rs) `encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save`, [extensions.rs](../../crates/control/tests/extensions.rs) | Fixture. A reset of counters: [device_counters.rs](../../crates/control/tests/device_counters.rs), live in LAB-90 |
 | Deploy a declaration | [declared_workload.rs](../../crates/control/tests/declared_workload.rs) | Fixture. Live in LAB-50 and LAB-51 |
-| A direct edit that overlaps a declaration | [iapps.rs](../../crates/control/tests/iapps.rs) `ordinary_native_edits_respect_the_engine_ownership_marker` covers an iApp and an object that exists | **Gap G7** for the Declarative API, and for a new object in the folder of an application |
+| A direct edit that overlaps a declaration | [iapps.rs](../../crates/control/tests/iapps.rs) `ordinary_native_edits_respect_the_engine_ownership_marker` covers an iApp and an object that exists | Fixture. Live in LAB-80 for the Declarative API and a classic iApp, also for a new object in the folder of an application |
 | Reserve or release an external resource | [allocation.rs](../../crates/execution/tests/allocation.rs), [control allocation.rs](../../crates/control/tests/allocation.rs), and from Python in [test_extension.py](../../bindings/python/tests/estate/test_extension.py) | Fixture |
 | A mixed-driver path that qualifies, and one that is refused | [ordered.rs](../../crates/execution/tests/ordered.rs) | Fixture. Live in LAB-24 |
 
@@ -83,9 +83,9 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | --- | --- | --- |
 | An LTM draft, a WAF copy and an Access copy in one prepare, switch and finish | [copies.rs](../../crates/execution/tests/copies.rs), [switch.rs](../../crates/execution/tests/switch.rs), [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live in LAB-23 |
 | Foreign edit, a lost start of a task, an incomplete readback | [cycle_runs.rs](../../crates/execution/tests/cycle_runs.rs) `a_change_of_another_writer_that_waits_for_an_apply_refuses_the_plan`, [waf_runs.rs](../../crates/execution/tests/waf_runs.rs) | Fixture. Live in LAB-23, and in LAB-20 for the tasks |
-| Qualified revert | [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live for the WAF inverse in LAB-22 |
+| Qualified revert | [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs), also `a_stage_of_two_devices_changes_both_policies_or_switches_the_first_one_back` | Fixture. Live for the WAF inverse in LAB-22 |
 | The population that serves | HTTP reached the changed workload after a ConfigSync, in `estate-traffic-live-2026-12-21.txt`. In LAB-79 a client sent traffic through an Access profile and a WAF policy during a switch and a revert | Partial. LAB-79 used one standalone guest on `7d65b683`. The switch ended each open Access session (LAB-93). The pair and the release revision go to [LAB-28](#lab-28) |
-| The source of a firewall rule, from Rust, a binding and an estate stage, in automatic and on-demand mode | [firewall.rs](../../crates/execution/tests/firewall.rs) covers Rust in both modes | Fixture. No binding, estate stage or live record. **Gap G8** |
+| The source of a firewall rule, from Rust, a binding and an estate stage, in automatic and on-demand mode | [firewall.rs](../../crates/execution/tests/firewall.rs) covers Rust in both modes | Fixture. Live in LAB-89 in both modes, over REST and tmsh. **Gap G8**: no test from a binding or an estate stage |
 
 ## Milestone 5, customer estate extension
 
@@ -115,7 +115,7 @@ The table shows what the package helper proves for each installed package.
 | Retry classes of a partial batch | [test_errors.py](../../bindings/tests/test_errors.py) checks each item, and [test_error_matrix.py](../../bindings/tests/test_error_matrix.py) gives 22 faults of an exchange to each language | Closed. A failure before the send, and the tmsh, WAF and access routes, are in Rust only |
 | Refusal of a wrong link | [Python](../../bindings/python/tests/model/test_kinds.py), [JavaScript](../../bindings/js/test/model/kinds.test.mjs) and [Ruby](../../bindings/ruby/test/model/kinds_test.rb) refuse an object or a key of a wrong kind. C, C++, Java and Tcl take a name only. The typed objects of Go have no test that the compiler refuses one | Closed in the source tree, except for the Go compiler test |
 | Swift and Kotlin | `swift_package` and `kotlin_package` in [package-bindings.py](../../tools/package-bindings.py) | Linux x86-64 only. **Gap G11** for macOS and arm64 |
-| Hosted package matrix | The `packages` job runs only for a tag or by hand. No run by hand is recorded | Open. Start it for the release candidate |
+| Hosted package matrix | The `packages` job runs only for a tag or by hand. See the [hosted results](#hosted-results) | Open |
 
 ## Milestone 7, estate boundaries
 
@@ -123,9 +123,9 @@ The table shows what the package helper proves for each installed package.
 | --- | --- | --- |
 | A new coordinator before and after the decision | [control slice.rs](../../crates/control/tests/slice.rs) `a_coordinator_that_stops_before_the_decision_leaves_a_run_that_recovery_aborts` and the case after it | Fixture. Live in `estate-restart-before-live-2026-12-21.txt` |
 | A group that needs evidence of sync | [traffic.rs](../../crates/control/tests/traffic.rs), with the [recovery matrix](estate-recovery-matrix.md) | Fixture, with the overlay below. Live in `estate-group-revert-live-2026-12-21.txt` |
-| A compensation that keeps unresolved dependencies | [traffic.rs](../../crates/control/tests/traffic.rs) `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` | Fixture, with the overlay. LAB-05 has not run |
-| Independent peers | [control slice.rs](../../crates/control/tests/slice.rs) `a_refusal_after_the_decision_switches_back_the_participants_that_switched` | Fixture. LAB-03 fails: a group revert can overwrite an outside change that comes about one second before the inverse. LAB-92 repeats it. LAB-04 has not run |
-| A delegated DNS and the cohort that serves | [traffic.rs](../../crates/control/tests/traffic.rs) `the_switch_of_the_wide_ip_moves_the_traffic_after_every_device` | Fixture. LAB-06 has not run |
+| A compensation that keeps unresolved dependencies | [traffic.rs](../../crates/control/tests/traffic.rs) `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` | Fixture, with the overlay. Live in LAB-05. If one inverse fails, the SDK stops there, and the error names each device that was not switched back |
+| Independent peers | [control slice.rs](../../crates/control/tests/slice.rs) `a_refusal_after_the_decision_switches_back_the_participants_that_switched` | Fixture. Live in LAB-03, LAB-04 and LAB-92. A group revert stops when another writer changed the object before the last read. A change after that read is lost |
+| A delegated DNS and the cohort that serves | [traffic.rs](../../crates/control/tests/traffic.rs) `the_switch_of_the_wide_ip_moves_the_traffic_after_every_device` | Fixture. Live in LAB-06, with private records |
 | A release strategy of the customer, and an operation provider | [application.rs](../../crates/orchestrator/tests/estate/application.rs) `a_strategy_of_the_user_moves_and_restores_traffic_as_a_built_in_one`, `a_stage_of_a_strategy_is_checked_before_it_can_run`, and [release.rs](../../crates/control/tests/release.rs) `a_stage_needs_each_peer_and_only_the_declared_objects` | Fixture, also from Python in [test_traffic.py](../../bindings/python/tests/estate/test_traffic.py) |
 | One service through three estates | [release.rs](../../crates/control/tests/release.rs) runs the [same-service scenario](planning.md#prove-both-boundaries-with-one-service): `each_strategy_and_dispatch_moves_the_same_service`, `the_estate_and_a_direct_call_plan_the_same_change`, `a_delegated_folder_limits_the_control_and_a_wider_one_exposes_nothing`, `a_dns_that_cannot_tell_the_revisions_apart_is_not_a_control`, `a_new_process_resolves_the_stage_and_continues_from_its_record`, `the_service_borrows_the_policy_of_another_team_and_an_egress_path` | Fixture, also from Python in [test_traffic.py](../../bindings/python/tests/estate/test_traffic.py). The run from an installed wheel is open |
 | Bounded dispatch of work | [parallel.rs](../../crates/control/tests/parallel.rs) `a_stage_works_on_no_more_devices_than_its_limit` for the devices of a stage, and [gate.rs](../../crates/execution/src/gate.rs) `units_with_separate_keys_run_together_and_the_same_key_waits` for the writes on one device | Fixture |
@@ -141,10 +141,10 @@ manuals state.
 | G2 | Closed. A test delays a commit until its run was cleaned up. | None | Chunks 1 and 2b |
 | G3 | Closed. A test recovers a run in a new process. | None | Chunks 1 and 2b |
 | G4 | Closed. The customer extension is complete in Rust and Python, and its tests run from the installed wheel. An allocator in Python is sync, because the estate transaction has no async form. | None | 7b |
-| G5 | The install of a certificate, a key or a data group file, and the switch of its reference, have code and fixtures in Rust, and no live record. | LAB-94 | 3b |
-| G6 | The reset of counters has code and fixtures over tmsh, and no live record. REST has no route for it. | LAB-90 | Chunks 1 and 2b |
-| G7 | A direct edit of a declared object and a create in the folder of an application are refused. LAB-80 proves the edit and the marker of the folder. The create waits for a repeat. | LAB-80, the last part | 4b |
-| G8 | The firewall-rule edit has code and fixtures, and no live record. | LAB-89, with AFM provisioned | Chunks 1 and 2b |
+| G5 | Closed. The install of a certificate and a key, and the switch of a profile to them, pass in LAB-94. A data group takes its file only at creation, and the preview refuses another one. | None | 3b |
+| G6 | Closed. The reset of counters passes in LAB-90 over tmsh. REST has no route for it. | None | Chunks 1 and 2b |
+| G7 | Closed. A direct edit of a declared object and a create in the folder of an application are refused. LAB-80 proves both. | None | 4b |
+| G8 | The firewall-rule edit passes in LAB-89. No test makes it from a binding or an estate stage. | One fixture for each | Chunks 1 and 2b |
 | G9 | The exclusion of DNS is an input that nothing derives from the addresses. The tests of the strategy run from the installed wheel. | A decision | 7b |
 | G10 | Closed. The installed packages run the tests of lifecycle, secrets, limits, cancellation, endpoints and links, and the fault table of an exchange with the retry class of each item. For Swift and Kotlin see G11. | None | Chunk 5, 7b |
 | G11 | The packages of Swift and Kotlin run their tests, the fault table and the old-library check on Linux x86-64. The steward ran Kotlin again. The Swift result is from the worker only. macOS and arm64 have not run. | The hosted package jobs, which now need `kotlinc` and `swift` on each runner | 7b |
@@ -154,7 +154,7 @@ manuals state.
 
 Some tests need a capability that no device has qualified. Cargo shows such a
 test as ignored, with the capability that it needs. Without an overlay this
-applies to 15 tests in [traffic.rs](../../crates/control/tests/traffic.rs), one in [onboarding.rs](../../crates/control/tests/onboarding.rs) and one in
+applies to 16 tests in [traffic.rs](../../crates/control/tests/traffic.rs), one in [onboarding.rs](../../crates/control/tests/onboarding.rs) and one in
 [slice.rs](../../crates/execution/tests/slice.rs). A few tests need an overlay without a capability, thus no single mode
 runs them all.
 
@@ -168,13 +168,24 @@ tools/test-overlay-fixtures.sh sync-only   # one mode
 
 | Mode | Capabilities | Passed | Ignored |
 | --- | --- | --- | --- |
-| None | None | 74 | 17 |
-| `sync-only` | The config sync push | 79 | 12 |
-| `hold` | And the deferred group switch and the deferred group inverse | 85 | 6 |
-| `full` | And the independent inverse and the DO deployment | 87 | 4 |
+| None | None | 88 | 18 |
+| `sync-only` | The config sync push | 93 | 13 |
+| `hold` | And the deferred group switch and the deferred group inverse | 100 | 6 |
+| `full` | And the independent inverse and the DO deployment | 102 | 4 |
 
 Each test is run in one mode or more. The counts are for `slice` of the
-executor, and for `traffic` and `onboarding`.
+executor and of the control crate, and for `traffic` and `onboarding`.
+
+## Checks of 2026-12-24
+
+These checks ran on `443981d4`, on Linux x86-64 with Rust 1.100.1.
+
+| Check | Result |
+| --- | --- |
+| Workspace tests, all features | 1,347 pass, 0 fail, 20 are ignored |
+| Clippy, format, `check-layers`, `check-errors`, `check-links` | Pass |
+| Source-tree tests of C, C++, Go, Java, JavaScript, Python, Ruby and Tcl 8.6 | Pass. Python skips 2 of 198. TypeScript, Kotlin, Swift and Tcl 9 did not run there |
+| Overlay fixtures, on `153655c3` | Pass in the three modes above |
 
 ## Checks of 2026-12-23
 
@@ -209,30 +220,55 @@ Ruby and Tcl 8.6 pass. Kotlin, Swift and Tcl 9 did not run there.
 
 ## LAB-28
 
-This is the last lab run. It uses the published release revisions, not a local
-build. Before it starts, the lab items of milestones 3, 4 and 7 must have a
-result, and the hosted workflows must pass on the release candidate.
+This is the last lab run. It uses the tag `bigip-control-v2` (`443981d4`) from a
+clean clone, with the public capability records only. A private record or a local
+patch makes the run invalid for this item.
 
-It needs the pair with ASM and APM, a test client and a test server. Record the
-revision, build, role, carrier, receipt and cleanup of each step.
+It needs lab1 and lab2 with LTM, ASM and APM, a test client and a test server.
+On 2026-12-23 lab2 had LTM only, so save the state of both guests, then provision
+the modules. Both licences have the Best Bundle and APM, as on lab3, which runs ASM.
+Provision lab2 first: it has 16 GB, and it already swaps 1.3 GB with LTM only. Go
+on when all daemons run and the swap stays level. If the pair cannot have both
+modules, stop and report it.
 
-1. Release one LTM policy, one WAF policy and one Access profile in one estate
-   transaction on the pair. Send traffic during the release. Record which member
-   served each request, and which policy it met.
-2. Fail over after the commit. Expect that the other member serves the new
-   policies.
-3. Refuse the second participant after the first one switched. Expect that the
-   compensation restores the first one, and that the traffic meets the old
-   policies.
-4. Stop the coordinator before the decision and after it. Recover each run in a
-   new process, with no second commit.
-5. Delete an object, make it again under an adoption with a list of fields, then
-   revert. Expect that the object goes away and that the adoption stays.
-6. Remove all test objects. Expect no open run, no fence and the first sync
-   state.
+Open lab1 and lab2 as two separate authorities, without a group reservation. This
+build has no public record for a deferred switch of a ConfigSync group, and a
+group switch takes one fenced unit only, so it cannot carry a WAF or an Access
+apply. Do not push a ConfigSync during the steps. `Changes Pending` is expected.
 
-Then run the installed package of each language one time against one guest: a
-read, one pool change, and its revert.
+Make the same objects on both guests in a scratch partition: a virtual server with
+an LTM policy, a WAF policy and an Access profile, and a floating address that the
+client uses. Record the build, role, carrier, receipt and audit log of each step.
+
+1. In one stage, change a rule of the LTM policy, one setting of the WAF policy
+   and one item of the Access policy on both guests. Send traffic during the
+   stage, with one open Access session. Record which guest served each request,
+   and which version of each policy it met. By default the WAF policy switches to
+   a copy, and the Access profile changes in place: the open session stays.
+2. Fail over. Expect that the other guest serves the new policies. A new login is
+   permitted, because the session is on the first guest. Fail back.
+3. Repeat step 1 with new values, the release policy `revert` and lab1 first. Name
+   the WAF policy that the LTM policy uses now, which is the copy of step 1. Let
+   lab2 refuse after lab1 switched, for example with a monitor that another writer
+   deletes after the prepare. Expect that lab1 goes back, and that its traffic
+   meets the policies from before the stage. On lab2 the WAF policy and the LTM
+   policy do not change. Its Access profile keeps the new item, because that
+   change goes into effect in place, before the switch. Record if the error names
+   it. Then set the item on lab2 back.
+4. Stop the coordinator before the decision, then repeat and stop it after the
+   decision. Recover each one in a new process. Expect no change in the first
+   case, all switches in the second case, and no second commit in the audit log.
+5. On one guest, adopt a pool with the list `load-balancing-mode`. Delete the pool
+   with tmsh. Make it again as the same owner with that field only, then revert.
+   Expect that the pool goes away and that `claims` still shows the adoption with
+   its list.
+6. Remove the test objects and the modules that were added. Expect no open run in
+   the journal, no fence on a guest, and the first HA and sync state.
+
+The packages cannot be built from the tag, because the version check of the bundle
+tool stops. When a hosted `packages` job has passed on a commit with the correction,
+use its packages, not a build of the lab. With each language that the lab host can run, read a pool, change the
+ratio of one member, and revert. Record the digest of each package.
 
 ## Hosted results
 

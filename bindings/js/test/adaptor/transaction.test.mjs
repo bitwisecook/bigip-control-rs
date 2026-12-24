@@ -19,9 +19,15 @@ test("a transaction commits and reverts", { skip }, async () => {
   setRatio(tx, pool, WEB1, 5);
   assert.throws(() => tx.set(pool, ["members", WEB1, "ratio"], null), { code: "bigip.c.argument" });
 
+  const unread = tx.preview();
+  assert.equal(unread.ready, false);
+  assert.deepEqual(unread.blockers, []);
+  assert.deepEqual(unread.requirements, [`ltm pool ${POOL}`]);
+
   await tx.load();
   const preview = tx.preview();
   assert.equal(preview.ready, true);
+  assert.deepEqual(preview.requirements, []);
   assert.equal(preview.changes.length, 1);
   const [change] = preview.changes;
   assert.equal(change.classification, "managed_change");

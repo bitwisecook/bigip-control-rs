@@ -19,6 +19,7 @@ pub mod iapps;
 pub mod iapps_lx;
 pub mod lifecycle;
 pub mod order;
+pub mod parents;
 pub mod parts;
 pub mod policy_text;
 pub mod rule_text;
@@ -502,6 +503,7 @@ pub fn plan_with(
     }
     parts::check_places(baselines, &mut planner.plan);
     parts::check_waf_rules(baselines, &mut planner.plan);
+    parts::check_web_security(baselines, &mut planner.plan);
     parts::check_servers(&mut planner.plan);
     planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan

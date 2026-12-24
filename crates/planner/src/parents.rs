@@ -1,0 +1,170 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The values that a profile or a monitor takes from its parent when a create
+//! leaves a field out (WB-092).
+
+use std::collections::BTreeMap;
+
+use bigip_call::secret::is_secret_field;
+use bigip_object::{FieldState, Form, ObjectRef, Observation, Origin, Schema, Value};
+
+use crate::parts;
+
+const PARENT: &str = "defaults-from";
+
+/// The parent of a profile or a monitor, if a read gave its full name.
+#[must_use]
+pub fn parent(object: &Observation) -> Option<ObjectRef> {
+    let name = text(&object.field(PARENT))?;
+    name.starts_with('/')
+        .then(|| ObjectRef::new(object.key.kind.as_str(), &name))
+}
+
+/// Whether the object has a parent, also one whose full name is not known.
+#[must_use]
+pub fn has_parent(object: &Observation) -> bool {
+    text(&object.field(PARENT)).is_some()
+}
+
+/// The value of a field as text. `none`, an empty list and a field that is not
+/// set are no value.
+fn text(state: &FieldState) -> Option<String> {
+    let text = match state {
+        FieldState::Known {
+            value: Value::List(items),
+            ..
+        } if items.is_empty() => return None,
+        FieldState::Known { value, .. } => value.to_string(),
+        FieldState::Opaque(text) => text.split_whitespace().collect::<Vec<_>>().join(" "),
+        _ => return None,
+    };
+    let is_empty =
+        matches!(&*text, "" | "none" | "[]") || text.starts_with('{') && text[1..].trim() == "}";
+    (!is_empty).then_some(text)
+}
+
+/// Whether a create leaves the field out because it has no own value.
+fn is_left_out(state: &FieldState) -> bool {
+    match state {
+        FieldState::Unread(_) => false,
+        FieldState::Known {
+            origin: Origin::Explicit,
+            ..
+        }
+        | FieldState::Opaque(_) => text(state).is_none(),
+        _ => true,
+    }
+}
+
+/// Whether a create of this object leaves out a field that a parent can have.
+#[must_use]
+pub fn can_inherit(child: &Observation, created: &BTreeMap<Box<str>, Value>) -> bool {
+    has_parent(child)
+        && child
+            .fields
+            .iter()
+            .any(|(name, state)| !created.contains_key(name) && is_left_out(state))
+}
+
+/// Each field that has another value after a create with these fields, and the
+/// value of the parent there. A secret field has no value here.
+#[must_use]
+pub fn inherited(
+    child: &Observation,
+    parent: &Observation,
+    created: &BTreeMap<Box<str>, Value>,
+    schema: Option<&Schema>,
+) -> Vec<(Box<str>, Option<String>)> {
+    let kind = &child.key.kind;
+    let known = schema.and_then(|schema| schema.get(kind));
+    let is_own = |name: &str, state: &FieldState| {
+        name != PARENT
+            && !name.ends_with("Reference")
+            && !created.contains_key(name)
+            && !parts::is_reported(kind, name, state)
+            && known
+                .and_then(|known| known.get(name))
+                .is_none_or(|field| !field.device && !matches!(field.form, Form::Parts(_)))
+    };
+    let fields = parent.fields.iter().filter_map(|(name, state)| {
+        let value = text(state)?;
+        // A source can leave out a field without a value.
+        let own = child.fields.get(name).unwrap_or(&FieldState::Unset);
+        (is_own(name, state) && is_left_out(own) && text(own).as_ref() != Some(&value))
+            .then(|| (name.clone(), (!is_secret_field(name)).then_some(value)))
+    });
+    fields.collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_object::Provenance;
+
+    use super::*;
+
+    fn profile(name: &str, fields: &[(&str, FieldState)]) -> Observation {
+        let provenance = Provenance {
+            source: "fixture".into(),
+            revision: Some(1),
+            complete: true,
+        };
+        let key = ObjectRef::new("ltm/profile/http", name);
+        let mut object = Observation::present("east", key, provenance);
+        for (name, state) in fields {
+            object.fields.insert((*name).into(), state.clone());
+        }
+        object
+    }
+
+    #[test]
+    fn only_a_field_without_an_own_value_takes_that_of_the_parent() {
+        let set = |text: &str| FieldState::explicit(text);
+        let default = |text: &str| FieldState::default_value(Value::from(text), "ltm-1");
+        let child = profile(
+            "/P/web",
+            &[
+                (PARENT, set("/P/base")),
+                ("fallback-host", FieldState::Unset),
+                ("header-erase", FieldState::Opaque("none".into())),
+                ("server-agent-name", set("own")),
+                ("lws-width", default("80")),
+                ("via-request", default("preserve")),
+            ],
+        );
+        let parent = profile(
+            "/P/base",
+            &[
+                (PARENT, set("/Common/http")),
+                ("fallback-host", set("http://a.example")),
+                ("header-erase", FieldState::Opaque("X-Old".into())),
+                ("header-insert", FieldState::Opaque("none".into())),
+                ("xff-alternative-names", FieldState::Opaque("{ }".into())),
+                (
+                    "encrypt-cookie-secret",
+                    FieldState::Opaque("<encrypted> 1".into()),
+                ),
+                ("server-agent-name", set("BigIP")),
+                ("lws-width", default("100")),
+                ("via-request", default("preserve")),
+            ],
+        );
+        assert_eq!(super::parent(&child).unwrap(), parent.key);
+        let created = BTreeMap::from([("server-agent-name".into(), "own".into())]);
+        assert!(can_inherit(&child, &created));
+        let found = inherited(&child, &parent, &created, None);
+        let found: Vec<_> = found.iter().map(|(n, v)| (&**n, v.as_deref())).collect();
+        assert_eq!(
+            found,
+            [
+                ("encrypt-cookie-secret", None),
+                ("fallback-host", Some("http://a.example")),
+                ("header-erase", Some("X-Old")),
+                ("lws-width", Some("100")),
+            ]
+        );
+        let with_none = BTreeMap::from([("fallback-host".into(), "none".into())]);
+        let left = inherited(&child, &parent, &with_none, None);
+        assert!(left.iter().all(|(name, _)| &**name != "fallback-host"));
+    }
+}

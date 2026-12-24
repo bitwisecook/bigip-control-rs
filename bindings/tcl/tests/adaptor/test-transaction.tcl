@@ -22,6 +22,12 @@ proc ::adaptor_test::a_transaction_commits_and_reverts {} {
         $tx set $key [list members $web1 ratio] 5
         refused {BIGIP INVALID bigip.tcl.argument} {$tx set $key [list members $web1 ratio] [::bigip::value null]}
 
+        set unread [$tx preview]
+        same [dict get $unread ready] 0 "ready before the load"
+        if {[string first "\"requirements\":\[\"ltm pool $pool\"\]" [dict get $unread json]] < 0} {
+            error "the preview has no requirements: [dict get $unread json]"
+        }
+
         $tx load
         set preview [$tx preview]
         same [dict get $preview ready] 1 ready
