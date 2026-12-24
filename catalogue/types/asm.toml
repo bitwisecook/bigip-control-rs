@@ -1,0 +1,3016 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-lab-types.py. Types and links for reading.
+
+[source]
+name = "types-asm"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/action-items#created-date-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/action-items#created-date-time"
+facts = { name = "createdDateTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/action-items#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/action-items#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/action-items#message"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/action-items#message"
+facts = { name = "message" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/action-items#severity"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/action-items#severity"
+facts = { name = "severity" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/action-items#type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/action-items#type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/advanced-settings#format"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/advanced-settings#format"
+facts = { name = "format" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/advanced-settings#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/advanced-settings#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/advanced-settings#is-user-defined"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/advanced-settings#is-user-defined"
+facts = { name = "isUserDefined" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/advanced-settings#max-value"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/advanced-settings#max-value"
+facts = { name = "maxValue" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/advanced-settings#min-value"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/advanced-settings#min-value"
+facts = { name = "minValue" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/advanced-settings#units"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/advanced-settings#units"
+facts = { name = "units" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/attack-types#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/attack-types#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/attack-types#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/attack-types#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/file-content-detection-formats#format-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/file-content-detection-formats#format-type"
+facts = { name = "formatType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/file-content-detection-formats#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/file-content-detection-formats#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/http-methods#default-act-as"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/http-methods#default-act-as"
+facts = { name = "defaultActAs" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/http-methods#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/http-methods#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/http-methods#is-user-defined"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/http-methods#is-user-defined"
+facts = { name = "isUserDefined" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/http-methods#method-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/http-methods#method-name"
+facts = { name = "methodName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/incident-types#display-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/incident-types#display-name"
+facts = { name = "displayName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/incident-types#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/incident-types#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/owasp/policy-score#error-message"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/owasp/policy-score#error-message"
+facts = { name = "errorMessage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/owasp/policy-score#last-update-micros"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/owasp/policy-score#last-update-micros"
+facts = { name = "lastUpdateMicros" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/owasp/policy-score#policy-id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/owasp/policy-score#policy-id"
+facts = { name = "policyId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/owasp/policy-score#policy-score"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/owasp/policy-score#policy-score"
+facts = { name = "policyScore" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/owasp/policy-score#signature-staging-enabled"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/owasp/policy-score#signature-staging-enabled"
+facts = { name = "signatureStagingEnabled" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/owasp/policy-setting#last-update-micros"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/owasp/policy-setting#last-update-micros"
+facts = { name = "lastUpdateMicros" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/owasp/policy-setting#policy-id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/owasp/policy-setting#policy-id"
+facts = { name = "policyId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#active"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#active"
+facts = { name = "active" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#application-language"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#application-language"
+facts = { name = "applicationLanguage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#case-insensitive"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#case-insensitive"
+facts = { name = "caseInsensitive" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#created-datetime"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#created-datetime"
+facts = { name = "createdDatetime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#creator-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#creator-name"
+facts = { name = "creatorName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#enable-passive-mode"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#enable-passive-mode"
+facts = { name = "enablePassiveMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#enforcement-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#enforcement-mode"
+facts = { name = "enforcementMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#has-parent"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#has-parent"
+facts = { name = "hasParent" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#is-modified"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#is-modified"
+facts = { name = "isModified" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#managed-by-bewaf"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#managed-by-bewaf"
+facts = { name = "managedByBewaf" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#modifier-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#modifier-name"
+facts = { name = "modifierName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#protocol-independent"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#protocol-independent"
+facts = { name = "protocolIndependent" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#version-datetime"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#version-datetime"
+facts = { name = "versionDatetime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#version-device-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#version-device-name"
+facts = { name = "versionDeviceName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#version-last-change"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#version-last-change"
+facts = { name = "versionLastChange" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policies#version-policy-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policies#version-policy-name"
+facts = { name = "versionPolicyName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy-building/disallowed-filetypes#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy-building/disallowed-filetypes#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy-templates#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy-templates#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy-templates#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy-templates#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy-templates#is-deprecated"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy-templates#is-deprecated"
+facts = { name = "isDeprecated" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy-templates#policy-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy-templates#policy-type"
+facts = { name = "policyType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy-templates#template-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy-templates#template-type"
+facts = { name = "templateType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy-templates#title"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy-templates#title"
+facts = { name = "title" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/refinements#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/refinements#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/refinements#examples"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/refinements#examples"
+facts = { name = "examples" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/refinements#group-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/refinements#group-name"
+facts = { name = "groupName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/refinements#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/refinements#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/refinements#title"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/refinements#title"
+facts = { name = "title" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/response-codes#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/response-codes#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sections#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sections#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sections#display-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sections#display-name"
+facts = { name = "displayName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sections#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sections#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sections#inheritance-exceptions"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sections#inheritance-exceptions"
+facts = { name = "inheritanceExceptions" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sections#is-inheritable"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sections#is-inheritable"
+facts = { name = "isInheritable" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sections#section-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sections#section-type"
+facts = { name = "sectionType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/server-technologies#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/server-technologies#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/server-technologies#has-deception-responses"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/server-technologies#has-deception-responses"
+facts = { name = "hasDeceptionResponses" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/server-technologies#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/server-technologies#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/server-technologies#is-learnable"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/server-technologies#is-learnable"
+facts = { name = "isLearnable" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/server-technologies#logo-file-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/server-technologies#logo-file-name"
+facts = { name = "logoFileName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/server-technologies#server-technology-display-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/server-technologies#server-technology-display-name"
+facts = { name = "serverTechnologyDisplayName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/server-technologies#server-technology-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/server-technologies#server-technology-name"
+facts = { name = "serverTechnologyName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#bot-sigs-added"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#bot-sigs-added"
+facts = { name = "botSigsAdded" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#bot-sigs-deleted"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#bot-sigs-deleted"
+facts = { name = "botSigsDeleted" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#bot-sigs-updated"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#bot-sigs-updated"
+facts = { name = "botSigsUpdated" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#is-user-defined"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#is-user-defined"
+facts = { name = "isUserDefined" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#load-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#load-time"
+facts = { name = "loadTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#readme"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#readme"
+facts = { name = "readme" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#server-technologies-added"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#server-technologies-added"
+facts = { name = "serverTechnologiesAdded" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#server-technologies-deleted"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#server-technologies-deleted"
+facts = { name = "serverTechnologiesDeleted" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#server-technologies-updated"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#server-technologies-updated"
+facts = { name = "serverTechnologiesUpdated" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#sigs-added"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#sigs-added"
+facts = { name = "sigsAdded" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#sigs-deleted"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#sigs-deleted"
+facts = { name = "sigsDeleted" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#sigs-total"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#sigs-total"
+facts = { name = "sigsTotal" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#sigs-updated"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#sigs-updated"
+facts = { name = "sigsUpdated" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#sigs-updated-major"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#sigs-updated-major"
+facts = { name = "sigsUpdatedMajor" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#sigs-updated-minor"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#sigs-updated-minor"
+facts = { name = "sigsUpdatedMinor" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#tag"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#tag"
+facts = { name = "tag" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-statuses#timestamp"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-statuses#timestamp"
+facts = { name = "timestamp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-system-groups#display-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-system-groups#display-name"
+facts = { name = "displayName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-system-groups#display-order"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-system-groups#display-order"
+facts = { name = "displayOrder" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-system-groups#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-system-groups#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-systems#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-systems#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/evasions#allow-microservice-override"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/evasions#allow-microservice-override"
+facts = { name = "allowMicroserviceOverride" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/evasions#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/evasions#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/evasions#examples"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/evasions#examples"
+facts = { name = "examples" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/evasions#full-description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/evasions#full-description"
+facts = { name = "fullDescription" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/evasions#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/evasions#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/evasions#risk"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/evasions#risk"
+facts = { name = "risk" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/http-protocols#allow-microservice-override"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/http-protocols#allow-microservice-override"
+facts = { name = "allowMicroserviceOverride" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/http-protocols#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/http-protocols#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/http-protocols#examples"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/http-protocols#examples"
+facts = { name = "examples" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/http-protocols#full-description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/http-protocols#full-description"
+facts = { name = "fullDescription" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/http-protocols#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/http-protocols#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/http-protocols#risk"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/http-protocols#risk"
+facts = { name = "risk" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/web-services-securities#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/web-services-securities#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/web-services-securities#examples"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/web-services-securities#examples"
+facts = { name = "examples" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/web-services-securities#full-description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/web-services-securities#full-description"
+facts = { name = "fullDescription" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/web-services-securities#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/web-services-securities#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/sub-violations/web-services-securities#risk"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/sub-violations/web-services-securities#risk"
+facts = { name = "risk" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/apply-policy#end-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/apply-policy#end-time"
+facts = { name = "endTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/apply-policy#execution-start-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/apply-policy#execution-start-time"
+facts = { name = "executionStartTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/apply-policy#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/apply-policy#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/apply-policy#start-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/apply-policy#start-time"
+facts = { name = "startTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/apply-policy#status"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/apply-policy#status"
+facts = { name = "status" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/bulk#end-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/bulk#end-time"
+facts = { name = "endTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/bulk#execution-start-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/bulk#execution-start-time"
+facts = { name = "executionStartTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/bulk#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/bulk#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/bulk#start-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/bulk#start-time"
+facts = { name = "startTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/bulk#status"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/bulk#status"
+facts = { name = "status" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/bulk#timeout-seconds"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/bulk#timeout-seconds"
+facts = { name = "timeoutSeconds" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/tasks/bulk#transaction"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/tasks/bulk#transaction"
+facts = { name = "transaction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/violations#allow-session-tracking"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/violations#allow-session-tracking"
+facts = { name = "allowSessionTracking" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/violations#allow-violation-access"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/violations#allow-violation-access"
+facts = { name = "allowViolationAccess" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/violations#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/violations#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/violations#examples"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/violations#examples"
+facts = { name = "examples" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/violations#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/violations#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/violations#is-user-defined"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/violations#is-user-defined"
+facts = { name = "isUserDefined" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/violations#risk"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/violations#risk"
+facts = { name = "risk" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/violations#severity"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/violations#severity"
+facts = { name = "severity" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/violations#title"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/violations#title"
+facts = { name = "title" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/violations#type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/violations#type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/virtual-server-profiles#id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/virtual-server-profiles#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/virtual-server-profiles#profile-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/virtual-server-profiles#profile-name"
+facts = { name = "profileName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/virtual-server-profiles#profile-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/virtual-server-profiles#profile-type"
+facts = { name = "profileType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/virtual-server-profiles#virtual-server-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/virtual-server-profiles#virtual-server-name"
+facts = { name = "virtualServerName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/owasp/policy-score#security-risks"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/owasp/policy-score#security-risks"
+facts = { name = "securityRisks" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/owasp/policy-score#security-risks/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/owasp/policy-score#security-risks/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/owasp/policy-score#security-risks/security-risk-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/owasp/policy-score#security-risks/security-risk-score"
+facts = { name = "securityRiskScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores"
+facts = { name = "signatureScores" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection"
+facts = { name = "SQL-Injection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/enforced"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/enforced"
+facts = { name = "enforced" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/ignored"
+facts = { form = "flag" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/ignored"
+facts = { name = "ignored" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/score"
+facts = { name = "score" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/staging"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/staging"
+facts = { name = "staging" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/total"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/owasp/policy-score#signature-scores/s-q-l--injection/total"
+facts = { name = "total" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults"
+facts = { name = "templateDefaults" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/application-language"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/application-language"
+facts = { name = "applicationLanguage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/case-insensitive"
+facts = { form = "flag" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/case-insensitive"
+facts = { name = "caseInsensitive" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/enable-behavioral-enforcement"
+facts = { form = "flag" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/enable-behavioral-enforcement"
+facts = { name = "enableBehavioralEnforcement" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/enable-passive-mode"
+facts = { form = "flag" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/enable-passive-mode"
+facts = { name = "enablePassiveMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/enforcement-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/enforcement-mode"
+facts = { name = "enforcementMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/enforcement-readiness-period"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/enforcement-readiness-period"
+facts = { name = "enforcementReadinessPeriod" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/fully-automatic"
+facts = { form = "flag" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/fully-automatic"
+facts = { name = "fullyAutomatic" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-mode"
+facts = { name = "learningMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed"
+facts = { name = "learningSpeed" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/traffic-tighten"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/traffic-tighten"
+facts = { name = "trafficTighten" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/traffic-tighten/max-modification-suggestion-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/traffic-tighten/max-modification-suggestion-score"
+facts = { name = "maxModificationSuggestionScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/traffic-tighten/min-days-between-samples"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/traffic-tighten/min-days-between-samples"
+facts = { name = "minDaysBetweenSamples" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/traffic-tighten/total-requests"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/traffic-tighten/total-requests"
+facts = { name = "totalRequests" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-loosen"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-loosen"
+facts = { name = "trustedTrafficLoosen" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-loosen/different-sources"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-loosen/different-sources"
+facts = { name = "differentSources" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-loosen/max-days-between-samples"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-loosen/max-days-between-samples"
+facts = { name = "maxDaysBetweenSamples" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-loosen/min-hours-between-samples"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-loosen/min-hours-between-samples"
+facts = { name = "minHoursBetweenSamples" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-site-change-tracking"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-site-change-tracking"
+facts = { name = "trustedTrafficSiteChangeTracking" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-site-change-tracking/different-sources"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-site-change-tracking/different-sources"
+facts = { name = "differentSources" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-site-change-tracking/max-days-between-samples"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-site-change-tracking/max-days-between-samples"
+facts = { name = "maxDaysBetweenSamples" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-site-change-tracking/min-minutes-between-samples"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/trusted-traffic-site-change-tracking/min-minutes-between-samples"
+facts = { name = "minMinutesBetweenSamples" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-loosen"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-loosen"
+facts = { name = "untrustedTrafficLoosen" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-loosen/different-sources"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-loosen/different-sources"
+facts = { name = "differentSources" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-loosen/max-days-between-samples"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-loosen/max-days-between-samples"
+facts = { name = "maxDaysBetweenSamples" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-loosen/min-hours-between-samples"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-loosen/min-hours-between-samples"
+facts = { name = "minHoursBetweenSamples" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-site-change-tracking"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-site-change-tracking"
+facts = { name = "untrustedTrafficSiteChangeTracking" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-site-change-tracking/different-sources"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-site-change-tracking/different-sources"
+facts = { name = "differentSources" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-site-change-tracking/max-days-between-samples"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-site-change-tracking/max-days-between-samples"
+facts = { name = "maxDaysBetweenSamples" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-site-change-tracking/min-minutes-between-samples"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/learning-speed/untrusted-traffic-site-change-tracking/min-minutes-between-samples"
+facts = { name = "minMinutesBetweenSamples" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/minimum-accuracy-for-auto-added-signatures"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/minimum-accuracy-for-auto-added-signatures"
+facts = { name = "minimumAccuracyForAutoAddedSignatures" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/protocol-independent"
+facts = { form = "flag" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/protocol-independent"
+facts = { name = "protocolIndependent" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/server-technologies"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/server-technologies"
+facts = { name = "serverTechnologies" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/signature-staging"
+facts = { form = "flag" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/signature-staging"
+facts = { name = "signatureStaging" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/policy-templates#template-defaults/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/policy-templates#template-defaults/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/server-technologies#server-technology-references"
+facts = { form = "blocks" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/server-technologies#server-technology-references"
+facts = { name = "serverTechnologyReferences" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/server-technologies#server-technology-references/link"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/server-technologies#server-technology-references/link"
+facts = { name = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/server-technologies#server-technology-references/server-technology-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/server-technologies#server-technology-references/server-technology-name"
+facts = { name = "serverTechnologyName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#filter"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#filter"
+facts = { name = "filter" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#filter/accuracy-filter"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#filter/accuracy-filter"
+facts = { name = "accuracyFilter" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#filter/accuracy-value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#filter/accuracy-value"
+facts = { name = "accuracyValue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#filter/has-cve"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#filter/has-cve"
+facts = { name = "hasCve" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#filter/last-updated-filter"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#filter/last-updated-filter"
+facts = { name = "lastUpdatedFilter" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#filter/risk-filter"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#filter/risk-filter"
+facts = { name = "riskFilter" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#filter/risk-value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#filter/risk-value"
+facts = { name = "riskValue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#filter/signature-type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#filter/signature-type"
+facts = { name = "signatureType" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#filter/tag-filter"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#filter/tag-filter"
+facts = { name = "tagFilter" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#filter/user-defined-filter"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#filter/user-defined-filter"
+facts = { name = "userDefinedFilter" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#signature-references"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#signature-references"
+facts = { name = "signatureReferences" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#signature-references/is-user-defined"
+facts = { form = "flag" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#signature-references/is-user-defined"
+facts = { name = "isUserDefined" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#signature-references/link"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#signature-references/link"
+facts = { name = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#signature-references/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#signature-references/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#signature-references/signature-id"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#signature-references/signature-id"
+facts = { name = "signatureId" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-sets#systems"
+facts = { form = "blocks" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#systems"
+facts = { name = "systems" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-system-groups#signature-system-references"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-system-groups#signature-system-references"
+facts = { name = "signatureSystemReferences" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-system-groups#signature-system-references/link"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-system-groups#signature-system-references/link"
+facts = { name = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signature-system-groups#signature-system-references/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-system-groups#signature-system-references/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signatures#references"
+facts = { form = "blocks" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signatures#references"
+facts = { name = "references" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signatures#references/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signatures#references/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signatures#references/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signatures#references/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signatures#systems"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signatures#systems"
+facts = { name = "systems" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signatures#systems/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signatures#systems/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/tasks/bulk#commands"
+facts = { form = "blocks" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/tasks/bulk#commands"
+facts = { name = "commands" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/tasks/bulk#commands/body"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/tasks/bulk#commands/body"
+facts = { name = "body" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/tasks/bulk#commands/body/enforcement-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/tasks/bulk#commands/body/enforcement-mode"
+facts = { name = "enforcementMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/tasks/bulk#commands/method"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/tasks/bulk#commands/method"
+facts = { name = "method" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/tasks/bulk#commands/uri"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/tasks/bulk#commands/uri"
+facts = { name = "uri" }

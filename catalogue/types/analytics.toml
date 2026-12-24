@@ -1,0 +1,157 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-lab-types.py. Types and links for reading.
+
+[source]
+name = "types-analytics"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/global-settings#enable-bigiq-configuration"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "analytics/global-settings#enable-bigiq-configuration"
+facts = { name = "enableBigiqConfiguration" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/global-settings#offbox-protocol"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "analytics/global-settings#offbox-protocol"
+facts = { name = "offboxProtocol" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/global-settings#offbox-tcp-port"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "analytics/global-settings#offbox-tcp-port"
+facts = { name = "offboxTcpPort" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/global-settings#tenant-id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "analytics/global-settings#tenant-id"
+facts = { name = "tenantId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/global-settings#trigger-configuration-update"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "analytics/global-settings#trigger-configuration-update"
+facts = { name = "triggerConfigurationUpdate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "analytics/predefined-report#drilldown"
+facts = { form = "blocks" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "analytics/predefined-report#drilldown"
+facts = { name = "drilldown" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "analytics/predefined-report#drilldown/entity"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "analytics/predefined-report#drilldown/entity"
+facts = { name = "entity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "analytics/predefined-report#drilldown/values"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "analytics/predefined-report#drilldown/values"
+facts = { name = "values" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "analytics/predefined-report#order-by"
+facts = { form = "blocks" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "analytics/predefined-report#order-by"
+facts = { name = "orderBy" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "analytics/predefined-report#order-by/measure"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "analytics/predefined-report#order-by/measure"
+facts = { name = "measure" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "analytics/predefined-report#order-by/sort-type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "analytics/predefined-report#order-by/sort-type"
+facts = { name = "sortType" }

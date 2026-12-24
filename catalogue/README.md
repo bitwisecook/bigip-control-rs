@@ -52,6 +52,13 @@ change which routes are available and the shapes of the fields.
   bigip-adaptor fail on a record that does not resolve. The public catalogue
   has no such record yet, as each one needs a scan or a capture of the pages
   of a device.
+- `types/` has one pack for each module, with the types and links that the
+  REST replies of a device in the lab prove. `tools/collect-lab-types.py` writes
+  them. A type there is for reading, and permits no write. A field with
+  `unstated = "unread"` has no known default, so a configuration text that does
+  not state it does not prove its value. A `member` record has a property in a
+  nested block, such as `ltm/profile/http#explicit-proxy/tunnel-name`. Nothing
+  reads the `member` records yet.
 - `catalogue.toml` lists the inputs of the compiler, with the origin and the
   scope of each one.
 

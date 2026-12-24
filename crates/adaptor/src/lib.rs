@@ -776,6 +776,14 @@ fn observe(
             _ if let Some(reason) = input.failed.get(name) => {
                 FieldState::Unread(UnreadReason::Failed(reason.clone()))
             }
+            // The object has its default there, which a create gives again. So the
+            // field is not in the observation, and does not stop a way back.
+            _ if !given
+                && input.not_given.contains(name)
+                && codec::is_unstated(&input.kind, name) =>
+            {
+                continue;
+            }
             // The source does not give the field, such as a field that the
             // device sets, in a saved configuration.
             _ if !given && input.not_given.contains(name) => {
