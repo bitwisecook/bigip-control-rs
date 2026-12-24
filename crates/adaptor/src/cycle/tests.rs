@@ -500,12 +500,17 @@ fn a_change_of_an_agent_adds_one_apply_of_its_profile() {
 }
 
 #[test]
-fn a_change_of_a_customization_group_is_refused_without_a_link_to_its_profile() {
+fn a_change_of_a_customization_group_adds_one_apply_of_its_profile() {
     let baselines = access_with_a_logon_page();
     let group = ObjectRef::new("apm/policy/customization-group", "/P/logon_ui");
     let edits = [set(&group, "type", text("logout"))];
-    let preview = crate::appliance::preview(&baselines, &edits, None);
-    assert_eq!(preview.blockers[0].code, "bigip.cycle.owner");
+    assert_eq!(
+        natives(&rest_units(&baselines, &edits)),
+        [
+            [r#"PATCH /mgmt/tm/apm/policy/customization-group/~P~logon_ui {"type":"logout"}"#],
+            [r#"PATCH /mgmt/tm/apm/profile/access/~P~ap {"generationAction":"increment"}"#],
+        ]
+    );
 }
 
 /// A member of the firewall in this state of its compiler.
