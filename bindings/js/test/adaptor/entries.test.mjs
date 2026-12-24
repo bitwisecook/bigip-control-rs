@@ -16,6 +16,7 @@ const CALLS = {
   "./transport": 'new api.RestDriver(api.Connection.https("invalid.example", "reader")).route("/mgmt/tm/ltm/pool")',
   "./driver": 'api.Route.requestTarget("/mgmt/tm/ltm/pool")',
   "./model": 'api.Endpoint.parse("/P/10.0.0.1:80")',
+  "./document": "new api.DeviceLink()",
   "./adaptor": 'api.FixtureDevice.withPool("/P/x", [])',
   "./workload": "api.defineWorkload({})",
   "./application": "api.planRelease({ topology: { sites: [] } })",
@@ -30,7 +31,7 @@ const run = promisify(execFile);
 const cwd = import.meta.dirname;
 
 test("each entry has a call here", () => {
-  const entries = Object.keys(exports).filter(key => !key.startsWith("./model/") && key !== "./baseline");
+  const entries = Object.keys(exports).filter(key => !/^\.\/(model|document)\//.test(key) && key !== "./baseline");
   assert.deepEqual(entries.sort(), Object.keys(CALLS).sort());
 });
 

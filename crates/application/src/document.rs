@@ -15,10 +15,12 @@ use serde_json::{Map, Value};
 
 mod check;
 mod links;
+mod outline;
 mod plain;
 
-pub use check::{Finding, Level, Rule};
+pub use check::{Finding, Level, Rule, property};
 pub use links::{Link, Native, Target};
+pub use outline::Block;
 
 /// The types of one document, from `catalogue/documents/`.
 #[derive(Clone, Debug, Deserialize)]
@@ -117,13 +119,7 @@ impl Schema {
         let mut at = 0;
         while let Some(block) = found.get(at).copied() {
             if let Some(variants) = &block.variants {
-                // A word that is not there has the default of its property.
-                let word = value.get(&variants.by).and_then(Value::as_str).or_else(|| {
-                    let mut given = found
-                        .iter()
-                        .filter_map(|one| one.properties.get(&variants.by));
-                    given.find_map(|one| one.default.as_ref()?.as_str())
-                });
+                let word = Self::word(&found, &variants.by, value);
                 if let Some(variant) = word.and_then(|word| variants.of.get(word)) {
                     self.add_blocks(variant, value, &mut found);
                 }
@@ -131,6 +127,15 @@ impl Schema {
             at += 1;
         }
         found
+    }
+
+    /// The word that selects a variant. A word that is not there has the default
+    /// of its property.
+    fn word<'a>(blocks: &[&'a Shape], by: &str, value: &'a Map<String, Value>) -> Option<&'a str> {
+        value.get(by).and_then(Value::as_str).or_else(|| {
+            let mut given = blocks.iter().filter_map(|one| one.properties.get(by));
+            given.find_map(|one| one.default.as_ref()?.as_str())
+        })
     }
 
     fn add_blocks<'a>(
@@ -177,6 +182,8 @@ engines! {
     /// A request, a reply and the settings of FAST, with the parameters of each
     /// template that F5 supplies.
     fast = "fast.json";
+    /// A document of Declarative Onboarding.
+    onboarding = "do.json";
     /// The parameters of a classic iApp, its service and its template.
     iapps = "iapps.json";
     /// A block of iApps LX.
@@ -184,6 +191,21 @@ engines! {
     /// An application of the Declarative API. The catalogue of the native kinds
     /// has the types of its resources, see [`Schema::natives`].
     declarative_api = "declarative-api.json";
+}
+
+#[cfg(feature = "document-types")]
+impl Schema {
+    /// The types of the documents of an engine that extends BIG-IP: `as3`, `do`
+    /// or `fast`.
+    #[must_use]
+    pub fn of(engine: &str) -> Option<&'static Self> {
+        match engine {
+            "as3" => Some(Self::as3()),
+            "do" => Some(Self::onboarding()),
+            "fast" => Some(Self::fast()),
+            _ => None,
+        }
+    }
 }
 
 /// How a text without `by` names an object.
@@ -399,7 +421,8 @@ pub enum By {
 
 impl By {
     /// The property of the block that has the name.
-    const fn property(self) -> Option<&'static str> {
+    #[must_use]
+    pub const fn property(self) -> Option<&'static str> {
         match self {
             Self::Use => Some("use"),
             Self::Bigip => Some("bigip"),

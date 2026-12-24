@@ -192,6 +192,61 @@ await tx.commit();
   `bigip-control-generate js bindings/js/model` writes the modules and
   their types.
 
+## Read an AS3, FAST or DO document
+
+Each engine that extends BIG-IP has a module: `bigip-control/document/as3`,
+`bigip-control/document/fast` and `bigip-control/document/do` for Declarative Onboarding. Each
+class of the engine is a class of the module, and each property has its type. No I/O.
+
+```js
+import { readFileSync } from "node:fs";
+import { DeviceLink } from "bigip-control/document";
+import * as as3 from "bigip-control/document/as3";
+
+// Read the declaration, as text or as a parsed value.
+const declaration = as3.parse(readFileSync("declaration.json", "utf8"));
+
+// Look at what does not follow the types.
+for (const { level, text } of declaration.findings) console.log(level, text);
+
+// Find each object of one class, in all tenants and applications.
+for (const service of declaration.all(as3.ServiceHttps)) {
+  // Follow a link to an object of the declaration, or to an object of the device.
+  const { pool } = service;
+  if (pool instanceof as3.Pool) console.log(pool.node.path, pool.members?.length);
+  if (pool instanceof DeviceLink) console.log("on the device:", pool.path);
+}
+```
+
+| In the document | The property in JavaScript |
+|---|---|
+| A block | An object of its class. A word such as `monitorType` selects the class: `MonitorHttp` extends `Monitor`. |
+| A link | The object of the document, a `DeviceLink`, or a word such as `none` |
+| Text, a number or a flag | `string`, `number` or `boolean`. DO also takes text for a number or a flag, and a pointer to another value. The property gives the value itself. |
+| A time | `Date` |
+| A list, and a map | A frozen array, and a read-only `Map` |
+| Objects with free names | `objects`, such as `tenant.objects.get("web")` or `tenant.objects.of(as3.Application)` |
+| Values with free names | `entries` |
+
+- A property has the same name as in the document.
+- **A property that is not there gives its default, or `null`.** `object.node.has("label")` tells
+  if the document gives it.
+- **A read of a value of a wrong type throws** an `InvalidError`, and a read of a link to nothing
+  throws a `NotFoundError`. The parse itself throws only if the text is not JSON.
+- `node` has the place of an object: `path`, `name`, `parent`, `json` and `usedBy`, which has each
+  link to the object.
+- `link.find(view)` gives the object of a `DeviceLink` in a view that you loaded, as a class of the
+  model. If the load did not read it, this throws a `NotLoadedError`.
+- An object with a class that the types do not have is an `UnknownObject`. Its `node.json` has the
+  properties.
+- A document cannot change. Edit a copy of the JSON and parse it again. The new `findings` check
+  the edit.
+- `console.log` and the errors show no secret. `JSON.stringify` gives the complete document with
+  its secrets, because a program sends it.
+- If the block of a link has a property beside the path, the class has it too. An example is
+  `tagDataGroupIsExternal`.
+- `bigip-control-generate js-documents bindings/js/document` writes the modules and their types.
+
 ## Open an adaptor
 
 The front door is `Adaptor.open`. Open an adaptor, get a device, load a view and
@@ -589,7 +644,7 @@ exchange failed, its error is the `cause`. The sync entry has the same operation
 folder with the name of the layer. In the package, import a layer by its
 subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
 `driver`, `model`, `adaptor`, `baseline`, `workload`, `application`, `estate`,
-`secret`, `profile`, `sync` and `protocol`. Each module of the catalogue has a subpath of the model, such as
+`secret`, `profile`, `document`, `sync` and `protocol`. Each module of the catalogue has a subpath of the model, such as
 `bigip-control/model/ltm`: see
 [Typed classes for each kind](#typed-classes-for-each-kind). The examples and the tests are
 in folders with the same names.
@@ -631,6 +686,13 @@ Run `node bindings/js/examples/model/endpoint.mjs`. To use an address from your
 configuration, pass a BIG-IP endpoint as the first argument.
 
 <!-- example: source bindings/js/examples/model/endpoint.mjs -->
+
+## Read an AS3 declaration
+
+Run `node bindings/js/examples/document/as3.mjs`. To read your own declaration, pass its file
+as the first argument.
+
+<!-- example: source bindings/js/examples/document/as3.mjs -->
 
 ## Read a pool monitor policy
 

@@ -73,7 +73,7 @@ const sealed = new WeakSet<object>();
 /** A map that cannot change. */
 export class FixedMap<K, V> extends Map<K, V> {
   /** The name that `console.log` shows. */
-  static override readonly name = "ReadonlyMap";
+  static override readonly name: string = "ReadonlyMap";
 
   constructor(entries: Iterable<readonly [K, V]> = []) {
     super(entries);

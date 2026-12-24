@@ -290,7 +290,8 @@ impl Schema {
 
 /// The type of a property, by its name or its older name. The type of a variant
 /// goes before the one of the block, except when it has no form.
-pub(super) fn property<'a>(blocks: &[&'a Shape], name: &str) -> Option<&'a Shape> {
+#[must_use]
+pub fn property<'a>(blocks: &[&'a Shape], name: &str) -> Option<&'a Shape> {
     let known = blocks.iter().rev().filter_map(|block| {
         let old = block.aliases.iter().find(|(_, old)| *old == name);
         block.properties.get(old.map_or(name, |(new, _)| new))

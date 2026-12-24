@@ -138,7 +138,7 @@ fn cased(case: Case, name: &str) -> String {
     out
 }
 
-fn pascal(name: &str) -> String {
+pub(crate) fn pascal(name: &str) -> String {
     cased(Case::Pascal, name)
 }
 

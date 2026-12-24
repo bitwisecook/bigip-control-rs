@@ -9,6 +9,7 @@ can be 16 MiB or smaller, with its envelope.
 - [Monitor policy](monitor-policy.md)
 - [Estate preview](estate-preview.md)
 - [Application plan](application-plan.md)
+- [AS3, FAST or DO document](document-read.md)
 - [Profile replay](profile-replay.md)
 - [Profile disassembly](profile-disassemble.md)
 - [Rule timing](profile-timing.md)
