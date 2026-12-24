@@ -150,18 +150,18 @@ func (o WomEndpointDiscovery) DiscoveredEndpoint() (string, error) {
 	return text(o.node, "discovered-endpoint")
 }
 
-// IcmpMaxRequests returns icmp-max-requests. icmp-max-requests. Default: 1024.
-func (o WomEndpointDiscovery) IcmpMaxRequests() (int64, error) {
+// ICMPMaxRequests returns icmp-max-requests. icmp-max-requests. Default: 1024.
+func (o WomEndpointDiscovery) ICMPMaxRequests() (int64, error) {
 	return integer(o.node, "icmp-max-requests")
 }
 
-// IcmpMinBackoff returns icmp-min-backoff. icmp-min-backoff. Default: 5.
-func (o WomEndpointDiscovery) IcmpMinBackoff() (int64, error) {
+// ICMPMinBackoff returns icmp-min-backoff. icmp-min-backoff. Default: 5.
+func (o WomEndpointDiscovery) ICMPMinBackoff() (int64, error) {
 	return integer(o.node, "icmp-min-backoff")
 }
 
-// IcmpNumRetries returns icmp-num-retries. icmp-num-retries. Default: 10.
-func (o WomEndpointDiscovery) IcmpNumRetries() (int64, error) {
+// ICMPNumRetries returns icmp-num-retries. icmp-num-retries. Default: 10.
+func (o WomEndpointDiscovery) ICMPNumRetries() (int64, error) {
 	return integer(o.node, "icmp-num-retries")
 }
 
@@ -192,8 +192,8 @@ func (o WomLocalEndpoint) Ref() Ref[WomLocalEndpoint] { return Ref[WomLocalEndpo
 // Addresses returns addresses. addresses.
 func (o WomLocalEndpoint) Addresses() (string, error) { return text(o.node, "addresses") }
 
-// AllowNat returns allow-nat. allow-nat. Default: enabled.
-func (o WomLocalEndpoint) AllowNat() (string, error) { return text(o.node, "allow-nat") }
+// AllowNAT returns allow-nat. allow-nat. Default: enabled.
+func (o WomLocalEndpoint) AllowNAT() (string, error) { return text(o.node, "allow-nat") }
 
 // Description returns description. description.
 func (o WomLocalEndpoint) Description() (string, error) { return text(o.node, "description") }
@@ -206,8 +206,8 @@ func (o WomLocalEndpoint) InternalForwarding() (string, error) {
 	return text(o.node, "internal-forwarding")
 }
 
-// IPEncapMtu returns ip-encap-mtu. ip-encap-mtu.
-func (o WomLocalEndpoint) IPEncapMtu() (int64, error) { return integer(o.node, "ip-encap-mtu") }
+// IPEncapMTU returns ip-encap-mtu. ip-encap-mtu.
+func (o WomLocalEndpoint) IPEncapMTU() (int64, error) { return integer(o.node, "ip-encap-mtu") }
 
 // IPEncapProfile returns ip-encap-profile. ip-encap-profile.
 func (o WomLocalEndpoint) IPEncapProfile() (string, error) { return text(o.node, "ip-encap-profile") }
@@ -221,8 +221,8 @@ func (o WomLocalEndpoint) NoRoute() (string, error) { return text(o.node, "no-ro
 // ServerSSL returns server-ssl. server-ssl.
 func (o WomLocalEndpoint) ServerSSL() (string, error) { return text(o.node, "server-ssl") }
 
-// Snat returns snat. snat. Default: none.
-func (o WomLocalEndpoint) Snat() (string, error) { return text(o.node, "snat") }
+// SNAT returns snat. snat. Default: none.
+func (o WomLocalEndpoint) SNAT() (string, error) { return text(o.node, "snat") }
 
 // TunnelPort returns tunnel-port. tunnel-port. Default: 443.
 func (o WomLocalEndpoint) TunnelPort() (int64, error) { return integer(o.node, "tunnel-port") }
@@ -448,8 +448,8 @@ func (o WomRemoteEndpoint) InternalForwarding() (string, error) {
 	return text(o.node, "internal-forwarding")
 }
 
-// IPEncapMtu returns ip-encap-mtu. ip-encap-mtu.
-func (o WomRemoteEndpoint) IPEncapMtu() (int64, error) { return integer(o.node, "ip-encap-mtu") }
+// IPEncapMTU returns ip-encap-mtu. ip-encap-mtu.
+func (o WomRemoteEndpoint) IPEncapMTU() (int64, error) { return integer(o.node, "ip-encap-mtu") }
 
 // IPEncapProfile returns ip-encap-profile. ip-encap-profile.
 func (o WomRemoteEndpoint) IPEncapProfile() (string, error) { return text(o.node, "ip-encap-profile") }
@@ -463,8 +463,8 @@ func (o WomRemoteEndpoint) Origin() (string, error) { return text(o.node, "origi
 // ServerSSL returns server-ssl. server-ssl.
 func (o WomRemoteEndpoint) ServerSSL() (string, error) { return text(o.node, "server-ssl") }
 
-// Snat returns snat. snat. Default: default.
-func (o WomRemoteEndpoint) Snat() (string, error) { return text(o.node, "snat") }
+// SNAT returns snat. snat. Default: default.
+func (o WomRemoteEndpoint) SNAT() (string, error) { return text(o.node, "snat") }
 
 // TunnelEncrypt returns tunnel-encrypt. tunnel-encrypt. Default: enabled.
 func (o WomRemoteEndpoint) TunnelEncrypt() (string, error) { return text(o.node, "tunnel-encrypt") }
@@ -542,8 +542,8 @@ func (o WomServerDiscovery) MinPrefixLengthIpv6() (int64, error) {
 // Mode returns mode. mode. Default: enabled.
 func (o WomServerDiscovery) Mode() (string, error) { return text(o.node, "mode") }
 
-// RttThreshold returns rtt-threshold. rtt-threshold. Default: 10.
-func (o WomServerDiscovery) RttThreshold() (int64, error) { return integer(o.node, "rtt-threshold") }
+// RTTThreshold returns rtt-threshold. rtt-threshold. Default: 10.
+func (o WomServerDiscovery) RTTThreshold() (int64, error) { return integer(o.node, "rtt-threshold") }
 
 // SubnetFilter returns subnet-filter. subnet-filter.
 func (o WomServerDiscovery) SubnetFilter() (string, error) { return text(o.node, "subnet-filter") }

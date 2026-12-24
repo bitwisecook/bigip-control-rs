@@ -239,7 +239,7 @@ read_kind! {
     /// net/bwc/priority-group/priority-classes.
     ///
     /// Kind `net/bwc/priority-group/priority-classes`. Access: refer.
-    BwcPriorityGroupPriorityClasses, "net/bwc/priority-group/priority-classes", Refer
+    BwcPriorityGroupPriorityClass, "net/bwc/priority-group/priority-classes", Refer
 }
 
 read_kind! {
@@ -725,7 +725,7 @@ read_kind! {
     /// net/fdb/tunnel/records.
     ///
     /// Kind `net/fdb/tunnel/records`. Access: refer.
-    FdbTunnelRecords, "net/fdb/tunnel/records", Refer
+    FdbTunnelRecord, "net/fdb/tunnel/records", Refer
 }
 
 read_kind! {
@@ -3098,10 +3098,10 @@ read_kind! {
     /// net/route-domain/fw-enforced-policy-rules.
     ///
     /// Kind `net/route-domain/fw-enforced-policy-rules`. Access: read.
-    RouteDomainFwEnforcedPolicyRules, "net/route-domain/fw-enforced-policy-rules", Read
+    RouteDomainFwEnforcedPolicyRule, "net/route-domain/fw-enforced-policy-rules", Read
 }
 
-impl<'v> RouteDomainFwEnforcedPolicyRules<'v> {
+impl<'v> RouteDomainFwEnforcedPolicyRule<'v> {
     /// action. Default: `none`.
     ///
     /// # Errors
@@ -3219,10 +3219,10 @@ read_kind! {
     /// net/route-domain/fw-staged-policy-rules.
     ///
     /// Kind `net/route-domain/fw-staged-policy-rules`. Access: read.
-    RouteDomainFwStagedPolicyRules, "net/route-domain/fw-staged-policy-rules", Read
+    RouteDomainFwStagedPolicyRule, "net/route-domain/fw-staged-policy-rules", Read
 }
 
-impl<'v> RouteDomainFwStagedPolicyRules<'v> {
+impl<'v> RouteDomainFwStagedPolicyRule<'v> {
     /// action. Default: `none`.
     ///
     /// # Errors
@@ -3340,10 +3340,10 @@ read_kind! {
     /// net/route-domain/security-nat-rules.
     ///
     /// Kind `net/route-domain/security-nat-rules`. Access: read.
-    RouteDomainSecurityNatRules, "net/route-domain/security-nat-rules", Read
+    RouteDomainSecurityNatRule, "net/route-domain/security-nat-rules", Read
 }
 
-impl<'v> RouteDomainSecurityNatRules<'v> {
+impl<'v> RouteDomainSecurityNatRule<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -3558,10 +3558,10 @@ read_kind! {
     /// net/router-advertisement/prefixes.
     ///
     /// Kind `net/router-advertisement/prefixes`. Access: read.
-    RouterAdvertisementPrefixes, "net/router-advertisement/prefixes", Read
+    RouterAdvertisementPrefix, "net/router-advertisement/prefixes", Read
 }
 
-impl<'v> RouterAdvertisementPrefixes<'v> {
+impl<'v> RouterAdvertisementPrefix<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -3654,7 +3654,7 @@ read_kind! {
     /// net/routing/access-list/entries.
     ///
     /// Kind `net/routing/access-list/entries`. Access: refer.
-    RoutingAccessListEntries, "net/routing/access-list/entries", Refer
+    RoutingAccessListEntry, "net/routing/access-list/entries", Refer
 }
 
 read_kind! {
@@ -3668,7 +3668,7 @@ read_kind! {
     /// net/routing/as-path/entries.
     ///
     /// Kind `net/routing/as-path/entries`. Access: refer.
-    RoutingAsPathEntries, "net/routing/as-path/entries", Refer
+    RoutingAsPathEntry, "net/routing/as-path/entries", Refer
 }
 
 read_kind! {
@@ -3738,7 +3738,7 @@ read_kind! {
     /// net/routing/community-list/entries.
     ///
     /// Kind `net/routing/community-list/entries`. Access: refer.
-    RoutingCommunityListEntries, "net/routing/community-list/entries", Refer
+    RoutingCommunityListEntry, "net/routing/community-list/entries", Refer
 }
 
 read_kind! {
@@ -3759,7 +3759,7 @@ read_kind! {
     /// net/routing/extcommunity-list/entries.
     ///
     /// Kind `net/routing/extcommunity-list/entries`. Access: refer.
-    RoutingExtcommunityListEntries, "net/routing/extcommunity-list/entries", Refer
+    RoutingExtcommunityListEntry, "net/routing/extcommunity-list/entries", Refer
 }
 
 read_kind! {
@@ -3773,7 +3773,7 @@ read_kind! {
     /// net/routing/prefix-list/entries.
     ///
     /// Kind `net/routing/prefix-list/entries`. Access: refer.
-    RoutingPrefixListEntries, "net/routing/prefix-list/entries", Refer
+    RoutingPrefixListEntry, "net/routing/prefix-list/entries", Refer
 }
 
 read_kind! {
@@ -3794,7 +3794,7 @@ read_kind! {
     /// net/routing/route-map/entries.
     ///
     /// Kind `net/routing/route-map/entries`. Access: refer.
-    RoutingRouteMapEntries, "net/routing/route-map/entries", Refer
+    RoutingRouteMapEntry, "net/routing/route-map/entries", Refer
 }
 
 read_kind! {
@@ -4091,10 +4091,10 @@ read_kind! {
     /// net/self/fw-enforced-policy-rules.
     ///
     /// Kind `net/self/fw-enforced-policy-rules`. Access: read.
-    SelfFwEnforcedPolicyRules, "net/self/fw-enforced-policy-rules", Read
+    SelfFwEnforcedPolicyRule, "net/self/fw-enforced-policy-rules", Read
 }
 
-impl<'v> SelfFwEnforcedPolicyRules<'v> {
+impl<'v> SelfFwEnforcedPolicyRule<'v> {
     /// action. Default: `none`.
     ///
     /// # Errors
@@ -4212,10 +4212,10 @@ read_kind! {
     /// net/self/fw-staged-policy-rules.
     ///
     /// Kind `net/self/fw-staged-policy-rules`. Access: read.
-    SelfFwStagedPolicyRules, "net/self/fw-staged-policy-rules", Read
+    SelfFwStagedPolicyRule, "net/self/fw-staged-policy-rules", Read
 }
 
-impl<'v> SelfFwStagedPolicyRules<'v> {
+impl<'v> SelfFwStagedPolicyRule<'v> {
     /// action. Default: `none`.
     ///
     /// # Errors
@@ -4396,7 +4396,7 @@ read_kind! {
     /// net/sfc/chain/hops.
     ///
     /// Kind `net/sfc/chain/hops`. Access: refer.
-    SfcChainHops, "net/sfc/chain/hops", Refer
+    SfcChainHop, "net/sfc/chain/hops", Refer
 }
 
 read_kind! {
@@ -6280,10 +6280,10 @@ read_kind! {
     /// net/vlan/interfaces.
     ///
     /// Kind `net/vlan/interfaces`. Access: read.
-    VlanInterfaces, "net/vlan/interfaces", Read
+    VlanInterface, "net/vlan/interfaces", Read
 }
 
-impl<'v> VlanInterfaces<'v> {
+impl<'v> VlanInterface<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -6362,10 +6362,10 @@ read_kind! {
     /// net/wccp/services.
     ///
     /// Kind `net/wccp/services`. Access: read.
-    WccpServices, "net/wccp/services", Read
+    WccpService, "net/wccp/services", Read
 }
 
-impl<'v> WccpServices<'v> {
+impl<'v> WccpService<'v> {
     /// app-service.
     ///
     /// # Errors

@@ -331,7 +331,7 @@ impl<'i> Source<'i> {
     }
 
     fn setter(&mut self, class: &str, kind: &Kind, field: &Field) {
-        let (name, id) = (field.name(GO), &*field.id);
+        let id = &*field.id;
         let shape = field.shape();
         if matches!(shape, Shape::Parts | Shape::Attachments) {
             return self.part_editors(class, field);

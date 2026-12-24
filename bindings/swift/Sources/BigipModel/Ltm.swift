@@ -2231,24 +2231,24 @@ extension Ltm {
         }
 
         /// records.
-        public var records: [Swift.String: BigipModel.Ltm.DataGroupInternalRecords] {
+        public var records: [Swift.String: BigipModel.Ltm.DataGroupInternalRecord] {
             BigipModel._Read.parts(
-                observation, BigipModel.Ltm.DataGroupInternalRecords.kind,
-                BigipModel.Ltm.DataGroupInternalRecords.init(unchecked:))
+                observation, BigipModel.Ltm.DataGroupInternalRecord.kind,
+                BigipModel.Ltm.DataGroupInternalRecord.init(unchecked:))
         }
     }
 
     /// ltm/data-group/internal/records.
     ///
     /// Kind `ltm/data-group/internal/records`. Access: read.
-    public struct DataGroupInternalRecords: BigipModel.ModelObject {
+    public struct DataGroupInternalRecord: BigipModel.ModelObject {
         public static let kind = "ltm/data-group/internal/records"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.DataGroupInternalRecords")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.DataGroupInternalRecord")
             self.observation = observation
         }
 
@@ -3193,14 +3193,14 @@ extension Ltm {
     /// ltm/dns/dnssec/zone/external-delegations.
     ///
     /// Kind `ltm/dns/dnssec/zone/external-delegations`. Access: refer.
-    public struct DnsDnssecZoneExternalDelegations: BigipModel.ModelObject {
+    public struct DnsDnssecZoneExternalDelegation: BigipModel.ModelObject {
         public static let kind = "ltm/dns/dnssec/zone/external-delegations"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.DnsDnssecZoneExternalDelegations")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.DnsDnssecZoneExternalDelegation")
             self.observation = observation
         }
 
@@ -4369,7 +4369,7 @@ extension Ltm {
     /// ltm/message-routing/diameter/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/diameter/transport-config/profiles`. Access: refer.
-    public struct MessageRoutingDiameterTransportConfigProfiles: BigipModel.ModelObject {
+    public struct MessageRoutingDiameterTransportConfigProfile: BigipModel.ModelObject {
         public static let kind = "ltm/message-routing/diameter/transport-config/profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
@@ -4377,7 +4377,7 @@ extension Ltm {
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
             try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Ltm.MessageRoutingDiameterTransportConfigProfiles")
+                observation, Self.kind, "BigipModel.Ltm.MessageRoutingDiameterTransportConfigProfile")
             self.observation = observation
         }
 
@@ -4522,7 +4522,7 @@ extension Ltm {
     /// ltm/message-routing/generic/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/generic/transport-config/profiles`. Access: refer.
-    public struct MessageRoutingGenericTransportConfigProfiles: BigipModel.ModelObject {
+    public struct MessageRoutingGenericTransportConfigProfile: BigipModel.ModelObject {
         public static let kind = "ltm/message-routing/generic/transport-config/profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
@@ -4530,7 +4530,7 @@ extension Ltm {
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
             try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Ltm.MessageRoutingGenericTransportConfigProfiles")
+                observation, Self.kind, "BigipModel.Ltm.MessageRoutingGenericTransportConfigProfile")
             self.observation = observation
         }
 
@@ -4675,7 +4675,7 @@ extension Ltm {
     /// ltm/message-routing/mqtt/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/mqtt/transport-config/profiles`. Access: refer.
-    public struct MessageRoutingMqttTransportConfigProfiles: BigipModel.ModelObject {
+    public struct MessageRoutingMqttTransportConfigProfile: BigipModel.ModelObject {
         public static let kind = "ltm/message-routing/mqtt/transport-config/profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
@@ -4683,7 +4683,7 @@ extension Ltm {
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
             try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Ltm.MessageRoutingMqttTransportConfigProfiles")
+                observation, Self.kind, "BigipModel.Ltm.MessageRoutingMqttTransportConfigProfile")
             self.observation = observation
         }
 
@@ -4828,15 +4828,14 @@ extension Ltm {
     /// ltm/message-routing/sip/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/sip/transport-config/profiles`. Access: refer.
-    public struct MessageRoutingSipTransportConfigProfiles: BigipModel.ModelObject {
+    public struct MessageRoutingSipTransportConfigProfile: BigipModel.ModelObject {
         public static let kind = "ltm/message-routing/sip/transport-config/profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Ltm.MessageRoutingSipTransportConfigProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.MessageRoutingSipTransportConfigProfile")
             self.observation = observation
         }
 
@@ -10389,9 +10388,9 @@ extension Ltm {
         }
 
         /// rules.
-        public var rules: [Swift.String: BigipModel.Ltm.PolicyRules] {
+        public var rules: [Swift.String: BigipModel.Ltm.PolicyRule] {
             BigipModel._Read.parts(
-                observation, BigipModel.Ltm.PolicyRules.kind, BigipModel.Ltm.PolicyRules.init(unchecked:))
+                observation, BigipModel.Ltm.PolicyRule.kind, BigipModel.Ltm.PolicyRule.init(unchecked:))
         }
     }
 
@@ -10437,14 +10436,14 @@ extension Ltm {
     /// ltm/policy-strategy/operands.
     ///
     /// Kind `ltm/policy-strategy/operands`. Access: read.
-    public struct PolicyStrategyOperands: BigipModel.ModelObject {
+    public struct PolicyStrategyOperand: BigipModel.ModelObject {
         public static let kind = "ltm/policy-strategy/operands"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.PolicyStrategyOperands")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.PolicyStrategyOperand")
             self.observation = observation
         }
 
@@ -10828,14 +10827,14 @@ extension Ltm {
     /// ltm/policy/rules.
     ///
     /// Kind `ltm/policy/rules`. Access: read.
-    public struct PolicyRules: BigipModel.ModelObject {
+    public struct PolicyRule: BigipModel.ModelObject {
         public static let kind = "ltm/policy/rules"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.PolicyRules")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.PolicyRule")
             self.observation = observation
         }
 
@@ -10872,14 +10871,14 @@ extension Ltm {
     /// ltm/policy/rules/actions.
     ///
     /// Kind `ltm/policy/rules/actions`. Access: read.
-    public struct PolicyRulesActions: BigipModel.ModelObject {
+    public struct PolicyRuleAction: BigipModel.ModelObject {
         public static let kind = "ltm/policy/rules/actions"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.PolicyRulesActions")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.PolicyRuleAction")
             self.observation = observation
         }
 
@@ -11447,14 +11446,14 @@ extension Ltm {
     /// ltm/policy/rules/conditions.
     ///
     /// Kind `ltm/policy/rules/conditions`. Access: read.
-    public struct PolicyRulesConditions: BigipModel.ModelObject {
+    public struct PolicyRuleCondition: BigipModel.ModelObject {
         public static let kind = "ltm/policy/rules/conditions"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.PolicyRulesConditions")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.PolicyRuleCondition")
             self.observation = observation
         }
 
@@ -12064,9 +12063,9 @@ extension Ltm {
         }
 
         /// Members.
-        public var members: [Swift.String: BigipModel.Ltm.PoolMembers] {
+        public var members: [Swift.String: BigipModel.Ltm.PoolMember] {
             BigipModel._Read.parts(
-                observation, BigipModel.Ltm.PoolMembers.kind, BigipModel.Ltm.PoolMembers.init(unchecked:))
+                observation, BigipModel.Ltm.PoolMember.kind, BigipModel.Ltm.PoolMember.init(unchecked:))
         }
 
         /// Gateway failsafe device.
@@ -12258,7 +12257,7 @@ extension Ltm {
         public func clearAutoscaleGroupId() throws(BigipErrors.BigipError) { try _target.clear("autoscale-group-id") }
 
         /// The edits of the parts of `members`, by name.
-        public var members: BigipModel.PartsEdit<BigipModel.Ltm.PoolMembersEdit> {
+        public var members: BigipModel.PartsEdit<BigipModel.Ltm.PoolMemberEdit> {
             BigipModel.PartsEdit(_target, "members")
         }
 
@@ -12411,14 +12410,14 @@ extension Ltm {
     /// Pool member.
     ///
     /// Kind `ltm/pool/members`. Access: manage.
-    public struct PoolMembers: BigipModel.ModelObject {
+    public struct PoolMember: BigipModel.ModelObject {
         public static let kind = "ltm/pool/members"
         public static let access = BigipModel.KindAccess.manage
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.PoolMembers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.PoolMember")
             self.observation = observation
         }
 
@@ -12532,13 +12531,13 @@ extension Ltm {
 
     /// The changes to one `ltm/pool/members` in a transaction. Each `set` sets a field, and each `clear`
     /// function gives a field back its default. No I/O.
-    public struct PoolMembersEdit: BigipModel.ModelEdit {
+    public struct PoolMemberEdit: BigipModel.ModelEdit {
         public static let kind = "ltm/pool/members"
         public let _target: BigipModel.EditTarget
 
         /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
         public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
-            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Ltm.PoolMembersEdit")
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Ltm.PoolMemberEdit")
         }
 
         public init(_target: BigipModel.EditTarget) {
@@ -12934,14 +12933,14 @@ extension Ltm {
     /// ltm/profile/analytics/alerts.
     ///
     /// Kind `ltm/profile/analytics/alerts`. Access: refer.
-    public struct ProfileAnalyticsAlerts: BigipModel.ModelObject {
+    public struct ProfileAnalyticsAlert: BigipModel.ModelObject {
         public static let kind = "ltm/profile/analytics/alerts"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.ProfileAnalyticsAlerts")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.ProfileAnalyticsAlert")
             self.observation = observation
         }
 
@@ -18887,14 +18886,14 @@ extension Ltm {
     /// ltm/profile/rewrite/uri-rules.
     ///
     /// Kind `ltm/profile/rewrite/uri-rules`. Access: refer.
-    public struct ProfileRewriteUriRules: BigipModel.ModelObject {
+    public struct ProfileRewriteUriRule: BigipModel.ModelObject {
         public static let kind = "ltm/profile/rewrite/uri-rules"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.ProfileRewriteUriRules")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.ProfileRewriteUriRule")
             self.observation = observation
         }
 
@@ -21962,14 +21961,14 @@ extension Ltm {
     /// ltm/profile/tdr/filters.
     ///
     /// Kind `ltm/profile/tdr/filters`. Access: refer.
-    public struct ProfileTdrFilters: BigipModel.ModelObject {
+    public struct ProfileTdrFilter: BigipModel.ModelObject {
         public static let kind = "ltm/profile/tdr/filters"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.ProfileTdrFilters")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.ProfileTdrFilter")
             self.observation = observation
         }
 
@@ -24033,15 +24032,15 @@ extension Ltm {
         }
 
         /// policies.
-        public var policies: [Swift.String: BigipModel.Ltm.VirtualPolicies] {
+        public var policies: [Swift.String: BigipModel.Ltm.VirtualPolicy] {
             BigipModel._Read.parts(
-                observation, BigipModel.Ltm.VirtualPolicies.kind, BigipModel.Ltm.VirtualPolicies.init(unchecked:))
+                observation, BigipModel.Ltm.VirtualPolicy.kind, BigipModel.Ltm.VirtualPolicy.init(unchecked:))
         }
 
         /// profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-        public var profiles: [Swift.String: BigipModel.Ltm.VirtualProfiles] {
+        public var profiles: [Swift.String: BigipModel.Ltm.VirtualProfile] {
             BigipModel._Read.parts(
-                observation, BigipModel.Ltm.VirtualProfiles.kind, BigipModel.Ltm.VirtualProfiles.init(unchecked:))
+                observation, BigipModel.Ltm.VirtualProfile.kind, BigipModel.Ltm.VirtualProfile.init(unchecked:))
         }
 
         /// security-nat-rules.
@@ -24532,12 +24531,12 @@ extension Ltm {
         }
 
         /// The edits of the parts of `policies`, by name.
-        public var policies: BigipModel.PartsEdit<BigipModel.Ltm.VirtualPoliciesEdit> {
+        public var policies: BigipModel.PartsEdit<BigipModel.Ltm.VirtualPolicyEdit> {
             BigipModel.PartsEdit(_target, "policies")
         }
 
         /// The edits of the parts of `profiles`, by name.
-        public var profiles: BigipModel.PartsEdit<BigipModel.Ltm.VirtualProfilesEdit> {
+        public var profiles: BigipModel.PartsEdit<BigipModel.Ltm.VirtualProfileEdit> {
             BigipModel.PartsEdit(_target, "profiles")
         }
 
@@ -24783,14 +24782,14 @@ extension Ltm {
     /// ltm/virtual/fw-enforced-policy-rules.
     ///
     /// Kind `ltm/virtual/fw-enforced-policy-rules`. Access: read.
-    public struct VirtualFwEnforcedPolicyRules: BigipModel.ModelObject {
+    public struct VirtualFwEnforcedPolicyRule: BigipModel.ModelObject {
         public static let kind = "ltm/virtual/fw-enforced-policy-rules"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.VirtualFwEnforcedPolicyRules")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.VirtualFwEnforcedPolicyRule")
             self.observation = observation
         }
 
@@ -24874,14 +24873,14 @@ extension Ltm {
     /// ltm/virtual/fw-staged-policy-rules.
     ///
     /// Kind `ltm/virtual/fw-staged-policy-rules`. Access: read.
-    public struct VirtualFwStagedPolicyRules: BigipModel.ModelObject {
+    public struct VirtualFwStagedPolicyRule: BigipModel.ModelObject {
         public static let kind = "ltm/virtual/fw-staged-policy-rules"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.VirtualFwStagedPolicyRules")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.VirtualFwStagedPolicyRule")
             self.observation = observation
         }
 
@@ -24965,14 +24964,14 @@ extension Ltm {
     /// ltm/virtual/policies.
     ///
     /// Kind `ltm/virtual/policies`. Access: manage.
-    public struct VirtualPolicies: BigipModel.ModelObject {
+    public struct VirtualPolicy: BigipModel.ModelObject {
         public static let kind = "ltm/virtual/policies"
         public static let access = BigipModel.KindAccess.manage
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.VirtualPolicies")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.VirtualPolicy")
             self.observation = observation
         }
 
@@ -24983,13 +24982,13 @@ extension Ltm {
 
     /// The changes to one `ltm/virtual/policies` in a transaction. Each `set` sets a field, and each `clear`
     /// function gives a field back its default. No I/O.
-    public struct VirtualPoliciesEdit: BigipModel.ModelEdit {
+    public struct VirtualPolicyEdit: BigipModel.ModelEdit {
         public static let kind = "ltm/virtual/policies"
         public let _target: BigipModel.EditTarget
 
         /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
         public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
-            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Ltm.VirtualPoliciesEdit")
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Ltm.VirtualPolicyEdit")
         }
 
         public init(_target: BigipModel.EditTarget) {
@@ -25000,14 +24999,14 @@ extension Ltm {
     /// ltm/virtual/profiles.
     ///
     /// Kind `ltm/virtual/profiles`. Access: manage.
-    public struct VirtualProfiles: BigipModel.ModelObject {
+    public struct VirtualProfile: BigipModel.ModelObject {
         public static let kind = "ltm/virtual/profiles"
         public static let access = BigipModel.KindAccess.manage
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.VirtualProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.VirtualProfile")
             self.observation = observation
         }
 
@@ -25028,13 +25027,13 @@ extension Ltm {
 
     /// The changes to one `ltm/virtual/profiles` in a transaction. Each `set` sets a field, and each `clear`
     /// function gives a field back its default. No I/O.
-    public struct VirtualProfilesEdit: BigipModel.ModelEdit {
+    public struct VirtualProfileEdit: BigipModel.ModelEdit {
         public static let kind = "ltm/virtual/profiles"
         public let _target: BigipModel.EditTarget
 
         /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
         public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
-            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Ltm.VirtualProfilesEdit")
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Ltm.VirtualProfileEdit")
         }
 
         public init(_target: BigipModel.EditTarget) {
@@ -25059,14 +25058,14 @@ extension Ltm {
     /// ltm/virtual/security-nat-rules.
     ///
     /// Kind `ltm/virtual/security-nat-rules`. Access: read.
-    public struct VirtualSecurityNatRules: BigipModel.ModelObject {
+    public struct VirtualSecurityNatRule: BigipModel.ModelObject {
         public static let kind = "ltm/virtual/security-nat-rules"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.VirtualSecurityNatRules")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.VirtualSecurityNatRule")
             self.observation = observation
         }
 

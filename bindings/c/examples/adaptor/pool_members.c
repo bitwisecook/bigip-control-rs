@@ -5,9 +5,9 @@
 
 #include <inttypes.h>
 
-static void print_member(const char *name, bigip_ltm_pool_members member) {
+static void print_member(const char *name, bigip_ltm_pool_member member) {
     const char *address = NULL;
-    bigip_ltm_pool_members_get_address(member, &address);
+    bigip_ltm_pool_member_get_address(member, &address);
     // Without an address, the name of the member has it.
     const bigip_endpoint *endpoint = bigip_pool_member_endpoint(name, address);
     if (!endpoint) {
@@ -53,7 +53,7 @@ int main(int argc, char **argv) {
     bigip_ltm_pool pool;
     if (!bigip_ltm_pool_of(observed, &pool)) stop("The object is not a pool");
     const char *member_name;
-    bigip_ltm_pool_members member;
+    bigip_ltm_pool_member member;
     for (size_t cursor = 0; bigip_ltm_pool_next_members(pool, &cursor, &member_name, &member);) {
         print_member(member_name, member);
     }

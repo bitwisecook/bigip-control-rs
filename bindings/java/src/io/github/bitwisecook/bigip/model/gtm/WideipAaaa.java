@@ -242,7 +242,7 @@ public final class WideipAaaa extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, WideipAaaaPools> pools() {
-        return readParts(WideipAaaaPools.KIND, WideipAaaaPools::new);
+    public Map<String, WideipAaaaPool> pools() {
+        return readParts(WideipAaaaPool.KIND, WideipAaaaPool::new);
     }
 }

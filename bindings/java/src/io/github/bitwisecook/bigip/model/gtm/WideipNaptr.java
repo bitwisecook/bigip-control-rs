@@ -242,7 +242,7 @@ public final class WideipNaptr extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, WideipNaptrPools> pools() {
-        return readParts(WideipNaptrPools.KIND, WideipNaptrPools::new);
+    public Map<String, WideipNaptrPool> pools() {
+        return readParts(WideipNaptrPool.KIND, WideipNaptrPool::new);
     }
 }

@@ -113,92 +113,92 @@ func (o IlxPlugin) StagedDirectory() (string, error) { return text(o.node, "stag
 // Extensions returns extensions. extensions.
 func (o IlxPlugin) Extensions() (string, error) { return text(o.node, "extensions") }
 
-// IlxPluginExtensions is an object of the kind ilx/plugin/extensions.
+// IlxPluginExtension is an object of the kind ilx/plugin/extensions.
 //
 // ilx/plugin/extensions.
 //
 // Kind ilx/plugin/extensions. Access: read.
-type IlxPluginExtensions struct{ node }
+type IlxPluginExtension struct{ node }
 
-// KindIlxPluginExtensions is the kind of [IlxPluginExtensions], for a load.
-const KindIlxPluginExtensions = "ilx/plugin/extensions"
+// KindIlxPluginExtension is the kind of [IlxPluginExtension], for a load.
+const KindIlxPluginExtension = "ilx/plugin/extensions"
 
 // Kind returns ilx/plugin/extensions.
-func (IlxPluginExtensions) Kind() string { return KindIlxPluginExtensions }
+func (IlxPluginExtension) Kind() string { return KindIlxPluginExtension }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o IlxPluginExtensions) Ref() Ref[IlxPluginExtensions] {
-	return Ref[IlxPluginExtensions]{o.NativeKey()}
+func (o IlxPluginExtension) Ref() Ref[IlxPluginExtension] {
+	return Ref[IlxPluginExtension]{o.NativeKey()}
 }
 
 // AllowedRouteDomains returns allowed-route-domains. allowed-route-domains.
-func (o IlxPluginExtensions) AllowedRouteDomains() (string, error) {
+func (o IlxPluginExtension) AllowedRouteDomains() (string, error) {
 	return text(o.node, "allowed-route-domains")
 }
 
 // AppService returns app-service. app-service.
-func (o IlxPluginExtensions) AppService() (string, error) { return text(o.node, "app-service") }
+func (o IlxPluginExtension) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CommandArguments returns command-arguments. command-arguments.
-func (o IlxPluginExtensions) CommandArguments() (string, error) {
+func (o IlxPluginExtension) CommandArguments() (string, error) {
 	return text(o.node, "command-arguments")
 }
 
 // CommandOptions returns command-options. command-options.
-func (o IlxPluginExtensions) CommandOptions() (string, error) { return text(o.node, "command-options") }
+func (o IlxPluginExtension) CommandOptions() (string, error) { return text(o.node, "command-options") }
 
 // ConcurrencyMode returns concurrency-mode. concurrency-mode. Default: dedicated.
-func (o IlxPluginExtensions) ConcurrencyMode() (string, error) {
+func (o IlxPluginExtension) ConcurrencyMode() (string, error) {
 	return text(o.node, "concurrency-mode")
 }
 
 // DataGroups returns data-groups. data-groups.
-func (o IlxPluginExtensions) DataGroups() (string, error) { return text(o.node, "data-groups") }
+func (o IlxPluginExtension) DataGroups() (string, error) { return text(o.node, "data-groups") }
 
 // DebugPortRangeHigh returns debug-port-range-high. debug-port-range-high. Default: 65535.
-func (o IlxPluginExtensions) DebugPortRangeHigh() (int64, error) {
+func (o IlxPluginExtension) DebugPortRangeHigh() (int64, error) {
 	return integer(o.node, "debug-port-range-high")
 }
 
 // DebugPortRangeLow returns debug-port-range-low. debug-port-range-low. Default: 20000.
-func (o IlxPluginExtensions) DebugPortRangeLow() (int64, error) {
+func (o IlxPluginExtension) DebugPortRangeLow() (int64, error) {
 	return integer(o.node, "debug-port-range-low")
 }
 
 // DefaultRouteDomain returns default-route-domain. default-route-domain. Default: /Common/0.
-func (o IlxPluginExtensions) DefaultRouteDomain() (string, error) {
+func (o IlxPluginExtension) DefaultRouteDomain() (string, error) {
 	return text(o.node, "default-route-domain")
 }
 
 // DefaultRouteDomainID returns default-route-domain-id. default-route-domain-id. Default: 0.
-func (o IlxPluginExtensions) DefaultRouteDomainID() (int64, error) {
+func (o IlxPluginExtension) DefaultRouteDomainID() (int64, error) {
 	return integer(o.node, "default-route-domain-id")
 }
 
 // Description returns description. description.
-func (o IlxPluginExtensions) Description() (string, error) { return text(o.node, "description") }
+func (o IlxPluginExtension) Description() (string, error) { return text(o.node, "description") }
 
 // ExtCachePath returns ext-cache-path. ext-cache-path.
-func (o IlxPluginExtensions) ExtCachePath() (string, error) { return text(o.node, "ext-cache-path") }
+func (o IlxPluginExtension) ExtCachePath() (string, error) { return text(o.node, "ext-cache-path") }
 
 // HeartbeatInterval returns heartbeat-interval. heartbeat-interval. Default: 15.
-func (o IlxPluginExtensions) HeartbeatInterval() (int64, error) {
+func (o IlxPluginExtension) HeartbeatInterval() (int64, error) {
 	return integer(o.node, "heartbeat-interval")
 }
 
 // IlxLogging returns ilx-logging. ilx-logging. Default: disabled.
-func (o IlxPluginExtensions) IlxLogging() (string, error) { return text(o.node, "ilx-logging") }
+func (o IlxPluginExtension) IlxLogging() (string, error) { return text(o.node, "ilx-logging") }
 
 // MaxRestarts returns max-restarts. max-restarts. Default: 5.
-func (o IlxPluginExtensions) MaxRestarts() (int64, error) { return integer(o.node, "max-restarts") }
+func (o IlxPluginExtension) MaxRestarts() (int64, error) { return integer(o.node, "max-restarts") }
 
 // RestartInterval returns restart-interval. restart-interval. Default: 60.
-func (o IlxPluginExtensions) RestartInterval() (int64, error) {
+func (o IlxPluginExtension) RestartInterval() (int64, error) {
 	return integer(o.node, "restart-interval")
 }
 
 // TraceLevel returns trace-level. trace-level. Default: 0.
-func (o IlxPluginExtensions) TraceLevel() (int64, error) { return integer(o.node, "trace-level") }
+func (o IlxPluginExtension) TraceLevel() (int64, error) { return integer(o.node, "trace-level") }
 
 // IlxWorkspace is an object of the kind ilx/workspace.
 //

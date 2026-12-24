@@ -133,12 +133,12 @@ as `bigip-control/model/ltm`. The [Node.js guide](README.md#typed-classes-for-ea
 tells what the classes do.
 
 ```typescript
-import { Pool, PoolEdit, type PoolMembers } from "bigip-control/model/ltm";
+import { Pool, PoolEdit, type PoolMember } from "bigip-control/model/ltm";
 
 const view = await device.load({ keys: [Pool.keyOf(device, "/Common/checkout")] });
 const checkout: Pool | undefined = Pool.allIn(view).get("/Common/checkout");
 const mode: string | null | undefined = checkout?.loadBalancingMode;
-const member: PoolMembers | undefined = checkout?.members.get("/Common/web1:80");
+const member: PoolMember | undefined = checkout?.members.get("/Common/web1:80");
 const ratio: bigint | null | undefined = member?.ratio;
 
 const edit = new PoolEdit(tx, Pool.keyOf(device, "/Common/checkout"));

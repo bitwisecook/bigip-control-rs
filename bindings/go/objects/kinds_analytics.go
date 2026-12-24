@@ -2783,40 +2783,40 @@ func (o AnalyticsDosVisVipsReport) SMTPConfigOverride() (string, error) {
 // ViewBy returns view-by. view-by.
 func (o AnalyticsDosVisVipsReport) ViewBy() (string, error) { return text(o.node, "view-by") }
 
-// AnalyticsFwNatReport is an object of the kind analytics/fw-nat/report.
+// AnalyticsFwNATReport is an object of the kind analytics/fw-nat/report.
 //
 // analytics/fw-nat/report.
 //
 // Kind analytics/fw-nat/report. Access: refer.
-type AnalyticsFwNatReport struct{ node }
+type AnalyticsFwNATReport struct{ node }
 
-// KindAnalyticsFwNatReport is the kind of [AnalyticsFwNatReport], for a load.
-const KindAnalyticsFwNatReport = "analytics/fw-nat/report"
+// KindAnalyticsFwNATReport is the kind of [AnalyticsFwNATReport], for a load.
+const KindAnalyticsFwNATReport = "analytics/fw-nat/report"
 
 // Kind returns analytics/fw-nat/report.
-func (AnalyticsFwNatReport) Kind() string { return KindAnalyticsFwNatReport }
+func (AnalyticsFwNATReport) Kind() string { return KindAnalyticsFwNATReport }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o AnalyticsFwNatReport) Ref() Ref[AnalyticsFwNatReport] {
-	return Ref[AnalyticsFwNatReport]{o.NativeKey()}
+func (o AnalyticsFwNATReport) Ref() Ref[AnalyticsFwNATReport] {
+	return Ref[AnalyticsFwNATReport]{o.NativeKey()}
 }
 
-// AnalyticsFwNatScheduledReport is an object of the kind analytics/fw-nat/scheduled-report.
+// AnalyticsFwNATScheduledReport is an object of the kind analytics/fw-nat/scheduled-report.
 //
 // analytics/fw-nat/scheduled-report.
 //
 // Kind analytics/fw-nat/scheduled-report. Access: refer.
-type AnalyticsFwNatScheduledReport struct{ node }
+type AnalyticsFwNATScheduledReport struct{ node }
 
-// KindAnalyticsFwNatScheduledReport is the kind of [AnalyticsFwNatScheduledReport], for a load.
-const KindAnalyticsFwNatScheduledReport = "analytics/fw-nat/scheduled-report"
+// KindAnalyticsFwNATScheduledReport is the kind of [AnalyticsFwNATScheduledReport], for a load.
+const KindAnalyticsFwNATScheduledReport = "analytics/fw-nat/scheduled-report"
 
 // Kind returns analytics/fw-nat/scheduled-report.
-func (AnalyticsFwNatScheduledReport) Kind() string { return KindAnalyticsFwNatScheduledReport }
+func (AnalyticsFwNATScheduledReport) Kind() string { return KindAnalyticsFwNATScheduledReport }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o AnalyticsFwNatScheduledReport) Ref() Ref[AnalyticsFwNatScheduledReport] {
-	return Ref[AnalyticsFwNatScheduledReport]{o.NativeKey()}
+func (o AnalyticsFwNATScheduledReport) Ref() Ref[AnalyticsFwNATScheduledReport] {
+	return Ref[AnalyticsFwNATScheduledReport]{o.NativeKey()}
 }
 
 // AnalyticsGlobalSettings is an object of the kind analytics/global-settings.
@@ -2944,75 +2944,75 @@ func (o AnalyticsGTMWideipReport) SMTPConfigOverride() (string, error) {
 // ViewBy returns view-by. view-by.
 func (o AnalyticsGTMWideipReport) ViewBy() (string, error) { return text(o.node, "view-by") }
 
-// AnalyticsGuiWidget is an object of the kind analytics/gui-widget.
+// AnalyticsGUIWidget is an object of the kind analytics/gui-widget.
 //
 // analytics/gui-widget.
 //
 // Kind analytics/gui-widget. Access: read.
-type AnalyticsGuiWidget struct{ node }
+type AnalyticsGUIWidget struct{ node }
 
-// KindAnalyticsGuiWidget is the kind of [AnalyticsGuiWidget], for a load.
-const KindAnalyticsGuiWidget = "analytics/gui-widget"
+// KindAnalyticsGUIWidget is the kind of [AnalyticsGUIWidget], for a load.
+const KindAnalyticsGUIWidget = "analytics/gui-widget"
 
 // Kind returns analytics/gui-widget.
-func (AnalyticsGuiWidget) Kind() string { return KindAnalyticsGuiWidget }
+func (AnalyticsGUIWidget) Kind() string { return KindAnalyticsGUIWidget }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o AnalyticsGuiWidget) Ref() Ref[AnalyticsGuiWidget] {
-	return Ref[AnalyticsGuiWidget]{o.NativeKey()}
+func (o AnalyticsGUIWidget) Ref() Ref[AnalyticsGUIWidget] {
+	return Ref[AnalyticsGUIWidget]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o AnalyticsGuiWidget) AppService() (string, error) { return text(o.node, "app-service") }
+func (o AnalyticsGUIWidget) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CentReportDestinationID returns cent-report-destination-id. cent-report-destination-id.
-func (o AnalyticsGuiWidget) CentReportDestinationID() (string, error) {
+func (o AnalyticsGUIWidget) CentReportDestinationID() (string, error) {
 	return text(o.node, "cent-report-destination-id")
 }
 
 // CentReportDestinationType returns cent-report-destination-type. cent-report-destination-type. Default: none.
-func (o AnalyticsGuiWidget) CentReportDestinationType() (string, error) {
+func (o AnalyticsGUIWidget) CentReportDestinationType() (string, error) {
 	return text(o.node, "cent-report-destination-type")
 }
 
 // DrilldownEntities returns drilldown-entities. drilldown-entities.
-func (o AnalyticsGuiWidget) DrilldownEntities() (string, error) {
+func (o AnalyticsGUIWidget) DrilldownEntities() (string, error) {
 	return text(o.node, "drilldown-entities")
 }
 
 // DrilldownValues returns drilldown-values. drilldown-values.
-func (o AnalyticsGuiWidget) DrilldownValues() (string, error) {
+func (o AnalyticsGUIWidget) DrilldownValues() (string, error) {
 	return text(o.node, "drilldown-values")
 }
 
 // EntityShowCount returns entity-show-count. entity-show-count. Default: 10.
-func (o AnalyticsGuiWidget) EntityShowCount() (int64, error) {
+func (o AnalyticsGUIWidget) EntityShowCount() (int64, error) {
 	return integer(o.node, "entity-show-count")
 }
 
-// GuiPagecode returns gui-pagecode. gui-pagecode.
-func (o AnalyticsGuiWidget) GuiPagecode() (string, error) { return text(o.node, "gui-pagecode") }
+// GUIPagecode returns gui-pagecode. gui-pagecode.
+func (o AnalyticsGUIWidget) GUIPagecode() (string, error) { return text(o.node, "gui-pagecode") }
 
 // Metrics returns metrics. metrics.
-func (o AnalyticsGuiWidget) Metrics() (string, error) { return text(o.node, "metrics") }
+func (o AnalyticsGUIWidget) Metrics() (string, error) { return text(o.node, "metrics") }
 
 // Module returns module. module.
-func (o AnalyticsGuiWidget) Module() (string, error) { return text(o.node, "module") }
+func (o AnalyticsGUIWidget) Module() (string, error) { return text(o.node, "module") }
 
 // OrderOnPage returns order-on-page. order-on-page.
-func (o AnalyticsGuiWidget) OrderOnPage() (int64, error) { return integer(o.node, "order-on-page") }
+func (o AnalyticsGUIWidget) OrderOnPage() (int64, error) { return integer(o.node, "order-on-page") }
 
 // Period returns period. period.
-func (o AnalyticsGuiWidget) Period() (int64, error) { return integer(o.node, "period") }
+func (o AnalyticsGUIWidget) Period() (int64, error) { return integer(o.node, "period") }
 
 // Username returns username. username.
-func (o AnalyticsGuiWidget) Username() (string, error) { return text(o.node, "username") }
+func (o AnalyticsGUIWidget) Username() (string, error) { return text(o.node, "username") }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsGuiWidget) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsGUIWidget) ViewBy() (string, error) { return text(o.node, "view-by") }
 
 // WidgetType returns widget-type. widget-type.
-func (o AnalyticsGuiWidget) WidgetType() (int64, error) { return integer(o.node, "widget-type") }
+func (o AnalyticsGUIWidget) WidgetType() (int64, error) { return integer(o.node, "widget-type") }
 
 // AnalyticsHTTPReport is an object of the kind analytics/http/report.
 //
@@ -3472,155 +3472,155 @@ func (o AnalyticsIPLayerScheduledReport) SMTPConfig() (string, error) {
 	return text(o.node, "smtp-config")
 }
 
-// AnalyticsLsnPoolReport is an object of the kind analytics/lsn-pool/report.
+// AnalyticsLSNPoolReport is an object of the kind analytics/lsn-pool/report.
 //
 // analytics/lsn-pool/report.
 //
 // Kind analytics/lsn-pool/report. Access: read.
-type AnalyticsLsnPoolReport struct{ node }
+type AnalyticsLSNPoolReport struct{ node }
 
-// KindAnalyticsLsnPoolReport is the kind of [AnalyticsLsnPoolReport], for a load.
-const KindAnalyticsLsnPoolReport = "analytics/lsn-pool/report"
+// KindAnalyticsLSNPoolReport is the kind of [AnalyticsLSNPoolReport], for a load.
+const KindAnalyticsLSNPoolReport = "analytics/lsn-pool/report"
 
 // Kind returns analytics/lsn-pool/report.
-func (AnalyticsLsnPoolReport) Kind() string { return KindAnalyticsLsnPoolReport }
+func (AnalyticsLSNPoolReport) Kind() string { return KindAnalyticsLSNPoolReport }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o AnalyticsLsnPoolReport) Ref() Ref[AnalyticsLsnPoolReport] {
-	return Ref[AnalyticsLsnPoolReport]{o.NativeKey()}
+func (o AnalyticsLSNPoolReport) Ref() Ref[AnalyticsLSNPoolReport] {
+	return Ref[AnalyticsLSNPoolReport]{o.NativeKey()}
 }
 
 // Device returns device. device.
-func (o AnalyticsLsnPoolReport) Device() (string, error) { return text(o.node, "device") }
+func (o AnalyticsLSNPoolReport) Device() (string, error) { return text(o.node, "device") }
 
 // DeviceGroup returns device-group. device-group.
-func (o AnalyticsLsnPoolReport) DeviceGroup() (string, error) { return text(o.node, "device-group") }
+func (o AnalyticsLSNPoolReport) DeviceGroup() (string, error) { return text(o.node, "device-group") }
 
 // DeviceList returns device-list. device-list.
-func (o AnalyticsLsnPoolReport) DeviceList() (string, error) { return text(o.node, "device-list") }
+func (o AnalyticsLSNPoolReport) DeviceList() (string, error) { return text(o.node, "device-list") }
 
 // DisplayedMeasure returns displayed-measure. displayed-measure.
-func (o AnalyticsLsnPoolReport) DisplayedMeasure() (string, error) {
+func (o AnalyticsLSNPoolReport) DisplayedMeasure() (string, error) {
 	return text(o.node, "displayed-measure")
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsLsnPoolReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsLSNPoolReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsLsnPoolReport) EmailAddresses() (string, error) {
+func (o AnalyticsLSNPoolReport) EmailAddresses() (string, error) {
 	return text(o.node, "email-addresses")
 }
 
 // File returns file. file.
-func (o AnalyticsLsnPoolReport) File() (string, error) { return text(o.node, "file") }
+func (o AnalyticsLSNPoolReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsLsnPoolReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsLSNPoolReport) Format() (string, error) { return text(o.node, "format") }
 
 // Limit returns limit. limit.
-func (o AnalyticsLsnPoolReport) Limit() (int64, error) { return integer(o.node, "limit") }
+func (o AnalyticsLSNPoolReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsLsnPoolReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsLSNPoolReport) Measures() (string, error) { return text(o.node, "measures") }
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsLsnPoolReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsLSNPoolReport) OrderBy() (string, error) { return text(o.node, "order-by") }
 
 // Range returns range. range.
-func (o AnalyticsLsnPoolReport) Range() (string, error) { return text(o.node, "range") }
+func (o AnalyticsLSNPoolReport) Range() (string, error) { return text(o.node, "range") }
 
 // SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsLsnPoolReport) SMTPConfigOverride() (string, error) {
+func (o AnalyticsLSNPoolReport) SMTPConfigOverride() (string, error) {
 	return text(o.node, "smtp-config-override")
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsLsnPoolReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsLSNPoolReport) ViewBy() (string, error) { return text(o.node, "view-by") }
 
-// AnalyticsLsnPoolScheduledReport is an object of the kind analytics/lsn-pool/scheduled-report.
+// AnalyticsLSNPoolScheduledReport is an object of the kind analytics/lsn-pool/scheduled-report.
 //
 // analytics/lsn-pool/scheduled-report.
 //
 // Kind analytics/lsn-pool/scheduled-report. Access: read.
-type AnalyticsLsnPoolScheduledReport struct{ node }
+type AnalyticsLSNPoolScheduledReport struct{ node }
 
-// KindAnalyticsLsnPoolScheduledReport is the kind of [AnalyticsLsnPoolScheduledReport], for a load.
-const KindAnalyticsLsnPoolScheduledReport = "analytics/lsn-pool/scheduled-report"
+// KindAnalyticsLSNPoolScheduledReport is the kind of [AnalyticsLSNPoolScheduledReport], for a load.
+const KindAnalyticsLSNPoolScheduledReport = "analytics/lsn-pool/scheduled-report"
 
 // Kind returns analytics/lsn-pool/scheduled-report.
-func (AnalyticsLsnPoolScheduledReport) Kind() string { return KindAnalyticsLsnPoolScheduledReport }
+func (AnalyticsLSNPoolScheduledReport) Kind() string { return KindAnalyticsLSNPoolScheduledReport }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o AnalyticsLsnPoolScheduledReport) Ref() Ref[AnalyticsLsnPoolScheduledReport] {
-	return Ref[AnalyticsLsnPoolScheduledReport]{o.NativeKey()}
+func (o AnalyticsLSNPoolScheduledReport) Ref() Ref[AnalyticsLSNPoolScheduledReport] {
+	return Ref[AnalyticsLSNPoolScheduledReport]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o AnalyticsLsnPoolScheduledReport) AppService() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsLsnPoolScheduledReport) EmailAddresses() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) EmailAddresses() (string, error) {
 	return text(o.node, "email-addresses")
 }
 
 // FirstTime returns first-time. first-time.
-func (o AnalyticsLsnPoolScheduledReport) FirstTime() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) FirstTime() (string, error) {
 	return text(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsLsnPoolScheduledReport) Frequency() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) Frequency() (string, error) {
 	return text(o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsLsnPoolScheduledReport) IncludeTotal() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) IncludeTotal() (string, error) {
 	return text(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsLsnPoolScheduledReport) LastFailureTime() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) LastFailureTime() (string, error) {
 	return text(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
-func (o AnalyticsLsnPoolScheduledReport) LastRunErrorMessage() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) LastRunErrorMessage() (string, error) {
 	return text(o.node, "last-run-error-message")
 }
 
 // LastRunStatus returns last-run-status. last-run-status. Default: none.
-func (o AnalyticsLsnPoolScheduledReport) LastRunStatus() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
 // LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsLsnPoolScheduledReport) LastSentTime() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) LastSentTime() (string, error) {
 	return text(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
-func (o AnalyticsLsnPoolScheduledReport) ModuleName() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
 // NextTime returns next-time. next-time.
-func (o AnalyticsLsnPoolScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+func (o AnalyticsLSNPoolScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsLsnPoolScheduledReport) TmPartition() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
 // PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsLsnPoolScheduledReport) PredefinedReportName() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) PredefinedReportName() (string, error) {
 	return text(o.node, "predefined-report-name")
 }
 
 // SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsLsnPoolScheduledReport) SMTPConfig() (string, error) {
+func (o AnalyticsLSNPoolScheduledReport) SMTPConfig() (string, error) {
 	return text(o.node, "smtp-config")
 }
 
@@ -6072,71 +6072,71 @@ func (o AnalyticsTCPScheduledReport) PredefinedReportName() (string, error) {
 // SMTPConfig returns smtp-config. smtp-config.
 func (o AnalyticsTCPScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
 
-// AnalyticsTmmDNSZoneReport is an object of the kind analytics/tmm-dns-zone/report.
+// AnalyticsTMMDNSZoneReport is an object of the kind analytics/tmm-dns-zone/report.
 //
 // analytics/tmm-dns-zone/report.
 //
 // Kind analytics/tmm-dns-zone/report. Access: read.
-type AnalyticsTmmDNSZoneReport struct{ node }
+type AnalyticsTMMDNSZoneReport struct{ node }
 
-// KindAnalyticsTmmDNSZoneReport is the kind of [AnalyticsTmmDNSZoneReport], for a load.
-const KindAnalyticsTmmDNSZoneReport = "analytics/tmm-dns-zone/report"
+// KindAnalyticsTMMDNSZoneReport is the kind of [AnalyticsTMMDNSZoneReport], for a load.
+const KindAnalyticsTMMDNSZoneReport = "analytics/tmm-dns-zone/report"
 
 // Kind returns analytics/tmm-dns-zone/report.
-func (AnalyticsTmmDNSZoneReport) Kind() string { return KindAnalyticsTmmDNSZoneReport }
+func (AnalyticsTMMDNSZoneReport) Kind() string { return KindAnalyticsTMMDNSZoneReport }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o AnalyticsTmmDNSZoneReport) Ref() Ref[AnalyticsTmmDNSZoneReport] {
-	return Ref[AnalyticsTmmDNSZoneReport]{o.NativeKey()}
+func (o AnalyticsTMMDNSZoneReport) Ref() Ref[AnalyticsTMMDNSZoneReport] {
+	return Ref[AnalyticsTMMDNSZoneReport]{o.NativeKey()}
 }
 
 // Device returns device. device.
-func (o AnalyticsTmmDNSZoneReport) Device() (string, error) { return text(o.node, "device") }
+func (o AnalyticsTMMDNSZoneReport) Device() (string, error) { return text(o.node, "device") }
 
 // DeviceGroup returns device-group. device-group.
-func (o AnalyticsTmmDNSZoneReport) DeviceGroup() (string, error) { return text(o.node, "device-group") }
+func (o AnalyticsTMMDNSZoneReport) DeviceGroup() (string, error) { return text(o.node, "device-group") }
 
 // DeviceList returns device-list. device-list.
-func (o AnalyticsTmmDNSZoneReport) DeviceList() (string, error) { return text(o.node, "device-list") }
+func (o AnalyticsTMMDNSZoneReport) DeviceList() (string, error) { return text(o.node, "device-list") }
 
 // DisplayedMeasure returns displayed-measure. displayed-measure.
-func (o AnalyticsTmmDNSZoneReport) DisplayedMeasure() (string, error) {
+func (o AnalyticsTMMDNSZoneReport) DisplayedMeasure() (string, error) {
 	return text(o.node, "displayed-measure")
 }
 
 // Drilldown returns drilldown. drilldown.
-func (o AnalyticsTmmDNSZoneReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
+func (o AnalyticsTMMDNSZoneReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTmmDNSZoneReport) EmailAddresses() (string, error) {
+func (o AnalyticsTMMDNSZoneReport) EmailAddresses() (string, error) {
 	return text(o.node, "email-addresses")
 }
 
 // File returns file. file.
-func (o AnalyticsTmmDNSZoneReport) File() (string, error) { return text(o.node, "file") }
+func (o AnalyticsTMMDNSZoneReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsTmmDNSZoneReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsTMMDNSZoneReport) Format() (string, error) { return text(o.node, "format") }
 
 // Limit returns limit. limit.
-func (o AnalyticsTmmDNSZoneReport) Limit() (int64, error) { return integer(o.node, "limit") }
+func (o AnalyticsTMMDNSZoneReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsTmmDNSZoneReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsTMMDNSZoneReport) Measures() (string, error) { return text(o.node, "measures") }
 
 // OrderBy returns order-by. order-by.
-func (o AnalyticsTmmDNSZoneReport) OrderBy() (string, error) { return text(o.node, "order-by") }
+func (o AnalyticsTMMDNSZoneReport) OrderBy() (string, error) { return text(o.node, "order-by") }
 
 // Range returns range. range.
-func (o AnalyticsTmmDNSZoneReport) Range() (string, error) { return text(o.node, "range") }
+func (o AnalyticsTMMDNSZoneReport) Range() (string, error) { return text(o.node, "range") }
 
 // SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTmmDNSZoneReport) SMTPConfigOverride() (string, error) {
+func (o AnalyticsTMMDNSZoneReport) SMTPConfigOverride() (string, error) {
 	return text(o.node, "smtp-config-override")
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsTmmDNSZoneReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsTMMDNSZoneReport) ViewBy() (string, error) { return text(o.node, "view-by") }
 
 // AnalyticsTrafficClassificationReport is an object of the kind analytics/traffic-classification/report.
 //

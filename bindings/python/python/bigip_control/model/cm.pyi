@@ -313,7 +313,7 @@ class DeviceGroup(Object):
     def devices(self) -> str | None:
         """devices."""
 
-class DeviceGroupDevices(Object):
+class DeviceGroupDevice(Object):
     """cm/device-group/devices.
 
     Kind ``cm/device-group/devices``. Access: read.
@@ -568,7 +568,7 @@ __all__ = [
     "Cm",
     "ConfigSync",
     "DeviceGroup",
-    "DeviceGroupDevices",
+    "DeviceGroupDevice",
     "DeviceObject",
     "FailoverStatus",
     "KeyObject",

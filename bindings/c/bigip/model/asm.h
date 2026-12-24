@@ -221,414 +221,414 @@ typedef struct bigip_asm_owasp_policy_setting {
  *
  * Kind `asm/policies/access-profiles`. Access: refer.
  */
-typedef struct bigip_asm_policies_access_profiles {
+typedef struct bigip_asm_policies_access_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_access_profiles;
+} bigip_asm_policies_access_profile;
 
 /**
  * asm/policies/action-items.
  *
  * Kind `asm/policies/action-items`. Access: refer.
  */
-typedef struct bigip_asm_policies_action_items {
+typedef struct bigip_asm_policies_action_item {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_action_items;
+} bigip_asm_policies_action_item;
 
 /**
  * asm/policies/audit-logs.
  *
  * Kind `asm/policies/audit-logs`. Access: refer.
  */
-typedef struct bigip_asm_policies_audit_logs {
+typedef struct bigip_asm_policies_audit_log {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_audit_logs;
+} bigip_asm_policies_audit_log;
 
 /**
  * asm/policies/blocking-settings/evasions.
  *
  * Kind `asm/policies/blocking-settings/evasions`. Access: refer.
  */
-typedef struct bigip_asm_policies_blocking_settings_evasions {
+typedef struct bigip_asm_policies_blocking_settings_evasion {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_blocking_settings_evasions;
+} bigip_asm_policies_blocking_settings_evasion;
 
 /**
  * asm/policies/blocking-settings/http-protocols.
  *
  * Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
  */
-typedef struct bigip_asm_policies_blocking_settings_http_protocols {
+typedef struct bigip_asm_policies_blocking_settings_http_protocol {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_blocking_settings_http_protocols;
+} bigip_asm_policies_blocking_settings_http_protocol;
 
 /**
  * asm/policies/blocking-settings/violations.
  *
  * Kind `asm/policies/blocking-settings/violations`. Access: refer.
  */
-typedef struct bigip_asm_policies_blocking_settings_violations {
+typedef struct bigip_asm_policies_blocking_settings_violation {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_blocking_settings_violations;
+} bigip_asm_policies_blocking_settings_violation;
 
 /**
  * asm/policies/blocking-settings/web-services-securities.
  *
  * Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
  */
-typedef struct bigip_asm_policies_blocking_settings_web_services_securities {
+typedef struct bigip_asm_policies_blocking_settings_web_services_security {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_blocking_settings_web_services_securities;
+} bigip_asm_policies_blocking_settings_web_services_security;
 
 /**
  * asm/policies/brute-force-attack-preventions.
  *
  * Kind `asm/policies/brute-force-attack-preventions`. Access: refer.
  */
-typedef struct bigip_asm_policies_brute_force_attack_preventions {
+typedef struct bigip_asm_policies_brute_force_attack_prevention {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_brute_force_attack_preventions;
+} bigip_asm_policies_brute_force_attack_prevention;
 
 /**
  * asm/policies/character-sets.
  *
  * Kind `asm/policies/character-sets`. Access: refer.
  */
-typedef struct bigip_asm_policies_character_sets {
+typedef struct bigip_asm_policies_character_set {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_character_sets;
+} bigip_asm_policies_character_set;
 
 /**
  * asm/policies/content-profiles.
  *
  * Kind `asm/policies/content-profiles`. Access: refer.
  */
-typedef struct bigip_asm_policies_content_profiles {
+typedef struct bigip_asm_policies_content_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_content_profiles;
+} bigip_asm_policies_content_profile;
 
 /**
  * asm/policies/csrf-urls.
  *
  * Kind `asm/policies/csrf-urls`. Access: refer.
  */
-typedef struct bigip_asm_policies_csrf_urls {
+typedef struct bigip_asm_policies_csrf_url {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_csrf_urls;
+} bigip_asm_policies_csrf_url;
 
 /**
  * asm/policies/deception-response-pages.
  *
  * Kind `asm/policies/deception-response-pages`. Access: refer.
  */
-typedef struct bigip_asm_policies_deception_response_pages {
+typedef struct bigip_asm_policies_deception_response_page {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_deception_response_pages;
+} bigip_asm_policies_deception_response_page;
 
 /**
  * asm/policies/disabled-action-items.
  *
  * Kind `asm/policies/disabled-action-items`. Access: refer.
  */
-typedef struct bigip_asm_policies_disabled_action_items {
+typedef struct bigip_asm_policies_disabled_action_item {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_disabled_action_items;
+} bigip_asm_policies_disabled_action_item;
 
 /**
  * asm/policies/disallowed-geolocations.
  *
  * Kind `asm/policies/disallowed-geolocations`. Access: refer.
  */
-typedef struct bigip_asm_policies_disallowed_geolocations {
+typedef struct bigip_asm_policies_disallowed_geolocation {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_disallowed_geolocations;
+} bigip_asm_policies_disallowed_geolocation;
 
 /**
  * asm/policies/extractions.
  *
  * Kind `asm/policies/extractions`. Access: refer.
  */
-typedef struct bigip_asm_policies_extractions {
+typedef struct bigip_asm_policies_extraction {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_extractions;
+} bigip_asm_policies_extraction;
 
 /**
  * asm/policies/flows.
  *
  * Kind `asm/policies/flows`. Access: refer.
  */
-typedef struct bigip_asm_policies_flows {
+typedef struct bigip_asm_policies_flow {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_flows;
+} bigip_asm_policies_flow;
 
 /**
  * asm/policies/graphql-profiles.
  *
  * Kind `asm/policies/graphql-profiles`. Access: refer.
  */
-typedef struct bigip_asm_policies_graphql_profiles {
+typedef struct bigip_asm_policies_graphql_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_graphql_profiles;
+} bigip_asm_policies_graphql_profile;
 
 /**
  * asm/policies/gwt-profiles.
  *
  * Kind `asm/policies/gwt-profiles`. Access: refer.
  */
-typedef struct bigip_asm_policies_gwt_profiles {
+typedef struct bigip_asm_policies_gwt_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_gwt_profiles;
+} bigip_asm_policies_gwt_profile;
 
 /**
  * asm/policies/history-revisions.
  *
  * Kind `asm/policies/history-revisions`. Access: refer.
  */
-typedef struct bigip_asm_policies_history_revisions {
+typedef struct bigip_asm_policies_history_revision {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_history_revisions;
+} bigip_asm_policies_history_revision;
 
 /**
  * asm/policies/idl-files.
  *
  * Kind `asm/policies/idl-files`. Access: refer.
  */
-typedef struct bigip_asm_policies_idl_files {
+typedef struct bigip_asm_policies_idl_file {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_idl_files;
+} bigip_asm_policies_idl_file;
 
 /**
  * asm/policies/json-profiles.
  *
  * Kind `asm/policies/json-profiles`. Access: refer.
  */
-typedef struct bigip_asm_policies_json_profiles {
+typedef struct bigip_asm_policies_json_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_json_profiles;
+} bigip_asm_policies_json_profile;
 
 /**
  * asm/policies/json-validation-files.
  *
  * Kind `asm/policies/json-validation-files`. Access: refer.
  */
-typedef struct bigip_asm_policies_json_validation_files {
+typedef struct bigip_asm_policies_json_validation_file {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_json_validation_files;
+} bigip_asm_policies_json_validation_file;
 
 /**
  * asm/policies/login-pages.
  *
  * Kind `asm/policies/login-pages`. Access: refer.
  */
-typedef struct bigip_asm_policies_login_pages {
+typedef struct bigip_asm_policies_login_page {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_login_pages;
+} bigip_asm_policies_login_page;
 
 /**
  * asm/policies/microservices.
  *
  * Kind `asm/policies/microservices`. Access: refer.
  */
-typedef struct bigip_asm_policies_microservices {
+typedef struct bigip_asm_policies_microservice {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_microservices;
+} bigip_asm_policies_microservice;
 
 /**
  * asm/policies/navigation-parameters.
  *
  * Kind `asm/policies/navigation-parameters`. Access: refer.
  */
-typedef struct bigip_asm_policies_navigation_parameters {
+typedef struct bigip_asm_policies_navigation_parameter {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_navigation_parameters;
+} bigip_asm_policies_navigation_parameter;
 
 /**
  * asm/policies/open-api-files.
  *
  * Kind `asm/policies/open-api-files`. Access: refer.
  */
-typedef struct bigip_asm_policies_open_api_files {
+typedef struct bigip_asm_policies_open_api_file {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_open_api_files;
+} bigip_asm_policies_open_api_file;
 
 /**
  * asm/policies/plain-text-profiles.
  *
  * Kind `asm/policies/plain-text-profiles`. Access: refer.
  */
-typedef struct bigip_asm_policies_plain_text_profiles {
+typedef struct bigip_asm_policies_plain_text_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_plain_text_profiles;
+} bigip_asm_policies_plain_text_profile;
 
 /**
  * asm/policies/redirection-protection-domains.
  *
  * Kind `asm/policies/redirection-protection-domains`. Access: refer.
  */
-typedef struct bigip_asm_policies_redirection_protection_domains {
+typedef struct bigip_asm_policies_redirection_protection_domain {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_redirection_protection_domains;
+} bigip_asm_policies_redirection_protection_domain;
 
 /**
  * asm/policies/response-pages.
  *
  * Kind `asm/policies/response-pages`. Access: refer.
  */
-typedef struct bigip_asm_policies_response_pages {
+typedef struct bigip_asm_policies_response_page {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_response_pages;
+} bigip_asm_policies_response_page;
 
 /**
  * asm/policies/sections.
  *
  * Kind `asm/policies/sections`. Access: refer.
  */
-typedef struct bigip_asm_policies_sections {
+typedef struct bigip_asm_policies_section {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_sections;
+} bigip_asm_policies_section;
 
 /**
  * asm/policies/sensitive-parameters.
  *
  * Kind `asm/policies/sensitive-parameters`. Access: refer.
  */
-typedef struct bigip_asm_policies_sensitive_parameters {
+typedef struct bigip_asm_policies_sensitive_parameter {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_sensitive_parameters;
+} bigip_asm_policies_sensitive_parameter;
 
 /**
  * asm/policies/server-technologies.
  *
  * Kind `asm/policies/server-technologies`. Access: refer.
  */
-typedef struct bigip_asm_policies_server_technologies {
+typedef struct bigip_asm_policies_server_technology {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_server_technologies;
+} bigip_asm_policies_server_technology;
 
 /**
  * asm/policies/session-tracking-statuses.
  *
  * Kind `asm/policies/session-tracking-statuses`. Access: refer.
  */
-typedef struct bigip_asm_policies_session_tracking_statuses {
+typedef struct bigip_asm_policies_session_tracking_status {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_session_tracking_statuses;
+} bigip_asm_policies_session_tracking_status;
 
 /**
  * asm/policies/signature-requirements.
  *
  * Kind `asm/policies/signature-requirements`. Access: refer.
  */
-typedef struct bigip_asm_policies_signature_requirements {
+typedef struct bigip_asm_policies_signature_requirement {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_signature_requirements;
+} bigip_asm_policies_signature_requirement;
 
 /**
  * asm/policies/signatures.
  *
  * Kind `asm/policies/signatures`. Access: refer.
  */
-typedef struct bigip_asm_policies_signatures {
+typedef struct bigip_asm_policies_signature {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_signatures;
+} bigip_asm_policies_signature;
 
 /**
  * asm/policies/ssrf-hosts.
  *
  * Kind `asm/policies/ssrf-hosts`. Access: refer.
  */
-typedef struct bigip_asm_policies_ssrf_hosts {
+typedef struct bigip_asm_policies_ssrf_host {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_ssrf_hosts;
+} bigip_asm_policies_ssrf_host;
 
 /**
  * asm/policies/suggestions.
  *
  * Kind `asm/policies/suggestions`. Access: refer.
  */
-typedef struct bigip_asm_policies_suggestions {
+typedef struct bigip_asm_policies_suggestion {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_suggestions;
+} bigip_asm_policies_suggestion;
 
 /**
  * asm/policies/threat-campaigns.
  *
  * Kind `asm/policies/threat-campaigns`. Access: refer.
  */
-typedef struct bigip_asm_policies_threat_campaigns {
+typedef struct bigip_asm_policies_threat_campaign {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_threat_campaigns;
+} bigip_asm_policies_threat_campaign;
 
 /**
  * asm/policies/urls/parameters.
  *
  * Kind `asm/policies/urls/parameters`. Access: refer.
  */
-typedef struct bigip_asm_policies_urls_parameters {
+typedef struct bigip_asm_policies_urls_parameter {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_urls_parameters;
+} bigip_asm_policies_urls_parameter;
 
 /**
  * asm/policies/vulnerabilities.
  *
  * Kind `asm/policies/vulnerabilities`. Access: refer.
  */
-typedef struct bigip_asm_policies_vulnerabilities {
+typedef struct bigip_asm_policies_vulnerability {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_vulnerabilities;
+} bigip_asm_policies_vulnerability;
 
 /**
  * asm/policies/vulnerability-assessment/scanner-sync-statuses.
  *
  * Kind `asm/policies/vulnerability-assessment/scanner-sync-statuses`. Access: refer.
  */
-typedef struct bigip_asm_policies_vulnerability_assessment_scanner_sync_statuses {
+typedef struct bigip_asm_policies_vulnerability_assessment_scanner_sync_status {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_vulnerability_assessment_scanner_sync_statuses;
+} bigip_asm_policies_vulnerability_assessment_scanner_sync_status;
 
 /**
  * asm/policies/webhooks.
  *
  * Kind `asm/policies/webhooks`. Access: refer.
  */
-typedef struct bigip_asm_policies_webhooks {
+typedef struct bigip_asm_policies_webhook {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_webhooks;
+} bigip_asm_policies_webhook;
 
 /**
  * asm/policies/websocket-urls.
  *
  * Kind `asm/policies/websocket-urls`. Access: refer.
  */
-typedef struct bigip_asm_policies_websocket_urls {
+typedef struct bigip_asm_policies_websocket_url {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_websocket_urls;
+} bigip_asm_policies_websocket_url;
 
 /**
  * asm/policies/whitelist-ips.
  *
  * Kind `asm/policies/whitelist-ips`. Access: refer.
  */
-typedef struct bigip_asm_policies_whitelist_ips {
+typedef struct bigip_asm_policies_whitelist_ip {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_whitelist_ips;
+} bigip_asm_policies_whitelist_ip;
 
 /**
  * asm/policies/xml-profiles.
  *
  * Kind `asm/policies/xml-profiles`. Access: refer.
  */
-typedef struct bigip_asm_policies_xml_profiles {
+typedef struct bigip_asm_policies_xml_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_xml_profiles;
+} bigip_asm_policies_xml_profile;
 
 /**
  * asm/policies/xml-validation-files.
  *
  * Kind `asm/policies/xml-validation-files`. Access: refer.
  */
-typedef struct bigip_asm_policies_xml_validation_files {
+typedef struct bigip_asm_policies_xml_validation_file {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_xml_validation_files;
+} bigip_asm_policies_xml_validation_file;
 
 /**
  * WAF policy.
@@ -1527,50 +1527,49 @@ static inline bool bigip_asm_owasp_policy_setting_of(const bigip_observation *ob
 // asm/policies/access-profiles
 
 /** The kind `asm/policies/access-profiles`. */
-#define BIGIP_ASM_POLICIES_ACCESS_PROFILES_KIND "asm/policies/access-profiles"
+#define BIGIP_ASM_POLICIES_ACCESS_PROFILE_KIND "asm/policies/access-profiles"
 /** The access to `asm/policies/access-profiles`: `refer`. */
-#define BIGIP_ASM_POLICIES_ACCESS_PROFILES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_ACCESS_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/access-profiles`. */
-static inline bool
-bigip_asm_policies_access_profiles_of(const bigip_observation *observation,
-                                      bigip_asm_policies_access_profiles *object) {
+static inline bool bigip_asm_policies_access_profile_of(const bigip_observation *observation,
+                                                        bigip_asm_policies_access_profile *object) {
     return bigip_model_of(observation, "asm/policies/access-profiles", &object->observation);
 }
 
 // asm/policies/action-items
 
 /** The kind `asm/policies/action-items`. */
-#define BIGIP_ASM_POLICIES_ACTION_ITEMS_KIND "asm/policies/action-items"
+#define BIGIP_ASM_POLICIES_ACTION_ITEM_KIND "asm/policies/action-items"
 /** The access to `asm/policies/action-items`: `refer`. */
-#define BIGIP_ASM_POLICIES_ACTION_ITEMS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_ACTION_ITEM_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/action-items`. */
-static inline bool bigip_asm_policies_action_items_of(const bigip_observation *observation,
-                                                      bigip_asm_policies_action_items *object) {
+static inline bool bigip_asm_policies_action_item_of(const bigip_observation *observation,
+                                                     bigip_asm_policies_action_item *object) {
     return bigip_model_of(observation, "asm/policies/action-items", &object->observation);
 }
 
 // asm/policies/audit-logs
 
 /** The kind `asm/policies/audit-logs`. */
-#define BIGIP_ASM_POLICIES_AUDIT_LOGS_KIND "asm/policies/audit-logs"
+#define BIGIP_ASM_POLICIES_AUDIT_LOG_KIND "asm/policies/audit-logs"
 /** The access to `asm/policies/audit-logs`: `refer`. */
-#define BIGIP_ASM_POLICIES_AUDIT_LOGS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_AUDIT_LOG_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/audit-logs`. */
-static inline bool bigip_asm_policies_audit_logs_of(const bigip_observation *observation,
-                                                    bigip_asm_policies_audit_logs *object) {
+static inline bool bigip_asm_policies_audit_log_of(const bigip_observation *observation,
+                                                   bigip_asm_policies_audit_log *object) {
     return bigip_model_of(observation, "asm/policies/audit-logs", &object->observation);
 }
 
 // asm/policies/blocking-settings/evasions
 
 /** The kind `asm/policies/blocking-settings/evasions`. */
-#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_EVASIONS_KIND "asm/policies/blocking-settings/evasions"
+#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_EVASION_KIND "asm/policies/blocking-settings/evasions"
 /** The access to `asm/policies/blocking-settings/evasions`: `refer`. */
-#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_EVASIONS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_EVASION_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/blocking-settings/evasions`.
  */
-static inline bool bigip_asm_policies_blocking_settings_evasions_of(
-    const bigip_observation *observation, bigip_asm_policies_blocking_settings_evasions *object) {
+static inline bool bigip_asm_policies_blocking_settings_evasion_of(
+    const bigip_observation *observation, bigip_asm_policies_blocking_settings_evasion *object) {
     return bigip_model_of(observation, "asm/policies/blocking-settings/evasions",
                           &object->observation);
 }
@@ -1578,15 +1577,15 @@ static inline bool bigip_asm_policies_blocking_settings_evasions_of(
 // asm/policies/blocking-settings/http-protocols
 
 /** The kind `asm/policies/blocking-settings/http-protocols`. */
-#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_HTTP_PROTOCOLS_KIND                                   \
+#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_HTTP_PROTOCOL_KIND                                    \
     "asm/policies/blocking-settings/http-protocols"
 /** The access to `asm/policies/blocking-settings/http-protocols`: `refer`. */
-#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_HTTP_PROTOCOLS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_HTTP_PROTOCOL_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `asm/policies/blocking-settings/http-protocols`. */
-static inline bool bigip_asm_policies_blocking_settings_http_protocols_of(
+static inline bool bigip_asm_policies_blocking_settings_http_protocol_of(
     const bigip_observation *observation,
-    bigip_asm_policies_blocking_settings_http_protocols *object) {
+    bigip_asm_policies_blocking_settings_http_protocol *object) {
     return bigip_model_of(observation, "asm/policies/blocking-settings/http-protocols",
                           &object->observation);
 }
@@ -1594,14 +1593,14 @@ static inline bool bigip_asm_policies_blocking_settings_http_protocols_of(
 // asm/policies/blocking-settings/violations
 
 /** The kind `asm/policies/blocking-settings/violations`. */
-#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_VIOLATIONS_KIND                                       \
+#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_VIOLATION_KIND                                        \
     "asm/policies/blocking-settings/violations"
 /** The access to `asm/policies/blocking-settings/violations`: `refer`. */
-#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_VIOLATIONS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_VIOLATION_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `asm/policies/blocking-settings/violations`. */
-static inline bool bigip_asm_policies_blocking_settings_violations_of(
-    const bigip_observation *observation, bigip_asm_policies_blocking_settings_violations *object) {
+static inline bool bigip_asm_policies_blocking_settings_violation_of(
+    const bigip_observation *observation, bigip_asm_policies_blocking_settings_violation *object) {
     return bigip_model_of(observation, "asm/policies/blocking-settings/violations",
                           &object->observation);
 }
@@ -1609,15 +1608,15 @@ static inline bool bigip_asm_policies_blocking_settings_violations_of(
 // asm/policies/blocking-settings/web-services-securities
 
 /** The kind `asm/policies/blocking-settings/web-services-securities`. */
-#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_WEB_SERVICES_SECURITIES_KIND                          \
+#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_WEB_SERVICES_SECURITY_KIND                            \
     "asm/policies/blocking-settings/web-services-securities"
 /** The access to `asm/policies/blocking-settings/web-services-securities`: `refer`. */
-#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_WEB_SERVICES_SECURITIES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_BLOCKING_SETTINGS_WEB_SERVICES_SECURITY_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `asm/policies/blocking-settings/web-services-securities`. */
-static inline bool bigip_asm_policies_blocking_settings_web_services_securities_of(
+static inline bool bigip_asm_policies_blocking_settings_web_services_security_of(
     const bigip_observation *observation,
-    bigip_asm_policies_blocking_settings_web_services_securities *object) {
+    bigip_asm_policies_blocking_settings_web_services_security *object) {
     return bigip_model_of(observation, "asm/policies/blocking-settings/web-services-securities",
                           &object->observation);
 }
@@ -1625,15 +1624,15 @@ static inline bool bigip_asm_policies_blocking_settings_web_services_securities_
 // asm/policies/brute-force-attack-preventions
 
 /** The kind `asm/policies/brute-force-attack-preventions`. */
-#define BIGIP_ASM_POLICIES_BRUTE_FORCE_ATTACK_PREVENTIONS_KIND                                     \
+#define BIGIP_ASM_POLICIES_BRUTE_FORCE_ATTACK_PREVENTION_KIND                                      \
     "asm/policies/brute-force-attack-preventions"
 /** The access to `asm/policies/brute-force-attack-preventions`: `refer`. */
-#define BIGIP_ASM_POLICIES_BRUTE_FORCE_ATTACK_PREVENTIONS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_BRUTE_FORCE_ATTACK_PREVENTION_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `asm/policies/brute-force-attack-preventions`. */
-static inline bool bigip_asm_policies_brute_force_attack_preventions_of(
+static inline bool bigip_asm_policies_brute_force_attack_prevention_of(
     const bigip_observation *observation,
-    bigip_asm_policies_brute_force_attack_preventions *object) {
+    bigip_asm_policies_brute_force_attack_prevention *object) {
     return bigip_model_of(observation, "asm/policies/brute-force-attack-preventions",
                           &object->observation);
 }
@@ -1641,50 +1640,51 @@ static inline bool bigip_asm_policies_brute_force_attack_preventions_of(
 // asm/policies/character-sets
 
 /** The kind `asm/policies/character-sets`. */
-#define BIGIP_ASM_POLICIES_CHARACTER_SETS_KIND "asm/policies/character-sets"
+#define BIGIP_ASM_POLICIES_CHARACTER_SET_KIND "asm/policies/character-sets"
 /** The access to `asm/policies/character-sets`: `refer`. */
-#define BIGIP_ASM_POLICIES_CHARACTER_SETS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_CHARACTER_SET_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/character-sets`. */
-static inline bool bigip_asm_policies_character_sets_of(const bigip_observation *observation,
-                                                        bigip_asm_policies_character_sets *object) {
+static inline bool bigip_asm_policies_character_set_of(const bigip_observation *observation,
+                                                       bigip_asm_policies_character_set *object) {
     return bigip_model_of(observation, "asm/policies/character-sets", &object->observation);
 }
 
 // asm/policies/content-profiles
 
 /** The kind `asm/policies/content-profiles`. */
-#define BIGIP_ASM_POLICIES_CONTENT_PROFILES_KIND "asm/policies/content-profiles"
+#define BIGIP_ASM_POLICIES_CONTENT_PROFILE_KIND "asm/policies/content-profiles"
 /** The access to `asm/policies/content-profiles`: `refer`. */
-#define BIGIP_ASM_POLICIES_CONTENT_PROFILES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_CONTENT_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/content-profiles`. */
 static inline bool
-bigip_asm_policies_content_profiles_of(const bigip_observation *observation,
-                                       bigip_asm_policies_content_profiles *object) {
+bigip_asm_policies_content_profile_of(const bigip_observation *observation,
+                                      bigip_asm_policies_content_profile *object) {
     return bigip_model_of(observation, "asm/policies/content-profiles", &object->observation);
 }
 
 // asm/policies/csrf-urls
 
 /** The kind `asm/policies/csrf-urls`. */
-#define BIGIP_ASM_POLICIES_CSRF_URLS_KIND "asm/policies/csrf-urls"
+#define BIGIP_ASM_POLICIES_CSRF_URL_KIND "asm/policies/csrf-urls"
 /** The access to `asm/policies/csrf-urls`: `refer`. */
-#define BIGIP_ASM_POLICIES_CSRF_URLS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_CSRF_URL_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/csrf-urls`. */
-static inline bool bigip_asm_policies_csrf_urls_of(const bigip_observation *observation,
-                                                   bigip_asm_policies_csrf_urls *object) {
+static inline bool bigip_asm_policies_csrf_url_of(const bigip_observation *observation,
+                                                  bigip_asm_policies_csrf_url *object) {
     return bigip_model_of(observation, "asm/policies/csrf-urls", &object->observation);
 }
 
 // asm/policies/deception-response-pages
 
 /** The kind `asm/policies/deception-response-pages`. */
-#define BIGIP_ASM_POLICIES_DECEPTION_RESPONSE_PAGES_KIND "asm/policies/deception-response-pages"
+#define BIGIP_ASM_POLICIES_DECEPTION_RESPONSE_PAGE_KIND "asm/policies/deception-response-pages"
 /** The access to `asm/policies/deception-response-pages`: `refer`. */
-#define BIGIP_ASM_POLICIES_DECEPTION_RESPONSE_PAGES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_DECEPTION_RESPONSE_PAGE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/deception-response-pages`.
  */
-static inline bool bigip_asm_policies_deception_response_pages_of(
-    const bigip_observation *observation, bigip_asm_policies_deception_response_pages *object) {
+static inline bool
+bigip_asm_policies_deception_response_page_of(const bigip_observation *observation,
+                                              bigip_asm_policies_deception_response_page *object) {
     return bigip_model_of(observation, "asm/policies/deception-response-pages",
                           &object->observation);
 }
@@ -1692,26 +1692,26 @@ static inline bool bigip_asm_policies_deception_response_pages_of(
 // asm/policies/disabled-action-items
 
 /** The kind `asm/policies/disabled-action-items`. */
-#define BIGIP_ASM_POLICIES_DISABLED_ACTION_ITEMS_KIND "asm/policies/disabled-action-items"
+#define BIGIP_ASM_POLICIES_DISABLED_ACTION_ITEM_KIND "asm/policies/disabled-action-items"
 /** The access to `asm/policies/disabled-action-items`: `refer`. */
-#define BIGIP_ASM_POLICIES_DISABLED_ACTION_ITEMS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_DISABLED_ACTION_ITEM_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/disabled-action-items`. */
 static inline bool
-bigip_asm_policies_disabled_action_items_of(const bigip_observation *observation,
-                                            bigip_asm_policies_disabled_action_items *object) {
+bigip_asm_policies_disabled_action_item_of(const bigip_observation *observation,
+                                           bigip_asm_policies_disabled_action_item *object) {
     return bigip_model_of(observation, "asm/policies/disabled-action-items", &object->observation);
 }
 
 // asm/policies/disallowed-geolocations
 
 /** The kind `asm/policies/disallowed-geolocations`. */
-#define BIGIP_ASM_POLICIES_DISALLOWED_GEOLOCATIONS_KIND "asm/policies/disallowed-geolocations"
+#define BIGIP_ASM_POLICIES_DISALLOWED_GEOLOCATION_KIND "asm/policies/disallowed-geolocations"
 /** The access to `asm/policies/disallowed-geolocations`: `refer`. */
-#define BIGIP_ASM_POLICIES_DISALLOWED_GEOLOCATIONS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_DISALLOWED_GEOLOCATION_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/disallowed-geolocations`. */
 static inline bool
-bigip_asm_policies_disallowed_geolocations_of(const bigip_observation *observation,
-                                              bigip_asm_policies_disallowed_geolocations *object) {
+bigip_asm_policies_disallowed_geolocation_of(const bigip_observation *observation,
+                                             bigip_asm_policies_disallowed_geolocation *object) {
     return bigip_model_of(observation, "asm/policies/disallowed-geolocations",
                           &object->observation);
 }
@@ -1719,176 +1719,176 @@ bigip_asm_policies_disallowed_geolocations_of(const bigip_observation *observati
 // asm/policies/extractions
 
 /** The kind `asm/policies/extractions`. */
-#define BIGIP_ASM_POLICIES_EXTRACTIONS_KIND "asm/policies/extractions"
+#define BIGIP_ASM_POLICIES_EXTRACTION_KIND "asm/policies/extractions"
 /** The access to `asm/policies/extractions`: `refer`. */
-#define BIGIP_ASM_POLICIES_EXTRACTIONS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_EXTRACTION_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/extractions`. */
-static inline bool bigip_asm_policies_extractions_of(const bigip_observation *observation,
-                                                     bigip_asm_policies_extractions *object) {
+static inline bool bigip_asm_policies_extraction_of(const bigip_observation *observation,
+                                                    bigip_asm_policies_extraction *object) {
     return bigip_model_of(observation, "asm/policies/extractions", &object->observation);
 }
 
 // asm/policies/flows
 
 /** The kind `asm/policies/flows`. */
-#define BIGIP_ASM_POLICIES_FLOWS_KIND "asm/policies/flows"
+#define BIGIP_ASM_POLICIES_FLOW_KIND "asm/policies/flows"
 /** The access to `asm/policies/flows`: `refer`. */
-#define BIGIP_ASM_POLICIES_FLOWS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_FLOW_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/flows`. */
-static inline bool bigip_asm_policies_flows_of(const bigip_observation *observation,
-                                               bigip_asm_policies_flows *object) {
+static inline bool bigip_asm_policies_flow_of(const bigip_observation *observation,
+                                              bigip_asm_policies_flow *object) {
     return bigip_model_of(observation, "asm/policies/flows", &object->observation);
 }
 
 // asm/policies/graphql-profiles
 
 /** The kind `asm/policies/graphql-profiles`. */
-#define BIGIP_ASM_POLICIES_GRAPHQL_PROFILES_KIND "asm/policies/graphql-profiles"
+#define BIGIP_ASM_POLICIES_GRAPHQL_PROFILE_KIND "asm/policies/graphql-profiles"
 /** The access to `asm/policies/graphql-profiles`: `refer`. */
-#define BIGIP_ASM_POLICIES_GRAPHQL_PROFILES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_GRAPHQL_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/graphql-profiles`. */
 static inline bool
-bigip_asm_policies_graphql_profiles_of(const bigip_observation *observation,
-                                       bigip_asm_policies_graphql_profiles *object) {
+bigip_asm_policies_graphql_profile_of(const bigip_observation *observation,
+                                      bigip_asm_policies_graphql_profile *object) {
     return bigip_model_of(observation, "asm/policies/graphql-profiles", &object->observation);
 }
 
 // asm/policies/gwt-profiles
 
 /** The kind `asm/policies/gwt-profiles`. */
-#define BIGIP_ASM_POLICIES_GWT_PROFILES_KIND "asm/policies/gwt-profiles"
+#define BIGIP_ASM_POLICIES_GWT_PROFILE_KIND "asm/policies/gwt-profiles"
 /** The access to `asm/policies/gwt-profiles`: `refer`. */
-#define BIGIP_ASM_POLICIES_GWT_PROFILES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_GWT_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/gwt-profiles`. */
-static inline bool bigip_asm_policies_gwt_profiles_of(const bigip_observation *observation,
-                                                      bigip_asm_policies_gwt_profiles *object) {
+static inline bool bigip_asm_policies_gwt_profile_of(const bigip_observation *observation,
+                                                     bigip_asm_policies_gwt_profile *object) {
     return bigip_model_of(observation, "asm/policies/gwt-profiles", &object->observation);
 }
 
 // asm/policies/history-revisions
 
 /** The kind `asm/policies/history-revisions`. */
-#define BIGIP_ASM_POLICIES_HISTORY_REVISIONS_KIND "asm/policies/history-revisions"
+#define BIGIP_ASM_POLICIES_HISTORY_REVISION_KIND "asm/policies/history-revisions"
 /** The access to `asm/policies/history-revisions`: `refer`. */
-#define BIGIP_ASM_POLICIES_HISTORY_REVISIONS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_HISTORY_REVISION_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/history-revisions`. */
 static inline bool
-bigip_asm_policies_history_revisions_of(const bigip_observation *observation,
-                                        bigip_asm_policies_history_revisions *object) {
+bigip_asm_policies_history_revision_of(const bigip_observation *observation,
+                                       bigip_asm_policies_history_revision *object) {
     return bigip_model_of(observation, "asm/policies/history-revisions", &object->observation);
 }
 
 // asm/policies/idl-files
 
 /** The kind `asm/policies/idl-files`. */
-#define BIGIP_ASM_POLICIES_IDL_FILES_KIND "asm/policies/idl-files"
+#define BIGIP_ASM_POLICIES_IDL_FILE_KIND "asm/policies/idl-files"
 /** The access to `asm/policies/idl-files`: `refer`. */
-#define BIGIP_ASM_POLICIES_IDL_FILES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_IDL_FILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/idl-files`. */
-static inline bool bigip_asm_policies_idl_files_of(const bigip_observation *observation,
-                                                   bigip_asm_policies_idl_files *object) {
+static inline bool bigip_asm_policies_idl_file_of(const bigip_observation *observation,
+                                                  bigip_asm_policies_idl_file *object) {
     return bigip_model_of(observation, "asm/policies/idl-files", &object->observation);
 }
 
 // asm/policies/json-profiles
 
 /** The kind `asm/policies/json-profiles`. */
-#define BIGIP_ASM_POLICIES_JSON_PROFILES_KIND "asm/policies/json-profiles"
+#define BIGIP_ASM_POLICIES_JSON_PROFILE_KIND "asm/policies/json-profiles"
 /** The access to `asm/policies/json-profiles`: `refer`. */
-#define BIGIP_ASM_POLICIES_JSON_PROFILES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_JSON_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/json-profiles`. */
-static inline bool bigip_asm_policies_json_profiles_of(const bigip_observation *observation,
-                                                       bigip_asm_policies_json_profiles *object) {
+static inline bool bigip_asm_policies_json_profile_of(const bigip_observation *observation,
+                                                      bigip_asm_policies_json_profile *object) {
     return bigip_model_of(observation, "asm/policies/json-profiles", &object->observation);
 }
 
 // asm/policies/json-validation-files
 
 /** The kind `asm/policies/json-validation-files`. */
-#define BIGIP_ASM_POLICIES_JSON_VALIDATION_FILES_KIND "asm/policies/json-validation-files"
+#define BIGIP_ASM_POLICIES_JSON_VALIDATION_FILE_KIND "asm/policies/json-validation-files"
 /** The access to `asm/policies/json-validation-files`: `refer`. */
-#define BIGIP_ASM_POLICIES_JSON_VALIDATION_FILES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_JSON_VALIDATION_FILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/json-validation-files`. */
 static inline bool
-bigip_asm_policies_json_validation_files_of(const bigip_observation *observation,
-                                            bigip_asm_policies_json_validation_files *object) {
+bigip_asm_policies_json_validation_file_of(const bigip_observation *observation,
+                                           bigip_asm_policies_json_validation_file *object) {
     return bigip_model_of(observation, "asm/policies/json-validation-files", &object->observation);
 }
 
 // asm/policies/login-pages
 
 /** The kind `asm/policies/login-pages`. */
-#define BIGIP_ASM_POLICIES_LOGIN_PAGES_KIND "asm/policies/login-pages"
+#define BIGIP_ASM_POLICIES_LOGIN_PAGE_KIND "asm/policies/login-pages"
 /** The access to `asm/policies/login-pages`: `refer`. */
-#define BIGIP_ASM_POLICIES_LOGIN_PAGES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_LOGIN_PAGE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/login-pages`. */
-static inline bool bigip_asm_policies_login_pages_of(const bigip_observation *observation,
-                                                     bigip_asm_policies_login_pages *object) {
+static inline bool bigip_asm_policies_login_page_of(const bigip_observation *observation,
+                                                    bigip_asm_policies_login_page *object) {
     return bigip_model_of(observation, "asm/policies/login-pages", &object->observation);
 }
 
 // asm/policies/microservices
 
 /** The kind `asm/policies/microservices`. */
-#define BIGIP_ASM_POLICIES_MICROSERVICES_KIND "asm/policies/microservices"
+#define BIGIP_ASM_POLICIES_MICROSERVICE_KIND "asm/policies/microservices"
 /** The access to `asm/policies/microservices`: `refer`. */
-#define BIGIP_ASM_POLICIES_MICROSERVICES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_MICROSERVICE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/microservices`. */
-static inline bool bigip_asm_policies_microservices_of(const bigip_observation *observation,
-                                                       bigip_asm_policies_microservices *object) {
+static inline bool bigip_asm_policies_microservice_of(const bigip_observation *observation,
+                                                      bigip_asm_policies_microservice *object) {
     return bigip_model_of(observation, "asm/policies/microservices", &object->observation);
 }
 
 // asm/policies/navigation-parameters
 
 /** The kind `asm/policies/navigation-parameters`. */
-#define BIGIP_ASM_POLICIES_NAVIGATION_PARAMETERS_KIND "asm/policies/navigation-parameters"
+#define BIGIP_ASM_POLICIES_NAVIGATION_PARAMETER_KIND "asm/policies/navigation-parameters"
 /** The access to `asm/policies/navigation-parameters`: `refer`. */
-#define BIGIP_ASM_POLICIES_NAVIGATION_PARAMETERS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_NAVIGATION_PARAMETER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/navigation-parameters`. */
 static inline bool
-bigip_asm_policies_navigation_parameters_of(const bigip_observation *observation,
-                                            bigip_asm_policies_navigation_parameters *object) {
+bigip_asm_policies_navigation_parameter_of(const bigip_observation *observation,
+                                           bigip_asm_policies_navigation_parameter *object) {
     return bigip_model_of(observation, "asm/policies/navigation-parameters", &object->observation);
 }
 
 // asm/policies/open-api-files
 
 /** The kind `asm/policies/open-api-files`. */
-#define BIGIP_ASM_POLICIES_OPEN_API_FILES_KIND "asm/policies/open-api-files"
+#define BIGIP_ASM_POLICIES_OPEN_API_FILE_KIND "asm/policies/open-api-files"
 /** The access to `asm/policies/open-api-files`: `refer`. */
-#define BIGIP_ASM_POLICIES_OPEN_API_FILES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_OPEN_API_FILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/open-api-files`. */
-static inline bool bigip_asm_policies_open_api_files_of(const bigip_observation *observation,
-                                                        bigip_asm_policies_open_api_files *object) {
+static inline bool bigip_asm_policies_open_api_file_of(const bigip_observation *observation,
+                                                       bigip_asm_policies_open_api_file *object) {
     return bigip_model_of(observation, "asm/policies/open-api-files", &object->observation);
 }
 
 // asm/policies/plain-text-profiles
 
 /** The kind `asm/policies/plain-text-profiles`. */
-#define BIGIP_ASM_POLICIES_PLAIN_TEXT_PROFILES_KIND "asm/policies/plain-text-profiles"
+#define BIGIP_ASM_POLICIES_PLAIN_TEXT_PROFILE_KIND "asm/policies/plain-text-profiles"
 /** The access to `asm/policies/plain-text-profiles`: `refer`. */
-#define BIGIP_ASM_POLICIES_PLAIN_TEXT_PROFILES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_PLAIN_TEXT_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/plain-text-profiles`. */
 static inline bool
-bigip_asm_policies_plain_text_profiles_of(const bigip_observation *observation,
-                                          bigip_asm_policies_plain_text_profiles *object) {
+bigip_asm_policies_plain_text_profile_of(const bigip_observation *observation,
+                                         bigip_asm_policies_plain_text_profile *object) {
     return bigip_model_of(observation, "asm/policies/plain-text-profiles", &object->observation);
 }
 
 // asm/policies/redirection-protection-domains
 
 /** The kind `asm/policies/redirection-protection-domains`. */
-#define BIGIP_ASM_POLICIES_REDIRECTION_PROTECTION_DOMAINS_KIND                                     \
+#define BIGIP_ASM_POLICIES_REDIRECTION_PROTECTION_DOMAIN_KIND                                      \
     "asm/policies/redirection-protection-domains"
 /** The access to `asm/policies/redirection-protection-domains`: `refer`. */
-#define BIGIP_ASM_POLICIES_REDIRECTION_PROTECTION_DOMAINS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_REDIRECTION_PROTECTION_DOMAIN_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `asm/policies/redirection-protection-domains`. */
-static inline bool bigip_asm_policies_redirection_protection_domains_of(
+static inline bool bigip_asm_policies_redirection_protection_domain_of(
     const bigip_observation *observation,
-    bigip_asm_policies_redirection_protection_domains *object) {
+    bigip_asm_policies_redirection_protection_domain *object) {
     return bigip_model_of(observation, "asm/policies/redirection-protection-domains",
                           &object->observation);
 }
@@ -1896,63 +1896,64 @@ static inline bool bigip_asm_policies_redirection_protection_domains_of(
 // asm/policies/response-pages
 
 /** The kind `asm/policies/response-pages`. */
-#define BIGIP_ASM_POLICIES_RESPONSE_PAGES_KIND "asm/policies/response-pages"
+#define BIGIP_ASM_POLICIES_RESPONSE_PAGE_KIND "asm/policies/response-pages"
 /** The access to `asm/policies/response-pages`: `refer`. */
-#define BIGIP_ASM_POLICIES_RESPONSE_PAGES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_RESPONSE_PAGE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/response-pages`. */
-static inline bool bigip_asm_policies_response_pages_of(const bigip_observation *observation,
-                                                        bigip_asm_policies_response_pages *object) {
+static inline bool bigip_asm_policies_response_page_of(const bigip_observation *observation,
+                                                       bigip_asm_policies_response_page *object) {
     return bigip_model_of(observation, "asm/policies/response-pages", &object->observation);
 }
 
 // asm/policies/sections
 
 /** The kind `asm/policies/sections`. */
-#define BIGIP_ASM_POLICIES_SECTIONS_KIND "asm/policies/sections"
+#define BIGIP_ASM_POLICIES_SECTION_KIND "asm/policies/sections"
 /** The access to `asm/policies/sections`: `refer`. */
-#define BIGIP_ASM_POLICIES_SECTIONS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_SECTION_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/sections`. */
-static inline bool bigip_asm_policies_sections_of(const bigip_observation *observation,
-                                                  bigip_asm_policies_sections *object) {
+static inline bool bigip_asm_policies_section_of(const bigip_observation *observation,
+                                                 bigip_asm_policies_section *object) {
     return bigip_model_of(observation, "asm/policies/sections", &object->observation);
 }
 
 // asm/policies/sensitive-parameters
 
 /** The kind `asm/policies/sensitive-parameters`. */
-#define BIGIP_ASM_POLICIES_SENSITIVE_PARAMETERS_KIND "asm/policies/sensitive-parameters"
+#define BIGIP_ASM_POLICIES_SENSITIVE_PARAMETER_KIND "asm/policies/sensitive-parameters"
 /** The access to `asm/policies/sensitive-parameters`: `refer`. */
-#define BIGIP_ASM_POLICIES_SENSITIVE_PARAMETERS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_SENSITIVE_PARAMETER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/sensitive-parameters`. */
 static inline bool
-bigip_asm_policies_sensitive_parameters_of(const bigip_observation *observation,
-                                           bigip_asm_policies_sensitive_parameters *object) {
+bigip_asm_policies_sensitive_parameter_of(const bigip_observation *observation,
+                                          bigip_asm_policies_sensitive_parameter *object) {
     return bigip_model_of(observation, "asm/policies/sensitive-parameters", &object->observation);
 }
 
 // asm/policies/server-technologies
 
 /** The kind `asm/policies/server-technologies`. */
-#define BIGIP_ASM_POLICIES_SERVER_TECHNOLOGIES_KIND "asm/policies/server-technologies"
+#define BIGIP_ASM_POLICIES_SERVER_TECHNOLOGY_KIND "asm/policies/server-technologies"
 /** The access to `asm/policies/server-technologies`: `refer`. */
-#define BIGIP_ASM_POLICIES_SERVER_TECHNOLOGIES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_SERVER_TECHNOLOGY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/server-technologies`. */
 static inline bool
-bigip_asm_policies_server_technologies_of(const bigip_observation *observation,
-                                          bigip_asm_policies_server_technologies *object) {
+bigip_asm_policies_server_technology_of(const bigip_observation *observation,
+                                        bigip_asm_policies_server_technology *object) {
     return bigip_model_of(observation, "asm/policies/server-technologies", &object->observation);
 }
 
 // asm/policies/session-tracking-statuses
 
 /** The kind `asm/policies/session-tracking-statuses`. */
-#define BIGIP_ASM_POLICIES_SESSION_TRACKING_STATUSES_KIND "asm/policies/session-tracking-statuses"
+#define BIGIP_ASM_POLICIES_SESSION_TRACKING_STATUS_KIND "asm/policies/session-tracking-statuses"
 /** The access to `asm/policies/session-tracking-statuses`: `refer`. */
-#define BIGIP_ASM_POLICIES_SESSION_TRACKING_STATUSES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_SESSION_TRACKING_STATUS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/session-tracking-statuses`.
  */
-static inline bool bigip_asm_policies_session_tracking_statuses_of(
-    const bigip_observation *observation, bigip_asm_policies_session_tracking_statuses *object) {
+static inline bool
+bigip_asm_policies_session_tracking_status_of(const bigip_observation *observation,
+                                              bigip_asm_policies_session_tracking_status *object) {
     return bigip_model_of(observation, "asm/policies/session-tracking-statuses",
                           &object->observation);
 }
@@ -1960,103 +1961,101 @@ static inline bool bigip_asm_policies_session_tracking_statuses_of(
 // asm/policies/signature-requirements
 
 /** The kind `asm/policies/signature-requirements`. */
-#define BIGIP_ASM_POLICIES_SIGNATURE_REQUIREMENTS_KIND "asm/policies/signature-requirements"
+#define BIGIP_ASM_POLICIES_SIGNATURE_REQUIREMENT_KIND "asm/policies/signature-requirements"
 /** The access to `asm/policies/signature-requirements`: `refer`. */
-#define BIGIP_ASM_POLICIES_SIGNATURE_REQUIREMENTS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_SIGNATURE_REQUIREMENT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/signature-requirements`. */
 static inline bool
-bigip_asm_policies_signature_requirements_of(const bigip_observation *observation,
-                                             bigip_asm_policies_signature_requirements *object) {
+bigip_asm_policies_signature_requirement_of(const bigip_observation *observation,
+                                            bigip_asm_policies_signature_requirement *object) {
     return bigip_model_of(observation, "asm/policies/signature-requirements", &object->observation);
 }
 
 // asm/policies/signatures
 
 /** The kind `asm/policies/signatures`. */
-#define BIGIP_ASM_POLICIES_SIGNATURES_KIND "asm/policies/signatures"
+#define BIGIP_ASM_POLICIES_SIGNATURE_KIND "asm/policies/signatures"
 /** The access to `asm/policies/signatures`: `refer`. */
-#define BIGIP_ASM_POLICIES_SIGNATURES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_SIGNATURE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/signatures`. */
-static inline bool bigip_asm_policies_signatures_of(const bigip_observation *observation,
-                                                    bigip_asm_policies_signatures *object) {
+static inline bool bigip_asm_policies_signature_of(const bigip_observation *observation,
+                                                   bigip_asm_policies_signature *object) {
     return bigip_model_of(observation, "asm/policies/signatures", &object->observation);
 }
 
 // asm/policies/ssrf-hosts
 
 /** The kind `asm/policies/ssrf-hosts`. */
-#define BIGIP_ASM_POLICIES_SSRF_HOSTS_KIND "asm/policies/ssrf-hosts"
+#define BIGIP_ASM_POLICIES_SSRF_HOST_KIND "asm/policies/ssrf-hosts"
 /** The access to `asm/policies/ssrf-hosts`: `refer`. */
-#define BIGIP_ASM_POLICIES_SSRF_HOSTS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_SSRF_HOST_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/ssrf-hosts`. */
-static inline bool bigip_asm_policies_ssrf_hosts_of(const bigip_observation *observation,
-                                                    bigip_asm_policies_ssrf_hosts *object) {
+static inline bool bigip_asm_policies_ssrf_host_of(const bigip_observation *observation,
+                                                   bigip_asm_policies_ssrf_host *object) {
     return bigip_model_of(observation, "asm/policies/ssrf-hosts", &object->observation);
 }
 
 // asm/policies/suggestions
 
 /** The kind `asm/policies/suggestions`. */
-#define BIGIP_ASM_POLICIES_SUGGESTIONS_KIND "asm/policies/suggestions"
+#define BIGIP_ASM_POLICIES_SUGGESTION_KIND "asm/policies/suggestions"
 /** The access to `asm/policies/suggestions`: `refer`. */
-#define BIGIP_ASM_POLICIES_SUGGESTIONS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_SUGGESTION_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/suggestions`. */
-static inline bool bigip_asm_policies_suggestions_of(const bigip_observation *observation,
-                                                     bigip_asm_policies_suggestions *object) {
+static inline bool bigip_asm_policies_suggestion_of(const bigip_observation *observation,
+                                                    bigip_asm_policies_suggestion *object) {
     return bigip_model_of(observation, "asm/policies/suggestions", &object->observation);
 }
 
 // asm/policies/threat-campaigns
 
 /** The kind `asm/policies/threat-campaigns`. */
-#define BIGIP_ASM_POLICIES_THREAT_CAMPAIGNS_KIND "asm/policies/threat-campaigns"
+#define BIGIP_ASM_POLICIES_THREAT_CAMPAIGN_KIND "asm/policies/threat-campaigns"
 /** The access to `asm/policies/threat-campaigns`: `refer`. */
-#define BIGIP_ASM_POLICIES_THREAT_CAMPAIGNS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_THREAT_CAMPAIGN_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/threat-campaigns`. */
 static inline bool
-bigip_asm_policies_threat_campaigns_of(const bigip_observation *observation,
-                                       bigip_asm_policies_threat_campaigns *object) {
+bigip_asm_policies_threat_campaign_of(const bigip_observation *observation,
+                                      bigip_asm_policies_threat_campaign *object) {
     return bigip_model_of(observation, "asm/policies/threat-campaigns", &object->observation);
 }
 
 // asm/policies/urls/parameters
 
 /** The kind `asm/policies/urls/parameters`. */
-#define BIGIP_ASM_POLICIES_URLS_PARAMETERS_KIND "asm/policies/urls/parameters"
+#define BIGIP_ASM_POLICIES_URLS_PARAMETER_KIND "asm/policies/urls/parameters"
 /** The access to `asm/policies/urls/parameters`: `refer`. */
-#define BIGIP_ASM_POLICIES_URLS_PARAMETERS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_URLS_PARAMETER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/urls/parameters`. */
-static inline bool
-bigip_asm_policies_urls_parameters_of(const bigip_observation *observation,
-                                      bigip_asm_policies_urls_parameters *object) {
+static inline bool bigip_asm_policies_urls_parameter_of(const bigip_observation *observation,
+                                                        bigip_asm_policies_urls_parameter *object) {
     return bigip_model_of(observation, "asm/policies/urls/parameters", &object->observation);
 }
 
 // asm/policies/vulnerabilities
 
 /** The kind `asm/policies/vulnerabilities`. */
-#define BIGIP_ASM_POLICIES_VULNERABILITIES_KIND "asm/policies/vulnerabilities"
+#define BIGIP_ASM_POLICIES_VULNERABILITY_KIND "asm/policies/vulnerabilities"
 /** The access to `asm/policies/vulnerabilities`: `refer`. */
-#define BIGIP_ASM_POLICIES_VULNERABILITIES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_VULNERABILITY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/vulnerabilities`. */
-static inline bool
-bigip_asm_policies_vulnerabilities_of(const bigip_observation *observation,
-                                      bigip_asm_policies_vulnerabilities *object) {
+static inline bool bigip_asm_policies_vulnerability_of(const bigip_observation *observation,
+                                                       bigip_asm_policies_vulnerability *object) {
     return bigip_model_of(observation, "asm/policies/vulnerabilities", &object->observation);
 }
 
 // asm/policies/vulnerability-assessment/scanner-sync-statuses
 
 /** The kind `asm/policies/vulnerability-assessment/scanner-sync-statuses`. */
-#define BIGIP_ASM_POLICIES_VULNERABILITY_ASSESSMENT_SCANNER_SYNC_STATUSES_KIND                     \
+#define BIGIP_ASM_POLICIES_VULNERABILITY_ASSESSMENT_SCANNER_SYNC_STATUS_KIND                       \
     "asm/policies/vulnerability-assessment/scanner-sync-statuses"
 /** The access to `asm/policies/vulnerability-assessment/scanner-sync-statuses`: `refer`. */
-#define BIGIP_ASM_POLICIES_VULNERABILITY_ASSESSMENT_SCANNER_SYNC_STATUSES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_VULNERABILITY_ASSESSMENT_SCANNER_SYNC_STATUS_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `asm/policies/vulnerability-assessment/scanner-sync-statuses`. */
-static inline bool bigip_asm_policies_vulnerability_assessment_scanner_sync_statuses_of(
+static inline bool bigip_asm_policies_vulnerability_assessment_scanner_sync_status_of(
     const bigip_observation *observation,
-    bigip_asm_policies_vulnerability_assessment_scanner_sync_statuses *object) {
+    bigip_asm_policies_vulnerability_assessment_scanner_sync_status *object) {
     return bigip_model_of(observation,
                           "asm/policies/vulnerability-assessment/scanner-sync-statuses",
                           &object->observation);
@@ -2065,61 +2064,61 @@ static inline bool bigip_asm_policies_vulnerability_assessment_scanner_sync_stat
 // asm/policies/webhooks
 
 /** The kind `asm/policies/webhooks`. */
-#define BIGIP_ASM_POLICIES_WEBHOOKS_KIND "asm/policies/webhooks"
+#define BIGIP_ASM_POLICIES_WEBHOOK_KIND "asm/policies/webhooks"
 /** The access to `asm/policies/webhooks`: `refer`. */
-#define BIGIP_ASM_POLICIES_WEBHOOKS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_WEBHOOK_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/webhooks`. */
-static inline bool bigip_asm_policies_webhooks_of(const bigip_observation *observation,
-                                                  bigip_asm_policies_webhooks *object) {
+static inline bool bigip_asm_policies_webhook_of(const bigip_observation *observation,
+                                                 bigip_asm_policies_webhook *object) {
     return bigip_model_of(observation, "asm/policies/webhooks", &object->observation);
 }
 
 // asm/policies/websocket-urls
 
 /** The kind `asm/policies/websocket-urls`. */
-#define BIGIP_ASM_POLICIES_WEBSOCKET_URLS_KIND "asm/policies/websocket-urls"
+#define BIGIP_ASM_POLICIES_WEBSOCKET_URL_KIND "asm/policies/websocket-urls"
 /** The access to `asm/policies/websocket-urls`: `refer`. */
-#define BIGIP_ASM_POLICIES_WEBSOCKET_URLS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_WEBSOCKET_URL_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/websocket-urls`. */
-static inline bool bigip_asm_policies_websocket_urls_of(const bigip_observation *observation,
-                                                        bigip_asm_policies_websocket_urls *object) {
+static inline bool bigip_asm_policies_websocket_url_of(const bigip_observation *observation,
+                                                       bigip_asm_policies_websocket_url *object) {
     return bigip_model_of(observation, "asm/policies/websocket-urls", &object->observation);
 }
 
 // asm/policies/whitelist-ips
 
 /** The kind `asm/policies/whitelist-ips`. */
-#define BIGIP_ASM_POLICIES_WHITELIST_IPS_KIND "asm/policies/whitelist-ips"
+#define BIGIP_ASM_POLICIES_WHITELIST_IP_KIND "asm/policies/whitelist-ips"
 /** The access to `asm/policies/whitelist-ips`: `refer`. */
-#define BIGIP_ASM_POLICIES_WHITELIST_IPS_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_WHITELIST_IP_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/whitelist-ips`. */
-static inline bool bigip_asm_policies_whitelist_ips_of(const bigip_observation *observation,
-                                                       bigip_asm_policies_whitelist_ips *object) {
+static inline bool bigip_asm_policies_whitelist_ip_of(const bigip_observation *observation,
+                                                      bigip_asm_policies_whitelist_ip *object) {
     return bigip_model_of(observation, "asm/policies/whitelist-ips", &object->observation);
 }
 
 // asm/policies/xml-profiles
 
 /** The kind `asm/policies/xml-profiles`. */
-#define BIGIP_ASM_POLICIES_XML_PROFILES_KIND "asm/policies/xml-profiles"
+#define BIGIP_ASM_POLICIES_XML_PROFILE_KIND "asm/policies/xml-profiles"
 /** The access to `asm/policies/xml-profiles`: `refer`. */
-#define BIGIP_ASM_POLICIES_XML_PROFILES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_XML_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/xml-profiles`. */
-static inline bool bigip_asm_policies_xml_profiles_of(const bigip_observation *observation,
-                                                      bigip_asm_policies_xml_profiles *object) {
+static inline bool bigip_asm_policies_xml_profile_of(const bigip_observation *observation,
+                                                     bigip_asm_policies_xml_profile *object) {
     return bigip_model_of(observation, "asm/policies/xml-profiles", &object->observation);
 }
 
 // asm/policies/xml-validation-files
 
 /** The kind `asm/policies/xml-validation-files`. */
-#define BIGIP_ASM_POLICIES_XML_VALIDATION_FILES_KIND "asm/policies/xml-validation-files"
+#define BIGIP_ASM_POLICIES_XML_VALIDATION_FILE_KIND "asm/policies/xml-validation-files"
 /** The access to `asm/policies/xml-validation-files`: `refer`. */
-#define BIGIP_ASM_POLICIES_XML_VALIDATION_FILES_ACCESS "refer"
+#define BIGIP_ASM_POLICIES_XML_VALIDATION_FILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `asm/policies/xml-validation-files`. */
 static inline bool
-bigip_asm_policies_xml_validation_files_of(const bigip_observation *observation,
-                                           bigip_asm_policies_xml_validation_files *object) {
+bigip_asm_policies_xml_validation_file_of(const bigip_observation *observation,
+                                          bigip_asm_policies_xml_validation_file *object) {
     return bigip_model_of(observation, "asm/policies/xml-validation-files", &object->observation);
 }
 

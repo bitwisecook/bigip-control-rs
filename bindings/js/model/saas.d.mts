@@ -35,7 +35,7 @@ export class ApAiProfile extends $kinds.KindObject<"saas/ap-ai/profile"> {
  *
  * Kind `saas/ap-ai/profile/protected-endpoints`. Access: refer.
  */
-export class ApAiProfileProtectedEndpoints
+export class ApAiProfileProtectedEndpoint
   extends $kinds.KindObject<"saas/ap-ai/profile/protected-endpoints"> {
   static readonly KIND: "saas/ap-ai/profile/protected-endpoints";
   static readonly ACCESS: "refer";
@@ -66,7 +66,7 @@ export class BdProfile extends $kinds.KindObject<"saas/bd/profile"> {
  *
  * Kind `saas/bd/profile/block-responses`. Access: refer.
  */
-export class BdProfileBlockResponses
+export class BdProfileBlockResponse
   extends $kinds.KindObject<"saas/bd/profile/block-responses"> {
   static readonly KIND: "saas/bd/profile/block-responses";
   static readonly ACCESS: "refer";
@@ -77,7 +77,7 @@ export class BdProfileBlockResponses
  *
  * Kind `saas/bd/profile/mobile-protected-endpoints`. Access: refer.
  */
-export class BdProfileMobileProtectedEndpoints
+export class BdProfileMobileProtectedEndpoint
   extends $kinds.KindObject<"saas/bd/profile/mobile-protected-endpoints"> {
   static readonly KIND: "saas/bd/profile/mobile-protected-endpoints";
   static readonly ACCESS: "refer";
@@ -88,7 +88,7 @@ export class BdProfileMobileProtectedEndpoints
  *
  * Kind `saas/bd/profile/protected-endpoints`. Access: refer.
  */
-export class BdProfileProtectedEndpoints
+export class BdProfileProtectedEndpoint
   extends $kinds.KindObject<"saas/bd/profile/protected-endpoints"> {
   static readonly KIND: "saas/bd/profile/protected-endpoints";
   static readonly ACCESS: "refer";
@@ -99,7 +99,7 @@ export class BdProfileProtectedEndpoints
  *
  * Kind `saas/bd/profile/redirect-responses`. Access: refer.
  */
-export class BdProfileRedirectResponses
+export class BdProfileRedirectResponse
   extends $kinds.KindObject<"saas/bd/profile/redirect-responses"> {
   static readonly KIND: "saas/bd/profile/redirect-responses";
   static readonly ACCESS: "refer";

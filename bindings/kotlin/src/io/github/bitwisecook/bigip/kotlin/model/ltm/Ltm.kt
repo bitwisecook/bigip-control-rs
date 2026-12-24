@@ -47,7 +47,7 @@ import io.github.bitwisecook.bigip.model.ltm.ClientsslProxyCachedCerts
 import io.github.bitwisecook.bigip.model.ltm.DataGroupExternal
 import io.github.bitwisecook.bigip.model.ltm.DataGroupExternalEdit
 import io.github.bitwisecook.bigip.model.ltm.DataGroupInternal
-import io.github.bitwisecook.bigip.model.ltm.DataGroupInternalRecords
+import io.github.bitwisecook.bigip.model.ltm.DataGroupInternalRecord
 import io.github.bitwisecook.bigip.model.ltm.DefaultNodeMonitor
 import io.github.bitwisecook.bigip.model.ltm.DnsAnalyticsGlobalSettings
 import io.github.bitwisecook.bigip.model.ltm.DnsCacheGlobalSettings
@@ -131,15 +131,15 @@ import io.github.bitwisecook.bigip.model.ltm.PersistenceSourceAddr
 import io.github.bitwisecook.bigip.model.ltm.PersistenceSsl
 import io.github.bitwisecook.bigip.model.ltm.PersistenceUniversal
 import io.github.bitwisecook.bigip.model.ltm.Policy
-import io.github.bitwisecook.bigip.model.ltm.PolicyRules
-import io.github.bitwisecook.bigip.model.ltm.PolicyRulesActions
-import io.github.bitwisecook.bigip.model.ltm.PolicyRulesConditions
+import io.github.bitwisecook.bigip.model.ltm.PolicyRule
+import io.github.bitwisecook.bigip.model.ltm.PolicyRuleAction
+import io.github.bitwisecook.bigip.model.ltm.PolicyRuleCondition
 import io.github.bitwisecook.bigip.model.ltm.PolicyStrategy
-import io.github.bitwisecook.bigip.model.ltm.PolicyStrategyOperands
+import io.github.bitwisecook.bigip.model.ltm.PolicyStrategyOperand
 import io.github.bitwisecook.bigip.model.ltm.Pool
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit
-import io.github.bitwisecook.bigip.model.ltm.PoolMembers
-import io.github.bitwisecook.bigip.model.ltm.PoolMembersEdit
+import io.github.bitwisecook.bigip.model.ltm.PoolMember
+import io.github.bitwisecook.bigip.model.ltm.PoolMemberEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileAnalytics
 import io.github.bitwisecook.bigip.model.ltm.ProfileCertificateAuthority
 import io.github.bitwisecook.bigip.model.ltm.ProfileClassification
@@ -229,13 +229,13 @@ import io.github.bitwisecook.bigip.model.ltm.Virtual
 import io.github.bitwisecook.bigip.model.ltm.VirtualAddress
 import io.github.bitwisecook.bigip.model.ltm.VirtualEdit
 import io.github.bitwisecook.bigip.model.ltm.VirtualFwActive
-import io.github.bitwisecook.bigip.model.ltm.VirtualFwEnforcedPolicyRules
-import io.github.bitwisecook.bigip.model.ltm.VirtualFwStagedPolicyRules
-import io.github.bitwisecook.bigip.model.ltm.VirtualPolicies
-import io.github.bitwisecook.bigip.model.ltm.VirtualPoliciesEdit
-import io.github.bitwisecook.bigip.model.ltm.VirtualProfiles
-import io.github.bitwisecook.bigip.model.ltm.VirtualProfilesEdit
-import io.github.bitwisecook.bigip.model.ltm.VirtualSecurityNatRules
+import io.github.bitwisecook.bigip.model.ltm.VirtualFwEnforcedPolicyRule
+import io.github.bitwisecook.bigip.model.ltm.VirtualFwStagedPolicyRule
+import io.github.bitwisecook.bigip.model.ltm.VirtualPolicy
+import io.github.bitwisecook.bigip.model.ltm.VirtualPolicyEdit
+import io.github.bitwisecook.bigip.model.ltm.VirtualProfile
+import io.github.bitwisecook.bigip.model.ltm.VirtualProfileEdit
+import io.github.bitwisecook.bigip.model.ltm.VirtualSecurityNatRule
 
 /** app-service. */
 val AlgLogProfile.appService: String?
@@ -1365,11 +1365,11 @@ val DataGroupInternal.type: String?
     get() = type().orElse(null)
 
 /** records. */
-val DataGroupInternal.records: Map<String, DataGroupInternalRecords>
+val DataGroupInternal.records: Map<String, DataGroupInternalRecord>
     get() = records()
 
 /** data. */
-val DataGroupInternalRecords.data: String?
+val DataGroupInternalRecord.data: String?
     get() = data().orElse(null)
 
 /** rule. */
@@ -5625,7 +5625,7 @@ val Policy.strategy: String?
     get() = strategy().orElse(null)
 
 /** rules. */
-val Policy.rules: Map<String, PolicyRules>
+val Policy.rules: Map<String, PolicyRule>
     get() = rules()
 
 /** app-service. */
@@ -5645,1187 +5645,1187 @@ val PolicyStrategy.operands: String?
     get() = operands().orElse(null)
 
 /** all. Default: `all`. */
-val PolicyStrategyOperands.all: Boolean?
+val PolicyStrategyOperand.all: Boolean?
     get() = all().orElse(null)
 
 /** alpn. Default: `all`. */
-val PolicyStrategyOperands.alpn: Boolean?
+val PolicyStrategyOperand.alpn: Boolean?
     get() = alpn().orElse(null)
 
 /** app-service. */
-val PolicyStrategyOperands.appService: String?
+val PolicyStrategyOperand.appService: String?
     get() = appService().orElse(null)
 
 /** application. Default: `all`. */
-val PolicyStrategyOperands.application: Boolean?
+val PolicyStrategyOperand.application: Boolean?
     get() = application().orElse(null)
 
 /** application-id. Default: `all`. */
-val PolicyStrategyOperands.applicationId: Boolean?
+val PolicyStrategyOperand.applicationId: Boolean?
     get() = applicationId().orElse(null)
 
 /** application-risk. Default: `all`. */
-val PolicyStrategyOperands.applicationRisk: Boolean?
+val PolicyStrategyOperand.applicationRisk: Boolean?
     get() = applicationRisk().orElse(null)
 
 /** browser-type. Default: `all`. */
-val PolicyStrategyOperands.browserType: Boolean?
+val PolicyStrategyOperand.browserType: Boolean?
     get() = browserType().orElse(null)
 
 /** browser-version. Default: `all`. */
-val PolicyStrategyOperands.browserVersion: Boolean?
+val PolicyStrategyOperand.browserVersion: Boolean?
     get() = browserVersion().orElse(null)
 
 /** category. Default: `all`. */
-val PolicyStrategyOperands.category: Boolean?
+val PolicyStrategyOperand.category: Boolean?
     get() = category().orElse(null)
 
 /** category-id. Default: `all`. */
-val PolicyStrategyOperands.categoryId: Boolean?
+val PolicyStrategyOperand.categoryId: Boolean?
     get() = categoryId().orElse(null)
 
 /** cipher. Default: `all`. */
-val PolicyStrategyOperands.cipher: Boolean?
+val PolicyStrategyOperand.cipher: Boolean?
     get() = cipher().orElse(null)
 
 /** cipher-bits. Default: `all`. */
-val PolicyStrategyOperands.cipherBits: Boolean?
+val PolicyStrategyOperand.cipherBits: Boolean?
     get() = cipherBits().orElse(null)
 
 /** classification. */
-val PolicyStrategyOperands.classification: Boolean?
+val PolicyStrategyOperand.classification: Boolean?
     get() = classification().orElse(null)
 
 /** client-ssl. */
-val PolicyStrategyOperands.clientSsl: Boolean?
+val PolicyStrategyOperand.clientSsl: Boolean?
     get() = clientSsl().orElse(null)
 
 /** code. Default: `all`. */
-val PolicyStrategyOperands.code: Boolean?
+val PolicyStrategyOperand.code: Boolean?
     get() = code().orElse(null)
 
 /** continent. Default: `all`. */
-val PolicyStrategyOperands.continent: Boolean?
+val PolicyStrategyOperand.continent: Boolean?
     get() = continent().orElse(null)
 
 /** country-code. Default: `all`. */
-val PolicyStrategyOperands.countryCode: Boolean?
+val PolicyStrategyOperand.countryCode: Boolean?
     get() = countryCode().orElse(null)
 
 /** country-name. Default: `all`. */
-val PolicyStrategyOperands.countryName: Boolean?
+val PolicyStrategyOperand.countryName: Boolean?
     get() = countryName().orElse(null)
 
 /** cpu-usage. */
-val PolicyStrategyOperands.cpuUsage: Boolean?
+val PolicyStrategyOperand.cpuUsage: Boolean?
     get() = cpuUsage().orElse(null)
 
 /** device-make. Default: `all`. */
-val PolicyStrategyOperands.deviceMake: Boolean?
+val PolicyStrategyOperand.deviceMake: Boolean?
     get() = deviceMake().orElse(null)
 
 /** device-model. Default: `all`. */
-val PolicyStrategyOperands.deviceModel: Boolean?
+val PolicyStrategyOperand.deviceModel: Boolean?
     get() = deviceModel().orElse(null)
 
 /** domain. Default: `all`. */
-val PolicyStrategyOperands.domain: Boolean?
+val PolicyStrategyOperand.domain: Boolean?
     get() = domain().orElse(null)
 
 /** expiry. Default: `all`. */
-val PolicyStrategyOperands.expiry: Boolean?
+val PolicyStrategyOperand.expiry: Boolean?
     get() = expiry().orElse(null)
 
 /** extension. Default: `all`. */
-val PolicyStrategyOperands.extension: Boolean?
+val PolicyStrategyOperand.extension: Boolean?
     get() = extension().orElse(null)
 
 /** geoip. */
-val PolicyStrategyOperands.geoip: Boolean?
+val PolicyStrategyOperand.geoip: Boolean?
     get() = geoip().orElse(null)
 
 /** host. Default: `all`. */
-val PolicyStrategyOperands.host: Boolean?
+val PolicyStrategyOperand.host: Boolean?
     get() = host().orElse(null)
 
 /** http-basic-auth. */
-val PolicyStrategyOperands.httpBasicAuth: Boolean?
+val PolicyStrategyOperand.httpBasicAuth: Boolean?
     get() = httpBasicAuth().orElse(null)
 
 /** http-cookie. */
-val PolicyStrategyOperands.httpCookie: Boolean?
+val PolicyStrategyOperand.httpCookie: Boolean?
     get() = httpCookie().orElse(null)
 
 /** http-header. */
-val PolicyStrategyOperands.httpHeader: Boolean?
+val PolicyStrategyOperand.httpHeader: Boolean?
     get() = httpHeader().orElse(null)
 
 /** http-host. */
-val PolicyStrategyOperands.httpHost: Boolean?
+val PolicyStrategyOperand.httpHost: Boolean?
     get() = httpHost().orElse(null)
 
 /** http-method. */
-val PolicyStrategyOperands.httpMethod: Boolean?
+val PolicyStrategyOperand.httpMethod: Boolean?
     get() = httpMethod().orElse(null)
 
 /** http-referer. */
-val PolicyStrategyOperands.httpReferer: Boolean?
+val PolicyStrategyOperand.httpReferer: Boolean?
     get() = httpReferer().orElse(null)
 
 /** http-set-cookie. */
-val PolicyStrategyOperands.httpSetCookie: Boolean?
+val PolicyStrategyOperand.httpSetCookie: Boolean?
     get() = httpSetCookie().orElse(null)
 
 /** http-status. */
-val PolicyStrategyOperands.httpStatus: Boolean?
+val PolicyStrategyOperand.httpStatus: Boolean?
     get() = httpStatus().orElse(null)
 
 /** http-uri. */
-val PolicyStrategyOperands.httpUri: Boolean?
+val PolicyStrategyOperand.httpUri: Boolean?
     get() = httpUri().orElse(null)
 
 /** http-user-agent. */
-val PolicyStrategyOperands.httpUserAgent: Boolean?
+val PolicyStrategyOperand.httpUserAgent: Boolean?
     get() = httpUserAgent().orElse(null)
 
 /** http-version. */
-val PolicyStrategyOperands.httpVersion: Boolean?
+val PolicyStrategyOperand.httpVersion: Boolean?
     get() = httpVersion().orElse(null)
 
 /** isp. Default: `all`. */
-val PolicyStrategyOperands.isp: Boolean?
+val PolicyStrategyOperand.isp: Boolean?
     get() = isp().orElse(null)
 
 /** key. Default: `all`. */
-val PolicyStrategyOperands.keyValue: Boolean?
+val PolicyStrategyOperand.keyValue: Boolean?
     get() = keyValue().orElse(null)
 
 /** last-15secs. Default: `all`. */
-val PolicyStrategyOperands.last15secs: Boolean?
+val PolicyStrategyOperand.last15secs: Boolean?
     get() = last15secs().orElse(null)
 
 /** last-1min. Default: `all`. */
-val PolicyStrategyOperands.last1min: Boolean?
+val PolicyStrategyOperand.last1min: Boolean?
     get() = last1min().orElse(null)
 
 /** last-5mins. Default: `all`. */
-val PolicyStrategyOperands.last5mins: Boolean?
+val PolicyStrategyOperand.last5mins: Boolean?
     get() = last5mins().orElse(null)
 
 /** major. Default: `all`. */
-val PolicyStrategyOperands.major: Boolean?
+val PolicyStrategyOperand.major: Boolean?
     get() = major().orElse(null)
 
 /** minor. Default: `all`. */
-val PolicyStrategyOperands.minor: Boolean?
+val PolicyStrategyOperand.minor: Boolean?
     get() = minor().orElse(null)
 
 /** mss. Default: `all`. */
-val PolicyStrategyOperands.mss: Boolean?
+val PolicyStrategyOperand.mss: Boolean?
     get() = mss().orElse(null)
 
 /** tm-name. Default: `all`. */
-val PolicyStrategyOperands.tmName: Boolean?
+val PolicyStrategyOperand.tmName: Boolean?
     get() = tmName().orElse(null)
 
 /** npn. Default: `all`. */
-val PolicyStrategyOperands.npn: Boolean?
+val PolicyStrategyOperand.npn: Boolean?
     get() = npn().orElse(null)
 
 /** org. Default: `all`. */
-val PolicyStrategyOperands.org: Boolean?
+val PolicyStrategyOperand.org: Boolean?
     get() = org().orElse(null)
 
 /** password. Default: `all`. */
-val PolicyStrategyOperands.password: Boolean?
+val PolicyStrategyOperand.password: Boolean?
     get() = password().orElse(null)
 
 /** path. Default: `all`. */
-val PolicyStrategyOperands.path: Boolean?
+val PolicyStrategyOperand.path: Boolean?
     get() = path().orElse(null)
 
 /** path-segment. Default: `all`. */
-val PolicyStrategyOperands.pathSegment: Boolean?
+val PolicyStrategyOperand.pathSegment: Boolean?
     get() = pathSegment().orElse(null)
 
 /** port. Default: `all`. */
-val PolicyStrategyOperands.port: Boolean?
+val PolicyStrategyOperand.port: Boolean?
     get() = port().orElse(null)
 
 /** protocol. Default: `all`. */
-val PolicyStrategyOperands.protocol: Boolean?
+val PolicyStrategyOperand.protocol: Boolean?
     get() = protocol().orElse(null)
 
 /** query-parameter. Default: `all`. */
-val PolicyStrategyOperands.queryParameter: Boolean?
+val PolicyStrategyOperand.queryParameter: Boolean?
     get() = queryParameter().orElse(null)
 
 /** query-string. Default: `all`. */
-val PolicyStrategyOperands.queryString: Boolean?
+val PolicyStrategyOperand.queryString: Boolean?
     get() = queryString().orElse(null)
 
 /** region-code. Default: `all`. */
-val PolicyStrategyOperands.regionCode: Boolean?
+val PolicyStrategyOperand.regionCode: Boolean?
     get() = regionCode().orElse(null)
 
 /** region-name. Default: `all`. */
-val PolicyStrategyOperands.regionName: Boolean?
+val PolicyStrategyOperand.regionName: Boolean?
     get() = regionName().orElse(null)
 
 /** request. Default: `request`. */
-val PolicyStrategyOperands.request: Boolean?
+val PolicyStrategyOperand.request: Boolean?
     get() = request().orElse(null)
 
 /** response. Default: `request`. */
-val PolicyStrategyOperands.response: Boolean?
+val PolicyStrategyOperand.response: Boolean?
     get() = response().orElse(null)
 
 /** route-domain. Default: `all`. */
-val PolicyStrategyOperands.routeDomain: Boolean?
+val PolicyStrategyOperand.routeDomain: Boolean?
     get() = routeDomain().orElse(null)
 
 /** rtt. Default: `all`. */
-val PolicyStrategyOperands.rtt: Boolean?
+val PolicyStrategyOperand.rtt: Boolean?
     get() = rtt().orElse(null)
 
 /** scheme. Default: `all`. */
-val PolicyStrategyOperands.scheme: Boolean?
+val PolicyStrategyOperand.scheme: Boolean?
     get() = scheme().orElse(null)
 
 /** tcp. */
-val PolicyStrategyOperands.tcp: Boolean?
+val PolicyStrategyOperand.tcp: Boolean?
     get() = tcp().orElse(null)
 
 /** text. Default: `all`. */
-val PolicyStrategyOperands.text: Boolean?
+val PolicyStrategyOperand.text: Boolean?
     get() = text().orElse(null)
 
 /** unnamed-query-parameter. Default: `all`. */
-val PolicyStrategyOperands.unnamedQueryParameter: Boolean?
+val PolicyStrategyOperand.unnamedQueryParameter: Boolean?
     get() = unnamedQueryParameter().orElse(null)
 
 /** url-category. Default: `all`. */
-val PolicyStrategyOperands.urlCategory: Boolean?
+val PolicyStrategyOperand.urlCategory: Boolean?
     get() = urlCategory().orElse(null)
 
 /** url-category-id. Default: `all`. */
-val PolicyStrategyOperands.urlCategoryId: Boolean?
+val PolicyStrategyOperand.urlCategoryId: Boolean?
     get() = urlCategoryId().orElse(null)
 
 /** user-agent-token. Default: `all`. */
-val PolicyStrategyOperands.userAgentToken: Boolean?
+val PolicyStrategyOperand.userAgentToken: Boolean?
     get() = userAgentToken().orElse(null)
 
 /** username. Default: `all`. */
-val PolicyStrategyOperands.username: Boolean?
+val PolicyStrategyOperand.username: Boolean?
     get() = username().orElse(null)
 
 /** value. Default: `all`. */
-val PolicyStrategyOperands.value: Boolean?
+val PolicyStrategyOperand.value: Boolean?
     get() = value().orElse(null)
 
 /** version. Default: `all`. */
-val PolicyStrategyOperands.version: Boolean?
+val PolicyStrategyOperand.version: Boolean?
     get() = version().orElse(null)
 
 /** vlan. Default: `all`. */
-val PolicyStrategyOperands.vlan: Boolean?
+val PolicyStrategyOperand.vlan: Boolean?
     get() = vlan().orElse(null)
 
 /** vlan-id. Default: `all`. */
-val PolicyStrategyOperands.vlanId: Boolean?
+val PolicyStrategyOperand.vlanId: Boolean?
     get() = vlanId().orElse(null)
 
 /** websocket. */
-val PolicyStrategyOperands.websocket: Boolean?
+val PolicyStrategyOperand.websocket: Boolean?
     get() = websocket().orElse(null)
 
 /** app-service. */
-val PolicyRules.appService: String?
+val PolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val PolicyRules.description: String?
+val PolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ordinal. */
-val PolicyRules.ordinal: Long?
+val PolicyRule.ordinal: Long?
     get() = ordinal().orNull()
 
 /** actions. */
-val PolicyRules.actions: String?
+val PolicyRule.actions: String?
     get() = actions().orElse(null)
 
 /** conditions. */
-val PolicyRules.conditions: String?
+val PolicyRule.conditions: String?
     get() = conditions().orElse(null)
 
 /** app-service. */
-val PolicyRulesActions.appService: String?
+val PolicyRuleAction.appService: String?
     get() = appService().orElse(null)
 
 /** application. */
-val PolicyRulesActions.application: String?
+val PolicyRuleAction.application: String?
     get() = application().orElse(null)
 
 /** asm. */
-val PolicyRulesActions.asm: Boolean?
+val PolicyRuleAction.asm: Boolean?
     get() = asm().orElse(null)
 
 /** avr. */
-val PolicyRulesActions.avr: Boolean?
+val PolicyRuleAction.avr: Boolean?
     get() = avr().orElse(null)
 
 /** cache. */
-val PolicyRulesActions.cache: Boolean?
+val PolicyRuleAction.cache: Boolean?
     get() = cache().orElse(null)
 
 /** carp. */
-val PolicyRulesActions.carp: Boolean?
+val PolicyRuleAction.carp: Boolean?
     get() = carp().orElse(null)
 
 /** category. */
-val PolicyRulesActions.category: String?
+val PolicyRuleAction.category: String?
     get() = category().orElse(null)
 
 /** ce. */
-val PolicyRulesActions.ce: Boolean?
+val PolicyRuleAction.ce: Boolean?
     get() = ce().orElse(null)
 
 /** classification. */
-val PolicyRulesActions.classification: Boolean?
+val PolicyRuleAction.classification: Boolean?
     get() = classification().orElse(null)
 
 /** classification-detected. Default: `request`. */
-val PolicyRulesActions.classificationDetected: Boolean?
+val PolicyRuleAction.classificationDetected: Boolean?
     get() = classificationDetected().orElse(null)
 
 /** classify. */
-val PolicyRulesActions.classify: Boolean?
+val PolicyRuleAction.classify: Boolean?
     get() = classify().orElse(null)
 
 /** clone-pool. */
-val PolicyRulesActions.clonePool: String?
+val PolicyRuleAction.clonePool: String?
     get() = clonePool().orElse(null)
 
 /** code. */
-val PolicyRulesActions.code: Long?
+val PolicyRuleAction.code: Long?
     get() = code().orNull()
 
 /** compress. */
-val PolicyRulesActions.compress: Boolean?
+val PolicyRuleAction.compress: Boolean?
     get() = compress().orElse(null)
 
 /** content. */
-val PolicyRulesActions.content: String?
+val PolicyRuleAction.content: String?
     get() = content().orElse(null)
 
 /** cookie-hash. */
-val PolicyRulesActions.cookieHash: Boolean?
+val PolicyRuleAction.cookieHash: Boolean?
     get() = cookieHash().orElse(null)
 
 /** cookie-insert. */
-val PolicyRulesActions.cookieInsert: Boolean?
+val PolicyRuleAction.cookieInsert: Boolean?
     get() = cookieInsert().orElse(null)
 
 /** cookie-passive. */
-val PolicyRulesActions.cookiePassive: Boolean?
+val PolicyRuleAction.cookiePassive: Boolean?
     get() = cookiePassive().orElse(null)
 
 /** cookie-rewrite. */
-val PolicyRulesActions.cookieRewrite: Boolean?
+val PolicyRuleAction.cookieRewrite: Boolean?
     get() = cookieRewrite().orElse(null)
 
 /** decompress. */
-val PolicyRulesActions.decompress: Boolean?
+val PolicyRuleAction.decompress: Boolean?
     get() = decompress().orElse(null)
 
 /** defer. */
-val PolicyRulesActions.defer: Boolean?
+val PolicyRuleAction.defer: Boolean?
     get() = defer().orElse(null)
 
 /** destination-address. */
-val PolicyRulesActions.destinationAddress: Boolean?
+val PolicyRuleAction.destinationAddress: Boolean?
     get() = destinationAddress().orElse(null)
 
 /** disable. */
-val PolicyRulesActions.disable: Boolean?
+val PolicyRuleAction.disable: Boolean?
     get() = disable().orElse(null)
 
 /** domain. */
-val PolicyRulesActions.domain: String?
+val PolicyRuleAction.domain: String?
     get() = domain().orElse(null)
 
 /** drop. */
-val PolicyRulesActions.drop: Boolean?
+val PolicyRuleAction.drop: Boolean?
     get() = drop().orElse(null)
 
 /** enable. */
-val PolicyRulesActions.enable: Boolean?
+val PolicyRuleAction.enable: Boolean?
     get() = enable().orElse(null)
 
 /** expiry. */
-val PolicyRulesActions.expiry: String?
+val PolicyRuleAction.expiry: String?
     get() = expiry().orElse(null)
 
 /** expiry-secs. */
-val PolicyRulesActions.expirySecs: Long?
+val PolicyRuleAction.expirySecs: Long?
     get() = expirySecs().orNull()
 
 /** expression. */
-val PolicyRulesActions.expression: String?
+val PolicyRuleAction.expression: String?
     get() = expression().orElse(null)
 
 /** extension. */
-val PolicyRulesActions.extension: String?
+val PolicyRuleAction.extension: String?
     get() = extension().orElse(null)
 
 /** facility. */
-val PolicyRulesActions.facility: String?
+val PolicyRuleAction.facility: String?
     get() = facility().orElse(null)
 
 /** forward. */
-val PolicyRulesActions.forward: Boolean?
+val PolicyRuleAction.forward: Boolean?
     get() = forward().orElse(null)
 
 /** from-profile. */
-val PolicyRulesActions.fromProfile: String?
+val PolicyRuleAction.fromProfile: String?
     get() = fromProfile().orElse(null)
 
 /** hash. */
-val PolicyRulesActions.hash: Boolean?
+val PolicyRuleAction.hash: Boolean?
     get() = hash().orElse(null)
 
 /** host. */
-val PolicyRulesActions.host: String?
+val PolicyRuleAction.host: String?
     get() = host().orElse(null)
 
 /** http. */
-val PolicyRulesActions.http: Boolean?
+val PolicyRuleAction.http: Boolean?
     get() = http().orElse(null)
 
 /** http-basic-auth. */
-val PolicyRulesActions.httpBasicAuth: Boolean?
+val PolicyRuleAction.httpBasicAuth: Boolean?
     get() = httpBasicAuth().orElse(null)
 
 /** http-cookie. */
-val PolicyRulesActions.httpCookie: Boolean?
+val PolicyRuleAction.httpCookie: Boolean?
     get() = httpCookie().orElse(null)
 
 /** http-header. */
-val PolicyRulesActions.httpHeader: Boolean?
+val PolicyRuleAction.httpHeader: Boolean?
     get() = httpHeader().orElse(null)
 
 /** http-host. */
-val PolicyRulesActions.httpHost: Boolean?
+val PolicyRuleAction.httpHost: Boolean?
     get() = httpHost().orElse(null)
 
 /** http-referer. */
-val PolicyRulesActions.httpReferer: Boolean?
+val PolicyRuleAction.httpReferer: Boolean?
     get() = httpReferer().orElse(null)
 
 /** http-reply. */
-val PolicyRulesActions.httpReply: Boolean?
+val PolicyRuleAction.httpReply: Boolean?
     get() = httpReply().orElse(null)
 
 /** http-set-cookie. */
-val PolicyRulesActions.httpSetCookie: Boolean?
+val PolicyRuleAction.httpSetCookie: Boolean?
     get() = httpSetCookie().orElse(null)
 
 /** http-uri. */
-val PolicyRulesActions.httpUri: Boolean?
+val PolicyRuleAction.httpUri: Boolean?
     get() = httpUri().orElse(null)
 
 /** ifile. */
-val PolicyRulesActions.ifile: String?
+val PolicyRuleAction.ifile: String?
     get() = ifile().orElse(null)
 
 /** insert. */
-val PolicyRulesActions.insert: Boolean?
+val PolicyRuleAction.insert: Boolean?
     get() = insert().orElse(null)
 
 /** internal-virtual. */
-val PolicyRulesActions.internalVirtual: String?
+val PolicyRuleAction.internalVirtual: String?
     get() = internalVirtual().orElse(null)
 
 /** ip-address. */
-val PolicyRulesActions.ipAddress: String?
+val PolicyRuleAction.ipAddress: String?
     get() = ipAddress().orElse(null)
 
 /** key. */
-val PolicyRulesActions.keyValue: String?
+val PolicyRuleAction.keyValue: String?
     get() = keyValue().orElse(null)
 
 /** l7dos. */
-val PolicyRulesActions.l7dos: Boolean?
+val PolicyRuleAction.l7dos: Boolean?
     get() = l7dos().orElse(null)
 
 /** length. */
-val PolicyRulesActions.length: Long?
+val PolicyRuleAction.length: Long?
     get() = length().orNull()
 
 /** location. */
-val PolicyRulesActions.location: String?
+val PolicyRuleAction.location: String?
     get() = location().orElse(null)
 
 /** log. */
-val PolicyRulesActions.log: Boolean?
+val PolicyRuleAction.log: Boolean?
     get() = log().orElse(null)
 
 /** ltm-policy. */
-val PolicyRulesActions.ltmPolicy: Boolean?
+val PolicyRuleAction.ltmPolicy: Boolean?
     get() = ltmPolicy().orElse(null)
 
 /** member. */
-val PolicyRulesActions.member: String?
+val PolicyRuleAction.member: String?
     get() = member().orElse(null)
 
 /** message. */
-val PolicyRulesActions.message: String?
+val PolicyRuleAction.message: String?
     get() = message().orElse(null)
 
 /** tm-name. */
-val PolicyRulesActions.tmName: String?
+val PolicyRuleAction.tmName: String?
     get() = tmName().orElse(null)
 
 /** netmask. */
-val PolicyRulesActions.netmask: String?
+val PolicyRuleAction.netmask: String?
     get() = netmask().orElse(null)
 
 /** nexthop. */
-val PolicyRulesActions.nexthop: String?
+val PolicyRuleAction.nexthop: String?
     get() = nexthop().orElse(null)
 
 /** node. */
-val PolicyRulesActions.node: String?
+val PolicyRuleAction.node: String?
     get() = node().orElse(null)
 
 /** offset. */
-val PolicyRulesActions.offset: Long?
+val PolicyRuleAction.offset: Long?
     get() = offset().orNull()
 
 /** path. */
-val PolicyRulesActions.path: String?
+val PolicyRuleAction.path: String?
     get() = path().orElse(null)
 
 /** pem. */
-val PolicyRulesActions.pem: Boolean?
+val PolicyRuleAction.pem: Boolean?
     get() = pem().orElse(null)
 
 /** persist. */
-val PolicyRulesActions.persist: Boolean?
+val PolicyRuleAction.persist: Boolean?
     get() = persist().orElse(null)
 
 /** pin. */
-val PolicyRulesActions.pin: Boolean?
+val PolicyRuleAction.pin: Boolean?
     get() = pin().orElse(null)
 
 /** policy. */
-val PolicyRulesActions.policy: String?
+val PolicyRuleAction.policy: String?
     get() = policy().orElse(null)
 
 /** pool. */
-val PolicyRulesActions.pool: String?
+val PolicyRuleAction.pool: String?
     get() = pool().orElse(null)
 
 /** port. */
-val PolicyRulesActions.port: Long?
+val PolicyRuleAction.port: Long?
     get() = port().orNull()
 
 /** priority. */
-val PolicyRulesActions.priority: String?
+val PolicyRuleAction.priority: String?
     get() = priority().orElse(null)
 
 /** profile. */
-val PolicyRulesActions.profile: String?
+val PolicyRuleAction.profile: String?
     get() = profile().orElse(null)
 
 /** protocol. */
-val PolicyRulesActions.protocol: String?
+val PolicyRuleAction.protocol: String?
     get() = protocol().orElse(null)
 
 /** query-string. */
-val PolicyRulesActions.queryString: String?
+val PolicyRuleAction.queryString: String?
     get() = queryString().orElse(null)
 
 /** rateclass. */
-val PolicyRulesActions.rateclass: String?
+val PolicyRuleAction.rateclass: String?
     get() = rateclass().orElse(null)
 
 /** redirect. */
-val PolicyRulesActions.redirect: Boolean?
+val PolicyRuleAction.redirect: Boolean?
     get() = redirect().orElse(null)
 
 /** reject. */
-val PolicyRulesActions.reject: Boolean?
+val PolicyRuleAction.reject: Boolean?
     get() = reject().orElse(null)
 
 /** remove. */
-val PolicyRulesActions.remove: Boolean?
+val PolicyRuleAction.remove: Boolean?
     get() = remove().orElse(null)
 
 /** replace. */
-val PolicyRulesActions.replace: Boolean?
+val PolicyRuleAction.replace: Boolean?
     get() = replace().orElse(null)
 
 /** request. Default: `request`. */
-val PolicyRulesActions.request: Boolean?
+val PolicyRuleAction.request: Boolean?
     get() = request().orElse(null)
 
 /** request-adapt. */
-val PolicyRulesActions.requestAdapt: Boolean?
+val PolicyRuleAction.requestAdapt: Boolean?
     get() = requestAdapt().orElse(null)
 
 /** reset. */
-val PolicyRulesActions.reset: Boolean?
+val PolicyRuleAction.reset: Boolean?
     get() = reset().orElse(null)
 
 /** response. Default: `request`. */
-val PolicyRulesActions.response: Boolean?
+val PolicyRuleAction.response: Boolean?
     get() = response().orElse(null)
 
 /** response-adapt. */
-val PolicyRulesActions.responseAdapt: Boolean?
+val PolicyRuleAction.responseAdapt: Boolean?
     get() = responseAdapt().orElse(null)
 
 /** scheme. */
-val PolicyRulesActions.scheme: String?
+val PolicyRuleAction.scheme: String?
     get() = scheme().orElse(null)
 
 /** script. */
-val PolicyRulesActions.script: String?
+val PolicyRuleAction.script: String?
     get() = script().orElse(null)
 
 /** select. */
-val PolicyRulesActions.select: Boolean?
+val PolicyRuleAction.select: Boolean?
     get() = select().orElse(null)
 
 /** server-ssl. */
-val PolicyRulesActions.serverSsl: Boolean?
+val PolicyRuleAction.serverSsl: Boolean?
     get() = serverSsl().orElse(null)
 
 /** set-variable. */
-val PolicyRulesActions.setVariable: Boolean?
+val PolicyRuleAction.setVariable: Boolean?
     get() = setVariable().orElse(null)
 
 /** snat. */
-val PolicyRulesActions.snat: String?
+val PolicyRuleAction.snat: String?
     get() = snat().orElse(null)
 
 /** snatpool. */
-val PolicyRulesActions.snatpool: String?
+val PolicyRuleAction.snatpool: String?
     get() = snatpool().orElse(null)
 
 /** source-address. */
-val PolicyRulesActions.sourceAddress: Boolean?
+val PolicyRuleAction.sourceAddress: Boolean?
     get() = sourceAddress().orElse(null)
 
 /** ssl-client-hello. Default: `request`. */
-val PolicyRulesActions.sslClientHello: Boolean?
+val PolicyRuleAction.sslClientHello: Boolean?
     get() = sslClientHello().orElse(null)
 
 /** ssl-server-handshake. Default: `request`. */
-val PolicyRulesActions.sslServerHandshake: Boolean?
+val PolicyRuleAction.sslServerHandshake: Boolean?
     get() = sslServerHandshake().orElse(null)
 
 /** ssl-server-hello. Default: `request`. */
-val PolicyRulesActions.sslServerHello: Boolean?
+val PolicyRuleAction.sslServerHello: Boolean?
     get() = sslServerHello().orElse(null)
 
 /** ssl-session-id. */
-val PolicyRulesActions.sslSessionId: Boolean?
+val PolicyRuleAction.sslSessionId: Boolean?
     get() = sslSessionId().orElse(null)
 
 /** status. */
-val PolicyRulesActions.status: Long?
+val PolicyRuleAction.status: Long?
     get() = status().orNull()
 
 /** tcl. */
-val PolicyRulesActions.tcl: Boolean?
+val PolicyRuleAction.tcl: Boolean?
     get() = tcl().orElse(null)
 
 /** tcp-nagle. */
-val PolicyRulesActions.tcpNagle: Boolean?
+val PolicyRuleAction.tcpNagle: Boolean?
     get() = tcpNagle().orElse(null)
 
 /** text. */
-val PolicyRulesActions.text: String?
+val PolicyRuleAction.text: String?
     get() = text().orElse(null)
 
 /** timeout. */
-val PolicyRulesActions.timeout: Long?
+val PolicyRuleAction.timeout: Long?
     get() = timeout().orNull()
 
 /** uie. */
-val PolicyRulesActions.uie: Boolean?
+val PolicyRuleAction.uie: Boolean?
     get() = uie().orElse(null)
 
 /** universal. */
-val PolicyRulesActions.universal: Boolean?
+val PolicyRuleAction.universal: Boolean?
     get() = universal().orElse(null)
 
 /** value. */
-val PolicyRulesActions.value: String?
+val PolicyRuleAction.value: String?
     get() = value().orElse(null)
 
 /** virtual. */
-val PolicyRulesActions.virtual: String?
+val PolicyRuleAction.virtual: String?
     get() = virtual().orElse(null)
 
 /** vlan. */
-val PolicyRulesActions.vlan: String?
+val PolicyRuleAction.vlan: String?
     get() = vlan().orElse(null)
 
 /** vlan-id. */
-val PolicyRulesActions.vlanId: Long?
+val PolicyRuleAction.vlanId: Long?
     get() = vlanId().orNull()
 
 /** wam. */
-val PolicyRulesActions.wam: Boolean?
+val PolicyRuleAction.wam: Boolean?
     get() = wam().orElse(null)
 
 /** websocket. */
-val PolicyRulesActions.websocket: Boolean?
+val PolicyRuleAction.websocket: Boolean?
     get() = websocket().orElse(null)
 
 /** write. */
-val PolicyRulesActions.write: Boolean?
+val PolicyRuleAction.write: Boolean?
     get() = write().orElse(null)
 
 /** ws-request. Default: `request`. */
-val PolicyRulesActions.wsRequest: Boolean?
+val PolicyRuleAction.wsRequest: Boolean?
     get() = wsRequest().orElse(null)
 
 /** ws-response. Default: `request`. */
-val PolicyRulesActions.wsResponse: Boolean?
+val PolicyRuleAction.wsResponse: Boolean?
     get() = wsResponse().orElse(null)
 
 /** address. Default: `all`. */
-val PolicyRulesConditions.address: Boolean?
+val PolicyRuleCondition.address: Boolean?
     get() = address().orElse(null)
 
 /** all. Default: `all`. */
-val PolicyRulesConditions.all: Boolean?
+val PolicyRuleCondition.all: Boolean?
     get() = all().orElse(null)
 
 /** alpn. Default: `all`. */
-val PolicyRulesConditions.alpn: Boolean?
+val PolicyRuleCondition.alpn: Boolean?
     get() = alpn().orElse(null)
 
 /** app-service. */
-val PolicyRulesConditions.appService: String?
+val PolicyRuleCondition.appService: String?
     get() = appService().orElse(null)
 
 /** application. Default: `all`. */
-val PolicyRulesConditions.application: Boolean?
+val PolicyRuleCondition.application: Boolean?
     get() = application().orElse(null)
 
 /** application-id. Default: `all`. */
-val PolicyRulesConditions.applicationId: Boolean?
+val PolicyRuleCondition.applicationId: Boolean?
     get() = applicationId().orElse(null)
 
 /** application-risk. Default: `all`. */
-val PolicyRulesConditions.applicationRisk: Boolean?
+val PolicyRuleCondition.applicationRisk: Boolean?
     get() = applicationRisk().orElse(null)
 
 /** browser-type. Default: `all`. */
-val PolicyRulesConditions.browserType: Boolean?
+val PolicyRuleCondition.browserType: Boolean?
     get() = browserType().orElse(null)
 
 /** browser-version. Default: `all`. */
-val PolicyRulesConditions.browserVersion: Boolean?
+val PolicyRuleCondition.browserVersion: Boolean?
     get() = browserVersion().orElse(null)
 
 /** case-insensitive. */
-val PolicyRulesConditions.caseInsensitive: Boolean?
+val PolicyRuleCondition.caseInsensitive: Boolean?
     get() = caseInsensitive().orElse(null)
 
 /** case-sensitive. */
-val PolicyRulesConditions.caseSensitive: Boolean?
+val PolicyRuleCondition.caseSensitive: Boolean?
     get() = caseSensitive().orElse(null)
 
 /** category. Default: `all`. */
-val PolicyRulesConditions.category: Boolean?
+val PolicyRuleCondition.category: Boolean?
     get() = category().orElse(null)
 
 /** category-id. Default: `all`. */
-val PolicyRulesConditions.categoryId: Boolean?
+val PolicyRuleCondition.categoryId: Boolean?
     get() = categoryId().orElse(null)
 
 /** cipher. Default: `all`. */
-val PolicyRulesConditions.cipher: Boolean?
+val PolicyRuleCondition.cipher: Boolean?
     get() = cipher().orElse(null)
 
 /** cipher-bits. Default: `all`. */
-val PolicyRulesConditions.cipherBits: Boolean?
+val PolicyRuleCondition.cipherBits: Boolean?
     get() = cipherBits().orElse(null)
 
 /** classification. */
-val PolicyRulesConditions.classification: Boolean?
+val PolicyRuleCondition.classification: Boolean?
     get() = classification().orElse(null)
 
 /** classification-detected. Default: `request`. */
-val PolicyRulesConditions.classificationDetected: Boolean?
+val PolicyRuleCondition.classificationDetected: Boolean?
     get() = classificationDetected().orElse(null)
 
 /** client-ssl. */
-val PolicyRulesConditions.clientSsl: Boolean?
+val PolicyRuleCondition.clientSsl: Boolean?
     get() = clientSsl().orElse(null)
 
 /** code. Default: `all`. */
-val PolicyRulesConditions.code: Boolean?
+val PolicyRuleCondition.code: Boolean?
     get() = code().orElse(null)
 
 /** common-name. Default: `all`. */
-val PolicyRulesConditions.commonName: Boolean?
+val PolicyRuleCondition.commonName: Boolean?
     get() = commonName().orElse(null)
 
 /** contains. Default: `equals`. */
-val PolicyRulesConditions.contains: Boolean?
+val PolicyRuleCondition.contains: Boolean?
     get() = contains().orElse(null)
 
 /** continent. Default: `all`. */
-val PolicyRulesConditions.continent: Boolean?
+val PolicyRuleCondition.continent: Boolean?
     get() = continent().orElse(null)
 
 /** country-code. Default: `all`. */
-val PolicyRulesConditions.countryCode: Boolean?
+val PolicyRuleCondition.countryCode: Boolean?
     get() = countryCode().orElse(null)
 
 /** country-name. Default: `all`. */
-val PolicyRulesConditions.countryName: Boolean?
+val PolicyRuleCondition.countryName: Boolean?
     get() = countryName().orElse(null)
 
 /** cpu-usage. */
-val PolicyRulesConditions.cpuUsage: Boolean?
+val PolicyRuleCondition.cpuUsage: Boolean?
     get() = cpuUsage().orElse(null)
 
 /** datagroup. */
-val PolicyRulesConditions.datagroup: String?
+val PolicyRuleCondition.datagroup: String?
     get() = datagroup().orElse(null)
 
 /** device-make. Default: `all`. */
-val PolicyRulesConditions.deviceMake: Boolean?
+val PolicyRuleCondition.deviceMake: Boolean?
     get() = deviceMake().orElse(null)
 
 /** device-model. Default: `all`. */
-val PolicyRulesConditions.deviceModel: Boolean?
+val PolicyRuleCondition.deviceModel: Boolean?
     get() = deviceModel().orElse(null)
 
 /** domain. Default: `all`. */
-val PolicyRulesConditions.domain: Boolean?
+val PolicyRuleCondition.domain: Boolean?
     get() = domain().orElse(null)
 
 /** ends-with. Default: `equals`. */
-val PolicyRulesConditions.endsWith: Boolean?
+val PolicyRuleCondition.endsWith: Boolean?
     get() = endsWith().orElse(null)
 
 /** equals. Default: `equals`. */
-val PolicyRulesConditions.equalsValue: Boolean?
+val PolicyRuleCondition.equalsValue: Boolean?
     get() = equalsValue().orElse(null)
 
 /** expiry. Default: `all`. */
-val PolicyRulesConditions.expiry: Boolean?
+val PolicyRuleCondition.expiry: Boolean?
     get() = expiry().orElse(null)
 
 /** extension. Default: `all`. */
-val PolicyRulesConditions.extension: Boolean?
+val PolicyRuleCondition.extension: Boolean?
     get() = extension().orElse(null)
 
 /** external. */
-val PolicyRulesConditions.external: Boolean?
+val PolicyRuleCondition.external: Boolean?
     get() = external().orElse(null)
 
 /** geoip. */
-val PolicyRulesConditions.geoip: Boolean?
+val PolicyRuleCondition.geoip: Boolean?
     get() = geoip().orElse(null)
 
 /** greater. Default: `equals`. */
-val PolicyRulesConditions.greater: Boolean?
+val PolicyRuleCondition.greater: Boolean?
     get() = greater().orElse(null)
 
 /** greater-or-equal. Default: `equals`. */
-val PolicyRulesConditions.greaterOrEqual: Boolean?
+val PolicyRuleCondition.greaterOrEqual: Boolean?
     get() = greaterOrEqual().orElse(null)
 
 /** host. Default: `all`. */
-val PolicyRulesConditions.host: Boolean?
+val PolicyRuleCondition.host: Boolean?
     get() = host().orElse(null)
 
 /** http-basic-auth. */
-val PolicyRulesConditions.httpBasicAuth: Boolean?
+val PolicyRuleCondition.httpBasicAuth: Boolean?
     get() = httpBasicAuth().orElse(null)
 
 /** http-cookie. */
-val PolicyRulesConditions.httpCookie: Boolean?
+val PolicyRuleCondition.httpCookie: Boolean?
     get() = httpCookie().orElse(null)
 
 /** http-header. */
-val PolicyRulesConditions.httpHeader: Boolean?
+val PolicyRuleCondition.httpHeader: Boolean?
     get() = httpHeader().orElse(null)
 
 /** http-host. */
-val PolicyRulesConditions.httpHost: Boolean?
+val PolicyRuleCondition.httpHost: Boolean?
     get() = httpHost().orElse(null)
 
 /** http-method. */
-val PolicyRulesConditions.httpMethod: Boolean?
+val PolicyRuleCondition.httpMethod: Boolean?
     get() = httpMethod().orElse(null)
 
 /** http-referer. */
-val PolicyRulesConditions.httpReferer: Boolean?
+val PolicyRuleCondition.httpReferer: Boolean?
     get() = httpReferer().orElse(null)
 
 /** http-set-cookie. */
-val PolicyRulesConditions.httpSetCookie: Boolean?
+val PolicyRuleCondition.httpSetCookie: Boolean?
     get() = httpSetCookie().orElse(null)
 
 /** http-status. */
-val PolicyRulesConditions.httpStatus: Boolean?
+val PolicyRuleCondition.httpStatus: Boolean?
     get() = httpStatus().orElse(null)
 
 /** http-uri. */
-val PolicyRulesConditions.httpUri: Boolean?
+val PolicyRuleCondition.httpUri: Boolean?
     get() = httpUri().orElse(null)
 
 /** http-user-agent. */
-val PolicyRulesConditions.httpUserAgent: Boolean?
+val PolicyRuleCondition.httpUserAgent: Boolean?
     get() = httpUserAgent().orElse(null)
 
 /** http-version. */
-val PolicyRulesConditions.httpVersion: Boolean?
+val PolicyRuleCondition.httpVersion: Boolean?
     get() = httpVersion().orElse(null)
 
 /** index. */
-val PolicyRulesConditions.index: Long?
+val PolicyRuleCondition.index: Long?
     get() = index().orNull()
 
 /** internal. */
-val PolicyRulesConditions.internal: Boolean?
+val PolicyRuleCondition.internal: Boolean?
     get() = internal().orElse(null)
 
 /** isp. Default: `all`. */
-val PolicyRulesConditions.isp: Boolean?
+val PolicyRuleCondition.isp: Boolean?
     get() = isp().orElse(null)
 
 /** key. Default: `all`. */
-val PolicyRulesConditions.keyValue: Boolean?
+val PolicyRuleCondition.keyValue: Boolean?
     get() = keyValue().orElse(null)
 
 /** last-15secs. Default: `all`. */
-val PolicyRulesConditions.last15secs: Boolean?
+val PolicyRuleCondition.last15secs: Boolean?
     get() = last15secs().orElse(null)
 
 /** last-1min. Default: `all`. */
-val PolicyRulesConditions.last1min: Boolean?
+val PolicyRuleCondition.last1min: Boolean?
     get() = last1min().orElse(null)
 
 /** last-5mins. Default: `all`. */
-val PolicyRulesConditions.last5mins: Boolean?
+val PolicyRuleCondition.last5mins: Boolean?
     get() = last5mins().orElse(null)
 
 /** less. Default: `equals`. */
-val PolicyRulesConditions.less: Boolean?
+val PolicyRuleCondition.less: Boolean?
     get() = less().orElse(null)
 
 /** less-or-equal. Default: `equals`. */
-val PolicyRulesConditions.lessOrEqual: Boolean?
+val PolicyRuleCondition.lessOrEqual: Boolean?
     get() = lessOrEqual().orElse(null)
 
 /** local. */
-val PolicyRulesConditions.local: Boolean?
+val PolicyRuleCondition.local: Boolean?
     get() = local().orElse(null)
 
 /** major. Default: `all`. */
-val PolicyRulesConditions.major: Boolean?
+val PolicyRuleCondition.major: Boolean?
     get() = major().orElse(null)
 
 /** matches. Default: `equals`. */
-val PolicyRulesConditions.matchesValue: Boolean?
+val PolicyRuleCondition.matchesValue: Boolean?
     get() = matchesValue().orElse(null)
 
 /** minor. Default: `all`. */
-val PolicyRulesConditions.minor: Boolean?
+val PolicyRuleCondition.minor: Boolean?
     get() = minor().orElse(null)
 
 /** missing. */
-val PolicyRulesConditions.missing: Boolean?
+val PolicyRuleCondition.missing: Boolean?
     get() = missing().orElse(null)
 
 /** mss. Default: `all`. */
-val PolicyRulesConditions.mss: Boolean?
+val PolicyRuleCondition.mss: Boolean?
     get() = mss().orElse(null)
 
 /** tm-name. */
-val PolicyRulesConditions.tmName: String?
+val PolicyRuleCondition.tmName: String?
     get() = tmName().orElse(null)
 
 /** normalized. */
-val PolicyRulesConditions.normalized: Boolean?
+val PolicyRuleCondition.normalized: Boolean?
     get() = normalized().orElse(null)
 
 /** not. */
-val PolicyRulesConditions.not: Boolean?
+val PolicyRuleCondition.not: Boolean?
     get() = not().orElse(null)
 
 /** npn. Default: `all`. */
-val PolicyRulesConditions.npn: Boolean?
+val PolicyRuleCondition.npn: Boolean?
     get() = npn().orElse(null)
 
 /** org. Default: `all`. */
-val PolicyRulesConditions.org: Boolean?
+val PolicyRuleCondition.org: Boolean?
     get() = org().orElse(null)
 
 /** password. Default: `all`. */
-val PolicyRulesConditions.password: Boolean?
+val PolicyRuleCondition.password: Boolean?
     get() = password().orElse(null)
 
 /** path. Default: `all`. */
-val PolicyRulesConditions.path: Boolean?
+val PolicyRuleCondition.path: Boolean?
     get() = path().orElse(null)
 
 /** path-segment. Default: `all`. */
-val PolicyRulesConditions.pathSegment: Boolean?
+val PolicyRuleCondition.pathSegment: Boolean?
     get() = pathSegment().orElse(null)
 
 /** port. Default: `all`. */
-val PolicyRulesConditions.port: Boolean?
+val PolicyRuleCondition.port: Boolean?
     get() = port().orElse(null)
 
 /** present. */
-val PolicyRulesConditions.present: Boolean?
+val PolicyRuleCondition.present: Boolean?
     get() = present().orElse(null)
 
 /** protocol. Default: `all`. */
-val PolicyRulesConditions.protocol: Boolean?
+val PolicyRuleCondition.protocol: Boolean?
     get() = protocol().orElse(null)
 
 /** query-parameter. Default: `all`. */
-val PolicyRulesConditions.queryParameter: Boolean?
+val PolicyRuleCondition.queryParameter: Boolean?
     get() = queryParameter().orElse(null)
 
 /** query-string. Default: `all`. */
-val PolicyRulesConditions.queryString: Boolean?
+val PolicyRuleCondition.queryString: Boolean?
     get() = queryString().orElse(null)
 
 /** region-code. Default: `all`. */
-val PolicyRulesConditions.regionCode: Boolean?
+val PolicyRuleCondition.regionCode: Boolean?
     get() = regionCode().orElse(null)
 
 /** region-name. Default: `all`. */
-val PolicyRulesConditions.regionName: Boolean?
+val PolicyRuleCondition.regionName: Boolean?
     get() = regionName().orElse(null)
 
 /** remote. */
-val PolicyRulesConditions.remote: Boolean?
+val PolicyRuleCondition.remote: Boolean?
     get() = remote().orElse(null)
 
 /** request. Default: `request`. */
-val PolicyRulesConditions.request: Boolean?
+val PolicyRuleCondition.request: Boolean?
     get() = request().orElse(null)
 
 /** response. Default: `request`. */
-val PolicyRulesConditions.response: Boolean?
+val PolicyRuleCondition.response: Boolean?
     get() = response().orElse(null)
 
 /** route-domain. Default: `all`. */
-val PolicyRulesConditions.routeDomain: Boolean?
+val PolicyRuleCondition.routeDomain: Boolean?
     get() = routeDomain().orElse(null)
 
 /** rtt. Default: `all`. */
-val PolicyRulesConditions.rtt: Boolean?
+val PolicyRuleCondition.rtt: Boolean?
     get() = rtt().orElse(null)
 
 /** scheme. Default: `all`. */
-val PolicyRulesConditions.scheme: Boolean?
+val PolicyRuleCondition.scheme: Boolean?
     get() = scheme().orElse(null)
 
 /** server-name. Default: `all`. */
-val PolicyRulesConditions.serverName: Boolean?
+val PolicyRuleCondition.serverName: Boolean?
     get() = serverName().orElse(null)
 
 /** ssl-cert. */
-val PolicyRulesConditions.sslCert: Boolean?
+val PolicyRuleCondition.sslCert: Boolean?
     get() = sslCert().orElse(null)
 
 /** ssl-client-hello. Default: `request`. */
-val PolicyRulesConditions.sslClientHello: Boolean?
+val PolicyRuleCondition.sslClientHello: Boolean?
     get() = sslClientHello().orElse(null)
 
 /** ssl-extension. */
-val PolicyRulesConditions.sslExtension: Boolean?
+val PolicyRuleCondition.sslExtension: Boolean?
     get() = sslExtension().orElse(null)
 
 /** ssl-server-handshake. Default: `request`. */
-val PolicyRulesConditions.sslServerHandshake: Boolean?
+val PolicyRuleCondition.sslServerHandshake: Boolean?
     get() = sslServerHandshake().orElse(null)
 
 /** ssl-server-hello. Default: `request`. */
-val PolicyRulesConditions.sslServerHello: Boolean?
+val PolicyRuleCondition.sslServerHello: Boolean?
     get() = sslServerHello().orElse(null)
 
 /** starts-with. Default: `equals`. */
-val PolicyRulesConditions.startsWith: Boolean?
+val PolicyRuleCondition.startsWith: Boolean?
     get() = startsWith().orElse(null)
 
 /** tcp. */
-val PolicyRulesConditions.tcp: Boolean?
+val PolicyRuleCondition.tcp: Boolean?
     get() = tcp().orElse(null)
 
 /** text. Default: `all`. */
-val PolicyRulesConditions.text: Boolean?
+val PolicyRuleCondition.text: Boolean?
     get() = text().orElse(null)
 
 /** unnamed-query-parameter. Default: `all`. */
-val PolicyRulesConditions.unnamedQueryParameter: Boolean?
+val PolicyRuleCondition.unnamedQueryParameter: Boolean?
     get() = unnamedQueryParameter().orElse(null)
 
 /** url-category. Default: `all`. */
-val PolicyRulesConditions.urlCategory: Boolean?
+val PolicyRuleCondition.urlCategory: Boolean?
     get() = urlCategory().orElse(null)
 
 /** url-category-id. Default: `all`. */
-val PolicyRulesConditions.urlCategoryId: Boolean?
+val PolicyRuleCondition.urlCategoryId: Boolean?
     get() = urlCategoryId().orElse(null)
 
 /** user-agent-token. Default: `all`. */
-val PolicyRulesConditions.userAgentToken: Boolean?
+val PolicyRuleCondition.userAgentToken: Boolean?
     get() = userAgentToken().orElse(null)
 
 /** username. Default: `all`. */
-val PolicyRulesConditions.username: Boolean?
+val PolicyRuleCondition.username: Boolean?
     get() = username().orElse(null)
 
 /** value. Default: `all`. */
-val PolicyRulesConditions.value: Boolean?
+val PolicyRuleCondition.value: Boolean?
     get() = value().orElse(null)
 
 /** values. */
-val PolicyRulesConditions.values: String?
+val PolicyRuleCondition.values: String?
     get() = values().orElse(null)
 
 /** version. Default: `all`. */
-val PolicyRulesConditions.version: Boolean?
+val PolicyRuleCondition.version: Boolean?
     get() = version().orElse(null)
 
 /** vlan. Default: `all`. */
-val PolicyRulesConditions.vlan: Boolean?
+val PolicyRuleCondition.vlan: Boolean?
     get() = vlan().orElse(null)
 
 /** vlan-id. Default: `all`. */
-val PolicyRulesConditions.vlanId: Boolean?
+val PolicyRuleCondition.vlanId: Boolean?
     get() = vlanId().orElse(null)
 
 /** websocket. */
-val PolicyRulesConditions.websocket: Boolean?
+val PolicyRuleCondition.websocket: Boolean?
     get() = websocket().orElse(null)
 
 /** ws-request. Default: `request`. */
-val PolicyRulesConditions.wsRequest: Boolean?
+val PolicyRuleCondition.wsRequest: Boolean?
     get() = wsRequest().orElse(null)
 
 /** ws-response. Default: `request`. */
-val PolicyRulesConditions.wsResponse: Boolean?
+val PolicyRuleCondition.wsResponse: Boolean?
     get() = wsResponse().orElse(null)
 
 /** Allow NAT. Default: `yes`. */
@@ -6857,7 +6857,7 @@ val Pool.autoscaleGroupId: String?
     get() = autoscaleGroupId().orElse(null)
 
 /** Members. */
-val Pool.members: Map<String, PoolMembers>
+val Pool.members: Map<String, PoolMember>
     get() = members()
 
 /** Gateway failsafe device. */
@@ -6975,7 +6975,7 @@ var PoolEdit.autoscaleGroupId: String
     set(value) = setAutoscaleGroupId(value)
 
 /** Members. */
-val PoolEdit.members: PartsEdit<PoolMembersEdit>
+val PoolEdit.members: PartsEdit<PoolMemberEdit>
     get() = members()
 
 /** Gateway failsafe device. */
@@ -7074,168 +7074,168 @@ var PoolEdit.profiles: List<String>
     set(value) = setProfiles(value)
 
 /** Node. */
-val PoolMembers.node: String?
+val PoolMember.node: String?
     get() = node().orElse(null)
 
 /** Address. Only a replacement of the object changes it. */
-val PoolMembers.address: Endpoint?
+val PoolMember.address: Endpoint?
     get() = address().orElse(null)
 
 /** Connection limit. Default: `0`. */
-val PoolMembers.connectionLimit: Long?
+val PoolMember.connectionLimit: Long?
     get() = connectionLimit().orNull()
 
 /** Description. */
-val PoolMembers.description: String?
+val PoolMember.description: String?
     get() = description().orElse(null)
 
 /** Connection rate limit. Default: `disabled`. */
-val PoolMembers.rateLimit: String?
+val PoolMember.rateLimit: String?
     get() = rateLimit().orElse(null)
 
 /** Priority group. Default: `0`. */
-val PoolMembers.priorityGroup: Long?
+val PoolMember.priorityGroup: Long?
     get() = priorityGroup().orNull()
 
 /** Ratio. Default: `1`. */
-val PoolMembers.ratio: Long?
+val PoolMember.ratio: Long?
     get() = ratio().orNull()
 
 /** Health monitors. Default: `default`. */
-val PoolMembers.monitor: String?
+val PoolMember.monitor: String?
     get() = monitor().orElse(null)
 
 /** Session. Default: `user-enabled`. */
-val PoolMembers.session: String?
+val PoolMember.session: String?
     get() = session().orElse(null)
 
 /** app-service. */
-val PoolMembers.appService: String?
+val PoolMember.appService: String?
     get() = appService().orElse(null)
 
 /** dynamic-ratio. Default: `1`. */
-val PoolMembers.dynamicRatio: Long?
+val PoolMember.dynamicRatio: Long?
     get() = dynamicRatio().orNull()
 
 /** ephemeral. Default: `false`. The device sets it. */
-val PoolMembers.ephemeral: String?
+val PoolMember.ephemeral: String?
     get() = ephemeral().orElse(null)
 
 /** inherit-profile. Default: `enabled`. */
-val PoolMembers.inheritProfile: String?
+val PoolMember.inheritProfile: String?
     get() = inheritProfile().orElse(null)
 
 /** logging. Default: `disabled`. */
-val PoolMembers.logging: String?
+val PoolMember.logging: String?
     get() = logging().orElse(null)
 
 /** state. */
-val PoolMembers.state: String?
+val PoolMember.state: String?
     get() = state().orElse(null)
 
 /** traffic-acceleration-status. Default: `none`. */
-val PoolMembers.trafficAccelerationStatus: String?
+val PoolMember.trafficAccelerationStatus: String?
     get() = trafficAccelerationStatus().orElse(null)
 
 /** profiles. */
-val PoolMembers.profiles: List<String>?
+val PoolMember.profiles: List<String>?
     get() = profiles().orElse(null)
 
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
-val PoolMembers.fqdn: String?
+val PoolMember.fqdn: String?
     get() = fqdn().orElse(null)
 
 /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
-val PoolMembers.fqdnAutopopulate: String?
+val PoolMember.fqdnAutopopulate: String?
     get() = fqdnAutopopulate().orElse(null)
 
 /** Node. */
-var PoolMembersEdit.node: String
+var PoolMemberEdit.node: String
     get() = writeOnly("node")
     set(value) = setNode(value)
 
 /** Address. Only a replacement of the object changes it. */
-var PoolMembersEdit.address: String
+var PoolMemberEdit.address: String
     get() = writeOnly("address")
     set(value) = setAddress(value)
 
 /** Connection limit. Default: `0`. */
-var PoolMembersEdit.connectionLimit: Long
+var PoolMemberEdit.connectionLimit: Long
     get() = writeOnly("connection-limit")
     set(value) = setConnectionLimit(value)
 
 /** Description. */
-var PoolMembersEdit.description: String
+var PoolMemberEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
 /** Connection rate limit. Default: `disabled`. */
-var PoolMembersEdit.rateLimit: String
+var PoolMemberEdit.rateLimit: String
     get() = writeOnly("rate-limit")
     set(value) = setRateLimit(value)
 
 /** Priority group. Default: `0`. */
-var PoolMembersEdit.priorityGroup: Long
+var PoolMemberEdit.priorityGroup: Long
     get() = writeOnly("priority-group")
     set(value) = setPriorityGroup(value)
 
 /** Ratio. Default: `1`. */
-var PoolMembersEdit.ratio: Long
+var PoolMemberEdit.ratio: Long
     get() = writeOnly("ratio")
     set(value) = setRatio(value)
 
 /** Health monitors. Default: `default`. */
-var PoolMembersEdit.monitor: String
+var PoolMemberEdit.monitor: String
     get() = writeOnly("monitor")
     set(value) = setMonitor(value)
 
 /** Session. Default: `user-enabled`. */
-var PoolMembersEdit.session: String
+var PoolMemberEdit.session: String
     get() = writeOnly("session")
     set(value) = setSession(value)
 
 /** app-service. */
-var PoolMembersEdit.appService: String
+var PoolMemberEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
 /** dynamic-ratio. Default: `1`. */
-var PoolMembersEdit.dynamicRatio: Long
+var PoolMemberEdit.dynamicRatio: Long
     get() = writeOnly("dynamic-ratio")
     set(value) = setDynamicRatio(value)
 
 /** inherit-profile. Default: `enabled`. */
-var PoolMembersEdit.inheritProfile: String
+var PoolMemberEdit.inheritProfile: String
     get() = writeOnly("inherit-profile")
     set(value) = setInheritProfile(value)
 
 /** logging. Default: `disabled`. */
-var PoolMembersEdit.logging: String
+var PoolMemberEdit.logging: String
     get() = writeOnly("logging")
     set(value) = setLogging(value)
 
 /** state. */
-var PoolMembersEdit.state: String
+var PoolMemberEdit.state: String
     get() = writeOnly("state")
     set(value) = setState(value)
 
 /** traffic-acceleration-status. Default: `none`. */
-var PoolMembersEdit.trafficAccelerationStatus: String
+var PoolMemberEdit.trafficAccelerationStatus: String
     get() = writeOnly("traffic-acceleration-status")
     set(value) = setTrafficAccelerationStatus(value)
 
 /** profiles. */
-var PoolMembersEdit.profiles: List<String>
+var PoolMemberEdit.profiles: List<String>
     get() = writeOnly("profiles")
     set(value) = setProfiles(value)
 
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
-var PoolMembersEdit.fqdn: String
+var PoolMemberEdit.fqdn: String
     get() = writeOnly("fqdn")
     set(value) = setFqdn(value)
 
 /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
-var PoolMembersEdit.fqdnAutopopulate: String
+var PoolMemberEdit.fqdnAutopopulate: String
     get() = writeOnly("fqdn-autopopulate")
     set(value) = setFqdnAutopopulate(value)
 
@@ -13795,14 +13795,14 @@ val Virtual.fwStagedPolicyRules: String?
     get() = fwStagedPolicyRules().orElse(null)
 
 /** policies. */
-val Virtual.policies: Map<String, VirtualPolicies>
+val Virtual.policies: Map<String, VirtualPolicy>
     get() = policies()
 
 /**
  * profiles. Profiles associated with the virtual. REST can return these as a subcollection
  * reference.
  */
-val Virtual.profiles: Map<String, VirtualProfiles>
+val Virtual.profiles: Map<String, VirtualProfile>
     get() = profiles()
 
 /** security-nat-rules. */
@@ -14188,14 +14188,14 @@ var VirtualEdit.fwStagedPolicyRules: String
     set(value) = setFwStagedPolicyRules(value)
 
 /** policies. */
-val VirtualEdit.policies: PartsEdit<VirtualPoliciesEdit>
+val VirtualEdit.policies: PartsEdit<VirtualPolicyEdit>
     get() = policies()
 
 /**
  * profiles. Profiles associated with the virtual. REST can return these as a subcollection
  * reference.
  */
-val VirtualEdit.profiles: PartsEdit<VirtualProfilesEdit>
+val VirtualEdit.profiles: PartsEdit<VirtualProfileEdit>
     get() = profiles()
 
 /** security-nat-rules. */
@@ -14348,159 +14348,159 @@ val VirtualFwActive.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** action. Default: `none`. */
-val VirtualFwEnforcedPolicyRules.action: String?
+val VirtualFwEnforcedPolicyRule.action: String?
     get() = action().orElse(null)
 
 /** app-service. */
-val VirtualFwEnforcedPolicyRules.appService: String?
+val VirtualFwEnforcedPolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val VirtualFwEnforcedPolicyRules.description: String?
+val VirtualFwEnforcedPolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val VirtualFwEnforcedPolicyRules.ipProtocol: String?
+val VirtualFwEnforcedPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val VirtualFwEnforcedPolicyRules.irule: String?
+val VirtualFwEnforcedPolicyRule.irule: String?
     get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val VirtualFwEnforcedPolicyRules.iruleSampleRate: Long?
+val VirtualFwEnforcedPolicyRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val VirtualFwEnforcedPolicyRules.log: String?
+val VirtualFwEnforcedPolicyRule.log: String?
     get() = log().orElse(null)
 
 /** place-after. */
-val VirtualFwEnforcedPolicyRules.placeAfter: String?
+val VirtualFwEnforcedPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val VirtualFwEnforcedPolicyRules.placeBefore: String?
+val VirtualFwEnforcedPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val VirtualFwEnforcedPolicyRules.ruleList: String?
+val VirtualFwEnforcedPolicyRule.ruleList: String?
     get() = ruleList().orElse(null)
 
 /** schedule. */
-val VirtualFwEnforcedPolicyRules.schedule: String?
+val VirtualFwEnforcedPolicyRule.schedule: String?
     get() = schedule().orElse(null)
 
 /** service-policy. */
-val VirtualFwEnforcedPolicyRules.servicePolicy: String?
+val VirtualFwEnforcedPolicyRule.servicePolicy: String?
     get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val VirtualFwEnforcedPolicyRules.status: String?
+val VirtualFwEnforcedPolicyRule.status: String?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val VirtualFwEnforcedPolicyRules.virtualServer: String?
+val VirtualFwEnforcedPolicyRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** action. Default: `none`. */
-val VirtualFwStagedPolicyRules.action: String?
+val VirtualFwStagedPolicyRule.action: String?
     get() = action().orElse(null)
 
 /** app-service. */
-val VirtualFwStagedPolicyRules.appService: String?
+val VirtualFwStagedPolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val VirtualFwStagedPolicyRules.description: String?
+val VirtualFwStagedPolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val VirtualFwStagedPolicyRules.ipProtocol: String?
+val VirtualFwStagedPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val VirtualFwStagedPolicyRules.irule: String?
+val VirtualFwStagedPolicyRule.irule: String?
     get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val VirtualFwStagedPolicyRules.iruleSampleRate: Long?
+val VirtualFwStagedPolicyRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val VirtualFwStagedPolicyRules.log: String?
+val VirtualFwStagedPolicyRule.log: String?
     get() = log().orElse(null)
 
 /** place-after. */
-val VirtualFwStagedPolicyRules.placeAfter: String?
+val VirtualFwStagedPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val VirtualFwStagedPolicyRules.placeBefore: String?
+val VirtualFwStagedPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val VirtualFwStagedPolicyRules.ruleList: String?
+val VirtualFwStagedPolicyRule.ruleList: String?
     get() = ruleList().orElse(null)
 
 /** schedule. */
-val VirtualFwStagedPolicyRules.schedule: String?
+val VirtualFwStagedPolicyRule.schedule: String?
     get() = schedule().orElse(null)
 
 /** service-policy. */
-val VirtualFwStagedPolicyRules.servicePolicy: String?
+val VirtualFwStagedPolicyRule.servicePolicy: String?
     get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val VirtualFwStagedPolicyRules.status: String?
+val VirtualFwStagedPolicyRule.status: String?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val VirtualFwStagedPolicyRules.virtualServer: String?
+val VirtualFwStagedPolicyRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** Profile. */
-val VirtualProfiles.profile: String?
+val VirtualProfile.profile: String?
     get() = profile().orElse(null)
 
 /** Side of the connection. Default: `all`. */
-val VirtualProfiles.context: String?
+val VirtualProfile.context: String?
     get() = context().orElse(null)
 
 /** Profile. */
-var VirtualProfilesEdit.profile: String
+var VirtualProfileEdit.profile: String
     get() = writeOnly("profile")
     set(value) = setProfile(value)
 
 /** Side of the connection. Default: `all`. */
-var VirtualProfilesEdit.context: String
+var VirtualProfileEdit.context: String
     get() = writeOnly("context")
     set(value) = setContext(value)
 
 /** app-service. */
-val VirtualSecurityNatRules.appService: String?
+val VirtualSecurityNatRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val VirtualSecurityNatRules.description: String?
+val VirtualSecurityNatRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val VirtualSecurityNatRules.ipProtocol: String?
+val VirtualSecurityNatRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** log-profile. */
-val VirtualSecurityNatRules.logProfile: String?
+val VirtualSecurityNatRule.logProfile: String?
     get() = logProfile().orElse(null)
 
 /** place-after. */
-val VirtualSecurityNatRules.placeAfter: String?
+val VirtualSecurityNatRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val VirtualSecurityNatRules.placeBefore: String?
+val VirtualSecurityNatRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** status. Default: `enabled`. */
-val VirtualSecurityNatRules.status: String?
+val VirtualSecurityNatRule.status: String?
     get() = status().orElse(null)

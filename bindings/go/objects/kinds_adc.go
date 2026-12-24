@@ -23,22 +23,22 @@ func (o AdcFileobjectSSLCert) Ref() Ref[AdcFileobjectSSLCert] {
 	return Ref[AdcFileobjectSSLCert]{o.NativeKey()}
 }
 
-// AdcFileobjectSSLCrl is an object of the kind adc/fileobject/ssl-crl.
+// AdcFileobjectSSLCRL is an object of the kind adc/fileobject/ssl-crl.
 //
 // adc/fileobject/ssl-crl.
 //
 // Kind adc/fileobject/ssl-crl. Access: refer.
-type AdcFileobjectSSLCrl struct{ node }
+type AdcFileobjectSSLCRL struct{ node }
 
-// KindAdcFileobjectSSLCrl is the kind of [AdcFileobjectSSLCrl], for a load.
-const KindAdcFileobjectSSLCrl = "adc/fileobject/ssl-crl"
+// KindAdcFileobjectSSLCRL is the kind of [AdcFileobjectSSLCRL], for a load.
+const KindAdcFileobjectSSLCRL = "adc/fileobject/ssl-crl"
 
 // Kind returns adc/fileobject/ssl-crl.
-func (AdcFileobjectSSLCrl) Kind() string { return KindAdcFileobjectSSLCrl }
+func (AdcFileobjectSSLCRL) Kind() string { return KindAdcFileobjectSSLCRL }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o AdcFileobjectSSLCrl) Ref() Ref[AdcFileobjectSSLCrl] {
-	return Ref[AdcFileobjectSSLCrl]{o.NativeKey()}
+func (o AdcFileobjectSSLCRL) Ref() Ref[AdcFileobjectSSLCRL] {
+	return Ref[AdcFileobjectSSLCRL]{o.NativeKey()}
 }
 
 // AdcFileobjectSSLCsr is an object of the kind adc/fileobject/ssl-csr.

@@ -67,10 +67,10 @@ proc ::kinds_test::a_command_reads_typed_fields_of_an_observation {} {
         same [$Pool field_state $observation description] unset "description state"
         set members [$Pool members $observation]
         same [lsort [dict keys $members]] [list $web1 $web2] members
-        set PoolMembers ::bigip::model::ltm::PoolMembers
-        same [$PoolMembers ratio [dict get $members $web1]] 2 "ratio of web1"
-        same [$PoolMembers ratio [dict get $members $web2]] 3 "ratio of web2"
-        same [$PoolMembers node [dict get $members $web1]] /P/web1 node
+        set PoolMember ::bigip::model::ltm::PoolMember
+        same [$PoolMember ratio [dict get $members $web1]] 2 "ratio of web1"
+        same [$PoolMember ratio [dict get $members $web2]] 3 "ratio of web2"
+        same [$PoolMember node [dict get $members $web1]] /P/web1 node
         same [dict keys [::bigip::model::all_in $Pool $view]] [list $pool] all_in
     }
 }

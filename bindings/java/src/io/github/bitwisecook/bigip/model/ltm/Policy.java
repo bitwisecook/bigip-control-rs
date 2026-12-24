@@ -190,7 +190,7 @@ public final class Policy extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, PolicyRules> rules() {
-        return readParts(PolicyRules.KIND, PolicyRules::new);
+    public Map<String, PolicyRule> rules() {
+        return readParts(PolicyRule.KIND, PolicyRule::new);
     }
 }

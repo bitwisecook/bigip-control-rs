@@ -186,7 +186,7 @@ module BigIP
       # asm/policies/access-profiles.
       #
       # Kind <tt>asm/policies/access-profiles</tt>. Access: refer.
-      class PoliciesAccessProfiles < ::BigIP::Model::KindObject
+      class PoliciesAccessProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -194,7 +194,7 @@ module BigIP
       # asm/policies/action-items.
       #
       # Kind <tt>asm/policies/action-items</tt>. Access: refer.
-      class PoliciesActionItems < ::BigIP::Model::KindObject
+      class PoliciesActionItem < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -202,7 +202,7 @@ module BigIP
       # asm/policies/audit-logs.
       #
       # Kind <tt>asm/policies/audit-logs</tt>. Access: refer.
-      class PoliciesAuditLogs < ::BigIP::Model::KindObject
+      class PoliciesAuditLog < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -210,7 +210,7 @@ module BigIP
       # asm/policies/blocking-settings/evasions.
       #
       # Kind <tt>asm/policies/blocking-settings/evasions</tt>. Access: refer.
-      class PoliciesBlockingSettingsEvasions < ::BigIP::Model::KindObject
+      class PoliciesBlockingSettingsEvasion < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -218,7 +218,7 @@ module BigIP
       # asm/policies/blocking-settings/http-protocols.
       #
       # Kind <tt>asm/policies/blocking-settings/http-protocols</tt>. Access: refer.
-      class PoliciesBlockingSettingsHttpProtocols < ::BigIP::Model::KindObject
+      class PoliciesBlockingSettingsHttpProtocol < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -226,7 +226,7 @@ module BigIP
       # asm/policies/blocking-settings/violations.
       #
       # Kind <tt>asm/policies/blocking-settings/violations</tt>. Access: refer.
-      class PoliciesBlockingSettingsViolations < ::BigIP::Model::KindObject
+      class PoliciesBlockingSettingsViolation < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -234,7 +234,7 @@ module BigIP
       # asm/policies/blocking-settings/web-services-securities.
       #
       # Kind <tt>asm/policies/blocking-settings/web-services-securities</tt>. Access: refer.
-      class PoliciesBlockingSettingsWebServicesSecurities < ::BigIP::Model::KindObject
+      class PoliciesBlockingSettingsWebServicesSecurity < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -242,7 +242,7 @@ module BigIP
       # asm/policies/brute-force-attack-preventions.
       #
       # Kind <tt>asm/policies/brute-force-attack-preventions</tt>. Access: refer.
-      class PoliciesBruteForceAttackPreventions < ::BigIP::Model::KindObject
+      class PoliciesBruteForceAttackPrevention < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -250,7 +250,7 @@ module BigIP
       # asm/policies/character-sets.
       #
       # Kind <tt>asm/policies/character-sets</tt>. Access: refer.
-      class PoliciesCharacterSets < ::BigIP::Model::KindObject
+      class PoliciesCharacterSet < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -258,7 +258,7 @@ module BigIP
       # asm/policies/content-profiles.
       #
       # Kind <tt>asm/policies/content-profiles</tt>. Access: refer.
-      class PoliciesContentProfiles < ::BigIP::Model::KindObject
+      class PoliciesContentProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -266,7 +266,7 @@ module BigIP
       # asm/policies/csrf-urls.
       #
       # Kind <tt>asm/policies/csrf-urls</tt>. Access: refer.
-      class PoliciesCsrfUrls < ::BigIP::Model::KindObject
+      class PoliciesCsrfUrl < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -274,7 +274,7 @@ module BigIP
       # asm/policies/deception-response-pages.
       #
       # Kind <tt>asm/policies/deception-response-pages</tt>. Access: refer.
-      class PoliciesDeceptionResponsePages < ::BigIP::Model::KindObject
+      class PoliciesDeceptionResponsePage < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -282,7 +282,7 @@ module BigIP
       # asm/policies/disabled-action-items.
       #
       # Kind <tt>asm/policies/disabled-action-items</tt>. Access: refer.
-      class PoliciesDisabledActionItems < ::BigIP::Model::KindObject
+      class PoliciesDisabledActionItem < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -290,7 +290,7 @@ module BigIP
       # asm/policies/disallowed-geolocations.
       #
       # Kind <tt>asm/policies/disallowed-geolocations</tt>. Access: refer.
-      class PoliciesDisallowedGeolocations < ::BigIP::Model::KindObject
+      class PoliciesDisallowedGeolocation < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -298,7 +298,7 @@ module BigIP
       # asm/policies/extractions.
       #
       # Kind <tt>asm/policies/extractions</tt>. Access: refer.
-      class PoliciesExtractions < ::BigIP::Model::KindObject
+      class PoliciesExtraction < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -306,7 +306,7 @@ module BigIP
       # asm/policies/flows.
       #
       # Kind <tt>asm/policies/flows</tt>. Access: refer.
-      class PoliciesFlows < ::BigIP::Model::KindObject
+      class PoliciesFlow < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -314,7 +314,7 @@ module BigIP
       # asm/policies/graphql-profiles.
       #
       # Kind <tt>asm/policies/graphql-profiles</tt>. Access: refer.
-      class PoliciesGraphqlProfiles < ::BigIP::Model::KindObject
+      class PoliciesGraphqlProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -322,7 +322,7 @@ module BigIP
       # asm/policies/gwt-profiles.
       #
       # Kind <tt>asm/policies/gwt-profiles</tt>. Access: refer.
-      class PoliciesGwtProfiles < ::BigIP::Model::KindObject
+      class PoliciesGwtProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -330,7 +330,7 @@ module BigIP
       # asm/policies/history-revisions.
       #
       # Kind <tt>asm/policies/history-revisions</tt>. Access: refer.
-      class PoliciesHistoryRevisions < ::BigIP::Model::KindObject
+      class PoliciesHistoryRevision < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -338,7 +338,7 @@ module BigIP
       # asm/policies/idl-files.
       #
       # Kind <tt>asm/policies/idl-files</tt>. Access: refer.
-      class PoliciesIdlFiles < ::BigIP::Model::KindObject
+      class PoliciesIdlFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -346,7 +346,7 @@ module BigIP
       # asm/policies/json-profiles.
       #
       # Kind <tt>asm/policies/json-profiles</tt>. Access: refer.
-      class PoliciesJsonProfiles < ::BigIP::Model::KindObject
+      class PoliciesJsonProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -354,7 +354,7 @@ module BigIP
       # asm/policies/json-validation-files.
       #
       # Kind <tt>asm/policies/json-validation-files</tt>. Access: refer.
-      class PoliciesJsonValidationFiles < ::BigIP::Model::KindObject
+      class PoliciesJsonValidationFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -362,7 +362,7 @@ module BigIP
       # asm/policies/login-pages.
       #
       # Kind <tt>asm/policies/login-pages</tt>. Access: refer.
-      class PoliciesLoginPages < ::BigIP::Model::KindObject
+      class PoliciesLoginPage < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -370,7 +370,7 @@ module BigIP
       # asm/policies/microservices.
       #
       # Kind <tt>asm/policies/microservices</tt>. Access: refer.
-      class PoliciesMicroservices < ::BigIP::Model::KindObject
+      class PoliciesMicroservice < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -378,7 +378,7 @@ module BigIP
       # asm/policies/navigation-parameters.
       #
       # Kind <tt>asm/policies/navigation-parameters</tt>. Access: refer.
-      class PoliciesNavigationParameters < ::BigIP::Model::KindObject
+      class PoliciesNavigationParameter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -386,7 +386,7 @@ module BigIP
       # asm/policies/open-api-files.
       #
       # Kind <tt>asm/policies/open-api-files</tt>. Access: refer.
-      class PoliciesOpenApiFiles < ::BigIP::Model::KindObject
+      class PoliciesOpenApiFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -394,7 +394,7 @@ module BigIP
       # asm/policies/plain-text-profiles.
       #
       # Kind <tt>asm/policies/plain-text-profiles</tt>. Access: refer.
-      class PoliciesPlainTextProfiles < ::BigIP::Model::KindObject
+      class PoliciesPlainTextProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -402,7 +402,7 @@ module BigIP
       # asm/policies/redirection-protection-domains.
       #
       # Kind <tt>asm/policies/redirection-protection-domains</tt>. Access: refer.
-      class PoliciesRedirectionProtectionDomains < ::BigIP::Model::KindObject
+      class PoliciesRedirectionProtectionDomain < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -410,7 +410,7 @@ module BigIP
       # asm/policies/response-pages.
       #
       # Kind <tt>asm/policies/response-pages</tt>. Access: refer.
-      class PoliciesResponsePages < ::BigIP::Model::KindObject
+      class PoliciesResponsePage < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -418,7 +418,7 @@ module BigIP
       # asm/policies/sections.
       #
       # Kind <tt>asm/policies/sections</tt>. Access: refer.
-      class PoliciesSections < ::BigIP::Model::KindObject
+      class PoliciesSection < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -426,7 +426,7 @@ module BigIP
       # asm/policies/sensitive-parameters.
       #
       # Kind <tt>asm/policies/sensitive-parameters</tt>. Access: refer.
-      class PoliciesSensitiveParameters < ::BigIP::Model::KindObject
+      class PoliciesSensitiveParameter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -434,7 +434,7 @@ module BigIP
       # asm/policies/server-technologies.
       #
       # Kind <tt>asm/policies/server-technologies</tt>. Access: refer.
-      class PoliciesServerTechnologies < ::BigIP::Model::KindObject
+      class PoliciesServerTechnology < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -442,7 +442,7 @@ module BigIP
       # asm/policies/session-tracking-statuses.
       #
       # Kind <tt>asm/policies/session-tracking-statuses</tt>. Access: refer.
-      class PoliciesSessionTrackingStatuses < ::BigIP::Model::KindObject
+      class PoliciesSessionTrackingStatus < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -450,7 +450,7 @@ module BigIP
       # asm/policies/signature-requirements.
       #
       # Kind <tt>asm/policies/signature-requirements</tt>. Access: refer.
-      class PoliciesSignatureRequirements < ::BigIP::Model::KindObject
+      class PoliciesSignatureRequirement < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -458,7 +458,7 @@ module BigIP
       # asm/policies/signatures.
       #
       # Kind <tt>asm/policies/signatures</tt>. Access: refer.
-      class PoliciesSignatures < ::BigIP::Model::KindObject
+      class PoliciesSignature < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -466,7 +466,7 @@ module BigIP
       # asm/policies/ssrf-hosts.
       #
       # Kind <tt>asm/policies/ssrf-hosts</tt>. Access: refer.
-      class PoliciesSsrfHosts < ::BigIP::Model::KindObject
+      class PoliciesSsrfHost < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -474,7 +474,7 @@ module BigIP
       # asm/policies/suggestions.
       #
       # Kind <tt>asm/policies/suggestions</tt>. Access: refer.
-      class PoliciesSuggestions < ::BigIP::Model::KindObject
+      class PoliciesSuggestion < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -482,7 +482,7 @@ module BigIP
       # asm/policies/threat-campaigns.
       #
       # Kind <tt>asm/policies/threat-campaigns</tt>. Access: refer.
-      class PoliciesThreatCampaigns < ::BigIP::Model::KindObject
+      class PoliciesThreatCampaign < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -490,7 +490,7 @@ module BigIP
       # asm/policies/urls/parameters.
       #
       # Kind <tt>asm/policies/urls/parameters</tt>. Access: refer.
-      class PoliciesUrlsParameters < ::BigIP::Model::KindObject
+      class PoliciesUrlsParameter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -498,7 +498,7 @@ module BigIP
       # asm/policies/vulnerabilities.
       #
       # Kind <tt>asm/policies/vulnerabilities</tt>. Access: refer.
-      class PoliciesVulnerabilities < ::BigIP::Model::KindObject
+      class PoliciesVulnerability < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -506,7 +506,7 @@ module BigIP
       # asm/policies/vulnerability-assessment/scanner-sync-statuses.
       #
       # Kind <tt>asm/policies/vulnerability-assessment/scanner-sync-statuses</tt>. Access: refer.
-      class PoliciesVulnerabilityAssessmentScannerSyncStatuses < ::BigIP::Model::KindObject
+      class PoliciesVulnerabilityAssessmentScannerSyncStatus < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -514,7 +514,7 @@ module BigIP
       # asm/policies/webhooks.
       #
       # Kind <tt>asm/policies/webhooks</tt>. Access: refer.
-      class PoliciesWebhooks < ::BigIP::Model::KindObject
+      class PoliciesWebhook < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -522,7 +522,7 @@ module BigIP
       # asm/policies/websocket-urls.
       #
       # Kind <tt>asm/policies/websocket-urls</tt>. Access: refer.
-      class PoliciesWebsocketUrls < ::BigIP::Model::KindObject
+      class PoliciesWebsocketUrl < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -530,7 +530,7 @@ module BigIP
       # asm/policies/whitelist-ips.
       #
       # Kind <tt>asm/policies/whitelist-ips</tt>. Access: refer.
-      class PoliciesWhitelistIps < ::BigIP::Model::KindObject
+      class PoliciesWhitelistIp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -538,7 +538,7 @@ module BigIP
       # asm/policies/xml-profiles.
       #
       # Kind <tt>asm/policies/xml-profiles</tt>. Access: refer.
-      class PoliciesXmlProfiles < ::BigIP::Model::KindObject
+      class PoliciesXmlProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -546,7 +546,7 @@ module BigIP
       # asm/policies/xml-validation-files.
       #
       # Kind <tt>asm/policies/xml-validation-files</tt>. Access: refer.
-      class PoliciesXmlValidationFiles < ::BigIP::Model::KindObject
+      class PoliciesXmlValidationFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end

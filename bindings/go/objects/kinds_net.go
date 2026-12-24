@@ -41,36 +41,36 @@ func (NetAddressList) Kind() string { return KindNetAddressList }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetAddressList) Ref() Ref[NetAddressList] { return Ref[NetAddressList]{o.NativeKey()} }
 
-// NetArp is an object of the kind net/arp.
+// NetARP is an object of the kind net/arp.
 //
 // net/arp.
 //
 // Kind net/arp. Access: read.
-type NetArp struct{ node }
+type NetARP struct{ node }
 
-// KindNetArp is the kind of [NetArp], for a load.
-const KindNetArp = "net/arp"
+// KindNetARP is the kind of [NetARP], for a load.
+const KindNetARP = "net/arp"
 
 // Kind returns net/arp.
-func (NetArp) Kind() string { return KindNetArp }
+func (NetARP) Kind() string { return KindNetARP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetArp) Ref() Ref[NetArp] { return Ref[NetArp]{o.NativeKey()} }
+func (o NetARP) Ref() Ref[NetARP] { return Ref[NetARP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o NetArp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o NetARP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o NetArp) Description() (string, error) { return text(o.node, "description") }
+func (o NetARP) Description() (string, error) { return text(o.node, "description") }
 
 // IPAddress returns ip-address. ip-address.
-func (o NetArp) IPAddress() (string, error) { return text(o.node, "ip-address") }
+func (o NetARP) IPAddress() (string, error) { return text(o.node, "ip-address") }
 
 // MACAddress returns mac-address. mac-address.
-func (o NetArp) MACAddress() (string, error) { return text(o.node, "mac-address") }
+func (o NetARP) MACAddress() (string, error) { return text(o.node, "mac-address") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o NetArp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o NetARP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // NetBwcPolicy is an object of the kind net/bwc/policy.
 //
@@ -161,24 +161,22 @@ func (o NetBwcPriorityGroup) PriorityClasses() (string, error) {
 	return text(o.node, "priority-classes")
 }
 
-// NetBwcPriorityGroupPriorityClasses is an object of the kind net/bwc/priority-group/priority-classes.
+// NetBwcPriorityGroupPriorityClass is an object of the kind net/bwc/priority-group/priority-classes.
 //
 // net/bwc/priority-group/priority-classes.
 //
 // Kind net/bwc/priority-group/priority-classes. Access: refer.
-type NetBwcPriorityGroupPriorityClasses struct{ node }
+type NetBwcPriorityGroupPriorityClass struct{ node }
 
-// KindNetBwcPriorityGroupPriorityClasses is the kind of [NetBwcPriorityGroupPriorityClasses], for a load.
-const KindNetBwcPriorityGroupPriorityClasses = "net/bwc/priority-group/priority-classes"
+// KindNetBwcPriorityGroupPriorityClass is the kind of [NetBwcPriorityGroupPriorityClass], for a load.
+const KindNetBwcPriorityGroupPriorityClass = "net/bwc/priority-group/priority-classes"
 
 // Kind returns net/bwc/priority-group/priority-classes.
-func (NetBwcPriorityGroupPriorityClasses) Kind() string {
-	return KindNetBwcPriorityGroupPriorityClasses
-}
+func (NetBwcPriorityGroupPriorityClass) Kind() string { return KindNetBwcPriorityGroupPriorityClass }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetBwcPriorityGroupPriorityClasses) Ref() Ref[NetBwcPriorityGroupPriorityClasses] {
-	return Ref[NetBwcPriorityGroupPriorityClasses]{o.NativeKey()}
+func (o NetBwcPriorityGroupPriorityClass) Ref() Ref[NetBwcPriorityGroupPriorityClass] {
+	return Ref[NetBwcPriorityGroupPriorityClass]{o.NativeKey()}
 }
 
 // NetBwcProbe is an object of the kind net/bwc/probe.
@@ -265,11 +263,11 @@ func (o NetCmetrics) DestAddr() (string, error) { return text(o.node, "dest-addr
 // Hwaddress returns hwaddress. hwaddress.
 func (o NetCmetrics) Hwaddress() (string, error) { return text(o.node, "hwaddress") }
 
-// Mtu returns mtu. mtu.
-func (o NetCmetrics) Mtu() (int64, error) { return integer(o.node, "mtu") }
+// MTU returns mtu. mtu.
+func (o NetCmetrics) MTU() (int64, error) { return integer(o.node, "mtu") }
 
-// Rtt returns rtt. rtt.
-func (o NetCmetrics) Rtt() (int64, error) { return integer(o.node, "rtt") }
+// RTT returns rtt. rtt.
+func (o NetCmetrics) RTT() (int64, error) { return integer(o.node, "rtt") }
 
 // Rttvar returns rttvar. rttvar.
 func (o NetCmetrics) Rttvar() (int64, error) { return integer(o.node, "rttvar") }
@@ -277,8 +275,8 @@ func (o NetCmetrics) Rttvar() (int64, error) { return integer(o.node, "rttvar") 
 // Ssthresh returns ssthresh. ssthresh.
 func (o NetCmetrics) Ssthresh() (int64, error) { return integer(o.node, "ssthresh") }
 
-// Tmm returns tmm. tmm.
-func (o NetCmetrics) Tmm() (int64, error) { return integer(o.node, "tmm") }
+// TMM returns tmm. tmm.
+func (o NetCmetrics) TMM() (int64, error) { return integer(o.node, "tmm") }
 
 // NetCosGlobalSettings is an object of the kind net/cos/global-settings.
 //
@@ -419,8 +417,8 @@ func (o NetDagGlobals) DagIpv6PrefixLen() (int64, error) {
 	return integer(o.node, "dag-ipv6-prefix-len")
 }
 
-// IcmpHash returns icmp-hash. icmp-hash. Default: icmp.
-func (o NetDagGlobals) IcmpHash() (string, error) { return text(o.node, "icmp-hash") }
+// ICMPHash returns icmp-hash. icmp-hash. Default: icmp.
+func (o NetDagGlobals) ICMPHash() (string, error) { return text(o.node, "icmp-hash") }
 
 // RoundRobinMode returns round-robin-mode. round-robin-mode. Default: global.
 func (o NetDagGlobals) RoundRobinMode() (string, error) { return text(o.node, "round-robin-mode") }
@@ -549,22 +547,22 @@ func (o NetFdbTunnel) TmPartition() (string, error) { return text(o.node, "tm-pa
 // Records returns records. records.
 func (o NetFdbTunnel) Records() (string, error) { return text(o.node, "records") }
 
-// NetFdbTunnelRecords is an object of the kind net/fdb/tunnel/records.
+// NetFdbTunnelRecord is an object of the kind net/fdb/tunnel/records.
 //
 // net/fdb/tunnel/records.
 //
 // Kind net/fdb/tunnel/records. Access: refer.
-type NetFdbTunnelRecords struct{ node }
+type NetFdbTunnelRecord struct{ node }
 
-// KindNetFdbTunnelRecords is the kind of [NetFdbTunnelRecords], for a load.
-const KindNetFdbTunnelRecords = "net/fdb/tunnel/records"
+// KindNetFdbTunnelRecord is the kind of [NetFdbTunnelRecord], for a load.
+const KindNetFdbTunnelRecord = "net/fdb/tunnel/records"
 
 // Kind returns net/fdb/tunnel/records.
-func (NetFdbTunnelRecords) Kind() string { return KindNetFdbTunnelRecords }
+func (NetFdbTunnelRecord) Kind() string { return KindNetFdbTunnelRecord }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetFdbTunnelRecords) Ref() Ref[NetFdbTunnelRecords] {
-	return Ref[NetFdbTunnelRecords]{o.NativeKey()}
+func (o NetFdbTunnelRecord) Ref() Ref[NetFdbTunnelRecord] {
+	return Ref[NetFdbTunnelRecord]{o.NativeKey()}
 }
 
 // NetFdbVLAN is an object of the kind net/fdb/vlan.
@@ -696,8 +694,8 @@ func (o NetInterface) MediaSfp() (string, error) { return text(o.node, "media-sf
 // ModuleDescription returns module-description. module-description.
 func (o NetInterface) ModuleDescription() (string, error) { return text(o.node, "module-description") }
 
-// Mtu returns mtu. mtu. Default: 1500.
-func (o NetInterface) Mtu() (int64, error) { return integer(o.node, "mtu") }
+// MTU returns mtu. mtu. Default: 1500.
+func (o NetInterface) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // PortFwdMode returns port-fwd-mode. port-fwd-mode. Default: l3.
 func (o NetInterface) PortFwdMode() (string, error) { return text(o.node, "port-fwd-mode") }
@@ -859,11 +857,11 @@ func (o NetIpsecIkePeer) Ref() Ref[NetIpsecIkePeer] { return Ref[NetIpsecIkePeer
 // AppService returns app-service. app-service.
 func (o NetIpsecIkePeer) AppService() (string, error) { return text(o.node, "app-service") }
 
-// CaCertFile returns ca-cert-file. ca-cert-file.
-func (o NetIpsecIkePeer) CaCertFile() (string, error) { return text(o.node, "ca-cert-file") }
+// CACertFile returns ca-cert-file. ca-cert-file.
+func (o NetIpsecIkePeer) CACertFile() (string, error) { return text(o.node, "ca-cert-file") }
 
-// CrlFile returns crl-file. crl-file.
-func (o NetIpsecIkePeer) CrlFile() (string, error) { return text(o.node, "crl-file") }
+// CRLFile returns crl-file. crl-file.
+func (o NetIpsecIkePeer) CRLFile() (string, error) { return text(o.node, "crl-file") }
 
 // Description returns description. description.
 func (o NetIpsecIkePeer) Description() (string, error) { return text(o.node, "description") }
@@ -897,8 +895,8 @@ func (o NetIpsecIkePeer) MyIDType() (string, error) { return text(o.node, "my-id
 // MyIDValue returns my-id-value. my-id-value.
 func (o NetIpsecIkePeer) MyIDValue() (string, error) { return text(o.node, "my-id-value") }
 
-// NatTraversal returns nat-traversal. nat-traversal. Default: off.
-func (o NetIpsecIkePeer) NatTraversal() (string, error) { return text(o.node, "nat-traversal") }
+// NATTraversal returns nat-traversal. nat-traversal. Default: off.
+func (o NetIpsecIkePeer) NATTraversal() (string, error) { return text(o.node, "nat-traversal") }
 
 // Passive returns passive. passive. Default: false.
 func (o NetIpsecIkePeer) Passive() (string, error) { return text(o.node, "passive") }
@@ -1525,8 +1523,8 @@ func (o NetPacketTesterSecurity) Ref() Ref[NetPacketTesterSecurity] {
 	return Ref[NetPacketTesterSecurity]{o.NativeKey()}
 }
 
-// Ack returns ack. ack. Default: false.
-func (o NetPacketTesterSecurity) Ack() (bool, error) { return flag(o.node, "ack") }
+// ACK returns ack. ack. Default: false.
+func (o NetPacketTesterSecurity) ACK() (bool, error) { return flag(o.node, "ack") }
 
 // CheckStaged returns check-staged. check-staged. Default: disable.
 func (o NetPacketTesterSecurity) CheckStaged() (string, error) { return text(o.node, "check-staged") }
@@ -1546,8 +1544,8 @@ func (o NetPacketTesterSecurity) Protocol() (string, error) { return text(o.node
 // Push returns push. push. Default: false.
 func (o NetPacketTesterSecurity) Push() (bool, error) { return flag(o.node, "push") }
 
-// Rst returns rst. rst. Default: false.
-func (o NetPacketTesterSecurity) Rst() (bool, error) { return flag(o.node, "rst") }
+// RST returns rst. rst. Default: false.
+func (o NetPacketTesterSecurity) RST() (bool, error) { return flag(o.node, "rst") }
 
 // SrcAddr returns src-addr. src-addr.
 func (o NetPacketTesterSecurity) SrcAddr() (string, error) { return text(o.node, "src-addr") }
@@ -1558,8 +1556,8 @@ func (o NetPacketTesterSecurity) SrcPort() (int64, error) { return integer(o.nod
 // SrcVLAN returns src-vlan. src-vlan. Default: unset.
 func (o NetPacketTesterSecurity) SrcVLAN() (string, error) { return text(o.node, "src-vlan") }
 
-// Syn returns syn. syn. Default: false.
-func (o NetPacketTesterSecurity) Syn() (bool, error) { return flag(o.node, "syn") }
+// SYN returns syn. syn. Default: false.
+func (o NetPacketTesterSecurity) SYN() (bool, error) { return flag(o.node, "syn") }
 
 // TriggerLog returns trigger-log. trigger-log. Default: disable.
 func (o NetPacketTesterSecurity) TriggerLog() (string, error) { return text(o.node, "trigger-log") }
@@ -1906,8 +1904,8 @@ func (o NetRoute) Gw() (string, error) { return text(o.node, "gw") }
 // TmInterface returns tm-interface. tm-interface.
 func (o NetRoute) TmInterface() (string, error) { return text(o.node, "tm-interface") }
 
-// Mtu returns mtu. mtu.
-func (o NetRoute) Mtu() (int64, error) { return integer(o.node, "mtu") }
+// MTU returns mtu. mtu.
+func (o NetRoute) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // Network returns network. network.
 func (o NetRoute) Network() (string, error) { return text(o.node, "network") }
@@ -1971,8 +1969,8 @@ func (o NetRouteDomain) ParentValue() (string, error) { return text(o.node, "par
 // TmPartition returns tm-partition. tm-partition.
 func (o NetRouteDomain) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// SecurityNatPolicy returns security-nat-policy. security-nat-policy.
-func (o NetRouteDomain) SecurityNatPolicy() (string, error) {
+// SecurityNATPolicy returns security-nat-policy. security-nat-policy.
+func (o NetRouteDomain) SecurityNATPolicy() (string, error) {
 	return text(o.node, "security-nat-policy")
 }
 
@@ -2000,8 +1998,8 @@ func (o NetRouteDomain) FwStagedPolicyRules() (string, error) {
 	return text(o.node, "fw-staged-policy-rules")
 }
 
-// SecurityNatRules returns security-nat-rules. security-nat-rules.
-func (o NetRouteDomain) SecurityNatRules() (string, error) { return text(o.node, "security-nat-rules") }
+// SecurityNATRules returns security-nat-rules. security-nat-rules.
+func (o NetRouteDomain) SecurityNATRules() (string, error) { return text(o.node, "security-nat-rules") }
 
 // Undefined returns undefined. undefined.
 func (o NetRouteDomain) Undefined() (string, error) { return text(o.node, "undefined") }
@@ -2077,218 +2075,216 @@ func (o NetRouteDomainFwActive) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
-// NetRouteDomainFwEnforcedPolicyRules is an object of the kind net/route-domain/fw-enforced-policy-rules.
+// NetRouteDomainFwEnforcedPolicyRule is an object of the kind net/route-domain/fw-enforced-policy-rules.
 //
 // net/route-domain/fw-enforced-policy-rules.
 //
 // Kind net/route-domain/fw-enforced-policy-rules. Access: read.
-type NetRouteDomainFwEnforcedPolicyRules struct{ node }
+type NetRouteDomainFwEnforcedPolicyRule struct{ node }
 
-// KindNetRouteDomainFwEnforcedPolicyRules is the kind of [NetRouteDomainFwEnforcedPolicyRules], for a load.
-const KindNetRouteDomainFwEnforcedPolicyRules = "net/route-domain/fw-enforced-policy-rules"
+// KindNetRouteDomainFwEnforcedPolicyRule is the kind of [NetRouteDomainFwEnforcedPolicyRule], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRule = "net/route-domain/fw-enforced-policy-rules"
 
 // Kind returns net/route-domain/fw-enforced-policy-rules.
-func (NetRouteDomainFwEnforcedPolicyRules) Kind() string {
-	return KindNetRouteDomainFwEnforcedPolicyRules
+func (NetRouteDomainFwEnforcedPolicyRule) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRule
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRouteDomainFwEnforcedPolicyRules) Ref() Ref[NetRouteDomainFwEnforcedPolicyRules] {
-	return Ref[NetRouteDomainFwEnforcedPolicyRules]{o.NativeKey()}
+func (o NetRouteDomainFwEnforcedPolicyRule) Ref() Ref[NetRouteDomainFwEnforcedPolicyRule] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRule]{o.NativeKey()}
 }
 
 // Action returns action. action. Default: none.
-func (o NetRouteDomainFwEnforcedPolicyRules) Action() (string, error) { return text(o.node, "action") }
+func (o NetRouteDomainFwEnforcedPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
 // AppService returns app-service. app-service.
-func (o NetRouteDomainFwEnforcedPolicyRules) AppService() (string, error) {
+func (o NetRouteDomainFwEnforcedPolicyRule) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // Description returns description. description.
-func (o NetRouteDomainFwEnforcedPolicyRules) Description() (string, error) {
+func (o NetRouteDomainFwEnforcedPolicyRule) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // IPProtocol returns ip-protocol. ip-protocol.
-func (o NetRouteDomainFwEnforcedPolicyRules) IPProtocol() (string, error) {
+func (o NetRouteDomainFwEnforcedPolicyRule) IPProtocol() (string, error) {
 	return text(o.node, "ip-protocol")
 }
 
 // Irule returns irule. irule.
-func (o NetRouteDomainFwEnforcedPolicyRules) Irule() (string, error) { return text(o.node, "irule") }
+func (o NetRouteDomainFwEnforcedPolicyRule) Irule() (string, error) { return text(o.node, "irule") }
 
 // IruleSampleRate returns irule-sample-rate. irule-sample-rate. Default: 1.
-func (o NetRouteDomainFwEnforcedPolicyRules) IruleSampleRate() (int64, error) {
+func (o NetRouteDomainFwEnforcedPolicyRule) IruleSampleRate() (int64, error) {
 	return integer(o.node, "irule-sample-rate")
 }
 
 // Log returns log. log. Default: no.
-func (o NetRouteDomainFwEnforcedPolicyRules) Log() (string, error) { return text(o.node, "log") }
+func (o NetRouteDomainFwEnforcedPolicyRule) Log() (string, error) { return text(o.node, "log") }
 
 // PlaceAfter returns place-after. place-after.
-func (o NetRouteDomainFwEnforcedPolicyRules) PlaceAfter() (string, error) {
+func (o NetRouteDomainFwEnforcedPolicyRule) PlaceAfter() (string, error) {
 	return text(o.node, "place-after")
 }
 
 // PlaceBefore returns place-before. place-before.
-func (o NetRouteDomainFwEnforcedPolicyRules) PlaceBefore() (string, error) {
+func (o NetRouteDomainFwEnforcedPolicyRule) PlaceBefore() (string, error) {
 	return text(o.node, "place-before")
 }
 
 // RuleList returns rule-list. rule-list.
-func (o NetRouteDomainFwEnforcedPolicyRules) RuleList() (string, error) {
+func (o NetRouteDomainFwEnforcedPolicyRule) RuleList() (string, error) {
 	return text(o.node, "rule-list")
 }
 
 // Schedule returns schedule. schedule.
-func (o NetRouteDomainFwEnforcedPolicyRules) Schedule() (string, error) {
+func (o NetRouteDomainFwEnforcedPolicyRule) Schedule() (string, error) {
 	return text(o.node, "schedule")
 }
 
 // ServicePolicy returns service-policy. service-policy.
-func (o NetRouteDomainFwEnforcedPolicyRules) ServicePolicy() (string, error) {
+func (o NetRouteDomainFwEnforcedPolicyRule) ServicePolicy() (string, error) {
 	return text(o.node, "service-policy")
 }
 
 // Status returns status. status. Default: enabled.
-func (o NetRouteDomainFwEnforcedPolicyRules) Status() (string, error) { return text(o.node, "status") }
+func (o NetRouteDomainFwEnforcedPolicyRule) Status() (string, error) { return text(o.node, "status") }
 
 // VirtualServer returns virtual-server. virtual-server.
-func (o NetRouteDomainFwEnforcedPolicyRules) VirtualServer() (string, error) {
+func (o NetRouteDomainFwEnforcedPolicyRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
-// NetRouteDomainFwStagedPolicyRules is an object of the kind net/route-domain/fw-staged-policy-rules.
+// NetRouteDomainFwStagedPolicyRule is an object of the kind net/route-domain/fw-staged-policy-rules.
 //
 // net/route-domain/fw-staged-policy-rules.
 //
 // Kind net/route-domain/fw-staged-policy-rules. Access: read.
-type NetRouteDomainFwStagedPolicyRules struct{ node }
+type NetRouteDomainFwStagedPolicyRule struct{ node }
 
-// KindNetRouteDomainFwStagedPolicyRules is the kind of [NetRouteDomainFwStagedPolicyRules], for a load.
-const KindNetRouteDomainFwStagedPolicyRules = "net/route-domain/fw-staged-policy-rules"
+// KindNetRouteDomainFwStagedPolicyRule is the kind of [NetRouteDomainFwStagedPolicyRule], for a load.
+const KindNetRouteDomainFwStagedPolicyRule = "net/route-domain/fw-staged-policy-rules"
 
 // Kind returns net/route-domain/fw-staged-policy-rules.
-func (NetRouteDomainFwStagedPolicyRules) Kind() string { return KindNetRouteDomainFwStagedPolicyRules }
+func (NetRouteDomainFwStagedPolicyRule) Kind() string { return KindNetRouteDomainFwStagedPolicyRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRouteDomainFwStagedPolicyRules) Ref() Ref[NetRouteDomainFwStagedPolicyRules] {
-	return Ref[NetRouteDomainFwStagedPolicyRules]{o.NativeKey()}
+func (o NetRouteDomainFwStagedPolicyRule) Ref() Ref[NetRouteDomainFwStagedPolicyRule] {
+	return Ref[NetRouteDomainFwStagedPolicyRule]{o.NativeKey()}
 }
 
 // Action returns action. action. Default: none.
-func (o NetRouteDomainFwStagedPolicyRules) Action() (string, error) { return text(o.node, "action") }
+func (o NetRouteDomainFwStagedPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
 // AppService returns app-service. app-service.
-func (o NetRouteDomainFwStagedPolicyRules) AppService() (string, error) {
+func (o NetRouteDomainFwStagedPolicyRule) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // Description returns description. description.
-func (o NetRouteDomainFwStagedPolicyRules) Description() (string, error) {
+func (o NetRouteDomainFwStagedPolicyRule) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // IPProtocol returns ip-protocol. ip-protocol.
-func (o NetRouteDomainFwStagedPolicyRules) IPProtocol() (string, error) {
+func (o NetRouteDomainFwStagedPolicyRule) IPProtocol() (string, error) {
 	return text(o.node, "ip-protocol")
 }
 
 // Irule returns irule. irule.
-func (o NetRouteDomainFwStagedPolicyRules) Irule() (string, error) { return text(o.node, "irule") }
+func (o NetRouteDomainFwStagedPolicyRule) Irule() (string, error) { return text(o.node, "irule") }
 
 // IruleSampleRate returns irule-sample-rate. irule-sample-rate. Default: 1.
-func (o NetRouteDomainFwStagedPolicyRules) IruleSampleRate() (int64, error) {
+func (o NetRouteDomainFwStagedPolicyRule) IruleSampleRate() (int64, error) {
 	return integer(o.node, "irule-sample-rate")
 }
 
 // Log returns log. log. Default: no.
-func (o NetRouteDomainFwStagedPolicyRules) Log() (string, error) { return text(o.node, "log") }
+func (o NetRouteDomainFwStagedPolicyRule) Log() (string, error) { return text(o.node, "log") }
 
 // PlaceAfter returns place-after. place-after.
-func (o NetRouteDomainFwStagedPolicyRules) PlaceAfter() (string, error) {
+func (o NetRouteDomainFwStagedPolicyRule) PlaceAfter() (string, error) {
 	return text(o.node, "place-after")
 }
 
 // PlaceBefore returns place-before. place-before.
-func (o NetRouteDomainFwStagedPolicyRules) PlaceBefore() (string, error) {
+func (o NetRouteDomainFwStagedPolicyRule) PlaceBefore() (string, error) {
 	return text(o.node, "place-before")
 }
 
 // RuleList returns rule-list. rule-list.
-func (o NetRouteDomainFwStagedPolicyRules) RuleList() (string, error) {
+func (o NetRouteDomainFwStagedPolicyRule) RuleList() (string, error) {
 	return text(o.node, "rule-list")
 }
 
 // Schedule returns schedule. schedule.
-func (o NetRouteDomainFwStagedPolicyRules) Schedule() (string, error) {
-	return text(o.node, "schedule")
-}
+func (o NetRouteDomainFwStagedPolicyRule) Schedule() (string, error) { return text(o.node, "schedule") }
 
 // ServicePolicy returns service-policy. service-policy.
-func (o NetRouteDomainFwStagedPolicyRules) ServicePolicy() (string, error) {
+func (o NetRouteDomainFwStagedPolicyRule) ServicePolicy() (string, error) {
 	return text(o.node, "service-policy")
 }
 
 // Status returns status. status. Default: enabled.
-func (o NetRouteDomainFwStagedPolicyRules) Status() (string, error) { return text(o.node, "status") }
+func (o NetRouteDomainFwStagedPolicyRule) Status() (string, error) { return text(o.node, "status") }
 
 // VirtualServer returns virtual-server. virtual-server.
-func (o NetRouteDomainFwStagedPolicyRules) VirtualServer() (string, error) {
+func (o NetRouteDomainFwStagedPolicyRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
-// NetRouteDomainSecurityNatRules is an object of the kind net/route-domain/security-nat-rules.
+// NetRouteDomainSecurityNATRule is an object of the kind net/route-domain/security-nat-rules.
 //
 // net/route-domain/security-nat-rules.
 //
 // Kind net/route-domain/security-nat-rules. Access: read.
-type NetRouteDomainSecurityNatRules struct{ node }
+type NetRouteDomainSecurityNATRule struct{ node }
 
-// KindNetRouteDomainSecurityNatRules is the kind of [NetRouteDomainSecurityNatRules], for a load.
-const KindNetRouteDomainSecurityNatRules = "net/route-domain/security-nat-rules"
+// KindNetRouteDomainSecurityNATRule is the kind of [NetRouteDomainSecurityNATRule], for a load.
+const KindNetRouteDomainSecurityNATRule = "net/route-domain/security-nat-rules"
 
 // Kind returns net/route-domain/security-nat-rules.
-func (NetRouteDomainSecurityNatRules) Kind() string { return KindNetRouteDomainSecurityNatRules }
+func (NetRouteDomainSecurityNATRule) Kind() string { return KindNetRouteDomainSecurityNATRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRouteDomainSecurityNatRules) Ref() Ref[NetRouteDomainSecurityNatRules] {
-	return Ref[NetRouteDomainSecurityNatRules]{o.NativeKey()}
+func (o NetRouteDomainSecurityNATRule) Ref() Ref[NetRouteDomainSecurityNATRule] {
+	return Ref[NetRouteDomainSecurityNATRule]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o NetRouteDomainSecurityNatRules) AppService() (string, error) {
+func (o NetRouteDomainSecurityNATRule) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // Description returns description. description.
-func (o NetRouteDomainSecurityNatRules) Description() (string, error) {
+func (o NetRouteDomainSecurityNATRule) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // IPProtocol returns ip-protocol. ip-protocol.
-func (o NetRouteDomainSecurityNatRules) IPProtocol() (string, error) {
+func (o NetRouteDomainSecurityNATRule) IPProtocol() (string, error) {
 	return text(o.node, "ip-protocol")
 }
 
 // LogProfile returns log-profile. log-profile.
-func (o NetRouteDomainSecurityNatRules) LogProfile() (string, error) {
+func (o NetRouteDomainSecurityNATRule) LogProfile() (string, error) {
 	return text(o.node, "log-profile")
 }
 
 // PlaceAfter returns place-after. place-after.
-func (o NetRouteDomainSecurityNatRules) PlaceAfter() (string, error) {
+func (o NetRouteDomainSecurityNATRule) PlaceAfter() (string, error) {
 	return text(o.node, "place-after")
 }
 
 // PlaceBefore returns place-before. place-before.
-func (o NetRouteDomainSecurityNatRules) PlaceBefore() (string, error) {
+func (o NetRouteDomainSecurityNATRule) PlaceBefore() (string, error) {
 	return text(o.node, "place-before")
 }
 
 // Status returns status. status. Default: enabled.
-func (o NetRouteDomainSecurityNatRules) Status() (string, error) { return text(o.node, "status") }
+func (o NetRouteDomainSecurityNATRule) Status() (string, error) { return text(o.node, "status") }
 
 // NetRouterAdvertisement is an object of the kind net/router-advertisement.
 //
@@ -2334,8 +2330,8 @@ func (o NetRouterAdvertisement) MaxInterval() (int64, error) { return integer(o.
 // MinInterval returns min-interval. min-interval. Default: 200.
 func (o NetRouterAdvertisement) MinInterval() (int64, error) { return integer(o.node, "min-interval") }
 
-// Mtu returns mtu. mtu. Default: 1500.
-func (o NetRouterAdvertisement) Mtu() (int64, error) { return integer(o.node, "mtu") }
+// MTU returns mtu. mtu. Default: 1500.
+func (o NetRouterAdvertisement) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // NoOtherConfig returns no-other-config. no-other-config. Default: false.
 func (o NetRouterAdvertisement) NoOtherConfig() (bool, error) { return flag(o.node, "no-other-config") }
@@ -2370,63 +2366,63 @@ func (o NetRouterAdvertisement) VLAN() (string, error) { return text(o.node, "vl
 // Prefixes returns prefixes. prefixes.
 func (o NetRouterAdvertisement) Prefixes() (string, error) { return text(o.node, "prefixes") }
 
-// NetRouterAdvertisementPrefixes is an object of the kind net/router-advertisement/prefixes.
+// NetRouterAdvertisementPrefix is an object of the kind net/router-advertisement/prefixes.
 //
 // net/router-advertisement/prefixes.
 //
 // Kind net/router-advertisement/prefixes. Access: read.
-type NetRouterAdvertisementPrefixes struct{ node }
+type NetRouterAdvertisementPrefix struct{ node }
 
-// KindNetRouterAdvertisementPrefixes is the kind of [NetRouterAdvertisementPrefixes], for a load.
-const KindNetRouterAdvertisementPrefixes = "net/router-advertisement/prefixes"
+// KindNetRouterAdvertisementPrefix is the kind of [NetRouterAdvertisementPrefix], for a load.
+const KindNetRouterAdvertisementPrefix = "net/router-advertisement/prefixes"
 
 // Kind returns net/router-advertisement/prefixes.
-func (NetRouterAdvertisementPrefixes) Kind() string { return KindNetRouterAdvertisementPrefixes }
+func (NetRouterAdvertisementPrefix) Kind() string { return KindNetRouterAdvertisementPrefix }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRouterAdvertisementPrefixes) Ref() Ref[NetRouterAdvertisementPrefixes] {
-	return Ref[NetRouterAdvertisementPrefixes]{o.NativeKey()}
+func (o NetRouterAdvertisementPrefix) Ref() Ref[NetRouterAdvertisementPrefix] {
+	return Ref[NetRouterAdvertisementPrefix]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o NetRouterAdvertisementPrefixes) AppService() (string, error) {
+func (o NetRouterAdvertisementPrefix) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // Autonomous returns autonomous. autonomous. Default: true.
-func (o NetRouterAdvertisementPrefixes) Autonomous() (bool, error) { return flag(o.node, "autonomous") }
+func (o NetRouterAdvertisementPrefix) Autonomous() (bool, error) { return flag(o.node, "autonomous") }
 
 // Description returns description. description.
-func (o NetRouterAdvertisementPrefixes) Description() (string, error) {
+func (o NetRouterAdvertisementPrefix) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // NotAutonomous returns not-autonomous. not-autonomous. Default: true.
-func (o NetRouterAdvertisementPrefixes) NotAutonomous() (bool, error) {
+func (o NetRouterAdvertisementPrefix) NotAutonomous() (bool, error) {
 	return flag(o.node, "not-autonomous")
 }
 
 // NotOnLink returns not-on-link. not-on-link. Default: true.
-func (o NetRouterAdvertisementPrefixes) NotOnLink() (bool, error) { return flag(o.node, "not-on-link") }
+func (o NetRouterAdvertisementPrefix) NotOnLink() (bool, error) { return flag(o.node, "not-on-link") }
 
 // OnLink returns on-link. on-link. Default: true.
-func (o NetRouterAdvertisementPrefixes) OnLink() (bool, error) { return flag(o.node, "on-link") }
+func (o NetRouterAdvertisementPrefix) OnLink() (bool, error) { return flag(o.node, "on-link") }
 
 // PreferredLifetime returns preferred-lifetime. preferred-lifetime. Default: 604800.
-func (o NetRouterAdvertisementPrefixes) PreferredLifetime() (int64, error) {
+func (o NetRouterAdvertisementPrefix) PreferredLifetime() (int64, error) {
 	return integer(o.node, "preferred-lifetime")
 }
 
 // Prefix returns prefix. prefix.
-func (o NetRouterAdvertisementPrefixes) Prefix() (string, error) { return text(o.node, "prefix") }
+func (o NetRouterAdvertisementPrefix) Prefix() (string, error) { return text(o.node, "prefix") }
 
 // PrefixLength returns prefix-length. prefix-length.
-func (o NetRouterAdvertisementPrefixes) PrefixLength() (int64, error) {
+func (o NetRouterAdvertisementPrefix) PrefixLength() (int64, error) {
 	return integer(o.node, "prefix-length")
 }
 
 // ValidLifetime returns valid-lifetime. valid-lifetime. Default: 2592000.
-func (o NetRouterAdvertisementPrefixes) ValidLifetime() (int64, error) {
+func (o NetRouterAdvertisementPrefix) ValidLifetime() (int64, error) {
 	return integer(o.node, "valid-lifetime")
 }
 
@@ -2448,22 +2444,22 @@ func (o NetRoutingAccessList) Ref() Ref[NetRoutingAccessList] {
 	return Ref[NetRoutingAccessList]{o.NativeKey()}
 }
 
-// NetRoutingAccessListEntries is an object of the kind net/routing/access-list/entries.
+// NetRoutingAccessListEntry is an object of the kind net/routing/access-list/entries.
 //
 // net/routing/access-list/entries.
 //
 // Kind net/routing/access-list/entries. Access: refer.
-type NetRoutingAccessListEntries struct{ node }
+type NetRoutingAccessListEntry struct{ node }
 
-// KindNetRoutingAccessListEntries is the kind of [NetRoutingAccessListEntries], for a load.
-const KindNetRoutingAccessListEntries = "net/routing/access-list/entries"
+// KindNetRoutingAccessListEntry is the kind of [NetRoutingAccessListEntry], for a load.
+const KindNetRoutingAccessListEntry = "net/routing/access-list/entries"
 
 // Kind returns net/routing/access-list/entries.
-func (NetRoutingAccessListEntries) Kind() string { return KindNetRoutingAccessListEntries }
+func (NetRoutingAccessListEntry) Kind() string { return KindNetRoutingAccessListEntry }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingAccessListEntries) Ref() Ref[NetRoutingAccessListEntries] {
-	return Ref[NetRoutingAccessListEntries]{o.NativeKey()}
+func (o NetRoutingAccessListEntry) Ref() Ref[NetRoutingAccessListEntry] {
+	return Ref[NetRoutingAccessListEntry]{o.NativeKey()}
 }
 
 // NetRoutingAsPath is an object of the kind net/routing/as-path.
@@ -2482,22 +2478,22 @@ func (NetRoutingAsPath) Kind() string { return KindNetRoutingAsPath }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRoutingAsPath) Ref() Ref[NetRoutingAsPath] { return Ref[NetRoutingAsPath]{o.NativeKey()} }
 
-// NetRoutingAsPathEntries is an object of the kind net/routing/as-path/entries.
+// NetRoutingAsPathEntry is an object of the kind net/routing/as-path/entries.
 //
 // net/routing/as-path/entries.
 //
 // Kind net/routing/as-path/entries. Access: refer.
-type NetRoutingAsPathEntries struct{ node }
+type NetRoutingAsPathEntry struct{ node }
 
-// KindNetRoutingAsPathEntries is the kind of [NetRoutingAsPathEntries], for a load.
-const KindNetRoutingAsPathEntries = "net/routing/as-path/entries"
+// KindNetRoutingAsPathEntry is the kind of [NetRoutingAsPathEntry], for a load.
+const KindNetRoutingAsPathEntry = "net/routing/as-path/entries"
 
 // Kind returns net/routing/as-path/entries.
-func (NetRoutingAsPathEntries) Kind() string { return KindNetRoutingAsPathEntries }
+func (NetRoutingAsPathEntry) Kind() string { return KindNetRoutingAsPathEntry }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingAsPathEntries) Ref() Ref[NetRoutingAsPathEntries] {
-	return Ref[NetRoutingAsPathEntries]{o.NativeKey()}
+func (o NetRoutingAsPathEntry) Ref() Ref[NetRoutingAsPathEntry] {
+	return Ref[NetRoutingAsPathEntry]{o.NativeKey()}
 }
 
 // NetRoutingBfd is an object of the kind net/routing/bfd.
@@ -2550,92 +2546,92 @@ func (NetRoutingBfdVLAN) Kind() string { return KindNetRoutingBfdVLAN }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRoutingBfdVLAN) Ref() Ref[NetRoutingBfdVLAN] { return Ref[NetRoutingBfdVLAN]{o.NativeKey()} }
 
-// NetRoutingBgp is an object of the kind net/routing/bgp.
+// NetRoutingBGP is an object of the kind net/routing/bgp.
 //
 // net/routing/bgp.
 //
 // Kind net/routing/bgp. Access: refer.
-type NetRoutingBgp struct{ node }
+type NetRoutingBGP struct{ node }
 
-// KindNetRoutingBgp is the kind of [NetRoutingBgp], for a load.
-const KindNetRoutingBgp = "net/routing/bgp"
+// KindNetRoutingBGP is the kind of [NetRoutingBGP], for a load.
+const KindNetRoutingBGP = "net/routing/bgp"
 
 // Kind returns net/routing/bgp.
-func (NetRoutingBgp) Kind() string { return KindNetRoutingBgp }
+func (NetRoutingBGP) Kind() string { return KindNetRoutingBGP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingBgp) Ref() Ref[NetRoutingBgp] { return Ref[NetRoutingBgp]{o.NativeKey()} }
+func (o NetRoutingBGP) Ref() Ref[NetRoutingBGP] { return Ref[NetRoutingBGP]{o.NativeKey()} }
 
-// NetRoutingBgpDistance is an object of the kind net/routing/bgp/distance.
+// NetRoutingBGPDistance is an object of the kind net/routing/bgp/distance.
 //
 // net/routing/bgp/distance.
 //
 // Kind net/routing/bgp/distance. Access: refer.
-type NetRoutingBgpDistance struct{ node }
+type NetRoutingBGPDistance struct{ node }
 
-// KindNetRoutingBgpDistance is the kind of [NetRoutingBgpDistance], for a load.
-const KindNetRoutingBgpDistance = "net/routing/bgp/distance"
+// KindNetRoutingBGPDistance is the kind of [NetRoutingBGPDistance], for a load.
+const KindNetRoutingBGPDistance = "net/routing/bgp/distance"
 
 // Kind returns net/routing/bgp/distance.
-func (NetRoutingBgpDistance) Kind() string { return KindNetRoutingBgpDistance }
+func (NetRoutingBGPDistance) Kind() string { return KindNetRoutingBGPDistance }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingBgpDistance) Ref() Ref[NetRoutingBgpDistance] {
-	return Ref[NetRoutingBgpDistance]{o.NativeKey()}
+func (o NetRoutingBGPDistance) Ref() Ref[NetRoutingBGPDistance] {
+	return Ref[NetRoutingBGPDistance]{o.NativeKey()}
 }
 
-// NetRoutingBgpNeighbor is an object of the kind net/routing/bgp/neighbor.
+// NetRoutingBGPNeighbor is an object of the kind net/routing/bgp/neighbor.
 //
 // net/routing/bgp/neighbor.
 //
 // Kind net/routing/bgp/neighbor. Access: refer.
-type NetRoutingBgpNeighbor struct{ node }
+type NetRoutingBGPNeighbor struct{ node }
 
-// KindNetRoutingBgpNeighbor is the kind of [NetRoutingBgpNeighbor], for a load.
-const KindNetRoutingBgpNeighbor = "net/routing/bgp/neighbor"
+// KindNetRoutingBGPNeighbor is the kind of [NetRoutingBGPNeighbor], for a load.
+const KindNetRoutingBGPNeighbor = "net/routing/bgp/neighbor"
 
 // Kind returns net/routing/bgp/neighbor.
-func (NetRoutingBgpNeighbor) Kind() string { return KindNetRoutingBgpNeighbor }
+func (NetRoutingBGPNeighbor) Kind() string { return KindNetRoutingBGPNeighbor }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingBgpNeighbor) Ref() Ref[NetRoutingBgpNeighbor] {
-	return Ref[NetRoutingBgpNeighbor]{o.NativeKey()}
+func (o NetRoutingBGPNeighbor) Ref() Ref[NetRoutingBGPNeighbor] {
+	return Ref[NetRoutingBGPNeighbor]{o.NativeKey()}
 }
 
-// NetRoutingBgpNetwork is an object of the kind net/routing/bgp/network.
+// NetRoutingBGPNetwork is an object of the kind net/routing/bgp/network.
 //
 // net/routing/bgp/network.
 //
 // Kind net/routing/bgp/network. Access: refer.
-type NetRoutingBgpNetwork struct{ node }
+type NetRoutingBGPNetwork struct{ node }
 
-// KindNetRoutingBgpNetwork is the kind of [NetRoutingBgpNetwork], for a load.
-const KindNetRoutingBgpNetwork = "net/routing/bgp/network"
+// KindNetRoutingBGPNetwork is the kind of [NetRoutingBGPNetwork], for a load.
+const KindNetRoutingBGPNetwork = "net/routing/bgp/network"
 
 // Kind returns net/routing/bgp/network.
-func (NetRoutingBgpNetwork) Kind() string { return KindNetRoutingBgpNetwork }
+func (NetRoutingBGPNetwork) Kind() string { return KindNetRoutingBGPNetwork }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingBgpNetwork) Ref() Ref[NetRoutingBgpNetwork] {
-	return Ref[NetRoutingBgpNetwork]{o.NativeKey()}
+func (o NetRoutingBGPNetwork) Ref() Ref[NetRoutingBGPNetwork] {
+	return Ref[NetRoutingBGPNetwork]{o.NativeKey()}
 }
 
-// NetRoutingBgpPeerGroup is an object of the kind net/routing/bgp/peer-group.
+// NetRoutingBGPPeerGroup is an object of the kind net/routing/bgp/peer-group.
 //
 // net/routing/bgp/peer-group.
 //
 // Kind net/routing/bgp/peer-group. Access: refer.
-type NetRoutingBgpPeerGroup struct{ node }
+type NetRoutingBGPPeerGroup struct{ node }
 
-// KindNetRoutingBgpPeerGroup is the kind of [NetRoutingBgpPeerGroup], for a load.
-const KindNetRoutingBgpPeerGroup = "net/routing/bgp/peer-group"
+// KindNetRoutingBGPPeerGroup is the kind of [NetRoutingBGPPeerGroup], for a load.
+const KindNetRoutingBGPPeerGroup = "net/routing/bgp/peer-group"
 
 // Kind returns net/routing/bgp/peer-group.
-func (NetRoutingBgpPeerGroup) Kind() string { return KindNetRoutingBgpPeerGroup }
+func (NetRoutingBGPPeerGroup) Kind() string { return KindNetRoutingBGPPeerGroup }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingBgpPeerGroup) Ref() Ref[NetRoutingBgpPeerGroup] {
-	return Ref[NetRoutingBgpPeerGroup]{o.NativeKey()}
+func (o NetRoutingBGPPeerGroup) Ref() Ref[NetRoutingBGPPeerGroup] {
+	return Ref[NetRoutingBGPPeerGroup]{o.NativeKey()}
 }
 
 // NetRoutingCommunityList is an object of the kind net/routing/community-list.
@@ -2656,22 +2652,22 @@ func (o NetRoutingCommunityList) Ref() Ref[NetRoutingCommunityList] {
 	return Ref[NetRoutingCommunityList]{o.NativeKey()}
 }
 
-// NetRoutingCommunityListEntries is an object of the kind net/routing/community-list/entries.
+// NetRoutingCommunityListEntry is an object of the kind net/routing/community-list/entries.
 //
 // net/routing/community-list/entries.
 //
 // Kind net/routing/community-list/entries. Access: refer.
-type NetRoutingCommunityListEntries struct{ node }
+type NetRoutingCommunityListEntry struct{ node }
 
-// KindNetRoutingCommunityListEntries is the kind of [NetRoutingCommunityListEntries], for a load.
-const KindNetRoutingCommunityListEntries = "net/routing/community-list/entries"
+// KindNetRoutingCommunityListEntry is the kind of [NetRoutingCommunityListEntry], for a load.
+const KindNetRoutingCommunityListEntry = "net/routing/community-list/entries"
 
 // Kind returns net/routing/community-list/entries.
-func (NetRoutingCommunityListEntries) Kind() string { return KindNetRoutingCommunityListEntries }
+func (NetRoutingCommunityListEntry) Kind() string { return KindNetRoutingCommunityListEntry }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingCommunityListEntries) Ref() Ref[NetRoutingCommunityListEntries] {
-	return Ref[NetRoutingCommunityListEntries]{o.NativeKey()}
+func (o NetRoutingCommunityListEntry) Ref() Ref[NetRoutingCommunityListEntry] {
+	return Ref[NetRoutingCommunityListEntry]{o.NativeKey()}
 }
 
 // NetRoutingDebug is an object of the kind net/routing/debug.
@@ -2708,22 +2704,22 @@ func (o NetRoutingExtcommunityList) Ref() Ref[NetRoutingExtcommunityList] {
 	return Ref[NetRoutingExtcommunityList]{o.NativeKey()}
 }
 
-// NetRoutingExtcommunityListEntries is an object of the kind net/routing/extcommunity-list/entries.
+// NetRoutingExtcommunityListEntry is an object of the kind net/routing/extcommunity-list/entries.
 //
 // net/routing/extcommunity-list/entries.
 //
 // Kind net/routing/extcommunity-list/entries. Access: refer.
-type NetRoutingExtcommunityListEntries struct{ node }
+type NetRoutingExtcommunityListEntry struct{ node }
 
-// KindNetRoutingExtcommunityListEntries is the kind of [NetRoutingExtcommunityListEntries], for a load.
-const KindNetRoutingExtcommunityListEntries = "net/routing/extcommunity-list/entries"
+// KindNetRoutingExtcommunityListEntry is the kind of [NetRoutingExtcommunityListEntry], for a load.
+const KindNetRoutingExtcommunityListEntry = "net/routing/extcommunity-list/entries"
 
 // Kind returns net/routing/extcommunity-list/entries.
-func (NetRoutingExtcommunityListEntries) Kind() string { return KindNetRoutingExtcommunityListEntries }
+func (NetRoutingExtcommunityListEntry) Kind() string { return KindNetRoutingExtcommunityListEntry }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingExtcommunityListEntries) Ref() Ref[NetRoutingExtcommunityListEntries] {
-	return Ref[NetRoutingExtcommunityListEntries]{o.NativeKey()}
+func (o NetRoutingExtcommunityListEntry) Ref() Ref[NetRoutingExtcommunityListEntry] {
+	return Ref[NetRoutingExtcommunityListEntry]{o.NativeKey()}
 }
 
 // NetRoutingPrefixList is an object of the kind net/routing/prefix-list.
@@ -2744,40 +2740,40 @@ func (o NetRoutingPrefixList) Ref() Ref[NetRoutingPrefixList] {
 	return Ref[NetRoutingPrefixList]{o.NativeKey()}
 }
 
-// NetRoutingPrefixListEntries is an object of the kind net/routing/prefix-list/entries.
+// NetRoutingPrefixListEntry is an object of the kind net/routing/prefix-list/entries.
 //
 // net/routing/prefix-list/entries.
 //
 // Kind net/routing/prefix-list/entries. Access: refer.
-type NetRoutingPrefixListEntries struct{ node }
+type NetRoutingPrefixListEntry struct{ node }
 
-// KindNetRoutingPrefixListEntries is the kind of [NetRoutingPrefixListEntries], for a load.
-const KindNetRoutingPrefixListEntries = "net/routing/prefix-list/entries"
+// KindNetRoutingPrefixListEntry is the kind of [NetRoutingPrefixListEntry], for a load.
+const KindNetRoutingPrefixListEntry = "net/routing/prefix-list/entries"
 
 // Kind returns net/routing/prefix-list/entries.
-func (NetRoutingPrefixListEntries) Kind() string { return KindNetRoutingPrefixListEntries }
+func (NetRoutingPrefixListEntry) Kind() string { return KindNetRoutingPrefixListEntry }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingPrefixListEntries) Ref() Ref[NetRoutingPrefixListEntries] {
-	return Ref[NetRoutingPrefixListEntries]{o.NativeKey()}
+func (o NetRoutingPrefixListEntry) Ref() Ref[NetRoutingPrefixListEntry] {
+	return Ref[NetRoutingPrefixListEntry]{o.NativeKey()}
 }
 
-// NetRoutingProfileBgp is an object of the kind net/routing/profile/bgp.
+// NetRoutingProfileBGP is an object of the kind net/routing/profile/bgp.
 //
 // net/routing/profile/bgp.
 //
 // Kind net/routing/profile/bgp. Access: refer.
-type NetRoutingProfileBgp struct{ node }
+type NetRoutingProfileBGP struct{ node }
 
-// KindNetRoutingProfileBgp is the kind of [NetRoutingProfileBgp], for a load.
-const KindNetRoutingProfileBgp = "net/routing/profile/bgp"
+// KindNetRoutingProfileBGP is the kind of [NetRoutingProfileBGP], for a load.
+const KindNetRoutingProfileBGP = "net/routing/profile/bgp"
 
 // Kind returns net/routing/profile/bgp.
-func (NetRoutingProfileBgp) Kind() string { return KindNetRoutingProfileBgp }
+func (NetRoutingProfileBGP) Kind() string { return KindNetRoutingProfileBGP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingProfileBgp) Ref() Ref[NetRoutingProfileBgp] {
-	return Ref[NetRoutingProfileBgp]{o.NativeKey()}
+func (o NetRoutingProfileBGP) Ref() Ref[NetRoutingProfileBGP] {
+	return Ref[NetRoutingProfileBGP]{o.NativeKey()}
 }
 
 // NetRoutingRouteMap is an object of the kind net/routing/route-map.
@@ -2798,39 +2794,39 @@ func (o NetRoutingRouteMap) Ref() Ref[NetRoutingRouteMap] {
 	return Ref[NetRoutingRouteMap]{o.NativeKey()}
 }
 
-// NetRoutingRouteMapEntries is an object of the kind net/routing/route-map/entries.
+// NetRoutingRouteMapEntry is an object of the kind net/routing/route-map/entries.
 //
 // net/routing/route-map/entries.
 //
 // Kind net/routing/route-map/entries. Access: refer.
-type NetRoutingRouteMapEntries struct{ node }
+type NetRoutingRouteMapEntry struct{ node }
 
-// KindNetRoutingRouteMapEntries is the kind of [NetRoutingRouteMapEntries], for a load.
-const KindNetRoutingRouteMapEntries = "net/routing/route-map/entries"
+// KindNetRoutingRouteMapEntry is the kind of [NetRoutingRouteMapEntry], for a load.
+const KindNetRoutingRouteMapEntry = "net/routing/route-map/entries"
 
 // Kind returns net/routing/route-map/entries.
-func (NetRoutingRouteMapEntries) Kind() string { return KindNetRoutingRouteMapEntries }
+func (NetRoutingRouteMapEntry) Kind() string { return KindNetRoutingRouteMapEntry }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRoutingRouteMapEntries) Ref() Ref[NetRoutingRouteMapEntries] {
-	return Ref[NetRoutingRouteMapEntries]{o.NativeKey()}
+func (o NetRoutingRouteMapEntry) Ref() Ref[NetRoutingRouteMapEntry] {
+	return Ref[NetRoutingRouteMapEntry]{o.NativeKey()}
 }
 
-// NetRstCause is an object of the kind net/rst-cause.
+// NetRSTCause is an object of the kind net/rst-cause.
 //
 // net/rst-cause.
 //
 // Kind net/rst-cause. Access: refer.
-type NetRstCause struct{ node }
+type NetRSTCause struct{ node }
 
-// KindNetRstCause is the kind of [NetRstCause], for a load.
-const KindNetRstCause = "net/rst-cause"
+// KindNetRSTCause is the kind of [NetRSTCause], for a load.
+const KindNetRSTCause = "net/rst-cause"
 
 // Kind returns net/rst-cause.
-func (NetRstCause) Kind() string { return KindNetRstCause }
+func (NetRSTCause) Kind() string { return KindNetRSTCause }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetRstCause) Ref() Ref[NetRstCause] { return Ref[NetRstCause]{o.NativeKey()} }
+func (o NetRSTCause) Ref() Ref[NetRSTCause] { return Ref[NetRSTCause]{o.NativeKey()} }
 
 // NetSelf is an object of the kind net/self.
 //
@@ -2982,147 +2978,139 @@ func (o NetSelfFwActive) Status() (string, error) { return text(o.node, "status"
 // VirtualServer returns virtual-server. virtual-server.
 func (o NetSelfFwActive) VirtualServer() (string, error) { return text(o.node, "virtual-server") }
 
-// NetSelfFwEnforcedPolicyRules is an object of the kind net/self/fw-enforced-policy-rules.
+// NetSelfFwEnforcedPolicyRule is an object of the kind net/self/fw-enforced-policy-rules.
 //
 // net/self/fw-enforced-policy-rules.
 //
 // Kind net/self/fw-enforced-policy-rules. Access: read.
-type NetSelfFwEnforcedPolicyRules struct{ node }
+type NetSelfFwEnforcedPolicyRule struct{ node }
 
-// KindNetSelfFwEnforcedPolicyRules is the kind of [NetSelfFwEnforcedPolicyRules], for a load.
-const KindNetSelfFwEnforcedPolicyRules = "net/self/fw-enforced-policy-rules"
+// KindNetSelfFwEnforcedPolicyRule is the kind of [NetSelfFwEnforcedPolicyRule], for a load.
+const KindNetSelfFwEnforcedPolicyRule = "net/self/fw-enforced-policy-rules"
 
 // Kind returns net/self/fw-enforced-policy-rules.
-func (NetSelfFwEnforcedPolicyRules) Kind() string { return KindNetSelfFwEnforcedPolicyRules }
+func (NetSelfFwEnforcedPolicyRule) Kind() string { return KindNetSelfFwEnforcedPolicyRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetSelfFwEnforcedPolicyRules) Ref() Ref[NetSelfFwEnforcedPolicyRules] {
-	return Ref[NetSelfFwEnforcedPolicyRules]{o.NativeKey()}
+func (o NetSelfFwEnforcedPolicyRule) Ref() Ref[NetSelfFwEnforcedPolicyRule] {
+	return Ref[NetSelfFwEnforcedPolicyRule]{o.NativeKey()}
 }
 
 // Action returns action. action. Default: none.
-func (o NetSelfFwEnforcedPolicyRules) Action() (string, error) { return text(o.node, "action") }
+func (o NetSelfFwEnforcedPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
 // AppService returns app-service. app-service.
-func (o NetSelfFwEnforcedPolicyRules) AppService() (string, error) {
-	return text(o.node, "app-service")
-}
+func (o NetSelfFwEnforcedPolicyRule) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o NetSelfFwEnforcedPolicyRules) Description() (string, error) {
+func (o NetSelfFwEnforcedPolicyRule) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // IPProtocol returns ip-protocol. ip-protocol.
-func (o NetSelfFwEnforcedPolicyRules) IPProtocol() (string, error) {
-	return text(o.node, "ip-protocol")
-}
+func (o NetSelfFwEnforcedPolicyRule) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
 
 // Irule returns irule. irule.
-func (o NetSelfFwEnforcedPolicyRules) Irule() (string, error) { return text(o.node, "irule") }
+func (o NetSelfFwEnforcedPolicyRule) Irule() (string, error) { return text(o.node, "irule") }
 
 // IruleSampleRate returns irule-sample-rate. irule-sample-rate. Default: 1.
-func (o NetSelfFwEnforcedPolicyRules) IruleSampleRate() (int64, error) {
+func (o NetSelfFwEnforcedPolicyRule) IruleSampleRate() (int64, error) {
 	return integer(o.node, "irule-sample-rate")
 }
 
 // Log returns log. log. Default: no.
-func (o NetSelfFwEnforcedPolicyRules) Log() (string, error) { return text(o.node, "log") }
+func (o NetSelfFwEnforcedPolicyRule) Log() (string, error) { return text(o.node, "log") }
 
 // PlaceAfter returns place-after. place-after.
-func (o NetSelfFwEnforcedPolicyRules) PlaceAfter() (string, error) {
-	return text(o.node, "place-after")
-}
+func (o NetSelfFwEnforcedPolicyRule) PlaceAfter() (string, error) { return text(o.node, "place-after") }
 
 // PlaceBefore returns place-before. place-before.
-func (o NetSelfFwEnforcedPolicyRules) PlaceBefore() (string, error) {
+func (o NetSelfFwEnforcedPolicyRule) PlaceBefore() (string, error) {
 	return text(o.node, "place-before")
 }
 
 // RuleList returns rule-list. rule-list.
-func (o NetSelfFwEnforcedPolicyRules) RuleList() (string, error) { return text(o.node, "rule-list") }
+func (o NetSelfFwEnforcedPolicyRule) RuleList() (string, error) { return text(o.node, "rule-list") }
 
 // Schedule returns schedule. schedule.
-func (o NetSelfFwEnforcedPolicyRules) Schedule() (string, error) { return text(o.node, "schedule") }
+func (o NetSelfFwEnforcedPolicyRule) Schedule() (string, error) { return text(o.node, "schedule") }
 
 // ServicePolicy returns service-policy. service-policy.
-func (o NetSelfFwEnforcedPolicyRules) ServicePolicy() (string, error) {
+func (o NetSelfFwEnforcedPolicyRule) ServicePolicy() (string, error) {
 	return text(o.node, "service-policy")
 }
 
 // Status returns status. status. Default: enabled.
-func (o NetSelfFwEnforcedPolicyRules) Status() (string, error) { return text(o.node, "status") }
+func (o NetSelfFwEnforcedPolicyRule) Status() (string, error) { return text(o.node, "status") }
 
 // VirtualServer returns virtual-server. virtual-server.
-func (o NetSelfFwEnforcedPolicyRules) VirtualServer() (string, error) {
+func (o NetSelfFwEnforcedPolicyRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
-// NetSelfFwStagedPolicyRules is an object of the kind net/self/fw-staged-policy-rules.
+// NetSelfFwStagedPolicyRule is an object of the kind net/self/fw-staged-policy-rules.
 //
 // net/self/fw-staged-policy-rules.
 //
 // Kind net/self/fw-staged-policy-rules. Access: read.
-type NetSelfFwStagedPolicyRules struct{ node }
+type NetSelfFwStagedPolicyRule struct{ node }
 
-// KindNetSelfFwStagedPolicyRules is the kind of [NetSelfFwStagedPolicyRules], for a load.
-const KindNetSelfFwStagedPolicyRules = "net/self/fw-staged-policy-rules"
+// KindNetSelfFwStagedPolicyRule is the kind of [NetSelfFwStagedPolicyRule], for a load.
+const KindNetSelfFwStagedPolicyRule = "net/self/fw-staged-policy-rules"
 
 // Kind returns net/self/fw-staged-policy-rules.
-func (NetSelfFwStagedPolicyRules) Kind() string { return KindNetSelfFwStagedPolicyRules }
+func (NetSelfFwStagedPolicyRule) Kind() string { return KindNetSelfFwStagedPolicyRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetSelfFwStagedPolicyRules) Ref() Ref[NetSelfFwStagedPolicyRules] {
-	return Ref[NetSelfFwStagedPolicyRules]{o.NativeKey()}
+func (o NetSelfFwStagedPolicyRule) Ref() Ref[NetSelfFwStagedPolicyRule] {
+	return Ref[NetSelfFwStagedPolicyRule]{o.NativeKey()}
 }
 
 // Action returns action. action. Default: none.
-func (o NetSelfFwStagedPolicyRules) Action() (string, error) { return text(o.node, "action") }
+func (o NetSelfFwStagedPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
 // AppService returns app-service. app-service.
-func (o NetSelfFwStagedPolicyRules) AppService() (string, error) { return text(o.node, "app-service") }
+func (o NetSelfFwStagedPolicyRule) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o NetSelfFwStagedPolicyRules) Description() (string, error) { return text(o.node, "description") }
+func (o NetSelfFwStagedPolicyRule) Description() (string, error) { return text(o.node, "description") }
 
 // IPProtocol returns ip-protocol. ip-protocol.
-func (o NetSelfFwStagedPolicyRules) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
+func (o NetSelfFwStagedPolicyRule) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
 
 // Irule returns irule. irule.
-func (o NetSelfFwStagedPolicyRules) Irule() (string, error) { return text(o.node, "irule") }
+func (o NetSelfFwStagedPolicyRule) Irule() (string, error) { return text(o.node, "irule") }
 
 // IruleSampleRate returns irule-sample-rate. irule-sample-rate. Default: 1.
-func (o NetSelfFwStagedPolicyRules) IruleSampleRate() (int64, error) {
+func (o NetSelfFwStagedPolicyRule) IruleSampleRate() (int64, error) {
 	return integer(o.node, "irule-sample-rate")
 }
 
 // Log returns log. log. Default: no.
-func (o NetSelfFwStagedPolicyRules) Log() (string, error) { return text(o.node, "log") }
+func (o NetSelfFwStagedPolicyRule) Log() (string, error) { return text(o.node, "log") }
 
 // PlaceAfter returns place-after. place-after.
-func (o NetSelfFwStagedPolicyRules) PlaceAfter() (string, error) { return text(o.node, "place-after") }
+func (o NetSelfFwStagedPolicyRule) PlaceAfter() (string, error) { return text(o.node, "place-after") }
 
 // PlaceBefore returns place-before. place-before.
-func (o NetSelfFwStagedPolicyRules) PlaceBefore() (string, error) {
-	return text(o.node, "place-before")
-}
+func (o NetSelfFwStagedPolicyRule) PlaceBefore() (string, error) { return text(o.node, "place-before") }
 
 // RuleList returns rule-list. rule-list.
-func (o NetSelfFwStagedPolicyRules) RuleList() (string, error) { return text(o.node, "rule-list") }
+func (o NetSelfFwStagedPolicyRule) RuleList() (string, error) { return text(o.node, "rule-list") }
 
 // Schedule returns schedule. schedule.
-func (o NetSelfFwStagedPolicyRules) Schedule() (string, error) { return text(o.node, "schedule") }
+func (o NetSelfFwStagedPolicyRule) Schedule() (string, error) { return text(o.node, "schedule") }
 
 // ServicePolicy returns service-policy. service-policy.
-func (o NetSelfFwStagedPolicyRules) ServicePolicy() (string, error) {
+func (o NetSelfFwStagedPolicyRule) ServicePolicy() (string, error) {
 	return text(o.node, "service-policy")
 }
 
 // Status returns status. status. Default: enabled.
-func (o NetSelfFwStagedPolicyRules) Status() (string, error) { return text(o.node, "status") }
+func (o NetSelfFwStagedPolicyRule) Status() (string, error) { return text(o.node, "status") }
 
 // VirtualServer returns virtual-server. virtual-server.
-func (o NetSelfFwStagedPolicyRules) VirtualServer() (string, error) {
+func (o NetSelfFwStagedPolicyRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
@@ -3191,21 +3179,21 @@ func (NetSfcChain) Kind() string { return KindNetSfcChain }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetSfcChain) Ref() Ref[NetSfcChain] { return Ref[NetSfcChain]{o.NativeKey()} }
 
-// NetSfcChainHops is an object of the kind net/sfc/chain/hops.
+// NetSfcChainHop is an object of the kind net/sfc/chain/hops.
 //
 // net/sfc/chain/hops.
 //
 // Kind net/sfc/chain/hops. Access: refer.
-type NetSfcChainHops struct{ node }
+type NetSfcChainHop struct{ node }
 
-// KindNetSfcChainHops is the kind of [NetSfcChainHops], for a load.
-const KindNetSfcChainHops = "net/sfc/chain/hops"
+// KindNetSfcChainHop is the kind of [NetSfcChainHop], for a load.
+const KindNetSfcChainHop = "net/sfc/chain/hops"
 
 // Kind returns net/sfc/chain/hops.
-func (NetSfcChainHops) Kind() string { return KindNetSfcChainHops }
+func (NetSfcChainHop) Kind() string { return KindNetSfcChainHop }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetSfcChainHops) Ref() Ref[NetSfcChainHops] { return Ref[NetSfcChainHops]{o.NativeKey()} }
+func (o NetSfcChainHop) Ref() Ref[NetSfcChainHop] { return Ref[NetSfcChainHop]{o.NativeKey()} }
 
 // NetSfcHop is an object of the kind net/sfc/hop.
 //
@@ -3573,45 +3561,45 @@ func (o NetTunnelsGeneve) TmPartition() (string, error) { return text(o.node, "t
 // Port returns port. port. Default: 6081.
 func (o NetTunnelsGeneve) Port() (int64, error) { return integer(o.node, "port") }
 
-// NetTunnelsGre is an object of the kind net/tunnels/gre.
+// NetTunnelsGRE is an object of the kind net/tunnels/gre.
 //
 // net/tunnels/gre.
 //
 // Kind net/tunnels/gre. Access: read.
-type NetTunnelsGre struct{ node }
+type NetTunnelsGRE struct{ node }
 
-// KindNetTunnelsGre is the kind of [NetTunnelsGre], for a load.
-const KindNetTunnelsGre = "net/tunnels/gre"
+// KindNetTunnelsGRE is the kind of [NetTunnelsGRE], for a load.
+const KindNetTunnelsGRE = "net/tunnels/gre"
 
 // Kind returns net/tunnels/gre.
-func (NetTunnelsGre) Kind() string { return KindNetTunnelsGre }
+func (NetTunnelsGRE) Kind() string { return KindNetTunnelsGRE }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetTunnelsGre) Ref() Ref[NetTunnelsGre] { return Ref[NetTunnelsGre]{o.NativeKey()} }
+func (o NetTunnelsGRE) Ref() Ref[NetTunnelsGRE] { return Ref[NetTunnelsGRE]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o NetTunnelsGre) AppService() (string, error) { return text(o.node, "app-service") }
+func (o NetTunnelsGRE) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsGre) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o NetTunnelsGRE) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o NetTunnelsGre) Description() (string, error) { return text(o.node, "description") }
+func (o NetTunnelsGRE) Description() (string, error) { return text(o.node, "description") }
 
 // Encapsulation returns encapsulation. encapsulation. Default: standard.
-func (o NetTunnelsGre) Encapsulation() (string, error) { return text(o.node, "encapsulation") }
+func (o NetTunnelsGRE) Encapsulation() (string, error) { return text(o.node, "encapsulation") }
 
 // FloodingType returns flooding-type. flooding-type. Default: none.
-func (o NetTunnelsGre) FloodingType() (string, error) { return text(o.node, "flooding-type") }
+func (o NetTunnelsGRE) FloodingType() (string, error) { return text(o.node, "flooding-type") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsGre) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o NetTunnelsGRE) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // RxCsum returns rx-csum. rx-csum.
-func (o NetTunnelsGre) RxCsum() (string, error) { return text(o.node, "rx-csum") }
+func (o NetTunnelsGRE) RxCsum() (string, error) { return text(o.node, "rx-csum") }
 
 // TxCsum returns tx-csum. tx-csum.
-func (o NetTunnelsGre) TxCsum() (string, error) { return text(o.node, "tx-csum") }
+func (o NetTunnelsGRE) TxCsum() (string, error) { return text(o.node, "tx-csum") }
 
 // NetTunnelsIpip is an object of the kind net/tunnels/ipip.
 //
@@ -3757,48 +3745,48 @@ func (o NetTunnelsMap) TmPartition() (string, error) { return text(o.node, "tm-p
 // PortOffset returns port-offset. port-offset. Default: 6.
 func (o NetTunnelsMap) PortOffset() (int64, error) { return integer(o.node, "port-offset") }
 
-// NetTunnelsPpp is an object of the kind net/tunnels/ppp.
+// NetTunnelsPPP is an object of the kind net/tunnels/ppp.
 //
 // net/tunnels/ppp.
 //
 // Kind net/tunnels/ppp. Access: read.
-type NetTunnelsPpp struct{ node }
+type NetTunnelsPPP struct{ node }
 
-// KindNetTunnelsPpp is the kind of [NetTunnelsPpp], for a load.
-const KindNetTunnelsPpp = "net/tunnels/ppp"
+// KindNetTunnelsPPP is the kind of [NetTunnelsPPP], for a load.
+const KindNetTunnelsPPP = "net/tunnels/ppp"
 
 // Kind returns net/tunnels/ppp.
-func (NetTunnelsPpp) Kind() string { return KindNetTunnelsPpp }
+func (NetTunnelsPPP) Kind() string { return KindNetTunnelsPPP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetTunnelsPpp) Ref() Ref[NetTunnelsPpp] { return Ref[NetTunnelsPpp]{o.NativeKey()} }
+func (o NetTunnelsPPP) Ref() Ref[NetTunnelsPPP] { return Ref[NetTunnelsPPP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o NetTunnelsPpp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o NetTunnelsPPP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsPpp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o NetTunnelsPPP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o NetTunnelsPpp) Description() (string, error) { return text(o.node, "description") }
+func (o NetTunnelsPPP) Description() (string, error) { return text(o.node, "description") }
 
 // Ipcp returns ipcp. ipcp. Default: enabled.
-func (o NetTunnelsPpp) Ipcp() (string, error) { return text(o.node, "ipcp") }
+func (o NetTunnelsPPP) Ipcp() (string, error) { return text(o.node, "ipcp") }
 
 // Ipv6cp returns ipv6cp. ipv6cp. Default: enabled.
-func (o NetTunnelsPpp) Ipv6cp() (string, error) { return text(o.node, "ipv6cp") }
+func (o NetTunnelsPPP) Ipv6cp() (string, error) { return text(o.node, "ipv6cp") }
 
 // LcpEchoFailure returns lcp-echo-failure. lcp-echo-failure. Default: 4.
-func (o NetTunnelsPpp) LcpEchoFailure() (int64, error) { return integer(o.node, "lcp-echo-failure") }
+func (o NetTunnelsPPP) LcpEchoFailure() (int64, error) { return integer(o.node, "lcp-echo-failure") }
 
 // LcpEchoInterval returns lcp-echo-interval. lcp-echo-interval. Default: 30.
-func (o NetTunnelsPpp) LcpEchoInterval() (int64, error) { return integer(o.node, "lcp-echo-interval") }
+func (o NetTunnelsPPP) LcpEchoInterval() (int64, error) { return integer(o.node, "lcp-echo-interval") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsPpp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o NetTunnelsPPP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Vj returns vj. vj. Default: disabled.
-func (o NetTunnelsPpp) Vj() (string, error) { return text(o.node, "vj") }
+func (o NetTunnelsPPP) Vj() (string, error) { return text(o.node, "vj") }
 
 // NetTunnelsTCPForward is an object of the kind net/tunnels/tcp-forward.
 //
@@ -3870,8 +3858,8 @@ func (o NetTunnelsTunnel) LocalAddress() (string, error) { return text(o.node, "
 // Mode returns mode. mode. Default: bidirectional.
 func (o NetTunnelsTunnel) Mode() (string, error) { return text(o.node, "mode") }
 
-// Mtu returns mtu. mtu. Default: 0.
-func (o NetTunnelsTunnel) Mtu() (int64, error) { return integer(o.node, "mtu") }
+// MTU returns mtu. mtu. Default: 0.
+func (o NetTunnelsTunnel) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // TmPartition returns tm-partition. tm-partition.
 func (o NetTunnelsTunnel) TmPartition() (string, error) { return text(o.node, "tm-partition") }
@@ -4005,14 +3993,14 @@ func (e NetTunnelsTunnelEdit) ClearMode() NetTunnelsTunnelEdit {
 	return e
 }
 
-// SetMtu sets mtu. mtu. Default: 0.
-func (e NetTunnelsTunnelEdit) SetMtu(value int64) NetTunnelsTunnelEdit {
+// SetMTU sets mtu. mtu. Default: 0.
+func (e NetTunnelsTunnelEdit) SetMTU(value int64) NetTunnelsTunnelEdit {
 	e.set("mtu", native.Integer(value))
 	return e
 }
 
-// ClearMtu gives mtu its default.
-func (e NetTunnelsTunnelEdit) ClearMtu() NetTunnelsTunnelEdit {
+// ClearMTU gives mtu its default.
+func (e NetTunnelsTunnelEdit) ClearMTU() NetTunnelsTunnelEdit {
 	e.clear("mtu")
 	return e
 }
@@ -4153,44 +4141,44 @@ func (o NetTunnelsV6rd) V6rdprefix() (string, error) { return text(o.node, "v6rd
 // V6rdprefixlen returns v6rdprefixlen. v6rdprefixlen. Default: 56.
 func (o NetTunnelsV6rd) V6rdprefixlen() (int64, error) { return integer(o.node, "v6rdprefixlen") }
 
-// NetTunnelsVxlan is an object of the kind net/tunnels/vxlan.
+// NetTunnelsVXLAN is an object of the kind net/tunnels/vxlan.
 //
 // net/tunnels/vxlan.
 //
 // Kind net/tunnels/vxlan. Access: read.
-type NetTunnelsVxlan struct{ node }
+type NetTunnelsVXLAN struct{ node }
 
-// KindNetTunnelsVxlan is the kind of [NetTunnelsVxlan], for a load.
-const KindNetTunnelsVxlan = "net/tunnels/vxlan"
+// KindNetTunnelsVXLAN is the kind of [NetTunnelsVXLAN], for a load.
+const KindNetTunnelsVXLAN = "net/tunnels/vxlan"
 
 // Kind returns net/tunnels/vxlan.
-func (NetTunnelsVxlan) Kind() string { return KindNetTunnelsVxlan }
+func (NetTunnelsVXLAN) Kind() string { return KindNetTunnelsVXLAN }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetTunnelsVxlan) Ref() Ref[NetTunnelsVxlan] { return Ref[NetTunnelsVxlan]{o.NativeKey()} }
+func (o NetTunnelsVXLAN) Ref() Ref[NetTunnelsVXLAN] { return Ref[NetTunnelsVXLAN]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o NetTunnelsVxlan) AppService() (string, error) { return text(o.node, "app-service") }
+func (o NetTunnelsVXLAN) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o NetTunnelsVxlan) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o NetTunnelsVXLAN) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o NetTunnelsVxlan) Description() (string, error) { return text(o.node, "description") }
+func (o NetTunnelsVXLAN) Description() (string, error) { return text(o.node, "description") }
 
 // EncapsulationType returns encapsulation-type. encapsulation-type. Default: vxlan.
-func (o NetTunnelsVxlan) EncapsulationType() (string, error) {
+func (o NetTunnelsVXLAN) EncapsulationType() (string, error) {
 	return text(o.node, "encapsulation-type")
 }
 
 // FloodingType returns flooding-type. flooding-type. Default: multicast.
-func (o NetTunnelsVxlan) FloodingType() (string, error) { return text(o.node, "flooding-type") }
+func (o NetTunnelsVXLAN) FloodingType() (string, error) { return text(o.node, "flooding-type") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o NetTunnelsVxlan) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o NetTunnelsVXLAN) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Port returns port. port. Default: 4789.
-func (o NetTunnelsVxlan) Port() (int64, error) { return integer(o.node, "port") }
+func (o NetTunnelsVXLAN) Port() (int64, error) { return integer(o.node, "port") }
 
 // NetTunnelsWccp is an object of the kind net/tunnels/wccp.
 //
@@ -4284,8 +4272,8 @@ func (o NetVLAN) IfIndex() (int64, error) { return integer(o.node, "if-index") }
 // Learning returns learning. learning. Default: enable-forward.
 func (o NetVLAN) Learning() (string, error) { return text(o.node, "learning") }
 
-// Mtu returns mtu. mtu. Default: 1500.
-func (o NetVLAN) Mtu() (int64, error) { return integer(o.node, "mtu") }
+// MTU returns mtu. mtu. Default: 1500.
+func (o NetVLAN) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // TmPartition returns tm-partition. tm-partition.
 func (o NetVLAN) TmPartition() (string, error) { return text(o.node, "tm-partition") }
@@ -4293,8 +4281,8 @@ func (o NetVLAN) TmPartition() (string, error) { return text(o.node, "tm-partiti
 // SourceChecking returns source-checking. source-checking. Default: disabled.
 func (o NetVLAN) SourceChecking() (string, error) { return text(o.node, "source-checking") }
 
-// SynFloodRateLimit returns syn-flood-rate-limit. syn-flood-rate-limit. Default: 1000.
-func (o NetVLAN) SynFloodRateLimit() (int64, error) { return integer(o.node, "syn-flood-rate-limit") }
+// SYNFloodRateLimit returns syn-flood-rate-limit. syn-flood-rate-limit. Default: 1000.
+func (o NetVLAN) SYNFloodRateLimit() (int64, error) { return integer(o.node, "syn-flood-rate-limit") }
 
 // SyncacheThreshold returns syncache-threshold. syncache-threshold. Default: 6000.
 func (o NetVLAN) SyncacheThreshold() (int64, error) { return integer(o.node, "syncache-threshold") }
@@ -4374,33 +4362,33 @@ func (o NetVLANGroup) Members() Links[NetTunnelsTunnel] {
 	return linksOf[NetTunnelsTunnel](o.node, "members", "")
 }
 
-// NetVLANInterfaces is an object of the kind net/vlan/interfaces.
+// NetVLANInterface is an object of the kind net/vlan/interfaces.
 //
 // net/vlan/interfaces.
 //
 // Kind net/vlan/interfaces. Access: read.
-type NetVLANInterfaces struct{ node }
+type NetVLANInterface struct{ node }
 
-// KindNetVLANInterfaces is the kind of [NetVLANInterfaces], for a load.
-const KindNetVLANInterfaces = "net/vlan/interfaces"
+// KindNetVLANInterface is the kind of [NetVLANInterface], for a load.
+const KindNetVLANInterface = "net/vlan/interfaces"
 
 // Kind returns net/vlan/interfaces.
-func (NetVLANInterfaces) Kind() string { return KindNetVLANInterfaces }
+func (NetVLANInterface) Kind() string { return KindNetVLANInterface }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetVLANInterfaces) Ref() Ref[NetVLANInterfaces] { return Ref[NetVLANInterfaces]{o.NativeKey()} }
+func (o NetVLANInterface) Ref() Ref[NetVLANInterface] { return Ref[NetVLANInterface]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o NetVLANInterfaces) AppService() (string, error) { return text(o.node, "app-service") }
+func (o NetVLANInterface) AppService() (string, error) { return text(o.node, "app-service") }
 
 // TagMode returns tag-mode. tag-mode. Default: none.
-func (o NetVLANInterfaces) TagMode() (string, error) { return text(o.node, "tag-mode") }
+func (o NetVLANInterface) TagMode() (string, error) { return text(o.node, "tag-mode") }
 
 // Tagged returns tagged. tagged. Default: false.
-func (o NetVLANInterfaces) Tagged() (bool, error) { return flag(o.node, "tagged") }
+func (o NetVLANInterface) Tagged() (bool, error) { return flag(o.node, "tagged") }
 
 // Untagged returns untagged. untagged. Default: false.
-func (o NetVLANInterfaces) Untagged() (bool, error) { return flag(o.node, "untagged") }
+func (o NetVLANInterface) Untagged() (bool, error) { return flag(o.node, "untagged") }
 
 // NetWccp is an object of the kind net/wccp.
 //
@@ -4430,66 +4418,66 @@ func (o NetWccp) Description() (string, error) { return text(o.node, "descriptio
 // Services returns services. services.
 func (o NetWccp) Services() (string, error) { return text(o.node, "services") }
 
-// NetWccpServices is an object of the kind net/wccp/services.
+// NetWccpService is an object of the kind net/wccp/services.
 //
 // net/wccp/services.
 //
 // Kind net/wccp/services. Access: read.
-type NetWccpServices struct{ node }
+type NetWccpService struct{ node }
 
-// KindNetWccpServices is the kind of [NetWccpServices], for a load.
-const KindNetWccpServices = "net/wccp/services"
+// KindNetWccpService is the kind of [NetWccpService], for a load.
+const KindNetWccpService = "net/wccp/services"
 
 // Kind returns net/wccp/services.
-func (NetWccpServices) Kind() string { return KindNetWccpServices }
+func (NetWccpService) Kind() string { return KindNetWccpService }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o NetWccpServices) Ref() Ref[NetWccpServices] { return Ref[NetWccpServices]{o.NativeKey()} }
+func (o NetWccpService) Ref() Ref[NetWccpService] { return Ref[NetWccpService]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o NetWccpServices) AppService() (string, error) { return text(o.node, "app-service") }
+func (o NetWccpService) AppService() (string, error) { return text(o.node, "app-service") }
 
 // HashFields returns hash-fields. hash-fields.
-func (o NetWccpServices) HashFields() (string, error) { return text(o.node, "hash-fields") }
+func (o NetWccpService) HashFields() (string, error) { return text(o.node, "hash-fields") }
 
 // Password returns password. password.
-func (o NetWccpServices) Password() (string, error) { return text(o.node, "password") }
+func (o NetWccpService) Password() (string, error) { return text(o.node, "password") }
 
 // PortType returns port-type. port-type. Default: none.
-func (o NetWccpServices) PortType() (string, error) { return text(o.node, "port-type") }
+func (o NetWccpService) PortType() (string, error) { return text(o.node, "port-type") }
 
 // Ports returns ports. ports.
-func (o NetWccpServices) Ports() (int64, error) { return integer(o.node, "ports") }
+func (o NetWccpService) Ports() (int64, error) { return integer(o.node, "ports") }
 
 // Priority returns priority. priority. Default: 100.
-func (o NetWccpServices) Priority() (int64, error) { return integer(o.node, "priority") }
+func (o NetWccpService) Priority() (int64, error) { return integer(o.node, "priority") }
 
 // Protocol returns protocol. protocol. Default: tcp.
-func (o NetWccpServices) Protocol() (string, error) { return text(o.node, "protocol") }
+func (o NetWccpService) Protocol() (string, error) { return text(o.node, "protocol") }
 
 // RedirectionMethod returns redirection-method. redirection-method. Default: gre.
-func (o NetWccpServices) RedirectionMethod() (string, error) {
+func (o NetWccpService) RedirectionMethod() (string, error) {
 	return text(o.node, "redirection-method")
 }
 
 // ReturnMethod returns return-method. return-method. Default: gre.
-func (o NetWccpServices) ReturnMethod() (string, error) { return text(o.node, "return-method") }
+func (o NetWccpService) ReturnMethod() (string, error) { return text(o.node, "return-method") }
 
 // Routers returns routers. routers.
-func (o NetWccpServices) Routers() (string, error) { return text(o.node, "routers") }
+func (o NetWccpService) Routers() (string, error) { return text(o.node, "routers") }
 
 // TrafficAssign returns traffic-assign. traffic-assign. Default: hash.
-func (o NetWccpServices) TrafficAssign() (string, error) { return text(o.node, "traffic-assign") }
+func (o NetWccpService) TrafficAssign() (string, error) { return text(o.node, "traffic-assign") }
 
 // TunnelLocalAddress returns tunnel-local-address. tunnel-local-address.
-func (o NetWccpServices) TunnelLocalAddress() (string, error) {
+func (o NetWccpService) TunnelLocalAddress() (string, error) {
 	return text(o.node, "tunnel-local-address")
 }
 
 // TunnelRemoteAddresses returns tunnel-remote-addresses. tunnel-remote-addresses.
-func (o NetWccpServices) TunnelRemoteAddresses() (string, error) {
+func (o NetWccpService) TunnelRemoteAddresses() (string, error) {
 	return text(o.node, "tunnel-remote-addresses")
 }
 
 // Weight returns weight. weight. Default: 50.
-func (o NetWccpServices) Weight() (int64, error) { return integer(o.node, "weight") }
+func (o NetWccpService) Weight() (int64, error) { return integer(o.node, "weight") }

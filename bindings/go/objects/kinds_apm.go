@@ -25,1596 +25,1596 @@ func (APM) Kind() string { return KindAPM }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APM) Ref() Ref[APM] { return Ref[APM]{o.NativeKey()} }
 
-// APMAaaActiveDirectory is an object of the kind apm/aaa/active-directory.
+// APMAAAActiveDirectory is an object of the kind apm/aaa/active-directory.
 //
 // apm/aaa/active-directory.
 //
 // Kind apm/aaa/active-directory. Access: read.
-type APMAaaActiveDirectory struct{ node }
+type APMAAAActiveDirectory struct{ node }
 
-// KindAPMAaaActiveDirectory is the kind of [APMAaaActiveDirectory], for a load.
-const KindAPMAaaActiveDirectory = "apm/aaa/active-directory"
+// KindAPMAAAActiveDirectory is the kind of [APMAAAActiveDirectory], for a load.
+const KindAPMAAAActiveDirectory = "apm/aaa/active-directory"
 
 // Kind returns apm/aaa/active-directory.
-func (APMAaaActiveDirectory) Kind() string { return KindAPMAaaActiveDirectory }
+func (APMAAAActiveDirectory) Kind() string { return KindAPMAAAActiveDirectory }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaActiveDirectory) Ref() Ref[APMAaaActiveDirectory] {
-	return Ref[APMAaaActiveDirectory]{o.NativeKey()}
+func (o APMAAAActiveDirectory) Ref() Ref[APMAAAActiveDirectory] {
+	return Ref[APMAAAActiveDirectory]{o.NativeKey()}
 }
 
 // AdminEncryptedPassword returns admin-encrypted-password. admin-encrypted-password.
-func (o APMAaaActiveDirectory) AdminEncryptedPassword() (string, error) {
+func (o APMAAAActiveDirectory) AdminEncryptedPassword() (string, error) {
 	return text(o.node, "admin-encrypted-password")
 }
 
 // AdminName returns admin-name. admin-name.
-func (o APMAaaActiveDirectory) AdminName() (string, error) { return text(o.node, "admin-name") }
+func (o APMAAAActiveDirectory) AdminName() (string, error) { return text(o.node, "admin-name") }
 
 // AppService returns app-service. app-service.
-func (o APMAaaActiveDirectory) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAAActiveDirectory) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CleanupCache returns cleanup-cache. cleanup-cache. Default: none.
-func (o APMAaaActiveDirectory) CleanupCache() (string, error) { return text(o.node, "cleanup-cache") }
+func (o APMAAAActiveDirectory) CleanupCache() (string, error) { return text(o.node, "cleanup-cache") }
 
 // Description returns description. description.
-func (o APMAaaActiveDirectory) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAAActiveDirectory) Description() (string, error) { return text(o.node, "description") }
 
 // Domain returns domain. domain.
-func (o APMAaaActiveDirectory) Domain() (string, error) { return text(o.node, "domain") }
+func (o APMAAAActiveDirectory) Domain() (string, error) { return text(o.node, "domain") }
 
 // DomainController returns domain-controller. domain-controller.
-func (o APMAaaActiveDirectory) DomainController() (string, error) {
+func (o APMAAAActiveDirectory) DomainController() (string, error) {
 	return text(o.node, "domain-controller")
 }
 
 // GroupCacheTTL returns group-cache-ttl. group-cache-ttl. Default: 30.
-func (o APMAaaActiveDirectory) GroupCacheTTL() (int64, error) {
+func (o APMAAAActiveDirectory) GroupCacheTTL() (int64, error) {
 	return integer(o.node, "group-cache-ttl")
 }
 
 // KdcLockoutDuration returns kdc-lockout-duration. kdc-lockout-duration. Default: 0.
-func (o APMAaaActiveDirectory) KdcLockoutDuration() (int64, error) {
+func (o APMAAAActiveDirectory) KdcLockoutDuration() (int64, error) {
 	return integer(o.node, "kdc-lockout-duration")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAaaActiveDirectory) LocationSpecific() (string, error) {
+func (o APMAAAActiveDirectory) LocationSpecific() (string, error) {
 	return text(o.node, "location-specific")
 }
 
 // Padata returns padata. padata. Default: none.
-func (o APMAaaActiveDirectory) Padata() (string, error) { return text(o.node, "padata") }
+func (o APMAAAActiveDirectory) Padata() (string, error) { return text(o.node, "padata") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaActiveDirectory) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAAActiveDirectory) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Pool returns pool. pool.
-func (o APMAaaActiveDirectory) Pool() (string, error) { return text(o.node, "pool") }
+func (o APMAAAActiveDirectory) Pool() (string, error) { return text(o.node, "pool") }
 
 // PsoCacheTTL returns pso-cache-ttl. pso-cache-ttl. Default: 30.
-func (o APMAaaActiveDirectory) PsoCacheTTL() (int64, error) { return integer(o.node, "pso-cache-ttl") }
+func (o APMAAAActiveDirectory) PsoCacheTTL() (int64, error) { return integer(o.node, "pso-cache-ttl") }
 
 // Timeout returns timeout. timeout. Default: 15.
-func (o APMAaaActiveDirectory) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o APMAAAActiveDirectory) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UsePool returns use-pool. use-pool. Default: enabled.
-func (o APMAaaActiveDirectory) UsePool() (string, error) { return text(o.node, "use-pool") }
+func (o APMAAAActiveDirectory) UsePool() (string, error) { return text(o.node, "use-pool") }
 
-// APMAaaActiveDirectoryTrustedDomains is an object of the kind apm/aaa/active-directory-trusted-domains.
+// APMAAAActiveDirectoryTrustedDomains is an object of the kind apm/aaa/active-directory-trusted-domains.
 //
 // apm/aaa/active-directory-trusted-domains.
 //
 // Kind apm/aaa/active-directory-trusted-domains. Access: read.
-type APMAaaActiveDirectoryTrustedDomains struct{ node }
+type APMAAAActiveDirectoryTrustedDomains struct{ node }
 
-// KindAPMAaaActiveDirectoryTrustedDomains is the kind of [APMAaaActiveDirectoryTrustedDomains], for a load.
-const KindAPMAaaActiveDirectoryTrustedDomains = "apm/aaa/active-directory-trusted-domains"
+// KindAPMAAAActiveDirectoryTrustedDomains is the kind of [APMAAAActiveDirectoryTrustedDomains], for a load.
+const KindAPMAAAActiveDirectoryTrustedDomains = "apm/aaa/active-directory-trusted-domains"
 
 // Kind returns apm/aaa/active-directory-trusted-domains.
-func (APMAaaActiveDirectoryTrustedDomains) Kind() string {
-	return KindAPMAaaActiveDirectoryTrustedDomains
+func (APMAAAActiveDirectoryTrustedDomains) Kind() string {
+	return KindAPMAAAActiveDirectoryTrustedDomains
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaActiveDirectoryTrustedDomains) Ref() Ref[APMAaaActiveDirectoryTrustedDomains] {
-	return Ref[APMAaaActiveDirectoryTrustedDomains]{o.NativeKey()}
+func (o APMAAAActiveDirectoryTrustedDomains) Ref() Ref[APMAAAActiveDirectoryTrustedDomains] {
+	return Ref[APMAAAActiveDirectoryTrustedDomains]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMAaaActiveDirectoryTrustedDomains) AppService() (string, error) {
+func (o APMAAAActiveDirectoryTrustedDomains) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // Description returns description. description.
-func (o APMAaaActiveDirectoryTrustedDomains) Description() (string, error) {
+func (o APMAAAActiveDirectoryTrustedDomains) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaActiveDirectoryTrustedDomains) TmPartition() (string, error) {
+func (o APMAAAActiveDirectoryTrustedDomains) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
 // RootDomain returns root-domain. root-domain.
-func (o APMAaaActiveDirectoryTrustedDomains) RootDomain() (string, error) {
+func (o APMAAAActiveDirectoryTrustedDomains) RootDomain() (string, error) {
 	return text(o.node, "root-domain")
 }
 
 // TrustedDomains follows the links trusted-domains. trusted-domains.
-func (o APMAaaActiveDirectoryTrustedDomains) TrustedDomains() Links[APMAaaActiveDirectory] {
-	return linksOf[APMAaaActiveDirectory](o.node, "trusted-domains", "")
+func (o APMAAAActiveDirectoryTrustedDomains) TrustedDomains() Links[APMAAAActiveDirectory] {
+	return linksOf[APMAAAActiveDirectory](o.node, "trusted-domains", "")
 }
 
-// APMAaaCrldp is an object of the kind apm/aaa/crldp.
+// APMAAACrldp is an object of the kind apm/aaa/crldp.
 //
 // apm/aaa/crldp.
 //
 // Kind apm/aaa/crldp. Access: read.
-type APMAaaCrldp struct{ node }
+type APMAAACrldp struct{ node }
 
-// KindAPMAaaCrldp is the kind of [APMAaaCrldp], for a load.
-const KindAPMAaaCrldp = "apm/aaa/crldp"
+// KindAPMAAACrldp is the kind of [APMAAACrldp], for a load.
+const KindAPMAAACrldp = "apm/aaa/crldp"
 
 // Kind returns apm/aaa/crldp.
-func (APMAaaCrldp) Kind() string { return KindAPMAaaCrldp }
+func (APMAAACrldp) Kind() string { return KindAPMAAACrldp }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaCrldp) Ref() Ref[APMAaaCrldp] { return Ref[APMAaaCrldp]{o.NativeKey()} }
+func (o APMAAACrldp) Ref() Ref[APMAAACrldp] { return Ref[APMAAACrldp]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o APMAaaCrldp) Address() (string, error) { return text(o.node, "address") }
+func (o APMAAACrldp) Address() (string, error) { return text(o.node, "address") }
 
 // AllowNullcrl returns allow-nullcrl. allow-nullcrl. Default: false.
-func (o APMAaaCrldp) AllowNullcrl() (string, error) { return text(o.node, "allow-nullcrl") }
+func (o APMAAACrldp) AllowNullcrl() (string, error) { return text(o.node, "allow-nullcrl") }
 
 // AppService returns app-service. app-service.
-func (o APMAaaCrldp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAACrldp) AppService() (string, error) { return text(o.node, "app-service") }
 
 // BaseDn returns base-dn. base-dn.
-func (o APMAaaCrldp) BaseDn() (string, error) { return text(o.node, "base-dn") }
+func (o APMAAACrldp) BaseDn() (string, error) { return text(o.node, "base-dn") }
 
 // CacheExpire returns cache-expire. cache-expire. Default: 86400.
-func (o APMAaaCrldp) CacheExpire() (int64, error) { return integer(o.node, "cache-expire") }
+func (o APMAAACrldp) CacheExpire() (int64, error) { return integer(o.node, "cache-expire") }
 
 // ConnectionTimeout returns connection-timeout. connection-timeout. Default: 15.
-func (o APMAaaCrldp) ConnectionTimeout() (int64, error) { return integer(o.node, "connection-timeout") }
+func (o APMAAACrldp) ConnectionTimeout() (int64, error) { return integer(o.node, "connection-timeout") }
 
 // Description returns description. description.
-func (o APMAaaCrldp) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAACrldp) Description() (string, error) { return text(o.node, "description") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAaaCrldp) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAACrldp) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaCrldp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAACrldp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Pool returns pool. pool.
-func (o APMAaaCrldp) Pool() (string, error) { return text(o.node, "pool") }
+func (o APMAAACrldp) Pool() (string, error) { return text(o.node, "pool") }
 
 // Port returns port. port. Default: 389.
-func (o APMAaaCrldp) Port() (int64, error) { return integer(o.node, "port") }
+func (o APMAAACrldp) Port() (int64, error) { return integer(o.node, "port") }
 
 // ReverseDn returns reverse-dn. reverse-dn. Default: false.
-func (o APMAaaCrldp) ReverseDn() (string, error) { return text(o.node, "reverse-dn") }
+func (o APMAAACrldp) ReverseDn() (string, error) { return text(o.node, "reverse-dn") }
 
 // UpdateInterval returns update-interval. update-interval. Default: 0.
-func (o APMAaaCrldp) UpdateInterval() (int64, error) { return integer(o.node, "update-interval") }
+func (o APMAAACrldp) UpdateInterval() (int64, error) { return integer(o.node, "update-interval") }
 
 // UseIssuer returns use-issuer. use-issuer. Default: false.
-func (o APMAaaCrldp) UseIssuer() (string, error) { return text(o.node, "use-issuer") }
+func (o APMAAACrldp) UseIssuer() (string, error) { return text(o.node, "use-issuer") }
 
 // UsePool returns use-pool. use-pool. Default: enabled.
-func (o APMAaaCrldp) UsePool() (string, error) { return text(o.node, "use-pool") }
+func (o APMAAACrldp) UsePool() (string, error) { return text(o.node, "use-pool") }
 
 // VerifySig returns verify-sig. verify-sig. Default: true.
-func (o APMAaaCrldp) VerifySig() (string, error) { return text(o.node, "verify-sig") }
+func (o APMAAACrldp) VerifySig() (string, error) { return text(o.node, "verify-sig") }
 
-// APMAaaEndpointManagementSystem is an object of the kind apm/aaa/endpoint-management-system.
+// APMAAAEndpointManagementSystem is an object of the kind apm/aaa/endpoint-management-system.
 //
 // apm/aaa/endpoint-management-system.
 //
 // Kind apm/aaa/endpoint-management-system. Access: read.
-type APMAaaEndpointManagementSystem struct{ node }
+type APMAAAEndpointManagementSystem struct{ node }
 
-// KindAPMAaaEndpointManagementSystem is the kind of [APMAaaEndpointManagementSystem], for a load.
-const KindAPMAaaEndpointManagementSystem = "apm/aaa/endpoint-management-system"
+// KindAPMAAAEndpointManagementSystem is the kind of [APMAAAEndpointManagementSystem], for a load.
+const KindAPMAAAEndpointManagementSystem = "apm/aaa/endpoint-management-system"
 
 // Kind returns apm/aaa/endpoint-management-system.
-func (APMAaaEndpointManagementSystem) Kind() string { return KindAPMAaaEndpointManagementSystem }
+func (APMAAAEndpointManagementSystem) Kind() string { return KindAPMAAAEndpointManagementSystem }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaEndpointManagementSystem) Ref() Ref[APMAaaEndpointManagementSystem] {
-	return Ref[APMAaaEndpointManagementSystem]{o.NativeKey()}
+func (o APMAAAEndpointManagementSystem) Ref() Ref[APMAAAEndpointManagementSystem] {
+	return Ref[APMAAAEndpointManagementSystem]{o.NativeKey()}
 }
 
 // AccessKey returns access-key. access-key.
-func (o APMAaaEndpointManagementSystem) AccessKey() (string, error) {
+func (o APMAAAEndpointManagementSystem) AccessKey() (string, error) {
 	return text(o.node, "access-key")
 }
 
 // AppService returns app-service. app-service.
-func (o APMAaaEndpointManagementSystem) AppService() (string, error) {
+func (o APMAAAEndpointManagementSystem) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // AppVersion returns app-version. app-version.
-func (o APMAaaEndpointManagementSystem) AppVersion() (string, error) {
+func (o APMAAAEndpointManagementSystem) AppVersion() (string, error) {
 	return text(o.node, "app-version")
 }
 
 // ApplicationID returns application-id. application-id.
-func (o APMAaaEndpointManagementSystem) ApplicationID() (string, error) {
+func (o APMAAAEndpointManagementSystem) ApplicationID() (string, error) {
 	return text(o.node, "application-id")
 }
 
 // BillingID returns billing-id. billing-id.
-func (o APMAaaEndpointManagementSystem) BillingID() (string, error) {
+func (o APMAAAEndpointManagementSystem) BillingID() (string, error) {
 	return text(o.node, "billing-id")
 }
 
 // Description returns description. description.
-func (o APMAaaEndpointManagementSystem) Description() (string, error) {
+func (o APMAAAEndpointManagementSystem) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // Fqdn returns fqdn. fqdn.
-func (o APMAaaEndpointManagementSystem) Fqdn() (string, error) { return text(o.node, "fqdn") }
+func (o APMAAAEndpointManagementSystem) Fqdn() (string, error) { return text(o.node, "fqdn") }
 
 // Localdb returns localdb. localdb.
-func (o APMAaaEndpointManagementSystem) Localdb() (string, error) { return text(o.node, "localdb") }
+func (o APMAAAEndpointManagementSystem) Localdb() (string, error) { return text(o.node, "localdb") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAaaEndpointManagementSystem) LocationSpecific() (string, error) {
+func (o APMAAAEndpointManagementSystem) LocationSpecific() (string, error) {
 	return text(o.node, "location-specific")
 }
 
 // MdmToken returns mdm-token. mdm-token.
-func (o APMAaaEndpointManagementSystem) MdmToken() (string, error) { return text(o.node, "mdm-token") }
+func (o APMAAAEndpointManagementSystem) MdmToken() (string, error) { return text(o.node, "mdm-token") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaEndpointManagementSystem) TmPartition() (string, error) {
+func (o APMAAAEndpointManagementSystem) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
 // Password returns password. password.
-func (o APMAaaEndpointManagementSystem) Password() (string, error) { return text(o.node, "password") }
+func (o APMAAAEndpointManagementSystem) Password() (string, error) { return text(o.node, "password") }
 
 // Platform returns platform. platform.
-func (o APMAaaEndpointManagementSystem) Platform() (string, error) { return text(o.node, "platform") }
+func (o APMAAAEndpointManagementSystem) Platform() (string, error) { return text(o.node, "platform") }
 
 // Pool returns pool. pool.
-func (o APMAaaEndpointManagementSystem) Pool() (string, error) { return text(o.node, "pool") }
+func (o APMAAAEndpointManagementSystem) Pool() (string, error) { return text(o.node, "pool") }
 
 // Port returns port. port. Default: 443.
-func (o APMAaaEndpointManagementSystem) Port() (int64, error) { return integer(o.node, "port") }
+func (o APMAAAEndpointManagementSystem) Port() (int64, error) { return integer(o.node, "port") }
 
 // ServersslProfile returns serverssl-profile. serverssl-profile.
-func (o APMAaaEndpointManagementSystem) ServersslProfile() (string, error) {
+func (o APMAAAEndpointManagementSystem) ServersslProfile() (string, error) {
 	return text(o.node, "serverssl-profile")
 }
 
 // SyncInterval returns sync-interval. sync-interval. Default: 240.
-func (o APMAaaEndpointManagementSystem) SyncInterval() (int64, error) {
+func (o APMAAAEndpointManagementSystem) SyncInterval() (int64, error) {
 	return integer(o.node, "sync-interval")
 }
 
 // Type returns type. type. Default: none.
-func (o APMAaaEndpointManagementSystem) Type() (string, error) { return text(o.node, "type") }
+func (o APMAAAEndpointManagementSystem) Type() (string, error) { return text(o.node, "type") }
 
 // Username returns username. username.
-func (o APMAaaEndpointManagementSystem) Username() (string, error) { return text(o.node, "username") }
+func (o APMAAAEndpointManagementSystem) Username() (string, error) { return text(o.node, "username") }
 
-// APMAaaF5MfaConfiguration is an object of the kind apm/aaa/f5-mfa-configuration.
+// APMAAAF5MfaConfiguration is an object of the kind apm/aaa/f5-mfa-configuration.
 //
 // apm/aaa/f5-mfa-configuration.
 //
 // Kind apm/aaa/f5-mfa-configuration. Access: refer.
-type APMAaaF5MfaConfiguration struct{ node }
+type APMAAAF5MfaConfiguration struct{ node }
 
-// KindAPMAaaF5MfaConfiguration is the kind of [APMAaaF5MfaConfiguration], for a load.
-const KindAPMAaaF5MfaConfiguration = "apm/aaa/f5-mfa-configuration"
+// KindAPMAAAF5MfaConfiguration is the kind of [APMAAAF5MfaConfiguration], for a load.
+const KindAPMAAAF5MfaConfiguration = "apm/aaa/f5-mfa-configuration"
 
 // Kind returns apm/aaa/f5-mfa-configuration.
-func (APMAaaF5MfaConfiguration) Kind() string { return KindAPMAaaF5MfaConfiguration }
+func (APMAAAF5MfaConfiguration) Kind() string { return KindAPMAAAF5MfaConfiguration }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaF5MfaConfiguration) Ref() Ref[APMAaaF5MfaConfiguration] {
-	return Ref[APMAaaF5MfaConfiguration]{o.NativeKey()}
+func (o APMAAAF5MfaConfiguration) Ref() Ref[APMAAAF5MfaConfiguration] {
+	return Ref[APMAAAF5MfaConfiguration]{o.NativeKey()}
 }
 
-// APMAaaF5ServiceConnector is an object of the kind apm/aaa/f5-service-connector.
+// APMAAAF5ServiceConnector is an object of the kind apm/aaa/f5-service-connector.
 //
 // apm/aaa/f5-service-connector.
 //
 // Kind apm/aaa/f5-service-connector. Access: refer.
-type APMAaaF5ServiceConnector struct{ node }
+type APMAAAF5ServiceConnector struct{ node }
 
-// KindAPMAaaF5ServiceConnector is the kind of [APMAaaF5ServiceConnector], for a load.
-const KindAPMAaaF5ServiceConnector = "apm/aaa/f5-service-connector"
+// KindAPMAAAF5ServiceConnector is the kind of [APMAAAF5ServiceConnector], for a load.
+const KindAPMAAAF5ServiceConnector = "apm/aaa/f5-service-connector"
 
 // Kind returns apm/aaa/f5-service-connector.
-func (APMAaaF5ServiceConnector) Kind() string { return KindAPMAaaF5ServiceConnector }
+func (APMAAAF5ServiceConnector) Kind() string { return KindAPMAAAF5ServiceConnector }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaF5ServiceConnector) Ref() Ref[APMAaaF5ServiceConnector] {
-	return Ref[APMAaaF5ServiceConnector]{o.NativeKey()}
+func (o APMAAAF5ServiceConnector) Ref() Ref[APMAAAF5ServiceConnector] {
+	return Ref[APMAAAF5ServiceConnector]{o.NativeKey()}
 }
 
-// APMAaaHTTP is an object of the kind apm/aaa/http.
+// APMAAAHTTP is an object of the kind apm/aaa/http.
 //
 // apm/aaa/http.
 //
 // Kind apm/aaa/http. Access: read.
-type APMAaaHTTP struct{ node }
+type APMAAAHTTP struct{ node }
 
-// KindAPMAaaHTTP is the kind of [APMAaaHTTP], for a load.
-const KindAPMAaaHTTP = "apm/aaa/http"
+// KindAPMAAAHTTP is the kind of [APMAAAHTTP], for a load.
+const KindAPMAAAHTTP = "apm/aaa/http"
 
 // Kind returns apm/aaa/http.
-func (APMAaaHTTP) Kind() string { return KindAPMAaaHTTP }
+func (APMAAAHTTP) Kind() string { return KindAPMAAAHTTP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaHTTP) Ref() Ref[APMAaaHTTP] { return Ref[APMAaaHTTP]{o.NativeKey()} }
+func (o APMAAAHTTP) Ref() Ref[APMAAAHTTP] { return Ref[APMAAAHTTP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o APMAaaHTTP) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAAHTTP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // AuthType returns auth-type. auth-type. Default: last.
-func (o APMAaaHTTP) AuthType() (string, error) { return text(o.node, "auth-type") }
+func (o APMAAAHTTP) AuthType() (string, error) { return text(o.node, "auth-type") }
 
 // ContentType returns content-type. content-type. Default: last.
-func (o APMAaaHTTP) ContentType() (string, error) { return text(o.node, "content-type") }
+func (o APMAAAHTTP) ContentType() (string, error) { return text(o.node, "content-type") }
 
 // CustomBody returns custom-body. custom-body.
-func (o APMAaaHTTP) CustomBody() (string, error) { return text(o.node, "custom-body") }
+func (o APMAAAHTTP) CustomBody() (string, error) { return text(o.node, "custom-body") }
 
 // Description returns description. description.
-func (o APMAaaHTTP) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAAHTTP) Description() (string, error) { return text(o.node, "description") }
 
 // FollowRedirect returns follow-redirect. follow-redirect. Default: 0.
-func (o APMAaaHTTP) FollowRedirect() (int64, error) { return integer(o.node, "follow-redirect") }
+func (o APMAAAHTTP) FollowRedirect() (int64, error) { return integer(o.node, "follow-redirect") }
 
 // FormAction returns form-action. form-action.
-func (o APMAaaHTTP) FormAction() (string, error) { return text(o.node, "form-action") }
+func (o APMAAAHTTP) FormAction() (string, error) { return text(o.node, "form-action") }
 
 // FormFields returns form-fields. form-fields.
-func (o APMAaaHTTP) FormFields() (string, error) { return text(o.node, "form-fields") }
+func (o APMAAAHTTP) FormFields() (string, error) { return text(o.node, "form-fields") }
 
 // FormMethod returns form-method. form-method. Default: post.
-func (o APMAaaHTTP) FormMethod() (string, error) { return text(o.node, "form-method") }
+func (o APMAAAHTTP) FormMethod() (string, error) { return text(o.node, "form-method") }
 
 // FormPassword returns form-password. form-password.
-func (o APMAaaHTTP) FormPassword() (string, error) { return text(o.node, "form-password") }
+func (o APMAAAHTTP) FormPassword() (string, error) { return text(o.node, "form-password") }
 
 // FormUsername returns form-username. form-username.
-func (o APMAaaHTTP) FormUsername() (string, error) { return text(o.node, "form-username") }
+func (o APMAAAHTTP) FormUsername() (string, error) { return text(o.node, "form-username") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAaaHTTP) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAAHTTP) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaHTTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAAHTTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // StartURI returns start-uri. start-uri.
-func (o APMAaaHTTP) StartURI() (string, error) { return text(o.node, "start-uri") }
+func (o APMAAAHTTP) StartURI() (string, error) { return text(o.node, "start-uri") }
 
 // SuccessMatchType returns success-match-type. success-match-type. Default: url.
-func (o APMAaaHTTP) SuccessMatchType() (string, error) { return text(o.node, "success-match-type") }
+func (o APMAAAHTTP) SuccessMatchType() (string, error) { return text(o.node, "success-match-type") }
 
 // SuccessMatchValue returns success-match-value. success-match-value.
-func (o APMAaaHTTP) SuccessMatchValue() (string, error) { return text(o.node, "success-match-value") }
+func (o APMAAAHTTP) SuccessMatchValue() (string, error) { return text(o.node, "success-match-value") }
 
-// APMAaaHTTPConnectorRequest is an object of the kind apm/aaa/http-connector-request.
+// APMAAAHTTPConnectorRequest is an object of the kind apm/aaa/http-connector-request.
 //
 // apm/aaa/http-connector-request.
 //
 // Kind apm/aaa/http-connector-request. Access: refer.
-type APMAaaHTTPConnectorRequest struct{ node }
+type APMAAAHTTPConnectorRequest struct{ node }
 
-// KindAPMAaaHTTPConnectorRequest is the kind of [APMAaaHTTPConnectorRequest], for a load.
-const KindAPMAaaHTTPConnectorRequest = "apm/aaa/http-connector-request"
+// KindAPMAAAHTTPConnectorRequest is the kind of [APMAAAHTTPConnectorRequest], for a load.
+const KindAPMAAAHTTPConnectorRequest = "apm/aaa/http-connector-request"
 
 // Kind returns apm/aaa/http-connector-request.
-func (APMAaaHTTPConnectorRequest) Kind() string { return KindAPMAaaHTTPConnectorRequest }
+func (APMAAAHTTPConnectorRequest) Kind() string { return KindAPMAAAHTTPConnectorRequest }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaHTTPConnectorRequest) Ref() Ref[APMAaaHTTPConnectorRequest] {
-	return Ref[APMAaaHTTPConnectorRequest]{o.NativeKey()}
+func (o APMAAAHTTPConnectorRequest) Ref() Ref[APMAAAHTTPConnectorRequest] {
+	return Ref[APMAAAHTTPConnectorRequest]{o.NativeKey()}
 }
 
-// APMAaaHTTPConnectorTransport is an object of the kind apm/aaa/http-connector-transport.
+// APMAAAHTTPConnectorTransport is an object of the kind apm/aaa/http-connector-transport.
 //
 // apm/aaa/http-connector-transport.
 //
 // Kind apm/aaa/http-connector-transport. Access: refer.
-type APMAaaHTTPConnectorTransport struct{ node }
+type APMAAAHTTPConnectorTransport struct{ node }
 
-// KindAPMAaaHTTPConnectorTransport is the kind of [APMAaaHTTPConnectorTransport], for a load.
-const KindAPMAaaHTTPConnectorTransport = "apm/aaa/http-connector-transport"
+// KindAPMAAAHTTPConnectorTransport is the kind of [APMAAAHTTPConnectorTransport], for a load.
+const KindAPMAAAHTTPConnectorTransport = "apm/aaa/http-connector-transport"
 
 // Kind returns apm/aaa/http-connector-transport.
-func (APMAaaHTTPConnectorTransport) Kind() string { return KindAPMAaaHTTPConnectorTransport }
+func (APMAAAHTTPConnectorTransport) Kind() string { return KindAPMAAAHTTPConnectorTransport }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaHTTPConnectorTransport) Ref() Ref[APMAaaHTTPConnectorTransport] {
-	return Ref[APMAaaHTTPConnectorTransport]{o.NativeKey()}
+func (o APMAAAHTTPConnectorTransport) Ref() Ref[APMAAAHTTPConnectorTransport] {
+	return Ref[APMAAAHTTPConnectorTransport]{o.NativeKey()}
 }
 
-// APMAaaKerberos is an object of the kind apm/aaa/kerberos.
+// APMAAAKerberos is an object of the kind apm/aaa/kerberos.
 //
 // apm/aaa/kerberos.
 //
 // Kind apm/aaa/kerberos. Access: read.
-type APMAaaKerberos struct{ node }
+type APMAAAKerberos struct{ node }
 
-// KindAPMAaaKerberos is the kind of [APMAaaKerberos], for a load.
-const KindAPMAaaKerberos = "apm/aaa/kerberos"
+// KindAPMAAAKerberos is the kind of [APMAAAKerberos], for a load.
+const KindAPMAAAKerberos = "apm/aaa/kerberos"
 
 // Kind returns apm/aaa/kerberos.
-func (APMAaaKerberos) Kind() string { return KindAPMAaaKerberos }
+func (APMAAAKerberos) Kind() string { return KindAPMAAAKerberos }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaKerberos) Ref() Ref[APMAaaKerberos] { return Ref[APMAaaKerberos]{o.NativeKey()} }
+func (o APMAAAKerberos) Ref() Ref[APMAAAKerberos] { return Ref[APMAAAKerberos]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o APMAaaKerberos) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAAKerberos) AppService() (string, error) { return text(o.node, "app-service") }
 
 // AuthRealm returns auth-realm. auth-realm.
-func (o APMAaaKerberos) AuthRealm() (string, error) { return text(o.node, "auth-realm") }
+func (o APMAAAKerberos) AuthRealm() (string, error) { return text(o.node, "auth-realm") }
 
 // KeytabFileObj returns keytab-file-obj. keytab-file-obj.
-func (o APMAaaKerberos) KeytabFileObj() (string, error) { return text(o.node, "keytab-file-obj") }
+func (o APMAAAKerberos) KeytabFileObj() (string, error) { return text(o.node, "keytab-file-obj") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAaaKerberos) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAAKerberos) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaKerberos) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAAKerberos) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // ServiceName returns service-name. service-name.
-func (o APMAaaKerberos) ServiceName() (string, error) { return text(o.node, "service-name") }
+func (o APMAAAKerberos) ServiceName() (string, error) { return text(o.node, "service-name") }
 
-// APMAaaKerberosKeytabFile is an object of the kind apm/aaa/kerberos-keytab-file.
+// APMAAAKerberosKeytabFile is an object of the kind apm/aaa/kerberos-keytab-file.
 //
 // apm/aaa/kerberos-keytab-file.
 //
 // Kind apm/aaa/kerberos-keytab-file. Access: read.
-type APMAaaKerberosKeytabFile struct{ node }
+type APMAAAKerberosKeytabFile struct{ node }
 
-// KindAPMAaaKerberosKeytabFile is the kind of [APMAaaKerberosKeytabFile], for a load.
-const KindAPMAaaKerberosKeytabFile = "apm/aaa/kerberos-keytab-file"
+// KindAPMAAAKerberosKeytabFile is the kind of [APMAAAKerberosKeytabFile], for a load.
+const KindAPMAAAKerberosKeytabFile = "apm/aaa/kerberos-keytab-file"
 
 // Kind returns apm/aaa/kerberos-keytab-file.
-func (APMAaaKerberosKeytabFile) Kind() string { return KindAPMAaaKerberosKeytabFile }
+func (APMAAAKerberosKeytabFile) Kind() string { return KindAPMAAAKerberosKeytabFile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaKerberosKeytabFile) Ref() Ref[APMAaaKerberosKeytabFile] {
-	return Ref[APMAaaKerberosKeytabFile]{o.NativeKey()}
+func (o APMAAAKerberosKeytabFile) Ref() Ref[APMAAAKerberosKeytabFile] {
+	return Ref[APMAAAKerberosKeytabFile]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMAaaKerberosKeytabFile) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAAKerberosKeytabFile) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CachePath returns cache-path. cache-path.
-func (o APMAaaKerberosKeytabFile) CachePath() (string, error) { return text(o.node, "cache-path") }
+func (o APMAAAKerberosKeytabFile) CachePath() (string, error) { return text(o.node, "cache-path") }
 
 // Checksum returns checksum. checksum.
-func (o APMAaaKerberosKeytabFile) Checksum() (string, error) { return text(o.node, "checksum") }
+func (o APMAAAKerberosKeytabFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
 // CreateTime returns create-time. create-time.
-func (o APMAaaKerberosKeytabFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+func (o APMAAAKerberosKeytabFile) CreateTime() (string, error) { return text(o.node, "create-time") }
 
 // CreatedBy returns created-by. created-by.
-func (o APMAaaKerberosKeytabFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+func (o APMAAAKerberosKeytabFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
 
 // LastUpdateTime returns last-update-time. last-update-time.
-func (o APMAaaKerberosKeytabFile) LastUpdateTime() (string, error) {
+func (o APMAAAKerberosKeytabFile) LastUpdateTime() (string, error) {
 	return text(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
-func (o APMAaaKerberosKeytabFile) LocalPath() (string, error) { return text(o.node, "local-path") }
+func (o APMAAAKerberosKeytabFile) LocalPath() (string, error) { return text(o.node, "local-path") }
 
 // Mode returns mode. mode. Default: 0.
-func (o APMAaaKerberosKeytabFile) Mode() (int64, error) { return integer(o.node, "mode") }
+func (o APMAAAKerberosKeytabFile) Mode() (int64, error) { return integer(o.node, "mode") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaKerberosKeytabFile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAAKerberosKeytabFile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Revision returns revision. revision. Default: 0.
-func (o APMAaaKerberosKeytabFile) Revision() (int64, error) { return integer(o.node, "revision") }
+func (o APMAAAKerberosKeytabFile) Revision() (int64, error) { return integer(o.node, "revision") }
 
 // Size returns size. size.
-func (o APMAaaKerberosKeytabFile) Size() (int64, error) { return integer(o.node, "size") }
+func (o APMAAAKerberosKeytabFile) Size() (int64, error) { return integer(o.node, "size") }
 
 // SourcePath returns source-path. source-path.
-func (o APMAaaKerberosKeytabFile) SourcePath() (string, error) { return text(o.node, "source-path") }
+func (o APMAAAKerberosKeytabFile) SourcePath() (string, error) { return text(o.node, "source-path") }
 
 // SystemPath returns system-path. system-path.
-func (o APMAaaKerberosKeytabFile) SystemPath() (string, error) { return text(o.node, "system-path") }
+func (o APMAAAKerberosKeytabFile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
 // UpdatedBy returns updated-by. updated-by.
-func (o APMAaaKerberosKeytabFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+func (o APMAAAKerberosKeytabFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
 
-// APMAaaLdap is an object of the kind apm/aaa/ldap.
+// APMAAALDAP is an object of the kind apm/aaa/ldap.
 //
 // apm/aaa/ldap.
 //
 // Kind apm/aaa/ldap. Access: read.
-type APMAaaLdap struct{ node }
+type APMAAALDAP struct{ node }
 
-// KindAPMAaaLdap is the kind of [APMAaaLdap], for a load.
-const KindAPMAaaLdap = "apm/aaa/ldap"
+// KindAPMAAALDAP is the kind of [APMAAALDAP], for a load.
+const KindAPMAAALDAP = "apm/aaa/ldap"
 
 // Kind returns apm/aaa/ldap.
-func (APMAaaLdap) Kind() string { return KindAPMAaaLdap }
+func (APMAAALDAP) Kind() string { return KindAPMAAALDAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaLdap) Ref() Ref[APMAaaLdap] { return Ref[APMAaaLdap]{o.NativeKey()} }
+func (o APMAAALDAP) Ref() Ref[APMAAALDAP] { return Ref[APMAAALDAP]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o APMAaaLdap) Address() (string, error) { return text(o.node, "address") }
+func (o APMAAALDAP) Address() (string, error) { return text(o.node, "address") }
 
 // AdminDn returns admin-dn. admin-dn.
-func (o APMAaaLdap) AdminDn() (string, error) { return text(o.node, "admin-dn") }
+func (o APMAAALDAP) AdminDn() (string, error) { return text(o.node, "admin-dn") }
 
 // AdminEncryptedPassword returns admin-encrypted-password. admin-encrypted-password.
-func (o APMAaaLdap) AdminEncryptedPassword() (string, error) {
+func (o APMAAALDAP) AdminEncryptedPassword() (string, error) {
 	return text(o.node, "admin-encrypted-password")
 }
 
 // AppService returns app-service. app-service.
-func (o APMAaaLdap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAALDAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // BaseDn returns base-dn. base-dn.
-func (o APMAaaLdap) BaseDn() (string, error) { return text(o.node, "base-dn") }
+func (o APMAAALDAP) BaseDn() (string, error) { return text(o.node, "base-dn") }
 
 // CleanupCache returns cleanup-cache. cleanup-cache. Default: none.
-func (o APMAaaLdap) CleanupCache() (string, error) { return text(o.node, "cleanup-cache") }
+func (o APMAAALDAP) CleanupCache() (string, error) { return text(o.node, "cleanup-cache") }
 
 // Description returns description. description.
-func (o APMAaaLdap) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAALDAP) Description() (string, error) { return text(o.node, "description") }
 
 // GroupCacheTTL returns group-cache-ttl. group-cache-ttl. Default: 30.
-func (o APMAaaLdap) GroupCacheTTL() (int64, error) { return integer(o.node, "group-cache-ttl") }
+func (o APMAAALDAP) GroupCacheTTL() (int64, error) { return integer(o.node, "group-cache-ttl") }
 
-// IsLdaps returns is-ldaps. is-ldaps. Default: false.
-func (o APMAaaLdap) IsLdaps() (string, error) { return text(o.node, "is-ldaps") }
+// IsLDAPs returns is-ldaps. is-ldaps. Default: false.
+func (o APMAAALDAP) IsLDAPs() (string, error) { return text(o.node, "is-ldaps") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAaaLdap) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAALDAP) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaLdap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAALDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Pool returns pool. pool.
-func (o APMAaaLdap) Pool() (string, error) { return text(o.node, "pool") }
+func (o APMAAALDAP) Pool() (string, error) { return text(o.node, "pool") }
 
 // Port returns port. port. Default: 389.
-func (o APMAaaLdap) Port() (int64, error) { return integer(o.node, "port") }
+func (o APMAAALDAP) Port() (int64, error) { return integer(o.node, "port") }
 
 // ServersslProfile returns serverssl-profile. serverssl-profile.
-func (o APMAaaLdap) ServersslProfile() (string, error) { return text(o.node, "serverssl-profile") }
+func (o APMAAALDAP) ServersslProfile() (string, error) { return text(o.node, "serverssl-profile") }
 
 // Timeout returns timeout. timeout. Default: 15.
-func (o APMAaaLdap) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o APMAAALDAP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UsePool returns use-pool. use-pool. Default: enabled.
-func (o APMAaaLdap) UsePool() (string, error) { return text(o.node, "use-pool") }
+func (o APMAAALDAP) UsePool() (string, error) { return text(o.node, "use-pool") }
 
-// APMAaaLocaldb is an object of the kind apm/aaa/localdb.
+// APMAAALocaldb is an object of the kind apm/aaa/localdb.
 //
 // apm/aaa/localdb.
 //
 // Kind apm/aaa/localdb. Access: read.
-type APMAaaLocaldb struct{ node }
+type APMAAALocaldb struct{ node }
 
-// KindAPMAaaLocaldb is the kind of [APMAaaLocaldb], for a load.
-const KindAPMAaaLocaldb = "apm/aaa/localdb"
+// KindAPMAAALocaldb is the kind of [APMAAALocaldb], for a load.
+const KindAPMAAALocaldb = "apm/aaa/localdb"
 
 // Kind returns apm/aaa/localdb.
-func (APMAaaLocaldb) Kind() string { return KindAPMAaaLocaldb }
+func (APMAAALocaldb) Kind() string { return KindAPMAAALocaldb }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaLocaldb) Ref() Ref[APMAaaLocaldb] { return Ref[APMAaaLocaldb]{o.NativeKey()} }
+func (o APMAAALocaldb) Ref() Ref[APMAAALocaldb] { return Ref[APMAAALocaldb]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o APMAaaLocaldb) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAALocaldb) AppService() (string, error) { return text(o.node, "app-service") }
 
 // AutoDynamicRemoveInterval returns auto-dynamic-remove-interval. auto-dynamic-remove-interval. Default: 1800.
-func (o APMAaaLocaldb) AutoDynamicRemoveInterval() (int64, error) {
+func (o APMAAALocaldb) AutoDynamicRemoveInterval() (int64, error) {
 	return integer(o.node, "auto-dynamic-remove-interval")
 }
 
 // AutoUnlockInterval returns auto-unlock-interval. auto-unlock-interval. Default: 600.
-func (o APMAaaLocaldb) AutoUnlockInterval() (int64, error) {
+func (o APMAAALocaldb) AutoUnlockInterval() (int64, error) {
 	return integer(o.node, "auto-unlock-interval")
 }
 
 // LockoutThreshold returns lockout-threshold. lockout-threshold. Default: 3.
-func (o APMAaaLocaldb) LockoutThreshold() (int64, error) { return integer(o.node, "lockout-threshold") }
+func (o APMAAALocaldb) LockoutThreshold() (int64, error) { return integer(o.node, "lockout-threshold") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaLocaldb) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAALocaldb) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// APMAaaOam is an object of the kind apm/aaa/oam.
+// APMAAAOAM is an object of the kind apm/aaa/oam.
 //
 // apm/aaa/oam.
 //
 // Kind apm/aaa/oam. Access: read.
-type APMAaaOam struct{ node }
+type APMAAAOAM struct{ node }
 
-// KindAPMAaaOam is the kind of [APMAaaOam], for a load.
-const KindAPMAaaOam = "apm/aaa/oam"
+// KindAPMAAAOAM is the kind of [APMAAAOAM], for a load.
+const KindAPMAAAOAM = "apm/aaa/oam"
 
 // Kind returns apm/aaa/oam.
-func (APMAaaOam) Kind() string { return KindAPMAaaOam }
+func (APMAAAOAM) Kind() string { return KindAPMAAAOAM }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaOam) Ref() Ref[APMAaaOam] { return Ref[APMAaaOam]{o.NativeKey()} }
+func (o APMAAAOAM) Ref() Ref[APMAAAOAM] { return Ref[APMAAAOAM]{o.NativeKey()} }
 
 // AccessServerHostname returns access-server-hostname. access-server-hostname.
-func (o APMAaaOam) AccessServerHostname() (string, error) {
+func (o APMAAAOAM) AccessServerHostname() (string, error) {
 	return text(o.node, "access-server-hostname")
 }
 
 // AccessServerName returns access-server-name. access-server-name.
-func (o APMAaaOam) AccessServerName() (string, error) { return text(o.node, "access-server-name") }
+func (o APMAAAOAM) AccessServerName() (string, error) { return text(o.node, "access-server-name") }
 
 // AccessServerPort returns access-server-port. access-server-port. Default: 6021.
-func (o APMAaaOam) AccessServerPort() (string, error) { return text(o.node, "access-server-port") }
+func (o APMAAAOAM) AccessServerPort() (string, error) { return text(o.node, "access-server-port") }
 
 // AccessServerRetries returns access-server-retries. access-server-retries. Default: 0.
-func (o APMAaaOam) AccessServerRetries() (int64, error) {
+func (o APMAAAOAM) AccessServerRetries() (int64, error) {
 	return integer(o.node, "access-server-retries")
 }
 
 // AccessgateEncryptedPassword returns accessgate-encrypted-password. accessgate-encrypted-password.
-func (o APMAaaOam) AccessgateEncryptedPassword() (string, error) {
+func (o APMAAAOAM) AccessgateEncryptedPassword() (string, error) {
 	return text(o.node, "accessgate-encrypted-password")
 }
 
 // AccessgateName returns accessgate-name. accessgate-name.
-func (o APMAaaOam) AccessgateName() (string, error) { return text(o.node, "accessgate-name") }
+func (o APMAAAOAM) AccessgateName() (string, error) { return text(o.node, "accessgate-name") }
 
 // Action returns action. action. Default: noop.
-func (o APMAaaOam) Action() (string, error) { return text(o.node, "action") }
+func (o APMAAAOAM) Action() (string, error) { return text(o.node, "action") }
 
 // AdminID returns admin-id. admin-id.
-func (o APMAaaOam) AdminID() (string, error) { return text(o.node, "admin-id") }
+func (o APMAAAOAM) AdminID() (string, error) { return text(o.node, "admin-id") }
 
 // AdminPassword returns admin-password. admin-password.
-func (o APMAaaOam) AdminPassword() (string, error) { return text(o.node, "admin-password") }
+func (o APMAAAOAM) AdminPassword() (string, error) { return text(o.node, "admin-password") }
 
 // AppService returns app-service. app-service.
-func (o APMAaaOam) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAAOAM) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o APMAaaOam) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAAOAM) Description() (string, error) { return text(o.node, "description") }
 
 // Enable returns enable. enable. Default: true.
-func (o APMAaaOam) Enable() (string, error) { return text(o.node, "enable") }
+func (o APMAAAOAM) Enable() (string, error) { return text(o.node, "enable") }
 
 // GlobalAccessProtocolPassphrase returns global-access-protocol-passphrase. global-access-protocol-passphrase.
-func (o APMAaaOam) GlobalAccessProtocolPassphrase() (string, error) {
+func (o APMAAAOAM) GlobalAccessProtocolPassphrase() (string, error) {
 	return text(o.node, "global-access-protocol-passphrase")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAaaOam) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAAOAM) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaOam) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAAOAM) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // TransportSecurityMode returns transport-security-mode. transport-security-mode. Default: open.
-func (o APMAaaOam) TransportSecurityMode() (string, error) {
+func (o APMAAAOAM) TransportSecurityMode() (string, error) {
 	return text(o.node, "transport-security-mode")
 }
 
 // Accessgates returns accessgates. accessgates.
-func (o APMAaaOam) Accessgates() (string, error) { return text(o.node, "accessgates") }
+func (o APMAAAOAM) Accessgates() (string, error) { return text(o.node, "accessgates") }
 
-// APMAaaOamAccessgates is an object of the kind apm/aaa/oam/accessgates.
+// APMAAAOAMAccessgate is an object of the kind apm/aaa/oam/accessgates.
 //
 // apm/aaa/oam/accessgates.
 //
 // Kind apm/aaa/oam/accessgates. Access: refer.
-type APMAaaOamAccessgates struct{ node }
+type APMAAAOAMAccessgate struct{ node }
 
-// KindAPMAaaOamAccessgates is the kind of [APMAaaOamAccessgates], for a load.
-const KindAPMAaaOamAccessgates = "apm/aaa/oam/accessgates"
+// KindAPMAAAOAMAccessgate is the kind of [APMAAAOAMAccessgate], for a load.
+const KindAPMAAAOAMAccessgate = "apm/aaa/oam/accessgates"
 
 // Kind returns apm/aaa/oam/accessgates.
-func (APMAaaOamAccessgates) Kind() string { return KindAPMAaaOamAccessgates }
+func (APMAAAOAMAccessgate) Kind() string { return KindAPMAAAOAMAccessgate }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaOamAccessgates) Ref() Ref[APMAaaOamAccessgates] {
-	return Ref[APMAaaOamAccessgates]{o.NativeKey()}
+func (o APMAAAOAMAccessgate) Ref() Ref[APMAAAOAMAccessgate] {
+	return Ref[APMAAAOAMAccessgate]{o.NativeKey()}
 }
 
-// APMAaaOauthProvider is an object of the kind apm/aaa/oauth-provider.
+// APMAAAOauthProvider is an object of the kind apm/aaa/oauth-provider.
 //
 // apm/aaa/oauth-provider.
 //
 // Kind apm/aaa/oauth-provider. Access: read.
-type APMAaaOauthProvider struct{ node }
+type APMAAAOauthProvider struct{ node }
 
-// KindAPMAaaOauthProvider is the kind of [APMAaaOauthProvider], for a load.
-const KindAPMAaaOauthProvider = "apm/aaa/oauth-provider"
+// KindAPMAAAOauthProvider is the kind of [APMAAAOauthProvider], for a load.
+const KindAPMAAAOauthProvider = "apm/aaa/oauth-provider"
 
 // Kind returns apm/aaa/oauth-provider.
-func (APMAaaOauthProvider) Kind() string { return KindAPMAaaOauthProvider }
+func (APMAAAOauthProvider) Kind() string { return KindAPMAAAOauthProvider }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaOauthProvider) Ref() Ref[APMAaaOauthProvider] {
-	return Ref[APMAaaOauthProvider]{o.NativeKey()}
+func (o APMAAAOauthProvider) Ref() Ref[APMAAAOauthProvider] {
+	return Ref[APMAAAOauthProvider]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMAaaOauthProvider) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAAOauthProvider) AppService() (string, error) { return text(o.node, "app-service") }
 
 // AuthenticationURI returns authentication-uri. authentication-uri.
-func (o APMAaaOauthProvider) AuthenticationURI() (string, error) {
+func (o APMAAAOauthProvider) AuthenticationURI() (string, error) {
 	return text(o.node, "authentication-uri")
 }
 
 // Description returns description. description.
-func (o APMAaaOauthProvider) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAAOauthProvider) Description() (string, error) { return text(o.node, "description") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaOauthProvider) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAAOauthProvider) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // TokenURI returns token-uri. token-uri.
-func (o APMAaaOauthProvider) TokenURI() (string, error) { return text(o.node, "token-uri") }
+func (o APMAAAOauthProvider) TokenURI() (string, error) { return text(o.node, "token-uri") }
 
 // TokenValidationScopeURI returns token-validation-scope-uri. token-validation-scope-uri.
-func (o APMAaaOauthProvider) TokenValidationScopeURI() (string, error) {
+func (o APMAAAOauthProvider) TokenValidationScopeURI() (string, error) {
 	return text(o.node, "token-validation-scope-uri")
 }
 
 // Type returns type. type. Default: f5.
-func (o APMAaaOauthProvider) Type() (string, error) { return text(o.node, "type") }
+func (o APMAAAOauthProvider) Type() (string, error) { return text(o.node, "type") }
 
-// APMAaaOauthRequest is an object of the kind apm/aaa/oauth-request.
+// APMAAAOauthRequest is an object of the kind apm/aaa/oauth-request.
 //
 // apm/aaa/oauth-request.
 //
 // Kind apm/aaa/oauth-request. Access: read.
-type APMAaaOauthRequest struct{ node }
+type APMAAAOauthRequest struct{ node }
 
-// KindAPMAaaOauthRequest is the kind of [APMAaaOauthRequest], for a load.
-const KindAPMAaaOauthRequest = "apm/aaa/oauth-request"
+// KindAPMAAAOauthRequest is the kind of [APMAAAOauthRequest], for a load.
+const KindAPMAAAOauthRequest = "apm/aaa/oauth-request"
 
 // Kind returns apm/aaa/oauth-request.
-func (APMAaaOauthRequest) Kind() string { return KindAPMAaaOauthRequest }
+func (APMAAAOauthRequest) Kind() string { return KindAPMAAAOauthRequest }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaOauthRequest) Ref() Ref[APMAaaOauthRequest] {
-	return Ref[APMAaaOauthRequest]{o.NativeKey()}
+func (o APMAAAOauthRequest) Ref() Ref[APMAAAOauthRequest] {
+	return Ref[APMAAAOauthRequest]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMAaaOauthRequest) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAAOauthRequest) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o APMAaaOauthRequest) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAAOauthRequest) Description() (string, error) { return text(o.node, "description") }
 
 // Method returns method. method. Default: post.
-func (o APMAaaOauthRequest) Method() (string, error) { return text(o.node, "method") }
+func (o APMAAAOauthRequest) Method() (string, error) { return text(o.node, "method") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaOauthRequest) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAAOauthRequest) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Type returns type. type. Default: scope-data-request.
-func (o APMAaaOauthRequest) Type() (string, error) { return text(o.node, "type") }
+func (o APMAAAOauthRequest) Type() (string, error) { return text(o.node, "type") }
 
 // URI returns uri. uri.
-func (o APMAaaOauthRequest) URI() (string, error) { return text(o.node, "uri") }
+func (o APMAAAOauthRequest) URI() (string, error) { return text(o.node, "uri") }
 
-// APMAaaOauthServer is an object of the kind apm/aaa/oauth-server.
+// APMAAAOauthServer is an object of the kind apm/aaa/oauth-server.
 //
 // apm/aaa/oauth-server.
 //
 // Kind apm/aaa/oauth-server. Access: read.
-type APMAaaOauthServer struct{ node }
+type APMAAAOauthServer struct{ node }
 
-// KindAPMAaaOauthServer is the kind of [APMAaaOauthServer], for a load.
-const KindAPMAaaOauthServer = "apm/aaa/oauth-server"
+// KindAPMAAAOauthServer is the kind of [APMAAAOauthServer], for a load.
+const KindAPMAAAOauthServer = "apm/aaa/oauth-server"
 
 // Kind returns apm/aaa/oauth-server.
-func (APMAaaOauthServer) Kind() string { return KindAPMAaaOauthServer }
+func (APMAAAOauthServer) Kind() string { return KindAPMAAAOauthServer }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaOauthServer) Ref() Ref[APMAaaOauthServer] { return Ref[APMAaaOauthServer]{o.NativeKey()} }
+func (o APMAAAOauthServer) Ref() Ref[APMAAAOauthServer] { return Ref[APMAAAOauthServer]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o APMAaaOauthServer) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAAOauthServer) AppService() (string, error) { return text(o.node, "app-service") }
 
 // ClientID returns client-id. client-id.
-func (o APMAaaOauthServer) ClientID() (string, error) { return text(o.node, "client-id") }
+func (o APMAAAOauthServer) ClientID() (string, error) { return text(o.node, "client-id") }
 
 // ClientSecret returns client-secret. client-secret.
-func (o APMAaaOauthServer) ClientSecret() (string, error) { return text(o.node, "client-secret") }
+func (o APMAAAOauthServer) ClientSecret() (string, error) { return text(o.node, "client-secret") }
 
 // ClientServersslProfileName returns client-serverssl-profile-name. client-serverssl-profile-name.
-func (o APMAaaOauthServer) ClientServersslProfileName() (string, error) {
+func (o APMAAAOauthServer) ClientServersslProfileName() (string, error) {
 	return text(o.node, "client-serverssl-profile-name")
 }
 
 // DNSResolverName returns dns-resolver-name. dns-resolver-name.
-func (o APMAaaOauthServer) DNSResolverName() (string, error) {
+func (o APMAAAOauthServer) DNSResolverName() (string, error) {
 	return text(o.node, "dns-resolver-name")
 }
 
 // Mode returns mode. mode. Default: client.
-func (o APMAaaOauthServer) Mode() (string, error) { return text(o.node, "mode") }
+func (o APMAAAOauthServer) Mode() (string, error) { return text(o.node, "mode") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaOauthServer) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAAOauthServer) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // ProviderName returns provider-name. provider-name.
-func (o APMAaaOauthServer) ProviderName() (string, error) { return text(o.node, "provider-name") }
+func (o APMAAAOauthServer) ProviderName() (string, error) { return text(o.node, "provider-name") }
 
 // ResourceServerID returns resource-server-id. resource-server-id.
-func (o APMAaaOauthServer) ResourceServerID() (string, error) {
+func (o APMAAAOauthServer) ResourceServerID() (string, error) {
 	return text(o.node, "resource-server-id")
 }
 
 // ResourceServerSecret returns resource-server-secret. resource-server-secret.
-func (o APMAaaOauthServer) ResourceServerSecret() (string, error) {
+func (o APMAAAOauthServer) ResourceServerSecret() (string, error) {
 	return text(o.node, "resource-server-secret")
 }
 
 // ResourceServersslProfileName returns resource-serverssl-profile-name. resource-serverssl-profile-name.
-func (o APMAaaOauthServer) ResourceServersslProfileName() (string, error) {
+func (o APMAAAOauthServer) ResourceServersslProfileName() (string, error) {
 	return text(o.node, "resource-serverssl-profile-name")
 }
 
 // TokenValidationInterval returns token-validation-interval. token-validation-interval. Default: 60.
-func (o APMAaaOauthServer) TokenValidationInterval() (int64, error) {
+func (o APMAAAOauthServer) TokenValidationInterval() (int64, error) {
 	return integer(o.node, "token-validation-interval")
 }
 
 // Rules follows the links rules. rules.
-func (o APMAaaOauthServer) Rules() Links[LTMRule] { return linksOf[LTMRule](o.node, "rules", "") }
+func (o APMAAAOauthServer) Rules() Links[LTMRule] { return linksOf[LTMRule](o.node, "rules", "") }
 
-// APMAaaOCSP is an object of the kind apm/aaa/ocsp.
+// APMAAAOCSP is an object of the kind apm/aaa/ocsp.
 //
 // apm/aaa/ocsp.
 //
 // Kind apm/aaa/ocsp. Access: read.
-type APMAaaOCSP struct{ node }
+type APMAAAOCSP struct{ node }
 
-// KindAPMAaaOCSP is the kind of [APMAaaOCSP], for a load.
-const KindAPMAaaOCSP = "apm/aaa/ocsp"
+// KindAPMAAAOCSP is the kind of [APMAAAOCSP], for a load.
+const KindAPMAAAOCSP = "apm/aaa/ocsp"
 
 // Kind returns apm/aaa/ocsp.
-func (APMAaaOCSP) Kind() string { return KindAPMAaaOCSP }
+func (APMAAAOCSP) Kind() string { return KindAPMAAAOCSP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaOCSP) Ref() Ref[APMAaaOCSP] { return Ref[APMAaaOCSP]{o.NativeKey()} }
+func (o APMAAAOCSP) Ref() Ref[APMAAAOCSP] { return Ref[APMAAAOCSP]{o.NativeKey()} }
 
 // AllowCerts returns allow-certs. allow-certs. Default: true.
-func (o APMAaaOCSP) AllowCerts() (string, error) { return text(o.node, "allow-certs") }
+func (o APMAAAOCSP) AllowCerts() (string, error) { return text(o.node, "allow-certs") }
 
 // AppService returns app-service. app-service.
-func (o APMAaaOCSP) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAAOCSP) AppService() (string, error) { return text(o.node, "app-service") }
 
-// CaFile returns ca-file. ca-file.
-func (o APMAaaOCSP) CaFile() (string, error) { return text(o.node, "ca-file") }
+// CAFile returns ca-file. ca-file.
+func (o APMAAAOCSP) CAFile() (string, error) { return text(o.node, "ca-file") }
 
-// CaPath returns ca-path. ca-path.
-func (o APMAaaOCSP) CaPath() (string, error) { return text(o.node, "ca-path") }
+// CAPath returns ca-path. ca-path.
+func (o APMAAAOCSP) CAPath() (string, error) { return text(o.node, "ca-path") }
 
 // CertIDDigest returns cert-id-digest. cert-id-digest. Default: sha1.
-func (o APMAaaOCSP) CertIDDigest() (string, error) { return text(o.node, "cert-id-digest") }
+func (o APMAAAOCSP) CertIDDigest() (string, error) { return text(o.node, "cert-id-digest") }
 
 // Chain returns chain. chain. Default: true.
-func (o APMAaaOCSP) Chain() (string, error) { return text(o.node, "chain") }
+func (o APMAAAOCSP) Chain() (string, error) { return text(o.node, "chain") }
 
 // CheckCerts returns check-certs. check-certs. Default: true.
-func (o APMAaaOCSP) CheckCerts() (string, error) { return text(o.node, "check-certs") }
+func (o APMAAAOCSP) CheckCerts() (string, error) { return text(o.node, "check-certs") }
 
 // Description returns description. description.
-func (o APMAaaOCSP) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAAOCSP) Description() (string, error) { return text(o.node, "description") }
 
 // ExplicitOCSP returns explicit-ocsp. explicit-ocsp. Default: true.
-func (o APMAaaOCSP) ExplicitOCSP() (string, error) { return text(o.node, "explicit-ocsp") }
+func (o APMAAAOCSP) ExplicitOCSP() (string, error) { return text(o.node, "explicit-ocsp") }
 
 // IgnoreAia returns ignore-aia. ignore-aia. Default: false.
-func (o APMAaaOCSP) IgnoreAia() (string, error) { return text(o.node, "ignore-aia") }
+func (o APMAAAOCSP) IgnoreAia() (string, error) { return text(o.node, "ignore-aia") }
 
 // Intern returns intern. intern. Default: true.
-func (o APMAaaOCSP) Intern() (string, error) { return text(o.node, "intern") }
+func (o APMAAAOCSP) Intern() (string, error) { return text(o.node, "intern") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAaaOCSP) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAAOCSP) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // Nonce returns nonce. nonce. Default: true.
-func (o APMAaaOCSP) Nonce() (string, error) { return text(o.node, "nonce") }
+func (o APMAAAOCSP) Nonce() (string, error) { return text(o.node, "nonce") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaOCSP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAAOCSP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // SignDigest returns sign-digest. sign-digest. Default: sha1.
-func (o APMAaaOCSP) SignDigest() (string, error) { return text(o.node, "sign-digest") }
+func (o APMAAAOCSP) SignDigest() (string, error) { return text(o.node, "sign-digest") }
 
 // SignKey returns sign-key. sign-key.
-func (o APMAaaOCSP) SignKey() (string, error) { return text(o.node, "sign-key") }
+func (o APMAAAOCSP) SignKey() (string, error) { return text(o.node, "sign-key") }
 
 // SignKeyPassphrase returns sign-key-passphrase. sign-key-passphrase.
-func (o APMAaaOCSP) SignKeyPassphrase() (string, error) { return text(o.node, "sign-key-passphrase") }
+func (o APMAAAOCSP) SignKeyPassphrase() (string, error) { return text(o.node, "sign-key-passphrase") }
 
 // SignOther returns sign-other. sign-other.
-func (o APMAaaOCSP) SignOther() (string, error) { return text(o.node, "sign-other") }
+func (o APMAAAOCSP) SignOther() (string, error) { return text(o.node, "sign-other") }
 
 // Signer returns signer. signer.
-func (o APMAaaOCSP) Signer() (string, error) { return text(o.node, "signer") }
+func (o APMAAAOCSP) Signer() (string, error) { return text(o.node, "signer") }
 
 // StatusAge returns status-age. status-age. Default: 0.
-func (o APMAaaOCSP) StatusAge() (int64, error) { return integer(o.node, "status-age") }
+func (o APMAAAOCSP) StatusAge() (int64, error) { return integer(o.node, "status-age") }
 
 // TrustOther returns trust-other. trust-other. Default: false.
-func (o APMAaaOCSP) TrustOther() (string, error) { return text(o.node, "trust-other") }
+func (o APMAAAOCSP) TrustOther() (string, error) { return text(o.node, "trust-other") }
 
 // URL returns url. url.
-func (o APMAaaOCSP) URL() (string, error) { return text(o.node, "url") }
+func (o APMAAAOCSP) URL() (string, error) { return text(o.node, "url") }
 
 // VaFile returns va-file. va-file.
-func (o APMAaaOCSP) VaFile() (string, error) { return text(o.node, "va-file") }
+func (o APMAAAOCSP) VaFile() (string, error) { return text(o.node, "va-file") }
 
 // ValidityPeriod returns validity-period. validity-period. Default: 300.
-func (o APMAaaOCSP) ValidityPeriod() (int64, error) { return integer(o.node, "validity-period") }
+func (o APMAAAOCSP) ValidityPeriod() (int64, error) { return integer(o.node, "validity-period") }
 
 // Verify returns verify. verify. Default: true.
-func (o APMAaaOCSP) Verify() (string, error) { return text(o.node, "verify") }
+func (o APMAAAOCSP) Verify() (string, error) { return text(o.node, "verify") }
 
 // VerifyCert returns verify-cert. verify-cert. Default: true.
-func (o APMAaaOCSP) VerifyCert() (string, error) { return text(o.node, "verify-cert") }
+func (o APMAAAOCSP) VerifyCert() (string, error) { return text(o.node, "verify-cert") }
 
 // VerifyOther returns verify-other. verify-other.
-func (o APMAaaOCSP) VerifyOther() (string, error) { return text(o.node, "verify-other") }
+func (o APMAAAOCSP) VerifyOther() (string, error) { return text(o.node, "verify-other") }
 
 // VerifySig returns verify-sig. verify-sig. Default: true.
-func (o APMAaaOCSP) VerifySig() (string, error) { return text(o.node, "verify-sig") }
+func (o APMAAAOCSP) VerifySig() (string, error) { return text(o.node, "verify-sig") }
 
-// APMAaaOktaConnector is an object of the kind apm/aaa/okta-connector.
+// APMAAAOktaConnector is an object of the kind apm/aaa/okta-connector.
 //
 // apm/aaa/okta-connector.
 //
 // Kind apm/aaa/okta-connector. Access: refer.
-type APMAaaOktaConnector struct{ node }
+type APMAAAOktaConnector struct{ node }
 
-// KindAPMAaaOktaConnector is the kind of [APMAaaOktaConnector], for a load.
-const KindAPMAaaOktaConnector = "apm/aaa/okta-connector"
+// KindAPMAAAOktaConnector is the kind of [APMAAAOktaConnector], for a load.
+const KindAPMAAAOktaConnector = "apm/aaa/okta-connector"
 
 // Kind returns apm/aaa/okta-connector.
-func (APMAaaOktaConnector) Kind() string { return KindAPMAaaOktaConnector }
+func (APMAAAOktaConnector) Kind() string { return KindAPMAAAOktaConnector }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaOktaConnector) Ref() Ref[APMAaaOktaConnector] {
-	return Ref[APMAaaOktaConnector]{o.NativeKey()}
+func (o APMAAAOktaConnector) Ref() Ref[APMAAAOktaConnector] {
+	return Ref[APMAAAOktaConnector]{o.NativeKey()}
 }
 
-// APMAaaPingAccessPropertiesFile is an object of the kind apm/aaa/ping-access-properties-file.
+// APMAAAPingAccessPropertiesFile is an object of the kind apm/aaa/ping-access-properties-file.
 //
 // apm/aaa/ping-access-properties-file.
 //
 // Kind apm/aaa/ping-access-properties-file. Access: read.
-type APMAaaPingAccessPropertiesFile struct{ node }
+type APMAAAPingAccessPropertiesFile struct{ node }
 
-// KindAPMAaaPingAccessPropertiesFile is the kind of [APMAaaPingAccessPropertiesFile], for a load.
-const KindAPMAaaPingAccessPropertiesFile = "apm/aaa/ping-access-properties-file"
+// KindAPMAAAPingAccessPropertiesFile is the kind of [APMAAAPingAccessPropertiesFile], for a load.
+const KindAPMAAAPingAccessPropertiesFile = "apm/aaa/ping-access-properties-file"
 
 // Kind returns apm/aaa/ping-access-properties-file.
-func (APMAaaPingAccessPropertiesFile) Kind() string { return KindAPMAaaPingAccessPropertiesFile }
+func (APMAAAPingAccessPropertiesFile) Kind() string { return KindAPMAAAPingAccessPropertiesFile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaPingAccessPropertiesFile) Ref() Ref[APMAaaPingAccessPropertiesFile] {
-	return Ref[APMAaaPingAccessPropertiesFile]{o.NativeKey()}
+func (o APMAAAPingAccessPropertiesFile) Ref() Ref[APMAAAPingAccessPropertiesFile] {
+	return Ref[APMAAAPingAccessPropertiesFile]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMAaaPingAccessPropertiesFile) AppService() (string, error) {
+func (o APMAAAPingAccessPropertiesFile) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // CachePath returns cache-path. cache-path.
-func (o APMAaaPingAccessPropertiesFile) CachePath() (string, error) {
+func (o APMAAAPingAccessPropertiesFile) CachePath() (string, error) {
 	return text(o.node, "cache-path")
 }
 
 // Checksum returns checksum. checksum.
-func (o APMAaaPingAccessPropertiesFile) Checksum() (string, error) { return text(o.node, "checksum") }
+func (o APMAAAPingAccessPropertiesFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
 // CreateTime returns create-time. create-time.
-func (o APMAaaPingAccessPropertiesFile) CreateTime() (string, error) {
+func (o APMAAAPingAccessPropertiesFile) CreateTime() (string, error) {
 	return text(o.node, "create-time")
 }
 
 // CreatedBy returns created-by. created-by.
-func (o APMAaaPingAccessPropertiesFile) CreatedBy() (string, error) {
+func (o APMAAAPingAccessPropertiesFile) CreatedBy() (string, error) {
 	return text(o.node, "created-by")
 }
 
 // LastUpdateTime returns last-update-time. last-update-time.
-func (o APMAaaPingAccessPropertiesFile) LastUpdateTime() (string, error) {
+func (o APMAAAPingAccessPropertiesFile) LastUpdateTime() (string, error) {
 	return text(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
-func (o APMAaaPingAccessPropertiesFile) LocalPath() (string, error) {
+func (o APMAAAPingAccessPropertiesFile) LocalPath() (string, error) {
 	return text(o.node, "local-path")
 }
 
 // Mode returns mode. mode. Default: 0.
-func (o APMAaaPingAccessPropertiesFile) Mode() (int64, error) { return integer(o.node, "mode") }
+func (o APMAAAPingAccessPropertiesFile) Mode() (int64, error) { return integer(o.node, "mode") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaPingAccessPropertiesFile) TmPartition() (string, error) {
+func (o APMAAAPingAccessPropertiesFile) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
 // Revision returns revision. revision. Default: 0.
-func (o APMAaaPingAccessPropertiesFile) Revision() (int64, error) { return integer(o.node, "revision") }
+func (o APMAAAPingAccessPropertiesFile) Revision() (int64, error) { return integer(o.node, "revision") }
 
 // Size returns size. size.
-func (o APMAaaPingAccessPropertiesFile) Size() (int64, error) { return integer(o.node, "size") }
+func (o APMAAAPingAccessPropertiesFile) Size() (int64, error) { return integer(o.node, "size") }
 
 // SourcePath returns source-path. source-path.
-func (o APMAaaPingAccessPropertiesFile) SourcePath() (string, error) {
+func (o APMAAAPingAccessPropertiesFile) SourcePath() (string, error) {
 	return text(o.node, "source-path")
 }
 
 // SystemPath returns system-path. system-path.
-func (o APMAaaPingAccessPropertiesFile) SystemPath() (string, error) {
+func (o APMAAAPingAccessPropertiesFile) SystemPath() (string, error) {
 	return text(o.node, "system-path")
 }
 
 // UpdatedBy returns updated-by. updated-by.
-func (o APMAaaPingAccessPropertiesFile) UpdatedBy() (string, error) {
+func (o APMAAAPingAccessPropertiesFile) UpdatedBy() (string, error) {
 	return text(o.node, "updated-by")
 }
 
-// APMAaaRadius is an object of the kind apm/aaa/radius.
+// APMAAARadius is an object of the kind apm/aaa/radius.
 //
 // apm/aaa/radius.
 //
 // Kind apm/aaa/radius. Access: read.
-type APMAaaRadius struct{ node }
+type APMAAARadius struct{ node }
 
-// KindAPMAaaRadius is the kind of [APMAaaRadius], for a load.
-const KindAPMAaaRadius = "apm/aaa/radius"
+// KindAPMAAARadius is the kind of [APMAAARadius], for a load.
+const KindAPMAAARadius = "apm/aaa/radius"
 
 // Kind returns apm/aaa/radius.
-func (APMAaaRadius) Kind() string { return KindAPMAaaRadius }
+func (APMAAARadius) Kind() string { return KindAPMAAARadius }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaRadius) Ref() Ref[APMAaaRadius] { return Ref[APMAaaRadius]{o.NativeKey()} }
+func (o APMAAARadius) Ref() Ref[APMAAARadius] { return Ref[APMAAARadius]{o.NativeKey()} }
 
 // AcctPort returns acct-port. acct-port. Default: 1813.
-func (o APMAaaRadius) AcctPort() (int64, error) { return integer(o.node, "acct-port") }
+func (o APMAAARadius) AcctPort() (int64, error) { return integer(o.node, "acct-port") }
 
 // Address returns address. address.
-func (o APMAaaRadius) Address() (string, error) { return text(o.node, "address") }
+func (o APMAAARadius) Address() (string, error) { return text(o.node, "address") }
 
 // AppService returns app-service. app-service.
-func (o APMAaaRadius) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAARadius) AppService() (string, error) { return text(o.node, "app-service") }
 
 // AuthPort returns auth-port. auth-port. Default: 1812.
-func (o APMAaaRadius) AuthPort() (int64, error) { return integer(o.node, "auth-port") }
+func (o APMAAARadius) AuthPort() (int64, error) { return integer(o.node, "auth-port") }
 
 // Description returns description. description.
-func (o APMAaaRadius) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAARadius) Description() (string, error) { return text(o.node, "description") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAaaRadius) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAARadius) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // Mode returns mode. mode. Default: auth.
-func (o APMAaaRadius) Mode() (string, error) { return text(o.node, "mode") }
+func (o APMAAARadius) Mode() (string, error) { return text(o.node, "mode") }
 
 // NasIdentifier returns nas-identifier. nas-identifier.
-func (o APMAaaRadius) NasIdentifier() (string, error) { return text(o.node, "nas-identifier") }
+func (o APMAAARadius) NasIdentifier() (string, error) { return text(o.node, "nas-identifier") }
 
 // NasIPAddress returns nas-ip-address. nas-ip-address.
-func (o APMAaaRadius) NasIPAddress() (string, error) { return text(o.node, "nas-ip-address") }
+func (o APMAAARadius) NasIPAddress() (string, error) { return text(o.node, "nas-ip-address") }
 
 // NasIpv6Address returns nas-ipv6-address. nas-ipv6-address.
-func (o APMAaaRadius) NasIpv6Address() (string, error) { return text(o.node, "nas-ipv6-address") }
+func (o APMAAARadius) NasIpv6Address() (string, error) { return text(o.node, "nas-ipv6-address") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaRadius) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAARadius) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Pool returns pool. pool.
-func (o APMAaaRadius) Pool() (string, error) { return text(o.node, "pool") }
+func (o APMAAARadius) Pool() (string, error) { return text(o.node, "pool") }
 
 // RadiusCharset returns radius-charset. radius-charset. Default: cp1252.
-func (o APMAaaRadius) RadiusCharset() (string, error) { return text(o.node, "radius-charset") }
+func (o APMAAARadius) RadiusCharset() (string, error) { return text(o.node, "radius-charset") }
 
 // Retries returns retries. retries. Default: 3.
-func (o APMAaaRadius) Retries() (int64, error) { return integer(o.node, "retries") }
+func (o APMAAARadius) Retries() (int64, error) { return integer(o.node, "retries") }
 
 // Secret returns secret. secret.
-func (o APMAaaRadius) Secret() (string, error) { return text(o.node, "secret") }
+func (o APMAAARadius) Secret() (string, error) { return text(o.node, "secret") }
 
 // ServiceType returns service-type. service-type. Default: default.
-func (o APMAaaRadius) ServiceType() (string, error) { return text(o.node, "service-type") }
+func (o APMAAARadius) ServiceType() (string, error) { return text(o.node, "service-type") }
 
 // Timeout returns timeout. timeout. Default: 5.
-func (o APMAaaRadius) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o APMAAARadius) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UsePool returns use-pool. use-pool. Default: enabled.
-func (o APMAaaRadius) UsePool() (string, error) { return text(o.node, "use-pool") }
+func (o APMAAARadius) UsePool() (string, error) { return text(o.node, "use-pool") }
 
-// APMAaaRsaAa is an object of the kind apm/aaa/rsa-aa.
+// APMAAARSAAa is an object of the kind apm/aaa/rsa-aa.
 //
 // apm/aaa/rsa-aa.
 //
 // Kind apm/aaa/rsa-aa. Access: read.
-type APMAaaRsaAa struct{ node }
+type APMAAARSAAa struct{ node }
 
-// KindAPMAaaRsaAa is the kind of [APMAaaRsaAa], for a load.
-const KindAPMAaaRsaAa = "apm/aaa/rsa-aa"
+// KindAPMAAARSAAa is the kind of [APMAAARSAAa], for a load.
+const KindAPMAAARSAAa = "apm/aaa/rsa-aa"
 
 // Kind returns apm/aaa/rsa-aa.
-func (APMAaaRsaAa) Kind() string { return KindAPMAaaRsaAa }
+func (APMAAARSAAa) Kind() string { return KindAPMAAARSAAa }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaRsaAa) Ref() Ref[APMAaaRsaAa] { return Ref[APMAaaRsaAa]{o.NativeKey()} }
+func (o APMAAARSAAa) Ref() Ref[APMAAARSAAa] { return Ref[APMAAARSAAa]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o APMAaaRsaAa) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAARSAAa) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CallerID returns caller-id. caller-id.
-func (o APMAaaRsaAa) CallerID() (string, error) { return text(o.node, "caller-id") }
+func (o APMAAARSAAa) CallerID() (string, error) { return text(o.node, "caller-id") }
 
 // CallerPassword returns caller-password. caller-password.
-func (o APMAaaRsaAa) CallerPassword() (string, error) { return text(o.node, "caller-password") }
+func (o APMAAARSAAa) CallerPassword() (string, error) { return text(o.node, "caller-password") }
 
 // Description returns description. description.
-func (o APMAaaRsaAa) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAARSAAa) Description() (string, error) { return text(o.node, "description") }
 
 // Organization returns organization. organization.
-func (o APMAaaRsaAa) Organization() (string, error) { return text(o.node, "organization") }
+func (o APMAAARSAAa) Organization() (string, error) { return text(o.node, "organization") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaRsaAa) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAARSAAa) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // SoapEndpointURL returns soap-endpoint-url. soap-endpoint-url.
-func (o APMAaaRsaAa) SoapEndpointURL() (string, error) { return text(o.node, "soap-endpoint-url") }
+func (o APMAAARSAAa) SoapEndpointURL() (string, error) { return text(o.node, "soap-endpoint-url") }
 
-// APMAaaSaml is an object of the kind apm/aaa/saml.
+// APMAAASAML is an object of the kind apm/aaa/saml.
 //
 // apm/aaa/saml.
 //
 // Kind apm/aaa/saml. Access: read.
-type APMAaaSaml struct{ node }
+type APMAAASAML struct{ node }
 
-// KindAPMAaaSaml is the kind of [APMAaaSaml], for a load.
-const KindAPMAaaSaml = "apm/aaa/saml"
+// KindAPMAAASAML is the kind of [APMAAASAML], for a load.
+const KindAPMAAASAML = "apm/aaa/saml"
 
 // Kind returns apm/aaa/saml.
-func (APMAaaSaml) Kind() string { return KindAPMAaaSaml }
+func (APMAAASAML) Kind() string { return KindAPMAAASAML }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaSaml) Ref() Ref[APMAaaSaml] { return Ref[APMAaaSaml]{o.NativeKey()} }
+func (o APMAAASAML) Ref() Ref[APMAAASAML] { return Ref[APMAAASAML]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o APMAaaSaml) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAASAML) AppService() (string, error) { return text(o.node, "app-service") }
 
 // ArtifactResolutionServiceName returns artifact-resolution-service-name. artifact-resolution-service-name.
-func (o APMAaaSaml) ArtifactResolutionServiceName() (string, error) {
+func (o APMAAASAML) ArtifactResolutionServiceName() (string, error) {
 	return text(o.node, "artifact-resolution-service-name")
 }
 
 // AssertionConsumerBinding returns assertion-consumer-binding. assertion-consumer-binding. Default: http-post.
-func (o APMAaaSaml) AssertionConsumerBinding() (string, error) {
+func (o APMAAASAML) AssertionConsumerBinding() (string, error) {
 	return text(o.node, "assertion-consumer-binding")
 }
 
 // AuthContextClassList returns auth-context-class-list. auth-context-class-list.
-func (o APMAaaSaml) AuthContextClassList() (string, error) {
+func (o APMAAASAML) AuthContextClassList() (string, error) {
 	return text(o.node, "auth-context-class-list")
 }
 
 // AuthContextComparisonMethod returns auth-context-comparison-method. auth-context-comparison-method. Default: exact.
-func (o APMAaaSaml) AuthContextComparisonMethod() (string, error) {
+func (o APMAAASAML) AuthContextComparisonMethod() (string, error) {
 	return text(o.node, "auth-context-comparison-method")
 }
 
 // AuthContextMethods returns auth-context-methods. auth-context-methods.
-func (o APMAaaSaml) AuthContextMethods() (string, error) { return text(o.node, "auth-context-methods") }
+func (o APMAAASAML) AuthContextMethods() (string, error) { return text(o.node, "auth-context-methods") }
 
 // Description returns description. description.
-func (o APMAaaSaml) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAASAML) Description() (string, error) { return text(o.node, "description") }
 
 // EntityID returns entity-id. entity-id.
-func (o APMAaaSaml) EntityID() (string, error) { return text(o.node, "entity-id") }
+func (o APMAAASAML) EntityID() (string, error) { return text(o.node, "entity-id") }
 
 // ExportMetadata returns export-metadata. export-metadata.
-func (o APMAaaSaml) ExportMetadata() (string, error) { return text(o.node, "export-metadata") }
+func (o APMAAASAML) ExportMetadata() (string, error) { return text(o.node, "export-metadata") }
 
 // ForceAuthn returns force-authn. force-authn. Default: false.
-func (o APMAaaSaml) ForceAuthn() (string, error) { return text(o.node, "force-authn") }
+func (o APMAAASAML) ForceAuthn() (string, error) { return text(o.node, "force-authn") }
 
 // IsAuthnRequestSigned returns is-authn-request-signed. is-authn-request-signed. Default: false.
-func (o APMAaaSaml) IsAuthnRequestSigned() (string, error) {
+func (o APMAAASAML) IsAuthnRequestSigned() (string, error) {
 	return text(o.node, "is-authn-request-signed")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMAaaSaml) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAASAML) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // MetadataCert returns metadata-cert. metadata-cert.
-func (o APMAaaSaml) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
+func (o APMAAASAML) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
 
 // MetadataFile returns metadata-file. metadata-file.
-func (o APMAaaSaml) MetadataFile() (string, error) { return text(o.node, "metadata-file") }
+func (o APMAAASAML) MetadataFile() (string, error) { return text(o.node, "metadata-file") }
 
 // MetadataSignkey returns metadata-signkey. metadata-signkey.
-func (o APMAaaSaml) MetadataSignkey() (string, error) { return text(o.node, "metadata-signkey") }
+func (o APMAAASAML) MetadataSignkey() (string, error) { return text(o.node, "metadata-signkey") }
 
 // NameIDPolicyAllowCreate returns name-id-policy-allow-create. name-id-policy-allow-create. Default: true.
-func (o APMAaaSaml) NameIDPolicyAllowCreate() (string, error) {
+func (o APMAAASAML) NameIDPolicyAllowCreate() (string, error) {
 	return text(o.node, "name-id-policy-allow-create")
 }
 
 // NameIDPolicyFormat returns name-id-policy-format. name-id-policy-format.
-func (o APMAaaSaml) NameIDPolicyFormat() (string, error) {
+func (o APMAAASAML) NameIDPolicyFormat() (string, error) {
 	return text(o.node, "name-id-policy-format")
 }
 
 // NameIDPolicySpNameQualifier returns name-id-policy-sp-name-qualifier. name-id-policy-sp-name-qualifier.
-func (o APMAaaSaml) NameIDPolicySpNameQualifier() (string, error) {
+func (o APMAAASAML) NameIDPolicySpNameQualifier() (string, error) {
 	return text(o.node, "name-id-policy-sp-name-qualifier")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaSaml) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAASAML) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // RelayState returns relay-state. relay-state.
-func (o APMAaaSaml) RelayState() (string, error) { return text(o.node, "relay-state") }
+func (o APMAAASAML) RelayState() (string, error) { return text(o.node, "relay-state") }
 
 // SpCertificate returns sp-certificate. sp-certificate.
-func (o APMAaaSaml) SpCertificate() (string, error) { return text(o.node, "sp-certificate") }
+func (o APMAAASAML) SpCertificate() (string, error) { return text(o.node, "sp-certificate") }
 
 // SpDecryptionCert returns sp-decryption-cert. sp-decryption-cert.
-func (o APMAaaSaml) SpDecryptionCert() (string, error) { return text(o.node, "sp-decryption-cert") }
+func (o APMAAASAML) SpDecryptionCert() (string, error) { return text(o.node, "sp-decryption-cert") }
 
 // SpDecryptionKey returns sp-decryption-key. sp-decryption-key.
-func (o APMAaaSaml) SpDecryptionKey() (string, error) { return text(o.node, "sp-decryption-key") }
+func (o APMAAASAML) SpDecryptionKey() (string, error) { return text(o.node, "sp-decryption-key") }
 
 // SpHost returns sp-host. sp-host.
-func (o APMAaaSaml) SpHost() (string, error) { return text(o.node, "sp-host") }
+func (o APMAAASAML) SpHost() (string, error) { return text(o.node, "sp-host") }
 
 // SpScheme returns sp-scheme. sp-scheme. Default: https.
-func (o APMAaaSaml) SpScheme() (string, error) { return text(o.node, "sp-scheme") }
+func (o APMAAASAML) SpScheme() (string, error) { return text(o.node, "sp-scheme") }
 
 // SpSignkey returns sp-signkey. sp-signkey.
-func (o APMAaaSaml) SpSignkey() (string, error) { return text(o.node, "sp-signkey") }
+func (o APMAAASAML) SpSignkey() (string, error) { return text(o.node, "sp-signkey") }
 
 // WantAssertionEncrypted returns want-assertion-encrypted. want-assertion-encrypted. Default: false.
-func (o APMAaaSaml) WantAssertionEncrypted() (string, error) {
+func (o APMAAASAML) WantAssertionEncrypted() (string, error) {
 	return text(o.node, "want-assertion-encrypted")
 }
 
 // WantAssertionSigned returns want-assertion-signed. want-assertion-signed. Default: true.
-func (o APMAaaSaml) WantAssertionSigned() (string, error) {
+func (o APMAAASAML) WantAssertionSigned() (string, error) {
 	return text(o.node, "want-assertion-signed")
 }
 
-// APMAaaSamlIdpAutomation is an object of the kind apm/aaa/saml-idp-automation.
+// APMAAASAMLIdpAutomation is an object of the kind apm/aaa/saml-idp-automation.
 //
 // apm/aaa/saml-idp-automation.
 //
 // Kind apm/aaa/saml-idp-automation. Access: read.
-type APMAaaSamlIdpAutomation struct{ node }
+type APMAAASAMLIdpAutomation struct{ node }
 
-// KindAPMAaaSamlIdpAutomation is the kind of [APMAaaSamlIdpAutomation], for a load.
-const KindAPMAaaSamlIdpAutomation = "apm/aaa/saml-idp-automation"
+// KindAPMAAASAMLIdpAutomation is the kind of [APMAAASAMLIdpAutomation], for a load.
+const KindAPMAAASAMLIdpAutomation = "apm/aaa/saml-idp-automation"
 
 // Kind returns apm/aaa/saml-idp-automation.
-func (APMAaaSamlIdpAutomation) Kind() string { return KindAPMAaaSamlIdpAutomation }
+func (APMAAASAMLIdpAutomation) Kind() string { return KindAPMAAASAMLIdpAutomation }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaSamlIdpAutomation) Ref() Ref[APMAaaSamlIdpAutomation] {
-	return Ref[APMAaaSamlIdpAutomation]{o.NativeKey()}
+func (o APMAAASAMLIdpAutomation) Ref() Ref[APMAAASAMLIdpAutomation] {
+	return Ref[APMAAASAMLIdpAutomation]{o.NativeKey()}
 }
 
-// AaaSamlServer returns aaa-saml-server. aaa-saml-server.
-func (o APMAaaSamlIdpAutomation) AaaSamlServer() (string, error) {
+// AAASAMLServer returns aaa-saml-server. aaa-saml-server.
+func (o APMAAASAMLIdpAutomation) AAASAMLServer() (string, error) {
 	return text(o.node, "aaa-saml-server")
 }
 
 // AppService returns app-service. app-service.
-func (o APMAaaSamlIdpAutomation) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAASAMLIdpAutomation) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o APMAaaSamlIdpAutomation) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAASAMLIdpAutomation) Description() (string, error) { return text(o.node, "description") }
 
 // Frequency returns frequency. frequency. Default: 60.
-func (o APMAaaSamlIdpAutomation) Frequency() (int64, error) { return integer(o.node, "frequency") }
+func (o APMAAASAMLIdpAutomation) Frequency() (int64, error) { return integer(o.node, "frequency") }
 
 // IdpMatchingSource returns idp-matching-source. idp-matching-source.
-func (o APMAaaSamlIdpAutomation) IdpMatchingSource() (string, error) {
+func (o APMAAASAMLIdpAutomation) IdpMatchingSource() (string, error) {
 	return text(o.node, "idp-matching-source")
 }
 
 // IdpObjNameTag returns idp-obj-name-tag. idp-obj-name-tag.
-func (o APMAaaSamlIdpAutomation) IdpObjNameTag() (string, error) {
+func (o APMAAASAMLIdpAutomation) IdpObjNameTag() (string, error) {
 	return text(o.node, "idp-obj-name-tag")
 }
 
 // MetadataMatchingTag returns metadata-matching-tag. metadata-matching-tag.
-func (o APMAaaSamlIdpAutomation) MetadataMatchingTag() (string, error) {
+func (o APMAAASAMLIdpAutomation) MetadataMatchingTag() (string, error) {
 	return text(o.node, "metadata-matching-tag")
 }
 
 // MetadataURLs returns metadata-urls. metadata-urls.
-func (o APMAaaSamlIdpAutomation) MetadataURLs() (string, error) { return text(o.node, "metadata-urls") }
+func (o APMAAASAMLIdpAutomation) MetadataURLs() (string, error) { return text(o.node, "metadata-urls") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaSamlIdpAutomation) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAASAMLIdpAutomation) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// APMAaaSamlIdpConnector is an object of the kind apm/aaa/saml-idp-connector.
+// APMAAASAMLIdpConnector is an object of the kind apm/aaa/saml-idp-connector.
 //
 // apm/aaa/saml-idp-connector.
 //
 // Kind apm/aaa/saml-idp-connector. Access: read.
-type APMAaaSamlIdpConnector struct{ node }
+type APMAAASAMLIdpConnector struct{ node }
 
-// KindAPMAaaSamlIdpConnector is the kind of [APMAaaSamlIdpConnector], for a load.
-const KindAPMAaaSamlIdpConnector = "apm/aaa/saml-idp-connector"
+// KindAPMAAASAMLIdpConnector is the kind of [APMAAASAMLIdpConnector], for a load.
+const KindAPMAAASAMLIdpConnector = "apm/aaa/saml-idp-connector"
 
 // Kind returns apm/aaa/saml-idp-connector.
-func (APMAaaSamlIdpConnector) Kind() string { return KindAPMAaaSamlIdpConnector }
+func (APMAAASAMLIdpConnector) Kind() string { return KindAPMAAASAMLIdpConnector }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaSamlIdpConnector) Ref() Ref[APMAaaSamlIdpConnector] {
-	return Ref[APMAaaSamlIdpConnector]{o.NativeKey()}
+func (o APMAAASAMLIdpConnector) Ref() Ref[APMAAASAMLIdpConnector] {
+	return Ref[APMAAASAMLIdpConnector]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMAaaSamlIdpConnector) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAASAMLIdpConnector) AppService() (string, error) { return text(o.node, "app-service") }
 
 // ArtifactResolutionServiceAddr returns artifact-resolution-service-addr. artifact-resolution-service-addr.
-func (o APMAaaSamlIdpConnector) ArtifactResolutionServiceAddr() (string, error) {
+func (o APMAAASAMLIdpConnector) ArtifactResolutionServiceAddr() (string, error) {
 	return text(o.node, "artifact-resolution-service-addr")
 }
 
 // ArtifactResolutionServicePort returns artifact-resolution-service-port. artifact-resolution-service-port.
-func (o APMAaaSamlIdpConnector) ArtifactResolutionServicePort() (int64, error) {
+func (o APMAAASAMLIdpConnector) ArtifactResolutionServicePort() (int64, error) {
 	return integer(o.node, "artifact-resolution-service-port")
 }
 
 // ArtifactResolutionServiceURL returns artifact-resolution-service-url. artifact-resolution-service-url.
-func (o APMAaaSamlIdpConnector) ArtifactResolutionServiceURL() (string, error) {
+func (o APMAAASAMLIdpConnector) ArtifactResolutionServiceURL() (string, error) {
 	return text(o.node, "artifact-resolution-service-url")
 }
 
 // AutomationObject returns automation-object. automation-object.
-func (o APMAaaSamlIdpConnector) AutomationObject() (string, error) {
+func (o APMAAASAMLIdpConnector) AutomationObject() (string, error) {
 	return text(o.node, "automation-object")
 }
 
 // BasicAuthPassword returns basic-auth-password. basic-auth-password.
-func (o APMAaaSamlIdpConnector) BasicAuthPassword() (string, error) {
+func (o APMAAASAMLIdpConnector) BasicAuthPassword() (string, error) {
 	return text(o.node, "basic-auth-password")
 }
 
 // BasicAuthUsername returns basic-auth-username. basic-auth-username.
-func (o APMAaaSamlIdpConnector) BasicAuthUsername() (string, error) {
+func (o APMAAASAMLIdpConnector) BasicAuthUsername() (string, error) {
 	return text(o.node, "basic-auth-username")
 }
 
 // Description returns description. description.
-func (o APMAaaSamlIdpConnector) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAASAMLIdpConnector) Description() (string, error) { return text(o.node, "description") }
 
 // EncryptArtifactResolutionRq returns encrypt-artifact-resolution-rq. encrypt-artifact-resolution-rq. Default: false.
-func (o APMAaaSamlIdpConnector) EncryptArtifactResolutionRq() (string, error) {
+func (o APMAAASAMLIdpConnector) EncryptArtifactResolutionRq() (string, error) {
 	return text(o.node, "encrypt-artifact-resolution-rq")
 }
 
 // EntityID returns entity-id. entity-id.
-func (o APMAaaSamlIdpConnector) EntityID() (string, error) { return text(o.node, "entity-id") }
+func (o APMAAASAMLIdpConnector) EntityID() (string, error) { return text(o.node, "entity-id") }
 
 // IdentityLocation returns identity-location. identity-location. Default: subject.
-func (o APMAaaSamlIdpConnector) IdentityLocation() (string, error) {
+func (o APMAAASAMLIdpConnector) IdentityLocation() (string, error) {
 	return text(o.node, "identity-location")
 }
 
 // IdentityLocationAttribute returns identity-location-attribute. identity-location-attribute.
-func (o APMAaaSamlIdpConnector) IdentityLocationAttribute() (string, error) {
+func (o APMAAASAMLIdpConnector) IdentityLocationAttribute() (string, error) {
 	return text(o.node, "identity-location-attribute")
 }
 
 // IdpCertificate returns idp-certificate. idp-certificate.
-func (o APMAaaSamlIdpConnector) IdpCertificate() (string, error) {
+func (o APMAAASAMLIdpConnector) IdpCertificate() (string, error) {
 	return text(o.node, "idp-certificate")
 }
 
 // ImportMetadata returns import-metadata. import-metadata.
-func (o APMAaaSamlIdpConnector) ImportMetadata() (string, error) {
+func (o APMAAASAMLIdpConnector) ImportMetadata() (string, error) {
 	return text(o.node, "import-metadata")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMAaaSamlIdpConnector) LocationSpecific() (string, error) {
+func (o APMAAASAMLIdpConnector) LocationSpecific() (string, error) {
 	return text(o.node, "location-specific")
 }
 
 // MetadataCert returns metadata-cert. metadata-cert.
-func (o APMAaaSamlIdpConnector) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
+func (o APMAAASAMLIdpConnector) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaSamlIdpConnector) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAASAMLIdpConnector) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // SecondaryIdpCertificate returns secondary-idp-certificate. secondary-idp-certificate.
-func (o APMAaaSamlIdpConnector) SecondaryIdpCertificate() (string, error) {
+func (o APMAAASAMLIdpConnector) SecondaryIdpCertificate() (string, error) {
 	return text(o.node, "secondary-idp-certificate")
 }
 
 // ServersslProfileName returns serverssl-profile-name. serverssl-profile-name.
-func (o APMAaaSamlIdpConnector) ServersslProfileName() (string, error) {
+func (o APMAAASAMLIdpConnector) ServersslProfileName() (string, error) {
 	return text(o.node, "serverssl-profile-name")
 }
 
 // SignArtifactResolutionRq returns sign-artifact-resolution-rq. sign-artifact-resolution-rq. Default: false.
-func (o APMAaaSamlIdpConnector) SignArtifactResolutionRq() (string, error) {
+func (o APMAAASAMLIdpConnector) SignArtifactResolutionRq() (string, error) {
 	return text(o.node, "sign-artifact-resolution-rq")
 }
 
 // SignatureType returns signature-type. signature-type. Default: rsa-sha1.
-func (o APMAaaSamlIdpConnector) SignatureType() (string, error) {
+func (o APMAAASAMLIdpConnector) SignatureType() (string, error) {
 	return text(o.node, "signature-type")
 }
 
 // SingleLogoutBinding returns single-logout-binding. single-logout-binding. Default: http-post.
-func (o APMAaaSamlIdpConnector) SingleLogoutBinding() (string, error) {
+func (o APMAAASAMLIdpConnector) SingleLogoutBinding() (string, error) {
 	return text(o.node, "single-logout-binding")
 }
 
 // SingleLogoutResponseURI returns single-logout-response-uri. single-logout-response-uri.
-func (o APMAaaSamlIdpConnector) SingleLogoutResponseURI() (string, error) {
+func (o APMAAASAMLIdpConnector) SingleLogoutResponseURI() (string, error) {
 	return text(o.node, "single-logout-response-uri")
 }
 
 // SingleLogoutURI returns single-logout-uri. single-logout-uri.
-func (o APMAaaSamlIdpConnector) SingleLogoutURI() (string, error) {
+func (o APMAAASAMLIdpConnector) SingleLogoutURI() (string, error) {
 	return text(o.node, "single-logout-uri")
 }
 
-// SsoBinding returns sso-binding. sso-binding. Default: http-post.
-func (o APMAaaSamlIdpConnector) SsoBinding() (string, error) { return text(o.node, "sso-binding") }
+// SSOBinding returns sso-binding. sso-binding. Default: http-post.
+func (o APMAAASAMLIdpConnector) SSOBinding() (string, error) { return text(o.node, "sso-binding") }
 
-// SsoURI returns sso-uri. sso-uri.
-func (o APMAaaSamlIdpConnector) SsoURI() (string, error) { return text(o.node, "sso-uri") }
+// SSOURI returns sso-uri. sso-uri.
+func (o APMAAASAMLIdpConnector) SSOURI() (string, error) { return text(o.node, "sso-uri") }
 
 // WantAuthnRequestSigned returns want-authn-request-signed. want-authn-request-signed. Default: false.
-func (o APMAaaSamlIdpConnector) WantAuthnRequestSigned() (string, error) {
+func (o APMAAASAMLIdpConnector) WantAuthnRequestSigned() (string, error) {
 	return text(o.node, "want-authn-request-signed")
 }
 
 // WantDetachedSignature returns want-detached-signature. want-detached-signature. Default: false.
-func (o APMAaaSamlIdpConnector) WantDetachedSignature() (string, error) {
+func (o APMAAASAMLIdpConnector) WantDetachedSignature() (string, error) {
 	return text(o.node, "want-detached-signature")
 }
 
-// APMAaaSecurid is an object of the kind apm/aaa/securid.
+// APMAAASecurid is an object of the kind apm/aaa/securid.
 //
 // apm/aaa/securid.
 //
 // Kind apm/aaa/securid. Access: read.
-type APMAaaSecurid struct{ node }
+type APMAAASecurid struct{ node }
 
-// KindAPMAaaSecurid is the kind of [APMAaaSecurid], for a load.
-const KindAPMAaaSecurid = "apm/aaa/securid"
+// KindAPMAAASecurid is the kind of [APMAAASecurid], for a load.
+const KindAPMAAASecurid = "apm/aaa/securid"
 
 // Kind returns apm/aaa/securid.
-func (APMAaaSecurid) Kind() string { return KindAPMAaaSecurid }
+func (APMAAASecurid) Kind() string { return KindAPMAAASecurid }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaSecurid) Ref() Ref[APMAaaSecurid] { return Ref[APMAaaSecurid]{o.NativeKey()} }
+func (o APMAAASecurid) Ref() Ref[APMAAASecurid] { return Ref[APMAAASecurid]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o APMAaaSecurid) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAASecurid) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o APMAaaSecurid) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAASecurid) Description() (string, error) { return text(o.node, "description") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAaaSecurid) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMAAASecurid) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaSecurid) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAASecurid) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // SourceIP returns source-ip. source-ip.
-func (o APMAaaSecurid) SourceIP() (string, error) { return text(o.node, "source-ip") }
+func (o APMAAASecurid) SourceIP() (string, error) { return text(o.node, "source-ip") }
 
 // ConfigFiles returns config-files. config-files.
-func (o APMAaaSecurid) ConfigFiles() (string, error) { return text(o.node, "config-files") }
+func (o APMAAASecurid) ConfigFiles() (string, error) { return text(o.node, "config-files") }
 
-// APMAaaSecuridConfigFiles is an object of the kind apm/aaa/securid/config-files.
+// APMAAASecuridConfigFile is an object of the kind apm/aaa/securid/config-files.
 //
 // apm/aaa/securid/config-files.
 //
 // Kind apm/aaa/securid/config-files. Access: refer.
-type APMAaaSecuridConfigFiles struct{ node }
+type APMAAASecuridConfigFile struct{ node }
 
-// KindAPMAaaSecuridConfigFiles is the kind of [APMAaaSecuridConfigFiles], for a load.
-const KindAPMAaaSecuridConfigFiles = "apm/aaa/securid/config-files"
+// KindAPMAAASecuridConfigFile is the kind of [APMAAASecuridConfigFile], for a load.
+const KindAPMAAASecuridConfigFile = "apm/aaa/securid/config-files"
 
 // Kind returns apm/aaa/securid/config-files.
-func (APMAaaSecuridConfigFiles) Kind() string { return KindAPMAaaSecuridConfigFiles }
+func (APMAAASecuridConfigFile) Kind() string { return KindAPMAAASecuridConfigFile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaSecuridConfigFiles) Ref() Ref[APMAaaSecuridConfigFiles] {
-	return Ref[APMAaaSecuridConfigFiles]{o.NativeKey()}
+func (o APMAAASecuridConfigFile) Ref() Ref[APMAAASecuridConfigFile] {
+	return Ref[APMAAASecuridConfigFile]{o.NativeKey()}
 }
 
-// APMAaaTacacsplus is an object of the kind apm/aaa/tacacsplus.
+// APMAAATacacsplus is an object of the kind apm/aaa/tacacsplus.
 //
 // apm/aaa/tacacsplus.
 //
 // Kind apm/aaa/tacacsplus. Access: read.
-type APMAaaTacacsplus struct{ node }
+type APMAAATacacsplus struct{ node }
 
-// KindAPMAaaTacacsplus is the kind of [APMAaaTacacsplus], for a load.
-const KindAPMAaaTacacsplus = "apm/aaa/tacacsplus"
+// KindAPMAAATacacsplus is the kind of [APMAAATacacsplus], for a load.
+const KindAPMAAATacacsplus = "apm/aaa/tacacsplus"
 
 // Kind returns apm/aaa/tacacsplus.
-func (APMAaaTacacsplus) Kind() string { return KindAPMAaaTacacsplus }
+func (APMAAATacacsplus) Kind() string { return KindAPMAAATacacsplus }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMAaaTacacsplus) Ref() Ref[APMAaaTacacsplus] { return Ref[APMAaaTacacsplus]{o.NativeKey()} }
+func (o APMAAATacacsplus) Ref() Ref[APMAAATacacsplus] { return Ref[APMAAATacacsplus]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o APMAaaTacacsplus) Address() (string, error) { return text(o.node, "address") }
+func (o APMAAATacacsplus) Address() (string, error) { return text(o.node, "address") }
 
 // AppService returns app-service. app-service.
-func (o APMAaaTacacsplus) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMAAATacacsplus) AppService() (string, error) { return text(o.node, "app-service") }
 
 // AuthService returns auth-service. auth-service. Default: ppp.
-func (o APMAaaTacacsplus) AuthService() (string, error) { return text(o.node, "auth-service") }
+func (o APMAAATacacsplus) AuthService() (string, error) { return text(o.node, "auth-service") }
 
 // AuthType returns auth-type. auth-type. Default: pap.
-func (o APMAaaTacacsplus) AuthType() (string, error) { return text(o.node, "auth-type") }
+func (o APMAAATacacsplus) AuthType() (string, error) { return text(o.node, "auth-type") }
 
 // Description returns description. description.
-func (o APMAaaTacacsplus) Description() (string, error) { return text(o.node, "description") }
+func (o APMAAATacacsplus) Description() (string, error) { return text(o.node, "description") }
 
 // Encrypt returns encrypt. encrypt. Default: enabled.
-func (o APMAaaTacacsplus) Encrypt() (string, error) { return text(o.node, "encrypt") }
+func (o APMAAATacacsplus) Encrypt() (string, error) { return text(o.node, "encrypt") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMAaaTacacsplus) LocationSpecific() (string, error) {
+func (o APMAAATacacsplus) LocationSpecific() (string, error) {
 	return text(o.node, "location-specific")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMAaaTacacsplus) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMAAATacacsplus) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Pool returns pool. pool.
-func (o APMAaaTacacsplus) Pool() (string, error) { return text(o.node, "pool") }
+func (o APMAAATacacsplus) Pool() (string, error) { return text(o.node, "pool") }
 
 // Port returns port. port. Default: 49.
-func (o APMAaaTacacsplus) Port() (int64, error) { return integer(o.node, "port") }
+func (o APMAAATacacsplus) Port() (int64, error) { return integer(o.node, "port") }
 
 // PrivLvl returns priv-lvl. priv-lvl. Default: min.
-func (o APMAaaTacacsplus) PrivLvl() (string, error) { return text(o.node, "priv-lvl") }
+func (o APMAAATacacsplus) PrivLvl() (string, error) { return text(o.node, "priv-lvl") }
 
 // Protocol returns protocol. protocol. Default: unknown.
-func (o APMAaaTacacsplus) Protocol() (string, error) { return text(o.node, "protocol") }
+func (o APMAAATacacsplus) Protocol() (string, error) { return text(o.node, "protocol") }
 
 // Secret returns secret. secret.
-func (o APMAaaTacacsplus) Secret() (string, error) { return text(o.node, "secret") }
+func (o APMAAATacacsplus) Secret() (string, error) { return text(o.node, "secret") }
 
 // Service returns service. service. Default: none.
-func (o APMAaaTacacsplus) Service() (string, error) { return text(o.node, "service") }
+func (o APMAAATacacsplus) Service() (string, error) { return text(o.node, "service") }
 
 // UsePool returns use-pool. use-pool. Default: enabled.
-func (o APMAaaTacacsplus) UsePool() (string, error) { return text(o.node, "use-pool") }
+func (o APMAAATacacsplus) UsePool() (string, error) { return text(o.node, "use-pool") }
 
 // APMAccessInfo is an object of the kind apm/access-info.
 //
@@ -1982,22 +1982,22 @@ func (o APMEphemeralAuthAuthConfig) Ref() Ref[APMEphemeralAuthAuthConfig] {
 	return Ref[APMEphemeralAuthAuthConfig]{o.NativeKey()}
 }
 
-// APMEphemeralAuthLdapAuthProfile is an object of the kind apm/ephemeral-auth/ldap-auth/profile.
+// APMEphemeralAuthLDAPAuthProfile is an object of the kind apm/ephemeral-auth/ldap-auth/profile.
 //
 // apm/ephemeral-auth/ldap-auth/profile.
 //
 // Kind apm/ephemeral-auth/ldap-auth/profile. Access: refer.
-type APMEphemeralAuthLdapAuthProfile struct{ node }
+type APMEphemeralAuthLDAPAuthProfile struct{ node }
 
-// KindAPMEphemeralAuthLdapAuthProfile is the kind of [APMEphemeralAuthLdapAuthProfile], for a load.
-const KindAPMEphemeralAuthLdapAuthProfile = "apm/ephemeral-auth/ldap-auth/profile"
+// KindAPMEphemeralAuthLDAPAuthProfile is the kind of [APMEphemeralAuthLDAPAuthProfile], for a load.
+const KindAPMEphemeralAuthLDAPAuthProfile = "apm/ephemeral-auth/ldap-auth/profile"
 
 // Kind returns apm/ephemeral-auth/ldap-auth/profile.
-func (APMEphemeralAuthLdapAuthProfile) Kind() string { return KindAPMEphemeralAuthLdapAuthProfile }
+func (APMEphemeralAuthLDAPAuthProfile) Kind() string { return KindAPMEphemeralAuthLDAPAuthProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMEphemeralAuthLdapAuthProfile) Ref() Ref[APMEphemeralAuthLdapAuthProfile] {
-	return Ref[APMEphemeralAuthLdapAuthProfile]{o.NativeKey()}
+func (o APMEphemeralAuthLDAPAuthProfile) Ref() Ref[APMEphemeralAuthLDAPAuthProfile] {
+	return Ref[APMEphemeralAuthLDAPAuthProfile]{o.NativeKey()}
 }
 
 // APMEphemeralAuthRadiusAuthClient is an object of the kind apm/ephemeral-auth/radius-auth/client.
@@ -2018,24 +2018,24 @@ func (o APMEphemeralAuthRadiusAuthClient) Ref() Ref[APMEphemeralAuthRadiusAuthCl
 	return Ref[APMEphemeralAuthRadiusAuthClient]{o.NativeKey()}
 }
 
-// APMEphemeralAuthRadiusAuthClientHostGroups is an object of the kind apm/ephemeral-auth/radius-auth/client/host-groups.
+// APMEphemeralAuthRadiusAuthClientHostGroup is an object of the kind apm/ephemeral-auth/radius-auth/client/host-groups.
 //
 // apm/ephemeral-auth/radius-auth/client/host-groups.
 //
 // Kind apm/ephemeral-auth/radius-auth/client/host-groups. Access: refer.
-type APMEphemeralAuthRadiusAuthClientHostGroups struct{ node }
+type APMEphemeralAuthRadiusAuthClientHostGroup struct{ node }
 
-// KindAPMEphemeralAuthRadiusAuthClientHostGroups is the kind of [APMEphemeralAuthRadiusAuthClientHostGroups], for a load.
-const KindAPMEphemeralAuthRadiusAuthClientHostGroups = "apm/ephemeral-auth/radius-auth/client/host-groups"
+// KindAPMEphemeralAuthRadiusAuthClientHostGroup is the kind of [APMEphemeralAuthRadiusAuthClientHostGroup], for a load.
+const KindAPMEphemeralAuthRadiusAuthClientHostGroup = "apm/ephemeral-auth/radius-auth/client/host-groups"
 
 // Kind returns apm/ephemeral-auth/radius-auth/client/host-groups.
-func (APMEphemeralAuthRadiusAuthClientHostGroups) Kind() string {
-	return KindAPMEphemeralAuthRadiusAuthClientHostGroups
+func (APMEphemeralAuthRadiusAuthClientHostGroup) Kind() string {
+	return KindAPMEphemeralAuthRadiusAuthClientHostGroup
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMEphemeralAuthRadiusAuthClientHostGroups) Ref() Ref[APMEphemeralAuthRadiusAuthClientHostGroups] {
-	return Ref[APMEphemeralAuthRadiusAuthClientHostGroups]{o.NativeKey()}
+func (o APMEphemeralAuthRadiusAuthClientHostGroup) Ref() Ref[APMEphemeralAuthRadiusAuthClientHostGroup] {
+	return Ref[APMEphemeralAuthRadiusAuthClientHostGroup]{o.NativeKey()}
 }
 
 // APMEphemeralAuthRadiusAuthProfile is an object of the kind apm/ephemeral-auth/radius-auth/profile.
@@ -2056,24 +2056,24 @@ func (o APMEphemeralAuthRadiusAuthProfile) Ref() Ref[APMEphemeralAuthRadiusAuthP
 	return Ref[APMEphemeralAuthRadiusAuthProfile]{o.NativeKey()}
 }
 
-// APMEphemeralAuthRadiusAuthProfileClients is an object of the kind apm/ephemeral-auth/radius-auth/profile/clients.
+// APMEphemeralAuthRadiusAuthProfileClient is an object of the kind apm/ephemeral-auth/radius-auth/profile/clients.
 //
 // apm/ephemeral-auth/radius-auth/profile/clients.
 //
 // Kind apm/ephemeral-auth/radius-auth/profile/clients. Access: refer.
-type APMEphemeralAuthRadiusAuthProfileClients struct{ node }
+type APMEphemeralAuthRadiusAuthProfileClient struct{ node }
 
-// KindAPMEphemeralAuthRadiusAuthProfileClients is the kind of [APMEphemeralAuthRadiusAuthProfileClients], for a load.
-const KindAPMEphemeralAuthRadiusAuthProfileClients = "apm/ephemeral-auth/radius-auth/profile/clients"
+// KindAPMEphemeralAuthRadiusAuthProfileClient is the kind of [APMEphemeralAuthRadiusAuthProfileClient], for a load.
+const KindAPMEphemeralAuthRadiusAuthProfileClient = "apm/ephemeral-auth/radius-auth/profile/clients"
 
 // Kind returns apm/ephemeral-auth/radius-auth/profile/clients.
-func (APMEphemeralAuthRadiusAuthProfileClients) Kind() string {
-	return KindAPMEphemeralAuthRadiusAuthProfileClients
+func (APMEphemeralAuthRadiusAuthProfileClient) Kind() string {
+	return KindAPMEphemeralAuthRadiusAuthProfileClient
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMEphemeralAuthRadiusAuthProfileClients) Ref() Ref[APMEphemeralAuthRadiusAuthProfileClients] {
-	return Ref[APMEphemeralAuthRadiusAuthProfileClients]{o.NativeKey()}
+func (o APMEphemeralAuthRadiusAuthProfileClient) Ref() Ref[APMEphemeralAuthRadiusAuthProfileClient] {
+	return Ref[APMEphemeralAuthRadiusAuthProfileClient]{o.NativeKey()}
 }
 
 // APMEphemeralAuthSSHSecurityConfig is an object of the kind apm/ephemeral-auth/ssh-security-config.
@@ -2392,92 +2392,92 @@ func (APMOauthJwkConfig) Kind() string { return KindAPMOauthJwkConfig }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMOauthJwkConfig) Ref() Ref[APMOauthJwkConfig] { return Ref[APMOauthJwkConfig]{o.NativeKey()} }
 
-// APMOauthJwtConfig is an object of the kind apm/oauth/jwt-config.
+// APMOauthJWTConfig is an object of the kind apm/oauth/jwt-config.
 //
 // apm/oauth/jwt-config.
 //
 // Kind apm/oauth/jwt-config. Access: refer.
-type APMOauthJwtConfig struct{ node }
+type APMOauthJWTConfig struct{ node }
 
-// KindAPMOauthJwtConfig is the kind of [APMOauthJwtConfig], for a load.
-const KindAPMOauthJwtConfig = "apm/oauth/jwt-config"
+// KindAPMOauthJWTConfig is the kind of [APMOauthJWTConfig], for a load.
+const KindAPMOauthJWTConfig = "apm/oauth/jwt-config"
 
 // Kind returns apm/oauth/jwt-config.
-func (APMOauthJwtConfig) Kind() string { return KindAPMOauthJwtConfig }
+func (APMOauthJWTConfig) Kind() string { return KindAPMOauthJWTConfig }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMOauthJwtConfig) Ref() Ref[APMOauthJwtConfig] { return Ref[APMOauthJwtConfig]{o.NativeKey()} }
+func (o APMOauthJWTConfig) Ref() Ref[APMOauthJWTConfig] { return Ref[APMOauthJWTConfig]{o.NativeKey()} }
 
-// APMOauthJwtConfigAllowedKeys is an object of the kind apm/oauth/jwt-config/allowed-keys.
+// APMOauthJWTConfigAllowedKey is an object of the kind apm/oauth/jwt-config/allowed-keys.
 //
 // apm/oauth/jwt-config/allowed-keys.
 //
 // Kind apm/oauth/jwt-config/allowed-keys. Access: refer.
-type APMOauthJwtConfigAllowedKeys struct{ node }
+type APMOauthJWTConfigAllowedKey struct{ node }
 
-// KindAPMOauthJwtConfigAllowedKeys is the kind of [APMOauthJwtConfigAllowedKeys], for a load.
-const KindAPMOauthJwtConfigAllowedKeys = "apm/oauth/jwt-config/allowed-keys"
+// KindAPMOauthJWTConfigAllowedKey is the kind of [APMOauthJWTConfigAllowedKey], for a load.
+const KindAPMOauthJWTConfigAllowedKey = "apm/oauth/jwt-config/allowed-keys"
 
 // Kind returns apm/oauth/jwt-config/allowed-keys.
-func (APMOauthJwtConfigAllowedKeys) Kind() string { return KindAPMOauthJwtConfigAllowedKeys }
+func (APMOauthJWTConfigAllowedKey) Kind() string { return KindAPMOauthJWTConfigAllowedKey }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMOauthJwtConfigAllowedKeys) Ref() Ref[APMOauthJwtConfigAllowedKeys] {
-	return Ref[APMOauthJwtConfigAllowedKeys]{o.NativeKey()}
+func (o APMOauthJWTConfigAllowedKey) Ref() Ref[APMOauthJWTConfigAllowedKey] {
+	return Ref[APMOauthJWTConfigAllowedKey]{o.NativeKey()}
 }
 
-// APMOauthJwtConfigBlockedKeys is an object of the kind apm/oauth/jwt-config/blocked-keys.
+// APMOauthJWTConfigBlockedKey is an object of the kind apm/oauth/jwt-config/blocked-keys.
 //
 // apm/oauth/jwt-config/blocked-keys.
 //
 // Kind apm/oauth/jwt-config/blocked-keys. Access: refer.
-type APMOauthJwtConfigBlockedKeys struct{ node }
+type APMOauthJWTConfigBlockedKey struct{ node }
 
-// KindAPMOauthJwtConfigBlockedKeys is the kind of [APMOauthJwtConfigBlockedKeys], for a load.
-const KindAPMOauthJwtConfigBlockedKeys = "apm/oauth/jwt-config/blocked-keys"
+// KindAPMOauthJWTConfigBlockedKey is the kind of [APMOauthJWTConfigBlockedKey], for a load.
+const KindAPMOauthJWTConfigBlockedKey = "apm/oauth/jwt-config/blocked-keys"
 
 // Kind returns apm/oauth/jwt-config/blocked-keys.
-func (APMOauthJwtConfigBlockedKeys) Kind() string { return KindAPMOauthJwtConfigBlockedKeys }
+func (APMOauthJWTConfigBlockedKey) Kind() string { return KindAPMOauthJWTConfigBlockedKey }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMOauthJwtConfigBlockedKeys) Ref() Ref[APMOauthJwtConfigBlockedKeys] {
-	return Ref[APMOauthJwtConfigBlockedKeys]{o.NativeKey()}
+func (o APMOauthJWTConfigBlockedKey) Ref() Ref[APMOauthJWTConfigBlockedKey] {
+	return Ref[APMOauthJWTConfigBlockedKey]{o.NativeKey()}
 }
 
-// APMOauthJwtProviderList is an object of the kind apm/oauth/jwt-provider-list.
+// APMOauthJWTProviderList is an object of the kind apm/oauth/jwt-provider-list.
 //
 // apm/oauth/jwt-provider-list.
 //
 // Kind apm/oauth/jwt-provider-list. Access: refer.
-type APMOauthJwtProviderList struct{ node }
+type APMOauthJWTProviderList struct{ node }
 
-// KindAPMOauthJwtProviderList is the kind of [APMOauthJwtProviderList], for a load.
-const KindAPMOauthJwtProviderList = "apm/oauth/jwt-provider-list"
+// KindAPMOauthJWTProviderList is the kind of [APMOauthJWTProviderList], for a load.
+const KindAPMOauthJWTProviderList = "apm/oauth/jwt-provider-list"
 
 // Kind returns apm/oauth/jwt-provider-list.
-func (APMOauthJwtProviderList) Kind() string { return KindAPMOauthJwtProviderList }
+func (APMOauthJWTProviderList) Kind() string { return KindAPMOauthJWTProviderList }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMOauthJwtProviderList) Ref() Ref[APMOauthJwtProviderList] {
-	return Ref[APMOauthJwtProviderList]{o.NativeKey()}
+func (o APMOauthJWTProviderList) Ref() Ref[APMOauthJWTProviderList] {
+	return Ref[APMOauthJWTProviderList]{o.NativeKey()}
 }
 
-// APMOauthJwtProviderListProviders is an object of the kind apm/oauth/jwt-provider-list/providers.
+// APMOauthJWTProviderListProvider is an object of the kind apm/oauth/jwt-provider-list/providers.
 //
 // apm/oauth/jwt-provider-list/providers.
 //
 // Kind apm/oauth/jwt-provider-list/providers. Access: refer.
-type APMOauthJwtProviderListProviders struct{ node }
+type APMOauthJWTProviderListProvider struct{ node }
 
-// KindAPMOauthJwtProviderListProviders is the kind of [APMOauthJwtProviderListProviders], for a load.
-const KindAPMOauthJwtProviderListProviders = "apm/oauth/jwt-provider-list/providers"
+// KindAPMOauthJWTProviderListProvider is the kind of [APMOauthJWTProviderListProvider], for a load.
+const KindAPMOauthJWTProviderListProvider = "apm/oauth/jwt-provider-list/providers"
 
 // Kind returns apm/oauth/jwt-provider-list/providers.
-func (APMOauthJwtProviderListProviders) Kind() string { return KindAPMOauthJwtProviderListProviders }
+func (APMOauthJWTProviderListProvider) Kind() string { return KindAPMOauthJWTProviderListProvider }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMOauthJwtProviderListProviders) Ref() Ref[APMOauthJwtProviderListProviders] {
-	return Ref[APMOauthJwtProviderListProviders]{o.NativeKey()}
+func (o APMOauthJWTProviderListProvider) Ref() Ref[APMOauthJWTProviderListProvider] {
+	return Ref[APMOauthJWTProviderListProvider]{o.NativeKey()}
 }
 
 // APMOauthOauthClaim is an object of the kind apm/oauth/oauth-claim.
@@ -2630,82 +2630,82 @@ func (o APMOauthOauthClientApp) Scopes() Links[APMOauthOauthScope] {
 	return linksOf[APMOauthOauthScope](o.node, "scopes", "")
 }
 
-// APMOauthOauthClientAppIDTokenClaims is an object of the kind apm/oauth/oauth-client-app/id-token-claims.
+// APMOauthOauthClientAppIDTokenClaim is an object of the kind apm/oauth/oauth-client-app/id-token-claims.
 //
 // apm/oauth/oauth-client-app/id-token-claims.
 //
 // Kind apm/oauth/oauth-client-app/id-token-claims. Access: refer.
-type APMOauthOauthClientAppIDTokenClaims struct{ node }
+type APMOauthOauthClientAppIDTokenClaim struct{ node }
 
-// KindAPMOauthOauthClientAppIDTokenClaims is the kind of [APMOauthOauthClientAppIDTokenClaims], for a load.
-const KindAPMOauthOauthClientAppIDTokenClaims = "apm/oauth/oauth-client-app/id-token-claims"
+// KindAPMOauthOauthClientAppIDTokenClaim is the kind of [APMOauthOauthClientAppIDTokenClaim], for a load.
+const KindAPMOauthOauthClientAppIDTokenClaim = "apm/oauth/oauth-client-app/id-token-claims"
 
 // Kind returns apm/oauth/oauth-client-app/id-token-claims.
-func (APMOauthOauthClientAppIDTokenClaims) Kind() string {
-	return KindAPMOauthOauthClientAppIDTokenClaims
+func (APMOauthOauthClientAppIDTokenClaim) Kind() string {
+	return KindAPMOauthOauthClientAppIDTokenClaim
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMOauthOauthClientAppIDTokenClaims) Ref() Ref[APMOauthOauthClientAppIDTokenClaims] {
-	return Ref[APMOauthOauthClientAppIDTokenClaims]{o.NativeKey()}
+func (o APMOauthOauthClientAppIDTokenClaim) Ref() Ref[APMOauthOauthClientAppIDTokenClaim] {
+	return Ref[APMOauthOauthClientAppIDTokenClaim]{o.NativeKey()}
 }
 
-// APMOauthOauthClientAppJwtAccessTokenClaims is an object of the kind apm/oauth/oauth-client-app/jwt-access-token-claims.
+// APMOauthOauthClientAppJWTAccessTokenClaim is an object of the kind apm/oauth/oauth-client-app/jwt-access-token-claims.
 //
 // apm/oauth/oauth-client-app/jwt-access-token-claims.
 //
 // Kind apm/oauth/oauth-client-app/jwt-access-token-claims. Access: refer.
-type APMOauthOauthClientAppJwtAccessTokenClaims struct{ node }
+type APMOauthOauthClientAppJWTAccessTokenClaim struct{ node }
 
-// KindAPMOauthOauthClientAppJwtAccessTokenClaims is the kind of [APMOauthOauthClientAppJwtAccessTokenClaims], for a load.
-const KindAPMOauthOauthClientAppJwtAccessTokenClaims = "apm/oauth/oauth-client-app/jwt-access-token-claims"
+// KindAPMOauthOauthClientAppJWTAccessTokenClaim is the kind of [APMOauthOauthClientAppJWTAccessTokenClaim], for a load.
+const KindAPMOauthOauthClientAppJWTAccessTokenClaim = "apm/oauth/oauth-client-app/jwt-access-token-claims"
 
 // Kind returns apm/oauth/oauth-client-app/jwt-access-token-claims.
-func (APMOauthOauthClientAppJwtAccessTokenClaims) Kind() string {
-	return KindAPMOauthOauthClientAppJwtAccessTokenClaims
+func (APMOauthOauthClientAppJWTAccessTokenClaim) Kind() string {
+	return KindAPMOauthOauthClientAppJWTAccessTokenClaim
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMOauthOauthClientAppJwtAccessTokenClaims) Ref() Ref[APMOauthOauthClientAppJwtAccessTokenClaims] {
-	return Ref[APMOauthOauthClientAppJwtAccessTokenClaims]{o.NativeKey()}
+func (o APMOauthOauthClientAppJWTAccessTokenClaim) Ref() Ref[APMOauthOauthClientAppJWTAccessTokenClaim] {
+	return Ref[APMOauthOauthClientAppJWTAccessTokenClaim]{o.NativeKey()}
 }
 
-// APMOauthOauthClientAppScopes is an object of the kind apm/oauth/oauth-client-app/scopes.
+// APMOauthOauthClientAppScope is an object of the kind apm/oauth/oauth-client-app/scopes.
 //
 // apm/oauth/oauth-client-app/scopes.
 //
 // Kind apm/oauth/oauth-client-app/scopes. Access: refer.
-type APMOauthOauthClientAppScopes struct{ node }
+type APMOauthOauthClientAppScope struct{ node }
 
-// KindAPMOauthOauthClientAppScopes is the kind of [APMOauthOauthClientAppScopes], for a load.
-const KindAPMOauthOauthClientAppScopes = "apm/oauth/oauth-client-app/scopes"
+// KindAPMOauthOauthClientAppScope is the kind of [APMOauthOauthClientAppScope], for a load.
+const KindAPMOauthOauthClientAppScope = "apm/oauth/oauth-client-app/scopes"
 
 // Kind returns apm/oauth/oauth-client-app/scopes.
-func (APMOauthOauthClientAppScopes) Kind() string { return KindAPMOauthOauthClientAppScopes }
+func (APMOauthOauthClientAppScope) Kind() string { return KindAPMOauthOauthClientAppScope }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMOauthOauthClientAppScopes) Ref() Ref[APMOauthOauthClientAppScopes] {
-	return Ref[APMOauthOauthClientAppScopes]{o.NativeKey()}
+func (o APMOauthOauthClientAppScope) Ref() Ref[APMOauthOauthClientAppScope] {
+	return Ref[APMOauthOauthClientAppScope]{o.NativeKey()}
 }
 
-// APMOauthOauthClientAppUserinfoClaims is an object of the kind apm/oauth/oauth-client-app/userinfo-claims.
+// APMOauthOauthClientAppUserinfoClaim is an object of the kind apm/oauth/oauth-client-app/userinfo-claims.
 //
 // apm/oauth/oauth-client-app/userinfo-claims.
 //
 // Kind apm/oauth/oauth-client-app/userinfo-claims. Access: refer.
-type APMOauthOauthClientAppUserinfoClaims struct{ node }
+type APMOauthOauthClientAppUserinfoClaim struct{ node }
 
-// KindAPMOauthOauthClientAppUserinfoClaims is the kind of [APMOauthOauthClientAppUserinfoClaims], for a load.
-const KindAPMOauthOauthClientAppUserinfoClaims = "apm/oauth/oauth-client-app/userinfo-claims"
+// KindAPMOauthOauthClientAppUserinfoClaim is the kind of [APMOauthOauthClientAppUserinfoClaim], for a load.
+const KindAPMOauthOauthClientAppUserinfoClaim = "apm/oauth/oauth-client-app/userinfo-claims"
 
 // Kind returns apm/oauth/oauth-client-app/userinfo-claims.
-func (APMOauthOauthClientAppUserinfoClaims) Kind() string {
-	return KindAPMOauthOauthClientAppUserinfoClaims
+func (APMOauthOauthClientAppUserinfoClaim) Kind() string {
+	return KindAPMOauthOauthClientAppUserinfoClaim
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMOauthOauthClientAppUserinfoClaims) Ref() Ref[APMOauthOauthClientAppUserinfoClaims] {
-	return Ref[APMOauthOauthClientAppUserinfoClaims]{o.NativeKey()}
+func (o APMOauthOauthClientAppUserinfoClaim) Ref() Ref[APMOauthOauthClientAppUserinfoClaim] {
+	return Ref[APMOauthOauthClientAppUserinfoClaim]{o.NativeKey()}
 }
 
 // APMOauthOauthResourceServer is an object of the kind apm/oauth/oauth-resource-server.
@@ -3083,858 +3083,858 @@ func (e APMPolicyAccessPolicyEdit) ClearType() APMPolicyAccessPolicyEdit {
 	return e
 }
 
-// APMPolicyAgentAaaActiveDirectory is an object of the kind apm/policy/agent/aaa-active-directory.
+// APMPolicyAgentAAAActiveDirectory is an object of the kind apm/policy/agent/aaa-active-directory.
 //
 // apm/policy/agent/aaa-active-directory.
 //
 // Kind apm/policy/agent/aaa-active-directory. Access: read.
-type APMPolicyAgentAaaActiveDirectory struct{ node }
+type APMPolicyAgentAAAActiveDirectory struct{ node }
 
-// KindAPMPolicyAgentAaaActiveDirectory is the kind of [APMPolicyAgentAaaActiveDirectory], for a load.
-const KindAPMPolicyAgentAaaActiveDirectory = "apm/policy/agent/aaa-active-directory"
+// KindAPMPolicyAgentAAAActiveDirectory is the kind of [APMPolicyAgentAAAActiveDirectory], for a load.
+const KindAPMPolicyAgentAAAActiveDirectory = "apm/policy/agent/aaa-active-directory"
 
 // Kind returns apm/policy/agent/aaa-active-directory.
-func (APMPolicyAgentAaaActiveDirectory) Kind() string { return KindAPMPolicyAgentAaaActiveDirectory }
+func (APMPolicyAgentAAAActiveDirectory) Kind() string { return KindAPMPolicyAgentAAAActiveDirectory }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaActiveDirectory) Ref() Ref[APMPolicyAgentAaaActiveDirectory] {
-	return Ref[APMPolicyAgentAaaActiveDirectory]{o.NativeKey()}
+func (o APMPolicyAgentAAAActiveDirectory) Ref() Ref[APMPolicyAgentAAAActiveDirectory] {
+	return Ref[APMPolicyAgentAAAActiveDirectory]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaActiveDirectory) AppService() (string, error) {
+func (o APMPolicyAgentAAAActiveDirectory) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // AuthMaxLogonAttempt returns auth-max-logon-attempt. auth-max-logon-attempt. Default: 3.
-func (o APMPolicyAgentAaaActiveDirectory) AuthMaxLogonAttempt() (int64, error) {
+func (o APMPolicyAgentAAAActiveDirectory) AuthMaxLogonAttempt() (int64, error) {
 	return integer(o.node, "auth-max-logon-attempt")
 }
 
 // FetchNestedGroups returns fetch-nested-groups. fetch-nested-groups. Default: false.
-func (o APMPolicyAgentAaaActiveDirectory) FetchNestedGroups() (string, error) {
+func (o APMPolicyAgentAAAActiveDirectory) FetchNestedGroups() (string, error) {
 	return text(o.node, "fetch-nested-groups")
 }
 
 // FetchPrimaryGroup returns fetch-primary-group. fetch-primary-group. Default: false.
-func (o APMPolicyAgentAaaActiveDirectory) FetchPrimaryGroup() (string, error) {
+func (o APMPolicyAgentAAAActiveDirectory) FetchPrimaryGroup() (string, error) {
 	return text(o.node, "fetch-primary-group")
 }
 
 // Hints returns hints. hints. Default: false.
-func (o APMPolicyAgentAaaActiveDirectory) Hints() (string, error) { return text(o.node, "hints") }
+func (o APMPolicyAgentAAAActiveDirectory) Hints() (string, error) { return text(o.node, "hints") }
 
 // MaxPwdResetAttempt returns max-pwd-reset-attempt. max-pwd-reset-attempt. Default: 3.
-func (o APMPolicyAgentAaaActiveDirectory) MaxPwdResetAttempt() (int64, error) {
+func (o APMPolicyAgentAAAActiveDirectory) MaxPwdResetAttempt() (int64, error) {
 	return integer(o.node, "max-pwd-reset-attempt")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaActiveDirectory) TmPartition() (string, error) {
+func (o APMPolicyAgentAAAActiveDirectory) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
 // PwdComplexityCheck returns pwd-complexity-check. pwd-complexity-check. Default: false.
-func (o APMPolicyAgentAaaActiveDirectory) PwdComplexityCheck() (string, error) {
+func (o APMPolicyAgentAAAActiveDirectory) PwdComplexityCheck() (string, error) {
 	return text(o.node, "pwd-complexity-check")
 }
 
 // PwdExpiryWarnDays returns pwd-expiry-warn-days. pwd-expiry-warn-days. Default: 0.
-func (o APMPolicyAgentAaaActiveDirectory) PwdExpiryWarnDays() (int64, error) {
+func (o APMPolicyAgentAAAActiveDirectory) PwdExpiryWarnDays() (int64, error) {
 	return integer(o.node, "pwd-expiry-warn-days")
 }
 
 // QueryAttrname returns query-attrname. query-attrname.
-func (o APMPolicyAgentAaaActiveDirectory) QueryAttrname() (string, error) {
+func (o APMPolicyAgentAAAActiveDirectory) QueryAttrname() (string, error) {
 	return text(o.node, "query-attrname")
 }
 
 // QueryFilter returns query-filter. query-filter.
-func (o APMPolicyAgentAaaActiveDirectory) QueryFilter() (string, error) {
+func (o APMPolicyAgentAAAActiveDirectory) QueryFilter() (string, error) {
 	return text(o.node, "query-filter")
 }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaActiveDirectory) Server() (string, error) { return text(o.node, "server") }
+func (o APMPolicyAgentAAAActiveDirectory) Server() (string, error) { return text(o.node, "server") }
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentAaaActiveDirectory) ShowExtendedError() (string, error) {
+func (o APMPolicyAgentAAAActiveDirectory) ShowExtendedError() (string, error) {
 	return text(o.node, "show-extended-error")
 }
 
 // TrustedDomains returns trusted-domains. trusted-domains.
-func (o APMPolicyAgentAaaActiveDirectory) TrustedDomains() (string, error) {
+func (o APMPolicyAgentAAAActiveDirectory) TrustedDomains() (string, error) {
 	return text(o.node, "trusted-domains")
 }
 
 // Type returns type. type. Default: last.
-func (o APMPolicyAgentAaaActiveDirectory) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentAAAActiveDirectory) Type() (string, error) { return text(o.node, "type") }
 
 // Upn returns upn. upn. Default: false.
-func (o APMPolicyAgentAaaActiveDirectory) Upn() (string, error) { return text(o.node, "upn") }
+func (o APMPolicyAgentAAAActiveDirectory) Upn() (string, error) { return text(o.node, "upn") }
 
-// APMPolicyAgentAaaClientCert is an object of the kind apm/policy/agent/aaa-client-cert.
+// APMPolicyAgentAAAClientCert is an object of the kind apm/policy/agent/aaa-client-cert.
 //
 // apm/policy/agent/aaa-client-cert.
 //
 // Kind apm/policy/agent/aaa-client-cert. Access: read.
-type APMPolicyAgentAaaClientCert struct{ node }
+type APMPolicyAgentAAAClientCert struct{ node }
 
-// KindAPMPolicyAgentAaaClientCert is the kind of [APMPolicyAgentAaaClientCert], for a load.
-const KindAPMPolicyAgentAaaClientCert = "apm/policy/agent/aaa-client-cert"
+// KindAPMPolicyAgentAAAClientCert is the kind of [APMPolicyAgentAAAClientCert], for a load.
+const KindAPMPolicyAgentAAAClientCert = "apm/policy/agent/aaa-client-cert"
 
 // Kind returns apm/policy/agent/aaa-client-cert.
-func (APMPolicyAgentAaaClientCert) Kind() string { return KindAPMPolicyAgentAaaClientCert }
+func (APMPolicyAgentAAAClientCert) Kind() string { return KindAPMPolicyAgentAAAClientCert }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaClientCert) Ref() Ref[APMPolicyAgentAaaClientCert] {
-	return Ref[APMPolicyAgentAaaClientCert]{o.NativeKey()}
+func (o APMPolicyAgentAAAClientCert) Ref() Ref[APMPolicyAgentAAAClientCert] {
+	return Ref[APMPolicyAgentAAAClientCert]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaClientCert) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAAClientCert) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Mode returns mode. mode. Default: request.
-func (o APMPolicyAgentAaaClientCert) Mode() (string, error) { return text(o.node, "mode") }
+func (o APMPolicyAgentAAAClientCert) Mode() (string, error) { return text(o.node, "mode") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaClientCert) TmPartition() (string, error) {
+func (o APMPolicyAgentAAAClientCert) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
-// APMPolicyAgentAaaCrldp is an object of the kind apm/policy/agent/aaa-crldp.
+// APMPolicyAgentAAACrldp is an object of the kind apm/policy/agent/aaa-crldp.
 //
 // apm/policy/agent/aaa-crldp.
 //
 // Kind apm/policy/agent/aaa-crldp. Access: read.
-type APMPolicyAgentAaaCrldp struct{ node }
+type APMPolicyAgentAAACrldp struct{ node }
 
-// KindAPMPolicyAgentAaaCrldp is the kind of [APMPolicyAgentAaaCrldp], for a load.
-const KindAPMPolicyAgentAaaCrldp = "apm/policy/agent/aaa-crldp"
+// KindAPMPolicyAgentAAACrldp is the kind of [APMPolicyAgentAAACrldp], for a load.
+const KindAPMPolicyAgentAAACrldp = "apm/policy/agent/aaa-crldp"
 
 // Kind returns apm/policy/agent/aaa-crldp.
-func (APMPolicyAgentAaaCrldp) Kind() string { return KindAPMPolicyAgentAaaCrldp }
+func (APMPolicyAgentAAACrldp) Kind() string { return KindAPMPolicyAgentAAACrldp }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaCrldp) Ref() Ref[APMPolicyAgentAaaCrldp] {
-	return Ref[APMPolicyAgentAaaCrldp]{o.NativeKey()}
+func (o APMPolicyAgentAAACrldp) Ref() Ref[APMPolicyAgentAAACrldp] {
+	return Ref[APMPolicyAgentAAACrldp]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaCrldp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAACrldp) AppService() (string, error) { return text(o.node, "app-service") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaCrldp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAACrldp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaCrldp) Server() (string, error) { return text(o.node, "server") }
+func (o APMPolicyAgentAAACrldp) Server() (string, error) { return text(o.node, "server") }
 
-// APMPolicyAgentAaaF5MfaDeviceRegistration is an object of the kind apm/policy/agent/aaa-f5-mfa-device-registration.
+// APMPolicyAgentAAAF5MfaDeviceRegistration is an object of the kind apm/policy/agent/aaa-f5-mfa-device-registration.
 //
 // apm/policy/agent/aaa-f5-mfa-device-registration.
 //
 // Kind apm/policy/agent/aaa-f5-mfa-device-registration. Access: refer.
-type APMPolicyAgentAaaF5MfaDeviceRegistration struct{ node }
+type APMPolicyAgentAAAF5MfaDeviceRegistration struct{ node }
 
-// KindAPMPolicyAgentAaaF5MfaDeviceRegistration is the kind of [APMPolicyAgentAaaF5MfaDeviceRegistration], for a load.
-const KindAPMPolicyAgentAaaF5MfaDeviceRegistration = "apm/policy/agent/aaa-f5-mfa-device-registration"
+// KindAPMPolicyAgentAAAF5MfaDeviceRegistration is the kind of [APMPolicyAgentAAAF5MfaDeviceRegistration], for a load.
+const KindAPMPolicyAgentAAAF5MfaDeviceRegistration = "apm/policy/agent/aaa-f5-mfa-device-registration"
 
 // Kind returns apm/policy/agent/aaa-f5-mfa-device-registration.
-func (APMPolicyAgentAaaF5MfaDeviceRegistration) Kind() string {
-	return KindAPMPolicyAgentAaaF5MfaDeviceRegistration
+func (APMPolicyAgentAAAF5MfaDeviceRegistration) Kind() string {
+	return KindAPMPolicyAgentAAAF5MfaDeviceRegistration
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaF5MfaDeviceRegistration) Ref() Ref[APMPolicyAgentAaaF5MfaDeviceRegistration] {
-	return Ref[APMPolicyAgentAaaF5MfaDeviceRegistration]{o.NativeKey()}
+func (o APMPolicyAgentAAAF5MfaDeviceRegistration) Ref() Ref[APMPolicyAgentAAAF5MfaDeviceRegistration] {
+	return Ref[APMPolicyAgentAAAF5MfaDeviceRegistration]{o.NativeKey()}
 }
 
-// APMPolicyAgentAaaF5MfaUserVerification is an object of the kind apm/policy/agent/aaa-f5-mfa-user-verification.
+// APMPolicyAgentAAAF5MfaUserVerification is an object of the kind apm/policy/agent/aaa-f5-mfa-user-verification.
 //
 // apm/policy/agent/aaa-f5-mfa-user-verification.
 //
 // Kind apm/policy/agent/aaa-f5-mfa-user-verification. Access: refer.
-type APMPolicyAgentAaaF5MfaUserVerification struct{ node }
+type APMPolicyAgentAAAF5MfaUserVerification struct{ node }
 
-// KindAPMPolicyAgentAaaF5MfaUserVerification is the kind of [APMPolicyAgentAaaF5MfaUserVerification], for a load.
-const KindAPMPolicyAgentAaaF5MfaUserVerification = "apm/policy/agent/aaa-f5-mfa-user-verification"
+// KindAPMPolicyAgentAAAF5MfaUserVerification is the kind of [APMPolicyAgentAAAF5MfaUserVerification], for a load.
+const KindAPMPolicyAgentAAAF5MfaUserVerification = "apm/policy/agent/aaa-f5-mfa-user-verification"
 
 // Kind returns apm/policy/agent/aaa-f5-mfa-user-verification.
-func (APMPolicyAgentAaaF5MfaUserVerification) Kind() string {
-	return KindAPMPolicyAgentAaaF5MfaUserVerification
+func (APMPolicyAgentAAAF5MfaUserVerification) Kind() string {
+	return KindAPMPolicyAgentAAAF5MfaUserVerification
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaF5MfaUserVerification) Ref() Ref[APMPolicyAgentAaaF5MfaUserVerification] {
-	return Ref[APMPolicyAgentAaaF5MfaUserVerification]{o.NativeKey()}
+func (o APMPolicyAgentAAAF5MfaUserVerification) Ref() Ref[APMPolicyAgentAAAF5MfaUserVerification] {
+	return Ref[APMPolicyAgentAAAF5MfaUserVerification]{o.NativeKey()}
 }
 
-// APMPolicyAgentAaaHTTP is an object of the kind apm/policy/agent/aaa-http.
+// APMPolicyAgentAAAHTTP is an object of the kind apm/policy/agent/aaa-http.
 //
 // apm/policy/agent/aaa-http.
 //
 // Kind apm/policy/agent/aaa-http. Access: read.
-type APMPolicyAgentAaaHTTP struct{ node }
+type APMPolicyAgentAAAHTTP struct{ node }
 
-// KindAPMPolicyAgentAaaHTTP is the kind of [APMPolicyAgentAaaHTTP], for a load.
-const KindAPMPolicyAgentAaaHTTP = "apm/policy/agent/aaa-http"
+// KindAPMPolicyAgentAAAHTTP is the kind of [APMPolicyAgentAAAHTTP], for a load.
+const KindAPMPolicyAgentAAAHTTP = "apm/policy/agent/aaa-http"
 
 // Kind returns apm/policy/agent/aaa-http.
-func (APMPolicyAgentAaaHTTP) Kind() string { return KindAPMPolicyAgentAaaHTTP }
+func (APMPolicyAgentAAAHTTP) Kind() string { return KindAPMPolicyAgentAAAHTTP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaHTTP) Ref() Ref[APMPolicyAgentAaaHTTP] {
-	return Ref[APMPolicyAgentAaaHTTP]{o.NativeKey()}
+func (o APMPolicyAgentAAAHTTP) Ref() Ref[APMPolicyAgentAAAHTTP] {
+	return Ref[APMPolicyAgentAAAHTTP]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaHTTP) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAAHTTP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
-func (o APMPolicyAgentAaaHTTP) MaxLogonAttempt() (int64, error) {
+func (o APMPolicyAgentAAAHTTP) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaHTTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAAHTTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaHTTP) Server() (string, error) { return text(o.node, "server") }
+func (o APMPolicyAgentAAAHTTP) Server() (string, error) { return text(o.node, "server") }
 
-// APMPolicyAgentAaaIdentity is an object of the kind apm/policy/agent/aaa-identity.
+// APMPolicyAgentAAAIdentity is an object of the kind apm/policy/agent/aaa-identity.
 //
 // apm/policy/agent/aaa-identity.
 //
 // Kind apm/policy/agent/aaa-identity. Access: read.
-type APMPolicyAgentAaaIdentity struct{ node }
+type APMPolicyAgentAAAIdentity struct{ node }
 
-// KindAPMPolicyAgentAaaIdentity is the kind of [APMPolicyAgentAaaIdentity], for a load.
-const KindAPMPolicyAgentAaaIdentity = "apm/policy/agent/aaa-identity"
+// KindAPMPolicyAgentAAAIdentity is the kind of [APMPolicyAgentAAAIdentity], for a load.
+const KindAPMPolicyAgentAAAIdentity = "apm/policy/agent/aaa-identity"
 
 // Kind returns apm/policy/agent/aaa-identity.
-func (APMPolicyAgentAaaIdentity) Kind() string { return KindAPMPolicyAgentAaaIdentity }
+func (APMPolicyAgentAAAIdentity) Kind() string { return KindAPMPolicyAgentAAAIdentity }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaIdentity) Ref() Ref[APMPolicyAgentAaaIdentity] {
-	return Ref[APMPolicyAgentAaaIdentity]{o.NativeKey()}
+func (o APMPolicyAgentAAAIdentity) Ref() Ref[APMPolicyAgentAAAIdentity] {
+	return Ref[APMPolicyAgentAAAIdentity]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaIdentity) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAAIdentity) AppService() (string, error) { return text(o.node, "app-service") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaIdentity) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAAIdentity) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// APMPolicyAgentAaaLdap is an object of the kind apm/policy/agent/aaa-ldap.
+// APMPolicyAgentAAALDAP is an object of the kind apm/policy/agent/aaa-ldap.
 //
 // apm/policy/agent/aaa-ldap.
 //
 // Kind apm/policy/agent/aaa-ldap. Access: read.
-type APMPolicyAgentAaaLdap struct{ node }
+type APMPolicyAgentAAALDAP struct{ node }
 
-// KindAPMPolicyAgentAaaLdap is the kind of [APMPolicyAgentAaaLdap], for a load.
-const KindAPMPolicyAgentAaaLdap = "apm/policy/agent/aaa-ldap"
+// KindAPMPolicyAgentAAALDAP is the kind of [APMPolicyAgentAAALDAP], for a load.
+const KindAPMPolicyAgentAAALDAP = "apm/policy/agent/aaa-ldap"
 
 // Kind returns apm/policy/agent/aaa-ldap.
-func (APMPolicyAgentAaaLdap) Kind() string { return KindAPMPolicyAgentAaaLdap }
+func (APMPolicyAgentAAALDAP) Kind() string { return KindAPMPolicyAgentAAALDAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaLdap) Ref() Ref[APMPolicyAgentAaaLdap] {
-	return Ref[APMPolicyAgentAaaLdap]{o.NativeKey()}
+func (o APMPolicyAgentAAALDAP) Ref() Ref[APMPolicyAgentAAALDAP] {
+	return Ref[APMPolicyAgentAAALDAP]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaLdap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAALDAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // AttrName returns attr-name. attr-name.
-func (o APMPolicyAgentAaaLdap) AttrName() (string, error) { return text(o.node, "attr-name") }
+func (o APMPolicyAgentAAALDAP) AttrName() (string, error) { return text(o.node, "attr-name") }
 
 // Filter returns filter. filter.
-func (o APMPolicyAgentAaaLdap) Filter() (string, error) { return text(o.node, "filter") }
+func (o APMPolicyAgentAAALDAP) Filter() (string, error) { return text(o.node, "filter") }
 
 // GroupMemberScope returns group-member-scope. group-member-scope. Default: none.
-func (o APMPolicyAgentAaaLdap) GroupMemberScope() (string, error) {
+func (o APMPolicyAgentAAALDAP) GroupMemberScope() (string, error) {
 	return text(o.node, "group-member-scope")
 }
 
 // GroupMembershipScope returns group-membership-scope. group-membership-scope. Default: none.
-func (o APMPolicyAgentAaaLdap) GroupMembershipScope() (string, error) {
+func (o APMPolicyAgentAAALDAP) GroupMembershipScope() (string, error) {
 	return text(o.node, "group-membership-scope")
 }
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
-func (o APMPolicyAgentAaaLdap) MaxLogonAttempt() (int64, error) {
+func (o APMPolicyAgentAAALDAP) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
 // MaxPwdResetAttempt returns max-pwd-reset-attempt. max-pwd-reset-attempt. Default: 3.
-func (o APMPolicyAgentAaaLdap) MaxPwdResetAttempt() (int64, error) {
+func (o APMPolicyAgentAAALDAP) MaxPwdResetAttempt() (int64, error) {
 	return integer(o.node, "max-pwd-reset-attempt")
 }
 
 // ModifyType returns modify-type. modify-type. Default: add.
-func (o APMPolicyAgentAaaLdap) ModifyType() (string, error) { return text(o.node, "modify-type") }
+func (o APMPolicyAgentAAALDAP) ModifyType() (string, error) { return text(o.node, "modify-type") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaLdap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAALDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // PwdComplexityCheck returns pwd-complexity-check. pwd-complexity-check. Default: false.
-func (o APMPolicyAgentAaaLdap) PwdComplexityCheck() (string, error) {
+func (o APMPolicyAgentAAALDAP) PwdComplexityCheck() (string, error) {
 	return text(o.node, "pwd-complexity-check")
 }
 
 // SearchDn returns search-dn. search-dn.
-func (o APMPolicyAgentAaaLdap) SearchDn() (string, error) { return text(o.node, "search-dn") }
+func (o APMPolicyAgentAAALDAP) SearchDn() (string, error) { return text(o.node, "search-dn") }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaLdap) Server() (string, error) { return text(o.node, "server") }
+func (o APMPolicyAgentAAALDAP) Server() (string, error) { return text(o.node, "server") }
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentAaaLdap) ShowExtendedError() (string, error) {
+func (o APMPolicyAgentAAALDAP) ShowExtendedError() (string, error) {
 	return text(o.node, "show-extended-error")
 }
 
 // Type returns type. type. Default: last.
-func (o APMPolicyAgentAaaLdap) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentAAALDAP) Type() (string, error) { return text(o.node, "type") }
 
 // UserDn returns user-dn. user-dn.
-func (o APMPolicyAgentAaaLdap) UserDn() (string, error) { return text(o.node, "user-dn") }
+func (o APMPolicyAgentAAALDAP) UserDn() (string, error) { return text(o.node, "user-dn") }
 
-// APMPolicyAgentAaaLocaldb is an object of the kind apm/policy/agent/aaa-localdb.
+// APMPolicyAgentAAALocaldb is an object of the kind apm/policy/agent/aaa-localdb.
 //
 // apm/policy/agent/aaa-localdb.
 //
 // Kind apm/policy/agent/aaa-localdb. Access: read.
-type APMPolicyAgentAaaLocaldb struct{ node }
+type APMPolicyAgentAAALocaldb struct{ node }
 
-// KindAPMPolicyAgentAaaLocaldb is the kind of [APMPolicyAgentAaaLocaldb], for a load.
-const KindAPMPolicyAgentAaaLocaldb = "apm/policy/agent/aaa-localdb"
+// KindAPMPolicyAgentAAALocaldb is the kind of [APMPolicyAgentAAALocaldb], for a load.
+const KindAPMPolicyAgentAAALocaldb = "apm/policy/agent/aaa-localdb"
 
 // Kind returns apm/policy/agent/aaa-localdb.
-func (APMPolicyAgentAaaLocaldb) Kind() string { return KindAPMPolicyAgentAaaLocaldb }
+func (APMPolicyAgentAAALocaldb) Kind() string { return KindAPMPolicyAgentAAALocaldb }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaLocaldb) Ref() Ref[APMPolicyAgentAaaLocaldb] {
-	return Ref[APMPolicyAgentAaaLocaldb]{o.NativeKey()}
+func (o APMPolicyAgentAAALocaldb) Ref() Ref[APMPolicyAgentAAALocaldb] {
+	return Ref[APMPolicyAgentAAALocaldb]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaLocaldb) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAALocaldb) AppService() (string, error) { return text(o.node, "app-service") }
 
 // LocaldbInstance returns localdb-instance. localdb-instance.
-func (o APMPolicyAgentAaaLocaldb) LocaldbInstance() (string, error) {
+func (o APMPolicyAgentAAALocaldb) LocaldbInstance() (string, error) {
 	return text(o.node, "localdb-instance")
 }
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
-func (o APMPolicyAgentAaaLocaldb) MaxLogonAttempt() (int64, error) {
+func (o APMPolicyAgentAAALocaldb) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaLocaldb) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAALocaldb) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// APMPolicyAgentAaaMadm is an object of the kind apm/policy/agent/aaa-madm.
+// APMPolicyAgentAAAMadm is an object of the kind apm/policy/agent/aaa-madm.
 //
 // apm/policy/agent/aaa-madm.
 //
 // Kind apm/policy/agent/aaa-madm. Access: read.
-type APMPolicyAgentAaaMadm struct{ node }
+type APMPolicyAgentAAAMadm struct{ node }
 
-// KindAPMPolicyAgentAaaMadm is the kind of [APMPolicyAgentAaaMadm], for a load.
-const KindAPMPolicyAgentAaaMadm = "apm/policy/agent/aaa-madm"
+// KindAPMPolicyAgentAAAMadm is the kind of [APMPolicyAgentAAAMadm], for a load.
+const KindAPMPolicyAgentAAAMadm = "apm/policy/agent/aaa-madm"
 
 // Kind returns apm/policy/agent/aaa-madm.
-func (APMPolicyAgentAaaMadm) Kind() string { return KindAPMPolicyAgentAaaMadm }
+func (APMPolicyAgentAAAMadm) Kind() string { return KindAPMPolicyAgentAAAMadm }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaMadm) Ref() Ref[APMPolicyAgentAaaMadm] {
-	return Ref[APMPolicyAgentAaaMadm]{o.NativeKey()}
+func (o APMPolicyAgentAAAMadm) Ref() Ref[APMPolicyAgentAAAMadm] {
+	return Ref[APMPolicyAgentAAAMadm]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaMadm) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAAMadm) AppService() (string, error) { return text(o.node, "app-service") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaMadm) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAAMadm) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaMadm) Server() (string, error) { return text(o.node, "server") }
+func (o APMPolicyAgentAAAMadm) Server() (string, error) { return text(o.node, "server") }
 
-// APMPolicyAgentAaaManagedEndpointNotification is an object of the kind apm/policy/agent/aaa-managed-endpoint-notification.
+// APMPolicyAgentAAAManagedEndpointNotification is an object of the kind apm/policy/agent/aaa-managed-endpoint-notification.
 //
 // apm/policy/agent/aaa-managed-endpoint-notification.
 //
 // Kind apm/policy/agent/aaa-managed-endpoint-notification. Access: read.
-type APMPolicyAgentAaaManagedEndpointNotification struct{ node }
+type APMPolicyAgentAAAManagedEndpointNotification struct{ node }
 
-// KindAPMPolicyAgentAaaManagedEndpointNotification is the kind of [APMPolicyAgentAaaManagedEndpointNotification], for a load.
-const KindAPMPolicyAgentAaaManagedEndpointNotification = "apm/policy/agent/aaa-managed-endpoint-notification"
+// KindAPMPolicyAgentAAAManagedEndpointNotification is the kind of [APMPolicyAgentAAAManagedEndpointNotification], for a load.
+const KindAPMPolicyAgentAAAManagedEndpointNotification = "apm/policy/agent/aaa-managed-endpoint-notification"
 
 // Kind returns apm/policy/agent/aaa-managed-endpoint-notification.
-func (APMPolicyAgentAaaManagedEndpointNotification) Kind() string {
-	return KindAPMPolicyAgentAaaManagedEndpointNotification
+func (APMPolicyAgentAAAManagedEndpointNotification) Kind() string {
+	return KindAPMPolicyAgentAAAManagedEndpointNotification
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaManagedEndpointNotification) Ref() Ref[APMPolicyAgentAaaManagedEndpointNotification] {
-	return Ref[APMPolicyAgentAaaManagedEndpointNotification]{o.NativeKey()}
+func (o APMPolicyAgentAAAManagedEndpointNotification) Ref() Ref[APMPolicyAgentAAAManagedEndpointNotification] {
+	return Ref[APMPolicyAgentAAAManagedEndpointNotification]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaManagedEndpointNotification) AppService() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointNotification) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // Message returns message. message.
-func (o APMPolicyAgentAaaManagedEndpointNotification) Message() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointNotification) Message() (string, error) {
 	return text(o.node, "message")
 }
 
 // MessageTitle returns message-title. message-title. Default: Message.
-func (o APMPolicyAgentAaaManagedEndpointNotification) MessageTitle() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointNotification) MessageTitle() (string, error) {
 	return text(o.node, "message-title")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaManagedEndpointNotification) TmPartition() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointNotification) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaManagedEndpointNotification) Server() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointNotification) Server() (string, error) {
 	return text(o.node, "server")
 }
 
-// APMPolicyAgentAaaManagedEndpointQuery is an object of the kind apm/policy/agent/aaa-managed-endpoint-query.
+// APMPolicyAgentAAAManagedEndpointQuery is an object of the kind apm/policy/agent/aaa-managed-endpoint-query.
 //
 // apm/policy/agent/aaa-managed-endpoint-query.
 //
 // Kind apm/policy/agent/aaa-managed-endpoint-query. Access: read.
-type APMPolicyAgentAaaManagedEndpointQuery struct{ node }
+type APMPolicyAgentAAAManagedEndpointQuery struct{ node }
 
-// KindAPMPolicyAgentAaaManagedEndpointQuery is the kind of [APMPolicyAgentAaaManagedEndpointQuery], for a load.
-const KindAPMPolicyAgentAaaManagedEndpointQuery = "apm/policy/agent/aaa-managed-endpoint-query"
+// KindAPMPolicyAgentAAAManagedEndpointQuery is the kind of [APMPolicyAgentAAAManagedEndpointQuery], for a load.
+const KindAPMPolicyAgentAAAManagedEndpointQuery = "apm/policy/agent/aaa-managed-endpoint-query"
 
 // Kind returns apm/policy/agent/aaa-managed-endpoint-query.
-func (APMPolicyAgentAaaManagedEndpointQuery) Kind() string {
-	return KindAPMPolicyAgentAaaManagedEndpointQuery
+func (APMPolicyAgentAAAManagedEndpointQuery) Kind() string {
+	return KindAPMPolicyAgentAAAManagedEndpointQuery
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaManagedEndpointQuery) Ref() Ref[APMPolicyAgentAaaManagedEndpointQuery] {
-	return Ref[APMPolicyAgentAaaManagedEndpointQuery]{o.NativeKey()}
+func (o APMPolicyAgentAAAManagedEndpointQuery) Ref() Ref[APMPolicyAgentAAAManagedEndpointQuery] {
+	return Ref[APMPolicyAgentAAAManagedEndpointQuery]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaManagedEndpointQuery) AppService() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointQuery) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // AppsInfo returns apps-info. apps-info. Default: false.
-func (o APMPolicyAgentAaaManagedEndpointQuery) AppsInfo() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointQuery) AppsInfo() (string, error) {
 	return text(o.node, "apps-info")
 }
 
 // LocationInfo returns location-info. location-info. Default: false.
-func (o APMPolicyAgentAaaManagedEndpointQuery) LocationInfo() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointQuery) LocationInfo() (string, error) {
 	return text(o.node, "location-info")
 }
 
 // NetworkInfo returns network-info. network-info. Default: false.
-func (o APMPolicyAgentAaaManagedEndpointQuery) NetworkInfo() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointQuery) NetworkInfo() (string, error) {
 	return text(o.node, "network-info")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaManagedEndpointQuery) TmPartition() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointQuery) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
 // SecurityInfo returns security-info. security-info. Default: false.
-func (o APMPolicyAgentAaaManagedEndpointQuery) SecurityInfo() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointQuery) SecurityInfo() (string, error) {
 	return text(o.node, "security-info")
 }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaManagedEndpointQuery) Server() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointQuery) Server() (string, error) {
 	return text(o.node, "server")
 }
 
 // UserInfo returns user-info. user-info. Default: false.
-func (o APMPolicyAgentAaaManagedEndpointQuery) UserInfo() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointQuery) UserInfo() (string, error) {
 	return text(o.node, "user-info")
 }
 
-// APMPolicyAgentAaaManagedEndpointStatus is an object of the kind apm/policy/agent/aaa-managed-endpoint-status.
+// APMPolicyAgentAAAManagedEndpointStatus is an object of the kind apm/policy/agent/aaa-managed-endpoint-status.
 //
 // apm/policy/agent/aaa-managed-endpoint-status.
 //
 // Kind apm/policy/agent/aaa-managed-endpoint-status. Access: read.
-type APMPolicyAgentAaaManagedEndpointStatus struct{ node }
+type APMPolicyAgentAAAManagedEndpointStatus struct{ node }
 
-// KindAPMPolicyAgentAaaManagedEndpointStatus is the kind of [APMPolicyAgentAaaManagedEndpointStatus], for a load.
-const KindAPMPolicyAgentAaaManagedEndpointStatus = "apm/policy/agent/aaa-managed-endpoint-status"
+// KindAPMPolicyAgentAAAManagedEndpointStatus is the kind of [APMPolicyAgentAAAManagedEndpointStatus], for a load.
+const KindAPMPolicyAgentAAAManagedEndpointStatus = "apm/policy/agent/aaa-managed-endpoint-status"
 
 // Kind returns apm/policy/agent/aaa-managed-endpoint-status.
-func (APMPolicyAgentAaaManagedEndpointStatus) Kind() string {
-	return KindAPMPolicyAgentAaaManagedEndpointStatus
+func (APMPolicyAgentAAAManagedEndpointStatus) Kind() string {
+	return KindAPMPolicyAgentAAAManagedEndpointStatus
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaManagedEndpointStatus) Ref() Ref[APMPolicyAgentAaaManagedEndpointStatus] {
-	return Ref[APMPolicyAgentAaaManagedEndpointStatus]{o.NativeKey()}
+func (o APMPolicyAgentAAAManagedEndpointStatus) Ref() Ref[APMPolicyAgentAAAManagedEndpointStatus] {
+	return Ref[APMPolicyAgentAAAManagedEndpointStatus]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaManagedEndpointStatus) AppService() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointStatus) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaManagedEndpointStatus) TmPartition() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointStatus) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaManagedEndpointStatus) Server() (string, error) {
+func (o APMPolicyAgentAAAManagedEndpointStatus) Server() (string, error) {
 	return text(o.node, "server")
 }
 
-// APMPolicyAgentAaaOauth is an object of the kind apm/policy/agent/aaa-oauth.
+// APMPolicyAgentAAAOauth is an object of the kind apm/policy/agent/aaa-oauth.
 //
 // apm/policy/agent/aaa-oauth.
 //
 // Kind apm/policy/agent/aaa-oauth. Access: read.
-type APMPolicyAgentAaaOauth struct{ node }
+type APMPolicyAgentAAAOauth struct{ node }
 
-// KindAPMPolicyAgentAaaOauth is the kind of [APMPolicyAgentAaaOauth], for a load.
-const KindAPMPolicyAgentAaaOauth = "apm/policy/agent/aaa-oauth"
+// KindAPMPolicyAgentAAAOauth is the kind of [APMPolicyAgentAAAOauth], for a load.
+const KindAPMPolicyAgentAAAOauth = "apm/policy/agent/aaa-oauth"
 
 // Kind returns apm/policy/agent/aaa-oauth.
-func (APMPolicyAgentAaaOauth) Kind() string { return KindAPMPolicyAgentAaaOauth }
+func (APMPolicyAgentAAAOauth) Kind() string { return KindAPMPolicyAgentAAAOauth }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaOauth) Ref() Ref[APMPolicyAgentAaaOauth] {
-	return Ref[APMPolicyAgentAaaOauth]{o.NativeKey()}
+func (o APMPolicyAgentAAAOauth) Ref() Ref[APMPolicyAgentAAAOauth] {
+	return Ref[APMPolicyAgentAAAOauth]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaOauth) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAAOauth) AppService() (string, error) { return text(o.node, "app-service") }
 
 // AuthRedirectRequest returns auth-redirect-request. auth-redirect-request.
-func (o APMPolicyAgentAaaOauth) AuthRedirectRequest() (string, error) {
+func (o APMPolicyAgentAAAOauth) AuthRedirectRequest() (string, error) {
 	return text(o.node, "auth-redirect-request")
 }
 
 // GrantType returns grant-type. grant-type. Default: authorization-code.
-func (o APMPolicyAgentAaaOauth) GrantType() (string, error) { return text(o.node, "grant-type") }
+func (o APMPolicyAgentAAAOauth) GrantType() (string, error) { return text(o.node, "grant-type") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaOauth) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAAOauth) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // RedirectionURI returns redirection-uri. redirection-uri. Default: https://%{session.server.network.name}/oauth/client/redirect.
-func (o APMPolicyAgentAaaOauth) RedirectionURI() (string, error) {
+func (o APMPolicyAgentAAAOauth) RedirectionURI() (string, error) {
 	return text(o.node, "redirection-uri")
 }
 
 // Scope returns scope. scope.
-func (o APMPolicyAgentAaaOauth) Scope() (string, error) { return text(o.node, "scope") }
+func (o APMPolicyAgentAAAOauth) Scope() (string, error) { return text(o.node, "scope") }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaOauth) Server() (string, error) { return text(o.node, "server") }
+func (o APMPolicyAgentAAAOauth) Server() (string, error) { return text(o.node, "server") }
 
 // TokenRefreshRequest returns token-refresh-request. token-refresh-request.
-func (o APMPolicyAgentAaaOauth) TokenRefreshRequest() (string, error) {
+func (o APMPolicyAgentAAAOauth) TokenRefreshRequest() (string, error) {
 	return text(o.node, "token-refresh-request")
 }
 
 // TokenRequest returns token-request. token-request.
-func (o APMPolicyAgentAaaOauth) TokenRequest() (string, error) { return text(o.node, "token-request") }
+func (o APMPolicyAgentAAAOauth) TokenRequest() (string, error) { return text(o.node, "token-request") }
 
 // Type returns type. type. Default: client.
-func (o APMPolicyAgentAaaOauth) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentAAAOauth) Type() (string, error) { return text(o.node, "type") }
 
 // ValidationScopesRequest returns validation-scopes-request. validation-scopes-request.
-func (o APMPolicyAgentAaaOauth) ValidationScopesRequest() (string, error) {
+func (o APMPolicyAgentAAAOauth) ValidationScopesRequest() (string, error) {
 	return text(o.node, "validation-scopes-request")
 }
 
-// APMPolicyAgentAaaOCSP is an object of the kind apm/policy/agent/aaa-ocsp.
+// APMPolicyAgentAAAOCSP is an object of the kind apm/policy/agent/aaa-ocsp.
 //
 // apm/policy/agent/aaa-ocsp.
 //
 // Kind apm/policy/agent/aaa-ocsp. Access: read.
-type APMPolicyAgentAaaOCSP struct{ node }
+type APMPolicyAgentAAAOCSP struct{ node }
 
-// KindAPMPolicyAgentAaaOCSP is the kind of [APMPolicyAgentAaaOCSP], for a load.
-const KindAPMPolicyAgentAaaOCSP = "apm/policy/agent/aaa-ocsp"
+// KindAPMPolicyAgentAAAOCSP is the kind of [APMPolicyAgentAAAOCSP], for a load.
+const KindAPMPolicyAgentAAAOCSP = "apm/policy/agent/aaa-ocsp"
 
 // Kind returns apm/policy/agent/aaa-ocsp.
-func (APMPolicyAgentAaaOCSP) Kind() string { return KindAPMPolicyAgentAaaOCSP }
+func (APMPolicyAgentAAAOCSP) Kind() string { return KindAPMPolicyAgentAAAOCSP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaOCSP) Ref() Ref[APMPolicyAgentAaaOCSP] {
-	return Ref[APMPolicyAgentAaaOCSP]{o.NativeKey()}
+func (o APMPolicyAgentAAAOCSP) Ref() Ref[APMPolicyAgentAAAOCSP] {
+	return Ref[APMPolicyAgentAAAOCSP]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaOCSP) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAAOCSP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CertificateType returns certificate-type. certificate-type. Default: user.
-func (o APMPolicyAgentAaaOCSP) CertificateType() (string, error) {
+func (o APMPolicyAgentAAAOCSP) CertificateType() (string, error) {
 	return text(o.node, "certificate-type")
 }
 
 // OCSPResponder returns ocsp-responder. ocsp-responder.
-func (o APMPolicyAgentAaaOCSP) OCSPResponder() (string, error) { return text(o.node, "ocsp-responder") }
+func (o APMPolicyAgentAAAOCSP) OCSPResponder() (string, error) { return text(o.node, "ocsp-responder") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaOCSP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAAOCSP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// APMPolicyAgentAaaRadius is an object of the kind apm/policy/agent/aaa-radius.
+// APMPolicyAgentAAARadius is an object of the kind apm/policy/agent/aaa-radius.
 //
 // apm/policy/agent/aaa-radius.
 //
 // Kind apm/policy/agent/aaa-radius. Access: read.
-type APMPolicyAgentAaaRadius struct{ node }
+type APMPolicyAgentAAARadius struct{ node }
 
-// KindAPMPolicyAgentAaaRadius is the kind of [APMPolicyAgentAaaRadius], for a load.
-const KindAPMPolicyAgentAaaRadius = "apm/policy/agent/aaa-radius"
+// KindAPMPolicyAgentAAARadius is the kind of [APMPolicyAgentAAARadius], for a load.
+const KindAPMPolicyAgentAAARadius = "apm/policy/agent/aaa-radius"
 
 // Kind returns apm/policy/agent/aaa-radius.
-func (APMPolicyAgentAaaRadius) Kind() string { return KindAPMPolicyAgentAaaRadius }
+func (APMPolicyAgentAAARadius) Kind() string { return KindAPMPolicyAgentAAARadius }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaRadius) Ref() Ref[APMPolicyAgentAaaRadius] {
-	return Ref[APMPolicyAgentAaaRadius]{o.NativeKey()}
+func (o APMPolicyAgentAAARadius) Ref() Ref[APMPolicyAgentAAARadius] {
+	return Ref[APMPolicyAgentAAARadius]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaRadius) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAARadius) AppService() (string, error) { return text(o.node, "app-service") }
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
-func (o APMPolicyAgentAaaRadius) MaxLogonAttempt() (int64, error) {
+func (o APMPolicyAgentAAARadius) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaRadius) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAARadius) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaRadius) Server() (string, error) { return text(o.node, "server") }
+func (o APMPolicyAgentAAARadius) Server() (string, error) { return text(o.node, "server") }
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentAaaRadius) ShowExtendedError() (string, error) {
+func (o APMPolicyAgentAAARadius) ShowExtendedError() (string, error) {
 	return text(o.node, "show-extended-error")
 }
 
-// APMPolicyAgentAaaRsaAa is an object of the kind apm/policy/agent/aaa-rsa-aa.
+// APMPolicyAgentAAARSAAa is an object of the kind apm/policy/agent/aaa-rsa-aa.
 //
 // apm/policy/agent/aaa-rsa-aa.
 //
 // Kind apm/policy/agent/aaa-rsa-aa. Access: read.
-type APMPolicyAgentAaaRsaAa struct{ node }
+type APMPolicyAgentAAARSAAa struct{ node }
 
-// KindAPMPolicyAgentAaaRsaAa is the kind of [APMPolicyAgentAaaRsaAa], for a load.
-const KindAPMPolicyAgentAaaRsaAa = "apm/policy/agent/aaa-rsa-aa"
+// KindAPMPolicyAgentAAARSAAa is the kind of [APMPolicyAgentAAARSAAa], for a load.
+const KindAPMPolicyAgentAAARSAAa = "apm/policy/agent/aaa-rsa-aa"
 
 // Kind returns apm/policy/agent/aaa-rsa-aa.
-func (APMPolicyAgentAaaRsaAa) Kind() string { return KindAPMPolicyAgentAaaRsaAa }
+func (APMPolicyAgentAAARSAAa) Kind() string { return KindAPMPolicyAgentAAARSAAa }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaRsaAa) Ref() Ref[APMPolicyAgentAaaRsaAa] {
-	return Ref[APMPolicyAgentAaaRsaAa]{o.NativeKey()}
+func (o APMPolicyAgentAAARSAAa) Ref() Ref[APMPolicyAgentAAARSAAa] {
+	return Ref[APMPolicyAgentAAARSAAa]{o.NativeKey()}
 }
 
 // AnswerComplexityCheck returns answer-complexity-check. answer-complexity-check. Default: true.
-func (o APMPolicyAgentAaaRsaAa) AnswerComplexityCheck() (string, error) {
+func (o APMPolicyAgentAAARSAAa) AnswerComplexityCheck() (string, error) {
 	return text(o.node, "answer-complexity-check")
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaRsaAa) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAARSAAa) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DeviceAuthOption returns device-auth-option. device-auth-option. Default: nobind.
-func (o APMPolicyAgentAaaRsaAa) DeviceAuthOption() (string, error) {
+func (o APMPolicyAgentAAARSAAa) DeviceAuthOption() (string, error) {
 	return text(o.node, "device-auth-option")
 }
 
 // DeviceAuthOptionRememberMe returns device-auth-option-remember-me. device-auth-option-remember-me. Default: false.
-func (o APMPolicyAgentAaaRsaAa) DeviceAuthOptionRememberMe() (string, error) {
+func (o APMPolicyAgentAAARSAAa) DeviceAuthOptionRememberMe() (string, error) {
 	return text(o.node, "device-auth-option-remember-me")
 }
 
 // EnrollAction returns enroll-action. enroll-action. Default: collect.
-func (o APMPolicyAgentAaaRsaAa) EnrollAction() (string, error) { return text(o.node, "enroll-action") }
+func (o APMPolicyAgentAAARSAAa) EnrollAction() (string, error) { return text(o.node, "enroll-action") }
 
 // EnrollmentMaxRiskScore returns enrollment-max-risk-score. enrollment-max-risk-score. Default: 1000.
-func (o APMPolicyAgentAaaRsaAa) EnrollmentMaxRiskScore() (int64, error) {
+func (o APMPolicyAgentAAARSAAa) EnrollmentMaxRiskScore() (int64, error) {
 	return integer(o.node, "enrollment-max-risk-score")
 }
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
-func (o APMPolicyAgentAaaRsaAa) MaxLogonAttempt() (int64, error) {
+func (o APMPolicyAgentAAARSAAa) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
 // NoresponseChallengeAction returns noresponse-challenge-action. noresponse-challenge-action. Default: deny.
-func (o APMPolicyAgentAaaRsaAa) NoresponseChallengeAction() (string, error) {
+func (o APMPolicyAgentAAARSAAa) NoresponseChallengeAction() (string, error) {
 	return text(o.node, "noresponse-challenge-action")
 }
 
 // NoresponseEnrollAction returns noresponse-enroll-action. noresponse-enroll-action. Default: allow.
-func (o APMPolicyAgentAaaRsaAa) NoresponseEnrollAction() (string, error) {
+func (o APMPolicyAgentAAARSAAa) NoresponseEnrollAction() (string, error) {
 	return text(o.node, "noresponse-enroll-action")
 }
 
 // NoresponseLogonAction returns noresponse-logon-action. noresponse-logon-action. Default: deny.
-func (o APMPolicyAgentAaaRsaAa) NoresponseLogonAction() (string, error) {
+func (o APMPolicyAgentAAARSAAa) NoresponseLogonAction() (string, error) {
 	return text(o.node, "noresponse-logon-action")
 }
 
 // OutOfBandPhone returns out-of-band-phone. out-of-band-phone. Default: false.
-func (o APMPolicyAgentAaaRsaAa) OutOfBandPhone() (string, error) {
+func (o APMPolicyAgentAAARSAAa) OutOfBandPhone() (string, error) {
 	return text(o.node, "out-of-band-phone")
 }
 
 // OutOfBandPhoneDelay returns out-of-band-phone-delay. out-of-band-phone-delay. Default: 5.
-func (o APMPolicyAgentAaaRsaAa) OutOfBandPhoneDelay() (int64, error) {
+func (o APMPolicyAgentAAARSAAa) OutOfBandPhoneDelay() (int64, error) {
 	return integer(o.node, "out-of-band-phone-delay")
 }
 
 // OutOfBandPhoneMaxPhoneNum returns out-of-band-phone-max-phone-num. out-of-band-phone-max-phone-num. Default: 2.
-func (o APMPolicyAgentAaaRsaAa) OutOfBandPhoneMaxPhoneNum() (int64, error) {
+func (o APMPolicyAgentAAARSAAa) OutOfBandPhoneMaxPhoneNum() (int64, error) {
 	return integer(o.node, "out-of-band-phone-max-phone-num")
 }
 
 // OutOfBandPhoneMaxRetries returns out-of-band-phone-max-retries. out-of-band-phone-max-retries. Default: 60.
-func (o APMPolicyAgentAaaRsaAa) OutOfBandPhoneMaxRetries() (int64, error) {
+func (o APMPolicyAgentAAARSAAa) OutOfBandPhoneMaxRetries() (int64, error) {
 	return integer(o.node, "out-of-band-phone-max-retries")
 }
 
 // OutOfBandPhoneMinPhoneNum returns out-of-band-phone-min-phone-num. out-of-band-phone-min-phone-num. Default: 1.
-func (o APMPolicyAgentAaaRsaAa) OutOfBandPhoneMinPhoneNum() (int64, error) {
+func (o APMPolicyAgentAAARSAAa) OutOfBandPhoneMinPhoneNum() (int64, error) {
 	return integer(o.node, "out-of-band-phone-min-phone-num")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaRsaAa) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAARSAAa) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // SecurityQuestion returns security-question. security-question. Default: true.
-func (o APMPolicyAgentAaaRsaAa) SecurityQuestion() (string, error) {
+func (o APMPolicyAgentAAARSAAa) SecurityQuestion() (string, error) {
 	return text(o.node, "security-question")
 }
 
 // SecurityQuestionChallengeNum returns security-question-challenge-num. security-question-challenge-num. Default: 1.
-func (o APMPolicyAgentAaaRsaAa) SecurityQuestionChallengeNum() (int64, error) {
+func (o APMPolicyAgentAAARSAAa) SecurityQuestionChallengeNum() (int64, error) {
 	return integer(o.node, "security-question-challenge-num")
 }
 
 // SecurityQuestionCollectNum returns security-question-collect-num. security-question-collect-num. Default: 3.
-func (o APMPolicyAgentAaaRsaAa) SecurityQuestionCollectNum() (int64, error) {
+func (o APMPolicyAgentAAARSAAa) SecurityQuestionCollectNum() (int64, error) {
 	return integer(o.node, "security-question-collect-num")
 }
 
 // SecurityQuestionDropdownDisplayNum returns security-question-dropdown-display-num. security-question-dropdown-display-num. Default: 10.
-func (o APMPolicyAgentAaaRsaAa) SecurityQuestionDropdownDisplayNum() (int64, error) {
+func (o APMPolicyAgentAAARSAAa) SecurityQuestionDropdownDisplayNum() (int64, error) {
 	return integer(o.node, "security-question-dropdown-display-num")
 }
 
 // SecurityQuestionMaxAnswerLen returns security-question-max-answer-len. security-question-max-answer-len. Default: 30.
-func (o APMPolicyAgentAaaRsaAa) SecurityQuestionMaxAnswerLen() (int64, error) {
+func (o APMPolicyAgentAAARSAAa) SecurityQuestionMaxAnswerLen() (int64, error) {
 	return integer(o.node, "security-question-max-answer-len")
 }
 
 // SecurityQuestionMinAnswerLen returns security-question-min-answer-len. security-question-min-answer-len. Default: 2.
-func (o APMPolicyAgentAaaRsaAa) SecurityQuestionMinAnswerLen() (int64, error) {
+func (o APMPolicyAgentAAARSAAa) SecurityQuestionMinAnswerLen() (int64, error) {
 	return integer(o.node, "security-question-min-answer-len")
 }
 
 // SecurityQuestionRotateOnError returns security-question-rotate-on-error. security-question-rotate-on-error. Default: true.
-func (o APMPolicyAgentAaaRsaAa) SecurityQuestionRotateOnError() (string, error) {
+func (o APMPolicyAgentAAARSAAa) SecurityQuestionRotateOnError() (string, error) {
 	return text(o.node, "security-question-rotate-on-error")
 }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaRsaAa) Server() (string, error) { return text(o.node, "server") }
+func (o APMPolicyAgentAAARSAAa) Server() (string, error) { return text(o.node, "server") }
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentAaaRsaAa) ShowExtendedError() (string, error) {
+func (o APMPolicyAgentAAARSAAa) ShowExtendedError() (string, error) {
 	return text(o.node, "show-extended-error")
 }
 
 // UserEnrollment returns user-enrollment. user-enrollment. Default: false.
-func (o APMPolicyAgentAaaRsaAa) UserEnrollment() (string, error) {
+func (o APMPolicyAgentAAARSAAa) UserEnrollment() (string, error) {
 	return text(o.node, "user-enrollment")
 }
 
 // UsernameCaseSenstive returns username-case-senstive. username-case-senstive. Default: false.
-func (o APMPolicyAgentAaaRsaAa) UsernameCaseSenstive() (string, error) {
+func (o APMPolicyAgentAAARSAAa) UsernameCaseSenstive() (string, error) {
 	return text(o.node, "username-case-senstive")
 }
 
-// APMPolicyAgentAaaSaml is an object of the kind apm/policy/agent/aaa-saml.
+// APMPolicyAgentAAASAML is an object of the kind apm/policy/agent/aaa-saml.
 //
 // apm/policy/agent/aaa-saml.
 //
 // Kind apm/policy/agent/aaa-saml. Access: read.
-type APMPolicyAgentAaaSaml struct{ node }
+type APMPolicyAgentAAASAML struct{ node }
 
-// KindAPMPolicyAgentAaaSaml is the kind of [APMPolicyAgentAaaSaml], for a load.
-const KindAPMPolicyAgentAaaSaml = "apm/policy/agent/aaa-saml"
+// KindAPMPolicyAgentAAASAML is the kind of [APMPolicyAgentAAASAML], for a load.
+const KindAPMPolicyAgentAAASAML = "apm/policy/agent/aaa-saml"
 
 // Kind returns apm/policy/agent/aaa-saml.
-func (APMPolicyAgentAaaSaml) Kind() string { return KindAPMPolicyAgentAaaSaml }
+func (APMPolicyAgentAAASAML) Kind() string { return KindAPMPolicyAgentAAASAML }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaSaml) Ref() Ref[APMPolicyAgentAaaSaml] {
-	return Ref[APMPolicyAgentAaaSaml]{o.NativeKey()}
+func (o APMPolicyAgentAAASAML) Ref() Ref[APMPolicyAgentAAASAML] {
+	return Ref[APMPolicyAgentAAASAML]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaSaml) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAASAML) AppService() (string, error) { return text(o.node, "app-service") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaSaml) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAASAML) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaSaml) Server() (string, error) { return text(o.node, "server") }
+func (o APMPolicyAgentAAASAML) Server() (string, error) { return text(o.node, "server") }
 
-// APMPolicyAgentAaaSecurid is an object of the kind apm/policy/agent/aaa-securid.
+// APMPolicyAgentAAASecurid is an object of the kind apm/policy/agent/aaa-securid.
 //
 // apm/policy/agent/aaa-securid.
 //
 // Kind apm/policy/agent/aaa-securid. Access: read.
-type APMPolicyAgentAaaSecurid struct{ node }
+type APMPolicyAgentAAASecurid struct{ node }
 
-// KindAPMPolicyAgentAaaSecurid is the kind of [APMPolicyAgentAaaSecurid], for a load.
-const KindAPMPolicyAgentAaaSecurid = "apm/policy/agent/aaa-securid"
+// KindAPMPolicyAgentAAASecurid is the kind of [APMPolicyAgentAAASecurid], for a load.
+const KindAPMPolicyAgentAAASecurid = "apm/policy/agent/aaa-securid"
 
 // Kind returns apm/policy/agent/aaa-securid.
-func (APMPolicyAgentAaaSecurid) Kind() string { return KindAPMPolicyAgentAaaSecurid }
+func (APMPolicyAgentAAASecurid) Kind() string { return KindAPMPolicyAgentAAASecurid }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentAaaSecurid) Ref() Ref[APMPolicyAgentAaaSecurid] {
-	return Ref[APMPolicyAgentAaaSecurid]{o.NativeKey()}
+func (o APMPolicyAgentAAASecurid) Ref() Ref[APMPolicyAgentAAASecurid] {
+	return Ref[APMPolicyAgentAAASecurid]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentAaaSecurid) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentAAASecurid) AppService() (string, error) { return text(o.node, "app-service") }
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
-func (o APMPolicyAgentAaaSecurid) MaxLogonAttempt() (int64, error) {
+func (o APMPolicyAgentAAASecurid) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentAaaSecurid) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentAAASecurid) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Server returns server. server.
-func (o APMPolicyAgentAaaSecurid) Server() (string, error) { return text(o.node, "server") }
+func (o APMPolicyAgentAAASecurid) Server() (string, error) { return text(o.node, "server") }
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentAaaSecurid) ShowExtendedError() (string, error) {
+func (o APMPolicyAgentAAASecurid) ShowExtendedError() (string, error) {
 	return text(o.node, "show-extended-error")
 }
 
@@ -4440,8 +4440,8 @@ func (o APMPolicyAgentEndpointCheckMachineCert) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
-// CaProfileName returns ca-profile-name. ca-profile-name.
-func (o APMPolicyAgentEndpointCheckMachineCert) CaProfileName() (string, error) {
+// CAProfileName returns ca-profile-name. ca-profile-name.
+func (o APMPolicyAgentEndpointCheckMachineCert) CAProfileName() (string, error) {
 	return text(o.node, "ca-profile-name")
 }
 
@@ -4541,24 +4541,24 @@ func (o APMPolicyAgentEndpointCheckSoftware) Type() (string, error) { return tex
 // Items returns items. items.
 func (o APMPolicyAgentEndpointCheckSoftware) Items() (string, error) { return text(o.node, "items") }
 
-// APMPolicyAgentEndpointCheckSoftwareItems is an object of the kind apm/policy/agent/endpoint-check-software/items.
+// APMPolicyAgentEndpointCheckSoftwareItem is an object of the kind apm/policy/agent/endpoint-check-software/items.
 //
 // apm/policy/agent/endpoint-check-software/items.
 //
 // Kind apm/policy/agent/endpoint-check-software/items. Access: refer.
-type APMPolicyAgentEndpointCheckSoftwareItems struct{ node }
+type APMPolicyAgentEndpointCheckSoftwareItem struct{ node }
 
-// KindAPMPolicyAgentEndpointCheckSoftwareItems is the kind of [APMPolicyAgentEndpointCheckSoftwareItems], for a load.
-const KindAPMPolicyAgentEndpointCheckSoftwareItems = "apm/policy/agent/endpoint-check-software/items"
+// KindAPMPolicyAgentEndpointCheckSoftwareItem is the kind of [APMPolicyAgentEndpointCheckSoftwareItem], for a load.
+const KindAPMPolicyAgentEndpointCheckSoftwareItem = "apm/policy/agent/endpoint-check-software/items"
 
 // Kind returns apm/policy/agent/endpoint-check-software/items.
-func (APMPolicyAgentEndpointCheckSoftwareItems) Kind() string {
-	return KindAPMPolicyAgentEndpointCheckSoftwareItems
+func (APMPolicyAgentEndpointCheckSoftwareItem) Kind() string {
+	return KindAPMPolicyAgentEndpointCheckSoftwareItem
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentEndpointCheckSoftwareItems) Ref() Ref[APMPolicyAgentEndpointCheckSoftwareItems] {
-	return Ref[APMPolicyAgentEndpointCheckSoftwareItems]{o.NativeKey()}
+func (o APMPolicyAgentEndpointCheckSoftwareItem) Ref() Ref[APMPolicyAgentEndpointCheckSoftwareItem] {
+	return Ref[APMPolicyAgentEndpointCheckSoftwareItem]{o.NativeKey()}
 }
 
 // APMPolicyAgentEndpointLinuxCheckFile is an object of the kind apm/policy/agent/endpoint-linux-check-file.
@@ -5371,8 +5371,8 @@ func (o APMPolicyAgentLogonPage) Ref() Ref[APMPolicyAgentLogonPage] {
 	return Ref[APMPolicyAgentLogonPage]{o.NativeKey()}
 }
 
-// AaaCaptchaConfiguration returns aaa-captcha-configuration. aaa-captcha-configuration.
-func (o APMPolicyAgentLogonPage) AaaCaptchaConfiguration() (string, error) {
+// AAACaptchaConfiguration returns aaa-captcha-configuration. aaa-captcha-configuration.
+func (o APMPolicyAgentLogonPage) AAACaptchaConfiguration() (string, error) {
 	return text(o.node, "aaa-captcha-configuration")
 }
 
@@ -5594,46 +5594,46 @@ func (o APMPolicyAgentMessageBox) CustomizationGroup() (string, error) {
 // TmPartition returns tm-partition. tm-partition.
 func (o APMPolicyAgentMessageBox) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// APMPolicyAgentOam is an object of the kind apm/policy/agent/oam.
+// APMPolicyAgentOAM is an object of the kind apm/policy/agent/oam.
 //
 // apm/policy/agent/oam.
 //
 // Kind apm/policy/agent/oam. Access: read.
-type APMPolicyAgentOam struct{ node }
+type APMPolicyAgentOAM struct{ node }
 
-// KindAPMPolicyAgentOam is the kind of [APMPolicyAgentOam], for a load.
-const KindAPMPolicyAgentOam = "apm/policy/agent/oam"
+// KindAPMPolicyAgentOAM is the kind of [APMPolicyAgentOAM], for a load.
+const KindAPMPolicyAgentOAM = "apm/policy/agent/oam"
 
 // Kind returns apm/policy/agent/oam.
-func (APMPolicyAgentOam) Kind() string { return KindAPMPolicyAgentOam }
+func (APMPolicyAgentOAM) Kind() string { return KindAPMPolicyAgentOAM }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentOam) Ref() Ref[APMPolicyAgentOam] { return Ref[APMPolicyAgentOam]{o.NativeKey()} }
+func (o APMPolicyAgentOAM) Ref() Ref[APMPolicyAgentOAM] { return Ref[APMPolicyAgentOAM]{o.NativeKey()} }
 
 // Action returns action. action. Default: auth.
-func (o APMPolicyAgentOam) Action() (string, error) { return text(o.node, "action") }
+func (o APMPolicyAgentOAM) Action() (string, error) { return text(o.node, "action") }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentOam) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMPolicyAgentOAM) AppService() (string, error) { return text(o.node, "app-service") }
 
 // MaxLogonAttempt returns max-logon-attempt. max-logon-attempt. Default: 3.
-func (o APMPolicyAgentOam) MaxLogonAttempt() (int64, error) {
+func (o APMPolicyAgentOAM) MaxLogonAttempt() (int64, error) {
 	return integer(o.node, "max-logon-attempt")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentOam) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMPolicyAgentOAM) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Server returns server. server.
-func (o APMPolicyAgentOam) Server() (string, error) { return text(o.node, "server") }
+func (o APMPolicyAgentOAM) Server() (string, error) { return text(o.node, "server") }
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentOam) ShowExtendedError() (string, error) {
+func (o APMPolicyAgentOAM) ShowExtendedError() (string, error) {
 	return text(o.node, "show-extended-error")
 }
 
 // URL returns url. url.
-func (o APMPolicyAgentOam) URL() (string, error) { return text(o.node, "url") }
+func (o APMPolicyAgentOAM) URL() (string, error) { return text(o.node, "url") }
 
 // APMPolicyAgentOauthAuthz is an object of the kind apm/policy/agent/oauth-authz.
 //
@@ -5975,8 +5975,8 @@ func (o APMPolicyAgentRouteDomainSelection) RouteDomain() (string, error) {
 	return text(o.node, "route-domain")
 }
 
-// Snat returns snat. snat. Default: automap.
-func (o APMPolicyAgentRouteDomainSelection) Snat() (string, error) { return text(o.node, "snat") }
+// SNAT returns snat. snat. Default: automap.
+func (o APMPolicyAgentRouteDomainSelection) SNAT() (string, error) { return text(o.node, "snat") }
 
 // Snatpool returns snatpool. snatpool.
 func (o APMPolicyAgentRouteDomainSelection) Snatpool() (string, error) {
@@ -6132,38 +6132,38 @@ func (o APMPolicyAgentSSLCheck) Ref() Ref[APMPolicyAgentSSLCheck] {
 	return Ref[APMPolicyAgentSSLCheck]{o.NativeKey()}
 }
 
-// APMPolicyAgentSsoConfigurationSelect is an object of the kind apm/policy/agent/sso-configuration-select.
+// APMPolicyAgentSSOConfigurationSelect is an object of the kind apm/policy/agent/sso-configuration-select.
 //
 // apm/policy/agent/sso-configuration-select.
 //
 // Kind apm/policy/agent/sso-configuration-select. Access: read.
-type APMPolicyAgentSsoConfigurationSelect struct{ node }
+type APMPolicyAgentSSOConfigurationSelect struct{ node }
 
-// KindAPMPolicyAgentSsoConfigurationSelect is the kind of [APMPolicyAgentSsoConfigurationSelect], for a load.
-const KindAPMPolicyAgentSsoConfigurationSelect = "apm/policy/agent/sso-configuration-select"
+// KindAPMPolicyAgentSSOConfigurationSelect is the kind of [APMPolicyAgentSSOConfigurationSelect], for a load.
+const KindAPMPolicyAgentSSOConfigurationSelect = "apm/policy/agent/sso-configuration-select"
 
 // Kind returns apm/policy/agent/sso-configuration-select.
-func (APMPolicyAgentSsoConfigurationSelect) Kind() string {
-	return KindAPMPolicyAgentSsoConfigurationSelect
+func (APMPolicyAgentSSOConfigurationSelect) Kind() string {
+	return KindAPMPolicyAgentSSOConfigurationSelect
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyAgentSsoConfigurationSelect) Ref() Ref[APMPolicyAgentSsoConfigurationSelect] {
-	return Ref[APMPolicyAgentSsoConfigurationSelect]{o.NativeKey()}
+func (o APMPolicyAgentSSOConfigurationSelect) Ref() Ref[APMPolicyAgentSSOConfigurationSelect] {
+	return Ref[APMPolicyAgentSSOConfigurationSelect]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMPolicyAgentSsoConfigurationSelect) AppService() (string, error) {
+func (o APMPolicyAgentSSOConfigurationSelect) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMPolicyAgentSsoConfigurationSelect) TmPartition() (string, error) {
+func (o APMPolicyAgentSSOConfigurationSelect) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
-// SsoName returns sso-name. sso-name.
-func (o APMPolicyAgentSsoConfigurationSelect) SsoName() (string, error) {
+// SSOName returns sso-name. sso-name.
+func (o APMPolicyAgentSSOConfigurationSelect) SSOName() (string, error) {
 	return text(o.node, "sso-name")
 }
 
@@ -6348,24 +6348,24 @@ func (o APMPolicyCustomizationGroupSet) Ref() Ref[APMPolicyCustomizationGroupSet
 	return Ref[APMPolicyCustomizationGroupSet]{o.NativeKey()}
 }
 
-// APMPolicyCustomizationGroupTemplates is an object of the kind apm/policy/customization-group/templates.
+// APMPolicyCustomizationGroupTemplate is an object of the kind apm/policy/customization-group/templates.
 //
 // apm/policy/customization-group/templates.
 //
 // Kind apm/policy/customization-group/templates. Access: refer.
-type APMPolicyCustomizationGroupTemplates struct{ node }
+type APMPolicyCustomizationGroupTemplate struct{ node }
 
-// KindAPMPolicyCustomizationGroupTemplates is the kind of [APMPolicyCustomizationGroupTemplates], for a load.
-const KindAPMPolicyCustomizationGroupTemplates = "apm/policy/customization-group/templates"
+// KindAPMPolicyCustomizationGroupTemplate is the kind of [APMPolicyCustomizationGroupTemplate], for a load.
+const KindAPMPolicyCustomizationGroupTemplate = "apm/policy/customization-group/templates"
 
 // Kind returns apm/policy/customization-group/templates.
-func (APMPolicyCustomizationGroupTemplates) Kind() string {
-	return KindAPMPolicyCustomizationGroupTemplates
+func (APMPolicyCustomizationGroupTemplate) Kind() string {
+	return KindAPMPolicyCustomizationGroupTemplate
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMPolicyCustomizationGroupTemplates) Ref() Ref[APMPolicyCustomizationGroupTemplates] {
-	return Ref[APMPolicyCustomizationGroupTemplates]{o.NativeKey()}
+func (o APMPolicyCustomizationGroupTemplate) Ref() Ref[APMPolicyCustomizationGroupTemplate] {
+	return Ref[APMPolicyCustomizationGroupTemplate]{o.NativeKey()}
 }
 
 // APMPolicyCustomizationLanguages is an object of the kind apm/policy/customization-languages.
@@ -7081,8 +7081,8 @@ func (o APMProfileAccess) Scope() (string, error) { return text(o.node, "scope")
 // SecureCookie returns secure-cookie. secure-cookie. Default: true.
 func (o APMProfileAccess) SecureCookie() (string, error) { return text(o.node, "secure-cookie") }
 
-// SsoName returns sso-name. sso-name.
-func (o APMProfileAccess) SsoName() (string, error) { return text(o.node, "sso-name") }
+// SSOName returns sso-name. sso-name.
+func (o APMProfileAccess) SSOName() (string, error) { return text(o.node, "sso-name") }
 
 // Type returns type. type. Default: all.
 func (o APMProfileAccess) Type() (string, error) { return text(o.node, "type") }
@@ -7523,14 +7523,14 @@ func (e APMProfileAccessEdit) ClearSecureCookie() APMProfileAccessEdit {
 	return e
 }
 
-// SetSsoName sets sso-name. sso-name.
-func (e APMProfileAccessEdit) SetSsoName(value string) APMProfileAccessEdit {
+// SetSSOName sets sso-name. sso-name.
+func (e APMProfileAccessEdit) SetSSOName(value string) APMProfileAccessEdit {
 	e.set("sso-name", native.Text(value))
 	return e
 }
 
-// ClearSsoName gives sso-name its default.
-func (e APMProfileAccessEdit) ClearSsoName() APMProfileAccessEdit {
+// ClearSSOName gives sso-name its default.
+func (e APMProfileAccessEdit) ClearSSOName() APMProfileAccessEdit {
 	e.clear("sso-name")
 	return e
 }
@@ -7595,22 +7595,22 @@ func (e APMProfileAccessEdit) ClearLogSettings() APMProfileAccessEdit {
 	return e
 }
 
-// APMProfileAccessDomainGroups is an object of the kind apm/profile/access/domain-groups.
+// APMProfileAccessDomainGroup is an object of the kind apm/profile/access/domain-groups.
 //
 // apm/profile/access/domain-groups.
 //
 // Kind apm/profile/access/domain-groups. Access: refer.
-type APMProfileAccessDomainGroups struct{ node }
+type APMProfileAccessDomainGroup struct{ node }
 
-// KindAPMProfileAccessDomainGroups is the kind of [APMProfileAccessDomainGroups], for a load.
-const KindAPMProfileAccessDomainGroups = "apm/profile/access/domain-groups"
+// KindAPMProfileAccessDomainGroup is the kind of [APMProfileAccessDomainGroup], for a load.
+const KindAPMProfileAccessDomainGroup = "apm/profile/access/domain-groups"
 
 // Kind returns apm/profile/access/domain-groups.
-func (APMProfileAccessDomainGroups) Kind() string { return KindAPMProfileAccessDomainGroups }
+func (APMProfileAccessDomainGroup) Kind() string { return KindAPMProfileAccessDomainGroup }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMProfileAccessDomainGroups) Ref() Ref[APMProfileAccessDomainGroups] {
-	return Ref[APMProfileAccessDomainGroups]{o.NativeKey()}
+func (o APMProfileAccessDomainGroup) Ref() Ref[APMProfileAccessDomainGroup] {
+	return Ref[APMProfileAccessDomainGroup]{o.NativeKey()}
 }
 
 // APMProfileConnectivity is an object of the kind apm/profile/connectivity.
@@ -7795,8 +7795,8 @@ func (o APMProfileExchange) ActiveSyncAuthType() (string, error) {
 	return text(o.node, "active-sync-auth-type")
 }
 
-// ActiveSyncSsoConfig returns active-sync-sso-config. active-sync-sso-config.
-func (o APMProfileExchange) ActiveSyncSsoConfig() (string, error) {
+// ActiveSyncSSOConfig returns active-sync-sso-config. active-sync-sso-config.
+func (o APMProfileExchange) ActiveSyncSSOConfig() (string, error) {
 	return text(o.node, "active-sync-sso-config")
 }
 
@@ -7811,8 +7811,8 @@ func (o APMProfileExchange) AutoDiscoverAuthType() (string, error) {
 	return text(o.node, "auto-discover-auth-type")
 }
 
-// AutoDiscoverSsoConfig returns auto-discover-sso-config. auto-discover-sso-config.
-func (o APMProfileExchange) AutoDiscoverSsoConfig() (string, error) {
+// AutoDiscoverSSOConfig returns auto-discover-sso-config. auto-discover-sso-config.
+func (o APMProfileExchange) AutoDiscoverSSOConfig() (string, error) {
 	return text(o.node, "auto-discover-sso-config")
 }
 
@@ -7835,8 +7835,8 @@ func (o APMProfileExchange) OfflineAddressBookAuthType() (string, error) {
 	return text(o.node, "offline-address-book-auth-type")
 }
 
-// OfflineAddressBookSsoConfig returns offline-address-book-sso-config. offline-address-book-sso-config.
-func (o APMProfileExchange) OfflineAddressBookSsoConfig() (string, error) {
+// OfflineAddressBookSSOConfig returns offline-address-book-sso-config. offline-address-book-sso-config.
+func (o APMProfileExchange) OfflineAddressBookSSOConfig() (string, error) {
 	return text(o.node, "offline-address-book-sso-config")
 }
 
@@ -7853,8 +7853,8 @@ func (o APMProfileExchange) RPCOverHTTPAuthType() (string, error) {
 	return text(o.node, "rpc-over-http-auth-type")
 }
 
-// RPCOverHTTPSsoConfig returns rpc-over-http-sso-config. rpc-over-http-sso-config.
-func (o APMProfileExchange) RPCOverHTTPSsoConfig() (string, error) {
+// RPCOverHTTPSSOConfig returns rpc-over-http-sso-config. rpc-over-http-sso-config.
+func (o APMProfileExchange) RPCOverHTTPSSOConfig() (string, error) {
 	return text(o.node, "rpc-over-http-sso-config")
 }
 
@@ -7873,8 +7873,8 @@ func (o APMProfileExchange) WebServiceAuthType() (string, error) {
 	return text(o.node, "web-service-auth-type")
 }
 
-// WebServiceSsoConfig returns web-service-sso-config. web-service-sso-config.
-func (o APMProfileExchange) WebServiceSsoConfig() (string, error) {
+// WebServiceSSOConfig returns web-service-sso-config. web-service-sso-config.
+func (o APMProfileExchange) WebServiceSSOConfig() (string, error) {
 	return text(o.node, "web-service-sso-config")
 }
 
@@ -7977,152 +7977,150 @@ func (o APMProfileOauth) ResourceServers() Links[APMOauthOauthResourceServer] {
 	return linksOf[APMOauthOauthResourceServer](o.node, "resource-servers", "")
 }
 
-// APMProfileOauthClientApps is an object of the kind apm/profile/oauth/client-apps.
+// APMProfileOauthClientApp is an object of the kind apm/profile/oauth/client-apps.
 //
 // apm/profile/oauth/client-apps.
 //
 // Kind apm/profile/oauth/client-apps. Access: refer.
-type APMProfileOauthClientApps struct{ node }
+type APMProfileOauthClientApp struct{ node }
 
-// KindAPMProfileOauthClientApps is the kind of [APMProfileOauthClientApps], for a load.
-const KindAPMProfileOauthClientApps = "apm/profile/oauth/client-apps"
+// KindAPMProfileOauthClientApp is the kind of [APMProfileOauthClientApp], for a load.
+const KindAPMProfileOauthClientApp = "apm/profile/oauth/client-apps"
 
 // Kind returns apm/profile/oauth/client-apps.
-func (APMProfileOauthClientApps) Kind() string { return KindAPMProfileOauthClientApps }
+func (APMProfileOauthClientApp) Kind() string { return KindAPMProfileOauthClientApp }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMProfileOauthClientApps) Ref() Ref[APMProfileOauthClientApps] {
-	return Ref[APMProfileOauthClientApps]{o.NativeKey()}
+func (o APMProfileOauthClientApp) Ref() Ref[APMProfileOauthClientApp] {
+	return Ref[APMProfileOauthClientApp]{o.NativeKey()}
 }
 
-// APMProfileOauthDynamicClientScopes is an object of the kind apm/profile/oauth/dynamic-client-scopes.
+// APMProfileOauthDynamicClientScope is an object of the kind apm/profile/oauth/dynamic-client-scopes.
 //
 // apm/profile/oauth/dynamic-client-scopes.
 //
 // Kind apm/profile/oauth/dynamic-client-scopes. Access: refer.
-type APMProfileOauthDynamicClientScopes struct{ node }
+type APMProfileOauthDynamicClientScope struct{ node }
 
-// KindAPMProfileOauthDynamicClientScopes is the kind of [APMProfileOauthDynamicClientScopes], for a load.
-const KindAPMProfileOauthDynamicClientScopes = "apm/profile/oauth/dynamic-client-scopes"
+// KindAPMProfileOauthDynamicClientScope is the kind of [APMProfileOauthDynamicClientScope], for a load.
+const KindAPMProfileOauthDynamicClientScope = "apm/profile/oauth/dynamic-client-scopes"
 
 // Kind returns apm/profile/oauth/dynamic-client-scopes.
-func (APMProfileOauthDynamicClientScopes) Kind() string {
-	return KindAPMProfileOauthDynamicClientScopes
-}
+func (APMProfileOauthDynamicClientScope) Kind() string { return KindAPMProfileOauthDynamicClientScope }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMProfileOauthDynamicClientScopes) Ref() Ref[APMProfileOauthDynamicClientScopes] {
-	return Ref[APMProfileOauthDynamicClientScopes]{o.NativeKey()}
+func (o APMProfileOauthDynamicClientScope) Ref() Ref[APMProfileOauthDynamicClientScope] {
+	return Ref[APMProfileOauthDynamicClientScope]{o.NativeKey()}
 }
 
-// APMProfileOauthIatClientApps is an object of the kind apm/profile/oauth/iat-client-apps.
+// APMProfileOauthIatClientApp is an object of the kind apm/profile/oauth/iat-client-apps.
 //
 // apm/profile/oauth/iat-client-apps.
 //
 // Kind apm/profile/oauth/iat-client-apps. Access: refer.
-type APMProfileOauthIatClientApps struct{ node }
+type APMProfileOauthIatClientApp struct{ node }
 
-// KindAPMProfileOauthIatClientApps is the kind of [APMProfileOauthIatClientApps], for a load.
-const KindAPMProfileOauthIatClientApps = "apm/profile/oauth/iat-client-apps"
+// KindAPMProfileOauthIatClientApp is the kind of [APMProfileOauthIatClientApp], for a load.
+const KindAPMProfileOauthIatClientApp = "apm/profile/oauth/iat-client-apps"
 
 // Kind returns apm/profile/oauth/iat-client-apps.
-func (APMProfileOauthIatClientApps) Kind() string { return KindAPMProfileOauthIatClientApps }
+func (APMProfileOauthIatClientApp) Kind() string { return KindAPMProfileOauthIatClientApp }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMProfileOauthIatClientApps) Ref() Ref[APMProfileOauthIatClientApps] {
-	return Ref[APMProfileOauthIatClientApps]{o.NativeKey()}
+func (o APMProfileOauthIatClientApp) Ref() Ref[APMProfileOauthIatClientApp] {
+	return Ref[APMProfileOauthIatClientApp]{o.NativeKey()}
 }
 
-// APMProfileOauthIDTokenClaims is an object of the kind apm/profile/oauth/id-token-claims.
+// APMProfileOauthIDTokenClaim is an object of the kind apm/profile/oauth/id-token-claims.
 //
 // apm/profile/oauth/id-token-claims.
 //
 // Kind apm/profile/oauth/id-token-claims. Access: refer.
-type APMProfileOauthIDTokenClaims struct{ node }
+type APMProfileOauthIDTokenClaim struct{ node }
 
-// KindAPMProfileOauthIDTokenClaims is the kind of [APMProfileOauthIDTokenClaims], for a load.
-const KindAPMProfileOauthIDTokenClaims = "apm/profile/oauth/id-token-claims"
+// KindAPMProfileOauthIDTokenClaim is the kind of [APMProfileOauthIDTokenClaim], for a load.
+const KindAPMProfileOauthIDTokenClaim = "apm/profile/oauth/id-token-claims"
 
 // Kind returns apm/profile/oauth/id-token-claims.
-func (APMProfileOauthIDTokenClaims) Kind() string { return KindAPMProfileOauthIDTokenClaims }
+func (APMProfileOauthIDTokenClaim) Kind() string { return KindAPMProfileOauthIDTokenClaim }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMProfileOauthIDTokenClaims) Ref() Ref[APMProfileOauthIDTokenClaims] {
-	return Ref[APMProfileOauthIDTokenClaims]{o.NativeKey()}
+func (o APMProfileOauthIDTokenClaim) Ref() Ref[APMProfileOauthIDTokenClaim] {
+	return Ref[APMProfileOauthIDTokenClaim]{o.NativeKey()}
 }
 
-// APMProfileOauthJwtAccessTokenClaims is an object of the kind apm/profile/oauth/jwt-access-token-claims.
+// APMProfileOauthJWTAccessTokenClaim is an object of the kind apm/profile/oauth/jwt-access-token-claims.
 //
 // apm/profile/oauth/jwt-access-token-claims.
 //
 // Kind apm/profile/oauth/jwt-access-token-claims. Access: refer.
-type APMProfileOauthJwtAccessTokenClaims struct{ node }
+type APMProfileOauthJWTAccessTokenClaim struct{ node }
 
-// KindAPMProfileOauthJwtAccessTokenClaims is the kind of [APMProfileOauthJwtAccessTokenClaims], for a load.
-const KindAPMProfileOauthJwtAccessTokenClaims = "apm/profile/oauth/jwt-access-token-claims"
+// KindAPMProfileOauthJWTAccessTokenClaim is the kind of [APMProfileOauthJWTAccessTokenClaim], for a load.
+const KindAPMProfileOauthJWTAccessTokenClaim = "apm/profile/oauth/jwt-access-token-claims"
 
 // Kind returns apm/profile/oauth/jwt-access-token-claims.
-func (APMProfileOauthJwtAccessTokenClaims) Kind() string {
-	return KindAPMProfileOauthJwtAccessTokenClaims
+func (APMProfileOauthJWTAccessTokenClaim) Kind() string {
+	return KindAPMProfileOauthJWTAccessTokenClaim
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMProfileOauthJwtAccessTokenClaims) Ref() Ref[APMProfileOauthJwtAccessTokenClaims] {
-	return Ref[APMProfileOauthJwtAccessTokenClaims]{o.NativeKey()}
+func (o APMProfileOauthJWTAccessTokenClaim) Ref() Ref[APMProfileOauthJWTAccessTokenClaim] {
+	return Ref[APMProfileOauthJWTAccessTokenClaim]{o.NativeKey()}
 }
 
-// APMProfileOauthResourceServers is an object of the kind apm/profile/oauth/resource-servers.
+// APMProfileOauthResourceServer is an object of the kind apm/profile/oauth/resource-servers.
 //
 // apm/profile/oauth/resource-servers.
 //
 // Kind apm/profile/oauth/resource-servers. Access: refer.
-type APMProfileOauthResourceServers struct{ node }
+type APMProfileOauthResourceServer struct{ node }
 
-// KindAPMProfileOauthResourceServers is the kind of [APMProfileOauthResourceServers], for a load.
-const KindAPMProfileOauthResourceServers = "apm/profile/oauth/resource-servers"
+// KindAPMProfileOauthResourceServer is the kind of [APMProfileOauthResourceServer], for a load.
+const KindAPMProfileOauthResourceServer = "apm/profile/oauth/resource-servers"
 
 // Kind returns apm/profile/oauth/resource-servers.
-func (APMProfileOauthResourceServers) Kind() string { return KindAPMProfileOauthResourceServers }
+func (APMProfileOauthResourceServer) Kind() string { return KindAPMProfileOauthResourceServer }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMProfileOauthResourceServers) Ref() Ref[APMProfileOauthResourceServers] {
-	return Ref[APMProfileOauthResourceServers]{o.NativeKey()}
+func (o APMProfileOauthResourceServer) Ref() Ref[APMProfileOauthResourceServer] {
+	return Ref[APMProfileOauthResourceServer]{o.NativeKey()}
 }
 
-// APMProfileOauthRotationKeys is an object of the kind apm/profile/oauth/rotation-keys.
+// APMProfileOauthRotationKey is an object of the kind apm/profile/oauth/rotation-keys.
 //
 // apm/profile/oauth/rotation-keys.
 //
 // Kind apm/profile/oauth/rotation-keys. Access: refer.
-type APMProfileOauthRotationKeys struct{ node }
+type APMProfileOauthRotationKey struct{ node }
 
-// KindAPMProfileOauthRotationKeys is the kind of [APMProfileOauthRotationKeys], for a load.
-const KindAPMProfileOauthRotationKeys = "apm/profile/oauth/rotation-keys"
+// KindAPMProfileOauthRotationKey is the kind of [APMProfileOauthRotationKey], for a load.
+const KindAPMProfileOauthRotationKey = "apm/profile/oauth/rotation-keys"
 
 // Kind returns apm/profile/oauth/rotation-keys.
-func (APMProfileOauthRotationKeys) Kind() string { return KindAPMProfileOauthRotationKeys }
+func (APMProfileOauthRotationKey) Kind() string { return KindAPMProfileOauthRotationKey }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMProfileOauthRotationKeys) Ref() Ref[APMProfileOauthRotationKeys] {
-	return Ref[APMProfileOauthRotationKeys]{o.NativeKey()}
+func (o APMProfileOauthRotationKey) Ref() Ref[APMProfileOauthRotationKey] {
+	return Ref[APMProfileOauthRotationKey]{o.NativeKey()}
 }
 
-// APMProfileOauthUserinfoClaims is an object of the kind apm/profile/oauth/userinfo-claims.
+// APMProfileOauthUserinfoClaim is an object of the kind apm/profile/oauth/userinfo-claims.
 //
 // apm/profile/oauth/userinfo-claims.
 //
 // Kind apm/profile/oauth/userinfo-claims. Access: refer.
-type APMProfileOauthUserinfoClaims struct{ node }
+type APMProfileOauthUserinfoClaim struct{ node }
 
-// KindAPMProfileOauthUserinfoClaims is the kind of [APMProfileOauthUserinfoClaims], for a load.
-const KindAPMProfileOauthUserinfoClaims = "apm/profile/oauth/userinfo-claims"
+// KindAPMProfileOauthUserinfoClaim is the kind of [APMProfileOauthUserinfoClaim], for a load.
+const KindAPMProfileOauthUserinfoClaim = "apm/profile/oauth/userinfo-claims"
 
 // Kind returns apm/profile/oauth/userinfo-claims.
-func (APMProfileOauthUserinfoClaims) Kind() string { return KindAPMProfileOauthUserinfoClaims }
+func (APMProfileOauthUserinfoClaim) Kind() string { return KindAPMProfileOauthUserinfoClaim }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMProfileOauthUserinfoClaims) Ref() Ref[APMProfileOauthUserinfoClaims] {
-	return Ref[APMProfileOauthUserinfoClaims]{o.NativeKey()}
+func (o APMProfileOauthUserinfoClaim) Ref() Ref[APMProfileOauthUserinfoClaim] {
+	return Ref[APMProfileOauthUserinfoClaim]{o.NativeKey()}
 }
 
 // APMProfileOauthplugin is an object of the kind apm/profile/oauthplugin.
@@ -8515,22 +8513,22 @@ func (o APMResourceAppTunnel) Type() (string, error) { return text(o.node, "type
 // Apps returns apps. apps.
 func (o APMResourceAppTunnel) Apps() (string, error) { return text(o.node, "apps") }
 
-// APMResourceAppTunnelApps is an object of the kind apm/resource/app-tunnel/apps.
+// APMResourceAppTunnelApp is an object of the kind apm/resource/app-tunnel/apps.
 //
 // apm/resource/app-tunnel/apps.
 //
 // Kind apm/resource/app-tunnel/apps. Access: refer.
-type APMResourceAppTunnelApps struct{ node }
+type APMResourceAppTunnelApp struct{ node }
 
-// KindAPMResourceAppTunnelApps is the kind of [APMResourceAppTunnelApps], for a load.
-const KindAPMResourceAppTunnelApps = "apm/resource/app-tunnel/apps"
+// KindAPMResourceAppTunnelApp is the kind of [APMResourceAppTunnelApp], for a load.
+const KindAPMResourceAppTunnelApp = "apm/resource/app-tunnel/apps"
 
 // Kind returns apm/resource/app-tunnel/apps.
-func (APMResourceAppTunnelApps) Kind() string { return KindAPMResourceAppTunnelApps }
+func (APMResourceAppTunnelApp) Kind() string { return KindAPMResourceAppTunnelApp }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMResourceAppTunnelApps) Ref() Ref[APMResourceAppTunnelApps] {
-	return Ref[APMResourceAppTunnelApps]{o.NativeKey()}
+func (o APMResourceAppTunnelApp) Ref() Ref[APMResourceAppTunnelApp] {
+	return Ref[APMResourceAppTunnelApp]{o.NativeKey()}
 }
 
 // APMResourceClientRateClass is an object of the kind apm/resource/client-rate-class.
@@ -8623,24 +8621,24 @@ func (o APMResourceClientTrafficClassifier) TmPartition() (string, error) {
 // Entries returns entries. entries.
 func (o APMResourceClientTrafficClassifier) Entries() (string, error) { return text(o.node, "entries") }
 
-// APMResourceClientTrafficClassifierEntries is an object of the kind apm/resource/client-traffic-classifier/entries.
+// APMResourceClientTrafficClassifierEntry is an object of the kind apm/resource/client-traffic-classifier/entries.
 //
 // apm/resource/client-traffic-classifier/entries.
 //
 // Kind apm/resource/client-traffic-classifier/entries. Access: refer.
-type APMResourceClientTrafficClassifierEntries struct{ node }
+type APMResourceClientTrafficClassifierEntry struct{ node }
 
-// KindAPMResourceClientTrafficClassifierEntries is the kind of [APMResourceClientTrafficClassifierEntries], for a load.
-const KindAPMResourceClientTrafficClassifierEntries = "apm/resource/client-traffic-classifier/entries"
+// KindAPMResourceClientTrafficClassifierEntry is the kind of [APMResourceClientTrafficClassifierEntry], for a load.
+const KindAPMResourceClientTrafficClassifierEntry = "apm/resource/client-traffic-classifier/entries"
 
 // Kind returns apm/resource/client-traffic-classifier/entries.
-func (APMResourceClientTrafficClassifierEntries) Kind() string {
-	return KindAPMResourceClientTrafficClassifierEntries
+func (APMResourceClientTrafficClassifierEntry) Kind() string {
+	return KindAPMResourceClientTrafficClassifierEntry
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMResourceClientTrafficClassifierEntries) Ref() Ref[APMResourceClientTrafficClassifierEntries] {
-	return Ref[APMResourceClientTrafficClassifierEntries]{o.NativeKey()}
+func (o APMResourceClientTrafficClassifierEntry) Ref() Ref[APMResourceClientTrafficClassifierEntry] {
+	return Ref[APMResourceClientTrafficClassifierEntry]{o.NativeKey()}
 }
 
 // APMResourceIpv6Leasepool is an object of the kind apm/resource/ipv6-leasepool.
@@ -8725,8 +8723,8 @@ func (o APMResourceNetworkAccess) Ref() Ref[APMResourceNetworkAccess] {
 	return Ref[APMResourceNetworkAccess]{o.NativeKey()}
 }
 
-// AddressSpaceDhcpRequestsExcluded returns address-space-dhcp-requests-excluded. address-space-dhcp-requests-excluded. Default: true.
-func (o APMResourceNetworkAccess) AddressSpaceDhcpRequestsExcluded() (string, error) {
+// AddressSpaceDHCPRequestsExcluded returns address-space-dhcp-requests-excluded. address-space-dhcp-requests-excluded. Default: true.
+func (o APMResourceNetworkAccess) AddressSpaceDHCPRequestsExcluded() (string, error) {
 	return text(o.node, "address-space-dhcp-requests-excluded")
 }
 
@@ -8980,11 +8978,11 @@ func (o APMResourceNetworkAccess) ProvideClientCert() (string, error) {
 	return text(o.node, "provide-client-cert")
 }
 
-// ProxyArp returns proxy-arp. proxy-arp. Default: false.
-func (o APMResourceNetworkAccess) ProxyArp() (string, error) { return text(o.node, "proxy-arp") }
+// ProxyARP returns proxy-arp. proxy-arp. Default: false.
+func (o APMResourceNetworkAccess) ProxyARP() (string, error) { return text(o.node, "proxy-arp") }
 
-// Snat returns snat. snat. Default: automap.
-func (o APMResourceNetworkAccess) Snat() (string, error) { return text(o.node, "snat") }
+// SNAT returns snat. snat. Default: automap.
+func (o APMResourceNetworkAccess) SNAT() (string, error) { return text(o.node, "snat") }
 
 // Snatpool returns snatpool. snatpool.
 func (o APMResourceNetworkAccess) Snatpool() (string, error) { return text(o.node, "snatpool") }
@@ -9190,22 +9188,22 @@ func (o APMResourcePortalAccess) SchemePatching() (string, error) {
 // Items returns items. items.
 func (o APMResourcePortalAccess) Items() (string, error) { return text(o.node, "items") }
 
-// APMResourcePortalAccessItems is an object of the kind apm/resource/portal-access/items.
+// APMResourcePortalAccessItem is an object of the kind apm/resource/portal-access/items.
 //
 // apm/resource/portal-access/items.
 //
 // Kind apm/resource/portal-access/items. Access: refer.
-type APMResourcePortalAccessItems struct{ node }
+type APMResourcePortalAccessItem struct{ node }
 
-// KindAPMResourcePortalAccessItems is the kind of [APMResourcePortalAccessItems], for a load.
-const KindAPMResourcePortalAccessItems = "apm/resource/portal-access/items"
+// KindAPMResourcePortalAccessItem is the kind of [APMResourcePortalAccessItem], for a load.
+const KindAPMResourcePortalAccessItem = "apm/resource/portal-access/items"
 
 // Kind returns apm/resource/portal-access/items.
-func (APMResourcePortalAccessItems) Kind() string { return KindAPMResourcePortalAccessItems }
+func (APMResourcePortalAccessItem) Kind() string { return KindAPMResourcePortalAccessItem }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMResourcePortalAccessItems) Ref() Ref[APMResourcePortalAccessItems] {
-	return Ref[APMResourcePortalAccessItems]{o.NativeKey()}
+func (o APMResourcePortalAccessItem) Ref() Ref[APMResourcePortalAccessItem] {
+	return Ref[APMResourcePortalAccessItem]{o.NativeKey()}
 }
 
 // APMResourceRemoteDesktopCitrix is an object of the kind apm/resource/remote-desktop/citrix.
@@ -9306,8 +9304,8 @@ func (o APMResourceRemoteDesktopCitrix) Pool() (string, error) { return text(o.n
 // Port returns port. port.
 func (o APMResourceRemoteDesktopCitrix) Port() (int64, error) { return integer(o.node, "port") }
 
-// SsoConfigName returns sso-config-name. sso-config-name.
-func (o APMResourceRemoteDesktopCitrix) SsoConfigName() (string, error) {
+// SSOConfigName returns sso-config-name. sso-config-name.
+func (o APMResourceRemoteDesktopCitrix) SSOConfigName() (string, error) {
 	return text(o.node, "sso-config-name")
 }
 
@@ -9563,8 +9561,8 @@ func (o APMResourceRemoteDesktopRdp) RedirectSound() (string, error) {
 // ServerType returns server-type. server-type. Default: rdsh.
 func (o APMResourceRemoteDesktopRdp) ServerType() (string, error) { return text(o.node, "server-type") }
 
-// SsoConfigName returns sso-config-name. sso-config-name.
-func (o APMResourceRemoteDesktopRdp) SsoConfigName() (string, error) {
+// SSOConfigName returns sso-config-name. sso-config-name.
+func (o APMResourceRemoteDesktopRdp) SSOConfigName() (string, error) {
 	return text(o.node, "sso-config-name")
 }
 
@@ -9694,13 +9692,13 @@ func (o APMResourceRemoteDesktopVmwareView) Pool() (string, error) { return text
 // Port returns port. port.
 func (o APMResourceRemoteDesktopVmwareView) Port() (int64, error) { return integer(o.node, "port") }
 
-// SsoConfigName returns sso-config-name. sso-config-name.
-func (o APMResourceRemoteDesktopVmwareView) SsoConfigName() (string, error) {
+// SSOConfigName returns sso-config-name. sso-config-name.
+func (o APMResourceRemoteDesktopVmwareView) SSOConfigName() (string, error) {
 	return text(o.node, "sso-config-name")
 }
 
-// SsoSamlResource returns sso-saml-resource. sso-saml-resource.
-func (o APMResourceRemoteDesktopVmwareView) SsoSamlResource() (string, error) {
+// SSOSAMLResource returns sso-saml-resource. sso-saml-resource.
+func (o APMResourceRemoteDesktopVmwareView) SSOSAMLResource() (string, error) {
 	return text(o.node, "sso-saml-resource")
 }
 
@@ -9752,22 +9750,22 @@ func (o APMResourceSandbox) TmPartition() (string, error) { return text(o.node, 
 // Files returns files. files.
 func (o APMResourceSandbox) Files() (string, error) { return text(o.node, "files") }
 
-// APMResourceSandboxFiles is an object of the kind apm/resource/sandbox/files.
+// APMResourceSandboxFile is an object of the kind apm/resource/sandbox/files.
 //
 // apm/resource/sandbox/files.
 //
 // Kind apm/resource/sandbox/files. Access: refer.
-type APMResourceSandboxFiles struct{ node }
+type APMResourceSandboxFile struct{ node }
 
-// KindAPMResourceSandboxFiles is the kind of [APMResourceSandboxFiles], for a load.
-const KindAPMResourceSandboxFiles = "apm/resource/sandbox/files"
+// KindAPMResourceSandboxFile is the kind of [APMResourceSandboxFile], for a load.
+const KindAPMResourceSandboxFile = "apm/resource/sandbox/files"
 
 // Kind returns apm/resource/sandbox/files.
-func (APMResourceSandboxFiles) Kind() string { return KindAPMResourceSandboxFiles }
+func (APMResourceSandboxFile) Kind() string { return KindAPMResourceSandboxFile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMResourceSandboxFiles) Ref() Ref[APMResourceSandboxFiles] {
-	return Ref[APMResourceSandboxFiles]{o.NativeKey()}
+func (o APMResourceSandboxFile) Ref() Ref[APMResourceSandboxFile] {
+	return Ref[APMResourceSandboxFile]{o.NativeKey()}
 }
 
 // APMResourceWebsshResource is an object of the kind apm/resource/webssh-resource.
@@ -9979,155 +9977,155 @@ func (o APMRiskClass) Description() (string, error) { return text(o.node, "descr
 // TmPartition returns tm-partition. tm-partition.
 func (o APMRiskClass) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// APMSamlArtifactResolutionService is an object of the kind apm/saml/artifact-resolution-service.
+// APMSAMLArtifactResolutionService is an object of the kind apm/saml/artifact-resolution-service.
 //
 // apm/saml/artifact-resolution-service.
 //
 // Kind apm/saml/artifact-resolution-service. Access: read.
-type APMSamlArtifactResolutionService struct{ node }
+type APMSAMLArtifactResolutionService struct{ node }
 
-// KindAPMSamlArtifactResolutionService is the kind of [APMSamlArtifactResolutionService], for a load.
-const KindAPMSamlArtifactResolutionService = "apm/saml/artifact-resolution-service"
+// KindAPMSAMLArtifactResolutionService is the kind of [APMSAMLArtifactResolutionService], for a load.
+const KindAPMSAMLArtifactResolutionService = "apm/saml/artifact-resolution-service"
 
 // Kind returns apm/saml/artifact-resolution-service.
-func (APMSamlArtifactResolutionService) Kind() string { return KindAPMSamlArtifactResolutionService }
+func (APMSAMLArtifactResolutionService) Kind() string { return KindAPMSAMLArtifactResolutionService }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSamlArtifactResolutionService) Ref() Ref[APMSamlArtifactResolutionService] {
-	return Ref[APMSamlArtifactResolutionService]{o.NativeKey()}
+func (o APMSAMLArtifactResolutionService) Ref() Ref[APMSAMLArtifactResolutionService] {
+	return Ref[APMSAMLArtifactResolutionService]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMSamlArtifactResolutionService) AppService() (string, error) {
+func (o APMSAMLArtifactResolutionService) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // ArtifactResolutionServiceHost returns artifact-resolution-service-host. artifact-resolution-service-host.
-func (o APMSamlArtifactResolutionService) ArtifactResolutionServiceHost() (string, error) {
+func (o APMSAMLArtifactResolutionService) ArtifactResolutionServiceHost() (string, error) {
 	return text(o.node, "artifact-resolution-service-host")
 }
 
 // ArtifactResolutionServicePort returns artifact-resolution-service-port. artifact-resolution-service-port. Default: 443.
-func (o APMSamlArtifactResolutionService) ArtifactResolutionServicePort() (int64, error) {
+func (o APMSAMLArtifactResolutionService) ArtifactResolutionServicePort() (int64, error) {
 	return integer(o.node, "artifact-resolution-service-port")
 }
 
 // ArtifactSendMethod returns artifact-send-method. artifact-send-method. Default: http-redirect.
-func (o APMSamlArtifactResolutionService) ArtifactSendMethod() (string, error) {
+func (o APMSAMLArtifactResolutionService) ArtifactSendMethod() (string, error) {
 	return text(o.node, "artifact-send-method")
 }
 
 // ArtifactValidity returns artifact-validity. artifact-validity. Default: 60.
-func (o APMSamlArtifactResolutionService) ArtifactValidity() (int64, error) {
+func (o APMSAMLArtifactResolutionService) ArtifactValidity() (int64, error) {
 	return integer(o.node, "artifact-validity")
 }
 
 // BasicAuthPassword returns basic-auth-password. basic-auth-password.
-func (o APMSamlArtifactResolutionService) BasicAuthPassword() (string, error) {
+func (o APMSAMLArtifactResolutionService) BasicAuthPassword() (string, error) {
 	return text(o.node, "basic-auth-password")
 }
 
 // BasicAuthUsername returns basic-auth-username. basic-auth-username.
-func (o APMSamlArtifactResolutionService) BasicAuthUsername() (string, error) {
+func (o APMSAMLArtifactResolutionService) BasicAuthUsername() (string, error) {
 	return text(o.node, "basic-auth-username")
 }
 
 // Description returns description. description.
-func (o APMSamlArtifactResolutionService) Description() (string, error) {
+func (o APMSAMLArtifactResolutionService) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMSamlArtifactResolutionService) LocationSpecific() (string, error) {
+func (o APMSAMLArtifactResolutionService) LocationSpecific() (string, error) {
 	return text(o.node, "location-specific")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSamlArtifactResolutionService) TmPartition() (string, error) {
+func (o APMSAMLArtifactResolutionService) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
 // VirtualServerName returns virtual-server-name. virtual-server-name.
-func (o APMSamlArtifactResolutionService) VirtualServerName() (string, error) {
+func (o APMSAMLArtifactResolutionService) VirtualServerName() (string, error) {
 	return text(o.node, "virtual-server-name")
 }
 
 // WantArtifactResolutionRqEncrypted returns want-artifact-resolution-rq-encrypted. want-artifact-resolution-rq-encrypted. Default: false.
-func (o APMSamlArtifactResolutionService) WantArtifactResolutionRqEncrypted() (string, error) {
+func (o APMSAMLArtifactResolutionService) WantArtifactResolutionRqEncrypted() (string, error) {
 	return text(o.node, "want-artifact-resolution-rq-encrypted")
 }
 
 // WantArtifactResolutionRqSigned returns want-artifact-resolution-rq-signed. want-artifact-resolution-rq-signed. Default: true.
-func (o APMSamlArtifactResolutionService) WantArtifactResolutionRqSigned() (string, error) {
+func (o APMSAMLArtifactResolutionService) WantArtifactResolutionRqSigned() (string, error) {
 	return text(o.node, "want-artifact-resolution-rq-signed")
 }
 
-// APMSamlAttributeConsumingService is an object of the kind apm/saml/attribute-consuming-service.
+// APMSAMLAttributeConsumingService is an object of the kind apm/saml/attribute-consuming-service.
 //
 // apm/saml/attribute-consuming-service.
 //
 // Kind apm/saml/attribute-consuming-service. Access: refer.
-type APMSamlAttributeConsumingService struct{ node }
+type APMSAMLAttributeConsumingService struct{ node }
 
-// KindAPMSamlAttributeConsumingService is the kind of [APMSamlAttributeConsumingService], for a load.
-const KindAPMSamlAttributeConsumingService = "apm/saml/attribute-consuming-service"
+// KindAPMSAMLAttributeConsumingService is the kind of [APMSAMLAttributeConsumingService], for a load.
+const KindAPMSAMLAttributeConsumingService = "apm/saml/attribute-consuming-service"
 
 // Kind returns apm/saml/attribute-consuming-service.
-func (APMSamlAttributeConsumingService) Kind() string { return KindAPMSamlAttributeConsumingService }
+func (APMSAMLAttributeConsumingService) Kind() string { return KindAPMSAMLAttributeConsumingService }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSamlAttributeConsumingService) Ref() Ref[APMSamlAttributeConsumingService] {
-	return Ref[APMSamlAttributeConsumingService]{o.NativeKey()}
+func (o APMSAMLAttributeConsumingService) Ref() Ref[APMSAMLAttributeConsumingService] {
+	return Ref[APMSAMLAttributeConsumingService]{o.NativeKey()}
 }
 
-// APMSamlAttributeConsumingServiceAttributes is an object of the kind apm/saml/attribute-consuming-service/attributes.
+// APMSAMLAttributeConsumingServiceAttribute is an object of the kind apm/saml/attribute-consuming-service/attributes.
 //
 // apm/saml/attribute-consuming-service/attributes.
 //
 // Kind apm/saml/attribute-consuming-service/attributes. Access: refer.
-type APMSamlAttributeConsumingServiceAttributes struct{ node }
+type APMSAMLAttributeConsumingServiceAttribute struct{ node }
 
-// KindAPMSamlAttributeConsumingServiceAttributes is the kind of [APMSamlAttributeConsumingServiceAttributes], for a load.
-const KindAPMSamlAttributeConsumingServiceAttributes = "apm/saml/attribute-consuming-service/attributes"
+// KindAPMSAMLAttributeConsumingServiceAttribute is the kind of [APMSAMLAttributeConsumingServiceAttribute], for a load.
+const KindAPMSAMLAttributeConsumingServiceAttribute = "apm/saml/attribute-consuming-service/attributes"
 
 // Kind returns apm/saml/attribute-consuming-service/attributes.
-func (APMSamlAttributeConsumingServiceAttributes) Kind() string {
-	return KindAPMSamlAttributeConsumingServiceAttributes
+func (APMSAMLAttributeConsumingServiceAttribute) Kind() string {
+	return KindAPMSAMLAttributeConsumingServiceAttribute
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSamlAttributeConsumingServiceAttributes) Ref() Ref[APMSamlAttributeConsumingServiceAttributes] {
-	return Ref[APMSamlAttributeConsumingServiceAttributes]{o.NativeKey()}
+func (o APMSAMLAttributeConsumingServiceAttribute) Ref() Ref[APMSAMLAttributeConsumingServiceAttribute] {
+	return Ref[APMSAMLAttributeConsumingServiceAttribute]{o.NativeKey()}
 }
 
-// APMSamlAuthContextClassList is an object of the kind apm/saml/auth-context-class-list.
+// APMSAMLAuthContextClassList is an object of the kind apm/saml/auth-context-class-list.
 //
 // apm/saml/auth-context-class-list.
 //
 // Kind apm/saml/auth-context-class-list. Access: read.
-type APMSamlAuthContextClassList struct{ node }
+type APMSAMLAuthContextClassList struct{ node }
 
-// KindAPMSamlAuthContextClassList is the kind of [APMSamlAuthContextClassList], for a load.
-const KindAPMSamlAuthContextClassList = "apm/saml/auth-context-class-list"
+// KindAPMSAMLAuthContextClassList is the kind of [APMSAMLAuthContextClassList], for a load.
+const KindAPMSAMLAuthContextClassList = "apm/saml/auth-context-class-list"
 
 // Kind returns apm/saml/auth-context-class-list.
-func (APMSamlAuthContextClassList) Kind() string { return KindAPMSamlAuthContextClassList }
+func (APMSAMLAuthContextClassList) Kind() string { return KindAPMSAMLAuthContextClassList }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSamlAuthContextClassList) Ref() Ref[APMSamlAuthContextClassList] {
-	return Ref[APMSamlAuthContextClassList]{o.NativeKey()}
+func (o APMSAMLAuthContextClassList) Ref() Ref[APMSAMLAuthContextClassList] {
+	return Ref[APMSAMLAuthContextClassList]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMSamlAuthContextClassList) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMSAMLAuthContextClassList) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o APMSamlAuthContextClassList) Description() (string, error) {
+func (o APMSAMLAuthContextClassList) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSamlAuthContextClassList) TmPartition() (string, error) {
+func (o APMSAMLAuthContextClassList) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
@@ -10147,744 +10145,742 @@ func (APMSession) Kind() string { return KindAPMSession }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSession) Ref() Ref[APMSession] { return Ref[APMSession]{o.NativeKey()} }
 
-// APMSsoBasic is an object of the kind apm/sso/basic.
+// APMSSOBasic is an object of the kind apm/sso/basic.
 //
 // apm/sso/basic.
 //
 // Kind apm/sso/basic. Access: read.
-type APMSsoBasic struct{ node }
+type APMSSOBasic struct{ node }
 
-// KindAPMSsoBasic is the kind of [APMSsoBasic], for a load.
-const KindAPMSsoBasic = "apm/sso/basic"
+// KindAPMSSOBasic is the kind of [APMSSOBasic], for a load.
+const KindAPMSSOBasic = "apm/sso/basic"
 
 // Kind returns apm/sso/basic.
-func (APMSsoBasic) Kind() string { return KindAPMSsoBasic }
+func (APMSSOBasic) Kind() string { return KindAPMSSOBasic }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoBasic) Ref() Ref[APMSsoBasic] { return Ref[APMSsoBasic]{o.NativeKey()} }
+func (o APMSSOBasic) Ref() Ref[APMSSOBasic] { return Ref[APMSSOBasic]{o.NativeKey()} }
 
 // APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSsoBasic) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+func (o APMSSOBasic) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
 
 // AppService returns app-service. app-service.
-func (o APMSsoBasic) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMSSOBasic) AppService() (string, error) { return text(o.node, "app-service") }
 
 // ExternalAccessManagement returns external-access-management. external-access-management. Default: none.
-func (o APMSsoBasic) ExternalAccessManagement() (string, error) {
+func (o APMSSOBasic) ExternalAccessManagement() (string, error) {
 	return text(o.node, "external-access-management")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSsoBasic) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMSSOBasic) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // Method returns method. method. Default: none.
-func (o APMSsoBasic) Method() (string, error) { return text(o.node, "method") }
+func (o APMSSOBasic) Method() (string, error) { return text(o.node, "method") }
 
-// OamServer returns oam-server. oam-server.
-func (o APMSsoBasic) OamServer() (string, error) { return text(o.node, "oam-server") }
+// OAMServer returns oam-server. oam-server.
+func (o APMSSOBasic) OAMServer() (string, error) { return text(o.node, "oam-server") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSsoBasic) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMSSOBasic) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // PasswordSource returns password-source. password-source. Default: session.sso.token.last.password.
-func (o APMSsoBasic) PasswordSource() (string, error) { return text(o.node, "password-source") }
+func (o APMSSOBasic) PasswordSource() (string, error) { return text(o.node, "password-source") }
 
 // UsernameConversion returns username-conversion. username-conversion. Default: disabled.
-func (o APMSsoBasic) UsernameConversion() (string, error) { return text(o.node, "username-conversion") }
+func (o APMSSOBasic) UsernameConversion() (string, error) { return text(o.node, "username-conversion") }
 
 // UsernameSource returns username-source. username-source. Default: session.sso.token.last.username.
-func (o APMSsoBasic) UsernameSource() (string, error) { return text(o.node, "username-source") }
+func (o APMSSOBasic) UsernameSource() (string, error) { return text(o.node, "username-source") }
 
-// APMSsoFormBased is an object of the kind apm/sso/form-based.
+// APMSSOFormBased is an object of the kind apm/sso/form-based.
 //
 // apm/sso/form-based.
 //
 // Kind apm/sso/form-based. Access: read.
-type APMSsoFormBased struct{ node }
+type APMSSOFormBased struct{ node }
 
-// KindAPMSsoFormBased is the kind of [APMSsoFormBased], for a load.
-const KindAPMSsoFormBased = "apm/sso/form-based"
+// KindAPMSSOFormBased is the kind of [APMSSOFormBased], for a load.
+const KindAPMSSOFormBased = "apm/sso/form-based"
 
 // Kind returns apm/sso/form-based.
-func (APMSsoFormBased) Kind() string { return KindAPMSsoFormBased }
+func (APMSSOFormBased) Kind() string { return KindAPMSSOFormBased }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoFormBased) Ref() Ref[APMSsoFormBased] { return Ref[APMSsoFormBased]{o.NativeKey()} }
+func (o APMSSOFormBased) Ref() Ref[APMSSOFormBased] { return Ref[APMSSOFormBased]{o.NativeKey()} }
 
 // APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSsoFormBased) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+func (o APMSSOFormBased) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
 
 // AppService returns app-service. app-service.
-func (o APMSsoFormBased) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMSSOFormBased) AppService() (string, error) { return text(o.node, "app-service") }
 
 // FormAction returns form-action. form-action.
-func (o APMSsoFormBased) FormAction() (string, error) { return text(o.node, "form-action") }
+func (o APMSSOFormBased) FormAction() (string, error) { return text(o.node, "form-action") }
 
 // FormField returns form-field. form-field.
-func (o APMSsoFormBased) FormField() (string, error) { return text(o.node, "form-field") }
+func (o APMSSOFormBased) FormField() (string, error) { return text(o.node, "form-field") }
 
 // FormMethod returns form-method. form-method. Default: post.
-func (o APMSsoFormBased) FormMethod() (string, error) { return text(o.node, "form-method") }
+func (o APMSSOFormBased) FormMethod() (string, error) { return text(o.node, "form-method") }
 
 // FormPassword returns form-password. form-password.
-func (o APMSsoFormBased) FormPassword() (string, error) { return text(o.node, "form-password") }
+func (o APMSSOFormBased) FormPassword() (string, error) { return text(o.node, "form-password") }
 
 // FormUsername returns form-username. form-username.
-func (o APMSsoFormBased) FormUsername() (string, error) { return text(o.node, "form-username") }
+func (o APMSSOFormBased) FormUsername() (string, error) { return text(o.node, "form-username") }
 
 // Method returns method. method. Default: none.
-func (o APMSsoFormBased) Method() (string, error) { return text(o.node, "method") }
+func (o APMSSOFormBased) Method() (string, error) { return text(o.node, "method") }
 
-// OamServer returns oam-server. oam-server.
-func (o APMSsoFormBased) OamServer() (string, error) { return text(o.node, "oam-server") }
+// OAMServer returns oam-server. oam-server.
+func (o APMSSOFormBased) OAMServer() (string, error) { return text(o.node, "oam-server") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSsoFormBased) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMSSOFormBased) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Passthru returns passthru. passthru. Default: false.
-func (o APMSsoFormBased) Passthru() (string, error) { return text(o.node, "passthru") }
+func (o APMSSOFormBased) Passthru() (string, error) { return text(o.node, "passthru") }
 
 // PasswordSource returns password-source. password-source. Default: session.sso.token.last.password.
-func (o APMSsoFormBased) PasswordSource() (string, error) { return text(o.node, "password-source") }
+func (o APMSSOFormBased) PasswordSource() (string, error) { return text(o.node, "password-source") }
 
 // StartURI returns start-uri. start-uri.
-func (o APMSsoFormBased) StartURI() (string, error) { return text(o.node, "start-uri") }
+func (o APMSSOFormBased) StartURI() (string, error) { return text(o.node, "start-uri") }
 
 // SuccessMatchType returns success-match-type. success-match-type. Default: none.
-func (o APMSsoFormBased) SuccessMatchType() (string, error) {
+func (o APMSSOFormBased) SuccessMatchType() (string, error) {
 	return text(o.node, "success-match-type")
 }
 
 // SuccessMatchValue returns success-match-value. success-match-value.
-func (o APMSsoFormBased) SuccessMatchValue() (string, error) {
+func (o APMSSOFormBased) SuccessMatchValue() (string, error) {
 	return text(o.node, "success-match-value")
 }
 
 // UsernameSource returns username-source. username-source. Default: session.sso.token.last.username.
-func (o APMSsoFormBased) UsernameSource() (string, error) { return text(o.node, "username-source") }
+func (o APMSSOFormBased) UsernameSource() (string, error) { return text(o.node, "username-source") }
 
-// APMSsoFormBasedv2 is an object of the kind apm/sso/form-basedv2.
+// APMSSOFormBasedv2 is an object of the kind apm/sso/form-basedv2.
 //
 // apm/sso/form-basedv2.
 //
 // Kind apm/sso/form-basedv2. Access: read.
-type APMSsoFormBasedv2 struct{ node }
+type APMSSOFormBasedv2 struct{ node }
 
-// KindAPMSsoFormBasedv2 is the kind of [APMSsoFormBasedv2], for a load.
-const KindAPMSsoFormBasedv2 = "apm/sso/form-basedv2"
+// KindAPMSSOFormBasedv2 is the kind of [APMSSOFormBasedv2], for a load.
+const KindAPMSSOFormBasedv2 = "apm/sso/form-basedv2"
 
 // Kind returns apm/sso/form-basedv2.
-func (APMSsoFormBasedv2) Kind() string { return KindAPMSsoFormBasedv2 }
+func (APMSSOFormBasedv2) Kind() string { return KindAPMSSOFormBasedv2 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoFormBasedv2) Ref() Ref[APMSsoFormBasedv2] { return Ref[APMSsoFormBasedv2]{o.NativeKey()} }
+func (o APMSSOFormBasedv2) Ref() Ref[APMSSOFormBasedv2] { return Ref[APMSSOFormBasedv2]{o.NativeKey()} }
 
 // APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSsoFormBasedv2) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+func (o APMSSOFormBasedv2) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
 
 // AppService returns app-service. app-service.
-func (o APMSsoFormBasedv2) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMSSOFormBasedv2) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o APMSsoFormBasedv2) Description() (string, error) { return text(o.node, "description") }
+func (o APMSSOFormBasedv2) Description() (string, error) { return text(o.node, "description") }
 
 // LogLevel returns log-level. log-level. Default: notice.
-func (o APMSsoFormBasedv2) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o APMSSOFormBasedv2) LogLevel() (string, error) { return text(o.node, "log-level") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSsoFormBasedv2) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMSSOFormBasedv2) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // PassthroughMode returns passthrough-mode. passthrough-mode. Default: false.
-func (o APMSsoFormBasedv2) PassthroughMode() (string, error) { return text(o.node, "passthrough-mode") }
+func (o APMSSOFormBasedv2) PassthroughMode() (string, error) { return text(o.node, "passthrough-mode") }
 
 // Forms returns forms. forms.
-func (o APMSsoFormBasedv2) Forms() (string, error) { return text(o.node, "forms") }
+func (o APMSSOFormBasedv2) Forms() (string, error) { return text(o.node, "forms") }
 
-// APMSsoFormBasedv2Forms is an object of the kind apm/sso/form-basedv2/forms.
+// APMSSOFormBasedv2Form is an object of the kind apm/sso/form-basedv2/forms.
 //
 // apm/sso/form-basedv2/forms.
 //
 // Kind apm/sso/form-basedv2/forms. Access: refer.
-type APMSsoFormBasedv2Forms struct{ node }
+type APMSSOFormBasedv2Form struct{ node }
 
-// KindAPMSsoFormBasedv2Forms is the kind of [APMSsoFormBasedv2Forms], for a load.
-const KindAPMSsoFormBasedv2Forms = "apm/sso/form-basedv2/forms"
+// KindAPMSSOFormBasedv2Form is the kind of [APMSSOFormBasedv2Form], for a load.
+const KindAPMSSOFormBasedv2Form = "apm/sso/form-basedv2/forms"
 
 // Kind returns apm/sso/form-basedv2/forms.
-func (APMSsoFormBasedv2Forms) Kind() string { return KindAPMSsoFormBasedv2Forms }
+func (APMSSOFormBasedv2Form) Kind() string { return KindAPMSSOFormBasedv2Form }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoFormBasedv2Forms) Ref() Ref[APMSsoFormBasedv2Forms] {
-	return Ref[APMSsoFormBasedv2Forms]{o.NativeKey()}
+func (o APMSSOFormBasedv2Form) Ref() Ref[APMSSOFormBasedv2Form] {
+	return Ref[APMSSOFormBasedv2Form]{o.NativeKey()}
 }
 
-// APMSsoKerberos is an object of the kind apm/sso/kerberos.
+// APMSSOKerberos is an object of the kind apm/sso/kerberos.
 //
 // apm/sso/kerberos.
 //
 // Kind apm/sso/kerberos. Access: read.
-type APMSsoKerberos struct{ node }
+type APMSSOKerberos struct{ node }
 
-// KindAPMSsoKerberos is the kind of [APMSsoKerberos], for a load.
-const KindAPMSsoKerberos = "apm/sso/kerberos"
+// KindAPMSSOKerberos is the kind of [APMSSOKerberos], for a load.
+const KindAPMSSOKerberos = "apm/sso/kerberos"
 
 // Kind returns apm/sso/kerberos.
-func (APMSsoKerberos) Kind() string { return KindAPMSsoKerberos }
+func (APMSSOKerberos) Kind() string { return KindAPMSSOKerberos }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoKerberos) Ref() Ref[APMSsoKerberos] { return Ref[APMSsoKerberos]{o.NativeKey()} }
+func (o APMSSOKerberos) Ref() Ref[APMSSOKerberos] { return Ref[APMSSOKerberos]{o.NativeKey()} }
 
 // AccountName returns account-name. account-name.
-func (o APMSsoKerberos) AccountName() (string, error) { return text(o.node, "account-name") }
+func (o APMSSOKerberos) AccountName() (string, error) { return text(o.node, "account-name") }
 
 // AccountPassword returns account-password. account-password.
-func (o APMSsoKerberos) AccountPassword() (string, error) { return text(o.node, "account-password") }
+func (o APMSSOKerberos) AccountPassword() (string, error) { return text(o.node, "account-password") }
 
 // APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSsoKerberos) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+func (o APMSSOKerberos) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
 
 // AppService returns app-service. app-service.
-func (o APMSsoKerberos) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMSSOKerberos) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Kdc returns kdc. kdc.
-func (o APMSsoKerberos) Kdc() (string, error) { return text(o.node, "kdc") }
+func (o APMSSOKerberos) Kdc() (string, error) { return text(o.node, "kdc") }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSsoKerberos) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMSSOKerberos) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // Method returns method. method. Default: none.
-func (o APMSsoKerberos) Method() (string, error) { return text(o.node, "method") }
+func (o APMSSOKerberos) Method() (string, error) { return text(o.node, "method") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSsoKerberos) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMSSOKerberos) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Realm returns realm. realm.
-func (o APMSsoKerberos) Realm() (string, error) { return text(o.node, "realm") }
+func (o APMSSOKerberos) Realm() (string, error) { return text(o.node, "realm") }
 
 // SendAuthorization returns send-authorization. send-authorization. Default: always.
-func (o APMSsoKerberos) SendAuthorization() (string, error) {
+func (o APMSSOKerberos) SendAuthorization() (string, error) {
 	return text(o.node, "send-authorization")
 }
 
 // SpnPattern returns spn-pattern. spn-pattern.
-func (o APMSsoKerberos) SpnPattern() (string, error) { return text(o.node, "spn-pattern") }
+func (o APMSSOKerberos) SpnPattern() (string, error) { return text(o.node, "spn-pattern") }
 
 // TicketLifetime returns ticket-lifetime. ticket-lifetime. Default: 600.
-func (o APMSsoKerberos) TicketLifetime() (int64, error) { return integer(o.node, "ticket-lifetime") }
+func (o APMSSOKerberos) TicketLifetime() (int64, error) { return integer(o.node, "ticket-lifetime") }
 
 // UserRealmSource returns user-realm-source. user-realm-source. Default: session.logon.last.domain.
-func (o APMSsoKerberos) UserRealmSource() (string, error) { return text(o.node, "user-realm-source") }
+func (o APMSSOKerberos) UserRealmSource() (string, error) { return text(o.node, "user-realm-source") }
 
 // UsernameSource returns username-source. username-source. Default: session.sso.token.last.username.
-func (o APMSsoKerberos) UsernameSource() (string, error) { return text(o.node, "username-source") }
+func (o APMSSOKerberos) UsernameSource() (string, error) { return text(o.node, "username-source") }
 
-// APMSsoNtlmv1 is an object of the kind apm/sso/ntlmv1.
+// APMSSONtlmv1 is an object of the kind apm/sso/ntlmv1.
 //
 // apm/sso/ntlmv1.
 //
 // Kind apm/sso/ntlmv1. Access: read.
-type APMSsoNtlmv1 struct{ node }
+type APMSSONtlmv1 struct{ node }
 
-// KindAPMSsoNtlmv1 is the kind of [APMSsoNtlmv1], for a load.
-const KindAPMSsoNtlmv1 = "apm/sso/ntlmv1"
+// KindAPMSSONtlmv1 is the kind of [APMSSONtlmv1], for a load.
+const KindAPMSSONtlmv1 = "apm/sso/ntlmv1"
 
 // Kind returns apm/sso/ntlmv1.
-func (APMSsoNtlmv1) Kind() string { return KindAPMSsoNtlmv1 }
+func (APMSSONtlmv1) Kind() string { return KindAPMSSONtlmv1 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoNtlmv1) Ref() Ref[APMSsoNtlmv1] { return Ref[APMSsoNtlmv1]{o.NativeKey()} }
+func (o APMSSONtlmv1) Ref() Ref[APMSSONtlmv1] { return Ref[APMSSONtlmv1]{o.NativeKey()} }
 
 // APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSsoNtlmv1) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+func (o APMSSONtlmv1) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
 
 // AppService returns app-service. app-service.
-func (o APMSsoNtlmv1) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMSSONtlmv1) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DomainSource returns domain-source. domain-source. Default: session.logon.last.domain.
-func (o APMSsoNtlmv1) DomainSource() (string, error) { return text(o.node, "domain-source") }
+func (o APMSSONtlmv1) DomainSource() (string, error) { return text(o.node, "domain-source") }
 
 // ExternalAccessManagement returns external-access-management. external-access-management. Default: none.
-func (o APMSsoNtlmv1) ExternalAccessManagement() (string, error) {
+func (o APMSSONtlmv1) ExternalAccessManagement() (string, error) {
 	return text(o.node, "external-access-management")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSsoNtlmv1) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMSSONtlmv1) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // Method returns method. method. Default: none.
-func (o APMSsoNtlmv1) Method() (string, error) { return text(o.node, "method") }
+func (o APMSSONtlmv1) Method() (string, error) { return text(o.node, "method") }
 
 // NtlmDomain returns ntlm-domain. ntlm-domain.
-func (o APMSsoNtlmv1) NtlmDomain() (string, error) { return text(o.node, "ntlm-domain") }
+func (o APMSSONtlmv1) NtlmDomain() (string, error) { return text(o.node, "ntlm-domain") }
 
-// OamServer returns oam-server. oam-server.
-func (o APMSsoNtlmv1) OamServer() (string, error) { return text(o.node, "oam-server") }
+// OAMServer returns oam-server. oam-server.
+func (o APMSSONtlmv1) OAMServer() (string, error) { return text(o.node, "oam-server") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSsoNtlmv1) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMSSONtlmv1) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // PasswordSource returns password-source. password-source. Default: session.sso.token.last.password.
-func (o APMSsoNtlmv1) PasswordSource() (string, error) { return text(o.node, "password-source") }
+func (o APMSSONtlmv1) PasswordSource() (string, error) { return text(o.node, "password-source") }
 
 // UsernameConversion returns username-conversion. username-conversion. Default: disabled.
-func (o APMSsoNtlmv1) UsernameConversion() (string, error) {
+func (o APMSSONtlmv1) UsernameConversion() (string, error) {
 	return text(o.node, "username-conversion")
 }
 
 // UsernameSource returns username-source. username-source. Default: session.sso.token.last.username.
-func (o APMSsoNtlmv1) UsernameSource() (string, error) { return text(o.node, "username-source") }
+func (o APMSSONtlmv1) UsernameSource() (string, error) { return text(o.node, "username-source") }
 
-// APMSsoNtlmv2 is an object of the kind apm/sso/ntlmv2.
+// APMSSONtlmv2 is an object of the kind apm/sso/ntlmv2.
 //
 // apm/sso/ntlmv2.
 //
 // Kind apm/sso/ntlmv2. Access: read.
-type APMSsoNtlmv2 struct{ node }
+type APMSSONtlmv2 struct{ node }
 
-// KindAPMSsoNtlmv2 is the kind of [APMSsoNtlmv2], for a load.
-const KindAPMSsoNtlmv2 = "apm/sso/ntlmv2"
+// KindAPMSSONtlmv2 is the kind of [APMSSONtlmv2], for a load.
+const KindAPMSSONtlmv2 = "apm/sso/ntlmv2"
 
 // Kind returns apm/sso/ntlmv2.
-func (APMSsoNtlmv2) Kind() string { return KindAPMSsoNtlmv2 }
+func (APMSSONtlmv2) Kind() string { return KindAPMSSONtlmv2 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoNtlmv2) Ref() Ref[APMSsoNtlmv2] { return Ref[APMSsoNtlmv2]{o.NativeKey()} }
+func (o APMSSONtlmv2) Ref() Ref[APMSSONtlmv2] { return Ref[APMSSONtlmv2]{o.NativeKey()} }
 
 // APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSsoNtlmv2) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+func (o APMSSONtlmv2) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
 
 // AppService returns app-service. app-service.
-func (o APMSsoNtlmv2) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMSSONtlmv2) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DomainSource returns domain-source. domain-source. Default: session.logon.last.domain.
-func (o APMSsoNtlmv2) DomainSource() (string, error) { return text(o.node, "domain-source") }
+func (o APMSSONtlmv2) DomainSource() (string, error) { return text(o.node, "domain-source") }
 
 // ExternalAccessManagement returns external-access-management. external-access-management. Default: none.
-func (o APMSsoNtlmv2) ExternalAccessManagement() (string, error) {
+func (o APMSSONtlmv2) ExternalAccessManagement() (string, error) {
 	return text(o.node, "external-access-management")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSsoNtlmv2) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMSSONtlmv2) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // Method returns method. method. Default: none.
-func (o APMSsoNtlmv2) Method() (string, error) { return text(o.node, "method") }
+func (o APMSSONtlmv2) Method() (string, error) { return text(o.node, "method") }
 
 // NtlmDomain returns ntlm-domain. ntlm-domain.
-func (o APMSsoNtlmv2) NtlmDomain() (string, error) { return text(o.node, "ntlm-domain") }
+func (o APMSSONtlmv2) NtlmDomain() (string, error) { return text(o.node, "ntlm-domain") }
 
-// OamServer returns oam-server. oam-server.
-func (o APMSsoNtlmv2) OamServer() (string, error) { return text(o.node, "oam-server") }
+// OAMServer returns oam-server. oam-server.
+func (o APMSSONtlmv2) OAMServer() (string, error) { return text(o.node, "oam-server") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSsoNtlmv2) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMSSONtlmv2) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // PasswordSource returns password-source. password-source. Default: session.sso.token.last.password.
-func (o APMSsoNtlmv2) PasswordSource() (string, error) { return text(o.node, "password-source") }
+func (o APMSSONtlmv2) PasswordSource() (string, error) { return text(o.node, "password-source") }
 
 // UsernameConversion returns username-conversion. username-conversion. Default: disabled.
-func (o APMSsoNtlmv2) UsernameConversion() (string, error) {
+func (o APMSSONtlmv2) UsernameConversion() (string, error) {
 	return text(o.node, "username-conversion")
 }
 
 // UsernameSource returns username-source. username-source. Default: session.sso.token.last.username.
-func (o APMSsoNtlmv2) UsernameSource() (string, error) { return text(o.node, "username-source") }
+func (o APMSSONtlmv2) UsernameSource() (string, error) { return text(o.node, "username-source") }
 
-// APMSsoOauthBearer is an object of the kind apm/sso/oauth-bearer.
+// APMSSOOauthBearer is an object of the kind apm/sso/oauth-bearer.
 //
 // apm/sso/oauth-bearer.
 //
 // Kind apm/sso/oauth-bearer. Access: read.
-type APMSsoOauthBearer struct{ node }
+type APMSSOOauthBearer struct{ node }
 
-// KindAPMSsoOauthBearer is the kind of [APMSsoOauthBearer], for a load.
-const KindAPMSsoOauthBearer = "apm/sso/oauth-bearer"
+// KindAPMSSOOauthBearer is the kind of [APMSSOOauthBearer], for a load.
+const KindAPMSSOOauthBearer = "apm/sso/oauth-bearer"
 
 // Kind returns apm/sso/oauth-bearer.
-func (APMSsoOauthBearer) Kind() string { return KindAPMSsoOauthBearer }
+func (APMSSOOauthBearer) Kind() string { return KindAPMSSOOauthBearer }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoOauthBearer) Ref() Ref[APMSsoOauthBearer] { return Ref[APMSsoOauthBearer]{o.NativeKey()} }
+func (o APMSSOOauthBearer) Ref() Ref[APMSSOOauthBearer] { return Ref[APMSSOOauthBearer]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o APMSsoOauthBearer) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMSSOOauthBearer) AppService() (string, error) { return text(o.node, "app-service") }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSsoOauthBearer) LocationSpecific() (string, error) {
+func (o APMSSOOauthBearer) LocationSpecific() (string, error) {
 	return text(o.node, "location-specific")
 }
 
 // Method returns method. method. Default: none.
-func (o APMSsoOauthBearer) Method() (string, error) { return text(o.node, "method") }
+func (o APMSSOOauthBearer) Method() (string, error) { return text(o.node, "method") }
 
 // OauthServer returns oauth-server. oauth-server.
-func (o APMSsoOauthBearer) OauthServer() (string, error) { return text(o.node, "oauth-server") }
+func (o APMSSOOauthBearer) OauthServer() (string, error) { return text(o.node, "oauth-server") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSsoOauthBearer) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMSSOOauthBearer) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// APMSsoOauthBearerJwtAccessTokenClaims is an object of the kind apm/sso/oauth-bearer/jwt-access-token-claims.
+// APMSSOOauthBearerJWTAccessTokenClaim is an object of the kind apm/sso/oauth-bearer/jwt-access-token-claims.
 //
 // apm/sso/oauth-bearer/jwt-access-token-claims.
 //
 // Kind apm/sso/oauth-bearer/jwt-access-token-claims. Access: refer.
-type APMSsoOauthBearerJwtAccessTokenClaims struct{ node }
+type APMSSOOauthBearerJWTAccessTokenClaim struct{ node }
 
-// KindAPMSsoOauthBearerJwtAccessTokenClaims is the kind of [APMSsoOauthBearerJwtAccessTokenClaims], for a load.
-const KindAPMSsoOauthBearerJwtAccessTokenClaims = "apm/sso/oauth-bearer/jwt-access-token-claims"
+// KindAPMSSOOauthBearerJWTAccessTokenClaim is the kind of [APMSSOOauthBearerJWTAccessTokenClaim], for a load.
+const KindAPMSSOOauthBearerJWTAccessTokenClaim = "apm/sso/oauth-bearer/jwt-access-token-claims"
 
 // Kind returns apm/sso/oauth-bearer/jwt-access-token-claims.
-func (APMSsoOauthBearerJwtAccessTokenClaims) Kind() string {
-	return KindAPMSsoOauthBearerJwtAccessTokenClaims
+func (APMSSOOauthBearerJWTAccessTokenClaim) Kind() string {
+	return KindAPMSSOOauthBearerJWTAccessTokenClaim
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoOauthBearerJwtAccessTokenClaims) Ref() Ref[APMSsoOauthBearerJwtAccessTokenClaims] {
-	return Ref[APMSsoOauthBearerJwtAccessTokenClaims]{o.NativeKey()}
+func (o APMSSOOauthBearerJWTAccessTokenClaim) Ref() Ref[APMSSOOauthBearerJWTAccessTokenClaim] {
+	return Ref[APMSSOOauthBearerJWTAccessTokenClaim]{o.NativeKey()}
 }
 
-// APMSsoSaml is an object of the kind apm/sso/saml.
+// APMSSOSAML is an object of the kind apm/sso/saml.
 //
 // apm/sso/saml.
 //
 // Kind apm/sso/saml. Access: read.
-type APMSsoSaml struct{ node }
+type APMSSOSAML struct{ node }
 
-// KindAPMSsoSaml is the kind of [APMSsoSaml], for a load.
-const KindAPMSsoSaml = "apm/sso/saml"
+// KindAPMSSOSAML is the kind of [APMSSOSAML], for a load.
+const KindAPMSSOSAML = "apm/sso/saml"
 
 // Kind returns apm/sso/saml.
-func (APMSsoSaml) Kind() string { return KindAPMSsoSaml }
+func (APMSSOSAML) Kind() string { return KindAPMSSOSAML }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoSaml) Ref() Ref[APMSsoSaml] { return Ref[APMSsoSaml]{o.NativeKey()} }
+func (o APMSSOSAML) Ref() Ref[APMSSOSAML] { return Ref[APMSSOSAML]{o.NativeKey()} }
 
 // APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSsoSaml) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+func (o APMSSOSAML) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
 
 // AppService returns app-service. app-service.
-func (o APMSsoSaml) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMSSOSAML) AppService() (string, error) { return text(o.node, "app-service") }
 
 // ArtifactResolutionServiceName returns artifact-resolution-service-name. artifact-resolution-service-name.
-func (o APMSsoSaml) ArtifactResolutionServiceName() (string, error) {
+func (o APMSSOSAML) ArtifactResolutionServiceName() (string, error) {
 	return text(o.node, "artifact-resolution-service-name")
 }
 
 // AssertionValidity returns assertion-validity. assertion-validity. Default: 600.
-func (o APMSsoSaml) AssertionValidity() (int64, error) { return integer(o.node, "assertion-validity") }
+func (o APMSSOSAML) AssertionValidity() (int64, error) { return integer(o.node, "assertion-validity") }
 
 // Attributes returns attributes. attributes.
-func (o APMSsoSaml) Attributes() (string, error) { return text(o.node, "attributes") }
+func (o APMSSOSAML) Attributes() (string, error) { return text(o.node, "attributes") }
 
 // AuthContextClassList returns auth-context-class-list. auth-context-class-list.
-func (o APMSsoSaml) AuthContextClassList() (string, error) {
+func (o APMSSOSAML) AuthContextClassList() (string, error) {
 	return text(o.node, "auth-context-class-list")
 }
 
 // AuthContextMethod returns auth-context-method. auth-context-method. Default: urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport.
-func (o APMSsoSaml) AuthContextMethod() (string, error) { return text(o.node, "auth-context-method") }
+func (o APMSSOSAML) AuthContextMethod() (string, error) { return text(o.node, "auth-context-method") }
 
 // Description returns description. description.
-func (o APMSsoSaml) Description() (string, error) { return text(o.node, "description") }
+func (o APMSSOSAML) Description() (string, error) { return text(o.node, "description") }
 
 // EncryptSubject returns encrypt-subject. encrypt-subject. Default: false.
-func (o APMSsoSaml) EncryptSubject() (string, error) { return text(o.node, "encrypt-subject") }
+func (o APMSSOSAML) EncryptSubject() (string, error) { return text(o.node, "encrypt-subject") }
 
 // EncryptionTypeSubject returns encryption-type-subject. encryption-type-subject. Default: aes128.
-func (o APMSsoSaml) EncryptionTypeSubject() (string, error) {
+func (o APMSSOSAML) EncryptionTypeSubject() (string, error) {
 	return text(o.node, "encryption-type-subject")
 }
 
 // EntityID returns entity-id. entity-id.
-func (o APMSsoSaml) EntityID() (string, error) { return text(o.node, "entity-id") }
+func (o APMSSOSAML) EntityID() (string, error) { return text(o.node, "entity-id") }
 
 // ExportMetadata returns export-metadata. export-metadata.
-func (o APMSsoSaml) ExportMetadata() (string, error) { return text(o.node, "export-metadata") }
+func (o APMSSOSAML) ExportMetadata() (string, error) { return text(o.node, "export-metadata") }
 
 // IdpCertificate returns idp-certificate. idp-certificate.
-func (o APMSsoSaml) IdpCertificate() (string, error) { return text(o.node, "idp-certificate") }
+func (o APMSSOSAML) IdpCertificate() (string, error) { return text(o.node, "idp-certificate") }
 
 // IdpHost returns idp-host. idp-host.
-func (o APMSsoSaml) IdpHost() (string, error) { return text(o.node, "idp-host") }
+func (o APMSSOSAML) IdpHost() (string, error) { return text(o.node, "idp-host") }
 
 // IdpScheme returns idp-scheme. idp-scheme. Default: https.
-func (o APMSsoSaml) IdpScheme() (string, error) { return text(o.node, "idp-scheme") }
+func (o APMSSOSAML) IdpScheme() (string, error) { return text(o.node, "idp-scheme") }
 
 // IdpSignkey returns idp-signkey. idp-signkey.
-func (o APMSsoSaml) IdpSignkey() (string, error) { return text(o.node, "idp-signkey") }
+func (o APMSSOSAML) IdpSignkey() (string, error) { return text(o.node, "idp-signkey") }
 
 // KeyTransportAlgorithm returns key-transport-algorithm. key-transport-algorithm. Default: rsa-oaep.
-func (o APMSsoSaml) KeyTransportAlgorithm() (string, error) {
+func (o APMSSOSAML) KeyTransportAlgorithm() (string, error) {
 	return text(o.node, "key-transport-algorithm")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSsoSaml) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMSSOSAML) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
 
 // LogLevel returns log-level. log-level. Default: notice.
-func (o APMSsoSaml) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o APMSSOSAML) LogLevel() (string, error) { return text(o.node, "log-level") }
 
 // MetadataCert returns metadata-cert. metadata-cert.
-func (o APMSsoSaml) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
+func (o APMSSOSAML) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
 
 // MetadataFile returns metadata-file. metadata-file.
-func (o APMSsoSaml) MetadataFile() (string, error) { return text(o.node, "metadata-file") }
+func (o APMSSOSAML) MetadataFile() (string, error) { return text(o.node, "metadata-file") }
 
 // MetadataSignkey returns metadata-signkey. metadata-signkey.
-func (o APMSsoSaml) MetadataSignkey() (string, error) { return text(o.node, "metadata-signkey") }
+func (o APMSSOSAML) MetadataSignkey() (string, error) { return text(o.node, "metadata-signkey") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSsoSaml) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMSSOSAML) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// SamlProfiles returns saml-profiles. saml-profiles. Default: web-browser-sso.
-func (o APMSsoSaml) SamlProfiles() (string, error) { return text(o.node, "saml-profiles") }
+// SAMLProfiles returns saml-profiles. saml-profiles. Default: web-browser-sso.
+func (o APMSSOSAML) SAMLProfiles() (string, error) { return text(o.node, "saml-profiles") }
 
-// SsoServiceBinding returns sso-service-binding. sso-service-binding. Default: http-post.
-func (o APMSsoSaml) SsoServiceBinding() (string, error) { return text(o.node, "sso-service-binding") }
+// SSOServiceBinding returns sso-service-binding. sso-service-binding. Default: http-post.
+func (o APMSSOSAML) SSOServiceBinding() (string, error) { return text(o.node, "sso-service-binding") }
 
 // SubjectType returns subject-type. subject-type. Default: email-address.
-func (o APMSsoSaml) SubjectType() (string, error) { return text(o.node, "subject-type") }
+func (o APMSSOSAML) SubjectType() (string, error) { return text(o.node, "subject-type") }
 
 // SubjectValue returns subject-value. subject-value.
-func (o APMSsoSaml) SubjectValue() (string, error) { return text(o.node, "subject-value") }
+func (o APMSSOSAML) SubjectValue() (string, error) { return text(o.node, "subject-value") }
 
 // SpConnectors follows the links sp-connectors. sp-connectors.
-func (o APMSsoSaml) SpConnectors() Links[APMSsoSamlSpConnector] {
-	return linksOf[APMSsoSamlSpConnector](o.node, "sp-connectors", "")
+func (o APMSSOSAML) SpConnectors() Links[APMSSOSAMLSpConnector] {
+	return linksOf[APMSSOSAMLSpConnector](o.node, "sp-connectors", "")
 }
 
-// APMSsoSamlResource is an object of the kind apm/sso/saml-resource.
+// APMSSOSAMLResource is an object of the kind apm/sso/saml-resource.
 //
 // apm/sso/saml-resource.
 //
 // Kind apm/sso/saml-resource. Access: read.
-type APMSsoSamlResource struct{ node }
+type APMSSOSAMLResource struct{ node }
 
-// KindAPMSsoSamlResource is the kind of [APMSsoSamlResource], for a load.
-const KindAPMSsoSamlResource = "apm/sso/saml-resource"
+// KindAPMSSOSAMLResource is the kind of [APMSSOSAMLResource], for a load.
+const KindAPMSSOSAMLResource = "apm/sso/saml-resource"
 
 // Kind returns apm/sso/saml-resource.
-func (APMSsoSamlResource) Kind() string { return KindAPMSsoSamlResource }
+func (APMSSOSAMLResource) Kind() string { return KindAPMSSOSAMLResource }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoSamlResource) Ref() Ref[APMSsoSamlResource] {
-	return Ref[APMSsoSamlResource]{o.NativeKey()}
+func (o APMSSOSAMLResource) Ref() Ref[APMSSOSAMLResource] {
+	return Ref[APMSSOSAMLResource]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMSsoSamlResource) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMSSOSAMLResource) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CustomizationGroup returns customization-group. customization-group.
-func (o APMSsoSamlResource) CustomizationGroup() (string, error) {
+func (o APMSSOSAMLResource) CustomizationGroup() (string, error) {
 	return text(o.node, "customization-group")
 }
 
 // Description returns description. description.
-func (o APMSsoSamlResource) Description() (string, error) { return text(o.node, "description") }
+func (o APMSSOSAMLResource) Description() (string, error) { return text(o.node, "description") }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSsoSamlResource) LocationSpecific() (string, error) {
+func (o APMSSOSAMLResource) LocationSpecific() (string, error) {
 	return text(o.node, "location-specific")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSsoSamlResource) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMSSOSAMLResource) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // PublishOnWebtop returns publish-on-webtop. publish-on-webtop. Default: true.
-func (o APMSsoSamlResource) PublishOnWebtop() (string, error) {
+func (o APMSSOSAMLResource) PublishOnWebtop() (string, error) {
 	return text(o.node, "publish-on-webtop")
 }
 
-// SsoConfigSaml returns sso-config-saml. sso-config-saml.
-func (o APMSsoSamlResource) SsoConfigSaml() (string, error) { return text(o.node, "sso-config-saml") }
+// SSOConfigSAML returns sso-config-saml. sso-config-saml.
+func (o APMSSOSAMLResource) SSOConfigSAML() (string, error) { return text(o.node, "sso-config-saml") }
 
-// APMSsoSamlSpAutomation is an object of the kind apm/sso/saml-sp-automation.
+// APMSSOSAMLSpAutomation is an object of the kind apm/sso/saml-sp-automation.
 //
 // apm/sso/saml-sp-automation.
 //
 // Kind apm/sso/saml-sp-automation. Access: refer.
-type APMSsoSamlSpAutomation struct{ node }
+type APMSSOSAMLSpAutomation struct{ node }
 
-// KindAPMSsoSamlSpAutomation is the kind of [APMSsoSamlSpAutomation], for a load.
-const KindAPMSsoSamlSpAutomation = "apm/sso/saml-sp-automation"
+// KindAPMSSOSAMLSpAutomation is the kind of [APMSSOSAMLSpAutomation], for a load.
+const KindAPMSSOSAMLSpAutomation = "apm/sso/saml-sp-automation"
 
 // Kind returns apm/sso/saml-sp-automation.
-func (APMSsoSamlSpAutomation) Kind() string { return KindAPMSsoSamlSpAutomation }
+func (APMSSOSAMLSpAutomation) Kind() string { return KindAPMSSOSAMLSpAutomation }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoSamlSpAutomation) Ref() Ref[APMSsoSamlSpAutomation] {
-	return Ref[APMSsoSamlSpAutomation]{o.NativeKey()}
+func (o APMSSOSAMLSpAutomation) Ref() Ref[APMSSOSAMLSpAutomation] {
+	return Ref[APMSSOSAMLSpAutomation]{o.NativeKey()}
 }
 
-// APMSsoSamlSpAutomationMetadataURLs is an object of the kind apm/sso/saml-sp-automation/metadata-urls.
+// APMSSOSAMLSpAutomationMetadataURL is an object of the kind apm/sso/saml-sp-automation/metadata-urls.
 //
 // apm/sso/saml-sp-automation/metadata-urls.
 //
 // Kind apm/sso/saml-sp-automation/metadata-urls. Access: refer.
-type APMSsoSamlSpAutomationMetadataURLs struct{ node }
+type APMSSOSAMLSpAutomationMetadataURL struct{ node }
 
-// KindAPMSsoSamlSpAutomationMetadataURLs is the kind of [APMSsoSamlSpAutomationMetadataURLs], for a load.
-const KindAPMSsoSamlSpAutomationMetadataURLs = "apm/sso/saml-sp-automation/metadata-urls"
+// KindAPMSSOSAMLSpAutomationMetadataURL is the kind of [APMSSOSAMLSpAutomationMetadataURL], for a load.
+const KindAPMSSOSAMLSpAutomationMetadataURL = "apm/sso/saml-sp-automation/metadata-urls"
 
 // Kind returns apm/sso/saml-sp-automation/metadata-urls.
-func (APMSsoSamlSpAutomationMetadataURLs) Kind() string {
-	return KindAPMSsoSamlSpAutomationMetadataURLs
-}
+func (APMSSOSAMLSpAutomationMetadataURL) Kind() string { return KindAPMSSOSAMLSpAutomationMetadataURL }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoSamlSpAutomationMetadataURLs) Ref() Ref[APMSsoSamlSpAutomationMetadataURLs] {
-	return Ref[APMSsoSamlSpAutomationMetadataURLs]{o.NativeKey()}
+func (o APMSSOSAMLSpAutomationMetadataURL) Ref() Ref[APMSSOSAMLSpAutomationMetadataURL] {
+	return Ref[APMSSOSAMLSpAutomationMetadataURL]{o.NativeKey()}
 }
 
-// APMSsoSamlSpConnector is an object of the kind apm/sso/saml-sp-connector.
+// APMSSOSAMLSpConnector is an object of the kind apm/sso/saml-sp-connector.
 //
 // apm/sso/saml-sp-connector.
 //
 // Kind apm/sso/saml-sp-connector. Access: read.
-type APMSsoSamlSpConnector struct{ node }
+type APMSSOSAMLSpConnector struct{ node }
 
-// KindAPMSsoSamlSpConnector is the kind of [APMSsoSamlSpConnector], for a load.
-const KindAPMSsoSamlSpConnector = "apm/sso/saml-sp-connector"
+// KindAPMSSOSAMLSpConnector is the kind of [APMSSOSAMLSpConnector], for a load.
+const KindAPMSSOSAMLSpConnector = "apm/sso/saml-sp-connector"
 
 // Kind returns apm/sso/saml-sp-connector.
-func (APMSsoSamlSpConnector) Kind() string { return KindAPMSsoSamlSpConnector }
+func (APMSSOSAMLSpConnector) Kind() string { return KindAPMSSOSAMLSpConnector }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APMSsoSamlSpConnector) Ref() Ref[APMSsoSamlSpConnector] {
-	return Ref[APMSsoSamlSpConnector]{o.NativeKey()}
+func (o APMSSOSAMLSpConnector) Ref() Ref[APMSSOSAMLSpConnector] {
+	return Ref[APMSSOSAMLSpConnector]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o APMSsoSamlSpConnector) AppService() (string, error) { return text(o.node, "app-service") }
+func (o APMSSOSAMLSpConnector) AppService() (string, error) { return text(o.node, "app-service") }
 
 // ArtifactResolutionServiceAddr returns artifact-resolution-service-addr. artifact-resolution-service-addr.
-func (o APMSsoSamlSpConnector) ArtifactResolutionServiceAddr() (string, error) {
+func (o APMSSOSAMLSpConnector) ArtifactResolutionServiceAddr() (string, error) {
 	return text(o.node, "artifact-resolution-service-addr")
 }
 
 // ArtifactResolutionServicePort returns artifact-resolution-service-port. artifact-resolution-service-port.
-func (o APMSsoSamlSpConnector) ArtifactResolutionServicePort() (int64, error) {
+func (o APMSSOSAMLSpConnector) ArtifactResolutionServicePort() (int64, error) {
 	return integer(o.node, "artifact-resolution-service-port")
 }
 
 // ArtifactResolutionServiceURL returns artifact-resolution-service-url. artifact-resolution-service-url.
-func (o APMSsoSamlSpConnector) ArtifactResolutionServiceURL() (string, error) {
+func (o APMSSOSAMLSpConnector) ArtifactResolutionServiceURL() (string, error) {
 	return text(o.node, "artifact-resolution-service-url")
 }
 
 // AssertionConsumerBinding returns assertion-consumer-binding. assertion-consumer-binding. Default: http-post.
-func (o APMSsoSamlSpConnector) AssertionConsumerBinding() (string, error) {
+func (o APMSSOSAMLSpConnector) AssertionConsumerBinding() (string, error) {
 	return text(o.node, "assertion-consumer-binding")
 }
 
 // AssertionConsumerServices returns assertion-consumer-services. assertion-consumer-services.
-func (o APMSsoSamlSpConnector) AssertionConsumerServices() (string, error) {
+func (o APMSSOSAMLSpConnector) AssertionConsumerServices() (string, error) {
 	return text(o.node, "assertion-consumer-services")
 }
 
 // AssertionConsumerURI returns assertion-consumer-uri. assertion-consumer-uri.
-func (o APMSsoSamlSpConnector) AssertionConsumerURI() (string, error) {
+func (o APMSSOSAMLSpConnector) AssertionConsumerURI() (string, error) {
 	return text(o.node, "assertion-consumer-uri")
 }
 
 // BasicAuthPassword returns basic-auth-password. basic-auth-password.
-func (o APMSsoSamlSpConnector) BasicAuthPassword() (string, error) {
+func (o APMSSOSAMLSpConnector) BasicAuthPassword() (string, error) {
 	return text(o.node, "basic-auth-password")
 }
 
 // BasicAuthUsername returns basic-auth-username. basic-auth-username.
-func (o APMSsoSamlSpConnector) BasicAuthUsername() (string, error) {
+func (o APMSSOSAMLSpConnector) BasicAuthUsername() (string, error) {
 	return text(o.node, "basic-auth-username")
 }
 
 // Description returns description. description.
-func (o APMSsoSamlSpConnector) Description() (string, error) { return text(o.node, "description") }
+func (o APMSSOSAMLSpConnector) Description() (string, error) { return text(o.node, "description") }
 
 // EncryptArtifactResolutionRq returns encrypt-artifact-resolution-rq. encrypt-artifact-resolution-rq. Default: false.
-func (o APMSsoSamlSpConnector) EncryptArtifactResolutionRq() (string, error) {
+func (o APMSSOSAMLSpConnector) EncryptArtifactResolutionRq() (string, error) {
 	return text(o.node, "encrypt-artifact-resolution-rq")
 }
 
 // EncryptionType returns encryption-type. encryption-type. Default: aes128.
-func (o APMSsoSamlSpConnector) EncryptionType() (string, error) {
+func (o APMSSOSAMLSpConnector) EncryptionType() (string, error) {
 	return text(o.node, "encryption-type")
 }
 
 // EntityID returns entity-id. entity-id.
-func (o APMSsoSamlSpConnector) EntityID() (string, error) { return text(o.node, "entity-id") }
+func (o APMSSOSAMLSpConnector) EntityID() (string, error) { return text(o.node, "entity-id") }
 
 // ImportMetadata returns import-metadata. import-metadata.
-func (o APMSsoSamlSpConnector) ImportMetadata() (string, error) {
+func (o APMSSOSAMLSpConnector) ImportMetadata() (string, error) {
 	return text(o.node, "import-metadata")
 }
 
 // IsAuthnRequestSigned returns is-authn-request-signed. is-authn-request-signed. Default: false.
-func (o APMSsoSamlSpConnector) IsAuthnRequestSigned() (string, error) {
+func (o APMSSOSAMLSpConnector) IsAuthnRequestSigned() (string, error) {
 	return text(o.node, "is-authn-request-signed")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSsoSamlSpConnector) LocationSpecific() (string, error) {
+func (o APMSSOSAMLSpConnector) LocationSpecific() (string, error) {
 	return text(o.node, "location-specific")
 }
 
 // MetadataCert returns metadata-cert. metadata-cert.
-func (o APMSsoSamlSpConnector) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
+func (o APMSSOSAMLSpConnector) MetadataCert() (string, error) { return text(o.node, "metadata-cert") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o APMSsoSamlSpConnector) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o APMSSOSAMLSpConnector) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // RelayState returns relay-state. relay-state.
-func (o APMSsoSamlSpConnector) RelayState() (string, error) { return text(o.node, "relay-state") }
+func (o APMSSOSAMLSpConnector) RelayState() (string, error) { return text(o.node, "relay-state") }
 
 // ServersslProfileName returns serverssl-profile-name. serverssl-profile-name.
-func (o APMSsoSamlSpConnector) ServersslProfileName() (string, error) {
+func (o APMSSOSAMLSpConnector) ServersslProfileName() (string, error) {
 	return text(o.node, "serverssl-profile-name")
 }
 
 // SignArtifactResolutionRq returns sign-artifact-resolution-rq. sign-artifact-resolution-rq. Default: false.
-func (o APMSsoSamlSpConnector) SignArtifactResolutionRq() (string, error) {
+func (o APMSSOSAMLSpConnector) SignArtifactResolutionRq() (string, error) {
 	return text(o.node, "sign-artifact-resolution-rq")
 }
 
 // SignatureType returns signature-type. signature-type. Default: rsa-sha1.
-func (o APMSsoSamlSpConnector) SignatureType() (string, error) { return text(o.node, "signature-type") }
+func (o APMSSOSAMLSpConnector) SignatureType() (string, error) { return text(o.node, "signature-type") }
 
 // SingleLogoutBinding returns single-logout-binding. single-logout-binding. Default: http-post.
-func (o APMSsoSamlSpConnector) SingleLogoutBinding() (string, error) {
+func (o APMSSOSAMLSpConnector) SingleLogoutBinding() (string, error) {
 	return text(o.node, "single-logout-binding")
 }
 
 // SingleLogoutResponseURI returns single-logout-response-uri. single-logout-response-uri.
-func (o APMSsoSamlSpConnector) SingleLogoutResponseURI() (string, error) {
+func (o APMSSOSAMLSpConnector) SingleLogoutResponseURI() (string, error) {
 	return text(o.node, "single-logout-response-uri")
 }
 
 // SingleLogoutURI returns single-logout-uri. single-logout-uri.
-func (o APMSsoSamlSpConnector) SingleLogoutURI() (string, error) {
+func (o APMSSOSAMLSpConnector) SingleLogoutURI() (string, error) {
 	return text(o.node, "single-logout-uri")
 }
 
 // SpCertificate returns sp-certificate. sp-certificate.
-func (o APMSsoSamlSpConnector) SpCertificate() (string, error) { return text(o.node, "sp-certificate") }
+func (o APMSSOSAMLSpConnector) SpCertificate() (string, error) { return text(o.node, "sp-certificate") }
 
 // SpEncryptionCertificate returns sp-encryption-certificate. sp-encryption-certificate.
-func (o APMSsoSamlSpConnector) SpEncryptionCertificate() (string, error) {
+func (o APMSSOSAMLSpConnector) SpEncryptionCertificate() (string, error) {
 	return text(o.node, "sp-encryption-certificate")
 }
 
 // WantAssertionEncrypted returns want-assertion-encrypted. want-assertion-encrypted. Default: false.
-func (o APMSsoSamlSpConnector) WantAssertionEncrypted() (string, error) {
+func (o APMSSOSAMLSpConnector) WantAssertionEncrypted() (string, error) {
 	return text(o.node, "want-assertion-encrypted")
 }
 
 // WantAssertionSigned returns want-assertion-signed. want-assertion-signed. Default: true.
-func (o APMSsoSamlSpConnector) WantAssertionSigned() (string, error) {
+func (o APMSSOSAMLSpConnector) WantAssertionSigned() (string, error) {
 	return text(o.node, "want-assertion-signed")
 }
 
 // WantResponseSigned returns want-response-signed. want-response-signed. Default: false.
-func (o APMSsoSamlSpConnector) WantResponseSigned() (string, error) {
+func (o APMSSOSAMLSpConnector) WantResponseSigned() (string, error) {
 	return text(o.node, "want-response-signed")
 }
 

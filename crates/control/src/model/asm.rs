@@ -176,322 +176,322 @@ read_kind! {
     /// asm/policies/access-profiles.
     ///
     /// Kind `asm/policies/access-profiles`. Access: refer.
-    PoliciesAccessProfiles, "asm/policies/access-profiles", Refer
+    PoliciesAccessProfile, "asm/policies/access-profiles", Refer
 }
 
 read_kind! {
     /// asm/policies/action-items.
     ///
     /// Kind `asm/policies/action-items`. Access: refer.
-    PoliciesActionItems, "asm/policies/action-items", Refer
+    PoliciesActionItem, "asm/policies/action-items", Refer
 }
 
 read_kind! {
     /// asm/policies/audit-logs.
     ///
     /// Kind `asm/policies/audit-logs`. Access: refer.
-    PoliciesAuditLogs, "asm/policies/audit-logs", Refer
+    PoliciesAuditLog, "asm/policies/audit-logs", Refer
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/evasions.
     ///
     /// Kind `asm/policies/blocking-settings/evasions`. Access: refer.
-    PoliciesBlockingSettingsEvasions, "asm/policies/blocking-settings/evasions", Refer
+    PoliciesBlockingSettingsEvasion, "asm/policies/blocking-settings/evasions", Refer
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/http-protocols.
     ///
     /// Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
-    PoliciesBlockingSettingsHttpProtocols, "asm/policies/blocking-settings/http-protocols", Refer
+    PoliciesBlockingSettingsHttpProtocol, "asm/policies/blocking-settings/http-protocols", Refer
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/violations.
     ///
     /// Kind `asm/policies/blocking-settings/violations`. Access: refer.
-    PoliciesBlockingSettingsViolations, "asm/policies/blocking-settings/violations", Refer
+    PoliciesBlockingSettingsViolation, "asm/policies/blocking-settings/violations", Refer
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/web-services-securities.
     ///
     /// Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
-    PoliciesBlockingSettingsWebServicesSecurities, "asm/policies/blocking-settings/web-services-securities", Refer
+    PoliciesBlockingSettingsWebServicesSecurity, "asm/policies/blocking-settings/web-services-securities", Refer
 }
 
 read_kind! {
     /// asm/policies/brute-force-attack-preventions.
     ///
     /// Kind `asm/policies/brute-force-attack-preventions`. Access: refer.
-    PoliciesBruteForceAttackPreventions, "asm/policies/brute-force-attack-preventions", Refer
+    PoliciesBruteForceAttackPrevention, "asm/policies/brute-force-attack-preventions", Refer
 }
 
 read_kind! {
     /// asm/policies/character-sets.
     ///
     /// Kind `asm/policies/character-sets`. Access: refer.
-    PoliciesCharacterSets, "asm/policies/character-sets", Refer
+    PoliciesCharacterSet, "asm/policies/character-sets", Refer
 }
 
 read_kind! {
     /// asm/policies/content-profiles.
     ///
     /// Kind `asm/policies/content-profiles`. Access: refer.
-    PoliciesContentProfiles, "asm/policies/content-profiles", Refer
+    PoliciesContentProfile, "asm/policies/content-profiles", Refer
 }
 
 read_kind! {
     /// asm/policies/csrf-urls.
     ///
     /// Kind `asm/policies/csrf-urls`. Access: refer.
-    PoliciesCsrfUrls, "asm/policies/csrf-urls", Refer
+    PoliciesCsrfUrl, "asm/policies/csrf-urls", Refer
 }
 
 read_kind! {
     /// asm/policies/deception-response-pages.
     ///
     /// Kind `asm/policies/deception-response-pages`. Access: refer.
-    PoliciesDeceptionResponsePages, "asm/policies/deception-response-pages", Refer
+    PoliciesDeceptionResponsePage, "asm/policies/deception-response-pages", Refer
 }
 
 read_kind! {
     /// asm/policies/disabled-action-items.
     ///
     /// Kind `asm/policies/disabled-action-items`. Access: refer.
-    PoliciesDisabledActionItems, "asm/policies/disabled-action-items", Refer
+    PoliciesDisabledActionItem, "asm/policies/disabled-action-items", Refer
 }
 
 read_kind! {
     /// asm/policies/disallowed-geolocations.
     ///
     /// Kind `asm/policies/disallowed-geolocations`. Access: refer.
-    PoliciesDisallowedGeolocations, "asm/policies/disallowed-geolocations", Refer
+    PoliciesDisallowedGeolocation, "asm/policies/disallowed-geolocations", Refer
 }
 
 read_kind! {
     /// asm/policies/extractions.
     ///
     /// Kind `asm/policies/extractions`. Access: refer.
-    PoliciesExtractions, "asm/policies/extractions", Refer
+    PoliciesExtraction, "asm/policies/extractions", Refer
 }
 
 read_kind! {
     /// asm/policies/flows.
     ///
     /// Kind `asm/policies/flows`. Access: refer.
-    PoliciesFlows, "asm/policies/flows", Refer
+    PoliciesFlow, "asm/policies/flows", Refer
 }
 
 read_kind! {
     /// asm/policies/graphql-profiles.
     ///
     /// Kind `asm/policies/graphql-profiles`. Access: refer.
-    PoliciesGraphqlProfiles, "asm/policies/graphql-profiles", Refer
+    PoliciesGraphqlProfile, "asm/policies/graphql-profiles", Refer
 }
 
 read_kind! {
     /// asm/policies/gwt-profiles.
     ///
     /// Kind `asm/policies/gwt-profiles`. Access: refer.
-    PoliciesGwtProfiles, "asm/policies/gwt-profiles", Refer
+    PoliciesGwtProfile, "asm/policies/gwt-profiles", Refer
 }
 
 read_kind! {
     /// asm/policies/history-revisions.
     ///
     /// Kind `asm/policies/history-revisions`. Access: refer.
-    PoliciesHistoryRevisions, "asm/policies/history-revisions", Refer
+    PoliciesHistoryRevision, "asm/policies/history-revisions", Refer
 }
 
 read_kind! {
     /// asm/policies/idl-files.
     ///
     /// Kind `asm/policies/idl-files`. Access: refer.
-    PoliciesIdlFiles, "asm/policies/idl-files", Refer
+    PoliciesIdlFile, "asm/policies/idl-files", Refer
 }
 
 read_kind! {
     /// asm/policies/json-profiles.
     ///
     /// Kind `asm/policies/json-profiles`. Access: refer.
-    PoliciesJsonProfiles, "asm/policies/json-profiles", Refer
+    PoliciesJsonProfile, "asm/policies/json-profiles", Refer
 }
 
 read_kind! {
     /// asm/policies/json-validation-files.
     ///
     /// Kind `asm/policies/json-validation-files`. Access: refer.
-    PoliciesJsonValidationFiles, "asm/policies/json-validation-files", Refer
+    PoliciesJsonValidationFile, "asm/policies/json-validation-files", Refer
 }
 
 read_kind! {
     /// asm/policies/login-pages.
     ///
     /// Kind `asm/policies/login-pages`. Access: refer.
-    PoliciesLoginPages, "asm/policies/login-pages", Refer
+    PoliciesLoginPage, "asm/policies/login-pages", Refer
 }
 
 read_kind! {
     /// asm/policies/microservices.
     ///
     /// Kind `asm/policies/microservices`. Access: refer.
-    PoliciesMicroservices, "asm/policies/microservices", Refer
+    PoliciesMicroservice, "asm/policies/microservices", Refer
 }
 
 read_kind! {
     /// asm/policies/navigation-parameters.
     ///
     /// Kind `asm/policies/navigation-parameters`. Access: refer.
-    PoliciesNavigationParameters, "asm/policies/navigation-parameters", Refer
+    PoliciesNavigationParameter, "asm/policies/navigation-parameters", Refer
 }
 
 read_kind! {
     /// asm/policies/open-api-files.
     ///
     /// Kind `asm/policies/open-api-files`. Access: refer.
-    PoliciesOpenApiFiles, "asm/policies/open-api-files", Refer
+    PoliciesOpenApiFile, "asm/policies/open-api-files", Refer
 }
 
 read_kind! {
     /// asm/policies/plain-text-profiles.
     ///
     /// Kind `asm/policies/plain-text-profiles`. Access: refer.
-    PoliciesPlainTextProfiles, "asm/policies/plain-text-profiles", Refer
+    PoliciesPlainTextProfile, "asm/policies/plain-text-profiles", Refer
 }
 
 read_kind! {
     /// asm/policies/redirection-protection-domains.
     ///
     /// Kind `asm/policies/redirection-protection-domains`. Access: refer.
-    PoliciesRedirectionProtectionDomains, "asm/policies/redirection-protection-domains", Refer
+    PoliciesRedirectionProtectionDomain, "asm/policies/redirection-protection-domains", Refer
 }
 
 read_kind! {
     /// asm/policies/response-pages.
     ///
     /// Kind `asm/policies/response-pages`. Access: refer.
-    PoliciesResponsePages, "asm/policies/response-pages", Refer
+    PoliciesResponsePage, "asm/policies/response-pages", Refer
 }
 
 read_kind! {
     /// asm/policies/sections.
     ///
     /// Kind `asm/policies/sections`. Access: refer.
-    PoliciesSections, "asm/policies/sections", Refer
+    PoliciesSection, "asm/policies/sections", Refer
 }
 
 read_kind! {
     /// asm/policies/sensitive-parameters.
     ///
     /// Kind `asm/policies/sensitive-parameters`. Access: refer.
-    PoliciesSensitiveParameters, "asm/policies/sensitive-parameters", Refer
+    PoliciesSensitiveParameter, "asm/policies/sensitive-parameters", Refer
 }
 
 read_kind! {
     /// asm/policies/server-technologies.
     ///
     /// Kind `asm/policies/server-technologies`. Access: refer.
-    PoliciesServerTechnologies, "asm/policies/server-technologies", Refer
+    PoliciesServerTechnology, "asm/policies/server-technologies", Refer
 }
 
 read_kind! {
     /// asm/policies/session-tracking-statuses.
     ///
     /// Kind `asm/policies/session-tracking-statuses`. Access: refer.
-    PoliciesSessionTrackingStatuses, "asm/policies/session-tracking-statuses", Refer
+    PoliciesSessionTrackingStatus, "asm/policies/session-tracking-statuses", Refer
 }
 
 read_kind! {
     /// asm/policies/signature-requirements.
     ///
     /// Kind `asm/policies/signature-requirements`. Access: refer.
-    PoliciesSignatureRequirements, "asm/policies/signature-requirements", Refer
+    PoliciesSignatureRequirement, "asm/policies/signature-requirements", Refer
 }
 
 read_kind! {
     /// asm/policies/signatures.
     ///
     /// Kind `asm/policies/signatures`. Access: refer.
-    PoliciesSignatures, "asm/policies/signatures", Refer
+    PoliciesSignature, "asm/policies/signatures", Refer
 }
 
 read_kind! {
     /// asm/policies/ssrf-hosts.
     ///
     /// Kind `asm/policies/ssrf-hosts`. Access: refer.
-    PoliciesSsrfHosts, "asm/policies/ssrf-hosts", Refer
+    PoliciesSsrfHost, "asm/policies/ssrf-hosts", Refer
 }
 
 read_kind! {
     /// asm/policies/suggestions.
     ///
     /// Kind `asm/policies/suggestions`. Access: refer.
-    PoliciesSuggestions, "asm/policies/suggestions", Refer
+    PoliciesSuggestion, "asm/policies/suggestions", Refer
 }
 
 read_kind! {
     /// asm/policies/threat-campaigns.
     ///
     /// Kind `asm/policies/threat-campaigns`. Access: refer.
-    PoliciesThreatCampaigns, "asm/policies/threat-campaigns", Refer
+    PoliciesThreatCampaign, "asm/policies/threat-campaigns", Refer
 }
 
 read_kind! {
     /// asm/policies/urls/parameters.
     ///
     /// Kind `asm/policies/urls/parameters`. Access: refer.
-    PoliciesUrlsParameters, "asm/policies/urls/parameters", Refer
+    PoliciesUrlsParameter, "asm/policies/urls/parameters", Refer
 }
 
 read_kind! {
     /// asm/policies/vulnerabilities.
     ///
     /// Kind `asm/policies/vulnerabilities`. Access: refer.
-    PoliciesVulnerabilities, "asm/policies/vulnerabilities", Refer
+    PoliciesVulnerability, "asm/policies/vulnerabilities", Refer
 }
 
 read_kind! {
     /// asm/policies/vulnerability-assessment/scanner-sync-statuses.
     ///
     /// Kind `asm/policies/vulnerability-assessment/scanner-sync-statuses`. Access: refer.
-    PoliciesVulnerabilityAssessmentScannerSyncStatuses, "asm/policies/vulnerability-assessment/scanner-sync-statuses", Refer
+    PoliciesVulnerabilityAssessmentScannerSyncStatus, "asm/policies/vulnerability-assessment/scanner-sync-statuses", Refer
 }
 
 read_kind! {
     /// asm/policies/webhooks.
     ///
     /// Kind `asm/policies/webhooks`. Access: refer.
-    PoliciesWebhooks, "asm/policies/webhooks", Refer
+    PoliciesWebhook, "asm/policies/webhooks", Refer
 }
 
 read_kind! {
     /// asm/policies/websocket-urls.
     ///
     /// Kind `asm/policies/websocket-urls`. Access: refer.
-    PoliciesWebsocketUrls, "asm/policies/websocket-urls", Refer
+    PoliciesWebsocketUrl, "asm/policies/websocket-urls", Refer
 }
 
 read_kind! {
     /// asm/policies/whitelist-ips.
     ///
     /// Kind `asm/policies/whitelist-ips`. Access: refer.
-    PoliciesWhitelistIps, "asm/policies/whitelist-ips", Refer
+    PoliciesWhitelistIp, "asm/policies/whitelist-ips", Refer
 }
 
 read_kind! {
     /// asm/policies/xml-profiles.
     ///
     /// Kind `asm/policies/xml-profiles`. Access: refer.
-    PoliciesXmlProfiles, "asm/policies/xml-profiles", Refer
+    PoliciesXmlProfile, "asm/policies/xml-profiles", Refer
 }
 
 read_kind! {
     /// asm/policies/xml-validation-files.
     ///
     /// Kind `asm/policies/xml-validation-files`. Access: refer.
-    PoliciesXmlValidationFiles, "asm/policies/xml-validation-files", Refer
+    PoliciesXmlValidationFile, "asm/policies/xml-validation-files", Refer
 }
 
 read_kind! {

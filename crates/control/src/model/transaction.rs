@@ -29,5 +29,5 @@ read_kind! {
     /// transaction/commands.
     ///
     /// Kind `transaction/commands`. Access: refer.
-    Commands, "transaction/commands", Refer
+    Command, "transaction/commands", Refer
 }

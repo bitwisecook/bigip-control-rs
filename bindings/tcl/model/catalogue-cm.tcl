@@ -121,7 +121,7 @@
             devices {devices structure 1 clear_devices {} {}}
         }
     }
-    DeviceGroupDevices {
+    DeviceGroupDevice {
         kind cm/device-group/devices access read
         fields {
             set_sync_leader {set-sync-leader flag 1 clear_set_sync_leader {} {}}

@@ -45,44 +45,44 @@ func (o LiveUpdateASMAttackSignaturesUpdateFiles) Ref() Ref[LiveUpdateASMAttackS
 	return Ref[LiveUpdateASMAttackSignaturesUpdateFiles]{o.NativeKey()}
 }
 
-// LiveUpdateBehavioralWafInstallations is an object of the kind live-update/behavioral-waf/installations.
+// LiveUpdateBehavioralWAFInstallations is an object of the kind live-update/behavioral-waf/installations.
 //
 // live-update/behavioral-waf/installations.
 //
 // Kind live-update/behavioral-waf/installations. Access: refer.
-type LiveUpdateBehavioralWafInstallations struct{ node }
+type LiveUpdateBehavioralWAFInstallations struct{ node }
 
-// KindLiveUpdateBehavioralWafInstallations is the kind of [LiveUpdateBehavioralWafInstallations], for a load.
-const KindLiveUpdateBehavioralWafInstallations = "live-update/behavioral-waf/installations"
+// KindLiveUpdateBehavioralWAFInstallations is the kind of [LiveUpdateBehavioralWAFInstallations], for a load.
+const KindLiveUpdateBehavioralWAFInstallations = "live-update/behavioral-waf/installations"
 
 // Kind returns live-update/behavioral-waf/installations.
-func (LiveUpdateBehavioralWafInstallations) Kind() string {
-	return KindLiveUpdateBehavioralWafInstallations
+func (LiveUpdateBehavioralWAFInstallations) Kind() string {
+	return KindLiveUpdateBehavioralWAFInstallations
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LiveUpdateBehavioralWafInstallations) Ref() Ref[LiveUpdateBehavioralWafInstallations] {
-	return Ref[LiveUpdateBehavioralWafInstallations]{o.NativeKey()}
+func (o LiveUpdateBehavioralWAFInstallations) Ref() Ref[LiveUpdateBehavioralWAFInstallations] {
+	return Ref[LiveUpdateBehavioralWAFInstallations]{o.NativeKey()}
 }
 
-// LiveUpdateBehavioralWafUpdateFiles is an object of the kind live-update/behavioral-waf/update-files.
+// LiveUpdateBehavioralWAFUpdateFiles is an object of the kind live-update/behavioral-waf/update-files.
 //
 // live-update/behavioral-waf/update-files.
 //
 // Kind live-update/behavioral-waf/update-files. Access: refer.
-type LiveUpdateBehavioralWafUpdateFiles struct{ node }
+type LiveUpdateBehavioralWAFUpdateFiles struct{ node }
 
-// KindLiveUpdateBehavioralWafUpdateFiles is the kind of [LiveUpdateBehavioralWafUpdateFiles], for a load.
-const KindLiveUpdateBehavioralWafUpdateFiles = "live-update/behavioral-waf/update-files"
+// KindLiveUpdateBehavioralWAFUpdateFiles is the kind of [LiveUpdateBehavioralWAFUpdateFiles], for a load.
+const KindLiveUpdateBehavioralWAFUpdateFiles = "live-update/behavioral-waf/update-files"
 
 // Kind returns live-update/behavioral-waf/update-files.
-func (LiveUpdateBehavioralWafUpdateFiles) Kind() string {
-	return KindLiveUpdateBehavioralWafUpdateFiles
+func (LiveUpdateBehavioralWAFUpdateFiles) Kind() string {
+	return KindLiveUpdateBehavioralWAFUpdateFiles
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LiveUpdateBehavioralWafUpdateFiles) Ref() Ref[LiveUpdateBehavioralWafUpdateFiles] {
-	return Ref[LiveUpdateBehavioralWafUpdateFiles]{o.NativeKey()}
+func (o LiveUpdateBehavioralWAFUpdateFiles) Ref() Ref[LiveUpdateBehavioralWAFUpdateFiles] {
+	return Ref[LiveUpdateBehavioralWAFUpdateFiles]{o.NativeKey()}
 }
 
 // LiveUpdateBotSignaturesInstallations is an object of the kind live-update/bot-signatures/installations.

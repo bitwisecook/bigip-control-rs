@@ -218,8 +218,8 @@ func (o ZonerunnerZone) Type() (string, error) { return text(o.node, "type") }
 // AllowUpdate returns allow-update. Clients that can send a dynamic update.
 func (o ZonerunnerZone) AllowUpdate() (string, error) { return text(o.node, "allow-update") }
 
-// Soa returns soa. SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it.
-func (o ZonerunnerZone) Soa() (string, error) { return text(o.node, "soa") }
+// SOA returns soa. SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it.
+func (o ZonerunnerZone) SOA() (string, error) { return text(o.node, "soa") }
 
 // NameServers returns name-servers. Name servers of the zone apex, with a space between them. Only a replacement of the object changes it.
 func (o ZonerunnerZone) NameServers() (string, error) { return text(o.node, "name-servers") }
@@ -261,14 +261,14 @@ func (e ZonerunnerZoneEdit) ClearAllowUpdate() ZonerunnerZoneEdit {
 	return e
 }
 
-// SetSoa sets soa. SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it.
-func (e ZonerunnerZoneEdit) SetSoa(value string) ZonerunnerZoneEdit {
+// SetSOA sets soa. SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it.
+func (e ZonerunnerZoneEdit) SetSOA(value string) ZonerunnerZoneEdit {
 	e.set("soa", native.Text(value))
 	return e
 }
 
-// ClearSoa gives soa its default.
-func (e ZonerunnerZoneEdit) ClearSoa() ZonerunnerZoneEdit {
+// ClearSOA gives soa its default.
+func (e ZonerunnerZoneEdit) ClearSOA() ZonerunnerZoneEdit {
 	e.clear("soa")
 	return e
 }

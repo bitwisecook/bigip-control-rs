@@ -14,7 +14,7 @@ import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.cm.AddToTrust
 import io.github.bitwisecook.bigip.model.cm.Cert
 import io.github.bitwisecook.bigip.model.cm.DeviceGroup
-import io.github.bitwisecook.bigip.model.cm.DeviceGroupDevices
+import io.github.bitwisecook.bigip.model.cm.DeviceGroupDevice
 import io.github.bitwisecook.bigip.model.cm.DeviceObject
 import io.github.bitwisecook.bigip.model.cm.KeyObject
 import io.github.bitwisecook.bigip.model.cm.RemoveFromTrust
@@ -358,7 +358,7 @@ val DeviceGroup.devices: String?
     get() = devices().orElse(null)
 
 /** set-sync-leader. Default: `false`. */
-val DeviceGroupDevices.setSyncLeader: Boolean?
+val DeviceGroupDevice.setSyncLeader: Boolean?
     get() = setSyncLeader().orElse(null)
 
 /** app-service. */

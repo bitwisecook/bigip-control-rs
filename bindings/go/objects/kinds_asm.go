@@ -387,846 +387,844 @@ func (o ASMOwaspPolicySetting) Ref() Ref[ASMOwaspPolicySetting] {
 	return Ref[ASMOwaspPolicySetting]{o.NativeKey()}
 }
 
-// ASMPoliciesAccessProfiles is an object of the kind asm/policies/access-profiles.
+// ASMPoliciesAccessProfile is an object of the kind asm/policies/access-profiles.
 //
 // asm/policies/access-profiles.
 //
 // Kind asm/policies/access-profiles. Access: refer.
-type ASMPoliciesAccessProfiles struct{ node }
+type ASMPoliciesAccessProfile struct{ node }
 
-// KindASMPoliciesAccessProfiles is the kind of [ASMPoliciesAccessProfiles], for a load.
-const KindASMPoliciesAccessProfiles = "asm/policies/access-profiles"
+// KindASMPoliciesAccessProfile is the kind of [ASMPoliciesAccessProfile], for a load.
+const KindASMPoliciesAccessProfile = "asm/policies/access-profiles"
 
 // Kind returns asm/policies/access-profiles.
-func (ASMPoliciesAccessProfiles) Kind() string { return KindASMPoliciesAccessProfiles }
+func (ASMPoliciesAccessProfile) Kind() string { return KindASMPoliciesAccessProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesAccessProfiles) Ref() Ref[ASMPoliciesAccessProfiles] {
-	return Ref[ASMPoliciesAccessProfiles]{o.NativeKey()}
+func (o ASMPoliciesAccessProfile) Ref() Ref[ASMPoliciesAccessProfile] {
+	return Ref[ASMPoliciesAccessProfile]{o.NativeKey()}
 }
 
-// ASMPoliciesActionItems is an object of the kind asm/policies/action-items.
+// ASMPoliciesActionItem is an object of the kind asm/policies/action-items.
 //
 // asm/policies/action-items.
 //
 // Kind asm/policies/action-items. Access: refer.
-type ASMPoliciesActionItems struct{ node }
+type ASMPoliciesActionItem struct{ node }
 
-// KindASMPoliciesActionItems is the kind of [ASMPoliciesActionItems], for a load.
-const KindASMPoliciesActionItems = "asm/policies/action-items"
+// KindASMPoliciesActionItem is the kind of [ASMPoliciesActionItem], for a load.
+const KindASMPoliciesActionItem = "asm/policies/action-items"
 
 // Kind returns asm/policies/action-items.
-func (ASMPoliciesActionItems) Kind() string { return KindASMPoliciesActionItems }
+func (ASMPoliciesActionItem) Kind() string { return KindASMPoliciesActionItem }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesActionItems) Ref() Ref[ASMPoliciesActionItems] {
-	return Ref[ASMPoliciesActionItems]{o.NativeKey()}
+func (o ASMPoliciesActionItem) Ref() Ref[ASMPoliciesActionItem] {
+	return Ref[ASMPoliciesActionItem]{o.NativeKey()}
 }
 
-// ASMPoliciesAuditLogs is an object of the kind asm/policies/audit-logs.
+// ASMPoliciesAuditLog is an object of the kind asm/policies/audit-logs.
 //
 // asm/policies/audit-logs.
 //
 // Kind asm/policies/audit-logs. Access: refer.
-type ASMPoliciesAuditLogs struct{ node }
+type ASMPoliciesAuditLog struct{ node }
 
-// KindASMPoliciesAuditLogs is the kind of [ASMPoliciesAuditLogs], for a load.
-const KindASMPoliciesAuditLogs = "asm/policies/audit-logs"
+// KindASMPoliciesAuditLog is the kind of [ASMPoliciesAuditLog], for a load.
+const KindASMPoliciesAuditLog = "asm/policies/audit-logs"
 
 // Kind returns asm/policies/audit-logs.
-func (ASMPoliciesAuditLogs) Kind() string { return KindASMPoliciesAuditLogs }
+func (ASMPoliciesAuditLog) Kind() string { return KindASMPoliciesAuditLog }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesAuditLogs) Ref() Ref[ASMPoliciesAuditLogs] {
-	return Ref[ASMPoliciesAuditLogs]{o.NativeKey()}
+func (o ASMPoliciesAuditLog) Ref() Ref[ASMPoliciesAuditLog] {
+	return Ref[ASMPoliciesAuditLog]{o.NativeKey()}
 }
 
-// ASMPoliciesBlockingSettingsEvasions is an object of the kind asm/policies/blocking-settings/evasions.
+// ASMPoliciesBlockingSettingsEvasion is an object of the kind asm/policies/blocking-settings/evasions.
 //
 // asm/policies/blocking-settings/evasions.
 //
 // Kind asm/policies/blocking-settings/evasions. Access: refer.
-type ASMPoliciesBlockingSettingsEvasions struct{ node }
+type ASMPoliciesBlockingSettingsEvasion struct{ node }
 
-// KindASMPoliciesBlockingSettingsEvasions is the kind of [ASMPoliciesBlockingSettingsEvasions], for a load.
-const KindASMPoliciesBlockingSettingsEvasions = "asm/policies/blocking-settings/evasions"
+// KindASMPoliciesBlockingSettingsEvasion is the kind of [ASMPoliciesBlockingSettingsEvasion], for a load.
+const KindASMPoliciesBlockingSettingsEvasion = "asm/policies/blocking-settings/evasions"
 
 // Kind returns asm/policies/blocking-settings/evasions.
-func (ASMPoliciesBlockingSettingsEvasions) Kind() string {
-	return KindASMPoliciesBlockingSettingsEvasions
+func (ASMPoliciesBlockingSettingsEvasion) Kind() string {
+	return KindASMPoliciesBlockingSettingsEvasion
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesBlockingSettingsEvasions) Ref() Ref[ASMPoliciesBlockingSettingsEvasions] {
-	return Ref[ASMPoliciesBlockingSettingsEvasions]{o.NativeKey()}
+func (o ASMPoliciesBlockingSettingsEvasion) Ref() Ref[ASMPoliciesBlockingSettingsEvasion] {
+	return Ref[ASMPoliciesBlockingSettingsEvasion]{o.NativeKey()}
 }
 
-// ASMPoliciesBlockingSettingsHTTPProtocols is an object of the kind asm/policies/blocking-settings/http-protocols.
+// ASMPoliciesBlockingSettingsHTTPProtocol is an object of the kind asm/policies/blocking-settings/http-protocols.
 //
 // asm/policies/blocking-settings/http-protocols.
 //
 // Kind asm/policies/blocking-settings/http-protocols. Access: refer.
-type ASMPoliciesBlockingSettingsHTTPProtocols struct{ node }
+type ASMPoliciesBlockingSettingsHTTPProtocol struct{ node }
 
-// KindASMPoliciesBlockingSettingsHTTPProtocols is the kind of [ASMPoliciesBlockingSettingsHTTPProtocols], for a load.
-const KindASMPoliciesBlockingSettingsHTTPProtocols = "asm/policies/blocking-settings/http-protocols"
+// KindASMPoliciesBlockingSettingsHTTPProtocol is the kind of [ASMPoliciesBlockingSettingsHTTPProtocol], for a load.
+const KindASMPoliciesBlockingSettingsHTTPProtocol = "asm/policies/blocking-settings/http-protocols"
 
 // Kind returns asm/policies/blocking-settings/http-protocols.
-func (ASMPoliciesBlockingSettingsHTTPProtocols) Kind() string {
-	return KindASMPoliciesBlockingSettingsHTTPProtocols
+func (ASMPoliciesBlockingSettingsHTTPProtocol) Kind() string {
+	return KindASMPoliciesBlockingSettingsHTTPProtocol
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesBlockingSettingsHTTPProtocols) Ref() Ref[ASMPoliciesBlockingSettingsHTTPProtocols] {
-	return Ref[ASMPoliciesBlockingSettingsHTTPProtocols]{o.NativeKey()}
+func (o ASMPoliciesBlockingSettingsHTTPProtocol) Ref() Ref[ASMPoliciesBlockingSettingsHTTPProtocol] {
+	return Ref[ASMPoliciesBlockingSettingsHTTPProtocol]{o.NativeKey()}
 }
 
-// ASMPoliciesBlockingSettingsViolations is an object of the kind asm/policies/blocking-settings/violations.
+// ASMPoliciesBlockingSettingsViolation is an object of the kind asm/policies/blocking-settings/violations.
 //
 // asm/policies/blocking-settings/violations.
 //
 // Kind asm/policies/blocking-settings/violations. Access: refer.
-type ASMPoliciesBlockingSettingsViolations struct{ node }
+type ASMPoliciesBlockingSettingsViolation struct{ node }
 
-// KindASMPoliciesBlockingSettingsViolations is the kind of [ASMPoliciesBlockingSettingsViolations], for a load.
-const KindASMPoliciesBlockingSettingsViolations = "asm/policies/blocking-settings/violations"
+// KindASMPoliciesBlockingSettingsViolation is the kind of [ASMPoliciesBlockingSettingsViolation], for a load.
+const KindASMPoliciesBlockingSettingsViolation = "asm/policies/blocking-settings/violations"
 
 // Kind returns asm/policies/blocking-settings/violations.
-func (ASMPoliciesBlockingSettingsViolations) Kind() string {
-	return KindASMPoliciesBlockingSettingsViolations
+func (ASMPoliciesBlockingSettingsViolation) Kind() string {
+	return KindASMPoliciesBlockingSettingsViolation
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesBlockingSettingsViolations) Ref() Ref[ASMPoliciesBlockingSettingsViolations] {
-	return Ref[ASMPoliciesBlockingSettingsViolations]{o.NativeKey()}
+func (o ASMPoliciesBlockingSettingsViolation) Ref() Ref[ASMPoliciesBlockingSettingsViolation] {
+	return Ref[ASMPoliciesBlockingSettingsViolation]{o.NativeKey()}
 }
 
-// ASMPoliciesBlockingSettingsWebServicesSecurities is an object of the kind asm/policies/blocking-settings/web-services-securities.
+// ASMPoliciesBlockingSettingsWebServicesSecurity is an object of the kind asm/policies/blocking-settings/web-services-securities.
 //
 // asm/policies/blocking-settings/web-services-securities.
 //
 // Kind asm/policies/blocking-settings/web-services-securities. Access: refer.
-type ASMPoliciesBlockingSettingsWebServicesSecurities struct{ node }
+type ASMPoliciesBlockingSettingsWebServicesSecurity struct{ node }
 
-// KindASMPoliciesBlockingSettingsWebServicesSecurities is the kind of [ASMPoliciesBlockingSettingsWebServicesSecurities], for a load.
-const KindASMPoliciesBlockingSettingsWebServicesSecurities = "asm/policies/blocking-settings/web-services-securities"
+// KindASMPoliciesBlockingSettingsWebServicesSecurity is the kind of [ASMPoliciesBlockingSettingsWebServicesSecurity], for a load.
+const KindASMPoliciesBlockingSettingsWebServicesSecurity = "asm/policies/blocking-settings/web-services-securities"
 
 // Kind returns asm/policies/blocking-settings/web-services-securities.
-func (ASMPoliciesBlockingSettingsWebServicesSecurities) Kind() string {
-	return KindASMPoliciesBlockingSettingsWebServicesSecurities
+func (ASMPoliciesBlockingSettingsWebServicesSecurity) Kind() string {
+	return KindASMPoliciesBlockingSettingsWebServicesSecurity
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesBlockingSettingsWebServicesSecurities) Ref() Ref[ASMPoliciesBlockingSettingsWebServicesSecurities] {
-	return Ref[ASMPoliciesBlockingSettingsWebServicesSecurities]{o.NativeKey()}
+func (o ASMPoliciesBlockingSettingsWebServicesSecurity) Ref() Ref[ASMPoliciesBlockingSettingsWebServicesSecurity] {
+	return Ref[ASMPoliciesBlockingSettingsWebServicesSecurity]{o.NativeKey()}
 }
 
-// ASMPoliciesBruteForceAttackPreventions is an object of the kind asm/policies/brute-force-attack-preventions.
+// ASMPoliciesBruteForceAttackPrevention is an object of the kind asm/policies/brute-force-attack-preventions.
 //
 // asm/policies/brute-force-attack-preventions.
 //
 // Kind asm/policies/brute-force-attack-preventions. Access: refer.
-type ASMPoliciesBruteForceAttackPreventions struct{ node }
+type ASMPoliciesBruteForceAttackPrevention struct{ node }
 
-// KindASMPoliciesBruteForceAttackPreventions is the kind of [ASMPoliciesBruteForceAttackPreventions], for a load.
-const KindASMPoliciesBruteForceAttackPreventions = "asm/policies/brute-force-attack-preventions"
+// KindASMPoliciesBruteForceAttackPrevention is the kind of [ASMPoliciesBruteForceAttackPrevention], for a load.
+const KindASMPoliciesBruteForceAttackPrevention = "asm/policies/brute-force-attack-preventions"
 
 // Kind returns asm/policies/brute-force-attack-preventions.
-func (ASMPoliciesBruteForceAttackPreventions) Kind() string {
-	return KindASMPoliciesBruteForceAttackPreventions
+func (ASMPoliciesBruteForceAttackPrevention) Kind() string {
+	return KindASMPoliciesBruteForceAttackPrevention
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesBruteForceAttackPreventions) Ref() Ref[ASMPoliciesBruteForceAttackPreventions] {
-	return Ref[ASMPoliciesBruteForceAttackPreventions]{o.NativeKey()}
+func (o ASMPoliciesBruteForceAttackPrevention) Ref() Ref[ASMPoliciesBruteForceAttackPrevention] {
+	return Ref[ASMPoliciesBruteForceAttackPrevention]{o.NativeKey()}
 }
 
-// ASMPoliciesCharacterSets is an object of the kind asm/policies/character-sets.
+// ASMPoliciesCharacterSet is an object of the kind asm/policies/character-sets.
 //
 // asm/policies/character-sets.
 //
 // Kind asm/policies/character-sets. Access: refer.
-type ASMPoliciesCharacterSets struct{ node }
+type ASMPoliciesCharacterSet struct{ node }
 
-// KindASMPoliciesCharacterSets is the kind of [ASMPoliciesCharacterSets], for a load.
-const KindASMPoliciesCharacterSets = "asm/policies/character-sets"
+// KindASMPoliciesCharacterSet is the kind of [ASMPoliciesCharacterSet], for a load.
+const KindASMPoliciesCharacterSet = "asm/policies/character-sets"
 
 // Kind returns asm/policies/character-sets.
-func (ASMPoliciesCharacterSets) Kind() string { return KindASMPoliciesCharacterSets }
+func (ASMPoliciesCharacterSet) Kind() string { return KindASMPoliciesCharacterSet }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesCharacterSets) Ref() Ref[ASMPoliciesCharacterSets] {
-	return Ref[ASMPoliciesCharacterSets]{o.NativeKey()}
+func (o ASMPoliciesCharacterSet) Ref() Ref[ASMPoliciesCharacterSet] {
+	return Ref[ASMPoliciesCharacterSet]{o.NativeKey()}
 }
 
-// ASMPoliciesContentProfiles is an object of the kind asm/policies/content-profiles.
+// ASMPoliciesContentProfile is an object of the kind asm/policies/content-profiles.
 //
 // asm/policies/content-profiles.
 //
 // Kind asm/policies/content-profiles. Access: refer.
-type ASMPoliciesContentProfiles struct{ node }
+type ASMPoliciesContentProfile struct{ node }
 
-// KindASMPoliciesContentProfiles is the kind of [ASMPoliciesContentProfiles], for a load.
-const KindASMPoliciesContentProfiles = "asm/policies/content-profiles"
+// KindASMPoliciesContentProfile is the kind of [ASMPoliciesContentProfile], for a load.
+const KindASMPoliciesContentProfile = "asm/policies/content-profiles"
 
 // Kind returns asm/policies/content-profiles.
-func (ASMPoliciesContentProfiles) Kind() string { return KindASMPoliciesContentProfiles }
+func (ASMPoliciesContentProfile) Kind() string { return KindASMPoliciesContentProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesContentProfiles) Ref() Ref[ASMPoliciesContentProfiles] {
-	return Ref[ASMPoliciesContentProfiles]{o.NativeKey()}
+func (o ASMPoliciesContentProfile) Ref() Ref[ASMPoliciesContentProfile] {
+	return Ref[ASMPoliciesContentProfile]{o.NativeKey()}
 }
 
-// ASMPoliciesCsrfURLs is an object of the kind asm/policies/csrf-urls.
+// ASMPoliciesCSRFURL is an object of the kind asm/policies/csrf-urls.
 //
 // asm/policies/csrf-urls.
 //
 // Kind asm/policies/csrf-urls. Access: refer.
-type ASMPoliciesCsrfURLs struct{ node }
+type ASMPoliciesCSRFURL struct{ node }
 
-// KindASMPoliciesCsrfURLs is the kind of [ASMPoliciesCsrfURLs], for a load.
-const KindASMPoliciesCsrfURLs = "asm/policies/csrf-urls"
+// KindASMPoliciesCSRFURL is the kind of [ASMPoliciesCSRFURL], for a load.
+const KindASMPoliciesCSRFURL = "asm/policies/csrf-urls"
 
 // Kind returns asm/policies/csrf-urls.
-func (ASMPoliciesCsrfURLs) Kind() string { return KindASMPoliciesCsrfURLs }
+func (ASMPoliciesCSRFURL) Kind() string { return KindASMPoliciesCSRFURL }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesCsrfURLs) Ref() Ref[ASMPoliciesCsrfURLs] {
-	return Ref[ASMPoliciesCsrfURLs]{o.NativeKey()}
+func (o ASMPoliciesCSRFURL) Ref() Ref[ASMPoliciesCSRFURL] {
+	return Ref[ASMPoliciesCSRFURL]{o.NativeKey()}
 }
 
-// ASMPoliciesDeceptionResponsePages is an object of the kind asm/policies/deception-response-pages.
+// ASMPoliciesDeceptionResponsePage is an object of the kind asm/policies/deception-response-pages.
 //
 // asm/policies/deception-response-pages.
 //
 // Kind asm/policies/deception-response-pages. Access: refer.
-type ASMPoliciesDeceptionResponsePages struct{ node }
+type ASMPoliciesDeceptionResponsePage struct{ node }
 
-// KindASMPoliciesDeceptionResponsePages is the kind of [ASMPoliciesDeceptionResponsePages], for a load.
-const KindASMPoliciesDeceptionResponsePages = "asm/policies/deception-response-pages"
+// KindASMPoliciesDeceptionResponsePage is the kind of [ASMPoliciesDeceptionResponsePage], for a load.
+const KindASMPoliciesDeceptionResponsePage = "asm/policies/deception-response-pages"
 
 // Kind returns asm/policies/deception-response-pages.
-func (ASMPoliciesDeceptionResponsePages) Kind() string { return KindASMPoliciesDeceptionResponsePages }
+func (ASMPoliciesDeceptionResponsePage) Kind() string { return KindASMPoliciesDeceptionResponsePage }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesDeceptionResponsePages) Ref() Ref[ASMPoliciesDeceptionResponsePages] {
-	return Ref[ASMPoliciesDeceptionResponsePages]{o.NativeKey()}
+func (o ASMPoliciesDeceptionResponsePage) Ref() Ref[ASMPoliciesDeceptionResponsePage] {
+	return Ref[ASMPoliciesDeceptionResponsePage]{o.NativeKey()}
 }
 
-// ASMPoliciesDisabledActionItems is an object of the kind asm/policies/disabled-action-items.
+// ASMPoliciesDisabledActionItem is an object of the kind asm/policies/disabled-action-items.
 //
 // asm/policies/disabled-action-items.
 //
 // Kind asm/policies/disabled-action-items. Access: refer.
-type ASMPoliciesDisabledActionItems struct{ node }
+type ASMPoliciesDisabledActionItem struct{ node }
 
-// KindASMPoliciesDisabledActionItems is the kind of [ASMPoliciesDisabledActionItems], for a load.
-const KindASMPoliciesDisabledActionItems = "asm/policies/disabled-action-items"
+// KindASMPoliciesDisabledActionItem is the kind of [ASMPoliciesDisabledActionItem], for a load.
+const KindASMPoliciesDisabledActionItem = "asm/policies/disabled-action-items"
 
 // Kind returns asm/policies/disabled-action-items.
-func (ASMPoliciesDisabledActionItems) Kind() string { return KindASMPoliciesDisabledActionItems }
+func (ASMPoliciesDisabledActionItem) Kind() string { return KindASMPoliciesDisabledActionItem }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesDisabledActionItems) Ref() Ref[ASMPoliciesDisabledActionItems] {
-	return Ref[ASMPoliciesDisabledActionItems]{o.NativeKey()}
+func (o ASMPoliciesDisabledActionItem) Ref() Ref[ASMPoliciesDisabledActionItem] {
+	return Ref[ASMPoliciesDisabledActionItem]{o.NativeKey()}
 }
 
-// ASMPoliciesDisallowedGeolocations is an object of the kind asm/policies/disallowed-geolocations.
+// ASMPoliciesDisallowedGeolocation is an object of the kind asm/policies/disallowed-geolocations.
 //
 // asm/policies/disallowed-geolocations.
 //
 // Kind asm/policies/disallowed-geolocations. Access: refer.
-type ASMPoliciesDisallowedGeolocations struct{ node }
+type ASMPoliciesDisallowedGeolocation struct{ node }
 
-// KindASMPoliciesDisallowedGeolocations is the kind of [ASMPoliciesDisallowedGeolocations], for a load.
-const KindASMPoliciesDisallowedGeolocations = "asm/policies/disallowed-geolocations"
+// KindASMPoliciesDisallowedGeolocation is the kind of [ASMPoliciesDisallowedGeolocation], for a load.
+const KindASMPoliciesDisallowedGeolocation = "asm/policies/disallowed-geolocations"
 
 // Kind returns asm/policies/disallowed-geolocations.
-func (ASMPoliciesDisallowedGeolocations) Kind() string { return KindASMPoliciesDisallowedGeolocations }
+func (ASMPoliciesDisallowedGeolocation) Kind() string { return KindASMPoliciesDisallowedGeolocation }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesDisallowedGeolocations) Ref() Ref[ASMPoliciesDisallowedGeolocations] {
-	return Ref[ASMPoliciesDisallowedGeolocations]{o.NativeKey()}
+func (o ASMPoliciesDisallowedGeolocation) Ref() Ref[ASMPoliciesDisallowedGeolocation] {
+	return Ref[ASMPoliciesDisallowedGeolocation]{o.NativeKey()}
 }
 
-// ASMPoliciesExtractions is an object of the kind asm/policies/extractions.
+// ASMPoliciesExtraction is an object of the kind asm/policies/extractions.
 //
 // asm/policies/extractions.
 //
 // Kind asm/policies/extractions. Access: refer.
-type ASMPoliciesExtractions struct{ node }
+type ASMPoliciesExtraction struct{ node }
 
-// KindASMPoliciesExtractions is the kind of [ASMPoliciesExtractions], for a load.
-const KindASMPoliciesExtractions = "asm/policies/extractions"
+// KindASMPoliciesExtraction is the kind of [ASMPoliciesExtraction], for a load.
+const KindASMPoliciesExtraction = "asm/policies/extractions"
 
 // Kind returns asm/policies/extractions.
-func (ASMPoliciesExtractions) Kind() string { return KindASMPoliciesExtractions }
+func (ASMPoliciesExtraction) Kind() string { return KindASMPoliciesExtraction }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesExtractions) Ref() Ref[ASMPoliciesExtractions] {
-	return Ref[ASMPoliciesExtractions]{o.NativeKey()}
+func (o ASMPoliciesExtraction) Ref() Ref[ASMPoliciesExtraction] {
+	return Ref[ASMPoliciesExtraction]{o.NativeKey()}
 }
 
-// ASMPoliciesFlows is an object of the kind asm/policies/flows.
+// ASMPoliciesFlow is an object of the kind asm/policies/flows.
 //
 // asm/policies/flows.
 //
 // Kind asm/policies/flows. Access: refer.
-type ASMPoliciesFlows struct{ node }
+type ASMPoliciesFlow struct{ node }
 
-// KindASMPoliciesFlows is the kind of [ASMPoliciesFlows], for a load.
-const KindASMPoliciesFlows = "asm/policies/flows"
+// KindASMPoliciesFlow is the kind of [ASMPoliciesFlow], for a load.
+const KindASMPoliciesFlow = "asm/policies/flows"
 
 // Kind returns asm/policies/flows.
-func (ASMPoliciesFlows) Kind() string { return KindASMPoliciesFlows }
+func (ASMPoliciesFlow) Kind() string { return KindASMPoliciesFlow }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesFlows) Ref() Ref[ASMPoliciesFlows] { return Ref[ASMPoliciesFlows]{o.NativeKey()} }
+func (o ASMPoliciesFlow) Ref() Ref[ASMPoliciesFlow] { return Ref[ASMPoliciesFlow]{o.NativeKey()} }
 
-// ASMPoliciesGraphqlProfiles is an object of the kind asm/policies/graphql-profiles.
+// ASMPoliciesGraphqlProfile is an object of the kind asm/policies/graphql-profiles.
 //
 // asm/policies/graphql-profiles.
 //
 // Kind asm/policies/graphql-profiles. Access: refer.
-type ASMPoliciesGraphqlProfiles struct{ node }
+type ASMPoliciesGraphqlProfile struct{ node }
 
-// KindASMPoliciesGraphqlProfiles is the kind of [ASMPoliciesGraphqlProfiles], for a load.
-const KindASMPoliciesGraphqlProfiles = "asm/policies/graphql-profiles"
+// KindASMPoliciesGraphqlProfile is the kind of [ASMPoliciesGraphqlProfile], for a load.
+const KindASMPoliciesGraphqlProfile = "asm/policies/graphql-profiles"
 
 // Kind returns asm/policies/graphql-profiles.
-func (ASMPoliciesGraphqlProfiles) Kind() string { return KindASMPoliciesGraphqlProfiles }
+func (ASMPoliciesGraphqlProfile) Kind() string { return KindASMPoliciesGraphqlProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesGraphqlProfiles) Ref() Ref[ASMPoliciesGraphqlProfiles] {
-	return Ref[ASMPoliciesGraphqlProfiles]{o.NativeKey()}
+func (o ASMPoliciesGraphqlProfile) Ref() Ref[ASMPoliciesGraphqlProfile] {
+	return Ref[ASMPoliciesGraphqlProfile]{o.NativeKey()}
 }
 
-// ASMPoliciesGwtProfiles is an object of the kind asm/policies/gwt-profiles.
+// ASMPoliciesGwtProfile is an object of the kind asm/policies/gwt-profiles.
 //
 // asm/policies/gwt-profiles.
 //
 // Kind asm/policies/gwt-profiles. Access: refer.
-type ASMPoliciesGwtProfiles struct{ node }
+type ASMPoliciesGwtProfile struct{ node }
 
-// KindASMPoliciesGwtProfiles is the kind of [ASMPoliciesGwtProfiles], for a load.
-const KindASMPoliciesGwtProfiles = "asm/policies/gwt-profiles"
+// KindASMPoliciesGwtProfile is the kind of [ASMPoliciesGwtProfile], for a load.
+const KindASMPoliciesGwtProfile = "asm/policies/gwt-profiles"
 
 // Kind returns asm/policies/gwt-profiles.
-func (ASMPoliciesGwtProfiles) Kind() string { return KindASMPoliciesGwtProfiles }
+func (ASMPoliciesGwtProfile) Kind() string { return KindASMPoliciesGwtProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesGwtProfiles) Ref() Ref[ASMPoliciesGwtProfiles] {
-	return Ref[ASMPoliciesGwtProfiles]{o.NativeKey()}
+func (o ASMPoliciesGwtProfile) Ref() Ref[ASMPoliciesGwtProfile] {
+	return Ref[ASMPoliciesGwtProfile]{o.NativeKey()}
 }
 
-// ASMPoliciesHistoryRevisions is an object of the kind asm/policies/history-revisions.
+// ASMPoliciesHistoryRevision is an object of the kind asm/policies/history-revisions.
 //
 // asm/policies/history-revisions.
 //
 // Kind asm/policies/history-revisions. Access: refer.
-type ASMPoliciesHistoryRevisions struct{ node }
+type ASMPoliciesHistoryRevision struct{ node }
 
-// KindASMPoliciesHistoryRevisions is the kind of [ASMPoliciesHistoryRevisions], for a load.
-const KindASMPoliciesHistoryRevisions = "asm/policies/history-revisions"
+// KindASMPoliciesHistoryRevision is the kind of [ASMPoliciesHistoryRevision], for a load.
+const KindASMPoliciesHistoryRevision = "asm/policies/history-revisions"
 
 // Kind returns asm/policies/history-revisions.
-func (ASMPoliciesHistoryRevisions) Kind() string { return KindASMPoliciesHistoryRevisions }
+func (ASMPoliciesHistoryRevision) Kind() string { return KindASMPoliciesHistoryRevision }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesHistoryRevisions) Ref() Ref[ASMPoliciesHistoryRevisions] {
-	return Ref[ASMPoliciesHistoryRevisions]{o.NativeKey()}
+func (o ASMPoliciesHistoryRevision) Ref() Ref[ASMPoliciesHistoryRevision] {
+	return Ref[ASMPoliciesHistoryRevision]{o.NativeKey()}
 }
 
-// ASMPoliciesIdlFiles is an object of the kind asm/policies/idl-files.
+// ASMPoliciesIdlFile is an object of the kind asm/policies/idl-files.
 //
 // asm/policies/idl-files.
 //
 // Kind asm/policies/idl-files. Access: refer.
-type ASMPoliciesIdlFiles struct{ node }
+type ASMPoliciesIdlFile struct{ node }
 
-// KindASMPoliciesIdlFiles is the kind of [ASMPoliciesIdlFiles], for a load.
-const KindASMPoliciesIdlFiles = "asm/policies/idl-files"
+// KindASMPoliciesIdlFile is the kind of [ASMPoliciesIdlFile], for a load.
+const KindASMPoliciesIdlFile = "asm/policies/idl-files"
 
 // Kind returns asm/policies/idl-files.
-func (ASMPoliciesIdlFiles) Kind() string { return KindASMPoliciesIdlFiles }
+func (ASMPoliciesIdlFile) Kind() string { return KindASMPoliciesIdlFile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesIdlFiles) Ref() Ref[ASMPoliciesIdlFiles] {
-	return Ref[ASMPoliciesIdlFiles]{o.NativeKey()}
+func (o ASMPoliciesIdlFile) Ref() Ref[ASMPoliciesIdlFile] {
+	return Ref[ASMPoliciesIdlFile]{o.NativeKey()}
 }
 
-// ASMPoliciesJSONProfiles is an object of the kind asm/policies/json-profiles.
+// ASMPoliciesJSONProfile is an object of the kind asm/policies/json-profiles.
 //
 // asm/policies/json-profiles.
 //
 // Kind asm/policies/json-profiles. Access: refer.
-type ASMPoliciesJSONProfiles struct{ node }
+type ASMPoliciesJSONProfile struct{ node }
 
-// KindASMPoliciesJSONProfiles is the kind of [ASMPoliciesJSONProfiles], for a load.
-const KindASMPoliciesJSONProfiles = "asm/policies/json-profiles"
+// KindASMPoliciesJSONProfile is the kind of [ASMPoliciesJSONProfile], for a load.
+const KindASMPoliciesJSONProfile = "asm/policies/json-profiles"
 
 // Kind returns asm/policies/json-profiles.
-func (ASMPoliciesJSONProfiles) Kind() string { return KindASMPoliciesJSONProfiles }
+func (ASMPoliciesJSONProfile) Kind() string { return KindASMPoliciesJSONProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesJSONProfiles) Ref() Ref[ASMPoliciesJSONProfiles] {
-	return Ref[ASMPoliciesJSONProfiles]{o.NativeKey()}
+func (o ASMPoliciesJSONProfile) Ref() Ref[ASMPoliciesJSONProfile] {
+	return Ref[ASMPoliciesJSONProfile]{o.NativeKey()}
 }
 
-// ASMPoliciesJSONValidationFiles is an object of the kind asm/policies/json-validation-files.
+// ASMPoliciesJSONValidationFile is an object of the kind asm/policies/json-validation-files.
 //
 // asm/policies/json-validation-files.
 //
 // Kind asm/policies/json-validation-files. Access: refer.
-type ASMPoliciesJSONValidationFiles struct{ node }
+type ASMPoliciesJSONValidationFile struct{ node }
 
-// KindASMPoliciesJSONValidationFiles is the kind of [ASMPoliciesJSONValidationFiles], for a load.
-const KindASMPoliciesJSONValidationFiles = "asm/policies/json-validation-files"
+// KindASMPoliciesJSONValidationFile is the kind of [ASMPoliciesJSONValidationFile], for a load.
+const KindASMPoliciesJSONValidationFile = "asm/policies/json-validation-files"
 
 // Kind returns asm/policies/json-validation-files.
-func (ASMPoliciesJSONValidationFiles) Kind() string { return KindASMPoliciesJSONValidationFiles }
+func (ASMPoliciesJSONValidationFile) Kind() string { return KindASMPoliciesJSONValidationFile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesJSONValidationFiles) Ref() Ref[ASMPoliciesJSONValidationFiles] {
-	return Ref[ASMPoliciesJSONValidationFiles]{o.NativeKey()}
+func (o ASMPoliciesJSONValidationFile) Ref() Ref[ASMPoliciesJSONValidationFile] {
+	return Ref[ASMPoliciesJSONValidationFile]{o.NativeKey()}
 }
 
-// ASMPoliciesLoginPages is an object of the kind asm/policies/login-pages.
+// ASMPoliciesLoginPage is an object of the kind asm/policies/login-pages.
 //
 // asm/policies/login-pages.
 //
 // Kind asm/policies/login-pages. Access: refer.
-type ASMPoliciesLoginPages struct{ node }
+type ASMPoliciesLoginPage struct{ node }
 
-// KindASMPoliciesLoginPages is the kind of [ASMPoliciesLoginPages], for a load.
-const KindASMPoliciesLoginPages = "asm/policies/login-pages"
+// KindASMPoliciesLoginPage is the kind of [ASMPoliciesLoginPage], for a load.
+const KindASMPoliciesLoginPage = "asm/policies/login-pages"
 
 // Kind returns asm/policies/login-pages.
-func (ASMPoliciesLoginPages) Kind() string { return KindASMPoliciesLoginPages }
+func (ASMPoliciesLoginPage) Kind() string { return KindASMPoliciesLoginPage }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesLoginPages) Ref() Ref[ASMPoliciesLoginPages] {
-	return Ref[ASMPoliciesLoginPages]{o.NativeKey()}
+func (o ASMPoliciesLoginPage) Ref() Ref[ASMPoliciesLoginPage] {
+	return Ref[ASMPoliciesLoginPage]{o.NativeKey()}
 }
 
-// ASMPoliciesMicroservices is an object of the kind asm/policies/microservices.
+// ASMPoliciesMicroservice is an object of the kind asm/policies/microservices.
 //
 // asm/policies/microservices.
 //
 // Kind asm/policies/microservices. Access: refer.
-type ASMPoliciesMicroservices struct{ node }
+type ASMPoliciesMicroservice struct{ node }
 
-// KindASMPoliciesMicroservices is the kind of [ASMPoliciesMicroservices], for a load.
-const KindASMPoliciesMicroservices = "asm/policies/microservices"
+// KindASMPoliciesMicroservice is the kind of [ASMPoliciesMicroservice], for a load.
+const KindASMPoliciesMicroservice = "asm/policies/microservices"
 
 // Kind returns asm/policies/microservices.
-func (ASMPoliciesMicroservices) Kind() string { return KindASMPoliciesMicroservices }
+func (ASMPoliciesMicroservice) Kind() string { return KindASMPoliciesMicroservice }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesMicroservices) Ref() Ref[ASMPoliciesMicroservices] {
-	return Ref[ASMPoliciesMicroservices]{o.NativeKey()}
+func (o ASMPoliciesMicroservice) Ref() Ref[ASMPoliciesMicroservice] {
+	return Ref[ASMPoliciesMicroservice]{o.NativeKey()}
 }
 
-// ASMPoliciesNavigationParameters is an object of the kind asm/policies/navigation-parameters.
+// ASMPoliciesNavigationParameter is an object of the kind asm/policies/navigation-parameters.
 //
 // asm/policies/navigation-parameters.
 //
 // Kind asm/policies/navigation-parameters. Access: refer.
-type ASMPoliciesNavigationParameters struct{ node }
+type ASMPoliciesNavigationParameter struct{ node }
 
-// KindASMPoliciesNavigationParameters is the kind of [ASMPoliciesNavigationParameters], for a load.
-const KindASMPoliciesNavigationParameters = "asm/policies/navigation-parameters"
+// KindASMPoliciesNavigationParameter is the kind of [ASMPoliciesNavigationParameter], for a load.
+const KindASMPoliciesNavigationParameter = "asm/policies/navigation-parameters"
 
 // Kind returns asm/policies/navigation-parameters.
-func (ASMPoliciesNavigationParameters) Kind() string { return KindASMPoliciesNavigationParameters }
+func (ASMPoliciesNavigationParameter) Kind() string { return KindASMPoliciesNavigationParameter }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesNavigationParameters) Ref() Ref[ASMPoliciesNavigationParameters] {
-	return Ref[ASMPoliciesNavigationParameters]{o.NativeKey()}
+func (o ASMPoliciesNavigationParameter) Ref() Ref[ASMPoliciesNavigationParameter] {
+	return Ref[ASMPoliciesNavigationParameter]{o.NativeKey()}
 }
 
-// ASMPoliciesOpenAPIFiles is an object of the kind asm/policies/open-api-files.
+// ASMPoliciesOpenAPIFile is an object of the kind asm/policies/open-api-files.
 //
 // asm/policies/open-api-files.
 //
 // Kind asm/policies/open-api-files. Access: refer.
-type ASMPoliciesOpenAPIFiles struct{ node }
+type ASMPoliciesOpenAPIFile struct{ node }
 
-// KindASMPoliciesOpenAPIFiles is the kind of [ASMPoliciesOpenAPIFiles], for a load.
-const KindASMPoliciesOpenAPIFiles = "asm/policies/open-api-files"
+// KindASMPoliciesOpenAPIFile is the kind of [ASMPoliciesOpenAPIFile], for a load.
+const KindASMPoliciesOpenAPIFile = "asm/policies/open-api-files"
 
 // Kind returns asm/policies/open-api-files.
-func (ASMPoliciesOpenAPIFiles) Kind() string { return KindASMPoliciesOpenAPIFiles }
+func (ASMPoliciesOpenAPIFile) Kind() string { return KindASMPoliciesOpenAPIFile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesOpenAPIFiles) Ref() Ref[ASMPoliciesOpenAPIFiles] {
-	return Ref[ASMPoliciesOpenAPIFiles]{o.NativeKey()}
+func (o ASMPoliciesOpenAPIFile) Ref() Ref[ASMPoliciesOpenAPIFile] {
+	return Ref[ASMPoliciesOpenAPIFile]{o.NativeKey()}
 }
 
-// ASMPoliciesPlainTextProfiles is an object of the kind asm/policies/plain-text-profiles.
+// ASMPoliciesPlainTextProfile is an object of the kind asm/policies/plain-text-profiles.
 //
 // asm/policies/plain-text-profiles.
 //
 // Kind asm/policies/plain-text-profiles. Access: refer.
-type ASMPoliciesPlainTextProfiles struct{ node }
+type ASMPoliciesPlainTextProfile struct{ node }
 
-// KindASMPoliciesPlainTextProfiles is the kind of [ASMPoliciesPlainTextProfiles], for a load.
-const KindASMPoliciesPlainTextProfiles = "asm/policies/plain-text-profiles"
+// KindASMPoliciesPlainTextProfile is the kind of [ASMPoliciesPlainTextProfile], for a load.
+const KindASMPoliciesPlainTextProfile = "asm/policies/plain-text-profiles"
 
 // Kind returns asm/policies/plain-text-profiles.
-func (ASMPoliciesPlainTextProfiles) Kind() string { return KindASMPoliciesPlainTextProfiles }
+func (ASMPoliciesPlainTextProfile) Kind() string { return KindASMPoliciesPlainTextProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesPlainTextProfiles) Ref() Ref[ASMPoliciesPlainTextProfiles] {
-	return Ref[ASMPoliciesPlainTextProfiles]{o.NativeKey()}
+func (o ASMPoliciesPlainTextProfile) Ref() Ref[ASMPoliciesPlainTextProfile] {
+	return Ref[ASMPoliciesPlainTextProfile]{o.NativeKey()}
 }
 
-// ASMPoliciesRedirectionProtectionDomains is an object of the kind asm/policies/redirection-protection-domains.
+// ASMPoliciesRedirectionProtectionDomain is an object of the kind asm/policies/redirection-protection-domains.
 //
 // asm/policies/redirection-protection-domains.
 //
 // Kind asm/policies/redirection-protection-domains. Access: refer.
-type ASMPoliciesRedirectionProtectionDomains struct{ node }
+type ASMPoliciesRedirectionProtectionDomain struct{ node }
 
-// KindASMPoliciesRedirectionProtectionDomains is the kind of [ASMPoliciesRedirectionProtectionDomains], for a load.
-const KindASMPoliciesRedirectionProtectionDomains = "asm/policies/redirection-protection-domains"
+// KindASMPoliciesRedirectionProtectionDomain is the kind of [ASMPoliciesRedirectionProtectionDomain], for a load.
+const KindASMPoliciesRedirectionProtectionDomain = "asm/policies/redirection-protection-domains"
 
 // Kind returns asm/policies/redirection-protection-domains.
-func (ASMPoliciesRedirectionProtectionDomains) Kind() string {
-	return KindASMPoliciesRedirectionProtectionDomains
+func (ASMPoliciesRedirectionProtectionDomain) Kind() string {
+	return KindASMPoliciesRedirectionProtectionDomain
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesRedirectionProtectionDomains) Ref() Ref[ASMPoliciesRedirectionProtectionDomains] {
-	return Ref[ASMPoliciesRedirectionProtectionDomains]{o.NativeKey()}
+func (o ASMPoliciesRedirectionProtectionDomain) Ref() Ref[ASMPoliciesRedirectionProtectionDomain] {
+	return Ref[ASMPoliciesRedirectionProtectionDomain]{o.NativeKey()}
 }
 
-// ASMPoliciesResponsePages is an object of the kind asm/policies/response-pages.
+// ASMPoliciesResponsePage is an object of the kind asm/policies/response-pages.
 //
 // asm/policies/response-pages.
 //
 // Kind asm/policies/response-pages. Access: refer.
-type ASMPoliciesResponsePages struct{ node }
+type ASMPoliciesResponsePage struct{ node }
 
-// KindASMPoliciesResponsePages is the kind of [ASMPoliciesResponsePages], for a load.
-const KindASMPoliciesResponsePages = "asm/policies/response-pages"
+// KindASMPoliciesResponsePage is the kind of [ASMPoliciesResponsePage], for a load.
+const KindASMPoliciesResponsePage = "asm/policies/response-pages"
 
 // Kind returns asm/policies/response-pages.
-func (ASMPoliciesResponsePages) Kind() string { return KindASMPoliciesResponsePages }
+func (ASMPoliciesResponsePage) Kind() string { return KindASMPoliciesResponsePage }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesResponsePages) Ref() Ref[ASMPoliciesResponsePages] {
-	return Ref[ASMPoliciesResponsePages]{o.NativeKey()}
+func (o ASMPoliciesResponsePage) Ref() Ref[ASMPoliciesResponsePage] {
+	return Ref[ASMPoliciesResponsePage]{o.NativeKey()}
 }
 
-// ASMPoliciesSections is an object of the kind asm/policies/sections.
+// ASMPoliciesSection is an object of the kind asm/policies/sections.
 //
 // asm/policies/sections.
 //
 // Kind asm/policies/sections. Access: refer.
-type ASMPoliciesSections struct{ node }
+type ASMPoliciesSection struct{ node }
 
-// KindASMPoliciesSections is the kind of [ASMPoliciesSections], for a load.
-const KindASMPoliciesSections = "asm/policies/sections"
+// KindASMPoliciesSection is the kind of [ASMPoliciesSection], for a load.
+const KindASMPoliciesSection = "asm/policies/sections"
 
 // Kind returns asm/policies/sections.
-func (ASMPoliciesSections) Kind() string { return KindASMPoliciesSections }
+func (ASMPoliciesSection) Kind() string { return KindASMPoliciesSection }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesSections) Ref() Ref[ASMPoliciesSections] {
-	return Ref[ASMPoliciesSections]{o.NativeKey()}
+func (o ASMPoliciesSection) Ref() Ref[ASMPoliciesSection] {
+	return Ref[ASMPoliciesSection]{o.NativeKey()}
 }
 
-// ASMPoliciesSensitiveParameters is an object of the kind asm/policies/sensitive-parameters.
+// ASMPoliciesSensitiveParameter is an object of the kind asm/policies/sensitive-parameters.
 //
 // asm/policies/sensitive-parameters.
 //
 // Kind asm/policies/sensitive-parameters. Access: refer.
-type ASMPoliciesSensitiveParameters struct{ node }
+type ASMPoliciesSensitiveParameter struct{ node }
 
-// KindASMPoliciesSensitiveParameters is the kind of [ASMPoliciesSensitiveParameters], for a load.
-const KindASMPoliciesSensitiveParameters = "asm/policies/sensitive-parameters"
+// KindASMPoliciesSensitiveParameter is the kind of [ASMPoliciesSensitiveParameter], for a load.
+const KindASMPoliciesSensitiveParameter = "asm/policies/sensitive-parameters"
 
 // Kind returns asm/policies/sensitive-parameters.
-func (ASMPoliciesSensitiveParameters) Kind() string { return KindASMPoliciesSensitiveParameters }
+func (ASMPoliciesSensitiveParameter) Kind() string { return KindASMPoliciesSensitiveParameter }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesSensitiveParameters) Ref() Ref[ASMPoliciesSensitiveParameters] {
-	return Ref[ASMPoliciesSensitiveParameters]{o.NativeKey()}
+func (o ASMPoliciesSensitiveParameter) Ref() Ref[ASMPoliciesSensitiveParameter] {
+	return Ref[ASMPoliciesSensitiveParameter]{o.NativeKey()}
 }
 
-// ASMPoliciesServerTechnologies is an object of the kind asm/policies/server-technologies.
+// ASMPoliciesServerTechnology is an object of the kind asm/policies/server-technologies.
 //
 // asm/policies/server-technologies.
 //
 // Kind asm/policies/server-technologies. Access: refer.
-type ASMPoliciesServerTechnologies struct{ node }
+type ASMPoliciesServerTechnology struct{ node }
 
-// KindASMPoliciesServerTechnologies is the kind of [ASMPoliciesServerTechnologies], for a load.
-const KindASMPoliciesServerTechnologies = "asm/policies/server-technologies"
+// KindASMPoliciesServerTechnology is the kind of [ASMPoliciesServerTechnology], for a load.
+const KindASMPoliciesServerTechnology = "asm/policies/server-technologies"
 
 // Kind returns asm/policies/server-technologies.
-func (ASMPoliciesServerTechnologies) Kind() string { return KindASMPoliciesServerTechnologies }
+func (ASMPoliciesServerTechnology) Kind() string { return KindASMPoliciesServerTechnology }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesServerTechnologies) Ref() Ref[ASMPoliciesServerTechnologies] {
-	return Ref[ASMPoliciesServerTechnologies]{o.NativeKey()}
+func (o ASMPoliciesServerTechnology) Ref() Ref[ASMPoliciesServerTechnology] {
+	return Ref[ASMPoliciesServerTechnology]{o.NativeKey()}
 }
 
-// ASMPoliciesSessionTrackingStatuses is an object of the kind asm/policies/session-tracking-statuses.
+// ASMPoliciesSessionTrackingStatus is an object of the kind asm/policies/session-tracking-statuses.
 //
 // asm/policies/session-tracking-statuses.
 //
 // Kind asm/policies/session-tracking-statuses. Access: refer.
-type ASMPoliciesSessionTrackingStatuses struct{ node }
+type ASMPoliciesSessionTrackingStatus struct{ node }
 
-// KindASMPoliciesSessionTrackingStatuses is the kind of [ASMPoliciesSessionTrackingStatuses], for a load.
-const KindASMPoliciesSessionTrackingStatuses = "asm/policies/session-tracking-statuses"
+// KindASMPoliciesSessionTrackingStatus is the kind of [ASMPoliciesSessionTrackingStatus], for a load.
+const KindASMPoliciesSessionTrackingStatus = "asm/policies/session-tracking-statuses"
 
 // Kind returns asm/policies/session-tracking-statuses.
-func (ASMPoliciesSessionTrackingStatuses) Kind() string {
-	return KindASMPoliciesSessionTrackingStatuses
-}
+func (ASMPoliciesSessionTrackingStatus) Kind() string { return KindASMPoliciesSessionTrackingStatus }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesSessionTrackingStatuses) Ref() Ref[ASMPoliciesSessionTrackingStatuses] {
-	return Ref[ASMPoliciesSessionTrackingStatuses]{o.NativeKey()}
+func (o ASMPoliciesSessionTrackingStatus) Ref() Ref[ASMPoliciesSessionTrackingStatus] {
+	return Ref[ASMPoliciesSessionTrackingStatus]{o.NativeKey()}
 }
 
-// ASMPoliciesSignatureRequirements is an object of the kind asm/policies/signature-requirements.
+// ASMPoliciesSignatureRequirement is an object of the kind asm/policies/signature-requirements.
 //
 // asm/policies/signature-requirements.
 //
 // Kind asm/policies/signature-requirements. Access: refer.
-type ASMPoliciesSignatureRequirements struct{ node }
+type ASMPoliciesSignatureRequirement struct{ node }
 
-// KindASMPoliciesSignatureRequirements is the kind of [ASMPoliciesSignatureRequirements], for a load.
-const KindASMPoliciesSignatureRequirements = "asm/policies/signature-requirements"
+// KindASMPoliciesSignatureRequirement is the kind of [ASMPoliciesSignatureRequirement], for a load.
+const KindASMPoliciesSignatureRequirement = "asm/policies/signature-requirements"
 
 // Kind returns asm/policies/signature-requirements.
-func (ASMPoliciesSignatureRequirements) Kind() string { return KindASMPoliciesSignatureRequirements }
+func (ASMPoliciesSignatureRequirement) Kind() string { return KindASMPoliciesSignatureRequirement }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesSignatureRequirements) Ref() Ref[ASMPoliciesSignatureRequirements] {
-	return Ref[ASMPoliciesSignatureRequirements]{o.NativeKey()}
+func (o ASMPoliciesSignatureRequirement) Ref() Ref[ASMPoliciesSignatureRequirement] {
+	return Ref[ASMPoliciesSignatureRequirement]{o.NativeKey()}
 }
 
-// ASMPoliciesSignatures is an object of the kind asm/policies/signatures.
+// ASMPoliciesSignature is an object of the kind asm/policies/signatures.
 //
 // asm/policies/signatures.
 //
 // Kind asm/policies/signatures. Access: refer.
-type ASMPoliciesSignatures struct{ node }
+type ASMPoliciesSignature struct{ node }
 
-// KindASMPoliciesSignatures is the kind of [ASMPoliciesSignatures], for a load.
-const KindASMPoliciesSignatures = "asm/policies/signatures"
+// KindASMPoliciesSignature is the kind of [ASMPoliciesSignature], for a load.
+const KindASMPoliciesSignature = "asm/policies/signatures"
 
 // Kind returns asm/policies/signatures.
-func (ASMPoliciesSignatures) Kind() string { return KindASMPoliciesSignatures }
+func (ASMPoliciesSignature) Kind() string { return KindASMPoliciesSignature }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesSignatures) Ref() Ref[ASMPoliciesSignatures] {
-	return Ref[ASMPoliciesSignatures]{o.NativeKey()}
+func (o ASMPoliciesSignature) Ref() Ref[ASMPoliciesSignature] {
+	return Ref[ASMPoliciesSignature]{o.NativeKey()}
 }
 
-// ASMPoliciesSsrfHosts is an object of the kind asm/policies/ssrf-hosts.
+// ASMPoliciesSSRFHost is an object of the kind asm/policies/ssrf-hosts.
 //
 // asm/policies/ssrf-hosts.
 //
 // Kind asm/policies/ssrf-hosts. Access: refer.
-type ASMPoliciesSsrfHosts struct{ node }
+type ASMPoliciesSSRFHost struct{ node }
 
-// KindASMPoliciesSsrfHosts is the kind of [ASMPoliciesSsrfHosts], for a load.
-const KindASMPoliciesSsrfHosts = "asm/policies/ssrf-hosts"
+// KindASMPoliciesSSRFHost is the kind of [ASMPoliciesSSRFHost], for a load.
+const KindASMPoliciesSSRFHost = "asm/policies/ssrf-hosts"
 
 // Kind returns asm/policies/ssrf-hosts.
-func (ASMPoliciesSsrfHosts) Kind() string { return KindASMPoliciesSsrfHosts }
+func (ASMPoliciesSSRFHost) Kind() string { return KindASMPoliciesSSRFHost }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesSsrfHosts) Ref() Ref[ASMPoliciesSsrfHosts] {
-	return Ref[ASMPoliciesSsrfHosts]{o.NativeKey()}
+func (o ASMPoliciesSSRFHost) Ref() Ref[ASMPoliciesSSRFHost] {
+	return Ref[ASMPoliciesSSRFHost]{o.NativeKey()}
 }
 
-// ASMPoliciesSuggestions is an object of the kind asm/policies/suggestions.
+// ASMPoliciesSuggestion is an object of the kind asm/policies/suggestions.
 //
 // asm/policies/suggestions.
 //
 // Kind asm/policies/suggestions. Access: refer.
-type ASMPoliciesSuggestions struct{ node }
+type ASMPoliciesSuggestion struct{ node }
 
-// KindASMPoliciesSuggestions is the kind of [ASMPoliciesSuggestions], for a load.
-const KindASMPoliciesSuggestions = "asm/policies/suggestions"
+// KindASMPoliciesSuggestion is the kind of [ASMPoliciesSuggestion], for a load.
+const KindASMPoliciesSuggestion = "asm/policies/suggestions"
 
 // Kind returns asm/policies/suggestions.
-func (ASMPoliciesSuggestions) Kind() string { return KindASMPoliciesSuggestions }
+func (ASMPoliciesSuggestion) Kind() string { return KindASMPoliciesSuggestion }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesSuggestions) Ref() Ref[ASMPoliciesSuggestions] {
-	return Ref[ASMPoliciesSuggestions]{o.NativeKey()}
+func (o ASMPoliciesSuggestion) Ref() Ref[ASMPoliciesSuggestion] {
+	return Ref[ASMPoliciesSuggestion]{o.NativeKey()}
 }
 
-// ASMPoliciesThreatCampaigns is an object of the kind asm/policies/threat-campaigns.
+// ASMPoliciesThreatCampaign is an object of the kind asm/policies/threat-campaigns.
 //
 // asm/policies/threat-campaigns.
 //
 // Kind asm/policies/threat-campaigns. Access: refer.
-type ASMPoliciesThreatCampaigns struct{ node }
+type ASMPoliciesThreatCampaign struct{ node }
 
-// KindASMPoliciesThreatCampaigns is the kind of [ASMPoliciesThreatCampaigns], for a load.
-const KindASMPoliciesThreatCampaigns = "asm/policies/threat-campaigns"
+// KindASMPoliciesThreatCampaign is the kind of [ASMPoliciesThreatCampaign], for a load.
+const KindASMPoliciesThreatCampaign = "asm/policies/threat-campaigns"
 
 // Kind returns asm/policies/threat-campaigns.
-func (ASMPoliciesThreatCampaigns) Kind() string { return KindASMPoliciesThreatCampaigns }
+func (ASMPoliciesThreatCampaign) Kind() string { return KindASMPoliciesThreatCampaign }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesThreatCampaigns) Ref() Ref[ASMPoliciesThreatCampaigns] {
-	return Ref[ASMPoliciesThreatCampaigns]{o.NativeKey()}
+func (o ASMPoliciesThreatCampaign) Ref() Ref[ASMPoliciesThreatCampaign] {
+	return Ref[ASMPoliciesThreatCampaign]{o.NativeKey()}
 }
 
-// ASMPoliciesURLsParameters is an object of the kind asm/policies/urls/parameters.
+// ASMPoliciesURLsParameter is an object of the kind asm/policies/urls/parameters.
 //
 // asm/policies/urls/parameters.
 //
 // Kind asm/policies/urls/parameters. Access: refer.
-type ASMPoliciesURLsParameters struct{ node }
+type ASMPoliciesURLsParameter struct{ node }
 
-// KindASMPoliciesURLsParameters is the kind of [ASMPoliciesURLsParameters], for a load.
-const KindASMPoliciesURLsParameters = "asm/policies/urls/parameters"
+// KindASMPoliciesURLsParameter is the kind of [ASMPoliciesURLsParameter], for a load.
+const KindASMPoliciesURLsParameter = "asm/policies/urls/parameters"
 
 // Kind returns asm/policies/urls/parameters.
-func (ASMPoliciesURLsParameters) Kind() string { return KindASMPoliciesURLsParameters }
+func (ASMPoliciesURLsParameter) Kind() string { return KindASMPoliciesURLsParameter }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesURLsParameters) Ref() Ref[ASMPoliciesURLsParameters] {
-	return Ref[ASMPoliciesURLsParameters]{o.NativeKey()}
+func (o ASMPoliciesURLsParameter) Ref() Ref[ASMPoliciesURLsParameter] {
+	return Ref[ASMPoliciesURLsParameter]{o.NativeKey()}
 }
 
-// ASMPoliciesVulnerabilities is an object of the kind asm/policies/vulnerabilities.
+// ASMPoliciesVulnerability is an object of the kind asm/policies/vulnerabilities.
 //
 // asm/policies/vulnerabilities.
 //
 // Kind asm/policies/vulnerabilities. Access: refer.
-type ASMPoliciesVulnerabilities struct{ node }
+type ASMPoliciesVulnerability struct{ node }
 
-// KindASMPoliciesVulnerabilities is the kind of [ASMPoliciesVulnerabilities], for a load.
-const KindASMPoliciesVulnerabilities = "asm/policies/vulnerabilities"
+// KindASMPoliciesVulnerability is the kind of [ASMPoliciesVulnerability], for a load.
+const KindASMPoliciesVulnerability = "asm/policies/vulnerabilities"
 
 // Kind returns asm/policies/vulnerabilities.
-func (ASMPoliciesVulnerabilities) Kind() string { return KindASMPoliciesVulnerabilities }
+func (ASMPoliciesVulnerability) Kind() string { return KindASMPoliciesVulnerability }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesVulnerabilities) Ref() Ref[ASMPoliciesVulnerabilities] {
-	return Ref[ASMPoliciesVulnerabilities]{o.NativeKey()}
+func (o ASMPoliciesVulnerability) Ref() Ref[ASMPoliciesVulnerability] {
+	return Ref[ASMPoliciesVulnerability]{o.NativeKey()}
 }
 
-// ASMPoliciesVulnerabilityAssessmentScannerSyncStatuses is an object of the kind asm/policies/vulnerability-assessment/scanner-sync-statuses.
+// ASMPoliciesVulnerabilityAssessmentScannerSyncStatus is an object of the kind asm/policies/vulnerability-assessment/scanner-sync-statuses.
 //
 // asm/policies/vulnerability-assessment/scanner-sync-statuses.
 //
 // Kind asm/policies/vulnerability-assessment/scanner-sync-statuses. Access: refer.
-type ASMPoliciesVulnerabilityAssessmentScannerSyncStatuses struct{ node }
+type ASMPoliciesVulnerabilityAssessmentScannerSyncStatus struct{ node }
 
-// KindASMPoliciesVulnerabilityAssessmentScannerSyncStatuses is the kind of [ASMPoliciesVulnerabilityAssessmentScannerSyncStatuses], for a load.
-const KindASMPoliciesVulnerabilityAssessmentScannerSyncStatuses = "asm/policies/vulnerability-assessment/scanner-sync-statuses"
+// KindASMPoliciesVulnerabilityAssessmentScannerSyncStatus is the kind of [ASMPoliciesVulnerabilityAssessmentScannerSyncStatus], for a load.
+const KindASMPoliciesVulnerabilityAssessmentScannerSyncStatus = "asm/policies/vulnerability-assessment/scanner-sync-statuses"
 
 // Kind returns asm/policies/vulnerability-assessment/scanner-sync-statuses.
-func (ASMPoliciesVulnerabilityAssessmentScannerSyncStatuses) Kind() string {
-	return KindASMPoliciesVulnerabilityAssessmentScannerSyncStatuses
+func (ASMPoliciesVulnerabilityAssessmentScannerSyncStatus) Kind() string {
+	return KindASMPoliciesVulnerabilityAssessmentScannerSyncStatus
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesVulnerabilityAssessmentScannerSyncStatuses) Ref() Ref[ASMPoliciesVulnerabilityAssessmentScannerSyncStatuses] {
-	return Ref[ASMPoliciesVulnerabilityAssessmentScannerSyncStatuses]{o.NativeKey()}
+func (o ASMPoliciesVulnerabilityAssessmentScannerSyncStatus) Ref() Ref[ASMPoliciesVulnerabilityAssessmentScannerSyncStatus] {
+	return Ref[ASMPoliciesVulnerabilityAssessmentScannerSyncStatus]{o.NativeKey()}
 }
 
-// ASMPoliciesWebhooks is an object of the kind asm/policies/webhooks.
+// ASMPoliciesWebhook is an object of the kind asm/policies/webhooks.
 //
 // asm/policies/webhooks.
 //
 // Kind asm/policies/webhooks. Access: refer.
-type ASMPoliciesWebhooks struct{ node }
+type ASMPoliciesWebhook struct{ node }
 
-// KindASMPoliciesWebhooks is the kind of [ASMPoliciesWebhooks], for a load.
-const KindASMPoliciesWebhooks = "asm/policies/webhooks"
+// KindASMPoliciesWebhook is the kind of [ASMPoliciesWebhook], for a load.
+const KindASMPoliciesWebhook = "asm/policies/webhooks"
 
 // Kind returns asm/policies/webhooks.
-func (ASMPoliciesWebhooks) Kind() string { return KindASMPoliciesWebhooks }
+func (ASMPoliciesWebhook) Kind() string { return KindASMPoliciesWebhook }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesWebhooks) Ref() Ref[ASMPoliciesWebhooks] {
-	return Ref[ASMPoliciesWebhooks]{o.NativeKey()}
+func (o ASMPoliciesWebhook) Ref() Ref[ASMPoliciesWebhook] {
+	return Ref[ASMPoliciesWebhook]{o.NativeKey()}
 }
 
-// ASMPoliciesWebsocketURLs is an object of the kind asm/policies/websocket-urls.
+// ASMPoliciesWebsocketURL is an object of the kind asm/policies/websocket-urls.
 //
 // asm/policies/websocket-urls.
 //
 // Kind asm/policies/websocket-urls. Access: refer.
-type ASMPoliciesWebsocketURLs struct{ node }
+type ASMPoliciesWebsocketURL struct{ node }
 
-// KindASMPoliciesWebsocketURLs is the kind of [ASMPoliciesWebsocketURLs], for a load.
-const KindASMPoliciesWebsocketURLs = "asm/policies/websocket-urls"
+// KindASMPoliciesWebsocketURL is the kind of [ASMPoliciesWebsocketURL], for a load.
+const KindASMPoliciesWebsocketURL = "asm/policies/websocket-urls"
 
 // Kind returns asm/policies/websocket-urls.
-func (ASMPoliciesWebsocketURLs) Kind() string { return KindASMPoliciesWebsocketURLs }
+func (ASMPoliciesWebsocketURL) Kind() string { return KindASMPoliciesWebsocketURL }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesWebsocketURLs) Ref() Ref[ASMPoliciesWebsocketURLs] {
-	return Ref[ASMPoliciesWebsocketURLs]{o.NativeKey()}
+func (o ASMPoliciesWebsocketURL) Ref() Ref[ASMPoliciesWebsocketURL] {
+	return Ref[ASMPoliciesWebsocketURL]{o.NativeKey()}
 }
 
-// ASMPoliciesWhitelistIPs is an object of the kind asm/policies/whitelist-ips.
+// ASMPoliciesWhitelistIP is an object of the kind asm/policies/whitelist-ips.
 //
 // asm/policies/whitelist-ips.
 //
 // Kind asm/policies/whitelist-ips. Access: refer.
-type ASMPoliciesWhitelistIPs struct{ node }
+type ASMPoliciesWhitelistIP struct{ node }
 
-// KindASMPoliciesWhitelistIPs is the kind of [ASMPoliciesWhitelistIPs], for a load.
-const KindASMPoliciesWhitelistIPs = "asm/policies/whitelist-ips"
+// KindASMPoliciesWhitelistIP is the kind of [ASMPoliciesWhitelistIP], for a load.
+const KindASMPoliciesWhitelistIP = "asm/policies/whitelist-ips"
 
 // Kind returns asm/policies/whitelist-ips.
-func (ASMPoliciesWhitelistIPs) Kind() string { return KindASMPoliciesWhitelistIPs }
+func (ASMPoliciesWhitelistIP) Kind() string { return KindASMPoliciesWhitelistIP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesWhitelistIPs) Ref() Ref[ASMPoliciesWhitelistIPs] {
-	return Ref[ASMPoliciesWhitelistIPs]{o.NativeKey()}
+func (o ASMPoliciesWhitelistIP) Ref() Ref[ASMPoliciesWhitelistIP] {
+	return Ref[ASMPoliciesWhitelistIP]{o.NativeKey()}
 }
 
-// ASMPoliciesXMLProfiles is an object of the kind asm/policies/xml-profiles.
+// ASMPoliciesXMLProfile is an object of the kind asm/policies/xml-profiles.
 //
 // asm/policies/xml-profiles.
 //
 // Kind asm/policies/xml-profiles. Access: refer.
-type ASMPoliciesXMLProfiles struct{ node }
+type ASMPoliciesXMLProfile struct{ node }
 
-// KindASMPoliciesXMLProfiles is the kind of [ASMPoliciesXMLProfiles], for a load.
-const KindASMPoliciesXMLProfiles = "asm/policies/xml-profiles"
+// KindASMPoliciesXMLProfile is the kind of [ASMPoliciesXMLProfile], for a load.
+const KindASMPoliciesXMLProfile = "asm/policies/xml-profiles"
 
 // Kind returns asm/policies/xml-profiles.
-func (ASMPoliciesXMLProfiles) Kind() string { return KindASMPoliciesXMLProfiles }
+func (ASMPoliciesXMLProfile) Kind() string { return KindASMPoliciesXMLProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesXMLProfiles) Ref() Ref[ASMPoliciesXMLProfiles] {
-	return Ref[ASMPoliciesXMLProfiles]{o.NativeKey()}
+func (o ASMPoliciesXMLProfile) Ref() Ref[ASMPoliciesXMLProfile] {
+	return Ref[ASMPoliciesXMLProfile]{o.NativeKey()}
 }
 
-// ASMPoliciesXMLValidationFiles is an object of the kind asm/policies/xml-validation-files.
+// ASMPoliciesXMLValidationFile is an object of the kind asm/policies/xml-validation-files.
 //
 // asm/policies/xml-validation-files.
 //
 // Kind asm/policies/xml-validation-files. Access: refer.
-type ASMPoliciesXMLValidationFiles struct{ node }
+type ASMPoliciesXMLValidationFile struct{ node }
 
-// KindASMPoliciesXMLValidationFiles is the kind of [ASMPoliciesXMLValidationFiles], for a load.
-const KindASMPoliciesXMLValidationFiles = "asm/policies/xml-validation-files"
+// KindASMPoliciesXMLValidationFile is the kind of [ASMPoliciesXMLValidationFile], for a load.
+const KindASMPoliciesXMLValidationFile = "asm/policies/xml-validation-files"
 
 // Kind returns asm/policies/xml-validation-files.
-func (ASMPoliciesXMLValidationFiles) Kind() string { return KindASMPoliciesXMLValidationFiles }
+func (ASMPoliciesXMLValidationFile) Kind() string { return KindASMPoliciesXMLValidationFile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesXMLValidationFiles) Ref() Ref[ASMPoliciesXMLValidationFiles] {
-	return Ref[ASMPoliciesXMLValidationFiles]{o.NativeKey()}
+func (o ASMPoliciesXMLValidationFile) Ref() Ref[ASMPoliciesXMLValidationFile] {
+	return Ref[ASMPoliciesXMLValidationFile]{o.NativeKey()}
 }
 
 // ASMPolicyEnforcementMode is a word of the method EnforcementMode of [ASMPolicy]. A device of a later version
@@ -1371,8 +1369,8 @@ func (o ASMPolicy) TriggerASMIruleEvent() (string, error) {
 	return text(o.node, "trigger-asm-irule-event")
 }
 
-// TrustXff returns trust-xff. Trust the XFF header.
-func (o ASMPolicy) TrustXff() (bool, error) { return flag(o.node, "trust-xff") }
+// TrustXFF returns trust-xff. Trust the XFF header.
+func (o ASMPolicy) TrustXFF() (bool, error) { return flag(o.node, "trust-xff") }
 
 // EnableEventCorrelation returns enable-event-correlation. Event correlation.
 func (o ASMPolicy) EnableEventCorrelation() (bool, error) {
@@ -1469,18 +1467,18 @@ func (o ASMPolicy) DataGuardLastSsnDigitsToExpose() (int64, error) {
 	return integer(o.node, "data-guard-last-ssn-digits-to-expose")
 }
 
-// CsrfProtectionEnabled returns csrf-protection-enabled. CSRF protection.
-func (o ASMPolicy) CsrfProtectionEnabled() (bool, error) {
+// CSRFProtectionEnabled returns csrf-protection-enabled. CSRF protection.
+func (o ASMPolicy) CSRFProtectionEnabled() (bool, error) {
 	return flag(o.node, "csrf-protection-enabled")
 }
 
-// CsrfExpirationTime returns csrf-expiration-time. CSRF token expiration, in seconds.
-func (o ASMPolicy) CsrfExpirationTime() (Number, error) {
+// CSRFExpirationTime returns csrf-expiration-time. CSRF token expiration, in seconds.
+func (o ASMPolicy) CSRFExpirationTime() (Number, error) {
 	return number(o.node, "csrf-expiration-time")
 }
 
-// CsrfSSLOnly returns csrf-ssl-only. CSRF protection for HTTPS only.
-func (o ASMPolicy) CsrfSSLOnly() (bool, error) { return flag(o.node, "csrf-ssl-only") }
+// CSRFSSLOnly returns csrf-ssl-only. CSRF protection for HTTPS only.
+func (o ASMPolicy) CSRFSSLOnly() (bool, error) { return flag(o.node, "csrf-ssl-only") }
 
 // URLs returns the parts urls. URLs.
 func (o ASMPolicy) URLs() (Parts[ASMPolicyURL], error) { return partsOf[ASMPolicyURL](o.node, "urls") }
@@ -1662,14 +1660,14 @@ func (e ASMPolicyEdit) ClearTriggerASMIruleEvent() ASMPolicyEdit {
 	return e
 }
 
-// SetTrustXff sets trust-xff. Trust the XFF header.
-func (e ASMPolicyEdit) SetTrustXff(value bool) ASMPolicyEdit {
+// SetTrustXFF sets trust-xff. Trust the XFF header.
+func (e ASMPolicyEdit) SetTrustXFF(value bool) ASMPolicyEdit {
 	e.set("trust-xff", native.Flag(value))
 	return e
 }
 
-// ClearTrustXff gives trust-xff its default.
-func (e ASMPolicyEdit) ClearTrustXff() ASMPolicyEdit {
+// ClearTrustXFF gives trust-xff its default.
+func (e ASMPolicyEdit) ClearTrustXFF() ASMPolicyEdit {
 	e.clear("trust-xff")
 	return e
 }
@@ -1926,38 +1924,38 @@ func (e ASMPolicyEdit) ClearDataGuardLastSsnDigitsToExpose() ASMPolicyEdit {
 	return e
 }
 
-// SetCsrfProtectionEnabled sets csrf-protection-enabled. CSRF protection.
-func (e ASMPolicyEdit) SetCsrfProtectionEnabled(value bool) ASMPolicyEdit {
+// SetCSRFProtectionEnabled sets csrf-protection-enabled. CSRF protection.
+func (e ASMPolicyEdit) SetCSRFProtectionEnabled(value bool) ASMPolicyEdit {
 	e.set("csrf-protection-enabled", native.Flag(value))
 	return e
 }
 
-// ClearCsrfProtectionEnabled gives csrf-protection-enabled its default.
-func (e ASMPolicyEdit) ClearCsrfProtectionEnabled() ASMPolicyEdit {
+// ClearCSRFProtectionEnabled gives csrf-protection-enabled its default.
+func (e ASMPolicyEdit) ClearCSRFProtectionEnabled() ASMPolicyEdit {
 	e.clear("csrf-protection-enabled")
 	return e
 }
 
-// SetCsrfExpirationTime sets csrf-expiration-time. CSRF token expiration, in seconds.
-func (e ASMPolicyEdit) SetCsrfExpirationTime(value Number) ASMPolicyEdit {
+// SetCSRFExpirationTime sets csrf-expiration-time. CSRF token expiration, in seconds.
+func (e ASMPolicyEdit) SetCSRFExpirationTime(value Number) ASMPolicyEdit {
 	e.number("csrf-expiration-time", value)
 	return e
 }
 
-// ClearCsrfExpirationTime gives csrf-expiration-time its default.
-func (e ASMPolicyEdit) ClearCsrfExpirationTime() ASMPolicyEdit {
+// ClearCSRFExpirationTime gives csrf-expiration-time its default.
+func (e ASMPolicyEdit) ClearCSRFExpirationTime() ASMPolicyEdit {
 	e.clear("csrf-expiration-time")
 	return e
 }
 
-// SetCsrfSSLOnly sets csrf-ssl-only. CSRF protection for HTTPS only.
-func (e ASMPolicyEdit) SetCsrfSSLOnly(value bool) ASMPolicyEdit {
+// SetCSRFSSLOnly sets csrf-ssl-only. CSRF protection for HTTPS only.
+func (e ASMPolicyEdit) SetCSRFSSLOnly(value bool) ASMPolicyEdit {
 	e.set("csrf-ssl-only", native.Flag(value))
 	return e
 }
 
-// ClearCsrfSSLOnly gives csrf-ssl-only its default.
-func (e ASMPolicyEdit) ClearCsrfSSLOnly() ASMPolicyEdit {
+// ClearCSRFSSLOnly gives csrf-ssl-only its default.
+func (e ASMPolicyEdit) ClearCSRFSSLOnly() ASMPolicyEdit {
 	e.clear("csrf-ssl-only")
 	return e
 }

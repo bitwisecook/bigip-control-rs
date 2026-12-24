@@ -311,8 +311,8 @@ public final class Server extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, ServerDevices> devices() {
-        return readParts(ServerDevices.KIND, ServerDevices::new);
+    public Map<String, ServerDevice> devices() {
+        return readParts(ServerDevice.KIND, ServerDevice::new);
     }
 
     /**
@@ -320,7 +320,7 @@ public final class Server extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, ServerVirtualServers> virtualServers() {
-        return readParts(ServerVirtualServers.KIND, ServerVirtualServers::new);
+    public Map<String, ServerVirtualServer> virtualServers() {
+        return readParts(ServerVirtualServer.KIND, ServerVirtualServer::new);
     }
 }

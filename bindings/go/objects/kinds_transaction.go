@@ -21,20 +21,20 @@ func (TransactionObject) Kind() string { return KindTransactionObject }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o TransactionObject) Ref() Ref[TransactionObject] { return Ref[TransactionObject]{o.NativeKey()} }
 
-// TransactionCommands is an object of the kind transaction/commands.
+// TransactionCommand is an object of the kind transaction/commands.
 //
 // transaction/commands.
 //
 // Kind transaction/commands. Access: refer.
-type TransactionCommands struct{ node }
+type TransactionCommand struct{ node }
 
-// KindTransactionCommands is the kind of [TransactionCommands], for a load.
-const KindTransactionCommands = "transaction/commands"
+// KindTransactionCommand is the kind of [TransactionCommand], for a load.
+const KindTransactionCommand = "transaction/commands"
 
 // Kind returns transaction/commands.
-func (TransactionCommands) Kind() string { return KindTransactionCommands }
+func (TransactionCommand) Kind() string { return KindTransactionCommand }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o TransactionCommands) Ref() Ref[TransactionCommands] {
-	return Ref[TransactionCommands]{o.NativeKey()}
+func (o TransactionCommand) Ref() Ref[TransactionCommand] {
+	return Ref[TransactionCommand]{o.NativeKey()}
 }

@@ -142,8 +142,8 @@ public final class FileSslCert extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, FileSslCertBundleCertificates> bundleCertificates() {
-        return readParts(FileSslCertBundleCertificates.KIND, FileSslCertBundleCertificates::new);
+    public Map<String, FileSslCertBundleCertificate> bundleCertificates() {
+        return readParts(FileSslCertBundleCertificate.KIND, FileSslCertBundleCertificate::new);
     }
 
     /**

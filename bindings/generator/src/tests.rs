@@ -95,6 +95,30 @@ fn names_of_members_reserved_words_and_runtime_types_change() {
 }
 
 #[test]
+fn the_class_of_a_part_is_in_the_singular() {
+    let interface = built();
+    for (id, class) in [
+        ("ltm/pool/members", "LTMPoolMember"),
+        ("ltm/virtual/profiles", "LTMVirtualProfile"),
+        ("ltm/policy/rules/actions", "LTMPolicyRuleAction"),
+        ("gtm/pool/https/members", "GTMPoolHTTPSMember"),
+    ] {
+        assert_eq!(interface.kind(id).unwrap().class(Language::Go), class);
+    }
+    for (path, one) in [
+        ("a/policies", "a/policy"),
+        ("a/risk-classes", "a/risk-class"),
+        ("a/statuses", "a/status"),
+        ("a/addresses", "a/address"),
+        ("a/prefixes", "a/prefix"),
+        ("a/status", "a/status"),
+        ("a/file", "a/file"),
+    ] {
+        assert_eq!(names::singular(path), one);
+    }
+}
+
+#[test]
 fn two_names_that_fold_to_one_are_a_conflict() {
     let mut names = Names::new(Language::Python, "ltm/pool".into());
     names.add("a-b", "a_b".into()).unwrap();

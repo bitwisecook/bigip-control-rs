@@ -33,14 +33,14 @@ extension Transaction {
     /// transaction/commands.
     ///
     /// Kind `transaction/commands`. Access: refer.
-    public struct Commands: BigipModel.ModelObject {
+    public struct Command: BigipModel.ModelObject {
         public static let kind = "transaction/commands"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Transaction.Commands")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Transaction.Command")
             self.observation = observation
         }
 

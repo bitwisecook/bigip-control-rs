@@ -37,8 +37,8 @@ func (CmAddToTrust) Kind() string { return KindCmAddToTrust }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CmAddToTrust) Ref() Ref[CmAddToTrust] { return Ref[CmAddToTrust]{o.NativeKey()} }
 
-// CaDevice returns ca-device. ca-device.
-func (o CmAddToTrust) CaDevice() (bool, error) { return flag(o.node, "ca-device") }
+// CADevice returns ca-device. ca-device.
+func (o CmAddToTrust) CADevice() (bool, error) { return flag(o.node, "ca-device") }
 
 // Device returns device. device.
 func (o CmAddToTrust) Device() (string, error) { return text(o.node, "device") }
@@ -49,8 +49,8 @@ func (o CmAddToTrust) DeviceName() (string, error) { return text(o.node, "device
 // Md5Fingerprint returns md5-fingerprint. md5-fingerprint.
 func (o CmAddToTrust) Md5Fingerprint() (string, error) { return text(o.node, "md5-fingerprint") }
 
-// NonCaDevice returns non-ca-device. non-ca-device.
-func (o CmAddToTrust) NonCaDevice() (bool, error) { return flag(o.node, "non-ca-device") }
+// NonCADevice returns non-ca-device. non-ca-device.
+func (o CmAddToTrust) NonCADevice() (bool, error) { return flag(o.node, "non-ca-device") }
 
 // Password returns password. password.
 func (o CmAddToTrust) Password() (string, error) { return text(o.node, "password") }
@@ -357,26 +357,26 @@ func (o CmDeviceGroup) Type() (string, error) { return text(o.node, "type") }
 // Devices returns devices. devices.
 func (o CmDeviceGroup) Devices() (string, error) { return text(o.node, "devices") }
 
-// CmDeviceGroupDevices is an object of the kind cm/device-group/devices.
+// CmDeviceGroupDevice is an object of the kind cm/device-group/devices.
 //
 // cm/device-group/devices.
 //
 // Kind cm/device-group/devices. Access: read.
-type CmDeviceGroupDevices struct{ node }
+type CmDeviceGroupDevice struct{ node }
 
-// KindCmDeviceGroupDevices is the kind of [CmDeviceGroupDevices], for a load.
-const KindCmDeviceGroupDevices = "cm/device-group/devices"
+// KindCmDeviceGroupDevice is the kind of [CmDeviceGroupDevice], for a load.
+const KindCmDeviceGroupDevice = "cm/device-group/devices"
 
 // Kind returns cm/device-group/devices.
-func (CmDeviceGroupDevices) Kind() string { return KindCmDeviceGroupDevices }
+func (CmDeviceGroupDevice) Kind() string { return KindCmDeviceGroupDevice }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o CmDeviceGroupDevices) Ref() Ref[CmDeviceGroupDevices] {
-	return Ref[CmDeviceGroupDevices]{o.NativeKey()}
+func (o CmDeviceGroupDevice) Ref() Ref[CmDeviceGroupDevice] {
+	return Ref[CmDeviceGroupDevice]{o.NativeKey()}
 }
 
 // SetSyncLeader returns set-sync-leader. set-sync-leader. Default: false.
-func (o CmDeviceGroupDevices) SetSyncLeader() (bool, error) { return flag(o.node, "set-sync-leader") }
+func (o CmDeviceGroupDevice) SetSyncLeader() (bool, error) { return flag(o.node, "set-sync-leader") }
 
 // CmFailoverStatus is an object of the kind cm/failover-status.
 //
@@ -480,14 +480,14 @@ func (CmRemoveFromTrust) Kind() string { return KindCmRemoveFromTrust }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CmRemoveFromTrust) Ref() Ref[CmRemoveFromTrust] { return Ref[CmRemoveFromTrust]{o.NativeKey()} }
 
-// CaDevice returns ca-device. ca-device.
-func (o CmRemoveFromTrust) CaDevice() (bool, error) { return flag(o.node, "ca-device") }
+// CADevice returns ca-device. ca-device.
+func (o CmRemoveFromTrust) CADevice() (bool, error) { return flag(o.node, "ca-device") }
 
 // DeviceName returns device-name. device-name.
 func (o CmRemoveFromTrust) DeviceName() (string, error) { return text(o.node, "device-name") }
 
-// NonCaDevice returns non-ca-device. non-ca-device.
-func (o CmRemoveFromTrust) NonCaDevice() (bool, error) { return flag(o.node, "non-ca-device") }
+// NonCADevice returns non-ca-device. non-ca-device.
+func (o CmRemoveFromTrust) NonCADevice() (bool, error) { return flag(o.node, "non-ca-device") }
 
 // CmSha1Fingerprint is an object of the kind cm/sha1-fingerprint.
 //
@@ -615,17 +615,17 @@ func (o CmTrustDomain) Ref() Ref[CmTrustDomain] { return Ref[CmTrustDomain]{o.Na
 // AppService returns app-service. app-service.
 func (o CmTrustDomain) AppService() (string, error) { return text(o.node, "app-service") }
 
-// CaCert returns ca-cert. ca-cert.
-func (o CmTrustDomain) CaCert() (string, error) { return text(o.node, "ca-cert") }
+// CACert returns ca-cert. ca-cert.
+func (o CmTrustDomain) CACert() (string, error) { return text(o.node, "ca-cert") }
 
-// CaCertBundle returns ca-cert-bundle. ca-cert-bundle.
-func (o CmTrustDomain) CaCertBundle() (string, error) { return text(o.node, "ca-cert-bundle") }
+// CACertBundle returns ca-cert-bundle. ca-cert-bundle.
+func (o CmTrustDomain) CACertBundle() (string, error) { return text(o.node, "ca-cert-bundle") }
 
-// CaDevices returns ca-devices. ca-devices.
-func (o CmTrustDomain) CaDevices() (string, error) { return text(o.node, "ca-devices") }
+// CADevices returns ca-devices. ca-devices.
+func (o CmTrustDomain) CADevices() (string, error) { return text(o.node, "ca-devices") }
 
-// CaKey returns ca-key. ca-key.
-func (o CmTrustDomain) CaKey() (string, error) { return text(o.node, "ca-key") }
+// CAKey returns ca-key. ca-key.
+func (o CmTrustDomain) CAKey() (string, error) { return text(o.node, "ca-key") }
 
 // Devices returns devices. devices.
 func (o CmTrustDomain) Devices() (string, error) { return text(o.node, "devices") }
@@ -639,8 +639,8 @@ func (o CmTrustDomain) Md5Fingerprint() (string, error) { return text(o.node, "m
 // TmName returns tm-name. tm-name.
 func (o CmTrustDomain) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// NonCaDevices returns non-ca-devices. non-ca-devices.
-func (o CmTrustDomain) NonCaDevices() (string, error) { return text(o.node, "non-ca-devices") }
+// NonCADevices returns non-ca-devices. non-ca-devices.
+func (o CmTrustDomain) NonCADevices() (string, error) { return text(o.node, "non-ca-devices") }
 
 // TmPartition returns tm-partition. tm-partition.
 func (o CmTrustDomain) TmPartition() (string, error) { return text(o.node, "tm-partition") }

@@ -391,22 +391,22 @@ func (o SysApplicationTemplate) Actions() (string, error) { return text(o.node, 
 // State returns state. state.
 func (o SysApplicationTemplate) State() (string, error) { return text(o.node, "state") }
 
-// SysApplicationTemplateActions is an object of the kind sys/application/template/actions.
+// SysApplicationTemplateAction is an object of the kind sys/application/template/actions.
 //
 // sys/application/template/actions.
 //
 // Kind sys/application/template/actions. Access: refer.
-type SysApplicationTemplateActions struct{ node }
+type SysApplicationTemplateAction struct{ node }
 
-// KindSysApplicationTemplateActions is the kind of [SysApplicationTemplateActions], for a load.
-const KindSysApplicationTemplateActions = "sys/application/template/actions"
+// KindSysApplicationTemplateAction is the kind of [SysApplicationTemplateAction], for a load.
+const KindSysApplicationTemplateAction = "sys/application/template/actions"
 
 // Kind returns sys/application/template/actions.
-func (SysApplicationTemplateActions) Kind() string { return KindSysApplicationTemplateActions }
+func (SysApplicationTemplateAction) Kind() string { return KindSysApplicationTemplateAction }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysApplicationTemplateActions) Ref() Ref[SysApplicationTemplateActions] {
-	return Ref[SysApplicationTemplateActions]{o.NativeKey()}
+func (o SysApplicationTemplateAction) Ref() Ref[SysApplicationTemplateAction] {
+	return Ref[SysApplicationTemplateAction]{o.NativeKey()}
 }
 
 // SysAutoscaleGroup is an object of the kind sys/autoscale-group.
@@ -716,70 +716,70 @@ func (o SysCryptoAllowKeyExport) Ref() Ref[SysCryptoAllowKeyExport] {
 	return Ref[SysCryptoAllowKeyExport]{o.NativeKey()}
 }
 
-// SysCryptoCaBundleManager is an object of the kind sys/crypto/ca-bundle-manager.
+// SysCryptoCABundleManager is an object of the kind sys/crypto/ca-bundle-manager.
 //
 // sys/crypto/ca-bundle-manager.
 //
 // Kind sys/crypto/ca-bundle-manager. Access: read.
-type SysCryptoCaBundleManager struct{ node }
+type SysCryptoCABundleManager struct{ node }
 
-// KindSysCryptoCaBundleManager is the kind of [SysCryptoCaBundleManager], for a load.
-const KindSysCryptoCaBundleManager = "sys/crypto/ca-bundle-manager"
+// KindSysCryptoCABundleManager is the kind of [SysCryptoCABundleManager], for a load.
+const KindSysCryptoCABundleManager = "sys/crypto/ca-bundle-manager"
 
 // Kind returns sys/crypto/ca-bundle-manager.
-func (SysCryptoCaBundleManager) Kind() string { return KindSysCryptoCaBundleManager }
+func (SysCryptoCABundleManager) Kind() string { return KindSysCryptoCABundleManager }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysCryptoCaBundleManager) Ref() Ref[SysCryptoCaBundleManager] {
-	return Ref[SysCryptoCaBundleManager]{o.NativeKey()}
+func (o SysCryptoCABundleManager) Ref() Ref[SysCryptoCABundleManager] {
+	return Ref[SysCryptoCABundleManager]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o SysCryptoCaBundleManager) AppService() (string, error) { return text(o.node, "app-service") }
+func (o SysCryptoCABundleManager) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o SysCryptoCaBundleManager) Description() (string, error) { return text(o.node, "description") }
+func (o SysCryptoCABundleManager) Description() (string, error) { return text(o.node, "description") }
 
 // ManagedBundle returns managed-bundle. managed-bundle.
-func (o SysCryptoCaBundleManager) ManagedBundle() (string, error) {
+func (o SysCryptoCABundleManager) ManagedBundle() (string, error) {
 	return text(o.node, "managed-bundle")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o SysCryptoCaBundleManager) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o SysCryptoCABundleManager) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // ProxyPort returns proxy-port. proxy-port. Default: 3128.
-func (o SysCryptoCaBundleManager) ProxyPort() (int64, error) { return integer(o.node, "proxy-port") }
+func (o SysCryptoCABundleManager) ProxyPort() (int64, error) { return integer(o.node, "proxy-port") }
 
 // ProxyServer returns proxy-server. proxy-server.
-func (o SysCryptoCaBundleManager) ProxyServer() (string, error) { return text(o.node, "proxy-server") }
+func (o SysCryptoCABundleManager) ProxyServer() (string, error) { return text(o.node, "proxy-server") }
 
 // TimeOut returns time-out. time-out. Default: 8.
-func (o SysCryptoCaBundleManager) TimeOut() (int64, error) { return integer(o.node, "time-out") }
+func (o SysCryptoCABundleManager) TimeOut() (int64, error) { return integer(o.node, "time-out") }
 
-// TrustedCaBundle returns trusted-ca-bundle. trusted-ca-bundle.
-func (o SysCryptoCaBundleManager) TrustedCaBundle() (string, error) {
+// TrustedCABundle returns trusted-ca-bundle. trusted-ca-bundle.
+func (o SysCryptoCABundleManager) TrustedCABundle() (string, error) {
 	return text(o.node, "trusted-ca-bundle")
 }
 
 // UpdateInterval returns update-interval. update-interval. Default: 0.
-func (o SysCryptoCaBundleManager) UpdateInterval() (int64, error) {
+func (o SysCryptoCABundleManager) UpdateInterval() (int64, error) {
 	return integer(o.node, "update-interval")
 }
 
 // UpdateNow returns update-now. update-now. Default: no.
-func (o SysCryptoCaBundleManager) UpdateNow() (string, error) { return text(o.node, "update-now") }
+func (o SysCryptoCABundleManager) UpdateNow() (string, error) { return text(o.node, "update-now") }
 
 // UpdatedBy returns updated-by. updated-by.
-func (o SysCryptoCaBundleManager) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+func (o SysCryptoCABundleManager) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
 
 // ExcludeBundle follows the links exclude-bundle. exclude-bundle.
-func (o SysCryptoCaBundleManager) ExcludeBundle() Links[SysFileSSLCert] {
+func (o SysCryptoCABundleManager) ExcludeBundle() Links[SysFileSSLCert] {
 	return linksOf[SysFileSSLCert](o.node, "exclude-bundle", "")
 }
 
 // IncludeBundle follows the links include-bundle. include-bundle.
-func (o SysCryptoCaBundleManager) IncludeBundle() Links[SysFileSSLCert] {
+func (o SysCryptoCABundleManager) IncludeBundle() Links[SysFileSSLCert] {
 	return linksOf[SysFileSSLCert](o.node, "include-bundle", "")
 }
 
@@ -897,22 +897,22 @@ func (o SysCryptoCertValidationResponseOCSP) Certificate() (string, error) {
 	return text(o.node, "certificate")
 }
 
-// SysCryptoCertValidatorCrl is an object of the kind sys/crypto/cert-validator/crl.
+// SysCryptoCertValidatorCRL is an object of the kind sys/crypto/cert-validator/crl.
 //
 // sys/crypto/cert-validator/crl.
 //
 // Kind sys/crypto/cert-validator/crl. Access: refer.
-type SysCryptoCertValidatorCrl struct{ node }
+type SysCryptoCertValidatorCRL struct{ node }
 
-// KindSysCryptoCertValidatorCrl is the kind of [SysCryptoCertValidatorCrl], for a load.
-const KindSysCryptoCertValidatorCrl = "sys/crypto/cert-validator/crl"
+// KindSysCryptoCertValidatorCRL is the kind of [SysCryptoCertValidatorCRL], for a load.
+const KindSysCryptoCertValidatorCRL = "sys/crypto/cert-validator/crl"
 
 // Kind returns sys/crypto/cert-validator/crl.
-func (SysCryptoCertValidatorCrl) Kind() string { return KindSysCryptoCertValidatorCrl }
+func (SysCryptoCertValidatorCRL) Kind() string { return KindSysCryptoCertValidatorCRL }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysCryptoCertValidatorCrl) Ref() Ref[SysCryptoCertValidatorCrl] {
-	return Ref[SysCryptoCertValidatorCrl]{o.NativeKey()}
+func (o SysCryptoCertValidatorCRL) Ref() Ref[SysCryptoCertValidatorCRL] {
+	return Ref[SysCryptoCertValidatorCRL]{o.NativeKey()}
 }
 
 // SysCryptoCertValidatorOCSP is an object of the kind sys/crypto/cert-validator/ocsp.
@@ -1012,22 +1012,22 @@ func (o SysCryptoCertValidatorOCSP) TrustedResponders() (string, error) {
 	return text(o.node, "trusted-responders")
 }
 
-// SysCryptoCertCertValidators is an object of the kind sys/crypto/cert/cert-validators.
+// SysCryptoCertCertValidator is an object of the kind sys/crypto/cert/cert-validators.
 //
 // sys/crypto/cert/cert-validators.
 //
 // Kind sys/crypto/cert/cert-validators. Access: refer.
-type SysCryptoCertCertValidators struct{ node }
+type SysCryptoCertCertValidator struct{ node }
 
-// KindSysCryptoCertCertValidators is the kind of [SysCryptoCertCertValidators], for a load.
-const KindSysCryptoCertCertValidators = "sys/crypto/cert/cert-validators"
+// KindSysCryptoCertCertValidator is the kind of [SysCryptoCertCertValidator], for a load.
+const KindSysCryptoCertCertValidator = "sys/crypto/cert/cert-validators"
 
 // Kind returns sys/crypto/cert/cert-validators.
-func (SysCryptoCertCertValidators) Kind() string { return KindSysCryptoCertCertValidators }
+func (SysCryptoCertCertValidator) Kind() string { return KindSysCryptoCertCertValidator }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysCryptoCertCertValidators) Ref() Ref[SysCryptoCertCertValidators] {
-	return Ref[SysCryptoCertCertValidators]{o.NativeKey()}
+func (o SysCryptoCertCertValidator) Ref() Ref[SysCryptoCertCertValidator] {
+	return Ref[SysCryptoCertCertValidator]{o.NativeKey()}
 }
 
 // SysCryptoCheckCert is an object of the kind sys/crypto/check-cert.
@@ -1113,33 +1113,33 @@ func (o SysCryptoClient) Profiles() Links[LTMProfileServerSSL] {
 	return linksOf[LTMProfileServerSSL](o.node, "profiles", "")
 }
 
-// SysCryptoCrl is an object of the kind sys/crypto/crl.
+// SysCryptoCRL is an object of the kind sys/crypto/crl.
 //
 // sys/crypto/crl.
 //
 // Kind sys/crypto/crl. Access: read.
-type SysCryptoCrl struct{ node }
+type SysCryptoCRL struct{ node }
 
-// KindSysCryptoCrl is the kind of [SysCryptoCrl], for a load.
-const KindSysCryptoCrl = "sys/crypto/crl"
+// KindSysCryptoCRL is the kind of [SysCryptoCRL], for a load.
+const KindSysCryptoCRL = "sys/crypto/crl"
 
 // Kind returns sys/crypto/crl.
-func (SysCryptoCrl) Kind() string { return KindSysCryptoCrl }
+func (SysCryptoCRL) Kind() string { return KindSysCryptoCRL }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysCryptoCrl) Ref() Ref[SysCryptoCrl] { return Ref[SysCryptoCrl]{o.NativeKey()} }
+func (o SysCryptoCRL) Ref() Ref[SysCryptoCRL] { return Ref[SysCryptoCRL]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o SysCryptoCrl) AppService() (string, error) { return text(o.node, "app-service") }
+func (o SysCryptoCRL) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Consumer returns consumer. consumer. Default: ltm.
-func (o SysCryptoCrl) Consumer() (string, error) { return text(o.node, "consumer") }
+func (o SysCryptoCRL) Consumer() (string, error) { return text(o.node, "consumer") }
 
 // FromLocalFile returns from-local-file. from-local-file.
-func (o SysCryptoCrl) FromLocalFile() (string, error) { return text(o.node, "from-local-file") }
+func (o SysCryptoCRL) FromLocalFile() (string, error) { return text(o.node, "from-local-file") }
 
 // FromURL returns from-url. from-url.
-func (o SysCryptoCrl) FromURL() (string, error) { return text(o.node, "from-url") }
+func (o SysCryptoCRL) FromURL() (string, error) { return text(o.node, "from-url") }
 
 // SysCryptoCsr is an object of the kind sys/crypto/csr.
 //
@@ -1216,83 +1216,83 @@ func (o SysCryptoEncryptedAttributes) Ref() Ref[SysCryptoEncryptedAttributes] {
 	return Ref[SysCryptoEncryptedAttributes]{o.NativeKey()}
 }
 
-// SysCryptoFipsByHandle is an object of the kind sys/crypto/fips/by-handle.
+// SysCryptoFIPSByHandle is an object of the kind sys/crypto/fips/by-handle.
 //
 // sys/crypto/fips/by-handle.
 //
 // Kind sys/crypto/fips/by-handle. Access: refer.
-type SysCryptoFipsByHandle struct{ node }
+type SysCryptoFIPSByHandle struct{ node }
 
-// KindSysCryptoFipsByHandle is the kind of [SysCryptoFipsByHandle], for a load.
-const KindSysCryptoFipsByHandle = "sys/crypto/fips/by-handle"
+// KindSysCryptoFIPSByHandle is the kind of [SysCryptoFIPSByHandle], for a load.
+const KindSysCryptoFIPSByHandle = "sys/crypto/fips/by-handle"
 
 // Kind returns sys/crypto/fips/by-handle.
-func (SysCryptoFipsByHandle) Kind() string { return KindSysCryptoFipsByHandle }
+func (SysCryptoFIPSByHandle) Kind() string { return KindSysCryptoFIPSByHandle }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysCryptoFipsByHandle) Ref() Ref[SysCryptoFipsByHandle] {
-	return Ref[SysCryptoFipsByHandle]{o.NativeKey()}
+func (o SysCryptoFIPSByHandle) Ref() Ref[SysCryptoFIPSByHandle] {
+	return Ref[SysCryptoFIPSByHandle]{o.NativeKey()}
 }
 
-// SysCryptoFipsExternalHsm is an object of the kind sys/crypto/fips/external-hsm.
+// SysCryptoFIPSExternalHsm is an object of the kind sys/crypto/fips/external-hsm.
 //
 // sys/crypto/fips/external-hsm.
 //
 // Kind sys/crypto/fips/external-hsm. Access: read.
-type SysCryptoFipsExternalHsm struct{ node }
+type SysCryptoFIPSExternalHsm struct{ node }
 
-// KindSysCryptoFipsExternalHsm is the kind of [SysCryptoFipsExternalHsm], for a load.
-const KindSysCryptoFipsExternalHsm = "sys/crypto/fips/external-hsm"
+// KindSysCryptoFIPSExternalHsm is the kind of [SysCryptoFIPSExternalHsm], for a load.
+const KindSysCryptoFIPSExternalHsm = "sys/crypto/fips/external-hsm"
 
 // Kind returns sys/crypto/fips/external-hsm.
-func (SysCryptoFipsExternalHsm) Kind() string { return KindSysCryptoFipsExternalHsm }
+func (SysCryptoFIPSExternalHsm) Kind() string { return KindSysCryptoFIPSExternalHsm }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysCryptoFipsExternalHsm) Ref() Ref[SysCryptoFipsExternalHsm] {
-	return Ref[SysCryptoFipsExternalHsm]{o.NativeKey()}
+func (o SysCryptoFIPSExternalHsm) Ref() Ref[SysCryptoFIPSExternalHsm] {
+	return Ref[SysCryptoFIPSExternalHsm]{o.NativeKey()}
 }
 
 // NumThreads returns num-threads. num-threads.
-func (o SysCryptoFipsExternalHsm) NumThreads() (int64, error) { return integer(o.node, "num-threads") }
+func (o SysCryptoFIPSExternalHsm) NumThreads() (int64, error) { return integer(o.node, "num-threads") }
 
 // Password returns password. password.
-func (o SysCryptoFipsExternalHsm) Password() (string, error) { return text(o.node, "password") }
+func (o SysCryptoFIPSExternalHsm) Password() (string, error) { return text(o.node, "password") }
 
 // Vendor returns vendor. vendor.
-func (o SysCryptoFipsExternalHsm) Vendor() (string, error) { return text(o.node, "vendor") }
+func (o SysCryptoFIPSExternalHsm) Vendor() (string, error) { return text(o.node, "vendor") }
 
-// SysCryptoFipsKey is an object of the kind sys/crypto/fips/key.
+// SysCryptoFIPSKey is an object of the kind sys/crypto/fips/key.
 //
 // sys/crypto/fips/key.
 //
 // Kind sys/crypto/fips/key. Access: refer.
-type SysCryptoFipsKey struct{ node }
+type SysCryptoFIPSKey struct{ node }
 
-// KindSysCryptoFipsKey is the kind of [SysCryptoFipsKey], for a load.
-const KindSysCryptoFipsKey = "sys/crypto/fips/key"
+// KindSysCryptoFIPSKey is the kind of [SysCryptoFIPSKey], for a load.
+const KindSysCryptoFIPSKey = "sys/crypto/fips/key"
 
 // Kind returns sys/crypto/fips/key.
-func (SysCryptoFipsKey) Kind() string { return KindSysCryptoFipsKey }
+func (SysCryptoFIPSKey) Kind() string { return KindSysCryptoFIPSKey }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysCryptoFipsKey) Ref() Ref[SysCryptoFipsKey] { return Ref[SysCryptoFipsKey]{o.NativeKey()} }
+func (o SysCryptoFIPSKey) Ref() Ref[SysCryptoFIPSKey] { return Ref[SysCryptoFIPSKey]{o.NativeKey()} }
 
-// SysCryptoFipsNethsmPartition is an object of the kind sys/crypto/fips/nethsm-partition.
+// SysCryptoFIPSNethsmPartition is an object of the kind sys/crypto/fips/nethsm-partition.
 //
 // sys/crypto/fips/nethsm-partition.
 //
 // Kind sys/crypto/fips/nethsm-partition. Access: refer.
-type SysCryptoFipsNethsmPartition struct{ node }
+type SysCryptoFIPSNethsmPartition struct{ node }
 
-// KindSysCryptoFipsNethsmPartition is the kind of [SysCryptoFipsNethsmPartition], for a load.
-const KindSysCryptoFipsNethsmPartition = "sys/crypto/fips/nethsm-partition"
+// KindSysCryptoFIPSNethsmPartition is the kind of [SysCryptoFIPSNethsmPartition], for a load.
+const KindSysCryptoFIPSNethsmPartition = "sys/crypto/fips/nethsm-partition"
 
 // Kind returns sys/crypto/fips/nethsm-partition.
-func (SysCryptoFipsNethsmPartition) Kind() string { return KindSysCryptoFipsNethsmPartition }
+func (SysCryptoFIPSNethsmPartition) Kind() string { return KindSysCryptoFIPSNethsmPartition }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysCryptoFipsNethsmPartition) Ref() Ref[SysCryptoFipsNethsmPartition] {
-	return Ref[SysCryptoFipsNethsmPartition]{o.NativeKey()}
+func (o SysCryptoFIPSNethsmPartition) Ref() Ref[SysCryptoFIPSNethsmPartition] {
+	return Ref[SysCryptoFIPSNethsmPartition]{o.NativeKey()}
 }
 
 // SysCryptoKey is an object of the kind sys/crypto/key.
@@ -1672,61 +1672,61 @@ func (o SysDaemonLogSettingsMcpd) Audit() (string, error) { return text(o.node, 
 // LogLevel returns log-level. log-level.
 func (o SysDaemonLogSettingsMcpd) LogLevel() (string, error) { return text(o.node, "log-level") }
 
-// SysDaemonLogSettingsTmm is an object of the kind sys/daemon-log-settings/tmm.
+// SysDaemonLogSettingsTMM is an object of the kind sys/daemon-log-settings/tmm.
 //
 // sys/daemon-log-settings/tmm.
 //
 // Kind sys/daemon-log-settings/tmm. Access: read.
-type SysDaemonLogSettingsTmm struct{ node }
+type SysDaemonLogSettingsTMM struct{ node }
 
-// KindSysDaemonLogSettingsTmm is the kind of [SysDaemonLogSettingsTmm], for a load.
-const KindSysDaemonLogSettingsTmm = "sys/daemon-log-settings/tmm"
+// KindSysDaemonLogSettingsTMM is the kind of [SysDaemonLogSettingsTMM], for a load.
+const KindSysDaemonLogSettingsTMM = "sys/daemon-log-settings/tmm"
 
 // Kind returns sys/daemon-log-settings/tmm.
-func (SysDaemonLogSettingsTmm) Kind() string { return KindSysDaemonLogSettingsTmm }
+func (SysDaemonLogSettingsTMM) Kind() string { return KindSysDaemonLogSettingsTMM }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysDaemonLogSettingsTmm) Ref() Ref[SysDaemonLogSettingsTmm] {
-	return Ref[SysDaemonLogSettingsTmm]{o.NativeKey()}
+func (o SysDaemonLogSettingsTMM) Ref() Ref[SysDaemonLogSettingsTMM] {
+	return Ref[SysDaemonLogSettingsTMM]{o.NativeKey()}
 }
 
-// ArpLogLevel returns arp-log-level. arp-log-level.
-func (o SysDaemonLogSettingsTmm) ArpLogLevel() (string, error) { return text(o.node, "arp-log-level") }
+// ARPLogLevel returns arp-log-level. arp-log-level.
+func (o SysDaemonLogSettingsTMM) ARPLogLevel() (string, error) { return text(o.node, "arp-log-level") }
 
 // HTTPCompressionLogLevel returns http-compression-log-level. http-compression-log-level.
-func (o SysDaemonLogSettingsTmm) HTTPCompressionLogLevel() (string, error) {
+func (o SysDaemonLogSettingsTMM) HTTPCompressionLogLevel() (string, error) {
 	return text(o.node, "http-compression-log-level")
 }
 
 // HTTPLogLevel returns http-log-level. http-log-level.
-func (o SysDaemonLogSettingsTmm) HTTPLogLevel() (string, error) {
+func (o SysDaemonLogSettingsTMM) HTTPLogLevel() (string, error) {
 	return text(o.node, "http-log-level")
 }
 
 // IPLogLevel returns ip-log-level. ip-log-level.
-func (o SysDaemonLogSettingsTmm) IPLogLevel() (string, error) { return text(o.node, "ip-log-level") }
+func (o SysDaemonLogSettingsTMM) IPLogLevel() (string, error) { return text(o.node, "ip-log-level") }
 
 // IruleLogLevel returns irule-log-level. irule-log-level.
-func (o SysDaemonLogSettingsTmm) IruleLogLevel() (string, error) {
+func (o SysDaemonLogSettingsTMM) IruleLogLevel() (string, error) {
 	return text(o.node, "irule-log-level")
 }
 
 // Layer4LogLevel returns layer4-log-level. layer4-log-level.
-func (o SysDaemonLogSettingsTmm) Layer4LogLevel() (string, error) {
+func (o SysDaemonLogSettingsTMM) Layer4LogLevel() (string, error) {
 	return text(o.node, "layer4-log-level")
 }
 
 // NetLogLevel returns net-log-level. net-log-level.
-func (o SysDaemonLogSettingsTmm) NetLogLevel() (string, error) { return text(o.node, "net-log-level") }
+func (o SysDaemonLogSettingsTMM) NetLogLevel() (string, error) { return text(o.node, "net-log-level") }
 
 // OsLogLevel returns os-log-level. os-log-level.
-func (o SysDaemonLogSettingsTmm) OsLogLevel() (string, error) { return text(o.node, "os-log-level") }
+func (o SysDaemonLogSettingsTMM) OsLogLevel() (string, error) { return text(o.node, "os-log-level") }
 
 // PvaLogLevel returns pva-log-level. pva-log-level.
-func (o SysDaemonLogSettingsTmm) PvaLogLevel() (string, error) { return text(o.node, "pva-log-level") }
+func (o SysDaemonLogSettingsTMM) PvaLogLevel() (string, error) { return text(o.node, "pva-log-level") }
 
 // SSLLogLevel returns ssl-log-level. ssl-log-level.
-func (o SysDaemonLogSettingsTmm) SSLLogLevel() (string, error) { return text(o.node, "ssl-log-level") }
+func (o SysDaemonLogSettingsTMM) SSLLogLevel() (string, error) { return text(o.node, "ssl-log-level") }
 
 // SysDatastor is an object of the kind sys/datastor.
 //
@@ -2465,24 +2465,24 @@ func (o SysFileApacheSSLCert) BundleCertificates() (string, error) {
 	return text(o.node, "bundle-certificates")
 }
 
-// SysFileApacheSSLCertBundleCertificates is an object of the kind sys/file/apache-ssl-cert/bundle-certificates.
+// SysFileApacheSSLCertBundleCertificate is an object of the kind sys/file/apache-ssl-cert/bundle-certificates.
 //
 // sys/file/apache-ssl-cert/bundle-certificates.
 //
 // Kind sys/file/apache-ssl-cert/bundle-certificates. Access: refer.
-type SysFileApacheSSLCertBundleCertificates struct{ node }
+type SysFileApacheSSLCertBundleCertificate struct{ node }
 
-// KindSysFileApacheSSLCertBundleCertificates is the kind of [SysFileApacheSSLCertBundleCertificates], for a load.
-const KindSysFileApacheSSLCertBundleCertificates = "sys/file/apache-ssl-cert/bundle-certificates"
+// KindSysFileApacheSSLCertBundleCertificate is the kind of [SysFileApacheSSLCertBundleCertificate], for a load.
+const KindSysFileApacheSSLCertBundleCertificate = "sys/file/apache-ssl-cert/bundle-certificates"
 
 // Kind returns sys/file/apache-ssl-cert/bundle-certificates.
-func (SysFileApacheSSLCertBundleCertificates) Kind() string {
-	return KindSysFileApacheSSLCertBundleCertificates
+func (SysFileApacheSSLCertBundleCertificate) Kind() string {
+	return KindSysFileApacheSSLCertBundleCertificate
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysFileApacheSSLCertBundleCertificates) Ref() Ref[SysFileApacheSSLCertBundleCertificates] {
-	return Ref[SysFileApacheSSLCertBundleCertificates]{o.NativeKey()}
+func (o SysFileApacheSSLCertBundleCertificate) Ref() Ref[SysFileApacheSSLCertBundleCertificate] {
+	return Ref[SysFileApacheSSLCertBundleCertificate]{o.NativeKey()}
 }
 
 // SysFileBrowserCapabilitiesDB is an object of the kind sys/file/browser-capabilities-db.
@@ -2993,8 +2993,8 @@ func (o SysFileSSLCert) CachePath() (string, error) { return text(o.node, "cache
 func (o SysFileSSLCert) SystemPath() (string, error) { return text(o.node, "system-path") }
 
 // BundleCertificates returns the parts bundle-certificates. Certificates in the bundle. The device sets it.
-func (o SysFileSSLCert) BundleCertificates() (Parts[SysFileSSLCertBundleCertificates], error) {
-	return partsOf[SysFileSSLCertBundleCertificates](o.node, "bundle-certificates")
+func (o SysFileSSLCert) BundleCertificates() (Parts[SysFileSSLCertBundleCertificate], error) {
+	return partsOf[SysFileSSLCertBundleCertificate](o.node, "bundle-certificates")
 }
 
 // SerialNumber returns serial-number. Serial number. The device sets it.
@@ -3322,153 +3322,153 @@ func (e SysFileSSLCertEdit) ClearCertValidators() SysFileSSLCertEdit {
 	return e
 }
 
-// SysFileSSLCertBundleCertificates is an object of the kind sys/file/ssl-cert/bundle-certificates.
+// SysFileSSLCertBundleCertificate is an object of the kind sys/file/ssl-cert/bundle-certificates.
 //
 // Certificate in a bundle.
 //
 // Kind sys/file/ssl-cert/bundle-certificates. Access: manage.
-type SysFileSSLCertBundleCertificates struct{ node }
+type SysFileSSLCertBundleCertificate struct{ node }
 
-// KindSysFileSSLCertBundleCertificates is the kind of [SysFileSSLCertBundleCertificates], for a load.
-const KindSysFileSSLCertBundleCertificates = "sys/file/ssl-cert/bundle-certificates"
+// KindSysFileSSLCertBundleCertificate is the kind of [SysFileSSLCertBundleCertificate], for a load.
+const KindSysFileSSLCertBundleCertificate = "sys/file/ssl-cert/bundle-certificates"
 
 // Kind returns sys/file/ssl-cert/bundle-certificates.
-func (SysFileSSLCertBundleCertificates) Kind() string { return KindSysFileSSLCertBundleCertificates }
+func (SysFileSSLCertBundleCertificate) Kind() string { return KindSysFileSSLCertBundleCertificate }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysFileSSLCertBundleCertificates) Ref() Ref[SysFileSSLCertBundleCertificates] {
-	return Ref[SysFileSSLCertBundleCertificates]{o.NativeKey()}
+func (o SysFileSSLCertBundleCertificate) Ref() Ref[SysFileSSLCertBundleCertificate] {
+	return Ref[SysFileSSLCertBundleCertificate]{o.NativeKey()}
 }
 
 // Subject returns subject. subject. The device sets it.
-func (o SysFileSSLCertBundleCertificates) Subject() (string, error) { return text(o.node, "subject") }
+func (o SysFileSSLCertBundleCertificate) Subject() (string, error) { return text(o.node, "subject") }
 
 // Issuer returns issuer. issuer. The device sets it.
-func (o SysFileSSLCertBundleCertificates) Issuer() (string, error) { return text(o.node, "issuer") }
+func (o SysFileSSLCertBundleCertificate) Issuer() (string, error) { return text(o.node, "issuer") }
 
 // NotAfter returns expiration-date. not-after. The device sets it.
-func (o SysFileSSLCertBundleCertificates) NotAfter() (int64, error) {
+func (o SysFileSSLCertBundleCertificate) NotAfter() (int64, error) {
 	return integer(o.node, "expiration-date")
 }
 
 // KeyType returns key-type. key-type. The device sets it.
-func (o SysFileSSLCertBundleCertificates) KeyType() (string, error) { return text(o.node, "key-type") }
+func (o SysFileSSLCertBundleCertificate) KeyType() (string, error) { return text(o.node, "key-type") }
 
 // CertificateKeySize returns certificate-key-size. certificate-key-size. The device sets it.
-func (o SysFileSSLCertBundleCertificates) CertificateKeySize() (int64, error) {
+func (o SysFileSSLCertBundleCertificate) CertificateKeySize() (int64, error) {
 	return integer(o.node, "certificate-key-size")
 }
 
 // CertificateKeyCurveName returns certificate-key-curve-name. certificate-key-curve-name. The device sets it.
-func (o SysFileSSLCertBundleCertificates) CertificateKeyCurveName() (string, error) {
+func (o SysFileSSLCertBundleCertificate) CertificateKeyCurveName() (string, error) {
 	return text(o.node, "certificate-key-curve-name")
 }
 
 // Fingerprint returns fingerprint. fingerprint. The device sets it.
-func (o SysFileSSLCertBundleCertificates) Fingerprint() (string, error) {
+func (o SysFileSSLCertBundleCertificate) Fingerprint() (string, error) {
 	return text(o.node, "fingerprint")
 }
 
 // SerialNumber returns serial-number. Serial number. The device sets it.
-func (o SysFileSSLCertBundleCertificates) SerialNumber() (string, error) {
+func (o SysFileSSLCertBundleCertificate) SerialNumber() (string, error) {
 	return text(o.node, "serial-number")
 }
 
 // SubjectAlternativeName returns subject-alternative-name. Subject alternative names. The device sets it.
-func (o SysFileSSLCertBundleCertificates) SubjectAlternativeName() (string, error) {
+func (o SysFileSSLCertBundleCertificate) SubjectAlternativeName() (string, error) {
 	return text(o.node, "subject-alternative-name")
 }
 
 // NotBefore returns not-before. Valid from. Unit: seconds since 1970. The device sets it.
-func (o SysFileSSLCertBundleCertificates) NotBefore() (time.Time, error) {
+func (o SysFileSSLCertBundleCertificate) NotBefore() (time.Time, error) {
 	return moment(o.node, "not-before")
 }
 
 // PublicKey returns public-key. Digest of the public key. The device sets it.
-func (o SysFileSSLCertBundleCertificates) PublicKey() (string, error) {
+func (o SysFileSSLCertBundleCertificate) PublicKey() (string, error) {
 	return text(o.node, "public-key")
 }
 
-// SysFileSSLCertBundleCertificatesEdit changes one sys/file/ssl-cert/bundle-certificates in a transaction. A Set method sets a field, and a
+// SysFileSSLCertBundleCertificateEdit changes one sys/file/ssl-cert/bundle-certificates in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
-type SysFileSSLCertBundleCertificatesEdit struct{ edit }
+type SysFileSSLCertBundleCertificateEdit struct{ edit }
 
-// SysFileSSLCertCertValidators is an object of the kind sys/file/ssl-cert/cert-validators.
+// SysFileSSLCertCertValidator is an object of the kind sys/file/ssl-cert/cert-validators.
 //
 // sys/file/ssl-cert/cert-validators.
 //
 // Kind sys/file/ssl-cert/cert-validators. Access: refer.
-type SysFileSSLCertCertValidators struct{ node }
+type SysFileSSLCertCertValidator struct{ node }
 
-// KindSysFileSSLCertCertValidators is the kind of [SysFileSSLCertCertValidators], for a load.
-const KindSysFileSSLCertCertValidators = "sys/file/ssl-cert/cert-validators"
+// KindSysFileSSLCertCertValidator is the kind of [SysFileSSLCertCertValidator], for a load.
+const KindSysFileSSLCertCertValidator = "sys/file/ssl-cert/cert-validators"
 
 // Kind returns sys/file/ssl-cert/cert-validators.
-func (SysFileSSLCertCertValidators) Kind() string { return KindSysFileSSLCertCertValidators }
+func (SysFileSSLCertCertValidator) Kind() string { return KindSysFileSSLCertCertValidator }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysFileSSLCertCertValidators) Ref() Ref[SysFileSSLCertCertValidators] {
-	return Ref[SysFileSSLCertCertValidators]{o.NativeKey()}
+func (o SysFileSSLCertCertValidator) Ref() Ref[SysFileSSLCertCertValidator] {
+	return Ref[SysFileSSLCertCertValidator]{o.NativeKey()}
 }
 
-// SysFileSSLCrl is an object of the kind sys/file/ssl-crl.
+// SysFileSSLCRL is an object of the kind sys/file/ssl-crl.
 //
 // sys/file/ssl-crl.
 //
 // Kind sys/file/ssl-crl. Access: read.
-type SysFileSSLCrl struct{ node }
+type SysFileSSLCRL struct{ node }
 
-// KindSysFileSSLCrl is the kind of [SysFileSSLCrl], for a load.
-const KindSysFileSSLCrl = "sys/file/ssl-crl"
+// KindSysFileSSLCRL is the kind of [SysFileSSLCRL], for a load.
+const KindSysFileSSLCRL = "sys/file/ssl-crl"
 
 // Kind returns sys/file/ssl-crl.
-func (SysFileSSLCrl) Kind() string { return KindSysFileSSLCrl }
+func (SysFileSSLCRL) Kind() string { return KindSysFileSSLCRL }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysFileSSLCrl) Ref() Ref[SysFileSSLCrl] { return Ref[SysFileSSLCrl]{o.NativeKey()} }
+func (o SysFileSSLCRL) Ref() Ref[SysFileSSLCRL] { return Ref[SysFileSSLCRL]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o SysFileSSLCrl) AppService() (string, error) { return text(o.node, "app-service") }
+func (o SysFileSSLCRL) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CachePath returns cache-path. cache-path.
-func (o SysFileSSLCrl) CachePath() (string, error) { return text(o.node, "cache-path") }
+func (o SysFileSSLCRL) CachePath() (string, error) { return text(o.node, "cache-path") }
 
 // Checksum returns checksum. checksum.
-func (o SysFileSSLCrl) Checksum() (string, error) { return text(o.node, "checksum") }
+func (o SysFileSSLCRL) Checksum() (string, error) { return text(o.node, "checksum") }
 
 // CreateTime returns create-time. create-time.
-func (o SysFileSSLCrl) CreateTime() (string, error) { return text(o.node, "create-time") }
+func (o SysFileSSLCRL) CreateTime() (string, error) { return text(o.node, "create-time") }
 
 // CreatedBy returns created-by. created-by.
-func (o SysFileSSLCrl) CreatedBy() (string, error) { return text(o.node, "created-by") }
+func (o SysFileSSLCRL) CreatedBy() (string, error) { return text(o.node, "created-by") }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
-func (o SysFileSSLCrl) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
+func (o SysFileSSLCRL) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
 // LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileSSLCrl) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+func (o SysFileSSLCRL) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
 
 // Mode returns mode. mode. Default: 0.
-func (o SysFileSSLCrl) Mode() (int64, error) { return integer(o.node, "mode") }
+func (o SysFileSSLCRL) Mode() (int64, error) { return integer(o.node, "mode") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o SysFileSSLCrl) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o SysFileSSLCRL) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Revision returns revision. revision. Default: 0.
-func (o SysFileSSLCrl) Revision() (int64, error) { return integer(o.node, "revision") }
+func (o SysFileSSLCRL) Revision() (int64, error) { return integer(o.node, "revision") }
 
 // Size returns size. size.
-func (o SysFileSSLCrl) Size() (int64, error) { return integer(o.node, "size") }
+func (o SysFileSSLCRL) Size() (int64, error) { return integer(o.node, "size") }
 
 // SourcePath returns source-path. source-path.
-func (o SysFileSSLCrl) SourcePath() (string, error) { return text(o.node, "source-path") }
+func (o SysFileSSLCRL) SourcePath() (string, error) { return text(o.node, "source-path") }
 
 // SystemPath returns system-path. system-path.
-func (o SysFileSSLCrl) SystemPath() (string, error) { return text(o.node, "system-path") }
+func (o SysFileSSLCRL) SystemPath() (string, error) { return text(o.node, "system-path") }
 
 // UpdatedBy returns updated-by. updated-by.
-func (o SysFileSSLCrl) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+func (o SysFileSSLCRL) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
 
 // SysFileSSLCsr is an object of the kind sys/file/ssl-csr.
 //
@@ -3783,24 +3783,24 @@ func (o SysFileSystemSSLCert) BundleCertificates() (string, error) {
 	return text(o.node, "bundle-certificates")
 }
 
-// SysFileSystemSSLCertBundleCertificates is an object of the kind sys/file/system-ssl-cert/bundle-certificates.
+// SysFileSystemSSLCertBundleCertificate is an object of the kind sys/file/system-ssl-cert/bundle-certificates.
 //
 // sys/file/system-ssl-cert/bundle-certificates.
 //
 // Kind sys/file/system-ssl-cert/bundle-certificates. Access: refer.
-type SysFileSystemSSLCertBundleCertificates struct{ node }
+type SysFileSystemSSLCertBundleCertificate struct{ node }
 
-// KindSysFileSystemSSLCertBundleCertificates is the kind of [SysFileSystemSSLCertBundleCertificates], for a load.
-const KindSysFileSystemSSLCertBundleCertificates = "sys/file/system-ssl-cert/bundle-certificates"
+// KindSysFileSystemSSLCertBundleCertificate is the kind of [SysFileSystemSSLCertBundleCertificate], for a load.
+const KindSysFileSystemSSLCertBundleCertificate = "sys/file/system-ssl-cert/bundle-certificates"
 
 // Kind returns sys/file/system-ssl-cert/bundle-certificates.
-func (SysFileSystemSSLCertBundleCertificates) Kind() string {
-	return KindSysFileSystemSSLCertBundleCertificates
+func (SysFileSystemSSLCertBundleCertificate) Kind() string {
+	return KindSysFileSystemSSLCertBundleCertificate
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysFileSystemSSLCertBundleCertificates) Ref() Ref[SysFileSystemSSLCertBundleCertificates] {
-	return Ref[SysFileSystemSSLCertBundleCertificates]{o.NativeKey()}
+func (o SysFileSystemSSLCertBundleCertificate) Ref() Ref[SysFileSystemSSLCertBundleCertificate] {
+	return Ref[SysFileSystemSSLCertBundleCertificate]{o.NativeKey()}
 }
 
 // SysFileSystemSSLKey is an object of the kind sys/file/system-ssl-key.
@@ -4105,18 +4105,18 @@ func (o SysGlobalSettings) FileWhitelistPathPrefix() (string, error) {
 	return text(o.node, "file-whitelist-path-prefix")
 }
 
-// GuiSecurityBanner returns gui-security-banner. gui-security-banner.
-func (o SysGlobalSettings) GuiSecurityBanner() (string, error) {
+// GUISecurityBanner returns gui-security-banner. gui-security-banner.
+func (o SysGlobalSettings) GUISecurityBanner() (string, error) {
 	return text(o.node, "gui-security-banner")
 }
 
-// GuiSecurityBannerText returns gui-security-banner-text. gui-security-banner-text.
-func (o SysGlobalSettings) GuiSecurityBannerText() (string, error) {
+// GUISecurityBannerText returns gui-security-banner-text. gui-security-banner-text.
+func (o SysGlobalSettings) GUISecurityBannerText() (string, error) {
 	return text(o.node, "gui-security-banner-text")
 }
 
-// GuiSetup returns gui-setup. gui-setup.
-func (o SysGlobalSettings) GuiSetup() (string, error) { return text(o.node, "gui-setup") }
+// GUISetup returns gui-setup. gui-setup.
+func (o SysGlobalSettings) GUISetup() (string, error) { return text(o.node, "gui-setup") }
 
 // HostAddrMode returns host-addr-mode. host-addr-mode.
 func (o SysGlobalSettings) HostAddrMode() (string, error) { return text(o.node, "host-addr-mode") }
@@ -4135,8 +4135,8 @@ func (o SysGlobalSettings) LcdDisplay() (string, error) { return text(o.node, "l
 // LedLocator returns led-locator. led-locator.
 func (o SysGlobalSettings) LedLocator() (string, error) { return text(o.node, "led-locator") }
 
-// MgmtDhcp returns mgmt-dhcp. mgmt-dhcp. Default: enabled.
-func (o SysGlobalSettings) MgmtDhcp() (string, error) { return text(o.node, "mgmt-dhcp") }
+// MgmtDHCP returns mgmt-dhcp. mgmt-dhcp. Default: enabled.
+func (o SysGlobalSettings) MgmtDHCP() (string, error) { return text(o.node, "mgmt-dhcp") }
 
 // NetReboot returns net-reboot. net-reboot.
 func (o SysGlobalSettings) NetReboot() (string, error) { return text(o.node, "net-reboot") }
@@ -4270,8 +4270,8 @@ func (o SysHttpd) Description() (string, error) { return text(o.node, "descripti
 // FastcgiTimeout returns fastcgi-timeout. fastcgi-timeout.
 func (o SysHttpd) FastcgiTimeout() (int64, error) { return integer(o.node, "fastcgi-timeout") }
 
-// FipsCipherVersion returns fips-cipher-version. fips-cipher-version.
-func (o SysHttpd) FipsCipherVersion() (int64, error) { return integer(o.node, "fips-cipher-version") }
+// FIPSCipherVersion returns fips-cipher-version. fips-cipher-version.
+func (o SysHttpd) FIPSCipherVersion() (int64, error) { return integer(o.node, "fips-cipher-version") }
 
 // HostnameLookup returns hostname-lookup. hostname-lookup.
 func (o SysHttpd) HostnameLookup() (string, error) { return text(o.node, "hostname-lookup") }
@@ -4318,8 +4318,8 @@ func (o SysHttpd) RequestHeaderTimeout() (int64, error) {
 	return integer(o.node, "request-header-timeout")
 }
 
-// SSLCaCertFile returns ssl-ca-cert-file. ssl-ca-cert-file.
-func (o SysHttpd) SSLCaCertFile() (string, error) { return text(o.node, "ssl-ca-cert-file") }
+// SSLCACertFile returns ssl-ca-cert-file. ssl-ca-cert-file.
+func (o SysHttpd) SSLCACertFile() (string, error) { return text(o.node, "ssl-ca-cert-file") }
 
 // SSLCertchainfile returns ssl-certchainfile. ssl-certchainfile.
 func (o SysHttpd) SSLCertchainfile() (string, error) { return text(o.node, "ssl-certchainfile") }
@@ -4510,24 +4510,24 @@ func (o SysIcallHandlerPerpetual) Subscriptions() (string, error) {
 	return text(o.node, "subscriptions")
 }
 
-// SysIcallHandlerPerpetualSubscriptions is an object of the kind sys/icall/handler/perpetual/subscriptions.
+// SysIcallHandlerPerpetualSubscription is an object of the kind sys/icall/handler/perpetual/subscriptions.
 //
 // sys/icall/handler/perpetual/subscriptions.
 //
 // Kind sys/icall/handler/perpetual/subscriptions. Access: refer.
-type SysIcallHandlerPerpetualSubscriptions struct{ node }
+type SysIcallHandlerPerpetualSubscription struct{ node }
 
-// KindSysIcallHandlerPerpetualSubscriptions is the kind of [SysIcallHandlerPerpetualSubscriptions], for a load.
-const KindSysIcallHandlerPerpetualSubscriptions = "sys/icall/handler/perpetual/subscriptions"
+// KindSysIcallHandlerPerpetualSubscription is the kind of [SysIcallHandlerPerpetualSubscription], for a load.
+const KindSysIcallHandlerPerpetualSubscription = "sys/icall/handler/perpetual/subscriptions"
 
 // Kind returns sys/icall/handler/perpetual/subscriptions.
-func (SysIcallHandlerPerpetualSubscriptions) Kind() string {
-	return KindSysIcallHandlerPerpetualSubscriptions
+func (SysIcallHandlerPerpetualSubscription) Kind() string {
+	return KindSysIcallHandlerPerpetualSubscription
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysIcallHandlerPerpetualSubscriptions) Ref() Ref[SysIcallHandlerPerpetualSubscriptions] {
-	return Ref[SysIcallHandlerPerpetualSubscriptions]{o.NativeKey()}
+func (o SysIcallHandlerPerpetualSubscription) Ref() Ref[SysIcallHandlerPerpetualSubscription] {
+	return Ref[SysIcallHandlerPerpetualSubscription]{o.NativeKey()}
 }
 
 // SysIcallHandlerTriggered is an object of the kind sys/icall/handler/triggered.
@@ -4565,24 +4565,24 @@ func (o SysIcallHandlerTriggered) Subscriptions() (string, error) {
 	return text(o.node, "subscriptions")
 }
 
-// SysIcallHandlerTriggeredSubscriptions is an object of the kind sys/icall/handler/triggered/subscriptions.
+// SysIcallHandlerTriggeredSubscription is an object of the kind sys/icall/handler/triggered/subscriptions.
 //
 // sys/icall/handler/triggered/subscriptions.
 //
 // Kind sys/icall/handler/triggered/subscriptions. Access: refer.
-type SysIcallHandlerTriggeredSubscriptions struct{ node }
+type SysIcallHandlerTriggeredSubscription struct{ node }
 
-// KindSysIcallHandlerTriggeredSubscriptions is the kind of [SysIcallHandlerTriggeredSubscriptions], for a load.
-const KindSysIcallHandlerTriggeredSubscriptions = "sys/icall/handler/triggered/subscriptions"
+// KindSysIcallHandlerTriggeredSubscription is the kind of [SysIcallHandlerTriggeredSubscription], for a load.
+const KindSysIcallHandlerTriggeredSubscription = "sys/icall/handler/triggered/subscriptions"
 
 // Kind returns sys/icall/handler/triggered/subscriptions.
-func (SysIcallHandlerTriggeredSubscriptions) Kind() string {
-	return KindSysIcallHandlerTriggeredSubscriptions
+func (SysIcallHandlerTriggeredSubscription) Kind() string {
+	return KindSysIcallHandlerTriggeredSubscription
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysIcallHandlerTriggeredSubscriptions) Ref() Ref[SysIcallHandlerTriggeredSubscriptions] {
-	return Ref[SysIcallHandlerTriggeredSubscriptions]{o.NativeKey()}
+func (o SysIcallHandlerTriggeredSubscription) Ref() Ref[SysIcallHandlerTriggeredSubscription] {
+	return Ref[SysIcallHandlerTriggeredSubscription]{o.NativeKey()}
 }
 
 // SysIcallIstatsTrigger is an object of the kind sys/icall/istats-trigger.
@@ -4674,21 +4674,21 @@ func (o SysIcallScript) Definition() (string, error) { return text(o.node, "defi
 // Description returns description. description.
 func (o SysIcallScript) Description() (string, error) { return text(o.node, "description") }
 
-// SysIcmpStat is an object of the kind sys/icmp-stat.
+// SysICMPStat is an object of the kind sys/icmp-stat.
 //
 // sys/icmp-stat.
 //
 // Kind sys/icmp-stat. Access: refer.
-type SysIcmpStat struct{ node }
+type SysICMPStat struct{ node }
 
-// KindSysIcmpStat is the kind of [SysIcmpStat], for a load.
-const KindSysIcmpStat = "sys/icmp-stat"
+// KindSysICMPStat is the kind of [SysICMPStat], for a load.
+const KindSysICMPStat = "sys/icmp-stat"
 
 // Kind returns sys/icmp-stat.
-func (SysIcmpStat) Kind() string { return KindSysIcmpStat }
+func (SysICMPStat) Kind() string { return KindSysICMPStat }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysIcmpStat) Ref() Ref[SysIcmpStat] { return Ref[SysIcmpStat]{o.NativeKey()} }
+func (o SysICMPStat) Ref() Ref[SysICMPStat] { return Ref[SysICMPStat]{o.NativeKey()} }
 
 // SysIcontrolSoap is an object of the kind sys/icontrol-soap.
 //
@@ -5385,74 +5385,74 @@ func (SysLtcfgClass) Kind() string { return KindSysLtcfgClass }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysLtcfgClass) Ref() Ref[SysLtcfgClass] { return Ref[SysLtcfgClass]{o.NativeKey()} }
 
-// SysLtcfgClassFields is an object of the kind sys/ltcfg-class/fields.
+// SysLtcfgClassField is an object of the kind sys/ltcfg-class/fields.
 //
 // sys/ltcfg-class/fields.
 //
 // Kind sys/ltcfg-class/fields. Access: read.
-type SysLtcfgClassFields struct{ node }
+type SysLtcfgClassField struct{ node }
 
-// KindSysLtcfgClassFields is the kind of [SysLtcfgClassFields], for a load.
-const KindSysLtcfgClassFields = "sys/ltcfg-class/fields"
+// KindSysLtcfgClassField is the kind of [SysLtcfgClassField], for a load.
+const KindSysLtcfgClassField = "sys/ltcfg-class/fields"
 
 // Kind returns sys/ltcfg-class/fields.
-func (SysLtcfgClassFields) Kind() string { return KindSysLtcfgClassFields }
+func (SysLtcfgClassField) Kind() string { return KindSysLtcfgClassField }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysLtcfgClassFields) Ref() Ref[SysLtcfgClassFields] {
-	return Ref[SysLtcfgClassFields]{o.NativeKey()}
+func (o SysLtcfgClassField) Ref() Ref[SysLtcfgClassField] {
+	return Ref[SysLtcfgClassField]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o SysLtcfgClassFields) AppService() (string, error) { return text(o.node, "app-service") }
+func (o SysLtcfgClassField) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Appdata returns appdata. appdata.
-func (o SysLtcfgClassFields) Appdata() (string, error) { return text(o.node, "appdata") }
+func (o SysLtcfgClassField) Appdata() (string, error) { return text(o.node, "appdata") }
 
 // ClassName returns class-name. class-name.
-func (o SysLtcfgClassFields) ClassName() (string, error) { return text(o.node, "class-name") }
+func (o SysLtcfgClassField) ClassName() (string, error) { return text(o.node, "class-name") }
 
 // CLIHints returns cli-hints. cli-hints.
-func (o SysLtcfgClassFields) CLIHints() (string, error) { return text(o.node, "cli-hints") }
+func (o SysLtcfgClassField) CLIHints() (string, error) { return text(o.node, "cli-hints") }
 
 // Clustered returns clustered. clustered. Default: yes.
-func (o SysLtcfgClassFields) Clustered() (string, error) { return text(o.node, "clustered") }
+func (o SysLtcfgClassField) Clustered() (string, error) { return text(o.node, "clustered") }
 
 // ConfigLevel returns config-level. config-level. Default: low.
-func (o SysLtcfgClassFields) ConfigLevel() (string, error) { return text(o.node, "config-level") }
+func (o SysLtcfgClassField) ConfigLevel() (string, error) { return text(o.node, "config-level") }
 
 // Configsyncd returns configsyncd. configsyncd.
-func (o SysLtcfgClassFields) Configsyncd() (string, error) { return text(o.node, "configsyncd") }
+func (o SysLtcfgClassField) Configsyncd() (string, error) { return text(o.node, "configsyncd") }
 
 // Dbvar returns dbvar. dbvar.
-func (o SysLtcfgClassFields) Dbvar() (string, error) { return text(o.node, "dbvar") }
+func (o SysLtcfgClassField) Dbvar() (string, error) { return text(o.node, "dbvar") }
 
 // TmDefault returns tm-default. tm-default.
-func (o SysLtcfgClassFields) TmDefault() (string, error) { return text(o.node, "tm-default") }
+func (o SysLtcfgClassField) TmDefault() (string, error) { return text(o.node, "tm-default") }
 
 // DisplayName returns display-name. display-name.
-func (o SysLtcfgClassFields) DisplayName() (string, error) { return text(o.node, "display-name") }
+func (o SysLtcfgClassField) DisplayName() (string, error) { return text(o.node, "display-name") }
 
-// GuiHints returns gui-hints. gui-hints.
-func (o SysLtcfgClassFields) GuiHints() (string, error) { return text(o.node, "gui-hints") }
+// GUIHints returns gui-hints. gui-hints.
+func (o SysLtcfgClassField) GUIHints() (string, error) { return text(o.node, "gui-hints") }
 
 // Hidden returns hidden. hidden.
-func (o SysLtcfgClassFields) Hidden() (string, error) { return text(o.node, "hidden") }
+func (o SysLtcfgClassField) Hidden() (string, error) { return text(o.node, "hidden") }
 
 // IcontrolHints returns icontrol-hints. icontrol-hints.
-func (o SysLtcfgClassFields) IcontrolHints() (string, error) { return text(o.node, "icontrol-hints") }
+func (o SysLtcfgClassField) IcontrolHints() (string, error) { return text(o.node, "icontrol-hints") }
 
 // Required returns required. required.
-func (o SysLtcfgClassFields) Required() (string, error) { return text(o.node, "required") }
+func (o SysLtcfgClassField) Required() (string, error) { return text(o.node, "required") }
 
 // Sweep returns sweep. sweep. Default: yes.
-func (o SysLtcfgClassFields) Sweep() (string, error) { return text(o.node, "sweep") }
+func (o SysLtcfgClassField) Sweep() (string, error) { return text(o.node, "sweep") }
 
 // Type returns type. type. Default: bool.
-func (o SysLtcfgClassFields) Type() (string, error) { return text(o.node, "type") }
+func (o SysLtcfgClassField) Type() (string, error) { return text(o.node, "type") }
 
 // TypeInfo returns type-info. type-info.
-func (o SysLtcfgClassFields) TypeInfo() (string, error) { return text(o.node, "type-info") }
+func (o SysLtcfgClassField) TypeInfo() (string, error) { return text(o.node, "type-info") }
 
 // SysLtcfgInstance is an object of the kind sys/ltcfg-instance.
 //
@@ -5470,41 +5470,41 @@ func (SysLtcfgInstance) Kind() string { return KindSysLtcfgInstance }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysLtcfgInstance) Ref() Ref[SysLtcfgInstance] { return Ref[SysLtcfgInstance]{o.NativeKey()} }
 
-// SysLtcfgInstanceFields is an object of the kind sys/ltcfg-instance/fields.
+// SysLtcfgInstanceField is an object of the kind sys/ltcfg-instance/fields.
 //
 // sys/ltcfg-instance/fields.
 //
 // Kind sys/ltcfg-instance/fields. Access: read.
-type SysLtcfgInstanceFields struct{ node }
+type SysLtcfgInstanceField struct{ node }
 
-// KindSysLtcfgInstanceFields is the kind of [SysLtcfgInstanceFields], for a load.
-const KindSysLtcfgInstanceFields = "sys/ltcfg-instance/fields"
+// KindSysLtcfgInstanceField is the kind of [SysLtcfgInstanceField], for a load.
+const KindSysLtcfgInstanceField = "sys/ltcfg-instance/fields"
 
 // Kind returns sys/ltcfg-instance/fields.
-func (SysLtcfgInstanceFields) Kind() string { return KindSysLtcfgInstanceFields }
+func (SysLtcfgInstanceField) Kind() string { return KindSysLtcfgInstanceField }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysLtcfgInstanceFields) Ref() Ref[SysLtcfgInstanceFields] {
-	return Ref[SysLtcfgInstanceFields]{o.NativeKey()}
+func (o SysLtcfgInstanceField) Ref() Ref[SysLtcfgInstanceField] {
+	return Ref[SysLtcfgInstanceField]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o SysLtcfgInstanceFields) AppService() (string, error) { return text(o.node, "app-service") }
+func (o SysLtcfgInstanceField) AppService() (string, error) { return text(o.node, "app-service") }
 
 // ClassName returns class-name. class-name.
-func (o SysLtcfgInstanceFields) ClassName() (string, error) { return text(o.node, "class-name") }
+func (o SysLtcfgInstanceField) ClassName() (string, error) { return text(o.node, "class-name") }
 
 // Container returns container. container.
-func (o SysLtcfgInstanceFields) Container() (string, error) { return text(o.node, "container") }
+func (o SysLtcfgInstanceField) Container() (string, error) { return text(o.node, "container") }
 
 // InstanceName returns instance-name. instance-name.
-func (o SysLtcfgInstanceFields) InstanceName() (string, error) { return text(o.node, "instance-name") }
+func (o SysLtcfgInstanceField) InstanceName() (string, error) { return text(o.node, "instance-name") }
 
 // UserSpec returns user-spec. user-spec. Default: yes.
-func (o SysLtcfgInstanceFields) UserSpec() (string, error) { return text(o.node, "user-spec") }
+func (o SysLtcfgInstanceField) UserSpec() (string, error) { return text(o.node, "user-spec") }
 
 // Value returns value. value.
-func (o SysLtcfgInstanceFields) Value() (string, error) { return text(o.node, "value") }
+func (o SysLtcfgInstanceField) Value() (string, error) { return text(o.node, "value") }
 
 // SysMACAddress is an object of the kind sys/mac-address.
 //
@@ -5522,36 +5522,36 @@ func (SysMACAddress) Kind() string { return KindSysMACAddress }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysMACAddress) Ref() Ref[SysMACAddress] { return Ref[SysMACAddress]{o.NativeKey()} }
 
-// SysManagementDhcp is an object of the kind sys/management-dhcp.
+// SysManagementDHCP is an object of the kind sys/management-dhcp.
 //
 // sys/management-dhcp.
 //
 // Kind sys/management-dhcp. Access: read.
-type SysManagementDhcp struct{ node }
+type SysManagementDHCP struct{ node }
 
-// KindSysManagementDhcp is the kind of [SysManagementDhcp], for a load.
-const KindSysManagementDhcp = "sys/management-dhcp"
+// KindSysManagementDHCP is the kind of [SysManagementDHCP], for a load.
+const KindSysManagementDHCP = "sys/management-dhcp"
 
 // Kind returns sys/management-dhcp.
-func (SysManagementDhcp) Kind() string { return KindSysManagementDhcp }
+func (SysManagementDHCP) Kind() string { return KindSysManagementDHCP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysManagementDhcp) Ref() Ref[SysManagementDhcp] { return Ref[SysManagementDhcp]{o.NativeKey()} }
+func (o SysManagementDHCP) Ref() Ref[SysManagementDHCP] { return Ref[SysManagementDHCP]{o.NativeKey()} }
 
 // ClientID returns client-id. client-id.
-func (o SysManagementDhcp) ClientID() (string, error) { return text(o.node, "client-id") }
+func (o SysManagementDHCP) ClientID() (string, error) { return text(o.node, "client-id") }
 
 // Description returns description. description.
-func (o SysManagementDhcp) Description() (string, error) { return text(o.node, "description") }
+func (o SysManagementDHCP) Description() (string, error) { return text(o.node, "description") }
 
 // Hostname returns hostname. hostname.
-func (o SysManagementDhcp) Hostname() (string, error) { return text(o.node, "hostname") }
+func (o SysManagementDHCP) Hostname() (string, error) { return text(o.node, "hostname") }
 
 // RequestOptions returns request-options. request-options.
-func (o SysManagementDhcp) RequestOptions() (string, error) { return text(o.node, "request-options") }
+func (o SysManagementDHCP) RequestOptions() (string, error) { return text(o.node, "request-options") }
 
 // SendOptions returns send-options. send-options.
-func (o SysManagementDhcp) SendOptions() (string, error) { return text(o.node, "send-options") }
+func (o SysManagementDHCP) SendOptions() (string, error) { return text(o.node, "send-options") }
 
 // SysManagementIP is an object of the kind sys/management-ip.
 //
@@ -5575,8 +5575,8 @@ func (o SysManagementIP) AppService() (string, error) { return text(o.node, "app
 // Description returns description. description.
 func (o SysManagementIP) Description() (string, error) { return text(o.node, "description") }
 
-// Mtu returns mtu. mtu. Default: 1500.
-func (o SysManagementIP) Mtu() (int64, error) { return integer(o.node, "mtu") }
+// MTU returns mtu. mtu. Default: 1500.
+func (o SysManagementIP) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // SysManagementOvsdb is an object of the kind sys/management-ovsdb.
 //
@@ -5596,8 +5596,8 @@ func (o SysManagementOvsdb) Ref() Ref[SysManagementOvsdb] {
 	return Ref[SysManagementOvsdb]{o.NativeKey()}
 }
 
-// CaCertFile returns ca-cert-file. ca-cert-file.
-func (o SysManagementOvsdb) CaCertFile() (string, error) { return text(o.node, "ca-cert-file") }
+// CACertFile returns ca-cert-file. ca-cert-file.
+func (o SysManagementOvsdb) CACertFile() (string, error) { return text(o.node, "ca-cert-file") }
 
 // CertFile returns cert-file. cert-file.
 func (o SysManagementOvsdb) CertFile() (string, error) { return text(o.node, "cert-file") }
@@ -5708,8 +5708,8 @@ func (o SysManagementRoute) Description() (string, error) { return text(o.node, 
 // Gateway returns gateway. gateway.
 func (o SysManagementRoute) Gateway() (string, error) { return text(o.node, "gateway") }
 
-// Mtu returns mtu. mtu. Default: 1500.
-func (o SysManagementRoute) Mtu() (int64, error) { return integer(o.node, "mtu") }
+// MTU returns mtu. mtu. Default: 1500.
+func (o SysManagementRoute) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // Network returns network. network.
 func (o SysManagementRoute) Network() (string, error) { return text(o.node, "network") }
@@ -5803,103 +5803,103 @@ func (o SysNethsmSyncQueueStat) Ref() Ref[SysNethsmSyncQueueStat] {
 	return Ref[SysNethsmSyncQueueStat]{o.NativeKey()}
 }
 
-// SysNtp is an object of the kind sys/ntp.
+// SysNTP is an object of the kind sys/ntp.
 //
 // sys/ntp.
 //
 // Kind sys/ntp. Access: read.
-type SysNtp struct{ node }
+type SysNTP struct{ node }
 
-// KindSysNtp is the kind of [SysNtp], for a load.
-const KindSysNtp = "sys/ntp"
+// KindSysNTP is the kind of [SysNTP], for a load.
+const KindSysNTP = "sys/ntp"
 
 // Kind returns sys/ntp.
-func (SysNtp) Kind() string { return KindSysNtp }
+func (SysNTP) Kind() string { return KindSysNTP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysNtp) Ref() Ref[SysNtp] { return Ref[SysNtp]{o.NativeKey()} }
+func (o SysNTP) Ref() Ref[SysNTP] { return Ref[SysNTP]{o.NativeKey()} }
 
 // Description returns description. description.
-func (o SysNtp) Description() (string, error) { return text(o.node, "description") }
+func (o SysNTP) Description() (string, error) { return text(o.node, "description") }
 
 // Include returns include. include.
-func (o SysNtp) Include() (string, error) { return text(o.node, "include") }
+func (o SysNTP) Include() (string, error) { return text(o.node, "include") }
 
 // Servers returns servers. servers.
-func (o SysNtp) Servers() (string, error) { return text(o.node, "servers") }
+func (o SysNTP) Servers() (string, error) { return text(o.node, "servers") }
 
 // Timezone returns timezone. timezone.
-func (o SysNtp) Timezone() (string, error) { return text(o.node, "timezone") }
+func (o SysNTP) Timezone() (string, error) { return text(o.node, "timezone") }
 
 // Restrict returns restrict. restrict.
-func (o SysNtp) Restrict() (string, error) { return text(o.node, "restrict") }
+func (o SysNTP) Restrict() (string, error) { return text(o.node, "restrict") }
 
-// SysNtpRestrict is an object of the kind sys/ntp/restrict.
+// SysNTPRestrict is an object of the kind sys/ntp/restrict.
 //
 // sys/ntp/restrict.
 //
 // Kind sys/ntp/restrict. Access: read.
-type SysNtpRestrict struct{ node }
+type SysNTPRestrict struct{ node }
 
-// KindSysNtpRestrict is the kind of [SysNtpRestrict], for a load.
-const KindSysNtpRestrict = "sys/ntp/restrict"
+// KindSysNTPRestrict is the kind of [SysNTPRestrict], for a load.
+const KindSysNTPRestrict = "sys/ntp/restrict"
 
 // Kind returns sys/ntp/restrict.
-func (SysNtpRestrict) Kind() string { return KindSysNtpRestrict }
+func (SysNTPRestrict) Kind() string { return KindSysNTPRestrict }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysNtpRestrict) Ref() Ref[SysNtpRestrict] { return Ref[SysNtpRestrict]{o.NativeKey()} }
+func (o SysNTPRestrict) Ref() Ref[SysNTPRestrict] { return Ref[SysNTPRestrict]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o SysNtpRestrict) Address() (string, error) { return text(o.node, "address") }
+func (o SysNTPRestrict) Address() (string, error) { return text(o.node, "address") }
 
 // DefaultEntry returns default-entry. default-entry.
-func (o SysNtpRestrict) DefaultEntry() (string, error) { return text(o.node, "default-entry") }
+func (o SysNTPRestrict) DefaultEntry() (string, error) { return text(o.node, "default-entry") }
 
 // Description returns description. description.
-func (o SysNtpRestrict) Description() (string, error) { return text(o.node, "description") }
+func (o SysNTPRestrict) Description() (string, error) { return text(o.node, "description") }
 
 // Ignore returns ignore. ignore.
-func (o SysNtpRestrict) Ignore() (string, error) { return text(o.node, "ignore") }
+func (o SysNTPRestrict) Ignore() (string, error) { return text(o.node, "ignore") }
 
 // Kod returns kod. kod.
-func (o SysNtpRestrict) Kod() (string, error) { return text(o.node, "kod") }
+func (o SysNTPRestrict) Kod() (string, error) { return text(o.node, "kod") }
 
 // Limited returns limited. limited.
-func (o SysNtpRestrict) Limited() (string, error) { return text(o.node, "limited") }
+func (o SysNTPRestrict) Limited() (string, error) { return text(o.node, "limited") }
 
 // LowPriorityTrap returns low-priority-trap. low-priority-trap.
-func (o SysNtpRestrict) LowPriorityTrap() (string, error) { return text(o.node, "low-priority-trap") }
+func (o SysNTPRestrict) LowPriorityTrap() (string, error) { return text(o.node, "low-priority-trap") }
 
 // Mask returns mask. mask.
-func (o SysNtpRestrict) Mask() (string, error) { return text(o.node, "mask") }
+func (o SysNTPRestrict) Mask() (string, error) { return text(o.node, "mask") }
 
 // NoModify returns no-modify. no-modify.
-func (o SysNtpRestrict) NoModify() (string, error) { return text(o.node, "no-modify") }
+func (o SysNTPRestrict) NoModify() (string, error) { return text(o.node, "no-modify") }
 
 // NoPeer returns no-peer. no-peer.
-func (o SysNtpRestrict) NoPeer() (string, error) { return text(o.node, "no-peer") }
+func (o SysNTPRestrict) NoPeer() (string, error) { return text(o.node, "no-peer") }
 
 // NoQuery returns no-query. no-query.
-func (o SysNtpRestrict) NoQuery() (string, error) { return text(o.node, "no-query") }
+func (o SysNTPRestrict) NoQuery() (string, error) { return text(o.node, "no-query") }
 
 // NoServePackets returns no-serve-packets. no-serve-packets.
-func (o SysNtpRestrict) NoServePackets() (string, error) { return text(o.node, "no-serve-packets") }
+func (o SysNTPRestrict) NoServePackets() (string, error) { return text(o.node, "no-serve-packets") }
 
 // NoTrap returns no-trap. no-trap.
-func (o SysNtpRestrict) NoTrap() (string, error) { return text(o.node, "no-trap") }
+func (o SysNTPRestrict) NoTrap() (string, error) { return text(o.node, "no-trap") }
 
 // NoTrust returns no-trust. no-trust.
-func (o SysNtpRestrict) NoTrust() (string, error) { return text(o.node, "no-trust") }
+func (o SysNTPRestrict) NoTrust() (string, error) { return text(o.node, "no-trust") }
 
-// NonNtpPort returns non-ntp-port. non-ntp-port.
-func (o SysNtpRestrict) NonNtpPort() (string, error) { return text(o.node, "non-ntp-port") }
+// NonNTPPort returns non-ntp-port. non-ntp-port.
+func (o SysNTPRestrict) NonNTPPort() (string, error) { return text(o.node, "non-ntp-port") }
 
-// NtpPort returns ntp-port. ntp-port.
-func (o SysNtpRestrict) NtpPort() (string, error) { return text(o.node, "ntp-port") }
+// NTPPort returns ntp-port. ntp-port.
+func (o SysNTPRestrict) NTPPort() (string, error) { return text(o.node, "ntp-port") }
 
 // Version returns version. version.
-func (o SysNtpRestrict) Version() (string, error) { return text(o.node, "version") }
+func (o SysNTPRestrict) Version() (string, error) { return text(o.node, "version") }
 
 // SysOutboundSMTP is an object of the kind sys/outbound-smtp.
 //
@@ -5985,22 +5985,22 @@ func (o SysPerformanceDnsexpress) Ref() Ref[SysPerformanceDnsexpress] {
 	return Ref[SysPerformanceDnsexpress]{o.NativeKey()}
 }
 
-// SysPerformanceDnssec is an object of the kind sys/performance/dnssec.
+// SysPerformanceDNSSEC is an object of the kind sys/performance/dnssec.
 //
 // sys/performance/dnssec.
 //
 // Kind sys/performance/dnssec. Access: refer.
-type SysPerformanceDnssec struct{ node }
+type SysPerformanceDNSSEC struct{ node }
 
-// KindSysPerformanceDnssec is the kind of [SysPerformanceDnssec], for a load.
-const KindSysPerformanceDnssec = "sys/performance/dnssec"
+// KindSysPerformanceDNSSEC is the kind of [SysPerformanceDNSSEC], for a load.
+const KindSysPerformanceDNSSEC = "sys/performance/dnssec"
 
 // Kind returns sys/performance/dnssec.
-func (SysPerformanceDnssec) Kind() string { return KindSysPerformanceDnssec }
+func (SysPerformanceDNSSEC) Kind() string { return KindSysPerformanceDNSSEC }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysPerformanceDnssec) Ref() Ref[SysPerformanceDnssec] {
-	return Ref[SysPerformanceDnssec]{o.NativeKey()}
+func (o SysPerformanceDNSSEC) Ref() Ref[SysPerformanceDNSSEC] {
+	return Ref[SysPerformanceDNSSEC]{o.NativeKey()}
 }
 
 // SysPerformanceGTM is an object of the kind sys/performance/gtm.
@@ -6126,39 +6126,39 @@ func (o SysPfmanDevice) Description() (string, error) { return text(o.node, "des
 // Status returns status. status. Default: down.
 func (o SysPfmanDevice) Status() (string, error) { return text(o.node, "status") }
 
-// SysPptpCallInfo is an object of the kind sys/pptp-call-info.
+// SysPPTPCallInfo is an object of the kind sys/pptp-call-info.
 //
 // sys/pptp-call-info.
 //
 // Kind sys/pptp-call-info. Access: read.
-type SysPptpCallInfo struct{ node }
+type SysPPTPCallInfo struct{ node }
 
-// KindSysPptpCallInfo is the kind of [SysPptpCallInfo], for a load.
-const KindSysPptpCallInfo = "sys/pptp-call-info"
+// KindSysPPTPCallInfo is the kind of [SysPPTPCallInfo], for a load.
+const KindSysPPTPCallInfo = "sys/pptp-call-info"
 
 // Kind returns sys/pptp-call-info.
-func (SysPptpCallInfo) Kind() string { return KindSysPptpCallInfo }
+func (SysPPTPCallInfo) Kind() string { return KindSysPPTPCallInfo }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysPptpCallInfo) Ref() Ref[SysPptpCallInfo] { return Ref[SysPptpCallInfo]{o.NativeKey()} }
+func (o SysPPTPCallInfo) Ref() Ref[SysPPTPCallInfo] { return Ref[SysPPTPCallInfo]{o.NativeKey()} }
 
 // ClientCallID returns client-call-id. client-call-id.
-func (o SysPptpCallInfo) ClientCallID() (int64, error) { return integer(o.node, "client-call-id") }
+func (o SysPPTPCallInfo) ClientCallID() (int64, error) { return integer(o.node, "client-call-id") }
 
 // ClientIP returns client-ip. client-ip.
-func (o SysPptpCallInfo) ClientIP() (string, error) { return text(o.node, "client-ip") }
+func (o SysPPTPCallInfo) ClientIP() (string, error) { return text(o.node, "client-ip") }
 
 // ServerCallID returns server-call-id. server-call-id.
-func (o SysPptpCallInfo) ServerCallID() (int64, error) { return integer(o.node, "server-call-id") }
+func (o SysPPTPCallInfo) ServerCallID() (int64, error) { return integer(o.node, "server-call-id") }
 
 // ServerIP returns server-ip. server-ip.
-func (o SysPptpCallInfo) ServerIP() (string, error) { return text(o.node, "server-ip") }
+func (o SysPPTPCallInfo) ServerIP() (string, error) { return text(o.node, "server-ip") }
 
 // TransCallID returns trans-call-id. trans-call-id.
-func (o SysPptpCallInfo) TransCallID() (int64, error) { return integer(o.node, "trans-call-id") }
+func (o SysPPTPCallInfo) TransCallID() (int64, error) { return integer(o.node, "trans-call-id") }
 
 // TransIP returns trans-ip. trans-ip.
-func (o SysPptpCallInfo) TransIP() (string, error) { return text(o.node, "trans-ip") }
+func (o SysPPTPCallInfo) TransIP() (string, error) { return text(o.node, "trans-ip") }
 
 // SysProcInfo is an object of the kind sys/proc-info.
 //
@@ -6791,8 +6791,8 @@ func (o SysSNMPCommunities) Description() (string, error) { return text(o.node, 
 // Ipv6 returns ipv6. ipv6.
 func (o SysSNMPCommunities) Ipv6() (string, error) { return text(o.node, "ipv6") }
 
-// OidSubset returns oid-subset. oid-subset.
-func (o SysSNMPCommunities) OidSubset() (string, error) { return text(o.node, "oid-subset") }
+// OIDSubset returns oid-subset. oid-subset.
+func (o SysSNMPCommunities) OIDSubset() (string, error) { return text(o.node, "oid-subset") }
 
 // Source returns source. source.
 func (o SysSNMPCommunities) Source() (string, error) { return text(o.node, "source") }
@@ -6895,8 +6895,8 @@ func (o SysSNMPUsers) AuthProtocol() (string, error) { return text(o.node, "auth
 // Description returns description. description.
 func (o SysSNMPUsers) Description() (string, error) { return text(o.node, "description") }
 
-// OidSubset returns oid-subset. oid-subset.
-func (o SysSNMPUsers) OidSubset() (string, error) { return text(o.node, "oid-subset") }
+// OIDSubset returns oid-subset. oid-subset.
+func (o SysSNMPUsers) OIDSubset() (string, error) { return text(o.node, "oid-subset") }
 
 // PrivacyPassword returns privacy-password. privacy-password.
 func (o SysSNMPUsers) PrivacyPassword() (string, error) { return text(o.node, "privacy-password") }
@@ -7341,8 +7341,8 @@ func (o SysSshd) BannerText() (string, error) { return text(o.node, "banner-text
 // Description returns description. description.
 func (o SysSshd) Description() (string, error) { return text(o.node, "description") }
 
-// FipsCipherVersion returns fips-cipher-version. fips-cipher-version.
-func (o SysSshd) FipsCipherVersion() (int64, error) { return integer(o.node, "fips-cipher-version") }
+// FIPSCipherVersion returns fips-cipher-version. fips-cipher-version.
+func (o SysSshd) FIPSCipherVersion() (int64, error) { return integer(o.node, "fips-cipher-version") }
 
 // InactivityTimeout returns inactivity-timeout. inactivity-timeout.
 func (o SysSshd) InactivityTimeout() (int64, error) { return integer(o.node, "inactivity-timeout") }
@@ -7495,37 +7495,37 @@ func (o SysSyslog) UserLogFrom() (string, error) { return text(o.node, "user-log
 // UserLogTo returns user-log-to. user-log-to.
 func (o SysSyslog) UserLogTo() (string, error) { return text(o.node, "user-log-to") }
 
-// SysTmmInfo is an object of the kind sys/tmm-info.
+// SysTMMInfo is an object of the kind sys/tmm-info.
 //
 // sys/tmm-info.
 //
 // Kind sys/tmm-info. Access: refer.
-type SysTmmInfo struct{ node }
+type SysTMMInfo struct{ node }
 
-// KindSysTmmInfo is the kind of [SysTmmInfo], for a load.
-const KindSysTmmInfo = "sys/tmm-info"
+// KindSysTMMInfo is the kind of [SysTMMInfo], for a load.
+const KindSysTMMInfo = "sys/tmm-info"
 
 // Kind returns sys/tmm-info.
-func (SysTmmInfo) Kind() string { return KindSysTmmInfo }
+func (SysTMMInfo) Kind() string { return KindSysTMMInfo }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysTmmInfo) Ref() Ref[SysTmmInfo] { return Ref[SysTmmInfo]{o.NativeKey()} }
+func (o SysTMMInfo) Ref() Ref[SysTMMInfo] { return Ref[SysTMMInfo]{o.NativeKey()} }
 
-// SysTmmTraffic is an object of the kind sys/tmm-traffic.
+// SysTMMTraffic is an object of the kind sys/tmm-traffic.
 //
 // sys/tmm-traffic.
 //
 // Kind sys/tmm-traffic. Access: refer.
-type SysTmmTraffic struct{ node }
+type SysTMMTraffic struct{ node }
 
-// KindSysTmmTraffic is the kind of [SysTmmTraffic], for a load.
-const KindSysTmmTraffic = "sys/tmm-traffic"
+// KindSysTMMTraffic is the kind of [SysTMMTraffic], for a load.
+const KindSysTMMTraffic = "sys/tmm-traffic"
 
 // Kind returns sys/tmm-traffic.
-func (SysTmmTraffic) Kind() string { return KindSysTmmTraffic }
+func (SysTMMTraffic) Kind() string { return KindSysTMMTraffic }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SysTmmTraffic) Ref() Ref[SysTmmTraffic] { return Ref[SysTmmTraffic]{o.NativeKey()} }
+func (o SysTMMTraffic) Ref() Ref[SysTMMTraffic] { return Ref[SysTMMTraffic]{o.NativeKey()} }
 
 // SysTraffic is an object of the kind sys/traffic.
 //

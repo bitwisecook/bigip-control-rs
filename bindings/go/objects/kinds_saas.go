@@ -37,22 +37,22 @@ func (SaasApAiProfile) Kind() string { return KindSaasApAiProfile }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SaasApAiProfile) Ref() Ref[SaasApAiProfile] { return Ref[SaasApAiProfile]{o.NativeKey()} }
 
-// SaasApAiProfileProtectedEndpoints is an object of the kind saas/ap-ai/profile/protected-endpoints.
+// SaasApAiProfileProtectedEndpoint is an object of the kind saas/ap-ai/profile/protected-endpoints.
 //
 // saas/ap-ai/profile/protected-endpoints.
 //
 // Kind saas/ap-ai/profile/protected-endpoints. Access: refer.
-type SaasApAiProfileProtectedEndpoints struct{ node }
+type SaasApAiProfileProtectedEndpoint struct{ node }
 
-// KindSaasApAiProfileProtectedEndpoints is the kind of [SaasApAiProfileProtectedEndpoints], for a load.
-const KindSaasApAiProfileProtectedEndpoints = "saas/ap-ai/profile/protected-endpoints"
+// KindSaasApAiProfileProtectedEndpoint is the kind of [SaasApAiProfileProtectedEndpoint], for a load.
+const KindSaasApAiProfileProtectedEndpoint = "saas/ap-ai/profile/protected-endpoints"
 
 // Kind returns saas/ap-ai/profile/protected-endpoints.
-func (SaasApAiProfileProtectedEndpoints) Kind() string { return KindSaasApAiProfileProtectedEndpoints }
+func (SaasApAiProfileProtectedEndpoint) Kind() string { return KindSaasApAiProfileProtectedEndpoint }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SaasApAiProfileProtectedEndpoints) Ref() Ref[SaasApAiProfileProtectedEndpoints] {
-	return Ref[SaasApAiProfileProtectedEndpoints]{o.NativeKey()}
+func (o SaasApAiProfileProtectedEndpoint) Ref() Ref[SaasApAiProfileProtectedEndpoint] {
+	return Ref[SaasApAiProfileProtectedEndpoint]{o.NativeKey()}
 }
 
 // SaasAtiProfile is an object of the kind saas/ati/profile.
@@ -87,78 +87,78 @@ func (SaasBdProfile) Kind() string { return KindSaasBdProfile }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SaasBdProfile) Ref() Ref[SaasBdProfile] { return Ref[SaasBdProfile]{o.NativeKey()} }
 
-// SaasBdProfileBlockResponses is an object of the kind saas/bd/profile/block-responses.
+// SaasBdProfileBlockResponse is an object of the kind saas/bd/profile/block-responses.
 //
 // saas/bd/profile/block-responses.
 //
 // Kind saas/bd/profile/block-responses. Access: refer.
-type SaasBdProfileBlockResponses struct{ node }
+type SaasBdProfileBlockResponse struct{ node }
 
-// KindSaasBdProfileBlockResponses is the kind of [SaasBdProfileBlockResponses], for a load.
-const KindSaasBdProfileBlockResponses = "saas/bd/profile/block-responses"
+// KindSaasBdProfileBlockResponse is the kind of [SaasBdProfileBlockResponse], for a load.
+const KindSaasBdProfileBlockResponse = "saas/bd/profile/block-responses"
 
 // Kind returns saas/bd/profile/block-responses.
-func (SaasBdProfileBlockResponses) Kind() string { return KindSaasBdProfileBlockResponses }
+func (SaasBdProfileBlockResponse) Kind() string { return KindSaasBdProfileBlockResponse }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SaasBdProfileBlockResponses) Ref() Ref[SaasBdProfileBlockResponses] {
-	return Ref[SaasBdProfileBlockResponses]{o.NativeKey()}
+func (o SaasBdProfileBlockResponse) Ref() Ref[SaasBdProfileBlockResponse] {
+	return Ref[SaasBdProfileBlockResponse]{o.NativeKey()}
 }
 
-// SaasBdProfileMobileProtectedEndpoints is an object of the kind saas/bd/profile/mobile-protected-endpoints.
+// SaasBdProfileMobileProtectedEndpoint is an object of the kind saas/bd/profile/mobile-protected-endpoints.
 //
 // saas/bd/profile/mobile-protected-endpoints.
 //
 // Kind saas/bd/profile/mobile-protected-endpoints. Access: refer.
-type SaasBdProfileMobileProtectedEndpoints struct{ node }
+type SaasBdProfileMobileProtectedEndpoint struct{ node }
 
-// KindSaasBdProfileMobileProtectedEndpoints is the kind of [SaasBdProfileMobileProtectedEndpoints], for a load.
-const KindSaasBdProfileMobileProtectedEndpoints = "saas/bd/profile/mobile-protected-endpoints"
+// KindSaasBdProfileMobileProtectedEndpoint is the kind of [SaasBdProfileMobileProtectedEndpoint], for a load.
+const KindSaasBdProfileMobileProtectedEndpoint = "saas/bd/profile/mobile-protected-endpoints"
 
 // Kind returns saas/bd/profile/mobile-protected-endpoints.
-func (SaasBdProfileMobileProtectedEndpoints) Kind() string {
-	return KindSaasBdProfileMobileProtectedEndpoints
+func (SaasBdProfileMobileProtectedEndpoint) Kind() string {
+	return KindSaasBdProfileMobileProtectedEndpoint
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SaasBdProfileMobileProtectedEndpoints) Ref() Ref[SaasBdProfileMobileProtectedEndpoints] {
-	return Ref[SaasBdProfileMobileProtectedEndpoints]{o.NativeKey()}
+func (o SaasBdProfileMobileProtectedEndpoint) Ref() Ref[SaasBdProfileMobileProtectedEndpoint] {
+	return Ref[SaasBdProfileMobileProtectedEndpoint]{o.NativeKey()}
 }
 
-// SaasBdProfileProtectedEndpoints is an object of the kind saas/bd/profile/protected-endpoints.
+// SaasBdProfileProtectedEndpoint is an object of the kind saas/bd/profile/protected-endpoints.
 //
 // saas/bd/profile/protected-endpoints.
 //
 // Kind saas/bd/profile/protected-endpoints. Access: refer.
-type SaasBdProfileProtectedEndpoints struct{ node }
+type SaasBdProfileProtectedEndpoint struct{ node }
 
-// KindSaasBdProfileProtectedEndpoints is the kind of [SaasBdProfileProtectedEndpoints], for a load.
-const KindSaasBdProfileProtectedEndpoints = "saas/bd/profile/protected-endpoints"
+// KindSaasBdProfileProtectedEndpoint is the kind of [SaasBdProfileProtectedEndpoint], for a load.
+const KindSaasBdProfileProtectedEndpoint = "saas/bd/profile/protected-endpoints"
 
 // Kind returns saas/bd/profile/protected-endpoints.
-func (SaasBdProfileProtectedEndpoints) Kind() string { return KindSaasBdProfileProtectedEndpoints }
+func (SaasBdProfileProtectedEndpoint) Kind() string { return KindSaasBdProfileProtectedEndpoint }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SaasBdProfileProtectedEndpoints) Ref() Ref[SaasBdProfileProtectedEndpoints] {
-	return Ref[SaasBdProfileProtectedEndpoints]{o.NativeKey()}
+func (o SaasBdProfileProtectedEndpoint) Ref() Ref[SaasBdProfileProtectedEndpoint] {
+	return Ref[SaasBdProfileProtectedEndpoint]{o.NativeKey()}
 }
 
-// SaasBdProfileRedirectResponses is an object of the kind saas/bd/profile/redirect-responses.
+// SaasBdProfileRedirectResponse is an object of the kind saas/bd/profile/redirect-responses.
 //
 // saas/bd/profile/redirect-responses.
 //
 // Kind saas/bd/profile/redirect-responses. Access: refer.
-type SaasBdProfileRedirectResponses struct{ node }
+type SaasBdProfileRedirectResponse struct{ node }
 
-// KindSaasBdProfileRedirectResponses is the kind of [SaasBdProfileRedirectResponses], for a load.
-const KindSaasBdProfileRedirectResponses = "saas/bd/profile/redirect-responses"
+// KindSaasBdProfileRedirectResponse is the kind of [SaasBdProfileRedirectResponse], for a load.
+const KindSaasBdProfileRedirectResponse = "saas/bd/profile/redirect-responses"
 
 // Kind returns saas/bd/profile/redirect-responses.
-func (SaasBdProfileRedirectResponses) Kind() string { return KindSaasBdProfileRedirectResponses }
+func (SaasBdProfileRedirectResponse) Kind() string { return KindSaasBdProfileRedirectResponse }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SaasBdProfileRedirectResponses) Ref() Ref[SaasBdProfileRedirectResponses] {
-	return Ref[SaasBdProfileRedirectResponses]{o.NativeKey()}
+func (o SaasBdProfileRedirectResponse) Ref() Ref[SaasBdProfileRedirectResponse] {
+	return Ref[SaasBdProfileRedirectResponse]{o.NativeKey()}
 }
 
 // SaasCsdProfile is an object of the kind saas/csd/profile.

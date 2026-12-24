@@ -14,7 +14,7 @@ import (
 // no address, it is the address in the name of the member. It returns an error
 // for a member with the name of a host, whose address the source does not give.
 // Port zero is every port.
-func (o LTMPoolMembers) Endpoint() (model.Destination, error) {
+func (o LTMPoolMember) Endpoint() (model.Destination, error) {
 	if o.facts == nil {
 		return model.Destination{}, noObject()
 	}

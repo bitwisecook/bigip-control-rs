@@ -18,7 +18,7 @@ export const {
   Ilx,
   NodeVersion,
   Plugin,
-  PluginExtensions,
+  PluginExtension,
   Workspace,
 } = define([
   ["Ilx", "ilx", "refer", []],
@@ -41,7 +41,7 @@ export const {
     ["stagedDirectory", "staged-directory", "text"],
     ["extensions", "extensions", "structure"],
   ]],
-  ["PluginExtensions", "ilx/plugin/extensions", "read", [
+  ["PluginExtension", "ilx/plugin/extensions", "read", [
     ["allowedRouteDomains", "allowed-route-domains", "text"],
     ["appService", "app-service", "text"],
     ["commandArguments", "command-arguments", "text"],

@@ -1009,14 +1009,14 @@ extension Apm {
     /// apm/aaa/oam/accessgates.
     ///
     /// Kind `apm/aaa/oam/accessgates`. Access: refer.
-    public struct AaaOamAccessgates: BigipModel.ModelObject {
+    public struct AaaOamAccessgate: BigipModel.ModelObject {
         public static let kind = "apm/aaa/oam/accessgates"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.AaaOamAccessgates")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.AaaOamAccessgate")
             self.observation = observation
         }
 
@@ -2172,14 +2172,14 @@ extension Apm {
     /// apm/aaa/securid/config-files.
     ///
     /// Kind `apm/aaa/securid/config-files`. Access: refer.
-    public struct AaaSecuridConfigFiles: BigipModel.ModelObject {
+    public struct AaaSecuridConfigFile: BigipModel.ModelObject {
         public static let kind = "apm/aaa/securid/config-files"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.AaaSecuridConfigFiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.AaaSecuridConfigFile")
             self.observation = observation
         }
 
@@ -2816,14 +2816,14 @@ extension Apm {
     /// apm/ephemeral-auth/radius-auth/client/host-groups.
     ///
     /// Kind `apm/ephemeral-auth/radius-auth/client/host-groups`. Access: refer.
-    public struct EphemeralAuthRadiusAuthClientHostGroups: BigipModel.ModelObject {
+    public struct EphemeralAuthRadiusAuthClientHostGroup: BigipModel.ModelObject {
         public static let kind = "apm/ephemeral-auth/radius-auth/client/host-groups"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.EphemeralAuthRadiusAuthClientHostGroups")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.EphemeralAuthRadiusAuthClientHostGroup")
             self.observation = observation
         }
 
@@ -2854,14 +2854,14 @@ extension Apm {
     /// apm/ephemeral-auth/radius-auth/profile/clients.
     ///
     /// Kind `apm/ephemeral-auth/radius-auth/profile/clients`. Access: refer.
-    public struct EphemeralAuthRadiusAuthProfileClients: BigipModel.ModelObject {
+    public struct EphemeralAuthRadiusAuthProfileClient: BigipModel.ModelObject {
         public static let kind = "apm/ephemeral-auth/radius-auth/profile/clients"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.EphemeralAuthRadiusAuthProfileClients")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.EphemeralAuthRadiusAuthProfileClient")
             self.observation = observation
         }
 
@@ -3308,14 +3308,14 @@ extension Apm {
     /// apm/oauth/jwt-config/allowed-keys.
     ///
     /// Kind `apm/oauth/jwt-config/allowed-keys`. Access: refer.
-    public struct OauthJwtConfigAllowedKeys: BigipModel.ModelObject {
+    public struct OauthJwtConfigAllowedKey: BigipModel.ModelObject {
         public static let kind = "apm/oauth/jwt-config/allowed-keys"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthJwtConfigAllowedKeys")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthJwtConfigAllowedKey")
             self.observation = observation
         }
 
@@ -3327,14 +3327,14 @@ extension Apm {
     /// apm/oauth/jwt-config/blocked-keys.
     ///
     /// Kind `apm/oauth/jwt-config/blocked-keys`. Access: refer.
-    public struct OauthJwtConfigBlockedKeys: BigipModel.ModelObject {
+    public struct OauthJwtConfigBlockedKey: BigipModel.ModelObject {
         public static let kind = "apm/oauth/jwt-config/blocked-keys"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthJwtConfigBlockedKeys")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthJwtConfigBlockedKey")
             self.observation = observation
         }
 
@@ -3365,14 +3365,14 @@ extension Apm {
     /// apm/oauth/jwt-provider-list/providers.
     ///
     /// Kind `apm/oauth/jwt-provider-list/providers`. Access: refer.
-    public struct OauthJwtProviderListProviders: BigipModel.ModelObject {
+    public struct OauthJwtProviderListProvider: BigipModel.ModelObject {
         public static let kind = "apm/oauth/jwt-provider-list/providers"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthJwtProviderListProviders")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthJwtProviderListProvider")
             self.observation = observation
         }
 
@@ -3584,14 +3584,14 @@ extension Apm {
     /// apm/oauth/oauth-client-app/id-token-claims.
     ///
     /// Kind `apm/oauth/oauth-client-app/id-token-claims`. Access: refer.
-    public struct OauthOauthClientAppIdTokenClaims: BigipModel.ModelObject {
+    public struct OauthOauthClientAppIdTokenClaim: BigipModel.ModelObject {
         public static let kind = "apm/oauth/oauth-client-app/id-token-claims"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthOauthClientAppIdTokenClaims")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthOauthClientAppIdTokenClaim")
             self.observation = observation
         }
 
@@ -3603,14 +3603,14 @@ extension Apm {
     /// apm/oauth/oauth-client-app/jwt-access-token-claims.
     ///
     /// Kind `apm/oauth/oauth-client-app/jwt-access-token-claims`. Access: refer.
-    public struct OauthOauthClientAppJwtAccessTokenClaims: BigipModel.ModelObject {
+    public struct OauthOauthClientAppJwtAccessTokenClaim: BigipModel.ModelObject {
         public static let kind = "apm/oauth/oauth-client-app/jwt-access-token-claims"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthOauthClientAppJwtAccessTokenClaims")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthOauthClientAppJwtAccessTokenClaim")
             self.observation = observation
         }
 
@@ -3622,14 +3622,14 @@ extension Apm {
     /// apm/oauth/oauth-client-app/scopes.
     ///
     /// Kind `apm/oauth/oauth-client-app/scopes`. Access: refer.
-    public struct OauthOauthClientAppScopes: BigipModel.ModelObject {
+    public struct OauthOauthClientAppScope: BigipModel.ModelObject {
         public static let kind = "apm/oauth/oauth-client-app/scopes"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthOauthClientAppScopes")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthOauthClientAppScope")
             self.observation = observation
         }
 
@@ -3641,14 +3641,14 @@ extension Apm {
     /// apm/oauth/oauth-client-app/userinfo-claims.
     ///
     /// Kind `apm/oauth/oauth-client-app/userinfo-claims`. Access: refer.
-    public struct OauthOauthClientAppUserinfoClaims: BigipModel.ModelObject {
+    public struct OauthOauthClientAppUserinfoClaim: BigipModel.ModelObject {
         public static let kind = "apm/oauth/oauth-client-app/userinfo-claims"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthOauthClientAppUserinfoClaims")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.OauthOauthClientAppUserinfoClaim")
             self.observation = observation
         }
 
@@ -5790,14 +5790,14 @@ extension Apm {
     /// apm/policy/agent/endpoint-check-software/items.
     ///
     /// Kind `apm/policy/agent/endpoint-check-software/items`. Access: refer.
-    public struct PolicyAgentEndpointCheckSoftwareItems: BigipModel.ModelObject {
+    public struct PolicyAgentEndpointCheckSoftwareItem: BigipModel.ModelObject {
         public static let kind = "apm/policy/agent/endpoint-check-software/items"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.PolicyAgentEndpointCheckSoftwareItems")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.PolicyAgentEndpointCheckSoftwareItem")
             self.observation = observation
         }
 
@@ -7836,14 +7836,14 @@ extension Apm {
     /// apm/policy/customization-group/templates.
     ///
     /// Kind `apm/policy/customization-group/templates`. Access: refer.
-    public struct PolicyCustomizationGroupTemplates: BigipModel.ModelObject {
+    public struct PolicyCustomizationGroupTemplate: BigipModel.ModelObject {
         public static let kind = "apm/policy/customization-group/templates"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.PolicyCustomizationGroupTemplates")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.PolicyCustomizationGroupTemplate")
             self.observation = observation
         }
 
@@ -9083,14 +9083,14 @@ extension Apm {
     /// apm/profile/access/domain-groups.
     ///
     /// Kind `apm/profile/access/domain-groups`. Access: refer.
-    public struct ProfileAccessDomainGroups: BigipModel.ModelObject {
+    public struct ProfileAccessDomainGroup: BigipModel.ModelObject {
         public static let kind = "apm/profile/access/domain-groups"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileAccessDomainGroups")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileAccessDomainGroup")
             self.observation = observation
         }
 
@@ -9597,14 +9597,14 @@ extension Apm {
     /// apm/profile/oauth/client-apps.
     ///
     /// Kind `apm/profile/oauth/client-apps`. Access: refer.
-    public struct ProfileOauthClientApps: BigipModel.ModelObject {
+    public struct ProfileOauthClientApp: BigipModel.ModelObject {
         public static let kind = "apm/profile/oauth/client-apps"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthClientApps")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthClientApp")
             self.observation = observation
         }
 
@@ -9616,14 +9616,14 @@ extension Apm {
     /// apm/profile/oauth/dynamic-client-scopes.
     ///
     /// Kind `apm/profile/oauth/dynamic-client-scopes`. Access: refer.
-    public struct ProfileOauthDynamicClientScopes: BigipModel.ModelObject {
+    public struct ProfileOauthDynamicClientScope: BigipModel.ModelObject {
         public static let kind = "apm/profile/oauth/dynamic-client-scopes"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthDynamicClientScopes")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthDynamicClientScope")
             self.observation = observation
         }
 
@@ -9635,14 +9635,14 @@ extension Apm {
     /// apm/profile/oauth/iat-client-apps.
     ///
     /// Kind `apm/profile/oauth/iat-client-apps`. Access: refer.
-    public struct ProfileOauthIatClientApps: BigipModel.ModelObject {
+    public struct ProfileOauthIatClientApp: BigipModel.ModelObject {
         public static let kind = "apm/profile/oauth/iat-client-apps"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthIatClientApps")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthIatClientApp")
             self.observation = observation
         }
 
@@ -9654,14 +9654,14 @@ extension Apm {
     /// apm/profile/oauth/id-token-claims.
     ///
     /// Kind `apm/profile/oauth/id-token-claims`. Access: refer.
-    public struct ProfileOauthIdTokenClaims: BigipModel.ModelObject {
+    public struct ProfileOauthIdTokenClaim: BigipModel.ModelObject {
         public static let kind = "apm/profile/oauth/id-token-claims"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthIdTokenClaims")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthIdTokenClaim")
             self.observation = observation
         }
 
@@ -9673,14 +9673,14 @@ extension Apm {
     /// apm/profile/oauth/jwt-access-token-claims.
     ///
     /// Kind `apm/profile/oauth/jwt-access-token-claims`. Access: refer.
-    public struct ProfileOauthJwtAccessTokenClaims: BigipModel.ModelObject {
+    public struct ProfileOauthJwtAccessTokenClaim: BigipModel.ModelObject {
         public static let kind = "apm/profile/oauth/jwt-access-token-claims"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthJwtAccessTokenClaims")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthJwtAccessTokenClaim")
             self.observation = observation
         }
 
@@ -9692,14 +9692,14 @@ extension Apm {
     /// apm/profile/oauth/resource-servers.
     ///
     /// Kind `apm/profile/oauth/resource-servers`. Access: refer.
-    public struct ProfileOauthResourceServers: BigipModel.ModelObject {
+    public struct ProfileOauthResourceServer: BigipModel.ModelObject {
         public static let kind = "apm/profile/oauth/resource-servers"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthResourceServers")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthResourceServer")
             self.observation = observation
         }
 
@@ -9711,14 +9711,14 @@ extension Apm {
     /// apm/profile/oauth/rotation-keys.
     ///
     /// Kind `apm/profile/oauth/rotation-keys`. Access: refer.
-    public struct ProfileOauthRotationKeys: BigipModel.ModelObject {
+    public struct ProfileOauthRotationKey: BigipModel.ModelObject {
         public static let kind = "apm/profile/oauth/rotation-keys"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthRotationKeys")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthRotationKey")
             self.observation = observation
         }
 
@@ -9730,14 +9730,14 @@ extension Apm {
     /// apm/profile/oauth/userinfo-claims.
     ///
     /// Kind `apm/profile/oauth/userinfo-claims`. Access: refer.
-    public struct ProfileOauthUserinfoClaims: BigipModel.ModelObject {
+    public struct ProfileOauthUserinfoClaim: BigipModel.ModelObject {
         public static let kind = "apm/profile/oauth/userinfo-claims"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthUserinfoClaims")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ProfileOauthUserinfoClaim")
             self.observation = observation
         }
 
@@ -10255,14 +10255,14 @@ extension Apm {
     /// apm/resource/app-tunnel/apps.
     ///
     /// Kind `apm/resource/app-tunnel/apps`. Access: refer.
-    public struct ResourceAppTunnelApps: BigipModel.ModelObject {
+    public struct ResourceAppTunnelApp: BigipModel.ModelObject {
         public static let kind = "apm/resource/app-tunnel/apps"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ResourceAppTunnelApps")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ResourceAppTunnelApp")
             self.observation = observation
         }
 
@@ -10386,14 +10386,14 @@ extension Apm {
     /// apm/resource/client-traffic-classifier/entries.
     ///
     /// Kind `apm/resource/client-traffic-classifier/entries`. Access: refer.
-    public struct ResourceClientTrafficClassifierEntries: BigipModel.ModelObject {
+    public struct ResourceClientTrafficClassifierEntry: BigipModel.ModelObject {
         public static let kind = "apm/resource/client-traffic-classifier/entries"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ResourceClientTrafficClassifierEntries")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ResourceClientTrafficClassifierEntry")
             self.observation = observation
         }
 
@@ -11123,14 +11123,14 @@ extension Apm {
     /// apm/resource/portal-access/items.
     ///
     /// Kind `apm/resource/portal-access/items`. Access: refer.
-    public struct ResourcePortalAccessItems: BigipModel.ModelObject {
+    public struct ResourcePortalAccessItem: BigipModel.ModelObject {
         public static let kind = "apm/resource/portal-access/items"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ResourcePortalAccessItems")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ResourcePortalAccessItem")
             self.observation = observation
         }
 
@@ -11794,14 +11794,14 @@ extension Apm {
     /// apm/resource/sandbox/files.
     ///
     /// Kind `apm/resource/sandbox/files`. Access: refer.
-    public struct ResourceSandboxFiles: BigipModel.ModelObject {
+    public struct ResourceSandboxFile: BigipModel.ModelObject {
         public static let kind = "apm/resource/sandbox/files"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ResourceSandboxFiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ResourceSandboxFile")
             self.observation = observation
         }
 
@@ -12212,14 +12212,14 @@ extension Apm {
     /// apm/saml/attribute-consuming-service/attributes.
     ///
     /// Kind `apm/saml/attribute-consuming-service/attributes`. Access: refer.
-    public struct SamlAttributeConsumingServiceAttributes: BigipModel.ModelObject {
+    public struct SamlAttributeConsumingServiceAttribute: BigipModel.ModelObject {
         public static let kind = "apm/saml/attribute-consuming-service/attributes"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.SamlAttributeConsumingServiceAttributes")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.SamlAttributeConsumingServiceAttribute")
             self.observation = observation
         }
 
@@ -12516,14 +12516,14 @@ extension Apm {
     /// apm/sso/form-basedv2/forms.
     ///
     /// Kind `apm/sso/form-basedv2/forms`. Access: refer.
-    public struct SsoFormBasedv2Forms: BigipModel.ModelObject {
+    public struct SsoFormBasedv2Form: BigipModel.ModelObject {
         public static let kind = "apm/sso/form-basedv2/forms"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.SsoFormBasedv2Forms")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.SsoFormBasedv2Form")
             self.observation = observation
         }
 
@@ -12848,14 +12848,14 @@ extension Apm {
     /// apm/sso/oauth-bearer/jwt-access-token-claims.
     ///
     /// Kind `apm/sso/oauth-bearer/jwt-access-token-claims`. Access: refer.
-    public struct SsoOauthBearerJwtAccessTokenClaims: BigipModel.ModelObject {
+    public struct SsoOauthBearerJwtAccessTokenClaim: BigipModel.ModelObject {
         public static let kind = "apm/sso/oauth-bearer/jwt-access-token-claims"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.SsoOauthBearerJwtAccessTokenClaims")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.SsoOauthBearerJwtAccessTokenClaim")
             self.observation = observation
         }
 
@@ -13121,14 +13121,14 @@ extension Apm {
     /// apm/sso/saml-sp-automation/metadata-urls.
     ///
     /// Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: refer.
-    public struct SsoSamlSpAutomationMetadataUrls: BigipModel.ModelObject {
+    public struct SsoSamlSpAutomationMetadataUrl: BigipModel.ModelObject {
         public static let kind = "apm/sso/saml-sp-automation/metadata-urls"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.SsoSamlSpAutomationMetadataUrls")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.SsoSamlSpAutomationMetadataUrl")
             self.observation = observation
         }
 

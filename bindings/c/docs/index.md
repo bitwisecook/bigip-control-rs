@@ -251,10 +251,10 @@ if (bigip_ltm_pool_of(bigip_view_get(view, key), &pool) &&
 }
 size_t cursor = 0;
 const char *name;
-bigip_ltm_pool_members member;
+bigip_ltm_pool_member member;
 while (bigip_ltm_pool_next_members(pool, &cursor, &name, &member)) {
     int64_t ratio;
-    if (bigip_ltm_pool_members_get_ratio(member, &ratio) == BIGIP_GOT_VALUE) {
+    if (bigip_ltm_pool_member_get_ratio(member, &ratio) == BIGIP_GOT_VALUE) {
         printf("%s %lld\n", name, (long long) ratio);
     }
 }
@@ -262,7 +262,7 @@ while (bigip_ltm_pool_next_members(pool, &cursor, &name, &member)) {
 bigip_ltm_pool_edit edit;
 bigip_ltm_pool_edit_of(tx, key, &edit);
 bigip_ltm_pool_set_description(edit, "checkout", &error);
-bigip_ltm_pool_members_set_ratio(bigip_ltm_pool_edit_members(edit, "/Common/web1:80"), 5, &error);
+bigip_ltm_pool_member_set_ratio(bigip_ltm_pool_edit_members(edit, "/Common/web1:80"), 5, &error);
 bigip_ltm_pool_clear_description(edit, &error);
 ```
 
@@ -275,7 +275,7 @@ bigip_ltm_pool_clear_description(edit, &error);
   read. An absent value never looks empty.
 - Text values are borrowed from the view. A link is its name, and an address
   or an endpoint is its text: `bigip_endpoint_parse` gives its parts. A field
-  of links gives a `bigip_links`.
+  of links gives a `bigip_names`.
 - An edit has a `set` and a `clear` function for each field that a program can
   change. A field that the device sets has none.
 

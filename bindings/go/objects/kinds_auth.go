@@ -52,229 +52,229 @@ func (o AuthAPMAuth) TmPartition() (string, error) { return text(o.node, "tm-par
 // ProfileAccess returns profile-access. profile-access.
 func (o AuthAPMAuth) ProfileAccess() (string, error) { return text(o.node, "profile-access") }
 
-// AuthCertLdap is an object of the kind auth/cert-ldap.
+// AuthCertLDAP is an object of the kind auth/cert-ldap.
 //
 // auth/cert-ldap.
 //
 // Kind auth/cert-ldap. Access: read.
-type AuthCertLdap struct{ node }
+type AuthCertLDAP struct{ node }
 
-// KindAuthCertLdap is the kind of [AuthCertLdap], for a load.
-const KindAuthCertLdap = "auth/cert-ldap"
+// KindAuthCertLDAP is the kind of [AuthCertLDAP], for a load.
+const KindAuthCertLDAP = "auth/cert-ldap"
 
 // Kind returns auth/cert-ldap.
-func (AuthCertLdap) Kind() string { return KindAuthCertLdap }
+func (AuthCertLDAP) Kind() string { return KindAuthCertLDAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o AuthCertLdap) Ref() Ref[AuthCertLdap] { return Ref[AuthCertLdap]{o.NativeKey()} }
+func (o AuthCertLDAP) Ref() Ref[AuthCertLDAP] { return Ref[AuthCertLDAP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o AuthCertLdap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o AuthCertLDAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // BindDn returns bind-dn. bind-dn.
-func (o AuthCertLdap) BindDn() (string, error) { return text(o.node, "bind-dn") }
+func (o AuthCertLDAP) BindDn() (string, error) { return text(o.node, "bind-dn") }
 
 // BindPw returns bind-pw. bind-pw.
-func (o AuthCertLdap) BindPw() (string, error) { return text(o.node, "bind-pw") }
+func (o AuthCertLDAP) BindPw() (string, error) { return text(o.node, "bind-pw") }
 
 // BindTimeout returns bind-timeout. bind-timeout. Default: 30.
-func (o AuthCertLdap) BindTimeout() (int64, error) { return integer(o.node, "bind-timeout") }
+func (o AuthCertLDAP) BindTimeout() (int64, error) { return integer(o.node, "bind-timeout") }
 
 // CheckHostAttr returns check-host-attr. check-host-attr. Default: disabled.
-func (o AuthCertLdap) CheckHostAttr() (string, error) { return text(o.node, "check-host-attr") }
+func (o AuthCertLDAP) CheckHostAttr() (string, error) { return text(o.node, "check-host-attr") }
 
 // CheckRolesGroup returns check-roles-group. check-roles-group. Default: disabled.
-func (o AuthCertLdap) CheckRolesGroup() (string, error) { return text(o.node, "check-roles-group") }
+func (o AuthCertLDAP) CheckRolesGroup() (string, error) { return text(o.node, "check-roles-group") }
 
 // Debug returns debug. debug. Default: disabled.
-func (o AuthCertLdap) Debug() (string, error) { return text(o.node, "debug") }
+func (o AuthCertLDAP) Debug() (string, error) { return text(o.node, "debug") }
 
 // Description returns description. description.
-func (o AuthCertLdap) Description() (string, error) { return text(o.node, "description") }
+func (o AuthCertLDAP) Description() (string, error) { return text(o.node, "description") }
 
 // Filter returns filter. filter.
-func (o AuthCertLdap) Filter() (string, error) { return text(o.node, "filter") }
+func (o AuthCertLDAP) Filter() (string, error) { return text(o.node, "filter") }
 
 // IdleTimeout returns idle-timeout. idle-timeout. Default: 3600.
-func (o AuthCertLdap) IdleTimeout() (int64, error) { return integer(o.node, "idle-timeout") }
+func (o AuthCertLDAP) IdleTimeout() (int64, error) { return integer(o.node, "idle-timeout") }
 
 // IgnoreAuthInfoUnavail returns ignore-auth-info-unavail. ignore-auth-info-unavail. Default: no.
-func (o AuthCertLdap) IgnoreAuthInfoUnavail() (string, error) {
+func (o AuthCertLDAP) IgnoreAuthInfoUnavail() (string, error) {
 	return text(o.node, "ignore-auth-info-unavail")
 }
 
 // IgnoreUnknownUser returns ignore-unknown-user. ignore-unknown-user. Default: disabled.
-func (o AuthCertLdap) IgnoreUnknownUser() (string, error) { return text(o.node, "ignore-unknown-user") }
+func (o AuthCertLDAP) IgnoreUnknownUser() (string, error) { return text(o.node, "ignore-unknown-user") }
 
 // LoginAttribute returns login-attribute. login-attribute.
-func (o AuthCertLdap) LoginAttribute() (string, error) { return text(o.node, "login-attribute") }
+func (o AuthCertLDAP) LoginAttribute() (string, error) { return text(o.node, "login-attribute") }
 
 // LoginFilter returns login-filter. login-filter.
-func (o AuthCertLdap) LoginFilter() (string, error) { return text(o.node, "login-filter") }
+func (o AuthCertLDAP) LoginFilter() (string, error) { return text(o.node, "login-filter") }
 
 // LoginName returns login-name. login-name.
-func (o AuthCertLdap) LoginName() (string, error) { return text(o.node, "login-name") }
+func (o AuthCertLDAP) LoginName() (string, error) { return text(o.node, "login-name") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o AuthCertLdap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o AuthCertLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Port returns port. port. Default: 389.
-func (o AuthCertLdap) Port() (int64, error) { return integer(o.node, "port") }
+func (o AuthCertLDAP) Port() (int64, error) { return integer(o.node, "port") }
 
 // Scope returns scope. scope. Default: sub.
-func (o AuthCertLdap) Scope() (string, error) { return text(o.node, "scope") }
+func (o AuthCertLDAP) Scope() (string, error) { return text(o.node, "scope") }
 
 // SearchBaseDn returns search-base-dn. search-base-dn.
-func (o AuthCertLdap) SearchBaseDn() (string, error) { return text(o.node, "search-base-dn") }
+func (o AuthCertLDAP) SearchBaseDn() (string, error) { return text(o.node, "search-base-dn") }
 
 // SearchTimeout returns search-timeout. search-timeout. Default: 30.
-func (o AuthCertLdap) SearchTimeout() (int64, error) { return integer(o.node, "search-timeout") }
+func (o AuthCertLDAP) SearchTimeout() (int64, error) { return integer(o.node, "search-timeout") }
 
 // Servers returns servers. servers.
-func (o AuthCertLdap) Servers() (string, error) { return text(o.node, "servers") }
+func (o AuthCertLDAP) Servers() (string, error) { return text(o.node, "servers") }
 
 // SSL returns ssl. ssl. Default: disabled.
-func (o AuthCertLdap) SSL() (string, error) { return text(o.node, "ssl") }
+func (o AuthCertLDAP) SSL() (string, error) { return text(o.node, "ssl") }
 
-// SSLCaCertFile returns ssl-ca-cert-file. ssl-ca-cert-file.
-func (o AuthCertLdap) SSLCaCertFile() (string, error) { return text(o.node, "ssl-ca-cert-file") }
+// SSLCACertFile returns ssl-ca-cert-file. ssl-ca-cert-file.
+func (o AuthCertLDAP) SSLCACertFile() (string, error) { return text(o.node, "ssl-ca-cert-file") }
 
 // SSLCheckPeer returns ssl-check-peer. ssl-check-peer. Default: disabled.
-func (o AuthCertLdap) SSLCheckPeer() (string, error) { return text(o.node, "ssl-check-peer") }
+func (o AuthCertLDAP) SSLCheckPeer() (string, error) { return text(o.node, "ssl-check-peer") }
 
 // SSLCiphers returns ssl-ciphers. ssl-ciphers.
-func (o AuthCertLdap) SSLCiphers() (string, error) { return text(o.node, "ssl-ciphers") }
+func (o AuthCertLDAP) SSLCiphers() (string, error) { return text(o.node, "ssl-ciphers") }
 
 // SSLClientCert returns ssl-client-cert. ssl-client-cert.
-func (o AuthCertLdap) SSLClientCert() (string, error) { return text(o.node, "ssl-client-cert") }
+func (o AuthCertLDAP) SSLClientCert() (string, error) { return text(o.node, "ssl-client-cert") }
 
 // SSLClientKey returns ssl-client-key. ssl-client-key.
-func (o AuthCertLdap) SSLClientKey() (string, error) { return text(o.node, "ssl-client-key") }
+func (o AuthCertLDAP) SSLClientKey() (string, error) { return text(o.node, "ssl-client-key") }
 
-// SSLCnameField returns ssl-cname-field. ssl-cname-field. Default: subjectname-cn.
-func (o AuthCertLdap) SSLCnameField() (string, error) { return text(o.node, "ssl-cname-field") }
+// SSLCNAMEField returns ssl-cname-field. ssl-cname-field. Default: subjectname-cn.
+func (o AuthCertLDAP) SSLCNAMEField() (string, error) { return text(o.node, "ssl-cname-field") }
 
-// SSLCnameOtheroid returns ssl-cname-otheroid. ssl-cname-otheroid.
-func (o AuthCertLdap) SSLCnameOtheroid() (string, error) { return text(o.node, "ssl-cname-otheroid") }
+// SSLCNAMEOtheroid returns ssl-cname-otheroid. ssl-cname-otheroid.
+func (o AuthCertLDAP) SSLCNAMEOtheroid() (string, error) { return text(o.node, "ssl-cname-otheroid") }
 
-// Sso returns sso. sso. Default: off.
-func (o AuthCertLdap) Sso() (string, error) { return text(o.node, "sso") }
+// SSO returns sso. sso. Default: off.
+func (o AuthCertLDAP) SSO() (string, error) { return text(o.node, "sso") }
 
 // Version returns version. version. Default: 3.
-func (o AuthCertLdap) Version() (int64, error) { return integer(o.node, "version") }
+func (o AuthCertLDAP) Version() (int64, error) { return integer(o.node, "version") }
 
 // Warnings returns warnings. warnings. Default: enabled.
-func (o AuthCertLdap) Warnings() (string, error) { return text(o.node, "warnings") }
+func (o AuthCertLDAP) Warnings() (string, error) { return text(o.node, "warnings") }
 
-// AuthLdap is an object of the kind auth/ldap.
+// AuthLDAP is an object of the kind auth/ldap.
 //
 // auth/ldap.
 //
 // Kind auth/ldap. Access: read.
-type AuthLdap struct{ node }
+type AuthLDAP struct{ node }
 
-// KindAuthLdap is the kind of [AuthLdap], for a load.
-const KindAuthLdap = "auth/ldap"
+// KindAuthLDAP is the kind of [AuthLDAP], for a load.
+const KindAuthLDAP = "auth/ldap"
 
 // Kind returns auth/ldap.
-func (AuthLdap) Kind() string { return KindAuthLdap }
+func (AuthLDAP) Kind() string { return KindAuthLDAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o AuthLdap) Ref() Ref[AuthLdap] { return Ref[AuthLdap]{o.NativeKey()} }
+func (o AuthLDAP) Ref() Ref[AuthLDAP] { return Ref[AuthLDAP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o AuthLdap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o AuthLDAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // BindDn returns bind-dn. bind-dn.
-func (o AuthLdap) BindDn() (string, error) { return text(o.node, "bind-dn") }
+func (o AuthLDAP) BindDn() (string, error) { return text(o.node, "bind-dn") }
 
 // BindPw returns bind-pw. bind-pw.
-func (o AuthLdap) BindPw() (string, error) { return text(o.node, "bind-pw") }
+func (o AuthLDAP) BindPw() (string, error) { return text(o.node, "bind-pw") }
 
 // BindTimeout returns bind-timeout. bind-timeout. Default: 30.
-func (o AuthLdap) BindTimeout() (int64, error) { return integer(o.node, "bind-timeout") }
+func (o AuthLDAP) BindTimeout() (int64, error) { return integer(o.node, "bind-timeout") }
 
 // CheckHostAttr returns check-host-attr. check-host-attr. Default: disabled.
-func (o AuthLdap) CheckHostAttr() (string, error) { return text(o.node, "check-host-attr") }
+func (o AuthLDAP) CheckHostAttr() (string, error) { return text(o.node, "check-host-attr") }
 
 // CheckRolesGroup returns check-roles-group. check-roles-group. Default: disabled.
-func (o AuthLdap) CheckRolesGroup() (string, error) { return text(o.node, "check-roles-group") }
+func (o AuthLDAP) CheckRolesGroup() (string, error) { return text(o.node, "check-roles-group") }
 
 // Debug returns debug. debug. Default: disabled.
-func (o AuthLdap) Debug() (string, error) { return text(o.node, "debug") }
+func (o AuthLDAP) Debug() (string, error) { return text(o.node, "debug") }
 
 // Description returns description. description.
-func (o AuthLdap) Description() (string, error) { return text(o.node, "description") }
+func (o AuthLDAP) Description() (string, error) { return text(o.node, "description") }
 
 // Filter returns filter. filter.
-func (o AuthLdap) Filter() (string, error) { return text(o.node, "filter") }
+func (o AuthLDAP) Filter() (string, error) { return text(o.node, "filter") }
 
 // GroupDn returns group-dn. group-dn.
-func (o AuthLdap) GroupDn() (string, error) { return text(o.node, "group-dn") }
+func (o AuthLDAP) GroupDn() (string, error) { return text(o.node, "group-dn") }
 
 // GroupMemberAttribute returns group-member-attribute. group-member-attribute.
-func (o AuthLdap) GroupMemberAttribute() (string, error) {
+func (o AuthLDAP) GroupMemberAttribute() (string, error) {
 	return text(o.node, "group-member-attribute")
 }
 
 // IdleTimeout returns idle-timeout. idle-timeout. Default: 3600.
-func (o AuthLdap) IdleTimeout() (int64, error) { return integer(o.node, "idle-timeout") }
+func (o AuthLDAP) IdleTimeout() (int64, error) { return integer(o.node, "idle-timeout") }
 
 // IgnoreAuthInfoUnavail returns ignore-auth-info-unavail. ignore-auth-info-unavail. Default: no.
-func (o AuthLdap) IgnoreAuthInfoUnavail() (string, error) {
+func (o AuthLDAP) IgnoreAuthInfoUnavail() (string, error) {
 	return text(o.node, "ignore-auth-info-unavail")
 }
 
 // IgnoreUnknownUser returns ignore-unknown-user. ignore-unknown-user. Default: disabled.
-func (o AuthLdap) IgnoreUnknownUser() (string, error) { return text(o.node, "ignore-unknown-user") }
+func (o AuthLDAP) IgnoreUnknownUser() (string, error) { return text(o.node, "ignore-unknown-user") }
 
 // LoginAttribute returns login-attribute. login-attribute.
-func (o AuthLdap) LoginAttribute() (string, error) { return text(o.node, "login-attribute") }
+func (o AuthLDAP) LoginAttribute() (string, error) { return text(o.node, "login-attribute") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o AuthLdap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o AuthLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Port returns port. port. Default: 389.
-func (o AuthLdap) Port() (int64, error) { return integer(o.node, "port") }
+func (o AuthLDAP) Port() (int64, error) { return integer(o.node, "port") }
 
 // Scope returns scope. scope. Default: sub.
-func (o AuthLdap) Scope() (string, error) { return text(o.node, "scope") }
+func (o AuthLDAP) Scope() (string, error) { return text(o.node, "scope") }
 
 // SearchBaseDn returns search-base-dn. search-base-dn.
-func (o AuthLdap) SearchBaseDn() (string, error) { return text(o.node, "search-base-dn") }
+func (o AuthLDAP) SearchBaseDn() (string, error) { return text(o.node, "search-base-dn") }
 
 // SearchTimeout returns search-timeout. search-timeout. Default: 30.
-func (o AuthLdap) SearchTimeout() (int64, error) { return integer(o.node, "search-timeout") }
+func (o AuthLDAP) SearchTimeout() (int64, error) { return integer(o.node, "search-timeout") }
 
 // Servers returns servers. servers.
-func (o AuthLdap) Servers() (string, error) { return text(o.node, "servers") }
+func (o AuthLDAP) Servers() (string, error) { return text(o.node, "servers") }
 
 // SSL returns ssl. ssl. Default: disabled.
-func (o AuthLdap) SSL() (string, error) { return text(o.node, "ssl") }
+func (o AuthLDAP) SSL() (string, error) { return text(o.node, "ssl") }
 
-// SSLCaCertFile returns ssl-ca-cert-file. ssl-ca-cert-file.
-func (o AuthLdap) SSLCaCertFile() (string, error) { return text(o.node, "ssl-ca-cert-file") }
+// SSLCACertFile returns ssl-ca-cert-file. ssl-ca-cert-file.
+func (o AuthLDAP) SSLCACertFile() (string, error) { return text(o.node, "ssl-ca-cert-file") }
 
 // SSLCheckPeer returns ssl-check-peer. ssl-check-peer. Default: disabled.
-func (o AuthLdap) SSLCheckPeer() (string, error) { return text(o.node, "ssl-check-peer") }
+func (o AuthLDAP) SSLCheckPeer() (string, error) { return text(o.node, "ssl-check-peer") }
 
 // SSLCiphers returns ssl-ciphers. ssl-ciphers.
-func (o AuthLdap) SSLCiphers() (string, error) { return text(o.node, "ssl-ciphers") }
+func (o AuthLDAP) SSLCiphers() (string, error) { return text(o.node, "ssl-ciphers") }
 
 // SSLClientCert returns ssl-client-cert. ssl-client-cert.
-func (o AuthLdap) SSLClientCert() (string, error) { return text(o.node, "ssl-client-cert") }
+func (o AuthLDAP) SSLClientCert() (string, error) { return text(o.node, "ssl-client-cert") }
 
 // SSLClientKey returns ssl-client-key. ssl-client-key.
-func (o AuthLdap) SSLClientKey() (string, error) { return text(o.node, "ssl-client-key") }
+func (o AuthLDAP) SSLClientKey() (string, error) { return text(o.node, "ssl-client-key") }
 
 // UserTemplate returns user-template. user-template.
-func (o AuthLdap) UserTemplate() (string, error) { return text(o.node, "user-template") }
+func (o AuthLDAP) UserTemplate() (string, error) { return text(o.node, "user-template") }
 
 // Version returns version. version. Default: 3.
-func (o AuthLdap) Version() (int64, error) { return integer(o.node, "version") }
+func (o AuthLDAP) Version() (int64, error) { return integer(o.node, "version") }
 
 // Warnings returns warnings. warnings. Default: enabled.
-func (o AuthLdap) Warnings() (string, error) { return text(o.node, "warnings") }
+func (o AuthLDAP) Warnings() (string, error) { return text(o.node, "warnings") }
 
 // AuthLoginFailures is an object of the kind auth/login-failures.
 //

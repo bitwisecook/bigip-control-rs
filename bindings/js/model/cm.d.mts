@@ -247,7 +247,7 @@ export class DeviceGroup extends $kinds.KindObject<"cm/device-group"> {
  *
  * Kind `cm/device-group/devices`. Access: read.
  */
-export class DeviceGroupDevices
+export class DeviceGroupDevice
   extends $kinds.KindObject<"cm/device-group/devices"> {
   static readonly KIND: "cm/device-group/devices";
   static readonly ACCESS: "read";

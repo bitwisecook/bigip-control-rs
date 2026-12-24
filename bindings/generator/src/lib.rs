@@ -345,6 +345,9 @@ pub struct Kind {
     pub version: u32,
     /// The fields, in their order.
     pub fields: Vec<Field>,
+    /// The ID of one object. The ID of a part is often in the plural, because
+    /// it names the whole list: `ltm/pool/members` gives `ltm/pool/member`.
+    pub(crate) one: Box<str>,
 }
 
 impl Kind {
@@ -382,6 +385,7 @@ impl Kind {
             part_of: entry.part_of.clone(),
             version: entry.version,
             fields,
+            one: entry.id.clone(),
         }
     }
 
@@ -404,13 +408,14 @@ impl Kind {
             part_of: id.rsplit_once('/').map(|(owner, _)| owner.into()),
             version: 1,
             fields,
+            one: id.into(),
         }
     }
 
     /// The name of the class in a language.
     #[must_use]
     pub fn class(&self, language: Language) -> String {
-        names::class(language, &self.id)
+        names::class(language, &self.one)
     }
 
     /// The text of its documentation.
@@ -430,6 +435,25 @@ impl Kind {
         );
         text
     }
+}
+
+/// The ID with each segment that names a list of parts in the singular.
+fn one_of(id: &str, parts: &BTreeSet<Box<str>>) -> Box<str> {
+    let mut out = String::with_capacity(id.len());
+    let mut end = 0;
+    for segment in id.split('/') {
+        if end > 0 {
+            out.push('/');
+            end += 1;
+        }
+        end += segment.len();
+        if parts.contains(&id[..end]) {
+            out.push_str(&names::singular(segment));
+        } else {
+            out.push_str(segment);
+        }
+    }
+    out.into()
 }
 
 /// Adds the fields that the core reads and the catalogue does not have, and the
@@ -651,6 +675,15 @@ impl Interface {
                 let kind = Kind::part(part, *managed, &kinds);
                 modules.entry(kind.module.clone()).or_default().push(kind);
             }
+        }
+        let owned: BTreeSet<Box<str>> = modules
+            .values()
+            .flatten()
+            .filter(|kind| kind.part_of.is_some())
+            .map(|kind| kind.id.clone())
+            .collect();
+        for kind in modules.values_mut().flatten() {
+            kind.one = one_of(&kind.id, &owned);
         }
         Self {
             digest: format!("sha256:{}", catalogue.digest()),

@@ -921,8 +921,8 @@ public final class VirtualEdit extends Edit {
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<VirtualPoliciesEdit> policies() {
-        return parts("policies", VirtualPoliciesEdit::new);
+    public PartsEdit<VirtualPolicyEdit> policies() {
+        return parts("policies", VirtualPolicyEdit::new);
     }
 
     /**
@@ -931,8 +931,8 @@ public final class VirtualEdit extends Edit {
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<VirtualProfilesEdit> profiles() {
-        return parts("profiles", VirtualProfilesEdit::new);
+    public PartsEdit<VirtualProfileEdit> profiles() {
+        return parts("profiles", VirtualProfileEdit::new);
     }
 
     /**

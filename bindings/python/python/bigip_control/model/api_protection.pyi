@@ -33,37 +33,37 @@ class ProfileApiprotection(Object):
     Kind ``api-protection/profile/apiprotection``. Access: refer.
     """
 
-class ProfileApiprotectionBlackWhiteLists(Object):
+class ProfileApiprotectionBlackWhiteList(Object):
     """api-protection/profile/apiprotection/black-white-lists.
 
     Kind ``api-protection/profile/apiprotection/black-white-lists``. Access: refer.
     """
 
-class ProfileApiprotectionPaths(Object):
+class ProfileApiprotectionPath(Object):
     """api-protection/profile/apiprotection/paths.
 
     Kind ``api-protection/profile/apiprotection/paths``. Access: refer.
     """
 
-class ProfileApiprotectionRateLimitingConfigs(Object):
+class ProfileApiprotectionRateLimitingConfig(Object):
     """api-protection/profile/apiprotection/rate-limiting-configs.
 
     Kind ``api-protection/profile/apiprotection/rate-limiting-configs``. Access: refer.
     """
 
-class ProfileApiprotectionRateLimitingKeys(Object):
+class ProfileApiprotectionRateLimitingKey(Object):
     """api-protection/profile/apiprotection/rate-limiting-keys.
 
     Kind ``api-protection/profile/apiprotection/rate-limiting-keys``. Access: refer.
     """
 
-class ProfileApiprotectionResponses(Object):
+class ProfileApiprotectionResponse(Object):
     """api-protection/profile/apiprotection/responses.
 
     Kind ``api-protection/profile/apiprotection/responses``. Access: refer.
     """
 
-class ProfileApiprotectionServers(Object):
+class ProfileApiprotectionServer(Object):
     """api-protection/profile/apiprotection/servers.
 
     Kind ``api-protection/profile/apiprotection/servers``. Access: refer.
@@ -75,7 +75,7 @@ class RateLimitingConfig(Object):
     Kind ``api-protection/rate-limiting-config``. Access: refer.
     """
 
-class RateLimitingConfigKeys(Object):
+class RateLimitingConfigKey(Object):
     """api-protection/rate-limiting-config/keys.
 
     Kind ``api-protection/rate-limiting-config/keys``. Access: refer.
@@ -93,7 +93,7 @@ class Response(Object):
     Kind ``api-protection/response``. Access: refer.
     """
 
-class ResponseHeaders(Object):
+class ResponseHeader(Object):
     """api-protection/response/headers.
 
     Kind ``api-protection/response/headers``. Access: refer.
@@ -108,16 +108,16 @@ class Server(Object):
 __all__ = [
     "ApiProtection",
     "ProfileApiprotection",
-    "ProfileApiprotectionBlackWhiteLists",
-    "ProfileApiprotectionPaths",
-    "ProfileApiprotectionRateLimitingConfigs",
-    "ProfileApiprotectionRateLimitingKeys",
-    "ProfileApiprotectionResponses",
-    "ProfileApiprotectionServers",
+    "ProfileApiprotectionBlackWhiteList",
+    "ProfileApiprotectionPath",
+    "ProfileApiprotectionRateLimitingConfig",
+    "ProfileApiprotectionRateLimitingKey",
+    "ProfileApiprotectionResponse",
+    "ProfileApiprotectionServer",
     "RateLimitingConfig",
-    "RateLimitingConfigKeys",
+    "RateLimitingConfigKey",
     "RateLimitingKey",
     "Response",
-    "ResponseHeaders",
+    "ResponseHeader",
     "Server",
 ]

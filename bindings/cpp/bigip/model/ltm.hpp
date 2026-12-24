@@ -57,7 +57,7 @@ class ClientsslOcspStaplingResponses;
 class DataGroupExternal;
 class DataGroupExternalEdit;
 class DataGroupInternal;
-class DataGroupInternalRecords;
+class DataGroupInternalRecord;
 class DefaultNodeMonitor;
 class DnsAnalyticsGlobalSettings;
 class DnsCacheGlobalSettings;
@@ -72,7 +72,7 @@ class DnsCacheValidatingResolver;
 class DnsDnsExpressDb;
 class DnsDnssecKey;
 class DnsDnssecZone;
-class DnsDnssecZoneExternalDelegations;
+class DnsDnssecZoneExternalDelegation;
 class DnsHpkeKey;
 class DnsHpkeProfile;
 class DnsNameserver;
@@ -104,7 +104,7 @@ class MessageRoutingDiameterProfileRouter;
 class MessageRoutingDiameterProfileSession;
 class MessageRoutingDiameterRoute;
 class MessageRoutingDiameterTransportConfig;
-class MessageRoutingDiameterTransportConfigProfiles;
+class MessageRoutingDiameterTransportConfigProfile;
 class MessageRoutingGenericPeer;
 class MessageRoutingGenericPmbrStatsProtocol;
 class MessageRoutingGenericPmbrStatsRouter;
@@ -112,7 +112,7 @@ class MessageRoutingGenericProtocol;
 class MessageRoutingGenericRoute;
 class MessageRoutingGenericRouter;
 class MessageRoutingGenericTransportConfig;
-class MessageRoutingGenericTransportConfigProfiles;
+class MessageRoutingGenericTransportConfigProfile;
 class MessageRoutingMqttPeer;
 class MessageRoutingMqttPmbrStatsRouter;
 class MessageRoutingMqttPmbrStatsSession;
@@ -120,7 +120,7 @@ class MessageRoutingMqttProfileRouter;
 class MessageRoutingMqttProfileSession;
 class MessageRoutingMqttRoute;
 class MessageRoutingMqttTransportConfig;
-class MessageRoutingMqttTransportConfigProfiles;
+class MessageRoutingMqttTransportConfigProfile;
 class MessageRoutingSipPeer;
 class MessageRoutingSipPmbrStatsRouter;
 class MessageRoutingSipPmbrStatsSession;
@@ -128,7 +128,7 @@ class MessageRoutingSipProfileRouter;
 class MessageRoutingSipProfileSession;
 class MessageRoutingSipRoute;
 class MessageRoutingSipTransportConfig;
-class MessageRoutingSipTransportConfigProfiles;
+class MessageRoutingSipTransportConfigProfile;
 class MonitorArp;
 class MonitorDiameter;
 class MonitorDns;
@@ -189,17 +189,17 @@ class PersistenceSsl;
 class PersistenceUniversal;
 class Policy;
 class PolicyStrategy;
-class PolicyStrategyOperands;
-class PolicyRules;
-class PolicyRulesActions;
-class PolicyRulesConditions;
+class PolicyStrategyOperand;
+class PolicyRule;
+class PolicyRuleAction;
+class PolicyRuleCondition;
 class Pool;
 class PoolEdit;
-class PoolMembers;
-class PoolMembersEdit;
+class PoolMember;
+class PoolMemberEdit;
 class ProfileAimcp;
 class ProfileAnalytics;
-class ProfileAnalyticsAlerts;
+class ProfileAnalyticsAlert;
 class ProfileAnalyticsTrafficCapture;
 class ProfileCertificateAuthority;
 class ProfileClassification;
@@ -264,7 +264,7 @@ class ProfileRequestAdapt;
 class ProfileRequestLog;
 class ProfileResponseAdapt;
 class ProfileRewrite;
-class ProfileRewriteUriRules;
+class ProfileRewriteUriRule;
 class ProfileRtsp;
 class ProfileSctp;
 class ProfileServerLdap;
@@ -285,7 +285,7 @@ class ProfileTcp;
 class ProfileTcpEdit;
 class ProfileTcpAnalytics;
 class ProfileTdr;
-class ProfileTdrFilters;
+class ProfileTdrFilter;
 class ProfileTftp;
 class ProfileTrafficAcceleration;
 class ProfileUdp;
@@ -315,13 +315,13 @@ class Virtual;
 class VirtualEdit;
 class VirtualAddress;
 class VirtualFwActive;
-class VirtualFwEnforcedPolicyRules;
-class VirtualFwStagedPolicyRules;
-class VirtualPolicies;
-class VirtualPoliciesEdit;
-class VirtualProfiles;
-class VirtualProfilesEdit;
-class VirtualSecurityNatRules;
+class VirtualFwEnforcedPolicyRule;
+class VirtualFwStagedPolicyRule;
+class VirtualPolicy;
+class VirtualPolicyEdit;
+class VirtualProfile;
+class VirtualProfileEdit;
+class VirtualSecurityNatRule;
 
 /**
  * ltm.
@@ -1546,7 +1546,7 @@ class DataGroupInternal : public ::bigip::model::Object {
     /** type. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> type() const { return text_("type"); }
     /** records. Each part, by name. */
-    ::std::map<::std::string, DataGroupInternalRecords> records() const;
+    ::std::map<::std::string, DataGroupInternalRecord> records() const;
 };
 
 /**
@@ -1554,15 +1554,15 @@ class DataGroupInternal : public ::bigip::model::Object {
  *
  * Kind `ltm/data-group/internal/records`. Access: read.
  */
-class DataGroupInternalRecords : public ::bigip::model::Object {
+class DataGroupInternalRecord : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/data-group/internal/records";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DataGroupInternalRecords(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DataGroupInternalRecords") {}
+    explicit DataGroupInternalRecord(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DataGroupInternalRecord") {}
     /** data. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> data() const { return text_("data"); }
 };
@@ -2036,15 +2036,15 @@ class DnsDnssecZone : public ::bigip::model::Object {
  *
  * Kind `ltm/dns/dnssec/zone/external-delegations`. Access: refer.
  */
-class DnsDnssecZoneExternalDelegations : public ::bigip::model::Object {
+class DnsDnssecZoneExternalDelegation : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/dns/dnssec/zone/external-delegations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DnsDnssecZoneExternalDelegations(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DnsDnssecZoneExternalDelegations") {}
+    explicit DnsDnssecZoneExternalDelegation(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DnsDnssecZoneExternalDelegation") {}
 };
 
 /**
@@ -2750,15 +2750,15 @@ class MessageRoutingDiameterTransportConfig : public ::bigip::model::Object {
  *
  * Kind `ltm/message-routing/diameter/transport-config/profiles`. Access: refer.
  */
-class MessageRoutingDiameterTransportConfigProfiles : public ::bigip::model::Object {
+class MessageRoutingDiameterTransportConfigProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/diameter/transport-config/profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MessageRoutingDiameterTransportConfigProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MessageRoutingDiameterTransportConfigProfiles") {}
+    explicit MessageRoutingDiameterTransportConfigProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "MessageRoutingDiameterTransportConfigProfile") {}
 };
 
 /**
@@ -2878,15 +2878,15 @@ class MessageRoutingGenericTransportConfig : public ::bigip::model::Object {
  *
  * Kind `ltm/message-routing/generic/transport-config/profiles`. Access: refer.
  */
-class MessageRoutingGenericTransportConfigProfiles : public ::bigip::model::Object {
+class MessageRoutingGenericTransportConfigProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/generic/transport-config/profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MessageRoutingGenericTransportConfigProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MessageRoutingGenericTransportConfigProfiles") {}
+    explicit MessageRoutingGenericTransportConfigProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "MessageRoutingGenericTransportConfigProfile") {}
 };
 
 /**
@@ -3006,15 +3006,15 @@ class MessageRoutingMqttTransportConfig : public ::bigip::model::Object {
  *
  * Kind `ltm/message-routing/mqtt/transport-config/profiles`. Access: refer.
  */
-class MessageRoutingMqttTransportConfigProfiles : public ::bigip::model::Object {
+class MessageRoutingMqttTransportConfigProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/mqtt/transport-config/profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MessageRoutingMqttTransportConfigProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MessageRoutingMqttTransportConfigProfiles") {}
+    explicit MessageRoutingMqttTransportConfigProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "MessageRoutingMqttTransportConfigProfile") {}
 };
 
 /**
@@ -3134,15 +3134,15 @@ class MessageRoutingSipTransportConfig : public ::bigip::model::Object {
  *
  * Kind `ltm/message-routing/sip/transport-config/profiles`. Access: refer.
  */
-class MessageRoutingSipTransportConfigProfiles : public ::bigip::model::Object {
+class MessageRoutingSipTransportConfigProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/sip/transport-config/profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MessageRoutingSipTransportConfigProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MessageRoutingSipTransportConfigProfiles") {}
+    explicit MessageRoutingSipTransportConfigProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "MessageRoutingSipTransportConfigProfile") {}
 };
 
 /**
@@ -5806,7 +5806,7 @@ class Policy : public ::bigip::model::Object {
     /** strategy. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> strategy() const { return text_("strategy"); }
     /** rules. Each part, by name. */
-    ::std::map<::std::string, PolicyRules> rules() const;
+    ::std::map<::std::string, PolicyRule> rules() const;
 };
 
 /**
@@ -5838,15 +5838,15 @@ class PolicyStrategy : public ::bigip::model::Object {
  *
  * Kind `ltm/policy-strategy/operands`. Access: read.
  */
-class PolicyStrategyOperands : public ::bigip::model::Object {
+class PolicyStrategyOperand : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/policy-strategy/operands";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyStrategyOperands(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyStrategyOperands") {}
+    explicit PolicyStrategyOperand(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PolicyStrategyOperand") {}
     /** all. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> all() const { return flag_("all"); }
     /** alpn. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6002,14 +6002,14 @@ class PolicyStrategyOperands : public ::bigip::model::Object {
  *
  * Kind `ltm/policy/rules`. Access: read.
  */
-class PolicyRules : public ::bigip::model::Object {
+class PolicyRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/policy/rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyRules") {}
+    explicit PolicyRule(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyRule") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6027,15 +6027,15 @@ class PolicyRules : public ::bigip::model::Object {
  *
  * Kind `ltm/policy/rules/actions`. Access: read.
  */
-class PolicyRulesActions : public ::bigip::model::Object {
+class PolicyRuleAction : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/policy/rules/actions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyRulesActions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyRulesActions") {}
+    explicit PolicyRuleAction(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PolicyRuleAction") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** application. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6263,15 +6263,15 @@ class PolicyRulesActions : public ::bigip::model::Object {
  *
  * Kind `ltm/policy/rules/conditions`. Access: read.
  */
-class PolicyRulesConditions : public ::bigip::model::Object {
+class PolicyRuleCondition : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/policy/rules/conditions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyRulesConditions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyRulesConditions") {}
+    explicit PolicyRuleCondition(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PolicyRuleCondition") {}
     /** address. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> address() const { return flag_("address"); }
     /** all. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6516,7 +6516,7 @@ class Pool : public ::bigip::model::Object {
     /** Autoscale group ID. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> autoscale_group_id() const { return text_("autoscale-group-id"); }
     /** Members. Each part, by name. */
-    ::std::map<::std::string, PoolMembers> members() const;
+    ::std::map<::std::string, PoolMember> members() const;
     /** Gateway failsafe device. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> gateway_failsafe_device() const { return text_("gateway-failsafe-device"); }
     /** Ignore persisted weight. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6601,7 +6601,7 @@ class PoolEdit : public ::bigip::model::Edit {
     /** Gives `autoscale-group-id` back its default. */
     void clear_autoscale_group_id() { unset_("autoscale-group-id"); }
     /** The edits of the parts of `members`, by name. */
-    ::bigip::model::PartsEdit<PoolMembersEdit> members() const { return parts_<PoolMembersEdit>("members"); }
+    ::bigip::model::PartsEdit<PoolMemberEdit> members() const { return parts_<PoolMemberEdit>("members"); }
     /** Sets `gateway-failsafe-device`. */
     void gateway_failsafe_device(::std::string_view value) {
         assign_("gateway-failsafe-device", ::bigip::Value(value));
@@ -6697,14 +6697,14 @@ class PoolEdit : public ::bigip::model::Edit {
  *
  * Kind `ltm/pool/members`. Access: manage.
  */
-class PoolMembers : public ::bigip::model::Object {
+class PoolMember : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/pool/members";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolMembers(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolMembers") {}
+    explicit PoolMember(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolMember") {}
     /** Node. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> node() const { return text_("node"); }
     /** Address. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
@@ -6752,7 +6752,7 @@ class PoolMembers : public ::bigip::model::Object {
  * The changes to one `ltm/pool/members` in a transaction. Call a field to set it, and its `clear_` function
  * to give it back its default. It borrows the transaction and the key.
  */
-class PoolMembersEdit : public ::bigip::model::Edit {
+class PoolMemberEdit : public ::bigip::model::Edit {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/pool/members";
@@ -6760,8 +6760,8 @@ class PoolMembersEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PoolMembersEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PoolMembersEdit", ::std::move(path)) {}
+    PoolMemberEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "PoolMemberEdit", ::std::move(path)) {}
     /** Sets `node`. */
     void node(::std::string_view value) { assign_("node", ::bigip::Value(value)); }
     /** Gives `node` back its default. */
@@ -6960,15 +6960,15 @@ class ProfileAnalytics : public ::bigip::model::Object {
  *
  * Kind `ltm/profile/analytics/alerts`. Access: refer.
  */
-class ProfileAnalyticsAlerts : public ::bigip::model::Object {
+class ProfileAnalyticsAlert : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/analytics/alerts";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileAnalyticsAlerts(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileAnalyticsAlerts") {}
+    explicit ProfileAnalyticsAlert(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileAnalyticsAlert") {}
 };
 
 /**
@@ -10046,15 +10046,15 @@ class ProfileRewrite : public ::bigip::model::Object {
  *
  * Kind `ltm/profile/rewrite/uri-rules`. Access: refer.
  */
-class ProfileRewriteUriRules : public ::bigip::model::Object {
+class ProfileRewriteUriRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/rewrite/uri-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileRewriteUriRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileRewriteUriRules") {}
+    explicit ProfileRewriteUriRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileRewriteUriRule") {}
 };
 
 /**
@@ -11559,15 +11559,15 @@ class ProfileTdr : public ::bigip::model::Object {
  *
  * Kind `ltm/profile/tdr/filters`. Access: refer.
  */
-class ProfileTdrFilters : public ::bigip::model::Object {
+class ProfileTdrFilter : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/tdr/filters";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileTdrFilters(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileTdrFilters") {}
+    explicit ProfileTdrFilter(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileTdrFilter") {}
 };
 
 /**
@@ -12682,10 +12682,10 @@ class Virtual : public ::bigip::model::Object {
     /** fw-staged-policy-rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fw_staged_policy_rules() const { return text_("fw-staged-policy-rules"); }
     /** policies. Each part, by name. */
-    ::std::map<::std::string, VirtualPolicies> policies() const;
+    ::std::map<::std::string, VirtualPolicy> policies() const;
     /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. Each part,
      * by name. */
-    ::std::map<::std::string, VirtualProfiles> profiles() const;
+    ::std::map<::std::string, VirtualProfile> profiles() const;
     /** security-nat-rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> security_nat_rules() const { return text_("security-nat-rules"); }
     /** auth. @throws bigip::not_loaded_error If the load did not read it. */
@@ -12979,9 +12979,9 @@ class VirtualEdit : public ::bigip::model::Edit {
     /** Gives `fw-staged-policy-rules` back its default. */
     void clear_fw_staged_policy_rules() { unset_("fw-staged-policy-rules"); }
     /** The edits of the parts of `policies`, by name. */
-    ::bigip::model::PartsEdit<VirtualPoliciesEdit> policies() const { return parts_<VirtualPoliciesEdit>("policies"); }
+    ::bigip::model::PartsEdit<VirtualPolicyEdit> policies() const { return parts_<VirtualPolicyEdit>("policies"); }
     /** The edits of the parts of `profiles`, by name. */
-    ::bigip::model::PartsEdit<VirtualProfilesEdit> profiles() const { return parts_<VirtualProfilesEdit>("profiles"); }
+    ::bigip::model::PartsEdit<VirtualProfileEdit> profiles() const { return parts_<VirtualProfileEdit>("profiles"); }
     /** Sets `security-nat-rules`. */
     void security_nat_rules(::std::string_view value) { assign_("security-nat-rules", ::bigip::Value(value)); }
     /** Gives `security-nat-rules` back its default. */
@@ -13111,15 +13111,15 @@ class VirtualFwActive : public ::bigip::model::Object {
  *
  * Kind `ltm/virtual/fw-enforced-policy-rules`. Access: read.
  */
-class VirtualFwEnforcedPolicyRules : public ::bigip::model::Object {
+class VirtualFwEnforcedPolicyRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualFwEnforcedPolicyRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualFwEnforcedPolicyRules") {}
+    explicit VirtualFwEnforcedPolicyRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VirtualFwEnforcedPolicyRule") {}
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -13155,15 +13155,15 @@ class VirtualFwEnforcedPolicyRules : public ::bigip::model::Object {
  *
  * Kind `ltm/virtual/fw-staged-policy-rules`. Access: read.
  */
-class VirtualFwStagedPolicyRules : public ::bigip::model::Object {
+class VirtualFwStagedPolicyRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualFwStagedPolicyRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualFwStagedPolicyRules") {}
+    explicit VirtualFwStagedPolicyRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VirtualFwStagedPolicyRule") {}
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -13199,22 +13199,22 @@ class VirtualFwStagedPolicyRules : public ::bigip::model::Object {
  *
  * Kind `ltm/virtual/policies`. Access: manage.
  */
-class VirtualPolicies : public ::bigip::model::Object {
+class VirtualPolicy : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/policies";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualPolicies(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualPolicies") {}
+    explicit VirtualPolicy(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VirtualPolicy") {}
 };
 
 /**
  * The changes to one `ltm/virtual/policies` in a transaction. Call a field to set it, and its `clear_` function
  * to give it back its default. It borrows the transaction and the key.
  */
-class VirtualPoliciesEdit : public ::bigip::model::Edit {
+class VirtualPolicyEdit : public ::bigip::model::Edit {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/policies";
@@ -13222,8 +13222,8 @@ class VirtualPoliciesEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    VirtualPoliciesEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "VirtualPoliciesEdit", ::std::move(path)) {}
+    VirtualPolicyEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "VirtualPolicyEdit", ::std::move(path)) {}
 };
 
 /**
@@ -13231,15 +13231,15 @@ class VirtualPoliciesEdit : public ::bigip::model::Edit {
  *
  * Kind `ltm/virtual/profiles`. Access: manage.
  */
-class VirtualProfiles : public ::bigip::model::Object {
+class VirtualProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualProfiles") {}
+    explicit VirtualProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VirtualProfile") {}
     /** Profile. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> profile() const { return text_("profile"); }
     /** Side of the connection. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -13250,7 +13250,7 @@ class VirtualProfiles : public ::bigip::model::Object {
  * The changes to one `ltm/virtual/profiles` in a transaction. Call a field to set it, and its `clear_` function
  * to give it back its default. It borrows the transaction and the key.
  */
-class VirtualProfilesEdit : public ::bigip::model::Edit {
+class VirtualProfileEdit : public ::bigip::model::Edit {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/profiles";
@@ -13258,8 +13258,8 @@ class VirtualProfilesEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    VirtualProfilesEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "VirtualProfilesEdit", ::std::move(path)) {}
+    VirtualProfileEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "VirtualProfileEdit", ::std::move(path)) {}
     /** Sets `profile`. */
     void profile(::std::string_view value) { assign_("profile", ::bigip::Value(value)); }
     /** Gives `profile` back its default. */
@@ -13275,15 +13275,15 @@ class VirtualProfilesEdit : public ::bigip::model::Edit {
  *
  * Kind `ltm/virtual/security-nat-rules`. Access: read.
  */
-class VirtualSecurityNatRules : public ::bigip::model::Object {
+class VirtualSecurityNatRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/security-nat-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualSecurityNatRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualSecurityNatRules") {}
+    explicit VirtualSecurityNatRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VirtualSecurityNatRule") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -13300,16 +13300,16 @@ class VirtualSecurityNatRules : public ::bigip::model::Object {
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
-inline ::std::map<::std::string, DataGroupInternalRecords> DataGroupInternal::records() const {
-    return parts_<DataGroupInternalRecords>();
+inline ::std::map<::std::string, DataGroupInternalRecord> DataGroupInternal::records() const {
+    return parts_<DataGroupInternalRecord>();
 }
-inline ::std::map<::std::string, PolicyRules> Policy::rules() const { return parts_<PolicyRules>(); }
-inline ::std::map<::std::string, PoolMembers> Pool::members() const { return parts_<PoolMembers>(); }
+inline ::std::map<::std::string, PolicyRule> Policy::rules() const { return parts_<PolicyRule>(); }
+inline ::std::map<::std::string, PoolMember> Pool::members() const { return parts_<PoolMember>(); }
 inline ::std::map<::std::string, ProfileClientSslCertKeyChain> ProfileClientSsl::cert_key_chain() const {
     return parts_<ProfileClientSslCertKeyChain>();
 }
-inline ::std::map<::std::string, VirtualPolicies> Virtual::policies() const { return parts_<VirtualPolicies>(); }
-inline ::std::map<::std::string, VirtualProfiles> Virtual::profiles() const { return parts_<VirtualProfiles>(); }
+inline ::std::map<::std::string, VirtualPolicy> Virtual::policies() const { return parts_<VirtualPolicy>(); }
+inline ::std::map<::std::string, VirtualProfile> Virtual::profiles() const { return parts_<VirtualProfile>(); }
 } // namespace bigip::model::ltm
 
 #endif

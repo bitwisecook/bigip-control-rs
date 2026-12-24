@@ -84,7 +84,7 @@ module BigIP
       # ilx/plugin/extensions.
       #
       # Kind <tt>ilx/plugin/extensions</tt>. Access: read.
-      class PluginExtensions < ::BigIP::Model::KindObject
+      class PluginExtension < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 

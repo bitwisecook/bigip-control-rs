@@ -3,6 +3,8 @@
 
 //! The name of each item in each language.
 
+use std::borrow::Cow;
+
 /// A language with generated classes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Language {
@@ -143,10 +145,15 @@ fn pascal(name: &str) -> String {
 /// The abbreviations that a Go name has in one case, as the Go linters ask:
 /// `ltm/profile/client-ssl` gives `LTMProfileClientSSL`.
 const INITIALISMS: &[&str] = &[
-    "acl", "api", "apm", "asm", "cli", "cpu", "css", "db", "dns", "eof", "gtm", "html", "http",
-    "https", "id", "ip", "json", "ltm", "mac", "ocsp", "pem", "qps", "ram", "rpc", "rtp", "sip",
-    "sla", "smtp", "snmp", "sql", "ssh", "ssl", "tcp", "tls", "ttl", "udp", "ui", "uid", "uri",
-    "url", "uuid", "vlan", "vm", "xml", "xss",
+    "aaa", "aaaa", "ack", "acl", "api", "apm", "arp", "asm", "bgp", "ca", "cgnat", "cidr", "cli",
+    "cname", "cpu", "crl", "csrf", "css", "db", "dhcp", "dns", "dnssec", "dsa", "ecdsa", "eof",
+    "fips", "ftp", "gre", "gtm", "gui", "html", "http", "https", "icap", "icmp", "id", "igmp",
+    "imap", "ip", "json", "jwt", "ldap", "lsn", "ltm", "mac", "mime", "mptcp", "mss", "mtu", "mx",
+    "naptr", "nat", "nntp", "ntp", "oam", "ocsp", "oid", "pem", "pki", "ppp", "pptp", "ptr", "qps",
+    "ram", "rpc", "rsa", "rst", "rtp", "rtsp", "rtt", "saml", "sctp", "sip", "sla", "smb", "smtp",
+    "snat", "sni", "snmp", "soa", "sql", "srv", "ssh", "ssl", "sso", "ssrf", "svcb", "syn", "tcp",
+    "tftp", "tls", "tmm", "tsig", "ttl", "udp", "ui", "uid", "uri", "url", "utc", "uuid", "vlan",
+    "vm", "vpn", "vxlan", "waf", "wmi", "xff", "xml", "xss",
 ];
 
 /// A Go name of a class, a field or a word.
@@ -550,6 +557,29 @@ pub(crate) fn class(language: Language, kind: &str) -> String {
         format!("{name}Object")
     } else {
         name
+    }
+}
+
+/// A path with its last word in the singular, if the word is a plural.
+pub(crate) fn singular(path: &str) -> Cow<'_, str> {
+    let (rest, one) = if let Some(rest) = path.strip_suffix("ies") {
+        (rest, "y")
+    } else if ["sses", "uses", "xes"]
+        .iter()
+        .any(|end| path.ends_with(end))
+    {
+        (&path[..path.len() - 2], "")
+    } else if ["ss", "us", "is", "ics", "settings", "options", "dns"]
+        .iter()
+        .any(|end| path.ends_with(end))
+    {
+        (path, "")
+    } else {
+        (path.strip_suffix('s').unwrap_or(path), "")
+    };
+    match one {
+        "" => Cow::Borrowed(rest),
+        _ => Cow::Owned(format!("{rest}{one}")),
     }
 }
 

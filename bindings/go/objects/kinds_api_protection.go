@@ -39,124 +39,124 @@ func (o APIProtectionProfileApiprotection) Ref() Ref[APIProtectionProfileApiprot
 	return Ref[APIProtectionProfileApiprotection]{o.NativeKey()}
 }
 
-// APIProtectionProfileApiprotectionBlackWhiteLists is an object of the kind api-protection/profile/apiprotection/black-white-lists.
+// APIProtectionProfileApiprotectionBlackWhiteList is an object of the kind api-protection/profile/apiprotection/black-white-lists.
 //
 // api-protection/profile/apiprotection/black-white-lists.
 //
 // Kind api-protection/profile/apiprotection/black-white-lists. Access: refer.
-type APIProtectionProfileApiprotectionBlackWhiteLists struct{ node }
+type APIProtectionProfileApiprotectionBlackWhiteList struct{ node }
 
-// KindAPIProtectionProfileApiprotectionBlackWhiteLists is the kind of [APIProtectionProfileApiprotectionBlackWhiteLists], for a load.
-const KindAPIProtectionProfileApiprotectionBlackWhiteLists = "api-protection/profile/apiprotection/black-white-lists"
+// KindAPIProtectionProfileApiprotectionBlackWhiteList is the kind of [APIProtectionProfileApiprotectionBlackWhiteList], for a load.
+const KindAPIProtectionProfileApiprotectionBlackWhiteList = "api-protection/profile/apiprotection/black-white-lists"
 
 // Kind returns api-protection/profile/apiprotection/black-white-lists.
-func (APIProtectionProfileApiprotectionBlackWhiteLists) Kind() string {
-	return KindAPIProtectionProfileApiprotectionBlackWhiteLists
+func (APIProtectionProfileApiprotectionBlackWhiteList) Kind() string {
+	return KindAPIProtectionProfileApiprotectionBlackWhiteList
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APIProtectionProfileApiprotectionBlackWhiteLists) Ref() Ref[APIProtectionProfileApiprotectionBlackWhiteLists] {
-	return Ref[APIProtectionProfileApiprotectionBlackWhiteLists]{o.NativeKey()}
+func (o APIProtectionProfileApiprotectionBlackWhiteList) Ref() Ref[APIProtectionProfileApiprotectionBlackWhiteList] {
+	return Ref[APIProtectionProfileApiprotectionBlackWhiteList]{o.NativeKey()}
 }
 
-// APIProtectionProfileApiprotectionPaths is an object of the kind api-protection/profile/apiprotection/paths.
+// APIProtectionProfileApiprotectionPath is an object of the kind api-protection/profile/apiprotection/paths.
 //
 // api-protection/profile/apiprotection/paths.
 //
 // Kind api-protection/profile/apiprotection/paths. Access: refer.
-type APIProtectionProfileApiprotectionPaths struct{ node }
+type APIProtectionProfileApiprotectionPath struct{ node }
 
-// KindAPIProtectionProfileApiprotectionPaths is the kind of [APIProtectionProfileApiprotectionPaths], for a load.
-const KindAPIProtectionProfileApiprotectionPaths = "api-protection/profile/apiprotection/paths"
+// KindAPIProtectionProfileApiprotectionPath is the kind of [APIProtectionProfileApiprotectionPath], for a load.
+const KindAPIProtectionProfileApiprotectionPath = "api-protection/profile/apiprotection/paths"
 
 // Kind returns api-protection/profile/apiprotection/paths.
-func (APIProtectionProfileApiprotectionPaths) Kind() string {
-	return KindAPIProtectionProfileApiprotectionPaths
+func (APIProtectionProfileApiprotectionPath) Kind() string {
+	return KindAPIProtectionProfileApiprotectionPath
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APIProtectionProfileApiprotectionPaths) Ref() Ref[APIProtectionProfileApiprotectionPaths] {
-	return Ref[APIProtectionProfileApiprotectionPaths]{o.NativeKey()}
+func (o APIProtectionProfileApiprotectionPath) Ref() Ref[APIProtectionProfileApiprotectionPath] {
+	return Ref[APIProtectionProfileApiprotectionPath]{o.NativeKey()}
 }
 
-// APIProtectionProfileApiprotectionRateLimitingConfigs is an object of the kind api-protection/profile/apiprotection/rate-limiting-configs.
+// APIProtectionProfileApiprotectionRateLimitingConfig is an object of the kind api-protection/profile/apiprotection/rate-limiting-configs.
 //
 // api-protection/profile/apiprotection/rate-limiting-configs.
 //
 // Kind api-protection/profile/apiprotection/rate-limiting-configs. Access: refer.
-type APIProtectionProfileApiprotectionRateLimitingConfigs struct{ node }
+type APIProtectionProfileApiprotectionRateLimitingConfig struct{ node }
 
-// KindAPIProtectionProfileApiprotectionRateLimitingConfigs is the kind of [APIProtectionProfileApiprotectionRateLimitingConfigs], for a load.
-const KindAPIProtectionProfileApiprotectionRateLimitingConfigs = "api-protection/profile/apiprotection/rate-limiting-configs"
+// KindAPIProtectionProfileApiprotectionRateLimitingConfig is the kind of [APIProtectionProfileApiprotectionRateLimitingConfig], for a load.
+const KindAPIProtectionProfileApiprotectionRateLimitingConfig = "api-protection/profile/apiprotection/rate-limiting-configs"
 
 // Kind returns api-protection/profile/apiprotection/rate-limiting-configs.
-func (APIProtectionProfileApiprotectionRateLimitingConfigs) Kind() string {
-	return KindAPIProtectionProfileApiprotectionRateLimitingConfigs
+func (APIProtectionProfileApiprotectionRateLimitingConfig) Kind() string {
+	return KindAPIProtectionProfileApiprotectionRateLimitingConfig
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APIProtectionProfileApiprotectionRateLimitingConfigs) Ref() Ref[APIProtectionProfileApiprotectionRateLimitingConfigs] {
-	return Ref[APIProtectionProfileApiprotectionRateLimitingConfigs]{o.NativeKey()}
+func (o APIProtectionProfileApiprotectionRateLimitingConfig) Ref() Ref[APIProtectionProfileApiprotectionRateLimitingConfig] {
+	return Ref[APIProtectionProfileApiprotectionRateLimitingConfig]{o.NativeKey()}
 }
 
-// APIProtectionProfileApiprotectionRateLimitingKeys is an object of the kind api-protection/profile/apiprotection/rate-limiting-keys.
+// APIProtectionProfileApiprotectionRateLimitingKey is an object of the kind api-protection/profile/apiprotection/rate-limiting-keys.
 //
 // api-protection/profile/apiprotection/rate-limiting-keys.
 //
 // Kind api-protection/profile/apiprotection/rate-limiting-keys. Access: refer.
-type APIProtectionProfileApiprotectionRateLimitingKeys struct{ node }
+type APIProtectionProfileApiprotectionRateLimitingKey struct{ node }
 
-// KindAPIProtectionProfileApiprotectionRateLimitingKeys is the kind of [APIProtectionProfileApiprotectionRateLimitingKeys], for a load.
-const KindAPIProtectionProfileApiprotectionRateLimitingKeys = "api-protection/profile/apiprotection/rate-limiting-keys"
+// KindAPIProtectionProfileApiprotectionRateLimitingKey is the kind of [APIProtectionProfileApiprotectionRateLimitingKey], for a load.
+const KindAPIProtectionProfileApiprotectionRateLimitingKey = "api-protection/profile/apiprotection/rate-limiting-keys"
 
 // Kind returns api-protection/profile/apiprotection/rate-limiting-keys.
-func (APIProtectionProfileApiprotectionRateLimitingKeys) Kind() string {
-	return KindAPIProtectionProfileApiprotectionRateLimitingKeys
+func (APIProtectionProfileApiprotectionRateLimitingKey) Kind() string {
+	return KindAPIProtectionProfileApiprotectionRateLimitingKey
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APIProtectionProfileApiprotectionRateLimitingKeys) Ref() Ref[APIProtectionProfileApiprotectionRateLimitingKeys] {
-	return Ref[APIProtectionProfileApiprotectionRateLimitingKeys]{o.NativeKey()}
+func (o APIProtectionProfileApiprotectionRateLimitingKey) Ref() Ref[APIProtectionProfileApiprotectionRateLimitingKey] {
+	return Ref[APIProtectionProfileApiprotectionRateLimitingKey]{o.NativeKey()}
 }
 
-// APIProtectionProfileApiprotectionResponses is an object of the kind api-protection/profile/apiprotection/responses.
+// APIProtectionProfileApiprotectionResponse is an object of the kind api-protection/profile/apiprotection/responses.
 //
 // api-protection/profile/apiprotection/responses.
 //
 // Kind api-protection/profile/apiprotection/responses. Access: refer.
-type APIProtectionProfileApiprotectionResponses struct{ node }
+type APIProtectionProfileApiprotectionResponse struct{ node }
 
-// KindAPIProtectionProfileApiprotectionResponses is the kind of [APIProtectionProfileApiprotectionResponses], for a load.
-const KindAPIProtectionProfileApiprotectionResponses = "api-protection/profile/apiprotection/responses"
+// KindAPIProtectionProfileApiprotectionResponse is the kind of [APIProtectionProfileApiprotectionResponse], for a load.
+const KindAPIProtectionProfileApiprotectionResponse = "api-protection/profile/apiprotection/responses"
 
 // Kind returns api-protection/profile/apiprotection/responses.
-func (APIProtectionProfileApiprotectionResponses) Kind() string {
-	return KindAPIProtectionProfileApiprotectionResponses
+func (APIProtectionProfileApiprotectionResponse) Kind() string {
+	return KindAPIProtectionProfileApiprotectionResponse
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APIProtectionProfileApiprotectionResponses) Ref() Ref[APIProtectionProfileApiprotectionResponses] {
-	return Ref[APIProtectionProfileApiprotectionResponses]{o.NativeKey()}
+func (o APIProtectionProfileApiprotectionResponse) Ref() Ref[APIProtectionProfileApiprotectionResponse] {
+	return Ref[APIProtectionProfileApiprotectionResponse]{o.NativeKey()}
 }
 
-// APIProtectionProfileApiprotectionServers is an object of the kind api-protection/profile/apiprotection/servers.
+// APIProtectionProfileApiprotectionServer is an object of the kind api-protection/profile/apiprotection/servers.
 //
 // api-protection/profile/apiprotection/servers.
 //
 // Kind api-protection/profile/apiprotection/servers. Access: refer.
-type APIProtectionProfileApiprotectionServers struct{ node }
+type APIProtectionProfileApiprotectionServer struct{ node }
 
-// KindAPIProtectionProfileApiprotectionServers is the kind of [APIProtectionProfileApiprotectionServers], for a load.
-const KindAPIProtectionProfileApiprotectionServers = "api-protection/profile/apiprotection/servers"
+// KindAPIProtectionProfileApiprotectionServer is the kind of [APIProtectionProfileApiprotectionServer], for a load.
+const KindAPIProtectionProfileApiprotectionServer = "api-protection/profile/apiprotection/servers"
 
 // Kind returns api-protection/profile/apiprotection/servers.
-func (APIProtectionProfileApiprotectionServers) Kind() string {
-	return KindAPIProtectionProfileApiprotectionServers
+func (APIProtectionProfileApiprotectionServer) Kind() string {
+	return KindAPIProtectionProfileApiprotectionServer
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APIProtectionProfileApiprotectionServers) Ref() Ref[APIProtectionProfileApiprotectionServers] {
-	return Ref[APIProtectionProfileApiprotectionServers]{o.NativeKey()}
+func (o APIProtectionProfileApiprotectionServer) Ref() Ref[APIProtectionProfileApiprotectionServer] {
+	return Ref[APIProtectionProfileApiprotectionServer]{o.NativeKey()}
 }
 
 // APIProtectionRateLimitingConfig is an object of the kind api-protection/rate-limiting-config.
@@ -177,24 +177,24 @@ func (o APIProtectionRateLimitingConfig) Ref() Ref[APIProtectionRateLimitingConf
 	return Ref[APIProtectionRateLimitingConfig]{o.NativeKey()}
 }
 
-// APIProtectionRateLimitingConfigKeys is an object of the kind api-protection/rate-limiting-config/keys.
+// APIProtectionRateLimitingConfigKey is an object of the kind api-protection/rate-limiting-config/keys.
 //
 // api-protection/rate-limiting-config/keys.
 //
 // Kind api-protection/rate-limiting-config/keys. Access: refer.
-type APIProtectionRateLimitingConfigKeys struct{ node }
+type APIProtectionRateLimitingConfigKey struct{ node }
 
-// KindAPIProtectionRateLimitingConfigKeys is the kind of [APIProtectionRateLimitingConfigKeys], for a load.
-const KindAPIProtectionRateLimitingConfigKeys = "api-protection/rate-limiting-config/keys"
+// KindAPIProtectionRateLimitingConfigKey is the kind of [APIProtectionRateLimitingConfigKey], for a load.
+const KindAPIProtectionRateLimitingConfigKey = "api-protection/rate-limiting-config/keys"
 
 // Kind returns api-protection/rate-limiting-config/keys.
-func (APIProtectionRateLimitingConfigKeys) Kind() string {
-	return KindAPIProtectionRateLimitingConfigKeys
+func (APIProtectionRateLimitingConfigKey) Kind() string {
+	return KindAPIProtectionRateLimitingConfigKey
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APIProtectionRateLimitingConfigKeys) Ref() Ref[APIProtectionRateLimitingConfigKeys] {
-	return Ref[APIProtectionRateLimitingConfigKeys]{o.NativeKey()}
+func (o APIProtectionRateLimitingConfigKey) Ref() Ref[APIProtectionRateLimitingConfigKey] {
+	return Ref[APIProtectionRateLimitingConfigKey]{o.NativeKey()}
 }
 
 // APIProtectionRateLimitingKey is an object of the kind api-protection/rate-limiting-key.
@@ -233,22 +233,22 @@ func (o APIProtectionResponse) Ref() Ref[APIProtectionResponse] {
 	return Ref[APIProtectionResponse]{o.NativeKey()}
 }
 
-// APIProtectionResponseHeaders is an object of the kind api-protection/response/headers.
+// APIProtectionResponseHeader is an object of the kind api-protection/response/headers.
 //
 // api-protection/response/headers.
 //
 // Kind api-protection/response/headers. Access: refer.
-type APIProtectionResponseHeaders struct{ node }
+type APIProtectionResponseHeader struct{ node }
 
-// KindAPIProtectionResponseHeaders is the kind of [APIProtectionResponseHeaders], for a load.
-const KindAPIProtectionResponseHeaders = "api-protection/response/headers"
+// KindAPIProtectionResponseHeader is the kind of [APIProtectionResponseHeader], for a load.
+const KindAPIProtectionResponseHeader = "api-protection/response/headers"
 
 // Kind returns api-protection/response/headers.
-func (APIProtectionResponseHeaders) Kind() string { return KindAPIProtectionResponseHeaders }
+func (APIProtectionResponseHeader) Kind() string { return KindAPIProtectionResponseHeader }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o APIProtectionResponseHeaders) Ref() Ref[APIProtectionResponseHeaders] {
-	return Ref[APIProtectionResponseHeaders]{o.NativeKey()}
+func (o APIProtectionResponseHeader) Ref() Ref[APIProtectionResponseHeader] {
+	return Ref[APIProtectionResponseHeader]{o.NativeKey()}
 }
 
 // APIProtectionServer is an object of the kind api-protection/server.

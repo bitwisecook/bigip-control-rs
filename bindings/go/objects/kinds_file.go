@@ -5,60 +5,60 @@
 
 package objects
 
-// FileAPMAaaKerberosKeytabFile is an object of the kind file/apm/aaa/kerberos-keytab-file.
+// FileAPMAAAKerberosKeytabFile is an object of the kind file/apm/aaa/kerberos-keytab-file.
 //
 // file/apm/aaa/kerberos-keytab-file.
 //
 // Kind file/apm/aaa/kerberos-keytab-file. Access: refer.
-type FileAPMAaaKerberosKeytabFile struct{ node }
+type FileAPMAAAKerberosKeytabFile struct{ node }
 
-// KindFileAPMAaaKerberosKeytabFile is the kind of [FileAPMAaaKerberosKeytabFile], for a load.
-const KindFileAPMAaaKerberosKeytabFile = "file/apm/aaa/kerberos-keytab-file"
+// KindFileAPMAAAKerberosKeytabFile is the kind of [FileAPMAAAKerberosKeytabFile], for a load.
+const KindFileAPMAAAKerberosKeytabFile = "file/apm/aaa/kerberos-keytab-file"
 
 // Kind returns file/apm/aaa/kerberos-keytab-file.
-func (FileAPMAaaKerberosKeytabFile) Kind() string { return KindFileAPMAaaKerberosKeytabFile }
+func (FileAPMAAAKerberosKeytabFile) Kind() string { return KindFileAPMAAAKerberosKeytabFile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o FileAPMAaaKerberosKeytabFile) Ref() Ref[FileAPMAaaKerberosKeytabFile] {
-	return Ref[FileAPMAaaKerberosKeytabFile]{o.NativeKey()}
+func (o FileAPMAAAKerberosKeytabFile) Ref() Ref[FileAPMAAAKerberosKeytabFile] {
+	return Ref[FileAPMAAAKerberosKeytabFile]{o.NativeKey()}
 }
 
-// FileAPMAaaPingAccessPropertiesFiles is an object of the kind file/apm/aaa/ping-access-properties-files.
+// FileAPMAAAPingAccessPropertiesFiles is an object of the kind file/apm/aaa/ping-access-properties-files.
 //
 // file/apm/aaa/ping-access-properties-files.
 //
 // Kind file/apm/aaa/ping-access-properties-files. Access: refer.
-type FileAPMAaaPingAccessPropertiesFiles struct{ node }
+type FileAPMAAAPingAccessPropertiesFiles struct{ node }
 
-// KindFileAPMAaaPingAccessPropertiesFiles is the kind of [FileAPMAaaPingAccessPropertiesFiles], for a load.
-const KindFileAPMAaaPingAccessPropertiesFiles = "file/apm/aaa/ping-access-properties-files"
+// KindFileAPMAAAPingAccessPropertiesFiles is the kind of [FileAPMAAAPingAccessPropertiesFiles], for a load.
+const KindFileAPMAAAPingAccessPropertiesFiles = "file/apm/aaa/ping-access-properties-files"
 
 // Kind returns file/apm/aaa/ping-access-properties-files.
-func (FileAPMAaaPingAccessPropertiesFiles) Kind() string {
-	return KindFileAPMAaaPingAccessPropertiesFiles
+func (FileAPMAAAPingAccessPropertiesFiles) Kind() string {
+	return KindFileAPMAAAPingAccessPropertiesFiles
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o FileAPMAaaPingAccessPropertiesFiles) Ref() Ref[FileAPMAaaPingAccessPropertiesFiles] {
-	return Ref[FileAPMAaaPingAccessPropertiesFiles]{o.NativeKey()}
+func (o FileAPMAAAPingAccessPropertiesFiles) Ref() Ref[FileAPMAAAPingAccessPropertiesFiles] {
+	return Ref[FileAPMAAAPingAccessPropertiesFiles]{o.NativeKey()}
 }
 
-// FileAPMAaaSecuridConfigFiles is an object of the kind file/apm/aaa/securid-config-files.
+// FileAPMAAASecuridConfigFiles is an object of the kind file/apm/aaa/securid-config-files.
 //
 // file/apm/aaa/securid-config-files.
 //
 // Kind file/apm/aaa/securid-config-files. Access: refer.
-type FileAPMAaaSecuridConfigFiles struct{ node }
+type FileAPMAAASecuridConfigFiles struct{ node }
 
-// KindFileAPMAaaSecuridConfigFiles is the kind of [FileAPMAaaSecuridConfigFiles], for a load.
-const KindFileAPMAaaSecuridConfigFiles = "file/apm/aaa/securid-config-files"
+// KindFileAPMAAASecuridConfigFiles is the kind of [FileAPMAAASecuridConfigFiles], for a load.
+const KindFileAPMAAASecuridConfigFiles = "file/apm/aaa/securid-config-files"
 
 // Kind returns file/apm/aaa/securid-config-files.
-func (FileAPMAaaSecuridConfigFiles) Kind() string { return KindFileAPMAaaSecuridConfigFiles }
+func (FileAPMAAASecuridConfigFiles) Kind() string { return KindFileAPMAAASecuridConfigFiles }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o FileAPMAaaSecuridConfigFiles) Ref() Ref[FileAPMAaaSecuridConfigFiles] {
-	return Ref[FileAPMAaaSecuridConfigFiles]{o.NativeKey()}
+func (o FileAPMAAASecuridConfigFiles) Ref() Ref[FileAPMAAASecuridConfigFiles] {
+	return Ref[FileAPMAAASecuridConfigFiles]{o.NativeKey()}
 }
 
 // FileAPMEpsecEpsecFileObject is an object of the kind file/apm/epsec/epsec-file-object.

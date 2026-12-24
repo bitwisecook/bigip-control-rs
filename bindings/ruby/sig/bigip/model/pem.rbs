@@ -250,7 +250,7 @@ module BigIP
       # pem/policy/rules.
       #
       # Kind <tt>pem/policy/rules</tt>. Access: read.
-      class PolicyRules < ::BigIP::Model::KindObject
+      class PolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -309,7 +309,7 @@ module BigIP
       # pem/policy/rules/flow-info-filters.
       #
       # Kind <tt>pem/policy/rules/flow-info-filters</tt>. Access: read.
-      class PolicyRulesFlowInfoFilters < ::BigIP::Model::KindObject
+      class PolicyRuleFlowInfoFilter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 

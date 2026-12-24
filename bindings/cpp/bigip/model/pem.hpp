@@ -32,8 +32,8 @@ class InterceptionEndpoint;
 class Irule;
 class Listener;
 class Policy;
-class PolicyRules;
-class PolicyRulesFlowInfoFilters;
+class PolicyRule;
+class PolicyRuleFlowInfoFilter;
 class ProfileDiameterEndpoint;
 class ProfileRadiusAaa;
 class ProfileSpm;
@@ -388,14 +388,14 @@ class Policy : public ::bigip::model::Object {
  *
  * Kind `pem/policy/rules`. Access: read.
  */
-class PolicyRules : public ::bigip::model::Object {
+class PolicyRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/policy/rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyRules") {}
+    explicit PolicyRule(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyRule") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** dscp-marking-downlink. Default: `64`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -437,15 +437,15 @@ class PolicyRules : public ::bigip::model::Object {
  *
  * Kind `pem/policy/rules/flow-info-filters`. Access: read.
  */
-class PolicyRulesFlowInfoFilters : public ::bigip::model::Object {
+class PolicyRuleFlowInfoFilter : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/policy/rules/flow-info-filters";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyRulesFlowInfoFilters(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyRulesFlowInfoFilters") {}
+    explicit PolicyRuleFlowInfoFilter(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PolicyRuleFlowInfoFilter") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** dscp-code. Default: `64`. @throws bigip::not_loaded_error If the load did not read it. */

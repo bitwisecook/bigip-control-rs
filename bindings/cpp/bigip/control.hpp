@@ -1617,13 +1617,14 @@ public:
         detail::NativeValues values;
         std::vector<const bigip_key *> keys;
         for (const auto &key : options.keys) keys.push_back(key.key_);
-        const bigip_load_options native{options.kind ? values.text(*options.kind) : nullptr,
-                                        keys.data(),
-                                        keys.size(),
-                                        values.texts(options.follow),
-                                        options.follow.size(),
-                                        options.whole,
-                                        options.call ? options.call->native() : nullptr};
+        bigip_load_options native{};
+        native.kind = options.kind ? values.text(*options.kind) : nullptr;
+        native.keys = keys.data();
+        native.key_count = keys.size();
+        native.follow = values.texts(options.follow);
+        native.follow_count = options.follow.size();
+        native.whole = options.whole;
+        native.call = options.call ? options.call->native() : nullptr;
         bigip_view *view = nullptr;
         detail::control_call([&](bigip_error **error) { return bigip_device_load(device_.get(), &native, &view, error); });
         return View(view);

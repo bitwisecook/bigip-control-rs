@@ -326,7 +326,7 @@ issued by a private CA. From `bindings/go/examples`, run
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
 `bindings/go/examples`, run `go run ./adaptor/pool-members /Common/backend` with the
 full path of your pool. `LTMPool.Members` gives the members, and
-`LTMPoolMembers.Endpoint` gives the address and the port of one. If the driver cannot
+`LTMPoolMember.Endpoint` gives the address and the port of one. If the driver cannot
 resolve the address of a member, `Endpoint` returns an error.
 
 Use `--with-monitor` to print the monitor policy and the revision of the same

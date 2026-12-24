@@ -689,8 +689,8 @@ public final class Virtual extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, VirtualPolicies> policies() {
-        return readParts(VirtualPolicies.KIND, VirtualPolicies::new);
+    public Map<String, VirtualPolicy> policies() {
+        return readParts(VirtualPolicy.KIND, VirtualPolicy::new);
     }
 
     /**
@@ -699,8 +699,8 @@ public final class Virtual extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, VirtualProfiles> profiles() {
-        return readParts(VirtualProfiles.KIND, VirtualProfiles::new);
+    public Map<String, VirtualProfile> profiles() {
+        return readParts(VirtualProfile.KIND, VirtualProfile::new);
     }
 
     /**

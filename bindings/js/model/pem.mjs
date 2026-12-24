@@ -29,8 +29,8 @@ export const {
   Listener,
   Pem,
   Policy,
-  PolicyRules,
-  PolicyRulesFlowInfoFilters,
+  PolicyRule,
+  PolicyRuleFlowInfoFilter,
   ProfileDiameterEndpoint,
   ProfileRadiusAaa,
   ProfileSpm,
@@ -127,7 +127,7 @@ export const {
     ["transactional", "transactional", "text"],
     ["rules", "rules", "structure"],
   ]],
-  ["PolicyRules", "pem/policy/rules", "read", [
+  ["PolicyRule", "pem/policy/rules", "read", [
     ["appService", "app-service", "text"],
     ["dscpMarkingDownlink", "dscp-marking-downlink", "text"],
     ["dscpMarkingUplink", "dscp-marking-uplink", "text"],
@@ -146,7 +146,7 @@ export const {
     ["tcpOptimizationUplink", "tcp-optimization-uplink", "text"],
     ["flowInfoFilters", "flow-info-filters", "structure"],
   ]],
-  ["PolicyRulesFlowInfoFilters", "pem/policy/rules/flow-info-filters", "read", [
+  ["PolicyRuleFlowInfoFilter", "pem/policy/rules/flow-info-filters", "read", [
     ["appService", "app-service", "text"],
     ["dscpCode", "dscp-code", "text"],
     ["dstIpAddr", "dst-ip-addr", "text"],

@@ -96,13 +96,13 @@ func (o GTMDistributedApp) Description() (string, error) { return text(o.node, "
 // TmPartition returns tm-partition. tm-partition.
 func (o GTMDistributedApp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// PersistCidrIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
-func (o GTMDistributedApp) PersistCidrIpv4() (int64, error) {
+// PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
+func (o GTMDistributedApp) PersistCIDRIpv4() (int64, error) {
 	return integer(o.node, "persist-cidr-ipv4")
 }
 
-// PersistCidrIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
-func (o GTMDistributedApp) PersistCidrIpv6() (int64, error) {
+// PersistCIDRIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
+func (o GTMDistributedApp) PersistCIDRIpv6() (int64, error) {
 	return integer(o.node, "persist-cidr-ipv6")
 }
 
@@ -193,13 +193,13 @@ func (o GTMGlobalSettingsGeneral) SendWildcardRrs() (string, error) {
 	return text(o.node, "send-wildcard-rrs")
 }
 
-// StaticPersistCidrIpv4 returns static-persist-cidr-ipv4. static-persist-cidr-ipv4. Default: 32.
-func (o GTMGlobalSettingsGeneral) StaticPersistCidrIpv4() (int64, error) {
+// StaticPersistCIDRIpv4 returns static-persist-cidr-ipv4. static-persist-cidr-ipv4. Default: 32.
+func (o GTMGlobalSettingsGeneral) StaticPersistCIDRIpv4() (int64, error) {
 	return integer(o.node, "static-persist-cidr-ipv4")
 }
 
-// StaticPersistCidrIpv6 returns static-persist-cidr-ipv6. static-persist-cidr-ipv6. Default: 128.
-func (o GTMGlobalSettingsGeneral) StaticPersistCidrIpv6() (int64, error) {
+// StaticPersistCIDRIpv6 returns static-persist-cidr-ipv6. static-persist-cidr-ipv6. Default: 128.
+func (o GTMGlobalSettingsGeneral) StaticPersistCIDRIpv6() (int64, error) {
 	return integer(o.node, "static-persist-cidr-ipv6")
 }
 
@@ -301,8 +301,8 @@ func (o GTMGlobalSettingsLoadBalancing) QosFactorPacketRate() (int64, error) {
 	return integer(o.node, "qos-factor-packet-rate")
 }
 
-// QosFactorRtt returns qos-factor-rtt. qos-factor-rtt. Default: 10000.
-func (o GTMGlobalSettingsLoadBalancing) QosFactorRtt() (int64, error) {
+// QosFactorRTT returns qos-factor-rtt. qos-factor-rtt. Default: 10000.
+func (o GTMGlobalSettingsLoadBalancing) QosFactorRTT() (int64, error) {
 	return integer(o.node, "qos-factor-rtt")
 }
 
@@ -660,22 +660,22 @@ func (o GTMListenerDohProxy) Ref() Ref[GTMListenerDohProxy] {
 	return Ref[GTMListenerDohProxy]{o.NativeKey()}
 }
 
-// GTMListenerDohProxyProfiles is an object of the kind gtm/listener-doh-proxy/profiles.
+// GTMListenerDohProxyProfile is an object of the kind gtm/listener-doh-proxy/profiles.
 //
 // gtm/listener-doh-proxy/profiles.
 //
 // Kind gtm/listener-doh-proxy/profiles. Access: refer.
-type GTMListenerDohProxyProfiles struct{ node }
+type GTMListenerDohProxyProfile struct{ node }
 
-// KindGTMListenerDohProxyProfiles is the kind of [GTMListenerDohProxyProfiles], for a load.
-const KindGTMListenerDohProxyProfiles = "gtm/listener-doh-proxy/profiles"
+// KindGTMListenerDohProxyProfile is the kind of [GTMListenerDohProxyProfile], for a load.
+const KindGTMListenerDohProxyProfile = "gtm/listener-doh-proxy/profiles"
 
 // Kind returns gtm/listener-doh-proxy/profiles.
-func (GTMListenerDohProxyProfiles) Kind() string { return KindGTMListenerDohProxyProfiles }
+func (GTMListenerDohProxyProfile) Kind() string { return KindGTMListenerDohProxyProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMListenerDohProxyProfiles) Ref() Ref[GTMListenerDohProxyProfiles] {
-	return Ref[GTMListenerDohProxyProfiles]{o.NativeKey()}
+func (o GTMListenerDohProxyProfile) Ref() Ref[GTMListenerDohProxyProfile] {
+	return Ref[GTMListenerDohProxyProfile]{o.NativeKey()}
 }
 
 // GTMListenerDohServer is an object of the kind gtm/listener-doh-server.
@@ -696,44 +696,44 @@ func (o GTMListenerDohServer) Ref() Ref[GTMListenerDohServer] {
 	return Ref[GTMListenerDohServer]{o.NativeKey()}
 }
 
-// GTMListenerDohServerProfiles is an object of the kind gtm/listener-doh-server/profiles.
+// GTMListenerDohServerProfile is an object of the kind gtm/listener-doh-server/profiles.
 //
 // gtm/listener-doh-server/profiles.
 //
 // Kind gtm/listener-doh-server/profiles. Access: refer.
-type GTMListenerDohServerProfiles struct{ node }
+type GTMListenerDohServerProfile struct{ node }
 
-// KindGTMListenerDohServerProfiles is the kind of [GTMListenerDohServerProfiles], for a load.
-const KindGTMListenerDohServerProfiles = "gtm/listener-doh-server/profiles"
+// KindGTMListenerDohServerProfile is the kind of [GTMListenerDohServerProfile], for a load.
+const KindGTMListenerDohServerProfile = "gtm/listener-doh-server/profiles"
 
 // Kind returns gtm/listener-doh-server/profiles.
-func (GTMListenerDohServerProfiles) Kind() string { return KindGTMListenerDohServerProfiles }
+func (GTMListenerDohServerProfile) Kind() string { return KindGTMListenerDohServerProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMListenerDohServerProfiles) Ref() Ref[GTMListenerDohServerProfiles] {
-	return Ref[GTMListenerDohServerProfiles]{o.NativeKey()}
+func (o GTMListenerDohServerProfile) Ref() Ref[GTMListenerDohServerProfile] {
+	return Ref[GTMListenerDohServerProfile]{o.NativeKey()}
 }
 
-// GTMListenerProfiles is an object of the kind gtm/listener/profiles.
+// GTMListenerProfile is an object of the kind gtm/listener/profiles.
 //
 // gtm/listener/profiles.
 //
 // Kind gtm/listener/profiles. Access: read.
-type GTMListenerProfiles struct{ node }
+type GTMListenerProfile struct{ node }
 
-// KindGTMListenerProfiles is the kind of [GTMListenerProfiles], for a load.
-const KindGTMListenerProfiles = "gtm/listener/profiles"
+// KindGTMListenerProfile is the kind of [GTMListenerProfile], for a load.
+const KindGTMListenerProfile = "gtm/listener/profiles"
 
 // Kind returns gtm/listener/profiles.
-func (GTMListenerProfiles) Kind() string { return KindGTMListenerProfiles }
+func (GTMListenerProfile) Kind() string { return KindGTMListenerProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMListenerProfiles) Ref() Ref[GTMListenerProfiles] {
-	return Ref[GTMListenerProfiles]{o.NativeKey()}
+func (o GTMListenerProfile) Ref() Ref[GTMListenerProfile] {
+	return Ref[GTMListenerProfile]{o.NativeKey()}
 }
 
 // Context returns context. context. Default: all.
-func (o GTMListenerProfiles) Context() (string, error) { return text(o.node, "context") }
+func (o GTMListenerProfile) Context() (string, error) { return text(o.node, "context") }
 
 // GTMMonitorBigip is an object of the kind gtm/monitor/bigip.
 //
@@ -946,125 +946,125 @@ func (o GTMMonitorFirepass) Timeout() (int64, error) { return integer(o.node, "t
 // Username returns username. username.
 func (o GTMMonitorFirepass) Username() (string, error) { return text(o.node, "username") }
 
-// GTMMonitorFtp is an object of the kind gtm/monitor/ftp.
+// GTMMonitorFTP is an object of the kind gtm/monitor/ftp.
 //
 // gtm/monitor/ftp.
 //
 // Kind gtm/monitor/ftp. Access: read.
-type GTMMonitorFtp struct{ node }
+type GTMMonitorFTP struct{ node }
 
-// KindGTMMonitorFtp is the kind of [GTMMonitorFtp], for a load.
-const KindGTMMonitorFtp = "gtm/monitor/ftp"
+// KindGTMMonitorFTP is the kind of [GTMMonitorFTP], for a load.
+const KindGTMMonitorFTP = "gtm/monitor/ftp"
 
 // Kind returns gtm/monitor/ftp.
-func (GTMMonitorFtp) Kind() string { return KindGTMMonitorFtp }
+func (GTMMonitorFTP) Kind() string { return KindGTMMonitorFTP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMMonitorFtp) Ref() Ref[GTMMonitorFtp] { return Ref[GTMMonitorFtp]{o.NativeKey()} }
+func (o GTMMonitorFTP) Ref() Ref[GTMMonitorFTP] { return Ref[GTMMonitorFTP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o GTMMonitorFtp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMMonitorFTP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Debug returns debug. debug.
-func (o GTMMonitorFtp) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorFTP) Debug() (string, error) { return text(o.node, "debug") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorFtp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o GTMMonitorFTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o GTMMonitorFtp) Description() (string, error) { return text(o.node, "description") }
+func (o GTMMonitorFTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorFtp) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorFTP) Destination() (string, error) { return text(o.node, "destination") }
 
 // Filename returns filename. filename.
-func (o GTMMonitorFtp) Filename() (string, error) { return text(o.node, "filename") }
+func (o GTMMonitorFTP) Filename() (string, error) { return text(o.node, "filename") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorFtp) IgnoreDownResponse() (string, error) {
+func (o GTMMonitorFTP) IgnoreDownResponse() (string, error) {
 	return text(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
-func (o GTMMonitorFtp) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o GTMMonitorFTP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // Mode returns mode. mode.
-func (o GTMMonitorFtp) Mode() (string, error) { return text(o.node, "mode") }
+func (o GTMMonitorFTP) Mode() (string, error) { return text(o.node, "mode") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorFtp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMMonitorFTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o GTMMonitorFtp) Password() (string, error) { return text(o.node, "password") }
+func (o GTMMonitorFTP) Password() (string, error) { return text(o.node, "password") }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
-func (o GTMMonitorFtp) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
+func (o GTMMonitorFTP) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
 
 // Timeout returns timeout. timeout.
-func (o GTMMonitorFtp) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o GTMMonitorFTP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Username returns username. username.
-func (o GTMMonitorFtp) Username() (string, error) { return text(o.node, "username") }
+func (o GTMMonitorFTP) Username() (string, error) { return text(o.node, "username") }
 
-// GTMMonitorGatewayIcmp is an object of the kind gtm/monitor/gateway-icmp.
+// GTMMonitorGatewayICMP is an object of the kind gtm/monitor/gateway-icmp.
 //
 // gtm/monitor/gateway-icmp.
 //
 // Kind gtm/monitor/gateway-icmp. Access: read.
-type GTMMonitorGatewayIcmp struct{ node }
+type GTMMonitorGatewayICMP struct{ node }
 
-// KindGTMMonitorGatewayIcmp is the kind of [GTMMonitorGatewayIcmp], for a load.
-const KindGTMMonitorGatewayIcmp = "gtm/monitor/gateway-icmp"
+// KindGTMMonitorGatewayICMP is the kind of [GTMMonitorGatewayICMP], for a load.
+const KindGTMMonitorGatewayICMP = "gtm/monitor/gateway-icmp"
 
 // Kind returns gtm/monitor/gateway-icmp.
-func (GTMMonitorGatewayIcmp) Kind() string { return KindGTMMonitorGatewayIcmp }
+func (GTMMonitorGatewayICMP) Kind() string { return KindGTMMonitorGatewayICMP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMMonitorGatewayIcmp) Ref() Ref[GTMMonitorGatewayIcmp] {
-	return Ref[GTMMonitorGatewayIcmp]{o.NativeKey()}
+func (o GTMMonitorGatewayICMP) Ref() Ref[GTMMonitorGatewayICMP] {
+	return Ref[GTMMonitorGatewayICMP]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o GTMMonitorGatewayIcmp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMMonitorGatewayICMP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorGatewayIcmp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o GTMMonitorGatewayICMP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o GTMMonitorGatewayIcmp) Description() (string, error) { return text(o.node, "description") }
+func (o GTMMonitorGatewayICMP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorGatewayIcmp) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorGatewayICMP) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorGatewayIcmp) IgnoreDownResponse() (string, error) {
+func (o GTMMonitorGatewayICMP) IgnoreDownResponse() (string, error) {
 	return text(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
-func (o GTMMonitorGatewayIcmp) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o GTMMonitorGatewayICMP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorGatewayIcmp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMMonitorGatewayICMP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // ProbeAttempts returns probe-attempts. probe-attempts.
-func (o GTMMonitorGatewayIcmp) ProbeAttempts() (int64, error) {
+func (o GTMMonitorGatewayICMP) ProbeAttempts() (int64, error) {
 	return integer(o.node, "probe-attempts")
 }
 
 // ProbeInterval returns probe-interval. probe-interval.
-func (o GTMMonitorGatewayIcmp) ProbeInterval() (int64, error) {
+func (o GTMMonitorGatewayICMP) ProbeInterval() (int64, error) {
 	return integer(o.node, "probe-interval")
 }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
-func (o GTMMonitorGatewayIcmp) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
+func (o GTMMonitorGatewayICMP) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
 
 // Timeout returns timeout. timeout.
-func (o GTMMonitorGatewayIcmp) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o GTMMonitorGatewayICMP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Transparent returns transparent. transparent.
-func (o GTMMonitorGatewayIcmp) Transparent() (string, error) { return text(o.node, "transparent") }
+func (o GTMMonitorGatewayICMP) Transparent() (string, error) { return text(o.node, "transparent") }
 
 // GTMMonitorGtp is an object of the kind gtm/monitor/gtp.
 //
@@ -1258,133 +1258,133 @@ func (o GTMMonitorHTTPS) Transparent() (string, error) { return text(o.node, "tr
 // Username returns username. username.
 func (o GTMMonitorHTTPS) Username() (string, error) { return text(o.node, "username") }
 
-// GTMMonitorImap is an object of the kind gtm/monitor/imap.
+// GTMMonitorIMAP is an object of the kind gtm/monitor/imap.
 //
 // gtm/monitor/imap.
 //
 // Kind gtm/monitor/imap. Access: read.
-type GTMMonitorImap struct{ node }
+type GTMMonitorIMAP struct{ node }
 
-// KindGTMMonitorImap is the kind of [GTMMonitorImap], for a load.
-const KindGTMMonitorImap = "gtm/monitor/imap"
+// KindGTMMonitorIMAP is the kind of [GTMMonitorIMAP], for a load.
+const KindGTMMonitorIMAP = "gtm/monitor/imap"
 
 // Kind returns gtm/monitor/imap.
-func (GTMMonitorImap) Kind() string { return KindGTMMonitorImap }
+func (GTMMonitorIMAP) Kind() string { return KindGTMMonitorIMAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMMonitorImap) Ref() Ref[GTMMonitorImap] { return Ref[GTMMonitorImap]{o.NativeKey()} }
+func (o GTMMonitorIMAP) Ref() Ref[GTMMonitorIMAP] { return Ref[GTMMonitorIMAP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o GTMMonitorImap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMMonitorIMAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Debug returns debug. debug.
-func (o GTMMonitorImap) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorIMAP) Debug() (string, error) { return text(o.node, "debug") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorImap) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o GTMMonitorIMAP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o GTMMonitorImap) Description() (string, error) { return text(o.node, "description") }
+func (o GTMMonitorIMAP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorImap) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorIMAP) Destination() (string, error) { return text(o.node, "destination") }
 
 // Folder returns folder. folder.
-func (o GTMMonitorImap) Folder() (string, error) { return text(o.node, "folder") }
+func (o GTMMonitorIMAP) Folder() (string, error) { return text(o.node, "folder") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorImap) IgnoreDownResponse() (string, error) {
+func (o GTMMonitorIMAP) IgnoreDownResponse() (string, error) {
 	return text(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
-func (o GTMMonitorImap) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o GTMMonitorIMAP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorImap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMMonitorIMAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o GTMMonitorImap) Password() (string, error) { return text(o.node, "password") }
+func (o GTMMonitorIMAP) Password() (string, error) { return text(o.node, "password") }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
-func (o GTMMonitorImap) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
+func (o GTMMonitorIMAP) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
 
 // Timeout returns timeout. timeout.
-func (o GTMMonitorImap) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o GTMMonitorIMAP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Username returns username. username.
-func (o GTMMonitorImap) Username() (string, error) { return text(o.node, "username") }
+func (o GTMMonitorIMAP) Username() (string, error) { return text(o.node, "username") }
 
-// GTMMonitorLdap is an object of the kind gtm/monitor/ldap.
+// GTMMonitorLDAP is an object of the kind gtm/monitor/ldap.
 //
 // gtm/monitor/ldap.
 //
 // Kind gtm/monitor/ldap. Access: read.
-type GTMMonitorLdap struct{ node }
+type GTMMonitorLDAP struct{ node }
 
-// KindGTMMonitorLdap is the kind of [GTMMonitorLdap], for a load.
-const KindGTMMonitorLdap = "gtm/monitor/ldap"
+// KindGTMMonitorLDAP is the kind of [GTMMonitorLDAP], for a load.
+const KindGTMMonitorLDAP = "gtm/monitor/ldap"
 
 // Kind returns gtm/monitor/ldap.
-func (GTMMonitorLdap) Kind() string { return KindGTMMonitorLdap }
+func (GTMMonitorLDAP) Kind() string { return KindGTMMonitorLDAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMMonitorLdap) Ref() Ref[GTMMonitorLdap] { return Ref[GTMMonitorLdap]{o.NativeKey()} }
+func (o GTMMonitorLDAP) Ref() Ref[GTMMonitorLDAP] { return Ref[GTMMonitorLDAP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o GTMMonitorLdap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMMonitorLDAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Base returns base. base.
-func (o GTMMonitorLdap) Base() (string, error) { return text(o.node, "base") }
+func (o GTMMonitorLDAP) Base() (string, error) { return text(o.node, "base") }
 
 // ChaseReferrals returns chase-referrals. chase-referrals.
-func (o GTMMonitorLdap) ChaseReferrals() (string, error) { return text(o.node, "chase-referrals") }
+func (o GTMMonitorLDAP) ChaseReferrals() (string, error) { return text(o.node, "chase-referrals") }
 
 // Debug returns debug. debug.
-func (o GTMMonitorLdap) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorLDAP) Debug() (string, error) { return text(o.node, "debug") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorLdap) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o GTMMonitorLDAP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o GTMMonitorLdap) Description() (string, error) { return text(o.node, "description") }
+func (o GTMMonitorLDAP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorLdap) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorLDAP) Destination() (string, error) { return text(o.node, "destination") }
 
 // Filter returns filter. filter.
-func (o GTMMonitorLdap) Filter() (string, error) { return text(o.node, "filter") }
+func (o GTMMonitorLDAP) Filter() (string, error) { return text(o.node, "filter") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorLdap) IgnoreDownResponse() (string, error) {
+func (o GTMMonitorLDAP) IgnoreDownResponse() (string, error) {
 	return text(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
-func (o GTMMonitorLdap) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o GTMMonitorLDAP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // MandatoryAttributes returns mandatory-attributes. mandatory-attributes.
-func (o GTMMonitorLdap) MandatoryAttributes() (string, error) {
+func (o GTMMonitorLDAP) MandatoryAttributes() (string, error) {
 	return text(o.node, "mandatory-attributes")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorLdap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMMonitorLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o GTMMonitorLdap) Password() (string, error) { return text(o.node, "password") }
+func (o GTMMonitorLDAP) Password() (string, error) { return text(o.node, "password") }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
-func (o GTMMonitorLdap) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
+func (o GTMMonitorLDAP) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
 
 // Security returns security. security.
-func (o GTMMonitorLdap) Security() (string, error) { return text(o.node, "security") }
+func (o GTMMonitorLDAP) Security() (string, error) { return text(o.node, "security") }
 
 // Timeout returns timeout. timeout.
-func (o GTMMonitorLdap) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o GTMMonitorLDAP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Username returns username. username.
-func (o GTMMonitorLdap) Username() (string, error) { return text(o.node, "username") }
+func (o GTMMonitorLDAP) Username() (string, error) { return text(o.node, "username") }
 
 // GTMMonitorMssql is an object of the kind gtm/monitor/mssql.
 //
@@ -1530,62 +1530,62 @@ func (o GTMMonitorMysql) Timeout() (int64, error) { return integer(o.node, "time
 // Username returns username. username.
 func (o GTMMonitorMysql) Username() (string, error) { return text(o.node, "username") }
 
-// GTMMonitorNntp is an object of the kind gtm/monitor/nntp.
+// GTMMonitorNNTP is an object of the kind gtm/monitor/nntp.
 //
 // gtm/monitor/nntp.
 //
 // Kind gtm/monitor/nntp. Access: read.
-type GTMMonitorNntp struct{ node }
+type GTMMonitorNNTP struct{ node }
 
-// KindGTMMonitorNntp is the kind of [GTMMonitorNntp], for a load.
-const KindGTMMonitorNntp = "gtm/monitor/nntp"
+// KindGTMMonitorNNTP is the kind of [GTMMonitorNNTP], for a load.
+const KindGTMMonitorNNTP = "gtm/monitor/nntp"
 
 // Kind returns gtm/monitor/nntp.
-func (GTMMonitorNntp) Kind() string { return KindGTMMonitorNntp }
+func (GTMMonitorNNTP) Kind() string { return KindGTMMonitorNNTP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMMonitorNntp) Ref() Ref[GTMMonitorNntp] { return Ref[GTMMonitorNntp]{o.NativeKey()} }
+func (o GTMMonitorNNTP) Ref() Ref[GTMMonitorNNTP] { return Ref[GTMMonitorNNTP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o GTMMonitorNntp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMMonitorNNTP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Debug returns debug. debug.
-func (o GTMMonitorNntp) Debug() (string, error) { return text(o.node, "debug") }
+func (o GTMMonitorNNTP) Debug() (string, error) { return text(o.node, "debug") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorNntp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o GTMMonitorNNTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o GTMMonitorNntp) Description() (string, error) { return text(o.node, "description") }
+func (o GTMMonitorNNTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorNntp) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorNNTP) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorNntp) IgnoreDownResponse() (string, error) {
+func (o GTMMonitorNNTP) IgnoreDownResponse() (string, error) {
 	return text(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
-func (o GTMMonitorNntp) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o GTMMonitorNNTP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // Newsgroup returns newsgroup. newsgroup.
-func (o GTMMonitorNntp) Newsgroup() (string, error) { return text(o.node, "newsgroup") }
+func (o GTMMonitorNNTP) Newsgroup() (string, error) { return text(o.node, "newsgroup") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorNntp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMMonitorNNTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o GTMMonitorNntp) Password() (string, error) { return text(o.node, "password") }
+func (o GTMMonitorNNTP) Password() (string, error) { return text(o.node, "password") }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
-func (o GTMMonitorNntp) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
+func (o GTMMonitorNNTP) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
 
 // Timeout returns timeout. timeout.
-func (o GTMMonitorNntp) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o GTMMonitorNNTP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Username returns username. username.
-func (o GTMMonitorNntp) Username() (string, error) { return text(o.node, "username") }
+func (o GTMMonitorNNTP) Username() (string, error) { return text(o.node, "username") }
 
 // GTMMonitorNone is an object of the kind gtm/monitor/none.
 //
@@ -2664,74 +2664,74 @@ func (o GTMMonitorWap) SessionID() (string, error) { return text(o.node, "sessio
 // Timeout returns timeout. timeout.
 func (o GTMMonitorWap) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
-// GTMMonitorWmi is an object of the kind gtm/monitor/wmi.
+// GTMMonitorWMI is an object of the kind gtm/monitor/wmi.
 //
 // gtm/monitor/wmi.
 //
 // Kind gtm/monitor/wmi. Access: read.
-type GTMMonitorWmi struct{ node }
+type GTMMonitorWMI struct{ node }
 
-// KindGTMMonitorWmi is the kind of [GTMMonitorWmi], for a load.
-const KindGTMMonitorWmi = "gtm/monitor/wmi"
+// KindGTMMonitorWMI is the kind of [GTMMonitorWMI], for a load.
+const KindGTMMonitorWMI = "gtm/monitor/wmi"
 
 // Kind returns gtm/monitor/wmi.
-func (GTMMonitorWmi) Kind() string { return KindGTMMonitorWmi }
+func (GTMMonitorWMI) Kind() string { return KindGTMMonitorWMI }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMMonitorWmi) Ref() Ref[GTMMonitorWmi] { return Ref[GTMMonitorWmi]{o.NativeKey()} }
+func (o GTMMonitorWMI) Ref() Ref[GTMMonitorWMI] { return Ref[GTMMonitorWMI]{o.NativeKey()} }
 
 // Agent returns agent. agent.
-func (o GTMMonitorWmi) Agent() (string, error) { return text(o.node, "agent") }
+func (o GTMMonitorWMI) Agent() (string, error) { return text(o.node, "agent") }
 
 // AppService returns app-service. app-service.
-func (o GTMMonitorWmi) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMMonitorWMI) AppService() (string, error) { return text(o.node, "app-service") }
 
 // TmCommand returns tm-command. tm-command.
-func (o GTMMonitorWmi) TmCommand() (string, error) { return text(o.node, "tm-command") }
+func (o GTMMonitorWMI) TmCommand() (string, error) { return text(o.node, "tm-command") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o GTMMonitorWmi) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o GTMMonitorWMI) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o GTMMonitorWmi) Description() (string, error) { return text(o.node, "description") }
+func (o GTMMonitorWMI) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorWmi) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorWMI) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorWmi) IgnoreDownResponse() (string, error) {
+func (o GTMMonitorWMI) IgnoreDownResponse() (string, error) {
 	return text(o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
-func (o GTMMonitorWmi) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o GTMMonitorWMI) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // Method returns method. method.
-func (o GTMMonitorWmi) Method() (string, error) { return text(o.node, "method") }
+func (o GTMMonitorWMI) Method() (string, error) { return text(o.node, "method") }
 
 // Metrics returns metrics. metrics.
-func (o GTMMonitorWmi) Metrics() (string, error) { return text(o.node, "metrics") }
+func (o GTMMonitorWMI) Metrics() (string, error) { return text(o.node, "metrics") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMMonitorWmi) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMMonitorWMI) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o GTMMonitorWmi) Password() (string, error) { return text(o.node, "password") }
+func (o GTMMonitorWMI) Password() (string, error) { return text(o.node, "password") }
 
 // Post returns post. post.
-func (o GTMMonitorWmi) Post() (string, error) { return text(o.node, "post") }
+func (o GTMMonitorWMI) Post() (string, error) { return text(o.node, "post") }
 
 // ProbeTimeout returns probe-timeout. probe-timeout.
-func (o GTMMonitorWmi) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
+func (o GTMMonitorWMI) ProbeTimeout() (int64, error) { return integer(o.node, "probe-timeout") }
 
 // Timeout returns timeout. timeout.
-func (o GTMMonitorWmi) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o GTMMonitorWMI) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // URL returns url. url.
-func (o GTMMonitorWmi) URL() (string, error) { return text(o.node, "url") }
+func (o GTMMonitorWMI) URL() (string, error) { return text(o.node, "url") }
 
 // Username returns username. username.
-func (o GTMMonitorWmi) Username() (string, error) { return text(o.node, "username") }
+func (o GTMMonitorWMI) Username() (string, error) { return text(o.node, "username") }
 
 // GTMPath is an object of the kind gtm/path.
 //
@@ -2875,8 +2875,8 @@ func (o GTMPoolA) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
 // QosPacketRate returns qos-packet-rate. qos-packet-rate. Default: 1.
 func (o GTMPoolA) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
 
-// QosRtt returns qos-rtt. qos-rtt. Default: 50.
-func (o GTMPoolA) QosRtt() (int64, error) { return integer(o.node, "qos-rtt") }
+// QosRTT returns qos-rtt. qos-rtt. Default: 50.
+func (o GTMPoolA) QosRTT() (int64, error) { return integer(o.node, "qos-rtt") }
 
 // QosTopology returns qos-topology. qos-topology. Default: 0.
 func (o GTMPoolA) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
@@ -2899,318 +2899,316 @@ func (o GTMPoolA) VerifyMemberAvailability() (string, error) {
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolA) Members() (Parts[GTMPoolAMembers], error) {
-	return partsOf[GTMPoolAMembers](o.node, "members")
+func (o GTMPoolA) Members() (Parts[GTMPoolAMember], error) {
+	return partsOf[GTMPoolAMember](o.node, "members")
 }
 
-// GTMPoolAMembers is an object of the kind gtm/pool/a/members.
+// GTMPoolAMember is an object of the kind gtm/pool/a/members.
 //
 // gtm/pool/a/members.
 //
 // Kind gtm/pool/a/members. Access: read.
-type GTMPoolAMembers struct{ node }
+type GTMPoolAMember struct{ node }
 
-// KindGTMPoolAMembers is the kind of [GTMPoolAMembers], for a load.
-const KindGTMPoolAMembers = "gtm/pool/a/members"
+// KindGTMPoolAMember is the kind of [GTMPoolAMember], for a load.
+const KindGTMPoolAMember = "gtm/pool/a/members"
 
 // Kind returns gtm/pool/a/members.
-func (GTMPoolAMembers) Kind() string { return KindGTMPoolAMembers }
+func (GTMPoolAMember) Kind() string { return KindGTMPoolAMember }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolAMembers) Ref() Ref[GTMPoolAMembers] { return Ref[GTMPoolAMembers]{o.NativeKey()} }
+func (o GTMPoolAMember) Ref() Ref[GTMPoolAMember] { return Ref[GTMPoolAMember]{o.NativeKey()} }
 
 // MemberOrder returns member-order. member-order.
-func (o GTMPoolAMembers) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
+func (o GTMPoolAMember) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
 
 // Ratio returns ratio. ratio. Default: 1.
-func (o GTMPoolAMembers) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMPoolAMember) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolAMembers) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolAMember) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // Description returns description. description.
-func (o GTMPoolAMembers) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolAMember) Description() (string, error) { return text(o.node, "description") }
 
 // Monitor returns monitor. monitor. Default: default.
-func (o GTMPoolAMembers) Monitor() (string, error) { return text(o.node, "monitor") }
+func (o GTMPoolAMember) Monitor() (string, error) { return text(o.node, "monitor") }
 
-// GTMPoolAaaa is an object of the kind gtm/pool/aaaa.
+// GTMPoolAAAA is an object of the kind gtm/pool/aaaa.
 //
 // gtm/pool/aaaa.
 //
 // Kind gtm/pool/aaaa. Access: read.
-type GTMPoolAaaa struct{ node }
+type GTMPoolAAAA struct{ node }
 
-// KindGTMPoolAaaa is the kind of [GTMPoolAaaa], for a load.
-const KindGTMPoolAaaa = "gtm/pool/aaaa"
+// KindGTMPoolAAAA is the kind of [GTMPoolAAAA], for a load.
+const KindGTMPoolAAAA = "gtm/pool/aaaa"
 
 // Kind returns gtm/pool/aaaa.
-func (GTMPoolAaaa) Kind() string { return KindGTMPoolAaaa }
+func (GTMPoolAAAA) Kind() string { return KindGTMPoolAAAA }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolAaaa) Ref() Ref[GTMPoolAaaa] { return Ref[GTMPoolAaaa]{o.NativeKey()} }
+func (o GTMPoolAAAA) Ref() Ref[GTMPoolAAAA] { return Ref[GTMPoolAAAA]{o.NativeKey()} }
 
 // AlternateMode returns alternate-mode. alternate-mode. Default: round-robin.
-func (o GTMPoolAaaa) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
+func (o GTMPoolAAAA) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
 
 // AppService returns app-service. app-service.
-func (o GTMPoolAaaa) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMPoolAAAA) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMPoolAaaa) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolAAAA) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMPoolAaaa) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMPoolAAAA) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // DynamicRatio returns dynamic-ratio. dynamic-ratio. Default: disabled.
-func (o GTMPoolAaaa) DynamicRatio() (string, error) { return text(o.node, "dynamic-ratio") }
+func (o GTMPoolAAAA) DynamicRatio() (string, error) { return text(o.node, "dynamic-ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolAaaa) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolAAAA) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FallbackIP returns fallback-ip. fallback-ip. Default: any.
-func (o GTMPoolAaaa) FallbackIP() (string, error) { return text(o.node, "fallback-ip") }
+func (o GTMPoolAAAA) FallbackIP() (string, error) { return text(o.node, "fallback-ip") }
 
 // FallbackMode returns fallback-mode. fallback-mode. Default: return-to-dns.
-func (o GTMPoolAaaa) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
+func (o GTMPoolAAAA) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
 
 // LimitMaxBps returns limit-max-bps. limit-max-bps.
-func (o GTMPoolAaaa) LimitMaxBps() (int64, error) { return integer(o.node, "limit-max-bps") }
+func (o GTMPoolAAAA) LimitMaxBps() (int64, error) { return integer(o.node, "limit-max-bps") }
 
 // LimitMaxBpsStatus returns limit-max-bps-status. limit-max-bps-status. Default: disabled.
-func (o GTMPoolAaaa) LimitMaxBpsStatus() (string, error) { return text(o.node, "limit-max-bps-status") }
+func (o GTMPoolAAAA) LimitMaxBpsStatus() (string, error) { return text(o.node, "limit-max-bps-status") }
 
 // LimitMaxConnections returns limit-max-connections. limit-max-connections.
-func (o GTMPoolAaaa) LimitMaxConnections() (int64, error) {
+func (o GTMPoolAAAA) LimitMaxConnections() (int64, error) {
 	return integer(o.node, "limit-max-connections")
 }
 
 // LimitMaxConnectionsStatus returns limit-max-connections-status. limit-max-connections-status. Default: disabled.
-func (o GTMPoolAaaa) LimitMaxConnectionsStatus() (string, error) {
+func (o GTMPoolAAAA) LimitMaxConnectionsStatus() (string, error) {
 	return text(o.node, "limit-max-connections-status")
 }
 
 // LimitMaxPps returns limit-max-pps. limit-max-pps.
-func (o GTMPoolAaaa) LimitMaxPps() (int64, error) { return integer(o.node, "limit-max-pps") }
+func (o GTMPoolAAAA) LimitMaxPps() (int64, error) { return integer(o.node, "limit-max-pps") }
 
 // LimitMaxPpsStatus returns limit-max-pps-status. limit-max-pps-status. Default: disabled.
-func (o GTMPoolAaaa) LimitMaxPpsStatus() (string, error) { return text(o.node, "limit-max-pps-status") }
+func (o GTMPoolAAAA) LimitMaxPpsStatus() (string, error) { return text(o.node, "limit-max-pps-status") }
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: round-robin.
-func (o GTMPoolAaaa) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
+func (o GTMPoolAAAA) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
 
 // ManualResume returns manual-resume. manual-resume. Default: disabled.
-func (o GTMPoolAaaa) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o GTMPoolAAAA) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // MaxAnswersReturned returns max-answers-returned. max-answers-returned. Default: 1.
-func (o GTMPoolAaaa) MaxAnswersReturned() (int64, error) {
+func (o GTMPoolAAAA) MaxAnswersReturned() (int64, error) {
 	return integer(o.node, "max-answers-returned")
 }
 
 // Monitor returns monitor. monitor.
-func (o GTMPoolAaaa) Monitor() (string, error) { return text(o.node, "monitor") }
+func (o GTMPoolAAAA) Monitor() (string, error) { return text(o.node, "monitor") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMPoolAaaa) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMPoolAAAA) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // QosHitRatio returns qos-hit-ratio. qos-hit-ratio. Default: 5.
-func (o GTMPoolAaaa) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
+func (o GTMPoolAAAA) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
 
 // QosHops returns qos-hops. qos-hops. Default: 0.
-func (o GTMPoolAaaa) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
+func (o GTMPoolAAAA) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
 
 // QosKilobytesSecond returns qos-kilobytes-second. qos-kilobytes-second. Default: 3.
-func (o GTMPoolAaaa) QosKilobytesSecond() (int64, error) {
+func (o GTMPoolAAAA) QosKilobytesSecond() (int64, error) {
 	return integer(o.node, "qos-kilobytes-second")
 }
 
 // QosLcs returns qos-lcs. qos-lcs. Default: 30.
-func (o GTMPoolAaaa) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
+func (o GTMPoolAAAA) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
 
 // QosPacketRate returns qos-packet-rate. qos-packet-rate. Default: 1.
-func (o GTMPoolAaaa) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
+func (o GTMPoolAAAA) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
 
-// QosRtt returns qos-rtt. qos-rtt. Default: 50.
-func (o GTMPoolAaaa) QosRtt() (int64, error) { return integer(o.node, "qos-rtt") }
+// QosRTT returns qos-rtt. qos-rtt. Default: 50.
+func (o GTMPoolAAAA) QosRTT() (int64, error) { return integer(o.node, "qos-rtt") }
 
 // QosTopology returns qos-topology. qos-topology. Default: 0.
-func (o GTMPoolAaaa) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
+func (o GTMPoolAAAA) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
 
 // QosVsCapacity returns qos-vs-capacity. qos-vs-capacity. Default: 0.
-func (o GTMPoolAaaa) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
+func (o GTMPoolAAAA) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
 
 // QosVsScore returns qos-vs-score. qos-vs-score. Default: 0.
-func (o GTMPoolAaaa) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
+func (o GTMPoolAAAA) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
 
 // TTL returns ttl. ttl. Default: 30.
-func (o GTMPoolAaaa) TTL() (int64, error) { return integer(o.node, "ttl") }
+func (o GTMPoolAAAA) TTL() (int64, error) { return integer(o.node, "ttl") }
 
 // Type returns type. type.
-func (o GTMPoolAaaa) Type() (string, error) { return text(o.node, "type") }
+func (o GTMPoolAAAA) Type() (string, error) { return text(o.node, "type") }
 
 // VerifyMemberAvailability returns verify-member-availability. verify-member-availability. Default: enabled.
-func (o GTMPoolAaaa) VerifyMemberAvailability() (string, error) {
+func (o GTMPoolAAAA) VerifyMemberAvailability() (string, error) {
 	return text(o.node, "verify-member-availability")
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolAaaa) Members() (Parts[GTMPoolAaaaMembers], error) {
-	return partsOf[GTMPoolAaaaMembers](o.node, "members")
+func (o GTMPoolAAAA) Members() (Parts[GTMPoolAAAAMember], error) {
+	return partsOf[GTMPoolAAAAMember](o.node, "members")
 }
 
-// GTMPoolAaaaMembers is an object of the kind gtm/pool/aaaa/members.
+// GTMPoolAAAAMember is an object of the kind gtm/pool/aaaa/members.
 //
 // gtm/pool/aaaa/members.
 //
 // Kind gtm/pool/aaaa/members. Access: read.
-type GTMPoolAaaaMembers struct{ node }
+type GTMPoolAAAAMember struct{ node }
 
-// KindGTMPoolAaaaMembers is the kind of [GTMPoolAaaaMembers], for a load.
-const KindGTMPoolAaaaMembers = "gtm/pool/aaaa/members"
+// KindGTMPoolAAAAMember is the kind of [GTMPoolAAAAMember], for a load.
+const KindGTMPoolAAAAMember = "gtm/pool/aaaa/members"
 
 // Kind returns gtm/pool/aaaa/members.
-func (GTMPoolAaaaMembers) Kind() string { return KindGTMPoolAaaaMembers }
+func (GTMPoolAAAAMember) Kind() string { return KindGTMPoolAAAAMember }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolAaaaMembers) Ref() Ref[GTMPoolAaaaMembers] {
-	return Ref[GTMPoolAaaaMembers]{o.NativeKey()}
-}
+func (o GTMPoolAAAAMember) Ref() Ref[GTMPoolAAAAMember] { return Ref[GTMPoolAAAAMember]{o.NativeKey()} }
 
 // MemberOrder returns member-order. member-order.
-func (o GTMPoolAaaaMembers) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
+func (o GTMPoolAAAAMember) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
 
 // Ratio returns ratio. ratio. Default: 1.
-func (o GTMPoolAaaaMembers) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMPoolAAAAMember) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolAaaaMembers) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolAAAAMember) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // Description returns description. description.
-func (o GTMPoolAaaaMembers) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolAAAAMember) Description() (string, error) { return text(o.node, "description") }
 
 // Monitor returns monitor. monitor. Default: default.
-func (o GTMPoolAaaaMembers) Monitor() (string, error) { return text(o.node, "monitor") }
+func (o GTMPoolAAAAMember) Monitor() (string, error) { return text(o.node, "monitor") }
 
-// GTMPoolCname is an object of the kind gtm/pool/cname.
+// GTMPoolCNAME is an object of the kind gtm/pool/cname.
 //
 // gtm/pool/cname.
 //
 // Kind gtm/pool/cname. Access: read.
-type GTMPoolCname struct{ node }
+type GTMPoolCNAME struct{ node }
 
-// KindGTMPoolCname is the kind of [GTMPoolCname], for a load.
-const KindGTMPoolCname = "gtm/pool/cname"
+// KindGTMPoolCNAME is the kind of [GTMPoolCNAME], for a load.
+const KindGTMPoolCNAME = "gtm/pool/cname"
 
 // Kind returns gtm/pool/cname.
-func (GTMPoolCname) Kind() string { return KindGTMPoolCname }
+func (GTMPoolCNAME) Kind() string { return KindGTMPoolCNAME }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolCname) Ref() Ref[GTMPoolCname] { return Ref[GTMPoolCname]{o.NativeKey()} }
+func (o GTMPoolCNAME) Ref() Ref[GTMPoolCNAME] { return Ref[GTMPoolCNAME]{o.NativeKey()} }
 
 // AlternateMode returns alternate-mode. alternate-mode. Default: round-robin.
-func (o GTMPoolCname) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
+func (o GTMPoolCNAME) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
 
 // AppService returns app-service. app-service.
-func (o GTMPoolCname) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMPoolCNAME) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMPoolCname) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolCNAME) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMPoolCname) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMPoolCNAME) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // DynamicRatio returns dynamic-ratio. dynamic-ratio. Default: disabled.
-func (o GTMPoolCname) DynamicRatio() (string, error) { return text(o.node, "dynamic-ratio") }
+func (o GTMPoolCNAME) DynamicRatio() (string, error) { return text(o.node, "dynamic-ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolCname) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolCNAME) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FallbackMode returns fallback-mode. fallback-mode. Default: return-to-dns.
-func (o GTMPoolCname) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
+func (o GTMPoolCNAME) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: round-robin.
-func (o GTMPoolCname) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
+func (o GTMPoolCNAME) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
 
 // ManualResume returns manual-resume. manual-resume. Default: disabled.
-func (o GTMPoolCname) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o GTMPoolCNAME) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMPoolCname) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMPoolCNAME) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // QosHitRatio returns qos-hit-ratio. qos-hit-ratio. Default: 5.
-func (o GTMPoolCname) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
+func (o GTMPoolCNAME) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
 
 // QosHops returns qos-hops. qos-hops. Default: 0.
-func (o GTMPoolCname) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
+func (o GTMPoolCNAME) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
 
 // QosKilobytesSecond returns qos-kilobytes-second. qos-kilobytes-second. Default: 3.
-func (o GTMPoolCname) QosKilobytesSecond() (int64, error) {
+func (o GTMPoolCNAME) QosKilobytesSecond() (int64, error) {
 	return integer(o.node, "qos-kilobytes-second")
 }
 
 // QosLcs returns qos-lcs. qos-lcs. Default: 30.
-func (o GTMPoolCname) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
+func (o GTMPoolCNAME) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
 
 // QosPacketRate returns qos-packet-rate. qos-packet-rate. Default: 1.
-func (o GTMPoolCname) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
+func (o GTMPoolCNAME) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
 
-// QosRtt returns qos-rtt. qos-rtt. Default: 50.
-func (o GTMPoolCname) QosRtt() (int64, error) { return integer(o.node, "qos-rtt") }
+// QosRTT returns qos-rtt. qos-rtt. Default: 50.
+func (o GTMPoolCNAME) QosRTT() (int64, error) { return integer(o.node, "qos-rtt") }
 
 // QosTopology returns qos-topology. qos-topology. Default: 0.
-func (o GTMPoolCname) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
+func (o GTMPoolCNAME) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
 
 // QosVsCapacity returns qos-vs-capacity. qos-vs-capacity. Default: 0.
-func (o GTMPoolCname) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
+func (o GTMPoolCNAME) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
 
 // QosVsScore returns qos-vs-score. qos-vs-score. Default: 0.
-func (o GTMPoolCname) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
+func (o GTMPoolCNAME) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
 
 // TTL returns ttl. ttl. Default: 30.
-func (o GTMPoolCname) TTL() (int64, error) { return integer(o.node, "ttl") }
+func (o GTMPoolCNAME) TTL() (int64, error) { return integer(o.node, "ttl") }
 
 // Type returns type. type.
-func (o GTMPoolCname) Type() (string, error) { return text(o.node, "type") }
+func (o GTMPoolCNAME) Type() (string, error) { return text(o.node, "type") }
 
 // VerifyMemberAvailability returns verify-member-availability. verify-member-availability. Default: enabled.
-func (o GTMPoolCname) VerifyMemberAvailability() (string, error) {
+func (o GTMPoolCNAME) VerifyMemberAvailability() (string, error) {
 	return text(o.node, "verify-member-availability")
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolCname) Members() (Parts[GTMPoolCnameMembers], error) {
-	return partsOf[GTMPoolCnameMembers](o.node, "members")
+func (o GTMPoolCNAME) Members() (Parts[GTMPoolCNAMEMember], error) {
+	return partsOf[GTMPoolCNAMEMember](o.node, "members")
 }
 
-// GTMPoolCnameMembers is an object of the kind gtm/pool/cname/members.
+// GTMPoolCNAMEMember is an object of the kind gtm/pool/cname/members.
 //
 // gtm/pool/cname/members.
 //
 // Kind gtm/pool/cname/members. Access: read.
-type GTMPoolCnameMembers struct{ node }
+type GTMPoolCNAMEMember struct{ node }
 
-// KindGTMPoolCnameMembers is the kind of [GTMPoolCnameMembers], for a load.
-const KindGTMPoolCnameMembers = "gtm/pool/cname/members"
+// KindGTMPoolCNAMEMember is the kind of [GTMPoolCNAMEMember], for a load.
+const KindGTMPoolCNAMEMember = "gtm/pool/cname/members"
 
 // Kind returns gtm/pool/cname/members.
-func (GTMPoolCnameMembers) Kind() string { return KindGTMPoolCnameMembers }
+func (GTMPoolCNAMEMember) Kind() string { return KindGTMPoolCNAMEMember }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolCnameMembers) Ref() Ref[GTMPoolCnameMembers] {
-	return Ref[GTMPoolCnameMembers]{o.NativeKey()}
+func (o GTMPoolCNAMEMember) Ref() Ref[GTMPoolCNAMEMember] {
+	return Ref[GTMPoolCNAMEMember]{o.NativeKey()}
 }
 
 // MemberOrder returns member-order. member-order.
-func (o GTMPoolCnameMembers) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
+func (o GTMPoolCNAMEMember) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
 
 // Ratio returns ratio. ratio. Default: 1.
-func (o GTMPoolCnameMembers) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMPoolCNAMEMember) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolCnameMembers) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolCNAMEMember) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // Description returns description. description.
-func (o GTMPoolCnameMembers) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolCNAMEMember) Description() (string, error) { return text(o.node, "description") }
 
 // GTMPoolHTTPS is an object of the kind gtm/pool/https.
 //
@@ -3229,464 +3227,462 @@ func (GTMPoolHTTPS) Kind() string { return KindGTMPoolHTTPS }
 func (o GTMPoolHTTPS) Ref() Ref[GTMPoolHTTPS] { return Ref[GTMPoolHTTPS]{o.NativeKey()} }
 
 // Members returns the parts members. members.
-func (o GTMPoolHTTPS) Members() (Parts[GTMPoolHTTPSMembers], error) {
-	return partsOf[GTMPoolHTTPSMembers](o.node, "members")
+func (o GTMPoolHTTPS) Members() (Parts[GTMPoolHTTPSMember], error) {
+	return partsOf[GTMPoolHTTPSMember](o.node, "members")
 }
 
-// GTMPoolHTTPSMembers is an object of the kind gtm/pool/https/members.
+// GTMPoolHTTPSMember is an object of the kind gtm/pool/https/members.
 //
 // gtm/pool/https/members.
 //
 // Kind gtm/pool/https/members. Access: read.
-type GTMPoolHTTPSMembers struct{ node }
+type GTMPoolHTTPSMember struct{ node }
 
-// KindGTMPoolHTTPSMembers is the kind of [GTMPoolHTTPSMembers], for a load.
-const KindGTMPoolHTTPSMembers = "gtm/pool/https/members"
+// KindGTMPoolHTTPSMember is the kind of [GTMPoolHTTPSMember], for a load.
+const KindGTMPoolHTTPSMember = "gtm/pool/https/members"
 
 // Kind returns gtm/pool/https/members.
-func (GTMPoolHTTPSMembers) Kind() string { return KindGTMPoolHTTPSMembers }
+func (GTMPoolHTTPSMember) Kind() string { return KindGTMPoolHTTPSMember }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolHTTPSMembers) Ref() Ref[GTMPoolHTTPSMembers] {
-	return Ref[GTMPoolHTTPSMembers]{o.NativeKey()}
+func (o GTMPoolHTTPSMember) Ref() Ref[GTMPoolHTTPSMember] {
+	return Ref[GTMPoolHTTPSMember]{o.NativeKey()}
 }
 
 // MemberOrder returns member-order. member-order.
-func (o GTMPoolHTTPSMembers) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
+func (o GTMPoolHTTPSMember) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
 
 // Ratio returns ratio. ratio. Default: 1.
-func (o GTMPoolHTTPSMembers) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMPoolHTTPSMember) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolHTTPSMembers) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolHTTPSMember) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // Description returns description. description.
-func (o GTMPoolHTTPSMembers) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolHTTPSMember) Description() (string, error) { return text(o.node, "description") }
 
-// GTMPoolMx is an object of the kind gtm/pool/mx.
+// GTMPoolMX is an object of the kind gtm/pool/mx.
 //
 // gtm/pool/mx.
 //
 // Kind gtm/pool/mx. Access: read.
-type GTMPoolMx struct{ node }
+type GTMPoolMX struct{ node }
 
-// KindGTMPoolMx is the kind of [GTMPoolMx], for a load.
-const KindGTMPoolMx = "gtm/pool/mx"
+// KindGTMPoolMX is the kind of [GTMPoolMX], for a load.
+const KindGTMPoolMX = "gtm/pool/mx"
 
 // Kind returns gtm/pool/mx.
-func (GTMPoolMx) Kind() string { return KindGTMPoolMx }
+func (GTMPoolMX) Kind() string { return KindGTMPoolMX }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolMx) Ref() Ref[GTMPoolMx] { return Ref[GTMPoolMx]{o.NativeKey()} }
+func (o GTMPoolMX) Ref() Ref[GTMPoolMX] { return Ref[GTMPoolMX]{o.NativeKey()} }
 
 // AlternateMode returns alternate-mode. alternate-mode. Default: round-robin.
-func (o GTMPoolMx) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
+func (o GTMPoolMX) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
 
 // AppService returns app-service. app-service.
-func (o GTMPoolMx) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMPoolMX) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMPoolMx) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolMX) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMPoolMx) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMPoolMX) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // DynamicRatio returns dynamic-ratio. dynamic-ratio. Default: disabled.
-func (o GTMPoolMx) DynamicRatio() (string, error) { return text(o.node, "dynamic-ratio") }
+func (o GTMPoolMX) DynamicRatio() (string, error) { return text(o.node, "dynamic-ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolMx) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolMX) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FallbackMode returns fallback-mode. fallback-mode. Default: return-to-dns.
-func (o GTMPoolMx) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
+func (o GTMPoolMX) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: round-robin.
-func (o GTMPoolMx) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
+func (o GTMPoolMX) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
 
 // ManualResume returns manual-resume. manual-resume. Default: disabled.
-func (o GTMPoolMx) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o GTMPoolMX) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // MaxAnswersReturned returns max-answers-returned. max-answers-returned. Default: 1.
-func (o GTMPoolMx) MaxAnswersReturned() (int64, error) {
+func (o GTMPoolMX) MaxAnswersReturned() (int64, error) {
 	return integer(o.node, "max-answers-returned")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMPoolMx) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMPoolMX) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // QosHitRatio returns qos-hit-ratio. qos-hit-ratio. Default: 5.
-func (o GTMPoolMx) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
+func (o GTMPoolMX) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
 
 // QosHops returns qos-hops. qos-hops. Default: 0.
-func (o GTMPoolMx) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
+func (o GTMPoolMX) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
 
 // QosKilobytesSecond returns qos-kilobytes-second. qos-kilobytes-second. Default: 3.
-func (o GTMPoolMx) QosKilobytesSecond() (int64, error) {
+func (o GTMPoolMX) QosKilobytesSecond() (int64, error) {
 	return integer(o.node, "qos-kilobytes-second")
 }
 
 // QosLcs returns qos-lcs. qos-lcs. Default: 30.
-func (o GTMPoolMx) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
+func (o GTMPoolMX) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
 
 // QosPacketRate returns qos-packet-rate. qos-packet-rate. Default: 1.
-func (o GTMPoolMx) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
+func (o GTMPoolMX) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
 
-// QosRtt returns qos-rtt. qos-rtt. Default: 50.
-func (o GTMPoolMx) QosRtt() (int64, error) { return integer(o.node, "qos-rtt") }
+// QosRTT returns qos-rtt. qos-rtt. Default: 50.
+func (o GTMPoolMX) QosRTT() (int64, error) { return integer(o.node, "qos-rtt") }
 
 // QosTopology returns qos-topology. qos-topology. Default: 0.
-func (o GTMPoolMx) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
+func (o GTMPoolMX) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
 
 // QosVsCapacity returns qos-vs-capacity. qos-vs-capacity. Default: 0.
-func (o GTMPoolMx) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
+func (o GTMPoolMX) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
 
 // QosVsScore returns qos-vs-score. qos-vs-score. Default: 0.
-func (o GTMPoolMx) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
+func (o GTMPoolMX) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
 
 // TTL returns ttl. ttl. Default: 30.
-func (o GTMPoolMx) TTL() (int64, error) { return integer(o.node, "ttl") }
+func (o GTMPoolMX) TTL() (int64, error) { return integer(o.node, "ttl") }
 
 // Type returns type. type.
-func (o GTMPoolMx) Type() (string, error) { return text(o.node, "type") }
+func (o GTMPoolMX) Type() (string, error) { return text(o.node, "type") }
 
 // VerifyMemberAvailability returns verify-member-availability. verify-member-availability. Default: enabled.
-func (o GTMPoolMx) VerifyMemberAvailability() (string, error) {
+func (o GTMPoolMX) VerifyMemberAvailability() (string, error) {
 	return text(o.node, "verify-member-availability")
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolMx) Members() (Parts[GTMPoolMxMembers], error) {
-	return partsOf[GTMPoolMxMembers](o.node, "members")
+func (o GTMPoolMX) Members() (Parts[GTMPoolMXMember], error) {
+	return partsOf[GTMPoolMXMember](o.node, "members")
 }
 
-// GTMPoolMxMembers is an object of the kind gtm/pool/mx/members.
+// GTMPoolMXMember is an object of the kind gtm/pool/mx/members.
 //
 // gtm/pool/mx/members.
 //
 // Kind gtm/pool/mx/members. Access: read.
-type GTMPoolMxMembers struct{ node }
+type GTMPoolMXMember struct{ node }
 
-// KindGTMPoolMxMembers is the kind of [GTMPoolMxMembers], for a load.
-const KindGTMPoolMxMembers = "gtm/pool/mx/members"
+// KindGTMPoolMXMember is the kind of [GTMPoolMXMember], for a load.
+const KindGTMPoolMXMember = "gtm/pool/mx/members"
 
 // Kind returns gtm/pool/mx/members.
-func (GTMPoolMxMembers) Kind() string { return KindGTMPoolMxMembers }
+func (GTMPoolMXMember) Kind() string { return KindGTMPoolMXMember }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolMxMembers) Ref() Ref[GTMPoolMxMembers] { return Ref[GTMPoolMxMembers]{o.NativeKey()} }
+func (o GTMPoolMXMember) Ref() Ref[GTMPoolMXMember] { return Ref[GTMPoolMXMember]{o.NativeKey()} }
 
 // MemberOrder returns member-order. member-order.
-func (o GTMPoolMxMembers) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
+func (o GTMPoolMXMember) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
 
 // Ratio returns ratio. ratio. Default: 1.
-func (o GTMPoolMxMembers) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMPoolMXMember) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolMxMembers) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolMXMember) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // Description returns description. description.
-func (o GTMPoolMxMembers) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolMXMember) Description() (string, error) { return text(o.node, "description") }
 
-// GTMPoolNaptr is an object of the kind gtm/pool/naptr.
+// GTMPoolNAPTR is an object of the kind gtm/pool/naptr.
 //
 // gtm/pool/naptr.
 //
 // Kind gtm/pool/naptr. Access: read.
-type GTMPoolNaptr struct{ node }
+type GTMPoolNAPTR struct{ node }
 
-// KindGTMPoolNaptr is the kind of [GTMPoolNaptr], for a load.
-const KindGTMPoolNaptr = "gtm/pool/naptr"
+// KindGTMPoolNAPTR is the kind of [GTMPoolNAPTR], for a load.
+const KindGTMPoolNAPTR = "gtm/pool/naptr"
 
 // Kind returns gtm/pool/naptr.
-func (GTMPoolNaptr) Kind() string { return KindGTMPoolNaptr }
+func (GTMPoolNAPTR) Kind() string { return KindGTMPoolNAPTR }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolNaptr) Ref() Ref[GTMPoolNaptr] { return Ref[GTMPoolNaptr]{o.NativeKey()} }
+func (o GTMPoolNAPTR) Ref() Ref[GTMPoolNAPTR] { return Ref[GTMPoolNAPTR]{o.NativeKey()} }
 
 // AlternateMode returns alternate-mode. alternate-mode. Default: round-robin.
-func (o GTMPoolNaptr) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
+func (o GTMPoolNAPTR) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
 
 // AppService returns app-service. app-service.
-func (o GTMPoolNaptr) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMPoolNAPTR) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMPoolNaptr) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolNAPTR) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMPoolNaptr) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMPoolNAPTR) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // DynamicRatio returns dynamic-ratio. dynamic-ratio. Default: disabled.
-func (o GTMPoolNaptr) DynamicRatio() (string, error) { return text(o.node, "dynamic-ratio") }
+func (o GTMPoolNAPTR) DynamicRatio() (string, error) { return text(o.node, "dynamic-ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolNaptr) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolNAPTR) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FallbackMode returns fallback-mode. fallback-mode. Default: return-to-dns.
-func (o GTMPoolNaptr) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
+func (o GTMPoolNAPTR) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: round-robin.
-func (o GTMPoolNaptr) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
+func (o GTMPoolNAPTR) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
 
 // ManualResume returns manual-resume. manual-resume. Default: disabled.
-func (o GTMPoolNaptr) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o GTMPoolNAPTR) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // MaxAnswersReturned returns max-answers-returned. max-answers-returned. Default: 1.
-func (o GTMPoolNaptr) MaxAnswersReturned() (int64, error) {
+func (o GTMPoolNAPTR) MaxAnswersReturned() (int64, error) {
 	return integer(o.node, "max-answers-returned")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMPoolNaptr) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMPoolNAPTR) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // QosHitRatio returns qos-hit-ratio. qos-hit-ratio. Default: 5.
-func (o GTMPoolNaptr) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
+func (o GTMPoolNAPTR) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
 
 // QosHops returns qos-hops. qos-hops. Default: 0.
-func (o GTMPoolNaptr) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
+func (o GTMPoolNAPTR) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
 
 // QosKilobytesSecond returns qos-kilobytes-second. qos-kilobytes-second. Default: 3.
-func (o GTMPoolNaptr) QosKilobytesSecond() (int64, error) {
+func (o GTMPoolNAPTR) QosKilobytesSecond() (int64, error) {
 	return integer(o.node, "qos-kilobytes-second")
 }
 
 // QosLcs returns qos-lcs. qos-lcs. Default: 30.
-func (o GTMPoolNaptr) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
+func (o GTMPoolNAPTR) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
 
 // QosPacketRate returns qos-packet-rate. qos-packet-rate. Default: 1.
-func (o GTMPoolNaptr) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
+func (o GTMPoolNAPTR) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
 
-// QosRtt returns qos-rtt. qos-rtt. Default: 50.
-func (o GTMPoolNaptr) QosRtt() (int64, error) { return integer(o.node, "qos-rtt") }
+// QosRTT returns qos-rtt. qos-rtt. Default: 50.
+func (o GTMPoolNAPTR) QosRTT() (int64, error) { return integer(o.node, "qos-rtt") }
 
 // QosTopology returns qos-topology. qos-topology. Default: 0.
-func (o GTMPoolNaptr) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
+func (o GTMPoolNAPTR) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
 
 // QosVsCapacity returns qos-vs-capacity. qos-vs-capacity. Default: 0.
-func (o GTMPoolNaptr) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
+func (o GTMPoolNAPTR) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
 
 // QosVsScore returns qos-vs-score. qos-vs-score. Default: 0.
-func (o GTMPoolNaptr) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
+func (o GTMPoolNAPTR) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
 
 // TTL returns ttl. ttl. Default: 30.
-func (o GTMPoolNaptr) TTL() (int64, error) { return integer(o.node, "ttl") }
+func (o GTMPoolNAPTR) TTL() (int64, error) { return integer(o.node, "ttl") }
 
 // Type returns type. type.
-func (o GTMPoolNaptr) Type() (string, error) { return text(o.node, "type") }
+func (o GTMPoolNAPTR) Type() (string, error) { return text(o.node, "type") }
 
 // VerifyMemberAvailability returns verify-member-availability. verify-member-availability. Default: enabled.
-func (o GTMPoolNaptr) VerifyMemberAvailability() (string, error) {
+func (o GTMPoolNAPTR) VerifyMemberAvailability() (string, error) {
 	return text(o.node, "verify-member-availability")
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolNaptr) Members() (Parts[GTMPoolNaptrMembers], error) {
-	return partsOf[GTMPoolNaptrMembers](o.node, "members")
+func (o GTMPoolNAPTR) Members() (Parts[GTMPoolNAPTRMember], error) {
+	return partsOf[GTMPoolNAPTRMember](o.node, "members")
 }
 
-// GTMPoolNaptrMembers is an object of the kind gtm/pool/naptr/members.
+// GTMPoolNAPTRMember is an object of the kind gtm/pool/naptr/members.
 //
 // gtm/pool/naptr/members.
 //
 // Kind gtm/pool/naptr/members. Access: read.
-type GTMPoolNaptrMembers struct{ node }
+type GTMPoolNAPTRMember struct{ node }
 
-// KindGTMPoolNaptrMembers is the kind of [GTMPoolNaptrMembers], for a load.
-const KindGTMPoolNaptrMembers = "gtm/pool/naptr/members"
+// KindGTMPoolNAPTRMember is the kind of [GTMPoolNAPTRMember], for a load.
+const KindGTMPoolNAPTRMember = "gtm/pool/naptr/members"
 
 // Kind returns gtm/pool/naptr/members.
-func (GTMPoolNaptrMembers) Kind() string { return KindGTMPoolNaptrMembers }
+func (GTMPoolNAPTRMember) Kind() string { return KindGTMPoolNAPTRMember }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolNaptrMembers) Ref() Ref[GTMPoolNaptrMembers] {
-	return Ref[GTMPoolNaptrMembers]{o.NativeKey()}
+func (o GTMPoolNAPTRMember) Ref() Ref[GTMPoolNAPTRMember] {
+	return Ref[GTMPoolNAPTRMember]{o.NativeKey()}
 }
 
 // MemberOrder returns member-order. member-order.
-func (o GTMPoolNaptrMembers) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
+func (o GTMPoolNAPTRMember) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
 
 // Ratio returns ratio. ratio. Default: 1.
-func (o GTMPoolNaptrMembers) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMPoolNAPTRMember) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolNaptrMembers) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolNAPTRMember) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // Description returns description. description.
-func (o GTMPoolNaptrMembers) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolNAPTRMember) Description() (string, error) { return text(o.node, "description") }
 
-// GTMPoolSrv is an object of the kind gtm/pool/srv.
+// GTMPoolSRV is an object of the kind gtm/pool/srv.
 //
 // gtm/pool/srv.
 //
 // Kind gtm/pool/srv. Access: read.
-type GTMPoolSrv struct{ node }
+type GTMPoolSRV struct{ node }
 
-// KindGTMPoolSrv is the kind of [GTMPoolSrv], for a load.
-const KindGTMPoolSrv = "gtm/pool/srv"
+// KindGTMPoolSRV is the kind of [GTMPoolSRV], for a load.
+const KindGTMPoolSRV = "gtm/pool/srv"
 
 // Kind returns gtm/pool/srv.
-func (GTMPoolSrv) Kind() string { return KindGTMPoolSrv }
+func (GTMPoolSRV) Kind() string { return KindGTMPoolSRV }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolSrv) Ref() Ref[GTMPoolSrv] { return Ref[GTMPoolSrv]{o.NativeKey()} }
+func (o GTMPoolSRV) Ref() Ref[GTMPoolSRV] { return Ref[GTMPoolSRV]{o.NativeKey()} }
 
 // AlternateMode returns alternate-mode. alternate-mode. Default: round-robin.
-func (o GTMPoolSrv) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
+func (o GTMPoolSRV) AlternateMode() (string, error) { return text(o.node, "alternate-mode") }
 
 // AppService returns app-service. app-service.
-func (o GTMPoolSrv) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMPoolSRV) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMPoolSrv) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolSRV) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMPoolSrv) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMPoolSRV) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // DynamicRatio returns dynamic-ratio. dynamic-ratio. Default: disabled.
-func (o GTMPoolSrv) DynamicRatio() (string, error) { return text(o.node, "dynamic-ratio") }
+func (o GTMPoolSRV) DynamicRatio() (string, error) { return text(o.node, "dynamic-ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolSrv) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolSRV) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FallbackMode returns fallback-mode. fallback-mode. Default: return-to-dns.
-func (o GTMPoolSrv) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
+func (o GTMPoolSRV) FallbackMode() (string, error) { return text(o.node, "fallback-mode") }
 
 // LoadBalancingMode returns load-balancing-mode. load-balancing-mode. Default: round-robin.
-func (o GTMPoolSrv) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
+func (o GTMPoolSRV) LoadBalancingMode() (string, error) { return text(o.node, "load-balancing-mode") }
 
 // ManualResume returns manual-resume. manual-resume. Default: disabled.
-func (o GTMPoolSrv) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o GTMPoolSRV) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // MaxAnswersReturned returns max-answers-returned. max-answers-returned. Default: 1.
-func (o GTMPoolSrv) MaxAnswersReturned() (int64, error) {
+func (o GTMPoolSRV) MaxAnswersReturned() (int64, error) {
 	return integer(o.node, "max-answers-returned")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMPoolSrv) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMPoolSRV) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // QosHitRatio returns qos-hit-ratio. qos-hit-ratio. Default: 5.
-func (o GTMPoolSrv) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
+func (o GTMPoolSRV) QosHitRatio() (int64, error) { return integer(o.node, "qos-hit-ratio") }
 
 // QosHops returns qos-hops. qos-hops. Default: 0.
-func (o GTMPoolSrv) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
+func (o GTMPoolSRV) QosHops() (int64, error) { return integer(o.node, "qos-hops") }
 
 // QosKilobytesSecond returns qos-kilobytes-second. qos-kilobytes-second. Default: 3.
-func (o GTMPoolSrv) QosKilobytesSecond() (int64, error) {
+func (o GTMPoolSRV) QosKilobytesSecond() (int64, error) {
 	return integer(o.node, "qos-kilobytes-second")
 }
 
 // QosLcs returns qos-lcs. qos-lcs. Default: 30.
-func (o GTMPoolSrv) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
+func (o GTMPoolSRV) QosLcs() (int64, error) { return integer(o.node, "qos-lcs") }
 
 // QosPacketRate returns qos-packet-rate. qos-packet-rate. Default: 1.
-func (o GTMPoolSrv) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
+func (o GTMPoolSRV) QosPacketRate() (int64, error) { return integer(o.node, "qos-packet-rate") }
 
-// QosRtt returns qos-rtt. qos-rtt. Default: 50.
-func (o GTMPoolSrv) QosRtt() (int64, error) { return integer(o.node, "qos-rtt") }
+// QosRTT returns qos-rtt. qos-rtt. Default: 50.
+func (o GTMPoolSRV) QosRTT() (int64, error) { return integer(o.node, "qos-rtt") }
 
 // QosTopology returns qos-topology. qos-topology. Default: 0.
-func (o GTMPoolSrv) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
+func (o GTMPoolSRV) QosTopology() (int64, error) { return integer(o.node, "qos-topology") }
 
 // QosVsCapacity returns qos-vs-capacity. qos-vs-capacity. Default: 0.
-func (o GTMPoolSrv) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
+func (o GTMPoolSRV) QosVsCapacity() (int64, error) { return integer(o.node, "qos-vs-capacity") }
 
 // QosVsScore returns qos-vs-score. qos-vs-score. Default: 0.
-func (o GTMPoolSrv) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
+func (o GTMPoolSRV) QosVsScore() (int64, error) { return integer(o.node, "qos-vs-score") }
 
 // TTL returns ttl. ttl. Default: 30.
-func (o GTMPoolSrv) TTL() (int64, error) { return integer(o.node, "ttl") }
+func (o GTMPoolSRV) TTL() (int64, error) { return integer(o.node, "ttl") }
 
 // Type returns type. type.
-func (o GTMPoolSrv) Type() (string, error) { return text(o.node, "type") }
+func (o GTMPoolSRV) Type() (string, error) { return text(o.node, "type") }
 
 // VerifyMemberAvailability returns verify-member-availability. verify-member-availability. Default: enabled.
-func (o GTMPoolSrv) VerifyMemberAvailability() (string, error) {
+func (o GTMPoolSRV) VerifyMemberAvailability() (string, error) {
 	return text(o.node, "verify-member-availability")
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolSrv) Members() (Parts[GTMPoolSrvMembers], error) {
-	return partsOf[GTMPoolSrvMembers](o.node, "members")
+func (o GTMPoolSRV) Members() (Parts[GTMPoolSRVMember], error) {
+	return partsOf[GTMPoolSRVMember](o.node, "members")
 }
 
-// GTMPoolSrvMembers is an object of the kind gtm/pool/srv/members.
+// GTMPoolSRVMember is an object of the kind gtm/pool/srv/members.
 //
 // gtm/pool/srv/members.
 //
 // Kind gtm/pool/srv/members. Access: read.
-type GTMPoolSrvMembers struct{ node }
+type GTMPoolSRVMember struct{ node }
 
-// KindGTMPoolSrvMembers is the kind of [GTMPoolSrvMembers], for a load.
-const KindGTMPoolSrvMembers = "gtm/pool/srv/members"
+// KindGTMPoolSRVMember is the kind of [GTMPoolSRVMember], for a load.
+const KindGTMPoolSRVMember = "gtm/pool/srv/members"
 
 // Kind returns gtm/pool/srv/members.
-func (GTMPoolSrvMembers) Kind() string { return KindGTMPoolSrvMembers }
+func (GTMPoolSRVMember) Kind() string { return KindGTMPoolSRVMember }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolSrvMembers) Ref() Ref[GTMPoolSrvMembers] { return Ref[GTMPoolSrvMembers]{o.NativeKey()} }
+func (o GTMPoolSRVMember) Ref() Ref[GTMPoolSRVMember] { return Ref[GTMPoolSRVMember]{o.NativeKey()} }
 
 // MemberOrder returns member-order. member-order.
-func (o GTMPoolSrvMembers) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
+func (o GTMPoolSRVMember) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
 
 // Ratio returns ratio. ratio. Default: 1.
-func (o GTMPoolSrvMembers) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMPoolSRVMember) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolSrvMembers) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolSRVMember) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // Description returns description. description.
-func (o GTMPoolSrvMembers) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolSRVMember) Description() (string, error) { return text(o.node, "description") }
 
-// GTMPoolSvcb is an object of the kind gtm/pool/svcb.
+// GTMPoolSVCB is an object of the kind gtm/pool/svcb.
 //
 // gtm/pool/svcb.
 //
 // Kind gtm/pool/svcb. Access: read.
-type GTMPoolSvcb struct{ node }
+type GTMPoolSVCB struct{ node }
 
-// KindGTMPoolSvcb is the kind of [GTMPoolSvcb], for a load.
-const KindGTMPoolSvcb = "gtm/pool/svcb"
+// KindGTMPoolSVCB is the kind of [GTMPoolSVCB], for a load.
+const KindGTMPoolSVCB = "gtm/pool/svcb"
 
 // Kind returns gtm/pool/svcb.
-func (GTMPoolSvcb) Kind() string { return KindGTMPoolSvcb }
+func (GTMPoolSVCB) Kind() string { return KindGTMPoolSVCB }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolSvcb) Ref() Ref[GTMPoolSvcb] { return Ref[GTMPoolSvcb]{o.NativeKey()} }
+func (o GTMPoolSVCB) Ref() Ref[GTMPoolSVCB] { return Ref[GTMPoolSVCB]{o.NativeKey()} }
 
 // Members returns the parts members. members.
-func (o GTMPoolSvcb) Members() (Parts[GTMPoolSvcbMembers], error) {
-	return partsOf[GTMPoolSvcbMembers](o.node, "members")
+func (o GTMPoolSVCB) Members() (Parts[GTMPoolSVCBMember], error) {
+	return partsOf[GTMPoolSVCBMember](o.node, "members")
 }
 
-// GTMPoolSvcbMembers is an object of the kind gtm/pool/svcb/members.
+// GTMPoolSVCBMember is an object of the kind gtm/pool/svcb/members.
 //
 // gtm/pool/svcb/members.
 //
 // Kind gtm/pool/svcb/members. Access: read.
-type GTMPoolSvcbMembers struct{ node }
+type GTMPoolSVCBMember struct{ node }
 
-// KindGTMPoolSvcbMembers is the kind of [GTMPoolSvcbMembers], for a load.
-const KindGTMPoolSvcbMembers = "gtm/pool/svcb/members"
+// KindGTMPoolSVCBMember is the kind of [GTMPoolSVCBMember], for a load.
+const KindGTMPoolSVCBMember = "gtm/pool/svcb/members"
 
 // Kind returns gtm/pool/svcb/members.
-func (GTMPoolSvcbMembers) Kind() string { return KindGTMPoolSvcbMembers }
+func (GTMPoolSVCBMember) Kind() string { return KindGTMPoolSVCBMember }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMPoolSvcbMembers) Ref() Ref[GTMPoolSvcbMembers] {
-	return Ref[GTMPoolSvcbMembers]{o.NativeKey()}
-}
+func (o GTMPoolSVCBMember) Ref() Ref[GTMPoolSVCBMember] { return Ref[GTMPoolSVCBMember]{o.NativeKey()} }
 
 // MemberOrder returns member-order. member-order.
-func (o GTMPoolSvcbMembers) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
+func (o GTMPoolSVCBMember) MemberOrder() (int64, error) { return integer(o.node, "member-order") }
 
 // Ratio returns ratio. ratio. Default: 1.
-func (o GTMPoolSvcbMembers) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMPoolSVCBMember) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMPoolSvcbMembers) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMPoolSVCBMember) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // Description returns description. description.
-func (o GTMPoolSvcbMembers) Description() (string, error) { return text(o.node, "description") }
+func (o GTMPoolSVCBMember) Description() (string, error) { return text(o.node, "description") }
 
 // GTMProberPool is an object of the kind gtm/prober-pool.
 //
@@ -3724,38 +3720,38 @@ func (o GTMProberPool) LoadBalancingMode() (string, error) {
 // Members returns members. members.
 func (o GTMProberPool) Members() (string, error) { return text(o.node, "members") }
 
-// GTMProberPoolMembers is an object of the kind gtm/prober-pool/members.
+// GTMProberPoolMember is an object of the kind gtm/prober-pool/members.
 //
 // gtm/prober-pool/members.
 //
 // Kind gtm/prober-pool/members. Access: read.
-type GTMProberPoolMembers struct{ node }
+type GTMProberPoolMember struct{ node }
 
-// KindGTMProberPoolMembers is the kind of [GTMProberPoolMembers], for a load.
-const KindGTMProberPoolMembers = "gtm/prober-pool/members"
+// KindGTMProberPoolMember is the kind of [GTMProberPoolMember], for a load.
+const KindGTMProberPoolMember = "gtm/prober-pool/members"
 
 // Kind returns gtm/prober-pool/members.
-func (GTMProberPoolMembers) Kind() string { return KindGTMProberPoolMembers }
+func (GTMProberPoolMember) Kind() string { return KindGTMProberPoolMember }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMProberPoolMembers) Ref() Ref[GTMProberPoolMembers] {
-	return Ref[GTMProberPoolMembers]{o.NativeKey()}
+func (o GTMProberPoolMember) Ref() Ref[GTMProberPoolMember] {
+	return Ref[GTMProberPoolMember]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o GTMProberPoolMembers) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMProberPoolMember) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMProberPoolMembers) Description() (string, error) { return text(o.node, "description") }
+func (o GTMProberPoolMember) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMProberPoolMembers) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMProberPoolMember) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMProberPoolMembers) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMProberPoolMember) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // Order returns order. order.
-func (o GTMProberPoolMembers) Order() (int64, error) { return integer(o.node, "order") }
+func (o GTMProberPoolMember) Order() (int64, error) { return integer(o.node, "order") }
 
 // GTMRegion is an object of the kind gtm/region.
 //
@@ -3990,118 +3986,114 @@ func (o GTMServer) VirtualServerDiscovery() (string, error) {
 }
 
 // Devices returns the parts devices. devices.
-func (o GTMServer) Devices() (Parts[GTMServerDevices], error) {
-	return partsOf[GTMServerDevices](o.node, "devices")
+func (o GTMServer) Devices() (Parts[GTMServerDevice], error) {
+	return partsOf[GTMServerDevice](o.node, "devices")
 }
 
 // VirtualServers returns the parts virtual-servers. virtual-servers.
-func (o GTMServer) VirtualServers() (Parts[GTMServerVirtualServers], error) {
-	return partsOf[GTMServerVirtualServers](o.node, "virtual-servers")
+func (o GTMServer) VirtualServers() (Parts[GTMServerVirtualServer], error) {
+	return partsOf[GTMServerVirtualServer](o.node, "virtual-servers")
 }
 
-// GTMServerDevices is an object of the kind gtm/server/devices.
+// GTMServerDevice is an object of the kind gtm/server/devices.
 //
 // gtm/server/devices.
 //
 // Kind gtm/server/devices. Access: read.
-type GTMServerDevices struct{ node }
+type GTMServerDevice struct{ node }
 
-// KindGTMServerDevices is the kind of [GTMServerDevices], for a load.
-const KindGTMServerDevices = "gtm/server/devices"
+// KindGTMServerDevice is the kind of [GTMServerDevice], for a load.
+const KindGTMServerDevice = "gtm/server/devices"
 
 // Kind returns gtm/server/devices.
-func (GTMServerDevices) Kind() string { return KindGTMServerDevices }
+func (GTMServerDevice) Kind() string { return KindGTMServerDevice }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMServerDevices) Ref() Ref[GTMServerDevices] { return Ref[GTMServerDevices]{o.NativeKey()} }
+func (o GTMServerDevice) Ref() Ref[GTMServerDevice] { return Ref[GTMServerDevice]{o.NativeKey()} }
 
 // Addresses returns addresses. addresses.
-func (o GTMServerDevices) Addresses() (string, error) { return text(o.node, "addresses") }
+func (o GTMServerDevice) Addresses() (string, error) { return text(o.node, "addresses") }
 
 // Description returns description. description.
-func (o GTMServerDevices) Description() (string, error) { return text(o.node, "description") }
+func (o GTMServerDevice) Description() (string, error) { return text(o.node, "description") }
 
-// GTMServerVirtualServers is an object of the kind gtm/server/virtual-servers.
+// GTMServerVirtualServer is an object of the kind gtm/server/virtual-servers.
 //
 // gtm/server/virtual-servers.
 //
 // Kind gtm/server/virtual-servers. Access: read.
-type GTMServerVirtualServers struct{ node }
+type GTMServerVirtualServer struct{ node }
 
-// KindGTMServerVirtualServers is the kind of [GTMServerVirtualServers], for a load.
-const KindGTMServerVirtualServers = "gtm/server/virtual-servers"
+// KindGTMServerVirtualServer is the kind of [GTMServerVirtualServer], for a load.
+const KindGTMServerVirtualServer = "gtm/server/virtual-servers"
 
 // Kind returns gtm/server/virtual-servers.
-func (GTMServerVirtualServers) Kind() string { return KindGTMServerVirtualServers }
+func (GTMServerVirtualServer) Kind() string { return KindGTMServerVirtualServer }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMServerVirtualServers) Ref() Ref[GTMServerVirtualServers] {
-	return Ref[GTMServerVirtualServers]{o.NativeKey()}
+func (o GTMServerVirtualServer) Ref() Ref[GTMServerVirtualServer] {
+	return Ref[GTMServerVirtualServer]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o GTMServerVirtualServers) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMServerVirtualServer) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMServerVirtualServers) Description() (string, error) { return text(o.node, "description") }
+func (o GTMServerVirtualServer) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMServerVirtualServers) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMServerVirtualServer) Destination() (string, error) { return text(o.node, "destination") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMServerVirtualServers) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMServerVirtualServer) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMServerVirtualServers) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMServerVirtualServer) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // ExplicitLinkName returns explicit-link-name. explicit-link-name.
-func (o GTMServerVirtualServers) ExplicitLinkName() (string, error) {
+func (o GTMServerVirtualServer) ExplicitLinkName() (string, error) {
 	return text(o.node, "explicit-link-name")
 }
 
 // LimitMaxBps returns limit-max-bps. limit-max-bps.
-func (o GTMServerVirtualServers) LimitMaxBps() (int64, error) {
-	return integer(o.node, "limit-max-bps")
-}
+func (o GTMServerVirtualServer) LimitMaxBps() (int64, error) { return integer(o.node, "limit-max-bps") }
 
 // LimitMaxBpsStatus returns limit-max-bps-status. limit-max-bps-status. Default: disabled.
-func (o GTMServerVirtualServers) LimitMaxBpsStatus() (string, error) {
+func (o GTMServerVirtualServer) LimitMaxBpsStatus() (string, error) {
 	return text(o.node, "limit-max-bps-status")
 }
 
 // LimitMaxConnections returns limit-max-connections. limit-max-connections.
-func (o GTMServerVirtualServers) LimitMaxConnections() (int64, error) {
+func (o GTMServerVirtualServer) LimitMaxConnections() (int64, error) {
 	return integer(o.node, "limit-max-connections")
 }
 
 // LimitMaxConnectionsStatus returns limit-max-connections-status. limit-max-connections-status. Default: disabled.
-func (o GTMServerVirtualServers) LimitMaxConnectionsStatus() (string, error) {
+func (o GTMServerVirtualServer) LimitMaxConnectionsStatus() (string, error) {
 	return text(o.node, "limit-max-connections-status")
 }
 
 // LimitMaxPps returns limit-max-pps. limit-max-pps.
-func (o GTMServerVirtualServers) LimitMaxPps() (int64, error) {
-	return integer(o.node, "limit-max-pps")
-}
+func (o GTMServerVirtualServer) LimitMaxPps() (int64, error) { return integer(o.node, "limit-max-pps") }
 
 // LimitMaxPpsStatus returns limit-max-pps-status. limit-max-pps-status. Default: disabled.
-func (o GTMServerVirtualServers) LimitMaxPpsStatus() (string, error) {
+func (o GTMServerVirtualServer) LimitMaxPpsStatus() (string, error) {
 	return text(o.node, "limit-max-pps-status")
 }
 
 // LTMName returns ltm-name. ltm-name.
-func (o GTMServerVirtualServers) LTMName() (string, error) { return text(o.node, "ltm-name") }
+func (o GTMServerVirtualServer) LTMName() (string, error) { return text(o.node, "ltm-name") }
 
 // Monitor returns monitor. monitor.
-func (o GTMServerVirtualServers) Monitor() (string, error) { return text(o.node, "monitor") }
+func (o GTMServerVirtualServer) Monitor() (string, error) { return text(o.node, "monitor") }
 
 // TranslationAddress returns translation-address. translation-address.
-func (o GTMServerVirtualServers) TranslationAddress() (string, error) {
+func (o GTMServerVirtualServer) TranslationAddress() (string, error) {
 	return text(o.node, "translation-address")
 }
 
 // TranslationPort returns translation-port. translation-port. Default: 0.
-func (o GTMServerVirtualServers) TranslationPort() (int64, error) {
+func (o GTMServerVirtualServer) TranslationPort() (int64, error) {
 	return integer(o.node, "translation-port")
 }
 
@@ -4202,11 +4194,11 @@ func (o GTMWideipA) MinimalResponse() (string, error) { return text(o.node, "min
 // TmPartition returns tm-partition. tm-partition.
 func (o GTMWideipA) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// PersistCidrIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
-func (o GTMWideipA) PersistCidrIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
+// PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
+func (o GTMWideipA) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
 
-// PersistCidrIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
-func (o GTMWideipA) PersistCidrIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
+// PersistCIDRIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
+func (o GTMWideipA) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
 func (o GTMWideipA) Persistence() (string, error) { return text(o.node, "persistence") }
@@ -4227,243 +4219,241 @@ func (o GTMWideipA) Undefined() (string, error) { return text(o.node, "undefined
 func (o GTMWideipA) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipA) Pools() (Parts[GTMWideipAPools], error) {
-	return partsOf[GTMWideipAPools](o.node, "pools")
+func (o GTMWideipA) Pools() (Parts[GTMWideipAPool], error) {
+	return partsOf[GTMWideipAPool](o.node, "pools")
 }
 
-// GTMWideipAPools is an object of the kind gtm/wideip/a/pools.
+// GTMWideipAPool is an object of the kind gtm/wideip/a/pools.
 //
 // gtm/wideip/a/pools.
 //
 // Kind gtm/wideip/a/pools. Access: read.
-type GTMWideipAPools struct{ node }
+type GTMWideipAPool struct{ node }
 
-// KindGTMWideipAPools is the kind of [GTMWideipAPools], for a load.
-const KindGTMWideipAPools = "gtm/wideip/a/pools"
+// KindGTMWideipAPool is the kind of [GTMWideipAPool], for a load.
+const KindGTMWideipAPool = "gtm/wideip/a/pools"
 
 // Kind returns gtm/wideip/a/pools.
-func (GTMWideipAPools) Kind() string { return KindGTMWideipAPools }
+func (GTMWideipAPool) Kind() string { return KindGTMWideipAPool }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipAPools) Ref() Ref[GTMWideipAPools] { return Ref[GTMWideipAPools]{o.NativeKey()} }
+func (o GTMWideipAPool) Ref() Ref[GTMWideipAPool] { return Ref[GTMWideipAPool]{o.NativeKey()} }
 
 // Order returns order. order.
-func (o GTMWideipAPools) Order() (int64, error) { return integer(o.node, "order") }
+func (o GTMWideipAPool) Order() (int64, error) { return integer(o.node, "order") }
 
 // Ratio returns ratio. ratio.
-func (o GTMWideipAPools) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMWideipAPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
-// GTMWideipAaaa is an object of the kind gtm/wideip/aaaa.
+// GTMWideipAAAA is an object of the kind gtm/wideip/aaaa.
 //
 // gtm/wideip/aaaa.
 //
 // Kind gtm/wideip/aaaa. Access: read.
-type GTMWideipAaaa struct{ node }
+type GTMWideipAAAA struct{ node }
 
-// KindGTMWideipAaaa is the kind of [GTMWideipAaaa], for a load.
-const KindGTMWideipAaaa = "gtm/wideip/aaaa"
+// KindGTMWideipAAAA is the kind of [GTMWideipAAAA], for a load.
+const KindGTMWideipAAAA = "gtm/wideip/aaaa"
 
 // Kind returns gtm/wideip/aaaa.
-func (GTMWideipAaaa) Kind() string { return KindGTMWideipAaaa }
+func (GTMWideipAAAA) Kind() string { return KindGTMWideipAAAA }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipAaaa) Ref() Ref[GTMWideipAaaa] { return Ref[GTMWideipAaaa]{o.NativeKey()} }
+func (o GTMWideipAAAA) Ref() Ref[GTMWideipAAAA] { return Ref[GTMWideipAAAA]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o GTMWideipAaaa) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMWideipAAAA) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMWideipAaaa) Description() (string, error) { return text(o.node, "description") }
+func (o GTMWideipAAAA) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMWideipAaaa) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMWideipAAAA) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMWideipAaaa) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMWideipAAAA) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMWideipAaaa) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
+func (o GTMWideipAAAA) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMWideipAaaa) FailureRcodeResponse() (string, error) {
+func (o GTMWideipAAAA) FailureRcodeResponse() (string, error) {
 	return text(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
-func (o GTMWideipAaaa) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
+func (o GTMWideipAAAA) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
 
 // LastResortPool returns last-resort-pool. last-resort-pool.
-func (o GTMWideipAaaa) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
+func (o GTMWideipAAAA) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
 
 // LoadBalancingDecisionLogVerbosity returns load-balancing-decision-log-verbosity. load-balancing-decision-log-verbosity. Default: 0.
-func (o GTMWideipAaaa) LoadBalancingDecisionLogVerbosity() (string, error) {
+func (o GTMWideipAAAA) LoadBalancingDecisionLogVerbosity() (string, error) {
 	return text(o.node, "load-balancing-decision-log-verbosity")
 }
 
 // MinimalResponse returns minimal-response. minimal-response. Default: enabled.
-func (o GTMWideipAaaa) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
+func (o GTMWideipAAAA) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMWideipAaaa) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMWideipAAAA) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// PersistCidrIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
-func (o GTMWideipAaaa) PersistCidrIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
+// PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
+func (o GTMWideipAAAA) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
 
-// PersistCidrIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
-func (o GTMWideipAaaa) PersistCidrIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
+// PersistCIDRIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
+func (o GTMWideipAAAA) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMWideipAaaa) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMWideipAAAA) Persistence() (string, error) { return text(o.node, "persistence") }
 
 // PoolLbMode returns pool-lb-mode. pool-lb-mode. Default: round-robin.
-func (o GTMWideipAaaa) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
+func (o GTMWideipAAAA) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
-func (o GTMWideipAaaa) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
+func (o GTMWideipAAAA) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
 
 // Type returns type. type.
-func (o GTMWideipAaaa) Type() (string, error) { return text(o.node, "type") }
+func (o GTMWideipAAAA) Type() (string, error) { return text(o.node, "type") }
 
 // Undefined returns undefined. undefined.
-func (o GTMWideipAaaa) Undefined() (string, error) { return text(o.node, "undefined") }
+func (o GTMWideipAAAA) Undefined() (string, error) { return text(o.node, "undefined") }
 
 // Rules follows the links rules. rules.
-func (o GTMWideipAaaa) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+func (o GTMWideipAAAA) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipAaaa) Pools() (Parts[GTMWideipAaaaPools], error) {
-	return partsOf[GTMWideipAaaaPools](o.node, "pools")
+func (o GTMWideipAAAA) Pools() (Parts[GTMWideipAAAAPool], error) {
+	return partsOf[GTMWideipAAAAPool](o.node, "pools")
 }
 
-// GTMWideipAaaaPools is an object of the kind gtm/wideip/aaaa/pools.
+// GTMWideipAAAAPool is an object of the kind gtm/wideip/aaaa/pools.
 //
 // gtm/wideip/aaaa/pools.
 //
 // Kind gtm/wideip/aaaa/pools. Access: read.
-type GTMWideipAaaaPools struct{ node }
+type GTMWideipAAAAPool struct{ node }
 
-// KindGTMWideipAaaaPools is the kind of [GTMWideipAaaaPools], for a load.
-const KindGTMWideipAaaaPools = "gtm/wideip/aaaa/pools"
+// KindGTMWideipAAAAPool is the kind of [GTMWideipAAAAPool], for a load.
+const KindGTMWideipAAAAPool = "gtm/wideip/aaaa/pools"
 
 // Kind returns gtm/wideip/aaaa/pools.
-func (GTMWideipAaaaPools) Kind() string { return KindGTMWideipAaaaPools }
+func (GTMWideipAAAAPool) Kind() string { return KindGTMWideipAAAAPool }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipAaaaPools) Ref() Ref[GTMWideipAaaaPools] {
-	return Ref[GTMWideipAaaaPools]{o.NativeKey()}
-}
+func (o GTMWideipAAAAPool) Ref() Ref[GTMWideipAAAAPool] { return Ref[GTMWideipAAAAPool]{o.NativeKey()} }
 
 // Order returns order. order.
-func (o GTMWideipAaaaPools) Order() (int64, error) { return integer(o.node, "order") }
+func (o GTMWideipAAAAPool) Order() (int64, error) { return integer(o.node, "order") }
 
 // Ratio returns ratio. ratio.
-func (o GTMWideipAaaaPools) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMWideipAAAAPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
-// GTMWideipCname is an object of the kind gtm/wideip/cname.
+// GTMWideipCNAME is an object of the kind gtm/wideip/cname.
 //
 // gtm/wideip/cname.
 //
 // Kind gtm/wideip/cname. Access: read.
-type GTMWideipCname struct{ node }
+type GTMWideipCNAME struct{ node }
 
-// KindGTMWideipCname is the kind of [GTMWideipCname], for a load.
-const KindGTMWideipCname = "gtm/wideip/cname"
+// KindGTMWideipCNAME is the kind of [GTMWideipCNAME], for a load.
+const KindGTMWideipCNAME = "gtm/wideip/cname"
 
 // Kind returns gtm/wideip/cname.
-func (GTMWideipCname) Kind() string { return KindGTMWideipCname }
+func (GTMWideipCNAME) Kind() string { return KindGTMWideipCNAME }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipCname) Ref() Ref[GTMWideipCname] { return Ref[GTMWideipCname]{o.NativeKey()} }
+func (o GTMWideipCNAME) Ref() Ref[GTMWideipCNAME] { return Ref[GTMWideipCNAME]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o GTMWideipCname) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMWideipCNAME) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMWideipCname) Description() (string, error) { return text(o.node, "description") }
+func (o GTMWideipCNAME) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMWideipCname) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMWideipCNAME) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMWideipCname) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMWideipCNAME) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMWideipCname) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
+func (o GTMWideipCNAME) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMWideipCname) FailureRcodeResponse() (string, error) {
+func (o GTMWideipCNAME) FailureRcodeResponse() (string, error) {
 	return text(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
-func (o GTMWideipCname) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
+func (o GTMWideipCNAME) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
 
 // LastResortPool returns last-resort-pool. last-resort-pool.
-func (o GTMWideipCname) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
+func (o GTMWideipCNAME) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
 
 // LoadBalancingDecisionLogVerbosity returns load-balancing-decision-log-verbosity. load-balancing-decision-log-verbosity. Default: 0.
-func (o GTMWideipCname) LoadBalancingDecisionLogVerbosity() (string, error) {
+func (o GTMWideipCNAME) LoadBalancingDecisionLogVerbosity() (string, error) {
 	return text(o.node, "load-balancing-decision-log-verbosity")
 }
 
 // MinimalResponse returns minimal-response. minimal-response. Default: enabled.
-func (o GTMWideipCname) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
+func (o GTMWideipCNAME) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMWideipCname) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMWideipCNAME) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// PersistCidrIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
-func (o GTMWideipCname) PersistCidrIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
+// PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
+func (o GTMWideipCNAME) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
 
-// PersistCidrIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
-func (o GTMWideipCname) PersistCidrIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
+// PersistCIDRIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
+func (o GTMWideipCNAME) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMWideipCname) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMWideipCNAME) Persistence() (string, error) { return text(o.node, "persistence") }
 
 // PoolLbMode returns pool-lb-mode. pool-lb-mode. Default: round-robin.
-func (o GTMWideipCname) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
+func (o GTMWideipCNAME) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
-func (o GTMWideipCname) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
+func (o GTMWideipCNAME) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
 
 // Type returns type. type.
-func (o GTMWideipCname) Type() (string, error) { return text(o.node, "type") }
+func (o GTMWideipCNAME) Type() (string, error) { return text(o.node, "type") }
 
 // Undefined returns undefined. undefined.
-func (o GTMWideipCname) Undefined() (string, error) { return text(o.node, "undefined") }
+func (o GTMWideipCNAME) Undefined() (string, error) { return text(o.node, "undefined") }
 
 // Rules follows the links rules. rules.
-func (o GTMWideipCname) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+func (o GTMWideipCNAME) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipCname) Pools() (Parts[GTMWideipCnamePools], error) {
-	return partsOf[GTMWideipCnamePools](o.node, "pools")
+func (o GTMWideipCNAME) Pools() (Parts[GTMWideipCNAMEPool], error) {
+	return partsOf[GTMWideipCNAMEPool](o.node, "pools")
 }
 
-// GTMWideipCnamePools is an object of the kind gtm/wideip/cname/pools.
+// GTMWideipCNAMEPool is an object of the kind gtm/wideip/cname/pools.
 //
 // gtm/wideip/cname/pools.
 //
 // Kind gtm/wideip/cname/pools. Access: read.
-type GTMWideipCnamePools struct{ node }
+type GTMWideipCNAMEPool struct{ node }
 
-// KindGTMWideipCnamePools is the kind of [GTMWideipCnamePools], for a load.
-const KindGTMWideipCnamePools = "gtm/wideip/cname/pools"
+// KindGTMWideipCNAMEPool is the kind of [GTMWideipCNAMEPool], for a load.
+const KindGTMWideipCNAMEPool = "gtm/wideip/cname/pools"
 
 // Kind returns gtm/wideip/cname/pools.
-func (GTMWideipCnamePools) Kind() string { return KindGTMWideipCnamePools }
+func (GTMWideipCNAMEPool) Kind() string { return KindGTMWideipCNAMEPool }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipCnamePools) Ref() Ref[GTMWideipCnamePools] {
-	return Ref[GTMWideipCnamePools]{o.NativeKey()}
+func (o GTMWideipCNAMEPool) Ref() Ref[GTMWideipCNAMEPool] {
+	return Ref[GTMWideipCNAMEPool]{o.NativeKey()}
 }
 
 // Order returns order. order.
-func (o GTMWideipCnamePools) Order() (int64, error) { return integer(o.node, "order") }
+func (o GTMWideipCNAMEPool) Order() (int64, error) { return integer(o.node, "order") }
 
 // Ratio returns ratio. ratio.
-func (o GTMWideipCnamePools) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMWideipCNAMEPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
 // GTMWideipHTTPS is an object of the kind gtm/wideip/https.
 //
@@ -4482,389 +4472,387 @@ func (GTMWideipHTTPS) Kind() string { return KindGTMWideipHTTPS }
 func (o GTMWideipHTTPS) Ref() Ref[GTMWideipHTTPS] { return Ref[GTMWideipHTTPS]{o.NativeKey()} }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipHTTPS) Pools() (Parts[GTMWideipHTTPSPools], error) {
-	return partsOf[GTMWideipHTTPSPools](o.node, "pools")
+func (o GTMWideipHTTPS) Pools() (Parts[GTMWideipHTTPSPool], error) {
+	return partsOf[GTMWideipHTTPSPool](o.node, "pools")
 }
 
-// GTMWideipHTTPSPools is an object of the kind gtm/wideip/https/pools.
+// GTMWideipHTTPSPool is an object of the kind gtm/wideip/https/pools.
 //
 // gtm/wideip/https/pools.
 //
 // Kind gtm/wideip/https/pools. Access: read.
-type GTMWideipHTTPSPools struct{ node }
+type GTMWideipHTTPSPool struct{ node }
 
-// KindGTMWideipHTTPSPools is the kind of [GTMWideipHTTPSPools], for a load.
-const KindGTMWideipHTTPSPools = "gtm/wideip/https/pools"
+// KindGTMWideipHTTPSPool is the kind of [GTMWideipHTTPSPool], for a load.
+const KindGTMWideipHTTPSPool = "gtm/wideip/https/pools"
 
 // Kind returns gtm/wideip/https/pools.
-func (GTMWideipHTTPSPools) Kind() string { return KindGTMWideipHTTPSPools }
+func (GTMWideipHTTPSPool) Kind() string { return KindGTMWideipHTTPSPool }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipHTTPSPools) Ref() Ref[GTMWideipHTTPSPools] {
-	return Ref[GTMWideipHTTPSPools]{o.NativeKey()}
+func (o GTMWideipHTTPSPool) Ref() Ref[GTMWideipHTTPSPool] {
+	return Ref[GTMWideipHTTPSPool]{o.NativeKey()}
 }
 
 // Order returns order. order.
-func (o GTMWideipHTTPSPools) Order() (int64, error) { return integer(o.node, "order") }
+func (o GTMWideipHTTPSPool) Order() (int64, error) { return integer(o.node, "order") }
 
 // Ratio returns ratio. ratio.
-func (o GTMWideipHTTPSPools) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMWideipHTTPSPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
-// GTMWideipMx is an object of the kind gtm/wideip/mx.
+// GTMWideipMX is an object of the kind gtm/wideip/mx.
 //
 // gtm/wideip/mx.
 //
 // Kind gtm/wideip/mx. Access: read.
-type GTMWideipMx struct{ node }
+type GTMWideipMX struct{ node }
 
-// KindGTMWideipMx is the kind of [GTMWideipMx], for a load.
-const KindGTMWideipMx = "gtm/wideip/mx"
+// KindGTMWideipMX is the kind of [GTMWideipMX], for a load.
+const KindGTMWideipMX = "gtm/wideip/mx"
 
 // Kind returns gtm/wideip/mx.
-func (GTMWideipMx) Kind() string { return KindGTMWideipMx }
+func (GTMWideipMX) Kind() string { return KindGTMWideipMX }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipMx) Ref() Ref[GTMWideipMx] { return Ref[GTMWideipMx]{o.NativeKey()} }
+func (o GTMWideipMX) Ref() Ref[GTMWideipMX] { return Ref[GTMWideipMX]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o GTMWideipMx) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMWideipMX) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMWideipMx) Description() (string, error) { return text(o.node, "description") }
+func (o GTMWideipMX) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMWideipMx) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMWideipMX) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMWideipMx) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMWideipMX) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMWideipMx) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
+func (o GTMWideipMX) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMWideipMx) FailureRcodeResponse() (string, error) {
+func (o GTMWideipMX) FailureRcodeResponse() (string, error) {
 	return text(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
-func (o GTMWideipMx) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
+func (o GTMWideipMX) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
 
 // LastResortPool returns last-resort-pool. last-resort-pool.
-func (o GTMWideipMx) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
+func (o GTMWideipMX) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
 
 // LoadBalancingDecisionLogVerbosity returns load-balancing-decision-log-verbosity. load-balancing-decision-log-verbosity. Default: 0.
-func (o GTMWideipMx) LoadBalancingDecisionLogVerbosity() (string, error) {
+func (o GTMWideipMX) LoadBalancingDecisionLogVerbosity() (string, error) {
 	return text(o.node, "load-balancing-decision-log-verbosity")
 }
 
 // MinimalResponse returns minimal-response. minimal-response. Default: enabled.
-func (o GTMWideipMx) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
+func (o GTMWideipMX) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMWideipMx) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMWideipMX) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// PersistCidrIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
-func (o GTMWideipMx) PersistCidrIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
+// PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
+func (o GTMWideipMX) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
 
-// PersistCidrIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
-func (o GTMWideipMx) PersistCidrIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
+// PersistCIDRIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
+func (o GTMWideipMX) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMWideipMx) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMWideipMX) Persistence() (string, error) { return text(o.node, "persistence") }
 
 // PoolLbMode returns pool-lb-mode. pool-lb-mode. Default: round-robin.
-func (o GTMWideipMx) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
+func (o GTMWideipMX) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
-func (o GTMWideipMx) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
+func (o GTMWideipMX) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
 
 // Type returns type. type.
-func (o GTMWideipMx) Type() (string, error) { return text(o.node, "type") }
+func (o GTMWideipMX) Type() (string, error) { return text(o.node, "type") }
 
 // Undefined returns undefined. undefined.
-func (o GTMWideipMx) Undefined() (string, error) { return text(o.node, "undefined") }
+func (o GTMWideipMX) Undefined() (string, error) { return text(o.node, "undefined") }
 
 // Rules follows the links rules. rules.
-func (o GTMWideipMx) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+func (o GTMWideipMX) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipMx) Pools() (Parts[GTMWideipMxPools], error) {
-	return partsOf[GTMWideipMxPools](o.node, "pools")
+func (o GTMWideipMX) Pools() (Parts[GTMWideipMXPool], error) {
+	return partsOf[GTMWideipMXPool](o.node, "pools")
 }
 
-// GTMWideipMxPools is an object of the kind gtm/wideip/mx/pools.
+// GTMWideipMXPool is an object of the kind gtm/wideip/mx/pools.
 //
 // gtm/wideip/mx/pools.
 //
 // Kind gtm/wideip/mx/pools. Access: read.
-type GTMWideipMxPools struct{ node }
+type GTMWideipMXPool struct{ node }
 
-// KindGTMWideipMxPools is the kind of [GTMWideipMxPools], for a load.
-const KindGTMWideipMxPools = "gtm/wideip/mx/pools"
+// KindGTMWideipMXPool is the kind of [GTMWideipMXPool], for a load.
+const KindGTMWideipMXPool = "gtm/wideip/mx/pools"
 
 // Kind returns gtm/wideip/mx/pools.
-func (GTMWideipMxPools) Kind() string { return KindGTMWideipMxPools }
+func (GTMWideipMXPool) Kind() string { return KindGTMWideipMXPool }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipMxPools) Ref() Ref[GTMWideipMxPools] { return Ref[GTMWideipMxPools]{o.NativeKey()} }
+func (o GTMWideipMXPool) Ref() Ref[GTMWideipMXPool] { return Ref[GTMWideipMXPool]{o.NativeKey()} }
 
 // Order returns order. order.
-func (o GTMWideipMxPools) Order() (int64, error) { return integer(o.node, "order") }
+func (o GTMWideipMXPool) Order() (int64, error) { return integer(o.node, "order") }
 
 // Ratio returns ratio. ratio.
-func (o GTMWideipMxPools) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMWideipMXPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
-// GTMWideipNaptr is an object of the kind gtm/wideip/naptr.
+// GTMWideipNAPTR is an object of the kind gtm/wideip/naptr.
 //
 // gtm/wideip/naptr.
 //
 // Kind gtm/wideip/naptr. Access: read.
-type GTMWideipNaptr struct{ node }
+type GTMWideipNAPTR struct{ node }
 
-// KindGTMWideipNaptr is the kind of [GTMWideipNaptr], for a load.
-const KindGTMWideipNaptr = "gtm/wideip/naptr"
+// KindGTMWideipNAPTR is the kind of [GTMWideipNAPTR], for a load.
+const KindGTMWideipNAPTR = "gtm/wideip/naptr"
 
 // Kind returns gtm/wideip/naptr.
-func (GTMWideipNaptr) Kind() string { return KindGTMWideipNaptr }
+func (GTMWideipNAPTR) Kind() string { return KindGTMWideipNAPTR }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipNaptr) Ref() Ref[GTMWideipNaptr] { return Ref[GTMWideipNaptr]{o.NativeKey()} }
+func (o GTMWideipNAPTR) Ref() Ref[GTMWideipNAPTR] { return Ref[GTMWideipNAPTR]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o GTMWideipNaptr) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMWideipNAPTR) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMWideipNaptr) Description() (string, error) { return text(o.node, "description") }
+func (o GTMWideipNAPTR) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMWideipNaptr) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMWideipNAPTR) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMWideipNaptr) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMWideipNAPTR) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMWideipNaptr) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
+func (o GTMWideipNAPTR) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMWideipNaptr) FailureRcodeResponse() (string, error) {
+func (o GTMWideipNAPTR) FailureRcodeResponse() (string, error) {
 	return text(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
-func (o GTMWideipNaptr) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
+func (o GTMWideipNAPTR) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
 
 // LastResortPool returns last-resort-pool. last-resort-pool.
-func (o GTMWideipNaptr) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
+func (o GTMWideipNAPTR) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
 
 // LoadBalancingDecisionLogVerbosity returns load-balancing-decision-log-verbosity. load-balancing-decision-log-verbosity. Default: 0.
-func (o GTMWideipNaptr) LoadBalancingDecisionLogVerbosity() (string, error) {
+func (o GTMWideipNAPTR) LoadBalancingDecisionLogVerbosity() (string, error) {
 	return text(o.node, "load-balancing-decision-log-verbosity")
 }
 
 // MinimalResponse returns minimal-response. minimal-response. Default: enabled.
-func (o GTMWideipNaptr) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
+func (o GTMWideipNAPTR) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMWideipNaptr) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMWideipNAPTR) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// PersistCidrIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
-func (o GTMWideipNaptr) PersistCidrIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
+// PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
+func (o GTMWideipNAPTR) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
 
-// PersistCidrIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
-func (o GTMWideipNaptr) PersistCidrIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
+// PersistCIDRIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
+func (o GTMWideipNAPTR) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMWideipNaptr) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMWideipNAPTR) Persistence() (string, error) { return text(o.node, "persistence") }
 
 // PoolLbMode returns pool-lb-mode. pool-lb-mode. Default: round-robin.
-func (o GTMWideipNaptr) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
+func (o GTMWideipNAPTR) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
-func (o GTMWideipNaptr) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
+func (o GTMWideipNAPTR) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
 
 // Type returns type. type.
-func (o GTMWideipNaptr) Type() (string, error) { return text(o.node, "type") }
+func (o GTMWideipNAPTR) Type() (string, error) { return text(o.node, "type") }
 
 // Undefined returns undefined. undefined.
-func (o GTMWideipNaptr) Undefined() (string, error) { return text(o.node, "undefined") }
+func (o GTMWideipNAPTR) Undefined() (string, error) { return text(o.node, "undefined") }
 
 // Rules follows the links rules. rules.
-func (o GTMWideipNaptr) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+func (o GTMWideipNAPTR) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipNaptr) Pools() (Parts[GTMWideipNaptrPools], error) {
-	return partsOf[GTMWideipNaptrPools](o.node, "pools")
+func (o GTMWideipNAPTR) Pools() (Parts[GTMWideipNAPTRPool], error) {
+	return partsOf[GTMWideipNAPTRPool](o.node, "pools")
 }
 
-// GTMWideipNaptrPools is an object of the kind gtm/wideip/naptr/pools.
+// GTMWideipNAPTRPool is an object of the kind gtm/wideip/naptr/pools.
 //
 // gtm/wideip/naptr/pools.
 //
 // Kind gtm/wideip/naptr/pools. Access: read.
-type GTMWideipNaptrPools struct{ node }
+type GTMWideipNAPTRPool struct{ node }
 
-// KindGTMWideipNaptrPools is the kind of [GTMWideipNaptrPools], for a load.
-const KindGTMWideipNaptrPools = "gtm/wideip/naptr/pools"
+// KindGTMWideipNAPTRPool is the kind of [GTMWideipNAPTRPool], for a load.
+const KindGTMWideipNAPTRPool = "gtm/wideip/naptr/pools"
 
 // Kind returns gtm/wideip/naptr/pools.
-func (GTMWideipNaptrPools) Kind() string { return KindGTMWideipNaptrPools }
+func (GTMWideipNAPTRPool) Kind() string { return KindGTMWideipNAPTRPool }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipNaptrPools) Ref() Ref[GTMWideipNaptrPools] {
-	return Ref[GTMWideipNaptrPools]{o.NativeKey()}
+func (o GTMWideipNAPTRPool) Ref() Ref[GTMWideipNAPTRPool] {
+	return Ref[GTMWideipNAPTRPool]{o.NativeKey()}
 }
 
 // Order returns order. order.
-func (o GTMWideipNaptrPools) Order() (int64, error) { return integer(o.node, "order") }
+func (o GTMWideipNAPTRPool) Order() (int64, error) { return integer(o.node, "order") }
 
 // Ratio returns ratio. ratio.
-func (o GTMWideipNaptrPools) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMWideipNAPTRPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
-// GTMWideipSrv is an object of the kind gtm/wideip/srv.
+// GTMWideipSRV is an object of the kind gtm/wideip/srv.
 //
 // gtm/wideip/srv.
 //
 // Kind gtm/wideip/srv. Access: read.
-type GTMWideipSrv struct{ node }
+type GTMWideipSRV struct{ node }
 
-// KindGTMWideipSrv is the kind of [GTMWideipSrv], for a load.
-const KindGTMWideipSrv = "gtm/wideip/srv"
+// KindGTMWideipSRV is the kind of [GTMWideipSRV], for a load.
+const KindGTMWideipSRV = "gtm/wideip/srv"
 
 // Kind returns gtm/wideip/srv.
-func (GTMWideipSrv) Kind() string { return KindGTMWideipSrv }
+func (GTMWideipSRV) Kind() string { return KindGTMWideipSRV }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipSrv) Ref() Ref[GTMWideipSrv] { return Ref[GTMWideipSrv]{o.NativeKey()} }
+func (o GTMWideipSRV) Ref() Ref[GTMWideipSRV] { return Ref[GTMWideipSRV]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o GTMWideipSrv) AppService() (string, error) { return text(o.node, "app-service") }
+func (o GTMWideipSRV) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o GTMWideipSrv) Description() (string, error) { return text(o.node, "description") }
+func (o GTMWideipSRV) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o GTMWideipSrv) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o GTMWideipSRV) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o GTMWideipSrv) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o GTMWideipSRV) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FailureRcode returns failure-rcode. failure-rcode. Default: noerror.
-func (o GTMWideipSrv) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
+func (o GTMWideipSRV) FailureRcode() (string, error) { return text(o.node, "failure-rcode") }
 
 // FailureRcodeResponse returns failure-rcode-response. failure-rcode-response. Default: disabled.
-func (o GTMWideipSrv) FailureRcodeResponse() (string, error) {
+func (o GTMWideipSRV) FailureRcodeResponse() (string, error) {
 	return text(o.node, "failure-rcode-response")
 }
 
 // FailureRcodeTTL returns failure-rcode-ttl. failure-rcode-ttl. Default: 0.
-func (o GTMWideipSrv) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
+func (o GTMWideipSRV) FailureRcodeTTL() (int64, error) { return integer(o.node, "failure-rcode-ttl") }
 
 // LastResortPool returns last-resort-pool. last-resort-pool.
-func (o GTMWideipSrv) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
+func (o GTMWideipSRV) LastResortPool() (string, error) { return text(o.node, "last-resort-pool") }
 
 // LoadBalancingDecisionLogVerbosity returns load-balancing-decision-log-verbosity. load-balancing-decision-log-verbosity. Default: 0.
-func (o GTMWideipSrv) LoadBalancingDecisionLogVerbosity() (string, error) {
+func (o GTMWideipSRV) LoadBalancingDecisionLogVerbosity() (string, error) {
 	return text(o.node, "load-balancing-decision-log-verbosity")
 }
 
 // MinimalResponse returns minimal-response. minimal-response. Default: enabled.
-func (o GTMWideipSrv) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
+func (o GTMWideipSRV) MinimalResponse() (string, error) { return text(o.node, "minimal-response") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o GTMWideipSrv) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o GTMWideipSRV) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// PersistCidrIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
-func (o GTMWideipSrv) PersistCidrIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
+// PersistCIDRIpv4 returns persist-cidr-ipv4. persist-cidr-ipv4. Default: 32.
+func (o GTMWideipSRV) PersistCIDRIpv4() (int64, error) { return integer(o.node, "persist-cidr-ipv4") }
 
-// PersistCidrIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
-func (o GTMWideipSrv) PersistCidrIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
+// PersistCIDRIpv6 returns persist-cidr-ipv6. persist-cidr-ipv6. Default: 128.
+func (o GTMWideipSRV) PersistCIDRIpv6() (int64, error) { return integer(o.node, "persist-cidr-ipv6") }
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o GTMWideipSrv) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o GTMWideipSRV) Persistence() (string, error) { return text(o.node, "persistence") }
 
 // PoolLbMode returns pool-lb-mode. pool-lb-mode. Default: round-robin.
-func (o GTMWideipSrv) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
+func (o GTMWideipSRV) PoolLbMode() (string, error) { return text(o.node, "pool-lb-mode") }
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
-func (o GTMWideipSrv) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
+func (o GTMWideipSRV) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
 
 // Type returns type. type.
-func (o GTMWideipSrv) Type() (string, error) { return text(o.node, "type") }
+func (o GTMWideipSRV) Type() (string, error) { return text(o.node, "type") }
 
 // Undefined returns undefined. undefined.
-func (o GTMWideipSrv) Undefined() (string, error) { return text(o.node, "undefined") }
+func (o GTMWideipSRV) Undefined() (string, error) { return text(o.node, "undefined") }
 
 // Rules follows the links rules. rules.
-func (o GTMWideipSrv) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
+func (o GTMWideipSRV) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipSrv) Pools() (Parts[GTMWideipSrvPools], error) {
-	return partsOf[GTMWideipSrvPools](o.node, "pools")
+func (o GTMWideipSRV) Pools() (Parts[GTMWideipSRVPool], error) {
+	return partsOf[GTMWideipSRVPool](o.node, "pools")
 }
 
-// GTMWideipSrvPools is an object of the kind gtm/wideip/srv/pools.
+// GTMWideipSRVPool is an object of the kind gtm/wideip/srv/pools.
 //
 // gtm/wideip/srv/pools.
 //
 // Kind gtm/wideip/srv/pools. Access: read.
-type GTMWideipSrvPools struct{ node }
+type GTMWideipSRVPool struct{ node }
 
-// KindGTMWideipSrvPools is the kind of [GTMWideipSrvPools], for a load.
-const KindGTMWideipSrvPools = "gtm/wideip/srv/pools"
+// KindGTMWideipSRVPool is the kind of [GTMWideipSRVPool], for a load.
+const KindGTMWideipSRVPool = "gtm/wideip/srv/pools"
 
 // Kind returns gtm/wideip/srv/pools.
-func (GTMWideipSrvPools) Kind() string { return KindGTMWideipSrvPools }
+func (GTMWideipSRVPool) Kind() string { return KindGTMWideipSRVPool }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipSrvPools) Ref() Ref[GTMWideipSrvPools] { return Ref[GTMWideipSrvPools]{o.NativeKey()} }
+func (o GTMWideipSRVPool) Ref() Ref[GTMWideipSRVPool] { return Ref[GTMWideipSRVPool]{o.NativeKey()} }
 
 // Order returns order. order.
-func (o GTMWideipSrvPools) Order() (int64, error) { return integer(o.node, "order") }
+func (o GTMWideipSRVPool) Order() (int64, error) { return integer(o.node, "order") }
 
 // Ratio returns ratio. ratio.
-func (o GTMWideipSrvPools) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMWideipSRVPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
-// GTMWideipSvcb is an object of the kind gtm/wideip/svcb.
+// GTMWideipSVCB is an object of the kind gtm/wideip/svcb.
 //
 // gtm/wideip/svcb.
 //
 // Kind gtm/wideip/svcb. Access: read.
-type GTMWideipSvcb struct{ node }
+type GTMWideipSVCB struct{ node }
 
-// KindGTMWideipSvcb is the kind of [GTMWideipSvcb], for a load.
-const KindGTMWideipSvcb = "gtm/wideip/svcb"
+// KindGTMWideipSVCB is the kind of [GTMWideipSVCB], for a load.
+const KindGTMWideipSVCB = "gtm/wideip/svcb"
 
 // Kind returns gtm/wideip/svcb.
-func (GTMWideipSvcb) Kind() string { return KindGTMWideipSvcb }
+func (GTMWideipSVCB) Kind() string { return KindGTMWideipSVCB }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipSvcb) Ref() Ref[GTMWideipSvcb] { return Ref[GTMWideipSvcb]{o.NativeKey()} }
+func (o GTMWideipSVCB) Ref() Ref[GTMWideipSVCB] { return Ref[GTMWideipSVCB]{o.NativeKey()} }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipSvcb) Pools() (Parts[GTMWideipSvcbPools], error) {
-	return partsOf[GTMWideipSvcbPools](o.node, "pools")
+func (o GTMWideipSVCB) Pools() (Parts[GTMWideipSVCBPool], error) {
+	return partsOf[GTMWideipSVCBPool](o.node, "pools")
 }
 
-// GTMWideipSvcbPools is an object of the kind gtm/wideip/svcb/pools.
+// GTMWideipSVCBPool is an object of the kind gtm/wideip/svcb/pools.
 //
 // gtm/wideip/svcb/pools.
 //
 // Kind gtm/wideip/svcb/pools. Access: read.
-type GTMWideipSvcbPools struct{ node }
+type GTMWideipSVCBPool struct{ node }
 
-// KindGTMWideipSvcbPools is the kind of [GTMWideipSvcbPools], for a load.
-const KindGTMWideipSvcbPools = "gtm/wideip/svcb/pools"
+// KindGTMWideipSVCBPool is the kind of [GTMWideipSVCBPool], for a load.
+const KindGTMWideipSVCBPool = "gtm/wideip/svcb/pools"
 
 // Kind returns gtm/wideip/svcb/pools.
-func (GTMWideipSvcbPools) Kind() string { return KindGTMWideipSvcbPools }
+func (GTMWideipSVCBPool) Kind() string { return KindGTMWideipSVCBPool }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o GTMWideipSvcbPools) Ref() Ref[GTMWideipSvcbPools] {
-	return Ref[GTMWideipSvcbPools]{o.NativeKey()}
-}
+func (o GTMWideipSVCBPool) Ref() Ref[GTMWideipSVCBPool] { return Ref[GTMWideipSVCBPool]{o.NativeKey()} }
 
 // Order returns order. order.
-func (o GTMWideipSvcbPools) Order() (int64, error) { return integer(o.node, "order") }
+func (o GTMWideipSVCBPool) Order() (int64, error) { return integer(o.node, "order") }
 
 // Ratio returns ratio. ratio.
-func (o GTMWideipSvcbPools) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o GTMWideipSVCBPool) Ratio() (int64, error) { return integer(o.node, "ratio") }

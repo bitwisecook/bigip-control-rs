@@ -225,8 +225,8 @@ func (o SecurityAntiFraudProfile) EncryptionStagingMode() (string, error) {
 	return text(o.node, "encryption-staging-mode")
 }
 
-// GuiTypeBitmask returns gui-type-bitmask. gui-type-bitmask. Default: 30.
-func (o SecurityAntiFraudProfile) GuiTypeBitmask() (int64, error) {
+// GUITypeBitmask returns gui-type-bitmask. gui-type-bitmask. Default: 30.
+func (o SecurityAntiFraudProfile) GUITypeBitmask() (int64, error) {
 	return integer(o.node, "gui-type-bitmask")
 }
 
@@ -266,95 +266,93 @@ func (o SecurityAntiFraudProfile) WhitelistCustomAlerts() (string, error) {
 // Users returns users. users.
 func (o SecurityAntiFraudProfile) Users() (string, error) { return text(o.node, "users") }
 
-// SecurityAntiFraudProfileRules is an object of the kind security/anti-fraud/profile/rules.
+// SecurityAntiFraudProfileRule is an object of the kind security/anti-fraud/profile/rules.
 //
 // security/anti-fraud/profile/rules.
 //
 // Kind security/anti-fraud/profile/rules. Access: refer.
-type SecurityAntiFraudProfileRules struct{ node }
+type SecurityAntiFraudProfileRule struct{ node }
 
-// KindSecurityAntiFraudProfileRules is the kind of [SecurityAntiFraudProfileRules], for a load.
-const KindSecurityAntiFraudProfileRules = "security/anti-fraud/profile/rules"
+// KindSecurityAntiFraudProfileRule is the kind of [SecurityAntiFraudProfileRule], for a load.
+const KindSecurityAntiFraudProfileRule = "security/anti-fraud/profile/rules"
 
 // Kind returns security/anti-fraud/profile/rules.
-func (SecurityAntiFraudProfileRules) Kind() string { return KindSecurityAntiFraudProfileRules }
+func (SecurityAntiFraudProfileRule) Kind() string { return KindSecurityAntiFraudProfileRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityAntiFraudProfileRules) Ref() Ref[SecurityAntiFraudProfileRules] {
-	return Ref[SecurityAntiFraudProfileRules]{o.NativeKey()}
+func (o SecurityAntiFraudProfileRule) Ref() Ref[SecurityAntiFraudProfileRule] {
+	return Ref[SecurityAntiFraudProfileRule]{o.NativeKey()}
 }
 
-// SecurityAntiFraudProfileURLs is an object of the kind security/anti-fraud/profile/urls.
+// SecurityAntiFraudProfileURL is an object of the kind security/anti-fraud/profile/urls.
 //
 // security/anti-fraud/profile/urls.
 //
 // Kind security/anti-fraud/profile/urls. Access: refer.
-type SecurityAntiFraudProfileURLs struct{ node }
+type SecurityAntiFraudProfileURL struct{ node }
 
-// KindSecurityAntiFraudProfileURLs is the kind of [SecurityAntiFraudProfileURLs], for a load.
-const KindSecurityAntiFraudProfileURLs = "security/anti-fraud/profile/urls"
+// KindSecurityAntiFraudProfileURL is the kind of [SecurityAntiFraudProfileURL], for a load.
+const KindSecurityAntiFraudProfileURL = "security/anti-fraud/profile/urls"
 
 // Kind returns security/anti-fraud/profile/urls.
-func (SecurityAntiFraudProfileURLs) Kind() string { return KindSecurityAntiFraudProfileURLs }
+func (SecurityAntiFraudProfileURL) Kind() string { return KindSecurityAntiFraudProfileURL }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityAntiFraudProfileURLs) Ref() Ref[SecurityAntiFraudProfileURLs] {
-	return Ref[SecurityAntiFraudProfileURLs]{o.NativeKey()}
+func (o SecurityAntiFraudProfileURL) Ref() Ref[SecurityAntiFraudProfileURL] {
+	return Ref[SecurityAntiFraudProfileURL]{o.NativeKey()}
 }
 
-// SecurityAntiFraudProfileUsers is an object of the kind security/anti-fraud/profile/users.
+// SecurityAntiFraudProfileUser is an object of the kind security/anti-fraud/profile/users.
 //
 // security/anti-fraud/profile/users.
 //
 // Kind security/anti-fraud/profile/users. Access: read.
-type SecurityAntiFraudProfileUsers struct{ node }
+type SecurityAntiFraudProfileUser struct{ node }
 
-// KindSecurityAntiFraudProfileUsers is the kind of [SecurityAntiFraudProfileUsers], for a load.
-const KindSecurityAntiFraudProfileUsers = "security/anti-fraud/profile/users"
+// KindSecurityAntiFraudProfileUser is the kind of [SecurityAntiFraudProfileUser], for a load.
+const KindSecurityAntiFraudProfileUser = "security/anti-fraud/profile/users"
 
 // Kind returns security/anti-fraud/profile/users.
-func (SecurityAntiFraudProfileUsers) Kind() string { return KindSecurityAntiFraudProfileUsers }
+func (SecurityAntiFraudProfileUser) Kind() string { return KindSecurityAntiFraudProfileUser }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityAntiFraudProfileUsers) Ref() Ref[SecurityAntiFraudProfileUsers] {
-	return Ref[SecurityAntiFraudProfileUsers]{o.NativeKey()}
+func (o SecurityAntiFraudProfileUser) Ref() Ref[SecurityAntiFraudProfileUser] {
+	return Ref[SecurityAntiFraudProfileUser]{o.NativeKey()}
 }
 
 // Modes returns modes. modes.
-func (o SecurityAntiFraudProfileUsers) Modes() (string, error) { return text(o.node, "modes") }
+func (o SecurityAntiFraudProfileUser) Modes() (string, error) { return text(o.node, "modes") }
 
-// SecurityAntiFraudProfileUsersModes is an object of the kind security/anti-fraud/profile/users/modes.
+// SecurityAntiFraudProfileUserMode is an object of the kind security/anti-fraud/profile/users/modes.
 //
 // security/anti-fraud/profile/users/modes.
 //
 // Kind security/anti-fraud/profile/users/modes. Access: read.
-type SecurityAntiFraudProfileUsersModes struct{ node }
+type SecurityAntiFraudProfileUserMode struct{ node }
 
-// KindSecurityAntiFraudProfileUsersModes is the kind of [SecurityAntiFraudProfileUsersModes], for a load.
-const KindSecurityAntiFraudProfileUsersModes = "security/anti-fraud/profile/users/modes"
+// KindSecurityAntiFraudProfileUserMode is the kind of [SecurityAntiFraudProfileUserMode], for a load.
+const KindSecurityAntiFraudProfileUserMode = "security/anti-fraud/profile/users/modes"
 
 // Kind returns security/anti-fraud/profile/users/modes.
-func (SecurityAntiFraudProfileUsersModes) Kind() string {
-	return KindSecurityAntiFraudProfileUsersModes
-}
+func (SecurityAntiFraudProfileUserMode) Kind() string { return KindSecurityAntiFraudProfileUserMode }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityAntiFraudProfileUsersModes) Ref() Ref[SecurityAntiFraudProfileUsersModes] {
-	return Ref[SecurityAntiFraudProfileUsersModes]{o.NativeKey()}
+func (o SecurityAntiFraudProfileUserMode) Ref() Ref[SecurityAntiFraudProfileUserMode] {
+	return Ref[SecurityAntiFraudProfileUserMode]{o.NativeKey()}
 }
 
 // Duration returns duration. duration.
-func (o SecurityAntiFraudProfileUsersModes) Duration() (int64, error) {
+func (o SecurityAntiFraudProfileUserMode) Duration() (int64, error) {
 	return integer(o.node, "duration")
 }
 
 // EnforcePolicy returns enforce-policy. enforce-policy.
-func (o SecurityAntiFraudProfileUsersModes) EnforcePolicy() (string, error) {
+func (o SecurityAntiFraudProfileUserMode) EnforcePolicy() (string, error) {
 	return text(o.node, "enforce-policy")
 }
 
 // FirstLoginTime returns first-login-time. first-login-time.
-func (o SecurityAntiFraudProfileUsersModes) FirstLoginTime() (string, error) {
+func (o SecurityAntiFraudProfileUserMode) FirstLoginTime() (string, error) {
 	return text(o.node, "first-login-time")
 }
 
@@ -709,22 +707,22 @@ func (o SecurityBotDefenseClass) Ref() Ref[SecurityBotDefenseClass] {
 	return Ref[SecurityBotDefenseClass]{o.NativeKey()}
 }
 
-// SecurityBotDefenseClassTemplates is an object of the kind security/bot-defense/class/templates.
+// SecurityBotDefenseClassTemplate is an object of the kind security/bot-defense/class/templates.
 //
 // security/bot-defense/class/templates.
 //
 // Kind security/bot-defense/class/templates. Access: refer.
-type SecurityBotDefenseClassTemplates struct{ node }
+type SecurityBotDefenseClassTemplate struct{ node }
 
-// KindSecurityBotDefenseClassTemplates is the kind of [SecurityBotDefenseClassTemplates], for a load.
-const KindSecurityBotDefenseClassTemplates = "security/bot-defense/class/templates"
+// KindSecurityBotDefenseClassTemplate is the kind of [SecurityBotDefenseClassTemplate], for a load.
+const KindSecurityBotDefenseClassTemplate = "security/bot-defense/class/templates"
 
 // Kind returns security/bot-defense/class/templates.
-func (SecurityBotDefenseClassTemplates) Kind() string { return KindSecurityBotDefenseClassTemplates }
+func (SecurityBotDefenseClassTemplate) Kind() string { return KindSecurityBotDefenseClassTemplate }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseClassTemplates) Ref() Ref[SecurityBotDefenseClassTemplates] {
-	return Ref[SecurityBotDefenseClassTemplates]{o.NativeKey()}
+func (o SecurityBotDefenseClassTemplate) Ref() Ref[SecurityBotDefenseClassTemplate] {
+	return Ref[SecurityBotDefenseClassTemplate]{o.NativeKey()}
 }
 
 // SecurityBotDefenseMicroService is an object of the kind security/bot-defense/micro-service.
@@ -745,24 +743,24 @@ func (o SecurityBotDefenseMicroService) Ref() Ref[SecurityBotDefenseMicroService
 	return Ref[SecurityBotDefenseMicroService]{o.NativeKey()}
 }
 
-// SecurityBotDefenseMicroServiceClasses is an object of the kind security/bot-defense/micro-service/classes.
+// SecurityBotDefenseMicroServiceClass is an object of the kind security/bot-defense/micro-service/classes.
 //
 // security/bot-defense/micro-service/classes.
 //
 // Kind security/bot-defense/micro-service/classes. Access: refer.
-type SecurityBotDefenseMicroServiceClasses struct{ node }
+type SecurityBotDefenseMicroServiceClass struct{ node }
 
-// KindSecurityBotDefenseMicroServiceClasses is the kind of [SecurityBotDefenseMicroServiceClasses], for a load.
-const KindSecurityBotDefenseMicroServiceClasses = "security/bot-defense/micro-service/classes"
+// KindSecurityBotDefenseMicroServiceClass is the kind of [SecurityBotDefenseMicroServiceClass], for a load.
+const KindSecurityBotDefenseMicroServiceClass = "security/bot-defense/micro-service/classes"
 
 // Kind returns security/bot-defense/micro-service/classes.
-func (SecurityBotDefenseMicroServiceClasses) Kind() string {
-	return KindSecurityBotDefenseMicroServiceClasses
+func (SecurityBotDefenseMicroServiceClass) Kind() string {
+	return KindSecurityBotDefenseMicroServiceClass
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseMicroServiceClasses) Ref() Ref[SecurityBotDefenseMicroServiceClasses] {
-	return Ref[SecurityBotDefenseMicroServiceClasses]{o.NativeKey()}
+func (o SecurityBotDefenseMicroServiceClass) Ref() Ref[SecurityBotDefenseMicroServiceClass] {
+	return Ref[SecurityBotDefenseMicroServiceClass]{o.NativeKey()}
 }
 
 // SecurityBotDefenseProfile is an object of the kind security/bot-defense/profile.
@@ -783,224 +781,224 @@ func (o SecurityBotDefenseProfile) Ref() Ref[SecurityBotDefenseProfile] {
 	return Ref[SecurityBotDefenseProfile]{o.NativeKey()}
 }
 
-// SecurityBotDefenseProfileAnomalyCategoryOverrides is an object of the kind security/bot-defense/profile/anomaly-category-overrides.
+// SecurityBotDefenseProfileAnomalyCategoryOverride is an object of the kind security/bot-defense/profile/anomaly-category-overrides.
 //
 // security/bot-defense/profile/anomaly-category-overrides.
 //
 // Kind security/bot-defense/profile/anomaly-category-overrides. Access: refer.
-type SecurityBotDefenseProfileAnomalyCategoryOverrides struct{ node }
+type SecurityBotDefenseProfileAnomalyCategoryOverride struct{ node }
 
-// KindSecurityBotDefenseProfileAnomalyCategoryOverrides is the kind of [SecurityBotDefenseProfileAnomalyCategoryOverrides], for a load.
-const KindSecurityBotDefenseProfileAnomalyCategoryOverrides = "security/bot-defense/profile/anomaly-category-overrides"
+// KindSecurityBotDefenseProfileAnomalyCategoryOverride is the kind of [SecurityBotDefenseProfileAnomalyCategoryOverride], for a load.
+const KindSecurityBotDefenseProfileAnomalyCategoryOverride = "security/bot-defense/profile/anomaly-category-overrides"
 
 // Kind returns security/bot-defense/profile/anomaly-category-overrides.
-func (SecurityBotDefenseProfileAnomalyCategoryOverrides) Kind() string {
-	return KindSecurityBotDefenseProfileAnomalyCategoryOverrides
+func (SecurityBotDefenseProfileAnomalyCategoryOverride) Kind() string {
+	return KindSecurityBotDefenseProfileAnomalyCategoryOverride
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseProfileAnomalyCategoryOverrides) Ref() Ref[SecurityBotDefenseProfileAnomalyCategoryOverrides] {
-	return Ref[SecurityBotDefenseProfileAnomalyCategoryOverrides]{o.NativeKey()}
+func (o SecurityBotDefenseProfileAnomalyCategoryOverride) Ref() Ref[SecurityBotDefenseProfileAnomalyCategoryOverride] {
+	return Ref[SecurityBotDefenseProfileAnomalyCategoryOverride]{o.NativeKey()}
 }
 
-// SecurityBotDefenseProfileAnomalyOverrides is an object of the kind security/bot-defense/profile/anomaly-overrides.
+// SecurityBotDefenseProfileAnomalyOverride is an object of the kind security/bot-defense/profile/anomaly-overrides.
 //
 // security/bot-defense/profile/anomaly-overrides.
 //
 // Kind security/bot-defense/profile/anomaly-overrides. Access: refer.
-type SecurityBotDefenseProfileAnomalyOverrides struct{ node }
+type SecurityBotDefenseProfileAnomalyOverride struct{ node }
 
-// KindSecurityBotDefenseProfileAnomalyOverrides is the kind of [SecurityBotDefenseProfileAnomalyOverrides], for a load.
-const KindSecurityBotDefenseProfileAnomalyOverrides = "security/bot-defense/profile/anomaly-overrides"
+// KindSecurityBotDefenseProfileAnomalyOverride is the kind of [SecurityBotDefenseProfileAnomalyOverride], for a load.
+const KindSecurityBotDefenseProfileAnomalyOverride = "security/bot-defense/profile/anomaly-overrides"
 
 // Kind returns security/bot-defense/profile/anomaly-overrides.
-func (SecurityBotDefenseProfileAnomalyOverrides) Kind() string {
-	return KindSecurityBotDefenseProfileAnomalyOverrides
+func (SecurityBotDefenseProfileAnomalyOverride) Kind() string {
+	return KindSecurityBotDefenseProfileAnomalyOverride
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseProfileAnomalyOverrides) Ref() Ref[SecurityBotDefenseProfileAnomalyOverrides] {
-	return Ref[SecurityBotDefenseProfileAnomalyOverrides]{o.NativeKey()}
+func (o SecurityBotDefenseProfileAnomalyOverride) Ref() Ref[SecurityBotDefenseProfileAnomalyOverride] {
+	return Ref[SecurityBotDefenseProfileAnomalyOverride]{o.NativeKey()}
 }
 
-// SecurityBotDefenseProfileClassOverrides is an object of the kind security/bot-defense/profile/class-overrides.
+// SecurityBotDefenseProfileClassOverride is an object of the kind security/bot-defense/profile/class-overrides.
 //
 // security/bot-defense/profile/class-overrides.
 //
 // Kind security/bot-defense/profile/class-overrides. Access: refer.
-type SecurityBotDefenseProfileClassOverrides struct{ node }
+type SecurityBotDefenseProfileClassOverride struct{ node }
 
-// KindSecurityBotDefenseProfileClassOverrides is the kind of [SecurityBotDefenseProfileClassOverrides], for a load.
-const KindSecurityBotDefenseProfileClassOverrides = "security/bot-defense/profile/class-overrides"
+// KindSecurityBotDefenseProfileClassOverride is the kind of [SecurityBotDefenseProfileClassOverride], for a load.
+const KindSecurityBotDefenseProfileClassOverride = "security/bot-defense/profile/class-overrides"
 
 // Kind returns security/bot-defense/profile/class-overrides.
-func (SecurityBotDefenseProfileClassOverrides) Kind() string {
-	return KindSecurityBotDefenseProfileClassOverrides
+func (SecurityBotDefenseProfileClassOverride) Kind() string {
+	return KindSecurityBotDefenseProfileClassOverride
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseProfileClassOverrides) Ref() Ref[SecurityBotDefenseProfileClassOverrides] {
-	return Ref[SecurityBotDefenseProfileClassOverrides]{o.NativeKey()}
+func (o SecurityBotDefenseProfileClassOverride) Ref() Ref[SecurityBotDefenseProfileClassOverride] {
+	return Ref[SecurityBotDefenseProfileClassOverride]{o.NativeKey()}
 }
 
-// SecurityBotDefenseProfileExternalDomains is an object of the kind security/bot-defense/profile/external-domains.
+// SecurityBotDefenseProfileExternalDomain is an object of the kind security/bot-defense/profile/external-domains.
 //
 // security/bot-defense/profile/external-domains.
 //
 // Kind security/bot-defense/profile/external-domains. Access: refer.
-type SecurityBotDefenseProfileExternalDomains struct{ node }
+type SecurityBotDefenseProfileExternalDomain struct{ node }
 
-// KindSecurityBotDefenseProfileExternalDomains is the kind of [SecurityBotDefenseProfileExternalDomains], for a load.
-const KindSecurityBotDefenseProfileExternalDomains = "security/bot-defense/profile/external-domains"
+// KindSecurityBotDefenseProfileExternalDomain is the kind of [SecurityBotDefenseProfileExternalDomain], for a load.
+const KindSecurityBotDefenseProfileExternalDomain = "security/bot-defense/profile/external-domains"
 
 // Kind returns security/bot-defense/profile/external-domains.
-func (SecurityBotDefenseProfileExternalDomains) Kind() string {
-	return KindSecurityBotDefenseProfileExternalDomains
+func (SecurityBotDefenseProfileExternalDomain) Kind() string {
+	return KindSecurityBotDefenseProfileExternalDomain
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseProfileExternalDomains) Ref() Ref[SecurityBotDefenseProfileExternalDomains] {
-	return Ref[SecurityBotDefenseProfileExternalDomains]{o.NativeKey()}
+func (o SecurityBotDefenseProfileExternalDomain) Ref() Ref[SecurityBotDefenseProfileExternalDomain] {
+	return Ref[SecurityBotDefenseProfileExternalDomain]{o.NativeKey()}
 }
 
-// SecurityBotDefenseProfileMicroServices is an object of the kind security/bot-defense/profile/micro-services.
+// SecurityBotDefenseProfileMicroService is an object of the kind security/bot-defense/profile/micro-services.
 //
 // security/bot-defense/profile/micro-services.
 //
 // Kind security/bot-defense/profile/micro-services. Access: refer.
-type SecurityBotDefenseProfileMicroServices struct{ node }
+type SecurityBotDefenseProfileMicroService struct{ node }
 
-// KindSecurityBotDefenseProfileMicroServices is the kind of [SecurityBotDefenseProfileMicroServices], for a load.
-const KindSecurityBotDefenseProfileMicroServices = "security/bot-defense/profile/micro-services"
+// KindSecurityBotDefenseProfileMicroService is the kind of [SecurityBotDefenseProfileMicroService], for a load.
+const KindSecurityBotDefenseProfileMicroService = "security/bot-defense/profile/micro-services"
 
 // Kind returns security/bot-defense/profile/micro-services.
-func (SecurityBotDefenseProfileMicroServices) Kind() string {
-	return KindSecurityBotDefenseProfileMicroServices
+func (SecurityBotDefenseProfileMicroService) Kind() string {
+	return KindSecurityBotDefenseProfileMicroService
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseProfileMicroServices) Ref() Ref[SecurityBotDefenseProfileMicroServices] {
-	return Ref[SecurityBotDefenseProfileMicroServices]{o.NativeKey()}
+func (o SecurityBotDefenseProfileMicroService) Ref() Ref[SecurityBotDefenseProfileMicroService] {
+	return Ref[SecurityBotDefenseProfileMicroService]{o.NativeKey()}
 }
 
-// SecurityBotDefenseProfileMicroServicesClassOverrides is an object of the kind security/bot-defense/profile/micro-services/class-overrides.
+// SecurityBotDefenseProfileMicroServiceClassOverride is an object of the kind security/bot-defense/profile/micro-services/class-overrides.
 //
 // security/bot-defense/profile/micro-services/class-overrides.
 //
 // Kind security/bot-defense/profile/micro-services/class-overrides. Access: refer.
-type SecurityBotDefenseProfileMicroServicesClassOverrides struct{ node }
+type SecurityBotDefenseProfileMicroServiceClassOverride struct{ node }
 
-// KindSecurityBotDefenseProfileMicroServicesClassOverrides is the kind of [SecurityBotDefenseProfileMicroServicesClassOverrides], for a load.
-const KindSecurityBotDefenseProfileMicroServicesClassOverrides = "security/bot-defense/profile/micro-services/class-overrides"
+// KindSecurityBotDefenseProfileMicroServiceClassOverride is the kind of [SecurityBotDefenseProfileMicroServiceClassOverride], for a load.
+const KindSecurityBotDefenseProfileMicroServiceClassOverride = "security/bot-defense/profile/micro-services/class-overrides"
 
 // Kind returns security/bot-defense/profile/micro-services/class-overrides.
-func (SecurityBotDefenseProfileMicroServicesClassOverrides) Kind() string {
-	return KindSecurityBotDefenseProfileMicroServicesClassOverrides
+func (SecurityBotDefenseProfileMicroServiceClassOverride) Kind() string {
+	return KindSecurityBotDefenseProfileMicroServiceClassOverride
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseProfileMicroServicesClassOverrides) Ref() Ref[SecurityBotDefenseProfileMicroServicesClassOverrides] {
-	return Ref[SecurityBotDefenseProfileMicroServicesClassOverrides]{o.NativeKey()}
+func (o SecurityBotDefenseProfileMicroServiceClassOverride) Ref() Ref[SecurityBotDefenseProfileMicroServiceClassOverride] {
+	return Ref[SecurityBotDefenseProfileMicroServiceClassOverride]{o.NativeKey()}
 }
 
-// SecurityBotDefenseProfileMicroServicesURLs is an object of the kind security/bot-defense/profile/micro-services/urls.
+// SecurityBotDefenseProfileMicroServiceURL is an object of the kind security/bot-defense/profile/micro-services/urls.
 //
 // security/bot-defense/profile/micro-services/urls.
 //
 // Kind security/bot-defense/profile/micro-services/urls. Access: refer.
-type SecurityBotDefenseProfileMicroServicesURLs struct{ node }
+type SecurityBotDefenseProfileMicroServiceURL struct{ node }
 
-// KindSecurityBotDefenseProfileMicroServicesURLs is the kind of [SecurityBotDefenseProfileMicroServicesURLs], for a load.
-const KindSecurityBotDefenseProfileMicroServicesURLs = "security/bot-defense/profile/micro-services/urls"
+// KindSecurityBotDefenseProfileMicroServiceURL is the kind of [SecurityBotDefenseProfileMicroServiceURL], for a load.
+const KindSecurityBotDefenseProfileMicroServiceURL = "security/bot-defense/profile/micro-services/urls"
 
 // Kind returns security/bot-defense/profile/micro-services/urls.
-func (SecurityBotDefenseProfileMicroServicesURLs) Kind() string {
-	return KindSecurityBotDefenseProfileMicroServicesURLs
+func (SecurityBotDefenseProfileMicroServiceURL) Kind() string {
+	return KindSecurityBotDefenseProfileMicroServiceURL
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseProfileMicroServicesURLs) Ref() Ref[SecurityBotDefenseProfileMicroServicesURLs] {
-	return Ref[SecurityBotDefenseProfileMicroServicesURLs]{o.NativeKey()}
+func (o SecurityBotDefenseProfileMicroServiceURL) Ref() Ref[SecurityBotDefenseProfileMicroServiceURL] {
+	return Ref[SecurityBotDefenseProfileMicroServiceURL]{o.NativeKey()}
 }
 
-// SecurityBotDefenseProfileSignatureCategoryOverrides is an object of the kind security/bot-defense/profile/signature-category-overrides.
+// SecurityBotDefenseProfileSignatureCategoryOverride is an object of the kind security/bot-defense/profile/signature-category-overrides.
 //
 // security/bot-defense/profile/signature-category-overrides.
 //
 // Kind security/bot-defense/profile/signature-category-overrides. Access: refer.
-type SecurityBotDefenseProfileSignatureCategoryOverrides struct{ node }
+type SecurityBotDefenseProfileSignatureCategoryOverride struct{ node }
 
-// KindSecurityBotDefenseProfileSignatureCategoryOverrides is the kind of [SecurityBotDefenseProfileSignatureCategoryOverrides], for a load.
-const KindSecurityBotDefenseProfileSignatureCategoryOverrides = "security/bot-defense/profile/signature-category-overrides"
+// KindSecurityBotDefenseProfileSignatureCategoryOverride is the kind of [SecurityBotDefenseProfileSignatureCategoryOverride], for a load.
+const KindSecurityBotDefenseProfileSignatureCategoryOverride = "security/bot-defense/profile/signature-category-overrides"
 
 // Kind returns security/bot-defense/profile/signature-category-overrides.
-func (SecurityBotDefenseProfileSignatureCategoryOverrides) Kind() string {
-	return KindSecurityBotDefenseProfileSignatureCategoryOverrides
+func (SecurityBotDefenseProfileSignatureCategoryOverride) Kind() string {
+	return KindSecurityBotDefenseProfileSignatureCategoryOverride
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseProfileSignatureCategoryOverrides) Ref() Ref[SecurityBotDefenseProfileSignatureCategoryOverrides] {
-	return Ref[SecurityBotDefenseProfileSignatureCategoryOverrides]{o.NativeKey()}
+func (o SecurityBotDefenseProfileSignatureCategoryOverride) Ref() Ref[SecurityBotDefenseProfileSignatureCategoryOverride] {
+	return Ref[SecurityBotDefenseProfileSignatureCategoryOverride]{o.NativeKey()}
 }
 
-// SecurityBotDefenseProfileSignatureOverrides is an object of the kind security/bot-defense/profile/signature-overrides.
+// SecurityBotDefenseProfileSignatureOverride is an object of the kind security/bot-defense/profile/signature-overrides.
 //
 // security/bot-defense/profile/signature-overrides.
 //
 // Kind security/bot-defense/profile/signature-overrides. Access: refer.
-type SecurityBotDefenseProfileSignatureOverrides struct{ node }
+type SecurityBotDefenseProfileSignatureOverride struct{ node }
 
-// KindSecurityBotDefenseProfileSignatureOverrides is the kind of [SecurityBotDefenseProfileSignatureOverrides], for a load.
-const KindSecurityBotDefenseProfileSignatureOverrides = "security/bot-defense/profile/signature-overrides"
+// KindSecurityBotDefenseProfileSignatureOverride is the kind of [SecurityBotDefenseProfileSignatureOverride], for a load.
+const KindSecurityBotDefenseProfileSignatureOverride = "security/bot-defense/profile/signature-overrides"
 
 // Kind returns security/bot-defense/profile/signature-overrides.
-func (SecurityBotDefenseProfileSignatureOverrides) Kind() string {
-	return KindSecurityBotDefenseProfileSignatureOverrides
+func (SecurityBotDefenseProfileSignatureOverride) Kind() string {
+	return KindSecurityBotDefenseProfileSignatureOverride
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseProfileSignatureOverrides) Ref() Ref[SecurityBotDefenseProfileSignatureOverrides] {
-	return Ref[SecurityBotDefenseProfileSignatureOverrides]{o.NativeKey()}
+func (o SecurityBotDefenseProfileSignatureOverride) Ref() Ref[SecurityBotDefenseProfileSignatureOverride] {
+	return Ref[SecurityBotDefenseProfileSignatureOverride]{o.NativeKey()}
 }
 
-// SecurityBotDefenseProfileSiteDomains is an object of the kind security/bot-defense/profile/site-domains.
+// SecurityBotDefenseProfileSiteDomain is an object of the kind security/bot-defense/profile/site-domains.
 //
 // security/bot-defense/profile/site-domains.
 //
 // Kind security/bot-defense/profile/site-domains. Access: refer.
-type SecurityBotDefenseProfileSiteDomains struct{ node }
+type SecurityBotDefenseProfileSiteDomain struct{ node }
 
-// KindSecurityBotDefenseProfileSiteDomains is the kind of [SecurityBotDefenseProfileSiteDomains], for a load.
-const KindSecurityBotDefenseProfileSiteDomains = "security/bot-defense/profile/site-domains"
+// KindSecurityBotDefenseProfileSiteDomain is the kind of [SecurityBotDefenseProfileSiteDomain], for a load.
+const KindSecurityBotDefenseProfileSiteDomain = "security/bot-defense/profile/site-domains"
 
 // Kind returns security/bot-defense/profile/site-domains.
-func (SecurityBotDefenseProfileSiteDomains) Kind() string {
-	return KindSecurityBotDefenseProfileSiteDomains
+func (SecurityBotDefenseProfileSiteDomain) Kind() string {
+	return KindSecurityBotDefenseProfileSiteDomain
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseProfileSiteDomains) Ref() Ref[SecurityBotDefenseProfileSiteDomains] {
-	return Ref[SecurityBotDefenseProfileSiteDomains]{o.NativeKey()}
+func (o SecurityBotDefenseProfileSiteDomain) Ref() Ref[SecurityBotDefenseProfileSiteDomain] {
+	return Ref[SecurityBotDefenseProfileSiteDomain]{o.NativeKey()}
 }
 
-// SecurityBotDefenseProfileStagedSignatures is an object of the kind security/bot-defense/profile/staged-signatures.
+// SecurityBotDefenseProfileStagedSignature is an object of the kind security/bot-defense/profile/staged-signatures.
 //
 // security/bot-defense/profile/staged-signatures.
 //
 // Kind security/bot-defense/profile/staged-signatures. Access: refer.
-type SecurityBotDefenseProfileStagedSignatures struct{ node }
+type SecurityBotDefenseProfileStagedSignature struct{ node }
 
-// KindSecurityBotDefenseProfileStagedSignatures is the kind of [SecurityBotDefenseProfileStagedSignatures], for a load.
-const KindSecurityBotDefenseProfileStagedSignatures = "security/bot-defense/profile/staged-signatures"
+// KindSecurityBotDefenseProfileStagedSignature is the kind of [SecurityBotDefenseProfileStagedSignature], for a load.
+const KindSecurityBotDefenseProfileStagedSignature = "security/bot-defense/profile/staged-signatures"
 
 // Kind returns security/bot-defense/profile/staged-signatures.
-func (SecurityBotDefenseProfileStagedSignatures) Kind() string {
-	return KindSecurityBotDefenseProfileStagedSignatures
+func (SecurityBotDefenseProfileStagedSignature) Kind() string {
+	return KindSecurityBotDefenseProfileStagedSignature
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityBotDefenseProfileStagedSignatures) Ref() Ref[SecurityBotDefenseProfileStagedSignatures] {
-	return Ref[SecurityBotDefenseProfileStagedSignatures]{o.NativeKey()}
+func (o SecurityBotDefenseProfileStagedSignature) Ref() Ref[SecurityBotDefenseProfileStagedSignature] {
+	return Ref[SecurityBotDefenseProfileStagedSignature]{o.NativeKey()}
 }
 
 // SecurityBotDefenseProfileWhitelist is an object of the kind security/bot-defense/profile/whitelist.
@@ -1117,24 +1115,24 @@ func (o SecurityCloudServicesApplicationStats) Ref() Ref[SecurityCloudServicesAp
 	return Ref[SecurityCloudServicesApplicationStats]{o.NativeKey()}
 }
 
-// SecurityCloudServicesApplicationParameters is an object of the kind security/cloud-services/application/parameters.
+// SecurityCloudServicesApplicationParameter is an object of the kind security/cloud-services/application/parameters.
 //
 // security/cloud-services/application/parameters.
 //
 // Kind security/cloud-services/application/parameters. Access: refer.
-type SecurityCloudServicesApplicationParameters struct{ node }
+type SecurityCloudServicesApplicationParameter struct{ node }
 
-// KindSecurityCloudServicesApplicationParameters is the kind of [SecurityCloudServicesApplicationParameters], for a load.
-const KindSecurityCloudServicesApplicationParameters = "security/cloud-services/application/parameters"
+// KindSecurityCloudServicesApplicationParameter is the kind of [SecurityCloudServicesApplicationParameter], for a load.
+const KindSecurityCloudServicesApplicationParameter = "security/cloud-services/application/parameters"
 
 // Kind returns security/cloud-services/application/parameters.
-func (SecurityCloudServicesApplicationParameters) Kind() string {
-	return KindSecurityCloudServicesApplicationParameters
+func (SecurityCloudServicesApplicationParameter) Kind() string {
+	return KindSecurityCloudServicesApplicationParameter
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityCloudServicesApplicationParameters) Ref() Ref[SecurityCloudServicesApplicationParameters] {
-	return Ref[SecurityCloudServicesApplicationParameters]{o.NativeKey()}
+func (o SecurityCloudServicesApplicationParameter) Ref() Ref[SecurityCloudServicesApplicationParameter] {
+	return Ref[SecurityCloudServicesApplicationParameter]{o.NativeKey()}
 }
 
 // SecurityCloudServicesASMCloudServices is an object of the kind security/cloud-services/asm-cloud-services.
@@ -1396,11 +1394,11 @@ func (o SecurityDatasyncGlobalProfile) RegenTimeOffset() (string, error) {
 	return text(o.node, "regen-time-offset")
 }
 
-// RsaBits returns rsa-bits. rsa-bits. Default: 2147483647.
-func (o SecurityDatasyncGlobalProfile) RsaBits() (string, error) { return text(o.node, "rsa-bits") }
+// RSABits returns rsa-bits. rsa-bits. Default: 2147483647.
+func (o SecurityDatasyncGlobalProfile) RSABits() (string, error) { return text(o.node, "rsa-bits") }
 
-// RsaExp returns rsa-exp. rsa-exp. Default: default.
-func (o SecurityDatasyncGlobalProfile) RsaExp() (string, error) { return text(o.node, "rsa-exp") }
+// RSAExp returns rsa-exp. rsa-exp. Default: default.
+func (o SecurityDatasyncGlobalProfile) RSAExp() (string, error) { return text(o.node, "rsa-exp") }
 
 // ScrambleAlg returns scramble-alg. scramble-alg. Default: default.
 func (o SecurityDatasyncGlobalProfile) ScrambleAlg() (string, error) {
@@ -1643,34 +1641,34 @@ func (o SecurityDeviceDeviceContext) Description() (string, error) {
 // TmName returns tm-name. tm-name.
 func (o SecurityDeviceDeviceContext) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// NatPolicy returns nat-policy. nat-policy.
-func (o SecurityDeviceDeviceContext) NatPolicy() (string, error) { return text(o.node, "nat-policy") }
+// NATPolicy returns nat-policy. nat-policy.
+func (o SecurityDeviceDeviceContext) NATPolicy() (string, error) { return text(o.node, "nat-policy") }
 
-// NatRules returns nat-rules. nat-rules.
-func (o SecurityDeviceDeviceContext) NatRules() (string, error) { return text(o.node, "nat-rules") }
+// NATRules returns nat-rules. nat-rules.
+func (o SecurityDeviceDeviceContext) NATRules() (string, error) { return text(o.node, "nat-rules") }
 
-// SecurityDeviceDeviceContextNatRules is an object of the kind security/device/device-context/nat-rules.
+// SecurityDeviceDeviceContextNATRules is an object of the kind security/device/device-context/nat-rules.
 //
 // security/device/device-context/nat-rules.
 //
 // Kind security/device/device-context/nat-rules. Access: read.
-type SecurityDeviceDeviceContextNatRules struct{ node }
+type SecurityDeviceDeviceContextNATRules struct{ node }
 
-// KindSecurityDeviceDeviceContextNatRules is the kind of [SecurityDeviceDeviceContextNatRules], for a load.
-const KindSecurityDeviceDeviceContextNatRules = "security/device/device-context/nat-rules"
+// KindSecurityDeviceDeviceContextNATRules is the kind of [SecurityDeviceDeviceContextNATRules], for a load.
+const KindSecurityDeviceDeviceContextNATRules = "security/device/device-context/nat-rules"
 
 // Kind returns security/device/device-context/nat-rules.
-func (SecurityDeviceDeviceContextNatRules) Kind() string {
-	return KindSecurityDeviceDeviceContextNatRules
+func (SecurityDeviceDeviceContextNATRules) Kind() string {
+	return KindSecurityDeviceDeviceContextNATRules
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityDeviceDeviceContextNatRules) Ref() Ref[SecurityDeviceDeviceContextNatRules] {
-	return Ref[SecurityDeviceDeviceContextNatRules]{o.NativeKey()}
+func (o SecurityDeviceDeviceContextNATRules) Ref() Ref[SecurityDeviceDeviceContextNATRules] {
+	return Ref[SecurityDeviceDeviceContextNATRules]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o SecurityDeviceDeviceContextNatRules) AppService() (string, error) {
+func (o SecurityDeviceDeviceContextNATRules) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
@@ -2223,24 +2221,22 @@ func (o SecurityDosProfileApplication) URLPatterns() (string, error) {
 	return text(o.node, "url-patterns")
 }
 
-// SecurityDosProfileCustomSignatures is an object of the kind security/dos/profile/custom-signatures.
+// SecurityDosProfileCustomSignature is an object of the kind security/dos/profile/custom-signatures.
 //
 // security/dos/profile/custom-signatures.
 //
 // Kind security/dos/profile/custom-signatures. Access: refer.
-type SecurityDosProfileCustomSignatures struct{ node }
+type SecurityDosProfileCustomSignature struct{ node }
 
-// KindSecurityDosProfileCustomSignatures is the kind of [SecurityDosProfileCustomSignatures], for a load.
-const KindSecurityDosProfileCustomSignatures = "security/dos/profile/custom-signatures"
+// KindSecurityDosProfileCustomSignature is the kind of [SecurityDosProfileCustomSignature], for a load.
+const KindSecurityDosProfileCustomSignature = "security/dos/profile/custom-signatures"
 
 // Kind returns security/dos/profile/custom-signatures.
-func (SecurityDosProfileCustomSignatures) Kind() string {
-	return KindSecurityDosProfileCustomSignatures
-}
+func (SecurityDosProfileCustomSignature) Kind() string { return KindSecurityDosProfileCustomSignature }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityDosProfileCustomSignatures) Ref() Ref[SecurityDosProfileCustomSignatures] {
-	return Ref[SecurityDosProfileCustomSignatures]{o.NativeKey()}
+func (o SecurityDosProfileCustomSignature) Ref() Ref[SecurityDosProfileCustomSignature] {
+	return Ref[SecurityDosProfileCustomSignature]{o.NativeKey()}
 }
 
 // SecurityDosProfileDosNetwork is an object of the kind security/dos/profile/dos-network.
@@ -3001,8 +2997,8 @@ func (o SecurityFirewallPolicy) Ref() Ref[SecurityFirewallPolicy] {
 }
 
 // Rules returns the parts rules. Rules.
-func (o SecurityFirewallPolicy) Rules() (Parts[SecurityFirewallPolicyRules], error) {
-	return partsOf[SecurityFirewallPolicyRules](o.node, "rules")
+func (o SecurityFirewallPolicy) Rules() (Parts[SecurityFirewallPolicyRule], error) {
+	return partsOf[SecurityFirewallPolicyRule](o.node, "rules")
 }
 
 // AppService returns app-service. app-service.
@@ -3028,8 +3024,8 @@ func EditSecurityFirewallPolicy(tx Editor, target Named[SecurityFirewallPolicy])
 }
 
 // Rules returns the edit of the part of rules with a name.
-func (e SecurityFirewallPolicyEdit) Rules(name string) SecurityFirewallPolicyRulesEdit {
-	return SecurityFirewallPolicyRulesEdit{e.part("rules", "security/firewall/policy/rules", name)}
+func (e SecurityFirewallPolicyEdit) Rules(name string) SecurityFirewallPolicyRuleEdit {
+	return SecurityFirewallPolicyRuleEdit{e.part("rules", "security/firewall/policy/rules", name)}
 }
 
 // RemoveRules removes the part of rules with a name, and leaves the others.
@@ -3086,262 +3082,260 @@ func (e SecurityFirewallPolicyEdit) ClearTmPartition() SecurityFirewallPolicyEdi
 	return e
 }
 
-// SecurityFirewallPolicyRules is an object of the kind security/firewall/policy/rules.
+// SecurityFirewallPolicyRule is an object of the kind security/firewall/policy/rules.
 //
 // security/firewall/policy/rules.
 //
 // Kind security/firewall/policy/rules. Access: manage.
-type SecurityFirewallPolicyRules struct{ node }
+type SecurityFirewallPolicyRule struct{ node }
 
-// KindSecurityFirewallPolicyRules is the kind of [SecurityFirewallPolicyRules], for a load.
-const KindSecurityFirewallPolicyRules = "security/firewall/policy/rules"
+// KindSecurityFirewallPolicyRule is the kind of [SecurityFirewallPolicyRule], for a load.
+const KindSecurityFirewallPolicyRule = "security/firewall/policy/rules"
 
 // Kind returns security/firewall/policy/rules.
-func (SecurityFirewallPolicyRules) Kind() string { return KindSecurityFirewallPolicyRules }
+func (SecurityFirewallPolicyRule) Kind() string { return KindSecurityFirewallPolicyRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityFirewallPolicyRules) Ref() Ref[SecurityFirewallPolicyRules] {
-	return Ref[SecurityFirewallPolicyRules]{o.NativeKey()}
+func (o SecurityFirewallPolicyRule) Ref() Ref[SecurityFirewallPolicyRule] {
+	return Ref[SecurityFirewallPolicyRule]{o.NativeKey()}
 }
 
 // SourceAddressLists follows the links source-address-lists. Source address lists.
-func (o SecurityFirewallPolicyRules) SourceAddressLists() Links[SecurityFirewallAddressList] {
+func (o SecurityFirewallPolicyRule) SourceAddressLists() Links[SecurityFirewallAddressList] {
 	return linksOf[SecurityFirewallAddressList](o.node, "source-address-lists", "")
 }
 
 // Action returns action. action. Default: none.
-func (o SecurityFirewallPolicyRules) Action() (string, error) { return text(o.node, "action") }
+func (o SecurityFirewallPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
 // AppService returns app-service. app-service.
-func (o SecurityFirewallPolicyRules) AppService() (string, error) { return text(o.node, "app-service") }
+func (o SecurityFirewallPolicyRule) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o SecurityFirewallPolicyRules) Description() (string, error) {
-	return text(o.node, "description")
-}
+func (o SecurityFirewallPolicyRule) Description() (string, error) { return text(o.node, "description") }
 
 // IPProtocol returns ip-protocol. ip-protocol.
-func (o SecurityFirewallPolicyRules) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
+func (o SecurityFirewallPolicyRule) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
 
 // Irule returns irule. irule.
-func (o SecurityFirewallPolicyRules) Irule() (string, error) { return text(o.node, "irule") }
+func (o SecurityFirewallPolicyRule) Irule() (string, error) { return text(o.node, "irule") }
 
 // IruleSampleRate returns irule-sample-rate. irule-sample-rate. Default: 1.
-func (o SecurityFirewallPolicyRules) IruleSampleRate() (int64, error) {
+func (o SecurityFirewallPolicyRule) IruleSampleRate() (int64, error) {
 	return integer(o.node, "irule-sample-rate")
 }
 
 // Log returns log. log. Default: no.
-func (o SecurityFirewallPolicyRules) Log() (string, error) { return text(o.node, "log") }
+func (o SecurityFirewallPolicyRule) Log() (string, error) { return text(o.node, "log") }
 
 // PlaceAfter returns place-after. place-after.
-func (o SecurityFirewallPolicyRules) PlaceAfter() (string, error) { return text(o.node, "place-after") }
+func (o SecurityFirewallPolicyRule) PlaceAfter() (string, error) { return text(o.node, "place-after") }
 
 // PlaceBefore returns place-before. place-before.
-func (o SecurityFirewallPolicyRules) PlaceBefore() (string, error) {
+func (o SecurityFirewallPolicyRule) PlaceBefore() (string, error) {
 	return text(o.node, "place-before")
 }
 
 // RuleList returns rule-list. rule-list.
-func (o SecurityFirewallPolicyRules) RuleList() (string, error) { return text(o.node, "rule-list") }
+func (o SecurityFirewallPolicyRule) RuleList() (string, error) { return text(o.node, "rule-list") }
 
 // Schedule returns schedule. schedule.
-func (o SecurityFirewallPolicyRules) Schedule() (string, error) { return text(o.node, "schedule") }
+func (o SecurityFirewallPolicyRule) Schedule() (string, error) { return text(o.node, "schedule") }
 
 // ServicePolicy returns service-policy. service-policy.
-func (o SecurityFirewallPolicyRules) ServicePolicy() (string, error) {
+func (o SecurityFirewallPolicyRule) ServicePolicy() (string, error) {
 	return text(o.node, "service-policy")
 }
 
 // Status returns status. status. Default: enabled.
-func (o SecurityFirewallPolicyRules) Status() (string, error) { return text(o.node, "status") }
+func (o SecurityFirewallPolicyRule) Status() (string, error) { return text(o.node, "status") }
 
 // VirtualServer returns virtual-server. virtual-server.
-func (o SecurityFirewallPolicyRules) VirtualServer() (string, error) {
+func (o SecurityFirewallPolicyRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
-// SecurityFirewallPolicyRulesEdit changes one security/firewall/policy/rules in a transaction. A Set method sets a field, and a
+// SecurityFirewallPolicyRuleEdit changes one security/firewall/policy/rules in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
-type SecurityFirewallPolicyRulesEdit struct{ edit }
+type SecurityFirewallPolicyRuleEdit struct{ edit }
 
 // SetSourceAddressLists sets source-address-lists. Source address lists.
-func (e SecurityFirewallPolicyRulesEdit) SetSourceAddressLists(targets ...Named[SecurityFirewallAddressList]) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetSourceAddressLists(targets ...Named[SecurityFirewallAddressList]) SecurityFirewallPolicyRuleEdit {
 	linksTo(e.edit, "source-address-lists", targets)
 	return e
 }
 
 // ClearSourceAddressLists gives source-address-lists its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearSourceAddressLists() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearSourceAddressLists() SecurityFirewallPolicyRuleEdit {
 	e.clear("source-address-lists")
 	return e
 }
 
 // SetAction sets action. action. Default: none.
-func (e SecurityFirewallPolicyRulesEdit) SetAction(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetAction(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("action", native.Text(value))
 	return e
 }
 
 // ClearAction gives action its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearAction() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearAction() SecurityFirewallPolicyRuleEdit {
 	e.clear("action")
 	return e
 }
 
 // SetAppService sets app-service. app-service.
-func (e SecurityFirewallPolicyRulesEdit) SetAppService(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetAppService(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("app-service", native.Text(value))
 	return e
 }
 
 // ClearAppService gives app-service its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearAppService() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearAppService() SecurityFirewallPolicyRuleEdit {
 	e.clear("app-service")
 	return e
 }
 
 // SetDescription sets description. description.
-func (e SecurityFirewallPolicyRulesEdit) SetDescription(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetDescription(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("description", native.Text(value))
 	return e
 }
 
 // ClearDescription gives description its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearDescription() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearDescription() SecurityFirewallPolicyRuleEdit {
 	e.clear("description")
 	return e
 }
 
 // SetIPProtocol sets ip-protocol. ip-protocol.
-func (e SecurityFirewallPolicyRulesEdit) SetIPProtocol(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetIPProtocol(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("ip-protocol", native.Text(value))
 	return e
 }
 
 // ClearIPProtocol gives ip-protocol its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearIPProtocol() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearIPProtocol() SecurityFirewallPolicyRuleEdit {
 	e.clear("ip-protocol")
 	return e
 }
 
 // SetIrule sets irule. irule.
-func (e SecurityFirewallPolicyRulesEdit) SetIrule(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetIrule(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("irule", native.Text(value))
 	return e
 }
 
 // ClearIrule gives irule its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearIrule() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearIrule() SecurityFirewallPolicyRuleEdit {
 	e.clear("irule")
 	return e
 }
 
 // SetIruleSampleRate sets irule-sample-rate. irule-sample-rate. Default: 1.
-func (e SecurityFirewallPolicyRulesEdit) SetIruleSampleRate(value int64) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetIruleSampleRate(value int64) SecurityFirewallPolicyRuleEdit {
 	e.set("irule-sample-rate", native.Integer(value))
 	return e
 }
 
 // ClearIruleSampleRate gives irule-sample-rate its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearIruleSampleRate() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearIruleSampleRate() SecurityFirewallPolicyRuleEdit {
 	e.clear("irule-sample-rate")
 	return e
 }
 
 // SetLog sets log. log. Default: no.
-func (e SecurityFirewallPolicyRulesEdit) SetLog(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetLog(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("log", native.Text(value))
 	return e
 }
 
 // ClearLog gives log its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearLog() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearLog() SecurityFirewallPolicyRuleEdit {
 	e.clear("log")
 	return e
 }
 
 // SetPlaceAfter sets place-after. place-after.
-func (e SecurityFirewallPolicyRulesEdit) SetPlaceAfter(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetPlaceAfter(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("place-after", native.Text(value))
 	return e
 }
 
 // ClearPlaceAfter gives place-after its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearPlaceAfter() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearPlaceAfter() SecurityFirewallPolicyRuleEdit {
 	e.clear("place-after")
 	return e
 }
 
 // SetPlaceBefore sets place-before. place-before.
-func (e SecurityFirewallPolicyRulesEdit) SetPlaceBefore(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetPlaceBefore(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("place-before", native.Text(value))
 	return e
 }
 
 // ClearPlaceBefore gives place-before its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearPlaceBefore() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearPlaceBefore() SecurityFirewallPolicyRuleEdit {
 	e.clear("place-before")
 	return e
 }
 
 // SetRuleList sets rule-list. rule-list.
-func (e SecurityFirewallPolicyRulesEdit) SetRuleList(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetRuleList(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("rule-list", native.Text(value))
 	return e
 }
 
 // ClearRuleList gives rule-list its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearRuleList() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearRuleList() SecurityFirewallPolicyRuleEdit {
 	e.clear("rule-list")
 	return e
 }
 
 // SetSchedule sets schedule. schedule.
-func (e SecurityFirewallPolicyRulesEdit) SetSchedule(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetSchedule(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("schedule", native.Text(value))
 	return e
 }
 
 // ClearSchedule gives schedule its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearSchedule() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearSchedule() SecurityFirewallPolicyRuleEdit {
 	e.clear("schedule")
 	return e
 }
 
 // SetServicePolicy sets service-policy. service-policy.
-func (e SecurityFirewallPolicyRulesEdit) SetServicePolicy(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetServicePolicy(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("service-policy", native.Text(value))
 	return e
 }
 
 // ClearServicePolicy gives service-policy its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearServicePolicy() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearServicePolicy() SecurityFirewallPolicyRuleEdit {
 	e.clear("service-policy")
 	return e
 }
 
 // SetStatus sets status. status. Default: enabled.
-func (e SecurityFirewallPolicyRulesEdit) SetStatus(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetStatus(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("status", native.Text(value))
 	return e
 }
 
 // ClearStatus gives status its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearStatus() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearStatus() SecurityFirewallPolicyRuleEdit {
 	e.clear("status")
 	return e
 }
 
 // SetVirtualServer sets virtual-server. virtual-server.
-func (e SecurityFirewallPolicyRulesEdit) SetVirtualServer(value string) SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) SetVirtualServer(value string) SecurityFirewallPolicyRuleEdit {
 	e.set("virtual-server", native.Text(value))
 	return e
 }
 
 // ClearVirtualServer gives virtual-server its default.
-func (e SecurityFirewallPolicyRulesEdit) ClearVirtualServer() SecurityFirewallPolicyRulesEdit {
+func (e SecurityFirewallPolicyRuleEdit) ClearVirtualServer() SecurityFirewallPolicyRuleEdit {
 	e.clear("virtual-server")
 	return e
 }
@@ -3446,76 +3440,76 @@ func (o SecurityFirewallRuleList) TmPartition() (string, error) { return text(o.
 // Rules returns rules. rules.
 func (o SecurityFirewallRuleList) Rules() (string, error) { return text(o.node, "rules") }
 
-// SecurityFirewallRuleListRules is an object of the kind security/firewall/rule-list/rules.
+// SecurityFirewallRuleListRule is an object of the kind security/firewall/rule-list/rules.
 //
 // security/firewall/rule-list/rules.
 //
 // Kind security/firewall/rule-list/rules. Access: read.
-type SecurityFirewallRuleListRules struct{ node }
+type SecurityFirewallRuleListRule struct{ node }
 
-// KindSecurityFirewallRuleListRules is the kind of [SecurityFirewallRuleListRules], for a load.
-const KindSecurityFirewallRuleListRules = "security/firewall/rule-list/rules"
+// KindSecurityFirewallRuleListRule is the kind of [SecurityFirewallRuleListRule], for a load.
+const KindSecurityFirewallRuleListRule = "security/firewall/rule-list/rules"
 
 // Kind returns security/firewall/rule-list/rules.
-func (SecurityFirewallRuleListRules) Kind() string { return KindSecurityFirewallRuleListRules }
+func (SecurityFirewallRuleListRule) Kind() string { return KindSecurityFirewallRuleListRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityFirewallRuleListRules) Ref() Ref[SecurityFirewallRuleListRules] {
-	return Ref[SecurityFirewallRuleListRules]{o.NativeKey()}
+func (o SecurityFirewallRuleListRule) Ref() Ref[SecurityFirewallRuleListRule] {
+	return Ref[SecurityFirewallRuleListRule]{o.NativeKey()}
 }
 
 // Action returns action. action. Default: none.
-func (o SecurityFirewallRuleListRules) Action() (string, error) { return text(o.node, "action") }
+func (o SecurityFirewallRuleListRule) Action() (string, error) { return text(o.node, "action") }
 
 // AppService returns app-service. app-service.
-func (o SecurityFirewallRuleListRules) AppService() (string, error) {
+func (o SecurityFirewallRuleListRule) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // Description returns description. description.
-func (o SecurityFirewallRuleListRules) Description() (string, error) {
+func (o SecurityFirewallRuleListRule) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // IPProtocol returns ip-protocol. ip-protocol.
-func (o SecurityFirewallRuleListRules) IPProtocol() (string, error) {
+func (o SecurityFirewallRuleListRule) IPProtocol() (string, error) {
 	return text(o.node, "ip-protocol")
 }
 
 // Irule returns irule. irule.
-func (o SecurityFirewallRuleListRules) Irule() (string, error) { return text(o.node, "irule") }
+func (o SecurityFirewallRuleListRule) Irule() (string, error) { return text(o.node, "irule") }
 
 // IruleSampleRate returns irule-sample-rate. irule-sample-rate. Default: 1.
-func (o SecurityFirewallRuleListRules) IruleSampleRate() (int64, error) {
+func (o SecurityFirewallRuleListRule) IruleSampleRate() (int64, error) {
 	return integer(o.node, "irule-sample-rate")
 }
 
 // Log returns log. log. Default: no.
-func (o SecurityFirewallRuleListRules) Log() (string, error) { return text(o.node, "log") }
+func (o SecurityFirewallRuleListRule) Log() (string, error) { return text(o.node, "log") }
 
 // PlaceAfter returns place-after. place-after.
-func (o SecurityFirewallRuleListRules) PlaceAfter() (string, error) {
+func (o SecurityFirewallRuleListRule) PlaceAfter() (string, error) {
 	return text(o.node, "place-after")
 }
 
 // PlaceBefore returns place-before. place-before.
-func (o SecurityFirewallRuleListRules) PlaceBefore() (string, error) {
+func (o SecurityFirewallRuleListRule) PlaceBefore() (string, error) {
 	return text(o.node, "place-before")
 }
 
 // Schedule returns schedule. schedule.
-func (o SecurityFirewallRuleListRules) Schedule() (string, error) { return text(o.node, "schedule") }
+func (o SecurityFirewallRuleListRule) Schedule() (string, error) { return text(o.node, "schedule") }
 
 // ServicePolicy returns service-policy. service-policy.
-func (o SecurityFirewallRuleListRules) ServicePolicy() (string, error) {
+func (o SecurityFirewallRuleListRule) ServicePolicy() (string, error) {
 	return text(o.node, "service-policy")
 }
 
 // Status returns status. status. Default: enabled.
-func (o SecurityFirewallRuleListRules) Status() (string, error) { return text(o.node, "status") }
+func (o SecurityFirewallRuleListRule) Status() (string, error) { return text(o.node, "status") }
 
 // VirtualServer returns virtual-server. virtual-server.
-func (o SecurityFirewallRuleListRules) VirtualServer() (string, error) {
+func (o SecurityFirewallRuleListRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
@@ -3757,24 +3751,24 @@ func (o SecurityFlowspecRouteInjectorProfileNeighbor) Ref() Ref[SecurityFlowspec
 	return Ref[SecurityFlowspecRouteInjectorProfileNeighbor]{o.NativeKey()}
 }
 
-// SecurityFlowspecRouteInjectorProfileRules is an object of the kind security/flowspec-route-injector/profile/rules.
+// SecurityFlowspecRouteInjectorProfileRule is an object of the kind security/flowspec-route-injector/profile/rules.
 //
 // security/flowspec-route-injector/profile/rules.
 //
 // Kind security/flowspec-route-injector/profile/rules. Access: refer.
-type SecurityFlowspecRouteInjectorProfileRules struct{ node }
+type SecurityFlowspecRouteInjectorProfileRule struct{ node }
 
-// KindSecurityFlowspecRouteInjectorProfileRules is the kind of [SecurityFlowspecRouteInjectorProfileRules], for a load.
-const KindSecurityFlowspecRouteInjectorProfileRules = "security/flowspec-route-injector/profile/rules"
+// KindSecurityFlowspecRouteInjectorProfileRule is the kind of [SecurityFlowspecRouteInjectorProfileRule], for a load.
+const KindSecurityFlowspecRouteInjectorProfileRule = "security/flowspec-route-injector/profile/rules"
 
 // Kind returns security/flowspec-route-injector/profile/rules.
-func (SecurityFlowspecRouteInjectorProfileRules) Kind() string {
-	return KindSecurityFlowspecRouteInjectorProfileRules
+func (SecurityFlowspecRouteInjectorProfileRule) Kind() string {
+	return KindSecurityFlowspecRouteInjectorProfileRule
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityFlowspecRouteInjectorProfileRules) Ref() Ref[SecurityFlowspecRouteInjectorProfileRules] {
-	return Ref[SecurityFlowspecRouteInjectorProfileRules]{o.NativeKey()}
+func (o SecurityFlowspecRouteInjectorProfileRule) Ref() Ref[SecurityFlowspecRouteInjectorProfileRule] {
+	return Ref[SecurityFlowspecRouteInjectorProfileRule]{o.NativeKey()}
 }
 
 // SecurityHTTPFileType is an object of the kind security/http/file-type.
@@ -4110,120 +4104,120 @@ func (o SecurityLogAntifraudStorageField) Ref() Ref[SecurityLogAntifraudStorageF
 	return Ref[SecurityLogAntifraudStorageField]{o.NativeKey()}
 }
 
-// SecurityLogNatEndInboundStorageField is an object of the kind security/log/nat-end-inbound-storage-field.
+// SecurityLogNATEndInboundStorageField is an object of the kind security/log/nat-end-inbound-storage-field.
 //
 // security/log/nat-end-inbound-storage-field.
 //
 // Kind security/log/nat-end-inbound-storage-field. Access: refer.
-type SecurityLogNatEndInboundStorageField struct{ node }
+type SecurityLogNATEndInboundStorageField struct{ node }
 
-// KindSecurityLogNatEndInboundStorageField is the kind of [SecurityLogNatEndInboundStorageField], for a load.
-const KindSecurityLogNatEndInboundStorageField = "security/log/nat-end-inbound-storage-field"
+// KindSecurityLogNATEndInboundStorageField is the kind of [SecurityLogNATEndInboundStorageField], for a load.
+const KindSecurityLogNATEndInboundStorageField = "security/log/nat-end-inbound-storage-field"
 
 // Kind returns security/log/nat-end-inbound-storage-field.
-func (SecurityLogNatEndInboundStorageField) Kind() string {
-	return KindSecurityLogNatEndInboundStorageField
+func (SecurityLogNATEndInboundStorageField) Kind() string {
+	return KindSecurityLogNATEndInboundStorageField
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityLogNatEndInboundStorageField) Ref() Ref[SecurityLogNatEndInboundStorageField] {
-	return Ref[SecurityLogNatEndInboundStorageField]{o.NativeKey()}
+func (o SecurityLogNATEndInboundStorageField) Ref() Ref[SecurityLogNATEndInboundStorageField] {
+	return Ref[SecurityLogNATEndInboundStorageField]{o.NativeKey()}
 }
 
-// SecurityLogNatEndOutboundStorageField is an object of the kind security/log/nat-end-outbound-storage-field.
+// SecurityLogNATEndOutboundStorageField is an object of the kind security/log/nat-end-outbound-storage-field.
 //
 // security/log/nat-end-outbound-storage-field.
 //
 // Kind security/log/nat-end-outbound-storage-field. Access: refer.
-type SecurityLogNatEndOutboundStorageField struct{ node }
+type SecurityLogNATEndOutboundStorageField struct{ node }
 
-// KindSecurityLogNatEndOutboundStorageField is the kind of [SecurityLogNatEndOutboundStorageField], for a load.
-const KindSecurityLogNatEndOutboundStorageField = "security/log/nat-end-outbound-storage-field"
+// KindSecurityLogNATEndOutboundStorageField is the kind of [SecurityLogNATEndOutboundStorageField], for a load.
+const KindSecurityLogNATEndOutboundStorageField = "security/log/nat-end-outbound-storage-field"
 
 // Kind returns security/log/nat-end-outbound-storage-field.
-func (SecurityLogNatEndOutboundStorageField) Kind() string {
-	return KindSecurityLogNatEndOutboundStorageField
+func (SecurityLogNATEndOutboundStorageField) Kind() string {
+	return KindSecurityLogNATEndOutboundStorageField
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityLogNatEndOutboundStorageField) Ref() Ref[SecurityLogNatEndOutboundStorageField] {
-	return Ref[SecurityLogNatEndOutboundStorageField]{o.NativeKey()}
+func (o SecurityLogNATEndOutboundStorageField) Ref() Ref[SecurityLogNATEndOutboundStorageField] {
+	return Ref[SecurityLogNATEndOutboundStorageField]{o.NativeKey()}
 }
 
-// SecurityLogNatErrorsStorageField is an object of the kind security/log/nat-errors-storage-field.
+// SecurityLogNATErrorsStorageField is an object of the kind security/log/nat-errors-storage-field.
 //
 // security/log/nat-errors-storage-field.
 //
 // Kind security/log/nat-errors-storage-field. Access: refer.
-type SecurityLogNatErrorsStorageField struct{ node }
+type SecurityLogNATErrorsStorageField struct{ node }
 
-// KindSecurityLogNatErrorsStorageField is the kind of [SecurityLogNatErrorsStorageField], for a load.
-const KindSecurityLogNatErrorsStorageField = "security/log/nat-errors-storage-field"
+// KindSecurityLogNATErrorsStorageField is the kind of [SecurityLogNATErrorsStorageField], for a load.
+const KindSecurityLogNATErrorsStorageField = "security/log/nat-errors-storage-field"
 
 // Kind returns security/log/nat-errors-storage-field.
-func (SecurityLogNatErrorsStorageField) Kind() string { return KindSecurityLogNatErrorsStorageField }
+func (SecurityLogNATErrorsStorageField) Kind() string { return KindSecurityLogNATErrorsStorageField }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityLogNatErrorsStorageField) Ref() Ref[SecurityLogNatErrorsStorageField] {
-	return Ref[SecurityLogNatErrorsStorageField]{o.NativeKey()}
+func (o SecurityLogNATErrorsStorageField) Ref() Ref[SecurityLogNATErrorsStorageField] {
+	return Ref[SecurityLogNATErrorsStorageField]{o.NativeKey()}
 }
 
-// SecurityLogNatQuotaExStorageField is an object of the kind security/log/nat-quota-ex-storage-field.
+// SecurityLogNATQuotaExStorageField is an object of the kind security/log/nat-quota-ex-storage-field.
 //
 // security/log/nat-quota-ex-storage-field.
 //
 // Kind security/log/nat-quota-ex-storage-field. Access: refer.
-type SecurityLogNatQuotaExStorageField struct{ node }
+type SecurityLogNATQuotaExStorageField struct{ node }
 
-// KindSecurityLogNatQuotaExStorageField is the kind of [SecurityLogNatQuotaExStorageField], for a load.
-const KindSecurityLogNatQuotaExStorageField = "security/log/nat-quota-ex-storage-field"
+// KindSecurityLogNATQuotaExStorageField is the kind of [SecurityLogNATQuotaExStorageField], for a load.
+const KindSecurityLogNATQuotaExStorageField = "security/log/nat-quota-ex-storage-field"
 
 // Kind returns security/log/nat-quota-ex-storage-field.
-func (SecurityLogNatQuotaExStorageField) Kind() string { return KindSecurityLogNatQuotaExStorageField }
+func (SecurityLogNATQuotaExStorageField) Kind() string { return KindSecurityLogNATQuotaExStorageField }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityLogNatQuotaExStorageField) Ref() Ref[SecurityLogNatQuotaExStorageField] {
-	return Ref[SecurityLogNatQuotaExStorageField]{o.NativeKey()}
+func (o SecurityLogNATQuotaExStorageField) Ref() Ref[SecurityLogNATQuotaExStorageField] {
+	return Ref[SecurityLogNATQuotaExStorageField]{o.NativeKey()}
 }
 
-// SecurityLogNatStartInbStorageField is an object of the kind security/log/nat-start-inb-storage-field.
+// SecurityLogNATStartInbStorageField is an object of the kind security/log/nat-start-inb-storage-field.
 //
 // security/log/nat-start-inb-storage-field.
 //
 // Kind security/log/nat-start-inb-storage-field. Access: refer.
-type SecurityLogNatStartInbStorageField struct{ node }
+type SecurityLogNATStartInbStorageField struct{ node }
 
-// KindSecurityLogNatStartInbStorageField is the kind of [SecurityLogNatStartInbStorageField], for a load.
-const KindSecurityLogNatStartInbStorageField = "security/log/nat-start-inb-storage-field"
+// KindSecurityLogNATStartInbStorageField is the kind of [SecurityLogNATStartInbStorageField], for a load.
+const KindSecurityLogNATStartInbStorageField = "security/log/nat-start-inb-storage-field"
 
 // Kind returns security/log/nat-start-inb-storage-field.
-func (SecurityLogNatStartInbStorageField) Kind() string {
-	return KindSecurityLogNatStartInbStorageField
+func (SecurityLogNATStartInbStorageField) Kind() string {
+	return KindSecurityLogNATStartInbStorageField
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityLogNatStartInbStorageField) Ref() Ref[SecurityLogNatStartInbStorageField] {
-	return Ref[SecurityLogNatStartInbStorageField]{o.NativeKey()}
+func (o SecurityLogNATStartInbStorageField) Ref() Ref[SecurityLogNATStartInbStorageField] {
+	return Ref[SecurityLogNATStartInbStorageField]{o.NativeKey()}
 }
 
-// SecurityLogNatStartOutbStorageField is an object of the kind security/log/nat-start-outb-storage-field.
+// SecurityLogNATStartOutbStorageField is an object of the kind security/log/nat-start-outb-storage-field.
 //
 // security/log/nat-start-outb-storage-field.
 //
 // Kind security/log/nat-start-outb-storage-field. Access: refer.
-type SecurityLogNatStartOutbStorageField struct{ node }
+type SecurityLogNATStartOutbStorageField struct{ node }
 
-// KindSecurityLogNatStartOutbStorageField is the kind of [SecurityLogNatStartOutbStorageField], for a load.
-const KindSecurityLogNatStartOutbStorageField = "security/log/nat-start-outb-storage-field"
+// KindSecurityLogNATStartOutbStorageField is the kind of [SecurityLogNATStartOutbStorageField], for a load.
+const KindSecurityLogNATStartOutbStorageField = "security/log/nat-start-outb-storage-field"
 
 // Kind returns security/log/nat-start-outb-storage-field.
-func (SecurityLogNatStartOutbStorageField) Kind() string {
-	return KindSecurityLogNatStartOutbStorageField
+func (SecurityLogNATStartOutbStorageField) Kind() string {
+	return KindSecurityLogNATStartOutbStorageField
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityLogNatStartOutbStorageField) Ref() Ref[SecurityLogNatStartOutbStorageField] {
-	return Ref[SecurityLogNatStartOutbStorageField]{o.NativeKey()}
+func (o SecurityLogNATStartOutbStorageField) Ref() Ref[SecurityLogNATStartOutbStorageField] {
+	return Ref[SecurityLogNATStartOutbStorageField]{o.NativeKey()}
 }
 
 // SecurityLogNetworkStorageField is an object of the kind security/log/network-storage-field.
@@ -4324,22 +4318,22 @@ func (o SecurityLogProfileAntifraud) Ref() Ref[SecurityLogProfileAntifraud] {
 	return Ref[SecurityLogProfileAntifraud]{o.NativeKey()}
 }
 
-// SecurityLogProfileAntifraudEvents is an object of the kind security/log/profile/antifraud/events.
+// SecurityLogProfileAntifraudEvent is an object of the kind security/log/profile/antifraud/events.
 //
 // security/log/profile/antifraud/events.
 //
 // Kind security/log/profile/antifraud/events. Access: refer.
-type SecurityLogProfileAntifraudEvents struct{ node }
+type SecurityLogProfileAntifraudEvent struct{ node }
 
-// KindSecurityLogProfileAntifraudEvents is the kind of [SecurityLogProfileAntifraudEvents], for a load.
-const KindSecurityLogProfileAntifraudEvents = "security/log/profile/antifraud/events"
+// KindSecurityLogProfileAntifraudEvent is the kind of [SecurityLogProfileAntifraudEvent], for a load.
+const KindSecurityLogProfileAntifraudEvent = "security/log/profile/antifraud/events"
 
 // Kind returns security/log/profile/antifraud/events.
-func (SecurityLogProfileAntifraudEvents) Kind() string { return KindSecurityLogProfileAntifraudEvents }
+func (SecurityLogProfileAntifraudEvent) Kind() string { return KindSecurityLogProfileAntifraudEvent }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityLogProfileAntifraudEvents) Ref() Ref[SecurityLogProfileAntifraudEvents] {
-	return Ref[SecurityLogProfileAntifraudEvents]{o.NativeKey()}
+func (o SecurityLogProfileAntifraudEvent) Ref() Ref[SecurityLogProfileAntifraudEvent] {
+	return Ref[SecurityLogProfileAntifraudEvent]{o.NativeKey()}
 }
 
 // SecurityLogProfileApplication is an object of the kind security/log/profile/application.
@@ -4644,201 +4638,201 @@ func (o SecurityMaliciousSourcesIPAddresses) Ref() Ref[SecurityMaliciousSourcesI
 	return Ref[SecurityMaliciousSourcesIPAddresses]{o.NativeKey()}
 }
 
-// SecurityNatDestinationTranslation is an object of the kind security/nat/destination-translation.
+// SecurityNATDestinationTranslation is an object of the kind security/nat/destination-translation.
 //
 // security/nat/destination-translation.
 //
 // Kind security/nat/destination-translation. Access: read.
-type SecurityNatDestinationTranslation struct{ node }
+type SecurityNATDestinationTranslation struct{ node }
 
-// KindSecurityNatDestinationTranslation is the kind of [SecurityNatDestinationTranslation], for a load.
-const KindSecurityNatDestinationTranslation = "security/nat/destination-translation"
+// KindSecurityNATDestinationTranslation is the kind of [SecurityNATDestinationTranslation], for a load.
+const KindSecurityNATDestinationTranslation = "security/nat/destination-translation"
 
 // Kind returns security/nat/destination-translation.
-func (SecurityNatDestinationTranslation) Kind() string { return KindSecurityNatDestinationTranslation }
+func (SecurityNATDestinationTranslation) Kind() string { return KindSecurityNATDestinationTranslation }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityNatDestinationTranslation) Ref() Ref[SecurityNatDestinationTranslation] {
-	return Ref[SecurityNatDestinationTranslation]{o.NativeKey()}
+func (o SecurityNATDestinationTranslation) Ref() Ref[SecurityNATDestinationTranslation] {
+	return Ref[SecurityNATDestinationTranslation]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o SecurityNatDestinationTranslation) AppService() (string, error) {
+func (o SecurityNATDestinationTranslation) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // Description returns description. description.
-func (o SecurityNatDestinationTranslation) Description() (string, error) {
+func (o SecurityNATDestinationTranslation) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o SecurityNatDestinationTranslation) TmPartition() (string, error) {
+func (o SecurityNATDestinationTranslation) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
 // Type returns type. type.
-func (o SecurityNatDestinationTranslation) Type() (string, error) { return text(o.node, "type") }
+func (o SecurityNATDestinationTranslation) Type() (string, error) { return text(o.node, "type") }
 
-// SecurityNatPbaDebug is an object of the kind security/nat/pba-debug.
+// SecurityNATPbaDebug is an object of the kind security/nat/pba-debug.
 //
 // security/nat/pba-debug.
 //
 // Kind security/nat/pba-debug. Access: refer.
-type SecurityNatPbaDebug struct{ node }
+type SecurityNATPbaDebug struct{ node }
 
-// KindSecurityNatPbaDebug is the kind of [SecurityNatPbaDebug], for a load.
-const KindSecurityNatPbaDebug = "security/nat/pba-debug"
+// KindSecurityNATPbaDebug is the kind of [SecurityNATPbaDebug], for a load.
+const KindSecurityNATPbaDebug = "security/nat/pba-debug"
 
 // Kind returns security/nat/pba-debug.
-func (SecurityNatPbaDebug) Kind() string { return KindSecurityNatPbaDebug }
+func (SecurityNATPbaDebug) Kind() string { return KindSecurityNATPbaDebug }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityNatPbaDebug) Ref() Ref[SecurityNatPbaDebug] {
-	return Ref[SecurityNatPbaDebug]{o.NativeKey()}
+func (o SecurityNATPbaDebug) Ref() Ref[SecurityNATPbaDebug] {
+	return Ref[SecurityNATPbaDebug]{o.NativeKey()}
 }
 
-// SecurityNatPolicy is an object of the kind security/nat/policy.
+// SecurityNATPolicy is an object of the kind security/nat/policy.
 //
 // security/nat/policy.
 //
 // Kind security/nat/policy. Access: read.
-type SecurityNatPolicy struct{ node }
+type SecurityNATPolicy struct{ node }
 
-// KindSecurityNatPolicy is the kind of [SecurityNatPolicy], for a load.
-const KindSecurityNatPolicy = "security/nat/policy"
+// KindSecurityNATPolicy is the kind of [SecurityNATPolicy], for a load.
+const KindSecurityNATPolicy = "security/nat/policy"
 
 // Kind returns security/nat/policy.
-func (SecurityNatPolicy) Kind() string { return KindSecurityNatPolicy }
+func (SecurityNATPolicy) Kind() string { return KindSecurityNATPolicy }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityNatPolicy) Ref() Ref[SecurityNatPolicy] { return Ref[SecurityNatPolicy]{o.NativeKey()} }
+func (o SecurityNATPolicy) Ref() Ref[SecurityNATPolicy] { return Ref[SecurityNATPolicy]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o SecurityNatPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+func (o SecurityNATPolicy) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o SecurityNatPolicy) Description() (string, error) { return text(o.node, "description") }
+func (o SecurityNATPolicy) Description() (string, error) { return text(o.node, "description") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o SecurityNatPolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o SecurityNATPolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Rules returns rules. rules.
-func (o SecurityNatPolicy) Rules() (string, error) { return text(o.node, "rules") }
+func (o SecurityNATPolicy) Rules() (string, error) { return text(o.node, "rules") }
 
-// SecurityNatPolicyRules is an object of the kind security/nat/policy/rules.
+// SecurityNATPolicyRule is an object of the kind security/nat/policy/rules.
 //
 // security/nat/policy/rules.
 //
 // Kind security/nat/policy/rules. Access: read.
-type SecurityNatPolicyRules struct{ node }
+type SecurityNATPolicyRule struct{ node }
 
-// KindSecurityNatPolicyRules is the kind of [SecurityNatPolicyRules], for a load.
-const KindSecurityNatPolicyRules = "security/nat/policy/rules"
+// KindSecurityNATPolicyRule is the kind of [SecurityNATPolicyRule], for a load.
+const KindSecurityNATPolicyRule = "security/nat/policy/rules"
 
 // Kind returns security/nat/policy/rules.
-func (SecurityNatPolicyRules) Kind() string { return KindSecurityNatPolicyRules }
+func (SecurityNATPolicyRule) Kind() string { return KindSecurityNATPolicyRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityNatPolicyRules) Ref() Ref[SecurityNatPolicyRules] {
-	return Ref[SecurityNatPolicyRules]{o.NativeKey()}
+func (o SecurityNATPolicyRule) Ref() Ref[SecurityNATPolicyRule] {
+	return Ref[SecurityNATPolicyRule]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o SecurityNatPolicyRules) AppService() (string, error) { return text(o.node, "app-service") }
+func (o SecurityNATPolicyRule) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o SecurityNatPolicyRules) Description() (string, error) { return text(o.node, "description") }
+func (o SecurityNATPolicyRule) Description() (string, error) { return text(o.node, "description") }
 
 // IPProtocol returns ip-protocol. ip-protocol.
-func (o SecurityNatPolicyRules) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
+func (o SecurityNATPolicyRule) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
 
 // LogProfile returns log-profile. log-profile.
-func (o SecurityNatPolicyRules) LogProfile() (string, error) { return text(o.node, "log-profile") }
+func (o SecurityNATPolicyRule) LogProfile() (string, error) { return text(o.node, "log-profile") }
 
 // PlaceAfter returns place-after. place-after.
-func (o SecurityNatPolicyRules) PlaceAfter() (string, error) { return text(o.node, "place-after") }
+func (o SecurityNATPolicyRule) PlaceAfter() (string, error) { return text(o.node, "place-after") }
 
 // PlaceBefore returns place-before. place-before.
-func (o SecurityNatPolicyRules) PlaceBefore() (string, error) { return text(o.node, "place-before") }
+func (o SecurityNATPolicyRule) PlaceBefore() (string, error) { return text(o.node, "place-before") }
 
 // Status returns status. status. Default: enabled.
-func (o SecurityNatPolicyRules) Status() (string, error) { return text(o.node, "status") }
+func (o SecurityNATPolicyRule) Status() (string, error) { return text(o.node, "status") }
 
-// SecurityNatSourceTranslation is an object of the kind security/nat/source-translation.
+// SecurityNATSourceTranslation is an object of the kind security/nat/source-translation.
 //
 // security/nat/source-translation.
 //
 // Kind security/nat/source-translation. Access: read.
-type SecurityNatSourceTranslation struct{ node }
+type SecurityNATSourceTranslation struct{ node }
 
-// KindSecurityNatSourceTranslation is the kind of [SecurityNatSourceTranslation], for a load.
-const KindSecurityNatSourceTranslation = "security/nat/source-translation"
+// KindSecurityNATSourceTranslation is the kind of [SecurityNATSourceTranslation], for a load.
+const KindSecurityNATSourceTranslation = "security/nat/source-translation"
 
 // Kind returns security/nat/source-translation.
-func (SecurityNatSourceTranslation) Kind() string { return KindSecurityNatSourceTranslation }
+func (SecurityNATSourceTranslation) Kind() string { return KindSecurityNATSourceTranslation }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityNatSourceTranslation) Ref() Ref[SecurityNatSourceTranslation] {
-	return Ref[SecurityNatSourceTranslation]{o.NativeKey()}
+func (o SecurityNATSourceTranslation) Ref() Ref[SecurityNATSourceTranslation] {
+	return Ref[SecurityNATSourceTranslation]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o SecurityNatSourceTranslation) AppService() (string, error) {
+func (o SecurityNATSourceTranslation) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // ClientConnectionLimit returns client-connection-limit. client-connection-limit. Default: 0.
-func (o SecurityNatSourceTranslation) ClientConnectionLimit() (int64, error) {
+func (o SecurityNATSourceTranslation) ClientConnectionLimit() (int64, error) {
 	return integer(o.node, "client-connection-limit")
 }
 
 // Description returns description. description.
-func (o SecurityNatSourceTranslation) Description() (string, error) {
+func (o SecurityNATSourceTranslation) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // EgressInterfacesDisabled returns egress-interfaces-disabled. egress-interfaces-disabled. Default: false.
-func (o SecurityNatSourceTranslation) EgressInterfacesDisabled() (bool, error) {
+func (o SecurityNATSourceTranslation) EgressInterfacesDisabled() (bool, error) {
 	return flag(o.node, "egress-interfaces-disabled")
 }
 
 // EgressInterfacesEnabled returns egress-interfaces-enabled. egress-interfaces-enabled. Default: false.
-func (o SecurityNatSourceTranslation) EgressInterfacesEnabled() (bool, error) {
+func (o SecurityNATSourceTranslation) EgressInterfacesEnabled() (bool, error) {
 	return flag(o.node, "egress-interfaces-enabled")
 }
 
 // HairpinMode returns hairpin-mode. hairpin-mode. Default: disabled.
-func (o SecurityNatSourceTranslation) HairpinMode() (string, error) {
+func (o SecurityNATSourceTranslation) HairpinMode() (string, error) {
 	return text(o.node, "hairpin-mode")
 }
 
-// IcmpEcho returns icmp-echo. icmp-echo. Default: disabled.
-func (o SecurityNatSourceTranslation) IcmpEcho() (string, error) { return text(o.node, "icmp-echo") }
+// ICMPEcho returns icmp-echo. icmp-echo. Default: disabled.
+func (o SecurityNATSourceTranslation) ICMPEcho() (string, error) { return text(o.node, "icmp-echo") }
 
 // InboundMode returns inbound-mode. inbound-mode. Default: none.
-func (o SecurityNatSourceTranslation) InboundMode() (string, error) {
+func (o SecurityNATSourceTranslation) InboundMode() (string, error) {
 	return text(o.node, "inbound-mode")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o SecurityNatSourceTranslation) TmPartition() (string, error) {
+func (o SecurityNATSourceTranslation) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
 // PatMode returns pat-mode. pat-mode. Default: napt.
-func (o SecurityNatSourceTranslation) PatMode() (string, error) { return text(o.node, "pat-mode") }
+func (o SecurityNATSourceTranslation) PatMode() (string, error) { return text(o.node, "pat-mode") }
 
 // RouteAdvertisement returns route-advertisement. route-advertisement. Default: disabled.
-func (o SecurityNatSourceTranslation) RouteAdvertisement() (string, error) {
+func (o SecurityNATSourceTranslation) RouteAdvertisement() (string, error) {
 	return text(o.node, "route-advertisement")
 }
 
 // Type returns type. type.
-func (o SecurityNatSourceTranslation) Type() (string, error) { return text(o.node, "type") }
+func (o SecurityNATSourceTranslation) Type() (string, error) { return text(o.node, "type") }
 
 // EgressInterfaces follows the links egress-interfaces. egress-interfaces.
-func (o SecurityNatSourceTranslation) EgressInterfaces() Links[NetTunnelsTunnel] {
+func (o SecurityNATSourceTranslation) EgressInterfaces() Links[NetTunnelsTunnel] {
 	return linksOf[NetTunnelsTunnel](o.node, "egress-interfaces", "")
 }
 
@@ -4878,22 +4872,22 @@ func (o SecurityPacketFilterPolicy) Ref() Ref[SecurityPacketFilterPolicy] {
 	return Ref[SecurityPacketFilterPolicy]{o.NativeKey()}
 }
 
-// SecurityPacketFilterPolicyRules is an object of the kind security/packet-filter/policy/rules.
+// SecurityPacketFilterPolicyRule is an object of the kind security/packet-filter/policy/rules.
 //
 // security/packet-filter/policy/rules.
 //
 // Kind security/packet-filter/policy/rules. Access: refer.
-type SecurityPacketFilterPolicyRules struct{ node }
+type SecurityPacketFilterPolicyRule struct{ node }
 
-// KindSecurityPacketFilterPolicyRules is the kind of [SecurityPacketFilterPolicyRules], for a load.
-const KindSecurityPacketFilterPolicyRules = "security/packet-filter/policy/rules"
+// KindSecurityPacketFilterPolicyRule is the kind of [SecurityPacketFilterPolicyRule], for a load.
+const KindSecurityPacketFilterPolicyRule = "security/packet-filter/policy/rules"
 
 // Kind returns security/packet-filter/policy/rules.
-func (SecurityPacketFilterPolicyRules) Kind() string { return KindSecurityPacketFilterPolicyRules }
+func (SecurityPacketFilterPolicyRule) Kind() string { return KindSecurityPacketFilterPolicyRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityPacketFilterPolicyRules) Ref() Ref[SecurityPacketFilterPolicyRules] {
-	return Ref[SecurityPacketFilterPolicyRules]{o.NativeKey()}
+func (o SecurityPacketFilterPolicyRule) Ref() Ref[SecurityPacketFilterPolicyRule] {
+	return Ref[SecurityPacketFilterPolicyRule]{o.NativeKey()}
 }
 
 // SecurityPacketFilterRuleStat is an object of the kind security/packet-filter/rule-stat.
@@ -5696,24 +5690,24 @@ func (o SecurityScrubberProfile) Ref() Ref[SecurityScrubberProfile] {
 	return Ref[SecurityScrubberProfile]{o.NativeKey()}
 }
 
-// SecurityScrubberProfileScrubberCategories is an object of the kind security/scrubber/profile/scrubber-categories.
+// SecurityScrubberProfileScrubberCategory is an object of the kind security/scrubber/profile/scrubber-categories.
 //
 // security/scrubber/profile/scrubber-categories.
 //
 // Kind security/scrubber/profile/scrubber-categories. Access: refer.
-type SecurityScrubberProfileScrubberCategories struct{ node }
+type SecurityScrubberProfileScrubberCategory struct{ node }
 
-// KindSecurityScrubberProfileScrubberCategories is the kind of [SecurityScrubberProfileScrubberCategories], for a load.
-const KindSecurityScrubberProfileScrubberCategories = "security/scrubber/profile/scrubber-categories"
+// KindSecurityScrubberProfileScrubberCategory is the kind of [SecurityScrubberProfileScrubberCategory], for a load.
+const KindSecurityScrubberProfileScrubberCategory = "security/scrubber/profile/scrubber-categories"
 
 // Kind returns security/scrubber/profile/scrubber-categories.
-func (SecurityScrubberProfileScrubberCategories) Kind() string {
-	return KindSecurityScrubberProfileScrubberCategories
+func (SecurityScrubberProfileScrubberCategory) Kind() string {
+	return KindSecurityScrubberProfileScrubberCategory
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityScrubberProfileScrubberCategories) Ref() Ref[SecurityScrubberProfileScrubberCategories] {
-	return Ref[SecurityScrubberProfileScrubberCategories]{o.NativeKey()}
+func (o SecurityScrubberProfileScrubberCategory) Ref() Ref[SecurityScrubberProfileScrubberCategory] {
+	return Ref[SecurityScrubberProfileScrubberCategory]{o.NativeKey()}
 }
 
 // SecurityScrubberProfileScrubberNetflowProtectedServer is an object of the kind security/scrubber/profile/scrubber-netflow-protected-server.
@@ -5925,42 +5919,42 @@ func (o SecuritySSHProfileAuthInfo) Ref() Ref[SecuritySSHProfileAuthInfo] {
 // AppService returns app-service. app-service.
 func (o SecuritySSHProfileAuthInfo) AppService() (string, error) { return text(o.node, "app-service") }
 
-// SecuritySSHProfileRules is an object of the kind security/ssh/profile/rules.
+// SecuritySSHProfileRule is an object of the kind security/ssh/profile/rules.
 //
 // security/ssh/profile/rules.
 //
 // Kind security/ssh/profile/rules. Access: read.
-type SecuritySSHProfileRules struct{ node }
+type SecuritySSHProfileRule struct{ node }
 
-// KindSecuritySSHProfileRules is the kind of [SecuritySSHProfileRules], for a load.
-const KindSecuritySSHProfileRules = "security/ssh/profile/rules"
+// KindSecuritySSHProfileRule is the kind of [SecuritySSHProfileRule], for a load.
+const KindSecuritySSHProfileRule = "security/ssh/profile/rules"
 
 // Kind returns security/ssh/profile/rules.
-func (SecuritySSHProfileRules) Kind() string { return KindSecuritySSHProfileRules }
+func (SecuritySSHProfileRule) Kind() string { return KindSecuritySSHProfileRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o SecuritySSHProfileRules) Ref() Ref[SecuritySSHProfileRules] {
-	return Ref[SecuritySSHProfileRules]{o.NativeKey()}
+func (o SecuritySSHProfileRule) Ref() Ref[SecuritySSHProfileRule] {
+	return Ref[SecuritySSHProfileRule]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o SecuritySSHProfileRules) AppService() (string, error) { return text(o.node, "app-service") }
+func (o SecuritySSHProfileRule) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o SecuritySSHProfileRules) Description() (string, error) { return text(o.node, "description") }
+func (o SecuritySSHProfileRule) Description() (string, error) { return text(o.node, "description") }
 
 // IdentityGroups returns identity-groups. identity-groups.
-func (o SecuritySSHProfileRules) IdentityGroups() (string, error) {
+func (o SecuritySSHProfileRule) IdentityGroups() (string, error) {
 	return text(o.node, "identity-groups")
 }
 
 // IdentityUsers returns identity-users. identity-users.
-func (o SecuritySSHProfileRules) IdentityUsers() (string, error) {
+func (o SecuritySSHProfileRule) IdentityUsers() (string, error) {
 	return text(o.node, "identity-users")
 }
 
 // Log returns log. log. Default: no.
-func (o SecuritySSHProfileRules) Log() (string, error) { return text(o.node, "log") }
+func (o SecuritySSHProfileRule) Log() (string, error) { return text(o.node, "log") }
 
 // SecuritySSHSshpluginStats is an object of the kind security/ssh/sshplugin-stats.
 //

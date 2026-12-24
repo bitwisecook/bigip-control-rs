@@ -245,7 +245,7 @@ export class ApplicationTemplate
  *
  * Kind `sys/application/template/actions`. Access: refer.
  */
-export class ApplicationTemplateActions
+export class ApplicationTemplateAction
   extends $kinds.KindObject<"sys/application/template/actions"> {
   static readonly KIND: "sys/application/template/actions";
   static readonly ACCESS: "refer";
@@ -615,7 +615,7 @@ export class CryptoCertValidatorOcsp
  *
  * Kind `sys/crypto/cert/cert-validators`. Access: refer.
  */
-export class CryptoCertCertValidators
+export class CryptoCertCertValidator
   extends $kinds.KindObject<"sys/crypto/cert/cert-validators"> {
   static readonly KIND: "sys/crypto/cert/cert-validators";
   static readonly ACCESS: "refer";
@@ -1546,7 +1546,7 @@ export class FileApacheSslCert
  *
  * Kind `sys/file/apache-ssl-cert/bundle-certificates`. Access: refer.
  */
-export class FileApacheSslCertBundleCertificates
+export class FileApacheSslCertBundleCertificate
   extends $kinds.KindObject<"sys/file/apache-ssl-cert/bundle-certificates"> {
   static readonly KIND: "sys/file/apache-ssl-cert/bundle-certificates";
   static readonly ACCESS: "refer";
@@ -1864,7 +1864,7 @@ export class FileSslCert extends $kinds.KindObject<"sys/file/ssl-cert"> {
   /** System path. The device sets it. */
   get systemPath(): string | null;
   /** Certificates in the bundle. The device sets it. */
-  get bundleCertificates(): $kinds.Parts<FileSslCertBundleCertificates>;
+  get bundleCertificates(): $kinds.Parts<FileSslCertBundleCertificate>;
   /** Serial number. The device sets it. */
   get serialNumber(): string | null;
   /** Subject alternative names. The device sets it. */
@@ -1982,7 +1982,7 @@ export class FileSslCertEdit extends $kinds.KindEdit<
  *
  * Kind `sys/file/ssl-cert/bundle-certificates`. Access: manage.
  */
-export class FileSslCertBundleCertificates
+export class FileSslCertBundleCertificate
   extends $kinds.KindObject<"sys/file/ssl-cert/bundle-certificates"> {
   static readonly KIND: "sys/file/ssl-cert/bundle-certificates";
   static readonly ACCESS: "manage";
@@ -2013,7 +2013,7 @@ export class FileSslCertBundleCertificates
 }
 
 /** The changes to one `sys/file/ssl-cert/bundle-certificates` in a transaction. */
-export class FileSslCertBundleCertificatesEdit extends $kinds.KindEdit<
+export class FileSslCertBundleCertificateEdit extends $kinds.KindEdit<
   "sys/file/ssl-cert/bundle-certificates",
   Record<string, never>,
   never
@@ -2026,7 +2026,7 @@ export class FileSslCertBundleCertificatesEdit extends $kinds.KindEdit<
  *
  * Kind `sys/file/ssl-cert/cert-validators`. Access: refer.
  */
-export class FileSslCertCertValidators
+export class FileSslCertCertValidator
   extends $kinds.KindObject<"sys/file/ssl-cert/cert-validators"> {
   static readonly KIND: "sys/file/ssl-cert/cert-validators";
   static readonly ACCESS: "refer";
@@ -2278,7 +2278,7 @@ export class FileSystemSslCert
  *
  * Kind `sys/file/system-ssl-cert/bundle-certificates`. Access: refer.
  */
-export class FileSystemSslCertBundleCertificates
+export class FileSystemSslCertBundleCertificate
   extends $kinds.KindObject<"sys/file/system-ssl-cert/bundle-certificates"> {
   static readonly KIND: "sys/file/system-ssl-cert/bundle-certificates";
   static readonly ACCESS: "refer";
@@ -2713,7 +2713,7 @@ export class IcallHandlerPerpetual
  *
  * Kind `sys/icall/handler/perpetual/subscriptions`. Access: refer.
  */
-export class IcallHandlerPerpetualSubscriptions
+export class IcallHandlerPerpetualSubscription
   extends $kinds.KindObject<"sys/icall/handler/perpetual/subscriptions"> {
   static readonly KIND: "sys/icall/handler/perpetual/subscriptions";
   static readonly ACCESS: "refer";
@@ -2745,7 +2745,7 @@ export class IcallHandlerTriggered
  *
  * Kind `sys/icall/handler/triggered/subscriptions`. Access: refer.
  */
-export class IcallHandlerTriggeredSubscriptions
+export class IcallHandlerTriggeredSubscription
   extends $kinds.KindObject<"sys/icall/handler/triggered/subscriptions"> {
   static readonly KIND: "sys/icall/handler/triggered/subscriptions";
   static readonly ACCESS: "refer";
@@ -3219,7 +3219,7 @@ export class LtcfgClass extends $kinds.KindObject<"sys/ltcfg-class"> {
  *
  * Kind `sys/ltcfg-class/fields`. Access: read.
  */
-export class LtcfgClassFields
+export class LtcfgClassField
   extends $kinds.KindObject<"sys/ltcfg-class/fields"> {
   static readonly KIND: "sys/ltcfg-class/fields";
   static readonly ACCESS: "read";
@@ -3274,7 +3274,7 @@ export class LtcfgInstance extends $kinds.KindObject<"sys/ltcfg-instance"> {
  *
  * Kind `sys/ltcfg-instance/fields`. Access: read.
  */
-export class LtcfgInstanceFields
+export class LtcfgInstanceField
   extends $kinds.KindObject<"sys/ltcfg-instance/fields"> {
   static readonly KIND: "sys/ltcfg-instance/fields";
   static readonly ACCESS: "read";

@@ -144,115 +144,115 @@ func (o LTMAuthKerberosDelegation) ServerPrincipal() (string, error) {
 	return text(o.node, "server-principal")
 }
 
-// LTMAuthLdap is an object of the kind ltm/auth/ldap.
+// LTMAuthLDAP is an object of the kind ltm/auth/ldap.
 //
 // ltm/auth/ldap.
 //
 // Kind ltm/auth/ldap. Access: read.
-type LTMAuthLdap struct{ node }
+type LTMAuthLDAP struct{ node }
 
-// KindLTMAuthLdap is the kind of [LTMAuthLdap], for a load.
-const KindLTMAuthLdap = "ltm/auth/ldap"
+// KindLTMAuthLDAP is the kind of [LTMAuthLDAP], for a load.
+const KindLTMAuthLDAP = "ltm/auth/ldap"
 
 // Kind returns ltm/auth/ldap.
-func (LTMAuthLdap) Kind() string { return KindLTMAuthLdap }
+func (LTMAuthLDAP) Kind() string { return KindLTMAuthLDAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMAuthLdap) Ref() Ref[LTMAuthLdap] { return Ref[LTMAuthLdap]{o.NativeKey()} }
+func (o LTMAuthLDAP) Ref() Ref[LTMAuthLDAP] { return Ref[LTMAuthLDAP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMAuthLdap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMAuthLDAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // BindDn returns bind-dn. bind-dn.
-func (o LTMAuthLdap) BindDn() (string, error) { return text(o.node, "bind-dn") }
+func (o LTMAuthLDAP) BindDn() (string, error) { return text(o.node, "bind-dn") }
 
 // BindPw returns bind-pw. bind-pw.
-func (o LTMAuthLdap) BindPw() (string, error) { return text(o.node, "bind-pw") }
+func (o LTMAuthLDAP) BindPw() (string, error) { return text(o.node, "bind-pw") }
 
 // BindTimeout returns bind-timeout. bind-timeout. Default: 30.
-func (o LTMAuthLdap) BindTimeout() (int64, error) { return integer(o.node, "bind-timeout") }
+func (o LTMAuthLDAP) BindTimeout() (int64, error) { return integer(o.node, "bind-timeout") }
 
 // CheckHostAttr returns check-host-attr. check-host-attr. Default: disabled.
-func (o LTMAuthLdap) CheckHostAttr() (string, error) { return text(o.node, "check-host-attr") }
+func (o LTMAuthLDAP) CheckHostAttr() (string, error) { return text(o.node, "check-host-attr") }
 
 // CheckRolesGroup returns check-roles-group. check-roles-group. Default: disabled.
-func (o LTMAuthLdap) CheckRolesGroup() (string, error) { return text(o.node, "check-roles-group") }
+func (o LTMAuthLDAP) CheckRolesGroup() (string, error) { return text(o.node, "check-roles-group") }
 
 // Debug returns debug. debug. Default: disabled.
-func (o LTMAuthLdap) Debug() (string, error) { return text(o.node, "debug") }
+func (o LTMAuthLDAP) Debug() (string, error) { return text(o.node, "debug") }
 
 // Description returns description. description.
-func (o LTMAuthLdap) Description() (string, error) { return text(o.node, "description") }
+func (o LTMAuthLDAP) Description() (string, error) { return text(o.node, "description") }
 
 // Filter returns filter. filter.
-func (o LTMAuthLdap) Filter() (string, error) { return text(o.node, "filter") }
+func (o LTMAuthLDAP) Filter() (string, error) { return text(o.node, "filter") }
 
 // GroupDn returns group-dn. group-dn.
-func (o LTMAuthLdap) GroupDn() (string, error) { return text(o.node, "group-dn") }
+func (o LTMAuthLDAP) GroupDn() (string, error) { return text(o.node, "group-dn") }
 
 // GroupMemberAttribute returns group-member-attribute. group-member-attribute.
-func (o LTMAuthLdap) GroupMemberAttribute() (string, error) {
+func (o LTMAuthLDAP) GroupMemberAttribute() (string, error) {
 	return text(o.node, "group-member-attribute")
 }
 
 // IdleTimeout returns idle-timeout. idle-timeout. Default: 3600.
-func (o LTMAuthLdap) IdleTimeout() (int64, error) { return integer(o.node, "idle-timeout") }
+func (o LTMAuthLDAP) IdleTimeout() (int64, error) { return integer(o.node, "idle-timeout") }
 
 // IgnoreAuthInfoUnavail returns ignore-auth-info-unavail. ignore-auth-info-unavail. Default: no.
-func (o LTMAuthLdap) IgnoreAuthInfoUnavail() (string, error) {
+func (o LTMAuthLDAP) IgnoreAuthInfoUnavail() (string, error) {
 	return text(o.node, "ignore-auth-info-unavail")
 }
 
 // IgnoreUnknownUser returns ignore-unknown-user. ignore-unknown-user. Default: disabled.
-func (o LTMAuthLdap) IgnoreUnknownUser() (string, error) { return text(o.node, "ignore-unknown-user") }
+func (o LTMAuthLDAP) IgnoreUnknownUser() (string, error) { return text(o.node, "ignore-unknown-user") }
 
 // LoginAttribute returns login-attribute. login-attribute.
-func (o LTMAuthLdap) LoginAttribute() (string, error) { return text(o.node, "login-attribute") }
+func (o LTMAuthLDAP) LoginAttribute() (string, error) { return text(o.node, "login-attribute") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMAuthLdap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMAuthLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Port returns port. port. Default: 389.
-func (o LTMAuthLdap) Port() (int64, error) { return integer(o.node, "port") }
+func (o LTMAuthLDAP) Port() (int64, error) { return integer(o.node, "port") }
 
 // Scope returns scope. scope. Default: sub.
-func (o LTMAuthLdap) Scope() (string, error) { return text(o.node, "scope") }
+func (o LTMAuthLDAP) Scope() (string, error) { return text(o.node, "scope") }
 
 // SearchBaseDn returns search-base-dn. search-base-dn.
-func (o LTMAuthLdap) SearchBaseDn() (string, error) { return text(o.node, "search-base-dn") }
+func (o LTMAuthLDAP) SearchBaseDn() (string, error) { return text(o.node, "search-base-dn") }
 
 // SearchTimeout returns search-timeout. search-timeout. Default: 30.
-func (o LTMAuthLdap) SearchTimeout() (int64, error) { return integer(o.node, "search-timeout") }
+func (o LTMAuthLDAP) SearchTimeout() (int64, error) { return integer(o.node, "search-timeout") }
 
 // Servers returns servers. servers.
-func (o LTMAuthLdap) Servers() (string, error) { return text(o.node, "servers") }
+func (o LTMAuthLDAP) Servers() (string, error) { return text(o.node, "servers") }
 
 // SSL returns ssl. ssl. Default: disabled.
-func (o LTMAuthLdap) SSL() (string, error) { return text(o.node, "ssl") }
+func (o LTMAuthLDAP) SSL() (string, error) { return text(o.node, "ssl") }
 
-// SSLCaCertFile returns ssl-ca-cert-file. ssl-ca-cert-file.
-func (o LTMAuthLdap) SSLCaCertFile() (string, error) { return text(o.node, "ssl-ca-cert-file") }
+// SSLCACertFile returns ssl-ca-cert-file. ssl-ca-cert-file.
+func (o LTMAuthLDAP) SSLCACertFile() (string, error) { return text(o.node, "ssl-ca-cert-file") }
 
 // SSLCheckPeer returns ssl-check-peer. ssl-check-peer. Default: disabled.
-func (o LTMAuthLdap) SSLCheckPeer() (string, error) { return text(o.node, "ssl-check-peer") }
+func (o LTMAuthLDAP) SSLCheckPeer() (string, error) { return text(o.node, "ssl-check-peer") }
 
 // SSLCiphers returns ssl-ciphers. ssl-ciphers.
-func (o LTMAuthLdap) SSLCiphers() (string, error) { return text(o.node, "ssl-ciphers") }
+func (o LTMAuthLDAP) SSLCiphers() (string, error) { return text(o.node, "ssl-ciphers") }
 
 // SSLClientCert returns ssl-client-cert. ssl-client-cert.
-func (o LTMAuthLdap) SSLClientCert() (string, error) { return text(o.node, "ssl-client-cert") }
+func (o LTMAuthLDAP) SSLClientCert() (string, error) { return text(o.node, "ssl-client-cert") }
 
 // SSLClientKey returns ssl-client-key. ssl-client-key.
-func (o LTMAuthLdap) SSLClientKey() (string, error) { return text(o.node, "ssl-client-key") }
+func (o LTMAuthLDAP) SSLClientKey() (string, error) { return text(o.node, "ssl-client-key") }
 
 // UserTemplate returns user-template. user-template.
-func (o LTMAuthLdap) UserTemplate() (string, error) { return text(o.node, "user-template") }
+func (o LTMAuthLDAP) UserTemplate() (string, error) { return text(o.node, "user-template") }
 
 // Version returns version. version. Default: 3.
-func (o LTMAuthLdap) Version() (int64, error) { return integer(o.node, "version") }
+func (o LTMAuthLDAP) Version() (int64, error) { return integer(o.node, "version") }
 
 // Warnings returns warnings. warnings. Default: enabled.
-func (o LTMAuthLdap) Warnings() (string, error) { return text(o.node, "warnings") }
+func (o LTMAuthLDAP) Warnings() (string, error) { return text(o.node, "warnings") }
 
 // LTMAuthOCSPResponder is an object of the kind ltm/auth/ocsp-responder.
 //
@@ -278,11 +278,11 @@ func (o LTMAuthOCSPResponder) AllowCerts() (string, error) { return text(o.node,
 // AppService returns app-service. app-service.
 func (o LTMAuthOCSPResponder) AppService() (string, error) { return text(o.node, "app-service") }
 
-// CaFile returns ca-file. ca-file.
-func (o LTMAuthOCSPResponder) CaFile() (string, error) { return text(o.node, "ca-file") }
+// CAFile returns ca-file. ca-file.
+func (o LTMAuthOCSPResponder) CAFile() (string, error) { return text(o.node, "ca-file") }
 
-// CaPath returns ca-path. ca-path.
-func (o LTMAuthOCSPResponder) CaPath() (string, error) { return text(o.node, "ca-path") }
+// CAPath returns ca-path. ca-path.
+func (o LTMAuthOCSPResponder) CAPath() (string, error) { return text(o.node, "ca-path") }
 
 // CertIDDigest returns cert-id-digest. cert-id-digest. Default: sha1.
 func (o LTMAuthOCSPResponder) CertIDDigest() (string, error) { return text(o.node, "cert-id-digest") }
@@ -496,89 +496,89 @@ func (o LTMAuthRadiusServer) Server() (string, error) { return text(o.node, "ser
 // Timeout returns timeout. timeout. Default: 3.
 func (o LTMAuthRadiusServer) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
-// LTMAuthSSLCcLdap is an object of the kind ltm/auth/ssl-cc-ldap.
+// LTMAuthSSLCcLDAP is an object of the kind ltm/auth/ssl-cc-ldap.
 //
 // ltm/auth/ssl-cc-ldap.
 //
 // Kind ltm/auth/ssl-cc-ldap. Access: read.
-type LTMAuthSSLCcLdap struct{ node }
+type LTMAuthSSLCcLDAP struct{ node }
 
-// KindLTMAuthSSLCcLdap is the kind of [LTMAuthSSLCcLdap], for a load.
-const KindLTMAuthSSLCcLdap = "ltm/auth/ssl-cc-ldap"
+// KindLTMAuthSSLCcLDAP is the kind of [LTMAuthSSLCcLDAP], for a load.
+const KindLTMAuthSSLCcLDAP = "ltm/auth/ssl-cc-ldap"
 
 // Kind returns ltm/auth/ssl-cc-ldap.
-func (LTMAuthSSLCcLdap) Kind() string { return KindLTMAuthSSLCcLdap }
+func (LTMAuthSSLCcLDAP) Kind() string { return KindLTMAuthSSLCcLDAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMAuthSSLCcLdap) Ref() Ref[LTMAuthSSLCcLdap] { return Ref[LTMAuthSSLCcLdap]{o.NativeKey()} }
+func (o LTMAuthSSLCcLDAP) Ref() Ref[LTMAuthSSLCcLDAP] { return Ref[LTMAuthSSLCcLDAP]{o.NativeKey()} }
 
 // AdminDn returns admin-dn. admin-dn.
-func (o LTMAuthSSLCcLdap) AdminDn() (string, error) { return text(o.node, "admin-dn") }
+func (o LTMAuthSSLCcLDAP) AdminDn() (string, error) { return text(o.node, "admin-dn") }
 
 // AdminPassword returns admin-password. admin-password.
-func (o LTMAuthSSLCcLdap) AdminPassword() (string, error) { return text(o.node, "admin-password") }
+func (o LTMAuthSSLCcLDAP) AdminPassword() (string, error) { return text(o.node, "admin-password") }
 
 // AppService returns app-service. app-service.
-func (o LTMAuthSSLCcLdap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMAuthSSLCcLDAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CacheSize returns cache-size. cache-size. Default: 20000.
-func (o LTMAuthSSLCcLdap) CacheSize() (int64, error) { return integer(o.node, "cache-size") }
+func (o LTMAuthSSLCcLDAP) CacheSize() (int64, error) { return integer(o.node, "cache-size") }
 
 // CacheTimeout returns cache-timeout. cache-timeout. Default: 300.
-func (o LTMAuthSSLCcLdap) CacheTimeout() (int64, error) { return integer(o.node, "cache-timeout") }
+func (o LTMAuthSSLCcLDAP) CacheTimeout() (int64, error) { return integer(o.node, "cache-timeout") }
 
 // CertmapBase returns certmap-base. certmap-base.
-func (o LTMAuthSSLCcLdap) CertmapBase() (string, error) { return text(o.node, "certmap-base") }
+func (o LTMAuthSSLCcLDAP) CertmapBase() (string, error) { return text(o.node, "certmap-base") }
 
 // CertmapKey returns certmap-key. certmap-key.
-func (o LTMAuthSSLCcLdap) CertmapKey() (string, error) { return text(o.node, "certmap-key") }
+func (o LTMAuthSSLCcLDAP) CertmapKey() (string, error) { return text(o.node, "certmap-key") }
 
 // CertmapUserSerial returns certmap-user-serial. certmap-user-serial. Default: no.
-func (o LTMAuthSSLCcLdap) CertmapUserSerial() (string, error) {
+func (o LTMAuthSSLCcLDAP) CertmapUserSerial() (string, error) {
 	return text(o.node, "certmap-user-serial")
 }
 
 // Description returns description. description.
-func (o LTMAuthSSLCcLdap) Description() (string, error) { return text(o.node, "description") }
+func (o LTMAuthSSLCcLDAP) Description() (string, error) { return text(o.node, "description") }
 
 // GroupBase returns group-base. group-base.
-func (o LTMAuthSSLCcLdap) GroupBase() (string, error) { return text(o.node, "group-base") }
+func (o LTMAuthSSLCcLDAP) GroupBase() (string, error) { return text(o.node, "group-base") }
 
 // GroupKey returns group-key. group-key.
-func (o LTMAuthSSLCcLdap) GroupKey() (string, error) { return text(o.node, "group-key") }
+func (o LTMAuthSSLCcLDAP) GroupKey() (string, error) { return text(o.node, "group-key") }
 
 // GroupMemberKey returns group-member-key. group-member-key.
-func (o LTMAuthSSLCcLdap) GroupMemberKey() (string, error) { return text(o.node, "group-member-key") }
+func (o LTMAuthSSLCcLDAP) GroupMemberKey() (string, error) { return text(o.node, "group-member-key") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMAuthSSLCcLdap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMAuthSSLCcLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // RoleKey returns role-key. role-key.
-func (o LTMAuthSSLCcLdap) RoleKey() (string, error) { return text(o.node, "role-key") }
+func (o LTMAuthSSLCcLDAP) RoleKey() (string, error) { return text(o.node, "role-key") }
 
 // SearchType returns search-type. search-type. Default: user.
-func (o LTMAuthSSLCcLdap) SearchType() (string, error) { return text(o.node, "search-type") }
+func (o LTMAuthSSLCcLDAP) SearchType() (string, error) { return text(o.node, "search-type") }
 
 // Secure returns secure. secure. Default: no.
-func (o LTMAuthSSLCcLdap) Secure() (string, error) { return text(o.node, "secure") }
+func (o LTMAuthSSLCcLDAP) Secure() (string, error) { return text(o.node, "secure") }
 
 // Servers returns servers. servers.
-func (o LTMAuthSSLCcLdap) Servers() (string, error) { return text(o.node, "servers") }
+func (o LTMAuthSSLCcLDAP) Servers() (string, error) { return text(o.node, "servers") }
 
 // UserBase returns user-base. user-base.
-func (o LTMAuthSSLCcLdap) UserBase() (string, error) { return text(o.node, "user-base") }
+func (o LTMAuthSSLCcLDAP) UserBase() (string, error) { return text(o.node, "user-base") }
 
 // UserClass returns user-class. user-class.
-func (o LTMAuthSSLCcLdap) UserClass() (string, error) { return text(o.node, "user-class") }
+func (o LTMAuthSSLCcLDAP) UserClass() (string, error) { return text(o.node, "user-class") }
 
 // UserKey returns user-key. user-key.
-func (o LTMAuthSSLCcLdap) UserKey() (string, error) { return text(o.node, "user-key") }
+func (o LTMAuthSSLCcLDAP) UserKey() (string, error) { return text(o.node, "user-key") }
 
 // ValidGroups returns valid-groups. valid-groups.
-func (o LTMAuthSSLCcLdap) ValidGroups() (string, error) { return text(o.node, "valid-groups") }
+func (o LTMAuthSSLCcLDAP) ValidGroups() (string, error) { return text(o.node, "valid-groups") }
 
 // ValidRoles returns valid-roles. valid-roles.
-func (o LTMAuthSSLCcLdap) ValidRoles() (string, error) { return text(o.node, "valid-roles") }
+func (o LTMAuthSSLCcLDAP) ValidRoles() (string, error) { return text(o.node, "valid-roles") }
 
 // LTMAuthSSLCrldp is an object of the kind ltm/auth/ssl-crldp.
 //
@@ -713,7 +713,7 @@ type LTMCipherGroupOrdering string
 // The words that the catalogue has.
 const (
 	LTMCipherGroupOrderingDefault  LTMCipherGroupOrdering = "default"
-	LTMCipherGroupOrderingFips     LTMCipherGroupOrdering = "fips"
+	LTMCipherGroupOrderingFIPS     LTMCipherGroupOrdering = "fips"
 	LTMCipherGroupOrderingHardware LTMCipherGroupOrdering = "hardware"
 	LTMCipherGroupOrderingSpeed    LTMCipherGroupOrdering = "speed"
 	LTMCipherGroupOrderingStrength LTMCipherGroupOrdering = "strength"
@@ -722,7 +722,7 @@ const (
 // Known is true for a word that the catalogue has.
 func (word LTMCipherGroupOrdering) Known() bool {
 	switch word {
-	case LTMCipherGroupOrderingDefault, LTMCipherGroupOrderingFips, LTMCipherGroupOrderingHardware, LTMCipherGroupOrderingSpeed, LTMCipherGroupOrderingStrength:
+	case LTMCipherGroupOrderingDefault, LTMCipherGroupOrderingFIPS, LTMCipherGroupOrderingHardware, LTMCipherGroupOrderingSpeed, LTMCipherGroupOrderingStrength:
 		return true
 	}
 	return false
@@ -1829,30 +1829,30 @@ func (o LTMDataGroupInternal) TmPartition() (string, error) { return text(o.node
 func (o LTMDataGroupInternal) Type() (string, error) { return text(o.node, "type") }
 
 // Records returns the parts records. records.
-func (o LTMDataGroupInternal) Records() (Parts[LTMDataGroupInternalRecords], error) {
-	return partsOf[LTMDataGroupInternalRecords](o.node, "records")
+func (o LTMDataGroupInternal) Records() (Parts[LTMDataGroupInternalRecord], error) {
+	return partsOf[LTMDataGroupInternalRecord](o.node, "records")
 }
 
-// LTMDataGroupInternalRecords is an object of the kind ltm/data-group/internal/records.
+// LTMDataGroupInternalRecord is an object of the kind ltm/data-group/internal/records.
 //
 // ltm/data-group/internal/records.
 //
 // Kind ltm/data-group/internal/records. Access: read.
-type LTMDataGroupInternalRecords struct{ node }
+type LTMDataGroupInternalRecord struct{ node }
 
-// KindLTMDataGroupInternalRecords is the kind of [LTMDataGroupInternalRecords], for a load.
-const KindLTMDataGroupInternalRecords = "ltm/data-group/internal/records"
+// KindLTMDataGroupInternalRecord is the kind of [LTMDataGroupInternalRecord], for a load.
+const KindLTMDataGroupInternalRecord = "ltm/data-group/internal/records"
 
 // Kind returns ltm/data-group/internal/records.
-func (LTMDataGroupInternalRecords) Kind() string { return KindLTMDataGroupInternalRecords }
+func (LTMDataGroupInternalRecord) Kind() string { return KindLTMDataGroupInternalRecord }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMDataGroupInternalRecords) Ref() Ref[LTMDataGroupInternalRecords] {
-	return Ref[LTMDataGroupInternalRecords]{o.NativeKey()}
+func (o LTMDataGroupInternalRecord) Ref() Ref[LTMDataGroupInternalRecord] {
+	return Ref[LTMDataGroupInternalRecord]{o.NativeKey()}
 }
 
 // Data returns data. data.
-func (o LTMDataGroupInternalRecords) Data() (string, error) { return text(o.node, "data") }
+func (o LTMDataGroupInternalRecord) Data() (string, error) { return text(o.node, "data") }
 
 // LTMDefaultNodeMonitor is an object of the kind ltm/default-node-monitor.
 //
@@ -1981,8 +1981,8 @@ func (o LTMDNSCacheRecordsKey) Owner() (string, error) { return text(o.node, "ow
 // Slot returns slot. slot. Default: 0. The device sets it.
 func (o LTMDNSCacheRecordsKey) Slot() (int64, error) { return integer(o.node, "slot") }
 
-// Tmm returns tmm. tmm. Default: -1. The device sets it.
-func (o LTMDNSCacheRecordsKey) Tmm() (int64, error) { return integer(o.node, "tmm") }
+// TMM returns tmm. tmm. Default: -1. The device sets it.
+func (o LTMDNSCacheRecordsKey) TMM() (int64, error) { return integer(o.node, "tmm") }
 
 // LTMDNSCacheRecordsMsg is an object of the kind ltm/dns/cache/records/msg.
 //
@@ -2014,8 +2014,8 @@ func (o LTMDNSCacheRecordsMsg) Rcode() (string, error) { return text(o.node, "rc
 // Slot returns slot. slot. Default: 0. The device sets it.
 func (o LTMDNSCacheRecordsMsg) Slot() (int64, error) { return integer(o.node, "slot") }
 
-// Tmm returns tmm. tmm. Default: -1. The device sets it.
-func (o LTMDNSCacheRecordsMsg) Tmm() (int64, error) { return integer(o.node, "tmm") }
+// TMM returns tmm. tmm. Default: -1. The device sets it.
+func (o LTMDNSCacheRecordsMsg) TMM() (int64, error) { return integer(o.node, "tmm") }
 
 // LTMDNSCacheRecordsNameserver is an object of the kind ltm/dns/cache/records/nameserver.
 //
@@ -2047,14 +2047,14 @@ func (o LTMDNSCacheRecordsNameserver) HasEdns() (string, error) { return text(o.
 // HasLame returns has-lame. has-lame. Default: -1.
 func (o LTMDNSCacheRecordsNameserver) HasLame() (string, error) { return text(o.node, "has-lame") }
 
-// RttRange returns rtt-range. rtt-range.
-func (o LTMDNSCacheRecordsNameserver) RttRange() (string, error) { return text(o.node, "rtt-range") }
+// RTTRange returns rtt-range. rtt-range.
+func (o LTMDNSCacheRecordsNameserver) RTTRange() (string, error) { return text(o.node, "rtt-range") }
 
 // Slot returns slot. slot. Default: 0. The device sets it.
 func (o LTMDNSCacheRecordsNameserver) Slot() (int64, error) { return integer(o.node, "slot") }
 
-// Tmm returns tmm. tmm. Default: -1. The device sets it.
-func (o LTMDNSCacheRecordsNameserver) Tmm() (int64, error) { return integer(o.node, "tmm") }
+// TMM returns tmm. tmm. Default: -1. The device sets it.
+func (o LTMDNSCacheRecordsNameserver) TMM() (int64, error) { return integer(o.node, "tmm") }
 
 // TTLRange returns ttl-range. ttl-range.
 func (o LTMDNSCacheRecordsNameserver) TTLRange() (string, error) { return text(o.node, "ttl-range") }
@@ -2092,8 +2092,8 @@ func (o LTMDNSCacheRecordsRrset) Owner() (string, error) { return text(o.node, "
 // Slot returns slot. slot. Default: 0. The device sets it.
 func (o LTMDNSCacheRecordsRrset) Slot() (int64, error) { return integer(o.node, "slot") }
 
-// Tmm returns tmm. tmm. Default: -1. The device sets it.
-func (o LTMDNSCacheRecordsRrset) Tmm() (int64, error) { return integer(o.node, "tmm") }
+// TMM returns tmm. tmm. Default: -1. The device sets it.
+func (o LTMDNSCacheRecordsRrset) TMM() (int64, error) { return integer(o.node, "tmm") }
 
 // TTLRange returns ttl-range. ttl-range.
 func (o LTMDNSCacheRecordsRrset) TTLRange() (string, error) { return text(o.node, "ttl-range") }
@@ -2412,152 +2412,152 @@ func (o LTMDNSDNSExpressDB) Ref() Ref[LTMDNSDNSExpressDB] {
 	return Ref[LTMDNSDNSExpressDB]{o.NativeKey()}
 }
 
-// LTMDNSDnssecKey is an object of the kind ltm/dns/dnssec/key.
+// LTMDNSDNSSECKey is an object of the kind ltm/dns/dnssec/key.
 //
 // ltm/dns/dnssec/key.
 //
 // Kind ltm/dns/dnssec/key. Access: read.
-type LTMDNSDnssecKey struct{ node }
+type LTMDNSDNSSECKey struct{ node }
 
-// KindLTMDNSDnssecKey is the kind of [LTMDNSDnssecKey], for a load.
-const KindLTMDNSDnssecKey = "ltm/dns/dnssec/key"
+// KindLTMDNSDNSSECKey is the kind of [LTMDNSDNSSECKey], for a load.
+const KindLTMDNSDNSSECKey = "ltm/dns/dnssec/key"
 
 // Kind returns ltm/dns/dnssec/key.
-func (LTMDNSDnssecKey) Kind() string { return KindLTMDNSDnssecKey }
+func (LTMDNSDNSSECKey) Kind() string { return KindLTMDNSDNSSECKey }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMDNSDnssecKey) Ref() Ref[LTMDNSDnssecKey] { return Ref[LTMDNSDnssecKey]{o.NativeKey()} }
+func (o LTMDNSDNSSECKey) Ref() Ref[LTMDNSDNSSECKey] { return Ref[LTMDNSDNSSECKey]{o.NativeKey()} }
 
 // Algorithm returns algorithm. algorithm. Default: rsasha1.
-func (o LTMDNSDnssecKey) Algorithm() (string, error) { return text(o.node, "algorithm") }
+func (o LTMDNSDNSSECKey) Algorithm() (string, error) { return text(o.node, "algorithm") }
 
 // AppService returns app-service. app-service.
-func (o LTMDNSDnssecKey) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMDNSDNSSECKey) AppService() (string, error) { return text(o.node, "app-service") }
 
 // BitWidth returns bit-width. bit-width. Default: 1024.
-func (o LTMDNSDnssecKey) BitWidth() (int64, error) { return integer(o.node, "bit-width") }
+func (o LTMDNSDNSSECKey) BitWidth() (int64, error) { return integer(o.node, "bit-width") }
 
 // CertificateFile returns certificate-file. certificate-file.
-func (o LTMDNSDnssecKey) CertificateFile() (string, error) { return text(o.node, "certificate-file") }
+func (o LTMDNSDNSSECKey) CertificateFile() (string, error) { return text(o.node, "certificate-file") }
 
 // Description returns description. description.
-func (o LTMDNSDnssecKey) Description() (string, error) { return text(o.node, "description") }
+func (o LTMDNSDNSSECKey) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o LTMDNSDnssecKey) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o LTMDNSDNSSECKey) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o LTMDNSDnssecKey) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o LTMDNSDNSSECKey) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // ExpirationPeriod returns expiration-period. expiration-period. Default: 0.
-func (o LTMDNSDnssecKey) ExpirationPeriod() (string, error) { return text(o.node, "expiration-period") }
+func (o LTMDNSDNSSECKey) ExpirationPeriod() (string, error) { return text(o.node, "expiration-period") }
 
 // KeyFile returns key-file. key-file.
-func (o LTMDNSDnssecKey) KeyFile() (string, error) { return text(o.node, "key-file") }
+func (o LTMDNSDNSSECKey) KeyFile() (string, error) { return text(o.node, "key-file") }
 
 // KeyType returns key-type. key-type. Default: zsk.
-func (o LTMDNSDnssecKey) KeyType() (string, error) { return text(o.node, "key-type") }
+func (o LTMDNSDNSSECKey) KeyType() (string, error) { return text(o.node, "key-type") }
 
 // RolloverPeriod returns rollover-period. rollover-period. Default: 0.
-func (o LTMDNSDnssecKey) RolloverPeriod() (string, error) { return text(o.node, "rollover-period") }
+func (o LTMDNSDNSSECKey) RolloverPeriod() (string, error) { return text(o.node, "rollover-period") }
 
 // SignaturePubPeriod returns signature-pub-period. signature-pub-period. Default: 403200.
-func (o LTMDNSDnssecKey) SignaturePubPeriod() (string, error) {
+func (o LTMDNSDNSSECKey) SignaturePubPeriod() (string, error) {
 	return text(o.node, "signature-pub-period")
 }
 
 // SignatureValidPeriod returns signature-valid-period. signature-valid-period. Default: 604800.
-func (o LTMDNSDnssecKey) SignatureValidPeriod() (string, error) {
+func (o LTMDNSDNSSECKey) SignatureValidPeriod() (string, error) {
 	return text(o.node, "signature-valid-period")
 }
 
 // TTL returns ttl. ttl. Default: 86400.
-func (o LTMDNSDnssecKey) TTL() (int64, error) { return integer(o.node, "ttl") }
+func (o LTMDNSDNSSECKey) TTL() (int64, error) { return integer(o.node, "ttl") }
 
-// UseFips returns use-fips. use-fips. Default: none.
-func (o LTMDNSDnssecKey) UseFips() (string, error) { return text(o.node, "use-fips") }
+// UseFIPS returns use-fips. use-fips. Default: none.
+func (o LTMDNSDNSSECKey) UseFIPS() (string, error) { return text(o.node, "use-fips") }
 
 // TmGeneration returns tm-generation. tm-generation.
-func (o LTMDNSDnssecKey) TmGeneration() (string, error) { return text(o.node, "tm-generation") }
+func (o LTMDNSDNSSECKey) TmGeneration() (string, error) { return text(o.node, "tm-generation") }
 
-// LTMDNSDnssecZone is an object of the kind ltm/dns/dnssec/zone.
+// LTMDNSDNSSECZone is an object of the kind ltm/dns/dnssec/zone.
 //
 // ltm/dns/dnssec/zone.
 //
 // Kind ltm/dns/dnssec/zone. Access: read.
-type LTMDNSDnssecZone struct{ node }
+type LTMDNSDNSSECZone struct{ node }
 
-// KindLTMDNSDnssecZone is the kind of [LTMDNSDnssecZone], for a load.
-const KindLTMDNSDnssecZone = "ltm/dns/dnssec/zone"
+// KindLTMDNSDNSSECZone is the kind of [LTMDNSDNSSECZone], for a load.
+const KindLTMDNSDNSSECZone = "ltm/dns/dnssec/zone"
 
 // Kind returns ltm/dns/dnssec/zone.
-func (LTMDNSDnssecZone) Kind() string { return KindLTMDNSDnssecZone }
+func (LTMDNSDNSSECZone) Kind() string { return KindLTMDNSDNSSECZone }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMDNSDnssecZone) Ref() Ref[LTMDNSDnssecZone] { return Ref[LTMDNSDnssecZone]{o.NativeKey()} }
+func (o LTMDNSDNSSECZone) Ref() Ref[LTMDNSDNSSECZone] { return Ref[LTMDNSDNSSECZone]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMDNSDnssecZone) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMDNSDNSSECZone) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o LTMDNSDnssecZone) Description() (string, error) { return text(o.node, "description") }
+func (o LTMDNSDNSSECZone) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o LTMDNSDnssecZone) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o LTMDNSDNSSECZone) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // DsAlgorithm returns ds-algorithm. ds-algorithm. Default: sha1.
-func (o LTMDNSDnssecZone) DsAlgorithm() (string, error) { return text(o.node, "ds-algorithm") }
+func (o LTMDNSDNSSECZone) DsAlgorithm() (string, error) { return text(o.node, "ds-algorithm") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o LTMDNSDnssecZone) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o LTMDNSDNSSECZone) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // IndicateAuthenticated returns indicate-authenticated. indicate-authenticated. Default: disabled.
-func (o LTMDNSDnssecZone) IndicateAuthenticated() (string, error) {
+func (o LTMDNSDNSSECZone) IndicateAuthenticated() (string, error) {
 	return text(o.node, "indicate-authenticated")
 }
 
 // Nsec3Algorithm returns nsec3-algorithm. nsec3-algorithm. Default: sha1.
-func (o LTMDNSDnssecZone) Nsec3Algorithm() (string, error) { return text(o.node, "nsec3-algorithm") }
+func (o LTMDNSDNSSECZone) Nsec3Algorithm() (string, error) { return text(o.node, "nsec3-algorithm") }
 
 // Nsec3Iterations returns nsec3-iterations. nsec3-iterations. Default: 1.
-func (o LTMDNSDnssecZone) Nsec3Iterations() (int64, error) {
+func (o LTMDNSDNSSECZone) Nsec3Iterations() (int64, error) {
 	return integer(o.node, "nsec3-iterations")
 }
 
 // Seps returns seps. seps.
-func (o LTMDNSDnssecZone) Seps() (string, error) { return text(o.node, "seps") }
+func (o LTMDNSDNSSECZone) Seps() (string, error) { return text(o.node, "seps") }
 
-// XfrPrimarySoaSerial returns xfr-primary-soa-serial. xfr-primary-soa-serial. Default: -1.
-func (o LTMDNSDnssecZone) XfrPrimarySoaSerial() (int64, error) {
+// XfrPrimarySOASerial returns xfr-primary-soa-serial. xfr-primary-soa-serial. Default: -1.
+func (o LTMDNSDNSSECZone) XfrPrimarySOASerial() (int64, error) {
 	return integer(o.node, "xfr-primary-soa-serial")
 }
 
-// XfrSoaSerial returns xfr-soa-serial. xfr-soa-serial. Default: -1.
-func (o LTMDNSDnssecZone) XfrSoaSerial() (int64, error) { return integer(o.node, "xfr-soa-serial") }
+// XfrSOASerial returns xfr-soa-serial. xfr-soa-serial. Default: -1.
+func (o LTMDNSDNSSECZone) XfrSOASerial() (int64, error) { return integer(o.node, "xfr-soa-serial") }
 
 // Keys follows the links keys. keys.
-func (o LTMDNSDnssecZone) Keys() Links[LTMDNSDnssecKey] {
-	return linksOf[LTMDNSDnssecKey](o.node, "keys", "")
+func (o LTMDNSDNSSECZone) Keys() Links[LTMDNSDNSSECKey] {
+	return linksOf[LTMDNSDNSSECKey](o.node, "keys", "")
 }
 
-// LTMDNSDnssecZoneExternalDelegations is an object of the kind ltm/dns/dnssec/zone/external-delegations.
+// LTMDNSDNSSECZoneExternalDelegation is an object of the kind ltm/dns/dnssec/zone/external-delegations.
 //
 // ltm/dns/dnssec/zone/external-delegations.
 //
 // Kind ltm/dns/dnssec/zone/external-delegations. Access: refer.
-type LTMDNSDnssecZoneExternalDelegations struct{ node }
+type LTMDNSDNSSECZoneExternalDelegation struct{ node }
 
-// KindLTMDNSDnssecZoneExternalDelegations is the kind of [LTMDNSDnssecZoneExternalDelegations], for a load.
-const KindLTMDNSDnssecZoneExternalDelegations = "ltm/dns/dnssec/zone/external-delegations"
+// KindLTMDNSDNSSECZoneExternalDelegation is the kind of [LTMDNSDNSSECZoneExternalDelegation], for a load.
+const KindLTMDNSDNSSECZoneExternalDelegation = "ltm/dns/dnssec/zone/external-delegations"
 
 // Kind returns ltm/dns/dnssec/zone/external-delegations.
-func (LTMDNSDnssecZoneExternalDelegations) Kind() string {
-	return KindLTMDNSDnssecZoneExternalDelegations
+func (LTMDNSDNSSECZoneExternalDelegation) Kind() string {
+	return KindLTMDNSDNSSECZoneExternalDelegation
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMDNSDnssecZoneExternalDelegations) Ref() Ref[LTMDNSDnssecZoneExternalDelegations] {
-	return Ref[LTMDNSDnssecZoneExternalDelegations]{o.NativeKey()}
+func (o LTMDNSDNSSECZoneExternalDelegation) Ref() Ref[LTMDNSDNSSECZoneExternalDelegation] {
+	return Ref[LTMDNSDNSSECZoneExternalDelegation]{o.NativeKey()}
 }
 
 // LTMDNSHpkeKey is an object of the kind ltm/dns/hpke/key.
@@ -2623,36 +2623,36 @@ func (o LTMDNSNameserver) Port() (int64, error) { return integer(o.node, "port")
 // RouteDomain returns route-domain. route-domain.
 func (o LTMDNSNameserver) RouteDomain() (string, error) { return text(o.node, "route-domain") }
 
-// TsigKey returns tsig-key. tsig-key.
-func (o LTMDNSNameserver) TsigKey() (string, error) { return text(o.node, "tsig-key") }
+// TSIGKey returns tsig-key. tsig-key.
+func (o LTMDNSNameserver) TSIGKey() (string, error) { return text(o.node, "tsig-key") }
 
-// LTMDNSTsigKey is an object of the kind ltm/dns/tsig-key.
+// LTMDNSTSIGKey is an object of the kind ltm/dns/tsig-key.
 //
 // ltm/dns/tsig-key.
 //
 // Kind ltm/dns/tsig-key. Access: read.
-type LTMDNSTsigKey struct{ node }
+type LTMDNSTSIGKey struct{ node }
 
-// KindLTMDNSTsigKey is the kind of [LTMDNSTsigKey], for a load.
-const KindLTMDNSTsigKey = "ltm/dns/tsig-key"
+// KindLTMDNSTSIGKey is the kind of [LTMDNSTSIGKey], for a load.
+const KindLTMDNSTSIGKey = "ltm/dns/tsig-key"
 
 // Kind returns ltm/dns/tsig-key.
-func (LTMDNSTsigKey) Kind() string { return KindLTMDNSTsigKey }
+func (LTMDNSTSIGKey) Kind() string { return KindLTMDNSTSIGKey }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMDNSTsigKey) Ref() Ref[LTMDNSTsigKey] { return Ref[LTMDNSTsigKey]{o.NativeKey()} }
+func (o LTMDNSTSIGKey) Ref() Ref[LTMDNSTSIGKey] { return Ref[LTMDNSTSIGKey]{o.NativeKey()} }
 
 // Algorithm returns algorithm. algorithm. Default: hmacmd5.
-func (o LTMDNSTsigKey) Algorithm() (string, error) { return text(o.node, "algorithm") }
+func (o LTMDNSTSIGKey) Algorithm() (string, error) { return text(o.node, "algorithm") }
 
 // AppService returns app-service. app-service.
-func (o LTMDNSTsigKey) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMDNSTSIGKey) AppService() (string, error) { return text(o.node, "app-service") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMDNSTsigKey) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMDNSTSIGKey) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Secret returns secret. secret.
-func (o LTMDNSTsigKey) Secret() (string, error) { return text(o.node, "secret") }
+func (o LTMDNSTSIGKey) Secret() (string, error) { return text(o.node, "secret") }
 
 // LTMDNSZone is an object of the kind ltm/dns/zone.
 //
@@ -2686,8 +2686,8 @@ func (o LTMDNSZone) DNSExpressNotifyAction() (string, error) {
 	return text(o.node, "dns-express-notify-action")
 }
 
-// DNSExpressNotifyTsigVerify returns dns-express-notify-tsig-verify. dns-express-notify-tsig-verify. Default: yes.
-func (o LTMDNSZone) DNSExpressNotifyTsigVerify() (string, error) {
+// DNSExpressNotifyTSIGVerify returns dns-express-notify-tsig-verify. dns-express-notify-tsig-verify. Default: yes.
+func (o LTMDNSZone) DNSExpressNotifyTSIGVerify() (string, error) {
 	return text(o.node, "dns-express-notify-tsig-verify")
 }
 
@@ -2700,8 +2700,8 @@ func (o LTMDNSZone) TmPartition() (string, error) { return text(o.node, "tm-part
 // ResponsePolicy returns response-policy. response-policy. Default: no.
 func (o LTMDNSZone) ResponsePolicy() (string, error) { return text(o.node, "response-policy") }
 
-// ServerTsigKey returns server-tsig-key. server-tsig-key.
-func (o LTMDNSZone) ServerTsigKey() (string, error) { return text(o.node, "server-tsig-key") }
+// ServerTSIGKey returns server-tsig-key. server-tsig-key.
+func (o LTMDNSZone) ServerTSIGKey() (string, error) { return text(o.node, "server-tsig-key") }
 
 // TransferClients follows the links transfer-clients. transfer-clients.
 func (o LTMDNSZone) TransferClients() Links[LTMDNSNameserver] {
@@ -2772,8 +2772,8 @@ func (o LTMGlobalSettingsConnection) AutoLastHop() (string, error) {
 	return text(o.node, "auto-last-hop")
 }
 
-// DefaultVsSynChallengeThreshold returns default-vs-syn-challenge-threshold. default-vs-syn-challenge-threshold.
-func (o LTMGlobalSettingsConnection) DefaultVsSynChallengeThreshold() (string, error) {
+// DefaultVsSYNChallengeThreshold returns default-vs-syn-challenge-threshold. default-vs-syn-challenge-threshold.
+func (o LTMGlobalSettingsConnection) DefaultVsSYNChallengeThreshold() (string, error) {
 	return text(o.node, "default-vs-syn-challenge-threshold")
 }
 
@@ -2782,8 +2782,8 @@ func (o LTMGlobalSettingsConnection) GlobalFlowEvictionPolicy() (string, error) 
 	return text(o.node, "global-flow-eviction-policy")
 }
 
-// GlobalSynChallengeThreshold returns global-syn-challenge-threshold. global-syn-challenge-threshold.
-func (o LTMGlobalSettingsConnection) GlobalSynChallengeThreshold() (string, error) {
+// GlobalSYNChallengeThreshold returns global-syn-challenge-threshold. global-syn-challenge-threshold.
+func (o LTMGlobalSettingsConnection) GlobalSYNChallengeThreshold() (string, error) {
 	return text(o.node, "global-syn-challenge-threshold")
 }
 
@@ -2797,8 +2797,8 @@ func (o LTMGlobalSettingsConnection) VLANKeyedConn() (string, error) {
 	return text(o.node, "vlan-keyed-conn")
 }
 
-// VLANSynCookie returns vlan-syn-cookie. vlan-syn-cookie.
-func (o LTMGlobalSettingsConnection) VLANSynCookie() (string, error) {
+// VLANSYNCookie returns vlan-syn-cookie. vlan-syn-cookie.
+func (o LTMGlobalSettingsConnection) VLANSYNCookie() (string, error) {
 	return text(o.node, "vlan-syn-cookie")
 }
 
@@ -2820,8 +2820,8 @@ func (o LTMGlobalSettingsGeneral) Ref() Ref[LTMGlobalSettingsGeneral] {
 	return Ref[LTMGlobalSettingsGeneral]{o.NativeKey()}
 }
 
-// GratuitousArpRate returns gratuitous-arp-rate. gratuitous-arp-rate.
-func (o LTMGlobalSettingsGeneral) GratuitousArpRate() (int64, error) {
+// GratuitousARPRate returns gratuitous-arp-rate. gratuitous-arp-rate.
+func (o LTMGlobalSettingsGeneral) GratuitousARPRate() (int64, error) {
 	return integer(o.node, "gratuitous-arp-rate")
 }
 
@@ -2840,8 +2840,8 @@ func (o LTMGlobalSettingsGeneral) ShareSingleMAC() (string, error) {
 	return text(o.node, "share-single-mac")
 }
 
-// SnatPacketForward returns snat-packet-forward. snat-packet-forward.
-func (o LTMGlobalSettingsGeneral) SnatPacketForward() (string, error) {
+// SNATPacketForward returns snat-packet-forward. snat-packet-forward.
+func (o LTMGlobalSettingsGeneral) SNATPacketForward() (string, error) {
 	return text(o.node, "snat-packet-forward")
 }
 
@@ -2901,8 +2901,8 @@ func (o LTMGlobalSettingsTrafficControl) ContinueMatching() (string, error) {
 	return text(o.node, "continue-matching")
 }
 
-// MaxIcmpRate returns max-icmp-rate. max-icmp-rate.
-func (o LTMGlobalSettingsTrafficControl) MaxIcmpRate() (int64, error) {
+// MaxICMPRate returns max-icmp-rate. max-icmp-rate.
+func (o LTMGlobalSettingsTrafficControl) MaxICMPRate() (int64, error) {
 	return integer(o.node, "max-icmp-rate")
 }
 
@@ -2916,13 +2916,13 @@ func (o LTMGlobalSettingsTrafficControl) MaxRejectRateTimeout() (int64, error) {
 	return integer(o.node, "max-reject-rate-timeout")
 }
 
-// MinPathMtu returns min-path-mtu. min-path-mtu.
-func (o LTMGlobalSettingsTrafficControl) MinPathMtu() (int64, error) {
+// MinPathMTU returns min-path-mtu. min-path-mtu.
+func (o LTMGlobalSettingsTrafficControl) MinPathMTU() (int64, error) {
 	return integer(o.node, "min-path-mtu")
 }
 
-// PathMtuDiscovery returns path-mtu-discovery. path-mtu-discovery.
-func (o LTMGlobalSettingsTrafficControl) PathMtuDiscovery() (string, error) {
+// PathMTUDiscovery returns path-mtu-discovery. path-mtu-discovery.
+func (o LTMGlobalSettingsTrafficControl) PathMTUDiscovery() (string, error) {
 	return text(o.node, "path-mtu-discovery")
 }
 
@@ -3249,108 +3249,108 @@ func (LTMIruleNs) Kind() string { return KindLTMIruleNs }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMIruleNs) Ref() Ref[LTMIruleNs] { return Ref[LTMIruleNs]{o.NativeKey()} }
 
-// LTMLsnLogProfile is an object of the kind ltm/lsn-log-profile.
+// LTMLSNLogProfile is an object of the kind ltm/lsn-log-profile.
 //
 // ltm/lsn-log-profile.
 //
 // Kind ltm/lsn-log-profile. Access: read.
-type LTMLsnLogProfile struct{ node }
+type LTMLSNLogProfile struct{ node }
 
-// KindLTMLsnLogProfile is the kind of [LTMLsnLogProfile], for a load.
-const KindLTMLsnLogProfile = "ltm/lsn-log-profile"
+// KindLTMLSNLogProfile is the kind of [LTMLSNLogProfile], for a load.
+const KindLTMLSNLogProfile = "ltm/lsn-log-profile"
 
 // Kind returns ltm/lsn-log-profile.
-func (LTMLsnLogProfile) Kind() string { return KindLTMLsnLogProfile }
+func (LTMLSNLogProfile) Kind() string { return KindLTMLSNLogProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMLsnLogProfile) Ref() Ref[LTMLsnLogProfile] { return Ref[LTMLsnLogProfile]{o.NativeKey()} }
+func (o LTMLSNLogProfile) Ref() Ref[LTMLSNLogProfile] { return Ref[LTMLSNLogProfile]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMLsnLogProfile) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMLSNLogProfile) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CsvFormat returns csv-format. csv-format. Default: disabled.
-func (o LTMLsnLogProfile) CsvFormat() (string, error) { return text(o.node, "csv-format") }
+func (o LTMLSNLogProfile) CsvFormat() (string, error) { return text(o.node, "csv-format") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMLsnLogProfile) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMLSNLogProfile) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMLsnLogProfile) Description() (string, error) { return text(o.node, "description") }
+func (o LTMLSNLogProfile) Description() (string, error) { return text(o.node, "description") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMLsnLogProfile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMLSNLogProfile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// LTMLsnPool is an object of the kind ltm/lsn-pool.
+// LTMLSNPool is an object of the kind ltm/lsn-pool.
 //
 // ltm/lsn-pool.
 //
 // Kind ltm/lsn-pool. Access: read.
-type LTMLsnPool struct{ node }
+type LTMLSNPool struct{ node }
 
-// KindLTMLsnPool is the kind of [LTMLsnPool], for a load.
-const KindLTMLsnPool = "ltm/lsn-pool"
+// KindLTMLSNPool is the kind of [LTMLSNPool], for a load.
+const KindLTMLSNPool = "ltm/lsn-pool"
 
 // Kind returns ltm/lsn-pool.
-func (LTMLsnPool) Kind() string { return KindLTMLsnPool }
+func (LTMLSNPool) Kind() string { return KindLTMLSNPool }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMLsnPool) Ref() Ref[LTMLsnPool] { return Ref[LTMLsnPool]{o.NativeKey()} }
+func (o LTMLSNPool) Ref() Ref[LTMLSNPool] { return Ref[LTMLSNPool]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMLsnPool) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMLSNPool) AppService() (string, error) { return text(o.node, "app-service") }
 
 // ClientConnectionLimit returns client-connection-limit. client-connection-limit. Default: 0.
-func (o LTMLsnPool) ClientConnectionLimit() (int64, error) {
+func (o LTMLSNPool) ClientConnectionLimit() (int64, error) {
 	return integer(o.node, "client-connection-limit")
 }
 
 // Description returns description. description.
-func (o LTMLsnPool) Description() (string, error) { return text(o.node, "description") }
+func (o LTMLSNPool) Description() (string, error) { return text(o.node, "description") }
 
 // EgressInterfacesDisabled returns egress-interfaces-disabled. egress-interfaces-disabled. Default: false.
-func (o LTMLsnPool) EgressInterfacesDisabled() (bool, error) {
+func (o LTMLSNPool) EgressInterfacesDisabled() (bool, error) {
 	return flag(o.node, "egress-interfaces-disabled")
 }
 
 // EgressInterfacesEnabled returns egress-interfaces-enabled. egress-interfaces-enabled. Default: false.
-func (o LTMLsnPool) EgressInterfacesEnabled() (bool, error) {
+func (o LTMLSNPool) EgressInterfacesEnabled() (bool, error) {
 	return flag(o.node, "egress-interfaces-enabled")
 }
 
 // HairpinMode returns hairpin-mode. hairpin-mode. Default: disabled.
-func (o LTMLsnPool) HairpinMode() (string, error) { return text(o.node, "hairpin-mode") }
+func (o LTMLSNPool) HairpinMode() (string, error) { return text(o.node, "hairpin-mode") }
 
-// IcmpEcho returns icmp-echo. icmp-echo. Default: disabled.
-func (o LTMLsnPool) IcmpEcho() (string, error) { return text(o.node, "icmp-echo") }
+// ICMPEcho returns icmp-echo. icmp-echo. Default: disabled.
+func (o LTMLSNPool) ICMPEcho() (string, error) { return text(o.node, "icmp-echo") }
 
 // InboundConnections returns inbound-connections. inbound-connections. Default: disabled.
-func (o LTMLsnPool) InboundConnections() (string, error) { return text(o.node, "inbound-connections") }
+func (o LTMLSNPool) InboundConnections() (string, error) { return text(o.node, "inbound-connections") }
 
 // LogProfile returns log-profile. log-profile.
-func (o LTMLsnPool) LogProfile() (string, error) { return text(o.node, "log-profile") }
+func (o LTMLSNPool) LogProfile() (string, error) { return text(o.node, "log-profile") }
 
 // LogPublisher returns log-publisher. log-publisher.
-func (o LTMLsnPool) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
+func (o LTMLSNPool) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
 
 // Mode returns mode. mode. Default: napt.
-func (o LTMLsnPool) Mode() (string, error) { return text(o.node, "mode") }
+func (o LTMLSNPool) Mode() (string, error) { return text(o.node, "mode") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMLsnPool) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMLSNPool) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // RouteAdvertisement returns route-advertisement. route-advertisement. Default: disabled.
-func (o LTMLsnPool) RouteAdvertisement() (string, error) { return text(o.node, "route-advertisement") }
+func (o LTMLSNPool) RouteAdvertisement() (string, error) { return text(o.node, "route-advertisement") }
 
 // TranslationPortRange returns translation-port-range. translation-port-range.
-func (o LTMLsnPool) TranslationPortRange() (string, error) {
+func (o LTMLSNPool) TranslationPortRange() (string, error) {
 	return text(o.node, "translation-port-range")
 }
 
 // Undefined returns undefined. undefined.
-func (o LTMLsnPool) Undefined() (string, error) { return text(o.node, "undefined") }
+func (o LTMLSNPool) Undefined() (string, error) { return text(o.node, "undefined") }
 
 // EgressInterfaces follows the links egress-interfaces. egress-interfaces.
-func (o LTMLsnPool) EgressInterfaces() Links[NetTunnelsTunnel] {
+func (o LTMLSNPool) EgressInterfaces() Links[NetTunnelsTunnel] {
 	return linksOf[NetTunnelsTunnel](o.node, "egress-interfaces", "")
 }
 
@@ -3490,24 +3490,24 @@ func (o LTMMessageRoutingDiameterTransportConfig) Ref() Ref[LTMMessageRoutingDia
 	return Ref[LTMMessageRoutingDiameterTransportConfig]{o.NativeKey()}
 }
 
-// LTMMessageRoutingDiameterTransportConfigProfiles is an object of the kind ltm/message-routing/diameter/transport-config/profiles.
+// LTMMessageRoutingDiameterTransportConfigProfile is an object of the kind ltm/message-routing/diameter/transport-config/profiles.
 //
 // ltm/message-routing/diameter/transport-config/profiles.
 //
 // Kind ltm/message-routing/diameter/transport-config/profiles. Access: refer.
-type LTMMessageRoutingDiameterTransportConfigProfiles struct{ node }
+type LTMMessageRoutingDiameterTransportConfigProfile struct{ node }
 
-// KindLTMMessageRoutingDiameterTransportConfigProfiles is the kind of [LTMMessageRoutingDiameterTransportConfigProfiles], for a load.
-const KindLTMMessageRoutingDiameterTransportConfigProfiles = "ltm/message-routing/diameter/transport-config/profiles"
+// KindLTMMessageRoutingDiameterTransportConfigProfile is the kind of [LTMMessageRoutingDiameterTransportConfigProfile], for a load.
+const KindLTMMessageRoutingDiameterTransportConfigProfile = "ltm/message-routing/diameter/transport-config/profiles"
 
 // Kind returns ltm/message-routing/diameter/transport-config/profiles.
-func (LTMMessageRoutingDiameterTransportConfigProfiles) Kind() string {
-	return KindLTMMessageRoutingDiameterTransportConfigProfiles
+func (LTMMessageRoutingDiameterTransportConfigProfile) Kind() string {
+	return KindLTMMessageRoutingDiameterTransportConfigProfile
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMessageRoutingDiameterTransportConfigProfiles) Ref() Ref[LTMMessageRoutingDiameterTransportConfigProfiles] {
-	return Ref[LTMMessageRoutingDiameterTransportConfigProfiles]{o.NativeKey()}
+func (o LTMMessageRoutingDiameterTransportConfigProfile) Ref() Ref[LTMMessageRoutingDiameterTransportConfigProfile] {
+	return Ref[LTMMessageRoutingDiameterTransportConfigProfile]{o.NativeKey()}
 }
 
 // LTMMessageRoutingGenericPeer is an object of the kind ltm/message-routing/generic/peer.
@@ -3642,24 +3642,24 @@ func (o LTMMessageRoutingGenericTransportConfig) Ref() Ref[LTMMessageRoutingGene
 	return Ref[LTMMessageRoutingGenericTransportConfig]{o.NativeKey()}
 }
 
-// LTMMessageRoutingGenericTransportConfigProfiles is an object of the kind ltm/message-routing/generic/transport-config/profiles.
+// LTMMessageRoutingGenericTransportConfigProfile is an object of the kind ltm/message-routing/generic/transport-config/profiles.
 //
 // ltm/message-routing/generic/transport-config/profiles.
 //
 // Kind ltm/message-routing/generic/transport-config/profiles. Access: refer.
-type LTMMessageRoutingGenericTransportConfigProfiles struct{ node }
+type LTMMessageRoutingGenericTransportConfigProfile struct{ node }
 
-// KindLTMMessageRoutingGenericTransportConfigProfiles is the kind of [LTMMessageRoutingGenericTransportConfigProfiles], for a load.
-const KindLTMMessageRoutingGenericTransportConfigProfiles = "ltm/message-routing/generic/transport-config/profiles"
+// KindLTMMessageRoutingGenericTransportConfigProfile is the kind of [LTMMessageRoutingGenericTransportConfigProfile], for a load.
+const KindLTMMessageRoutingGenericTransportConfigProfile = "ltm/message-routing/generic/transport-config/profiles"
 
 // Kind returns ltm/message-routing/generic/transport-config/profiles.
-func (LTMMessageRoutingGenericTransportConfigProfiles) Kind() string {
-	return KindLTMMessageRoutingGenericTransportConfigProfiles
+func (LTMMessageRoutingGenericTransportConfigProfile) Kind() string {
+	return KindLTMMessageRoutingGenericTransportConfigProfile
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMessageRoutingGenericTransportConfigProfiles) Ref() Ref[LTMMessageRoutingGenericTransportConfigProfiles] {
-	return Ref[LTMMessageRoutingGenericTransportConfigProfiles]{o.NativeKey()}
+func (o LTMMessageRoutingGenericTransportConfigProfile) Ref() Ref[LTMMessageRoutingGenericTransportConfigProfile] {
+	return Ref[LTMMessageRoutingGenericTransportConfigProfile]{o.NativeKey()}
 }
 
 // LTMMessageRoutingMqttPeer is an object of the kind ltm/message-routing/mqtt/peer.
@@ -3798,24 +3798,24 @@ func (o LTMMessageRoutingMqttTransportConfig) Ref() Ref[LTMMessageRoutingMqttTra
 	return Ref[LTMMessageRoutingMqttTransportConfig]{o.NativeKey()}
 }
 
-// LTMMessageRoutingMqttTransportConfigProfiles is an object of the kind ltm/message-routing/mqtt/transport-config/profiles.
+// LTMMessageRoutingMqttTransportConfigProfile is an object of the kind ltm/message-routing/mqtt/transport-config/profiles.
 //
 // ltm/message-routing/mqtt/transport-config/profiles.
 //
 // Kind ltm/message-routing/mqtt/transport-config/profiles. Access: refer.
-type LTMMessageRoutingMqttTransportConfigProfiles struct{ node }
+type LTMMessageRoutingMqttTransportConfigProfile struct{ node }
 
-// KindLTMMessageRoutingMqttTransportConfigProfiles is the kind of [LTMMessageRoutingMqttTransportConfigProfiles], for a load.
-const KindLTMMessageRoutingMqttTransportConfigProfiles = "ltm/message-routing/mqtt/transport-config/profiles"
+// KindLTMMessageRoutingMqttTransportConfigProfile is the kind of [LTMMessageRoutingMqttTransportConfigProfile], for a load.
+const KindLTMMessageRoutingMqttTransportConfigProfile = "ltm/message-routing/mqtt/transport-config/profiles"
 
 // Kind returns ltm/message-routing/mqtt/transport-config/profiles.
-func (LTMMessageRoutingMqttTransportConfigProfiles) Kind() string {
-	return KindLTMMessageRoutingMqttTransportConfigProfiles
+func (LTMMessageRoutingMqttTransportConfigProfile) Kind() string {
+	return KindLTMMessageRoutingMqttTransportConfigProfile
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMessageRoutingMqttTransportConfigProfiles) Ref() Ref[LTMMessageRoutingMqttTransportConfigProfiles] {
-	return Ref[LTMMessageRoutingMqttTransportConfigProfiles]{o.NativeKey()}
+func (o LTMMessageRoutingMqttTransportConfigProfile) Ref() Ref[LTMMessageRoutingMqttTransportConfigProfile] {
+	return Ref[LTMMessageRoutingMqttTransportConfigProfile]{o.NativeKey()}
 }
 
 // LTMMessageRoutingSIPPeer is an object of the kind ltm/message-routing/sip/peer.
@@ -3952,41 +3952,41 @@ func (o LTMMessageRoutingSIPTransportConfig) Ref() Ref[LTMMessageRoutingSIPTrans
 	return Ref[LTMMessageRoutingSIPTransportConfig]{o.NativeKey()}
 }
 
-// LTMMessageRoutingSIPTransportConfigProfiles is an object of the kind ltm/message-routing/sip/transport-config/profiles.
+// LTMMessageRoutingSIPTransportConfigProfile is an object of the kind ltm/message-routing/sip/transport-config/profiles.
 //
 // ltm/message-routing/sip/transport-config/profiles.
 //
 // Kind ltm/message-routing/sip/transport-config/profiles. Access: refer.
-type LTMMessageRoutingSIPTransportConfigProfiles struct{ node }
+type LTMMessageRoutingSIPTransportConfigProfile struct{ node }
 
-// KindLTMMessageRoutingSIPTransportConfigProfiles is the kind of [LTMMessageRoutingSIPTransportConfigProfiles], for a load.
-const KindLTMMessageRoutingSIPTransportConfigProfiles = "ltm/message-routing/sip/transport-config/profiles"
+// KindLTMMessageRoutingSIPTransportConfigProfile is the kind of [LTMMessageRoutingSIPTransportConfigProfile], for a load.
+const KindLTMMessageRoutingSIPTransportConfigProfile = "ltm/message-routing/sip/transport-config/profiles"
 
 // Kind returns ltm/message-routing/sip/transport-config/profiles.
-func (LTMMessageRoutingSIPTransportConfigProfiles) Kind() string {
-	return KindLTMMessageRoutingSIPTransportConfigProfiles
+func (LTMMessageRoutingSIPTransportConfigProfile) Kind() string {
+	return KindLTMMessageRoutingSIPTransportConfigProfile
 }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMessageRoutingSIPTransportConfigProfiles) Ref() Ref[LTMMessageRoutingSIPTransportConfigProfiles] {
-	return Ref[LTMMessageRoutingSIPTransportConfigProfiles]{o.NativeKey()}
+func (o LTMMessageRoutingSIPTransportConfigProfile) Ref() Ref[LTMMessageRoutingSIPTransportConfigProfile] {
+	return Ref[LTMMessageRoutingSIPTransportConfigProfile]{o.NativeKey()}
 }
 
-// LTMMonitorArp is an object of the kind ltm/monitor/arp.
+// LTMMonitorARP is an object of the kind ltm/monitor/arp.
 //
 // ltm/monitor/arp.
 //
 // Kind ltm/monitor/arp. Access: refer.
-type LTMMonitorArp struct{ node }
+type LTMMonitorARP struct{ node }
 
-// KindLTMMonitorArp is the kind of [LTMMonitorArp], for a load.
-const KindLTMMonitorArp = "ltm/monitor/arp"
+// KindLTMMonitorARP is the kind of [LTMMonitorARP], for a load.
+const KindLTMMonitorARP = "ltm/monitor/arp"
 
 // Kind returns ltm/monitor/arp.
-func (LTMMonitorArp) Kind() string { return KindLTMMonitorArp }
+func (LTMMonitorARP) Kind() string { return KindLTMMonitorARP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMonitorArp) Ref() Ref[LTMMonitorArp] { return Ref[LTMMonitorArp]{o.NativeKey()} }
+func (o LTMMonitorARP) Ref() Ref[LTMMonitorARP] { return Ref[LTMMonitorARP]{o.NativeKey()} }
 
 // LTMMonitorDiameter is an object of the kind ltm/monitor/diameter.
 //
@@ -4283,161 +4283,161 @@ func (o LTMMonitorFirepass) UpInterval() (int64, error) { return integer(o.node,
 // Username returns username. username.
 func (o LTMMonitorFirepass) Username() (string, error) { return text(o.node, "username") }
 
-// LTMMonitorFtp is an object of the kind ltm/monitor/ftp.
+// LTMMonitorFTP is an object of the kind ltm/monitor/ftp.
 //
 // ltm/monitor/ftp.
 //
 // Kind ltm/monitor/ftp. Access: read.
-type LTMMonitorFtp struct{ node }
+type LTMMonitorFTP struct{ node }
 
-// KindLTMMonitorFtp is the kind of [LTMMonitorFtp], for a load.
-const KindLTMMonitorFtp = "ltm/monitor/ftp"
+// KindLTMMonitorFTP is the kind of [LTMMonitorFTP], for a load.
+const KindLTMMonitorFTP = "ltm/monitor/ftp"
 
 // Kind returns ltm/monitor/ftp.
-func (LTMMonitorFtp) Kind() string { return KindLTMMonitorFtp }
+func (LTMMonitorFTP) Kind() string { return KindLTMMonitorFTP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMonitorFtp) Ref() Ref[LTMMonitorFtp] { return Ref[LTMMonitorFtp]{o.NativeKey()} }
+func (o LTMMonitorFTP) Ref() Ref[LTMMonitorFTP] { return Ref[LTMMonitorFTP]{o.NativeKey()} }
 
 // Adaptive returns adaptive. adaptive. Default: disabled.
-func (o LTMMonitorFtp) Adaptive() (string, error) { return text(o.node, "adaptive") }
+func (o LTMMonitorFTP) Adaptive() (string, error) { return text(o.node, "adaptive") }
 
 // AdaptiveDivergenceType returns adaptive-divergence-type. adaptive-divergence-type. Default: relative.
-func (o LTMMonitorFtp) AdaptiveDivergenceType() (string, error) {
+func (o LTMMonitorFTP) AdaptiveDivergenceType() (string, error) {
 	return text(o.node, "adaptive-divergence-type")
 }
 
 // AdaptiveDivergenceValue returns adaptive-divergence-value. adaptive-divergence-value.
-func (o LTMMonitorFtp) AdaptiveDivergenceValue() (int64, error) {
+func (o LTMMonitorFTP) AdaptiveDivergenceValue() (int64, error) {
 	return integer(o.node, "adaptive-divergence-value")
 }
 
 // AdaptiveLimit returns adaptive-limit. adaptive-limit.
-func (o LTMMonitorFtp) AdaptiveLimit() (int64, error) { return integer(o.node, "adaptive-limit") }
+func (o LTMMonitorFTP) AdaptiveLimit() (int64, error) { return integer(o.node, "adaptive-limit") }
 
 // AdaptiveSamplingTimespan returns adaptive-sampling-timespan. adaptive-sampling-timespan.
-func (o LTMMonitorFtp) AdaptiveSamplingTimespan() (int64, error) {
+func (o LTMMonitorFTP) AdaptiveSamplingTimespan() (int64, error) {
 	return integer(o.node, "adaptive-sampling-timespan")
 }
 
 // AppService returns app-service. app-service.
-func (o LTMMonitorFtp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMMonitorFTP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Debug returns debug. debug.
-func (o LTMMonitorFtp) Debug() (string, error) { return text(o.node, "debug") }
+func (o LTMMonitorFTP) Debug() (string, error) { return text(o.node, "debug") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMMonitorFtp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMMonitorFTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMMonitorFtp) Description() (string, error) { return text(o.node, "description") }
+func (o LTMMonitorFTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorFtp) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorFTP) Destination() (string, error) { return text(o.node, "destination") }
 
 // Filename returns filename. filename.
-func (o LTMMonitorFtp) Filename() (string, error) { return text(o.node, "filename") }
+func (o LTMMonitorFTP) Filename() (string, error) { return text(o.node, "filename") }
 
 // Interval returns interval. interval.
-func (o LTMMonitorFtp) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o LTMMonitorFTP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // ManualResume returns manual-resume. manual-resume.
-func (o LTMMonitorFtp) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o LTMMonitorFTP) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // Mode returns mode. mode.
-func (o LTMMonitorFtp) Mode() (string, error) { return text(o.node, "mode") }
+func (o LTMMonitorFTP) Mode() (string, error) { return text(o.node, "mode") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMMonitorFtp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMMonitorFTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o LTMMonitorFtp) Password() (string, error) { return text(o.node, "password") }
+func (o LTMMonitorFTP) Password() (string, error) { return text(o.node, "password") }
 
 // TimeUntilUp returns time-until-up. time-until-up.
-func (o LTMMonitorFtp) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
+func (o LTMMonitorFTP) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
 
 // Timeout returns timeout. timeout.
-func (o LTMMonitorFtp) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o LTMMonitorFTP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UpInterval returns up-interval. up-interval.
-func (o LTMMonitorFtp) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
+func (o LTMMonitorFTP) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
 // Username returns username. username.
-func (o LTMMonitorFtp) Username() (string, error) { return text(o.node, "username") }
+func (o LTMMonitorFTP) Username() (string, error) { return text(o.node, "username") }
 
-// LTMMonitorGatewayIcmp is an object of the kind ltm/monitor/gateway-icmp.
+// LTMMonitorGatewayICMP is an object of the kind ltm/monitor/gateway-icmp.
 //
 // ltm/monitor/gateway-icmp.
 //
 // Kind ltm/monitor/gateway-icmp. Access: read.
-type LTMMonitorGatewayIcmp struct{ node }
+type LTMMonitorGatewayICMP struct{ node }
 
-// KindLTMMonitorGatewayIcmp is the kind of [LTMMonitorGatewayIcmp], for a load.
-const KindLTMMonitorGatewayIcmp = "ltm/monitor/gateway-icmp"
+// KindLTMMonitorGatewayICMP is the kind of [LTMMonitorGatewayICMP], for a load.
+const KindLTMMonitorGatewayICMP = "ltm/monitor/gateway-icmp"
 
 // Kind returns ltm/monitor/gateway-icmp.
-func (LTMMonitorGatewayIcmp) Kind() string { return KindLTMMonitorGatewayIcmp }
+func (LTMMonitorGatewayICMP) Kind() string { return KindLTMMonitorGatewayICMP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMonitorGatewayIcmp) Ref() Ref[LTMMonitorGatewayIcmp] {
-	return Ref[LTMMonitorGatewayIcmp]{o.NativeKey()}
+func (o LTMMonitorGatewayICMP) Ref() Ref[LTMMonitorGatewayICMP] {
+	return Ref[LTMMonitorGatewayICMP]{o.NativeKey()}
 }
 
 // Adaptive returns adaptive. adaptive. Default: disabled.
-func (o LTMMonitorGatewayIcmp) Adaptive() (string, error) { return text(o.node, "adaptive") }
+func (o LTMMonitorGatewayICMP) Adaptive() (string, error) { return text(o.node, "adaptive") }
 
 // AdaptiveDivergenceType returns adaptive-divergence-type. adaptive-divergence-type. Default: relative.
-func (o LTMMonitorGatewayIcmp) AdaptiveDivergenceType() (string, error) {
+func (o LTMMonitorGatewayICMP) AdaptiveDivergenceType() (string, error) {
 	return text(o.node, "adaptive-divergence-type")
 }
 
 // AdaptiveDivergenceValue returns adaptive-divergence-value. adaptive-divergence-value.
-func (o LTMMonitorGatewayIcmp) AdaptiveDivergenceValue() (int64, error) {
+func (o LTMMonitorGatewayICMP) AdaptiveDivergenceValue() (int64, error) {
 	return integer(o.node, "adaptive-divergence-value")
 }
 
 // AdaptiveLimit returns adaptive-limit. adaptive-limit.
-func (o LTMMonitorGatewayIcmp) AdaptiveLimit() (int64, error) {
+func (o LTMMonitorGatewayICMP) AdaptiveLimit() (int64, error) {
 	return integer(o.node, "adaptive-limit")
 }
 
 // AdaptiveSamplingTimespan returns adaptive-sampling-timespan. adaptive-sampling-timespan.
-func (o LTMMonitorGatewayIcmp) AdaptiveSamplingTimespan() (int64, error) {
+func (o LTMMonitorGatewayICMP) AdaptiveSamplingTimespan() (int64, error) {
 	return integer(o.node, "adaptive-sampling-timespan")
 }
 
 // AppService returns app-service. app-service.
-func (o LTMMonitorGatewayIcmp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMMonitorGatewayICMP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMMonitorGatewayIcmp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMMonitorGatewayICMP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMMonitorGatewayIcmp) Description() (string, error) { return text(o.node, "description") }
+func (o LTMMonitorGatewayICMP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorGatewayIcmp) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorGatewayICMP) Destination() (string, error) { return text(o.node, "destination") }
 
 // Interval returns interval. interval.
-func (o LTMMonitorGatewayIcmp) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o LTMMonitorGatewayICMP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // ManualResume returns manual-resume. manual-resume.
-func (o LTMMonitorGatewayIcmp) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o LTMMonitorGatewayICMP) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMMonitorGatewayIcmp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMMonitorGatewayICMP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // TimeUntilUp returns time-until-up. time-until-up.
-func (o LTMMonitorGatewayIcmp) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
+func (o LTMMonitorGatewayICMP) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
 
 // Timeout returns timeout. timeout.
-func (o LTMMonitorGatewayIcmp) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o LTMMonitorGatewayICMP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Transparent returns transparent. transparent.
-func (o LTMMonitorGatewayIcmp) Transparent() (string, error) { return text(o.node, "transparent") }
+func (o LTMMonitorGatewayICMP) Transparent() (string, error) { return text(o.node, "transparent") }
 
 // UpInterval returns up-interval. up-interval.
-func (o LTMMonitorGatewayIcmp) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
+func (o LTMMonitorGatewayICMP) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
 // LTMMonitorHTTP is an object of the kind ltm/monitor/http.
 //
@@ -4649,133 +4649,133 @@ func (o LTMMonitorHTTPS) UpInterval() (int64, error) { return integer(o.node, "u
 // Username returns username. username.
 func (o LTMMonitorHTTPS) Username() (string, error) { return text(o.node, "username") }
 
-// LTMMonitorIcmp is an object of the kind ltm/monitor/icmp.
+// LTMMonitorICMP is an object of the kind ltm/monitor/icmp.
 //
 // ltm/monitor/icmp.
 //
 // Kind ltm/monitor/icmp. Access: read.
-type LTMMonitorIcmp struct{ node }
+type LTMMonitorICMP struct{ node }
 
-// KindLTMMonitorIcmp is the kind of [LTMMonitorIcmp], for a load.
-const KindLTMMonitorIcmp = "ltm/monitor/icmp"
+// KindLTMMonitorICMP is the kind of [LTMMonitorICMP], for a load.
+const KindLTMMonitorICMP = "ltm/monitor/icmp"
 
 // Kind returns ltm/monitor/icmp.
-func (LTMMonitorIcmp) Kind() string { return KindLTMMonitorIcmp }
+func (LTMMonitorICMP) Kind() string { return KindLTMMonitorICMP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMonitorIcmp) Ref() Ref[LTMMonitorIcmp] { return Ref[LTMMonitorIcmp]{o.NativeKey()} }
+func (o LTMMonitorICMP) Ref() Ref[LTMMonitorICMP] { return Ref[LTMMonitorICMP]{o.NativeKey()} }
 
 // Adaptive returns adaptive. adaptive. Default: disabled.
-func (o LTMMonitorIcmp) Adaptive() (string, error) { return text(o.node, "adaptive") }
+func (o LTMMonitorICMP) Adaptive() (string, error) { return text(o.node, "adaptive") }
 
 // AdaptiveDivergenceType returns adaptive-divergence-type. adaptive-divergence-type. Default: relative.
-func (o LTMMonitorIcmp) AdaptiveDivergenceType() (string, error) {
+func (o LTMMonitorICMP) AdaptiveDivergenceType() (string, error) {
 	return text(o.node, "adaptive-divergence-type")
 }
 
 // AdaptiveDivergenceValue returns adaptive-divergence-value. adaptive-divergence-value.
-func (o LTMMonitorIcmp) AdaptiveDivergenceValue() (int64, error) {
+func (o LTMMonitorICMP) AdaptiveDivergenceValue() (int64, error) {
 	return integer(o.node, "adaptive-divergence-value")
 }
 
 // AdaptiveLimit returns adaptive-limit. adaptive-limit.
-func (o LTMMonitorIcmp) AdaptiveLimit() (int64, error) { return integer(o.node, "adaptive-limit") }
+func (o LTMMonitorICMP) AdaptiveLimit() (int64, error) { return integer(o.node, "adaptive-limit") }
 
 // AdaptiveSamplingTimespan returns adaptive-sampling-timespan. adaptive-sampling-timespan.
-func (o LTMMonitorIcmp) AdaptiveSamplingTimespan() (int64, error) {
+func (o LTMMonitorICMP) AdaptiveSamplingTimespan() (int64, error) {
 	return integer(o.node, "adaptive-sampling-timespan")
 }
 
 // AppService returns app-service. app-service.
-func (o LTMMonitorIcmp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMMonitorICMP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMMonitorIcmp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMMonitorICMP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMMonitorIcmp) Description() (string, error) { return text(o.node, "description") }
+func (o LTMMonitorICMP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorIcmp) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorICMP) Destination() (string, error) { return text(o.node, "destination") }
 
 // Interval returns interval. interval.
-func (o LTMMonitorIcmp) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o LTMMonitorICMP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // ManualResume returns manual-resume. manual-resume.
-func (o LTMMonitorIcmp) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o LTMMonitorICMP) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMMonitorIcmp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMMonitorICMP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // TimeUntilUp returns time-until-up. time-until-up.
-func (o LTMMonitorIcmp) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
+func (o LTMMonitorICMP) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
 
 // Timeout returns timeout. timeout.
-func (o LTMMonitorIcmp) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o LTMMonitorICMP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Transparent returns transparent. transparent.
-func (o LTMMonitorIcmp) Transparent() (string, error) { return text(o.node, "transparent") }
+func (o LTMMonitorICMP) Transparent() (string, error) { return text(o.node, "transparent") }
 
 // UpInterval returns up-interval. up-interval.
-func (o LTMMonitorIcmp) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
+func (o LTMMonitorICMP) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
-// LTMMonitorImap is an object of the kind ltm/monitor/imap.
+// LTMMonitorIMAP is an object of the kind ltm/monitor/imap.
 //
 // ltm/monitor/imap.
 //
 // Kind ltm/monitor/imap. Access: read.
-type LTMMonitorImap struct{ node }
+type LTMMonitorIMAP struct{ node }
 
-// KindLTMMonitorImap is the kind of [LTMMonitorImap], for a load.
-const KindLTMMonitorImap = "ltm/monitor/imap"
+// KindLTMMonitorIMAP is the kind of [LTMMonitorIMAP], for a load.
+const KindLTMMonitorIMAP = "ltm/monitor/imap"
 
 // Kind returns ltm/monitor/imap.
-func (LTMMonitorImap) Kind() string { return KindLTMMonitorImap }
+func (LTMMonitorIMAP) Kind() string { return KindLTMMonitorIMAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMonitorImap) Ref() Ref[LTMMonitorImap] { return Ref[LTMMonitorImap]{o.NativeKey()} }
+func (o LTMMonitorIMAP) Ref() Ref[LTMMonitorIMAP] { return Ref[LTMMonitorIMAP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMMonitorImap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMMonitorIMAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Debug returns debug. debug.
-func (o LTMMonitorImap) Debug() (string, error) { return text(o.node, "debug") }
+func (o LTMMonitorIMAP) Debug() (string, error) { return text(o.node, "debug") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMMonitorImap) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMMonitorIMAP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMMonitorImap) Description() (string, error) { return text(o.node, "description") }
+func (o LTMMonitorIMAP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorImap) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorIMAP) Destination() (string, error) { return text(o.node, "destination") }
 
 // Folder returns folder. folder.
-func (o LTMMonitorImap) Folder() (string, error) { return text(o.node, "folder") }
+func (o LTMMonitorIMAP) Folder() (string, error) { return text(o.node, "folder") }
 
 // Interval returns interval. interval.
-func (o LTMMonitorImap) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o LTMMonitorIMAP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // ManualResume returns manual-resume. manual-resume.
-func (o LTMMonitorImap) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o LTMMonitorIMAP) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMMonitorImap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMMonitorIMAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o LTMMonitorImap) Password() (string, error) { return text(o.node, "password") }
+func (o LTMMonitorIMAP) Password() (string, error) { return text(o.node, "password") }
 
 // TimeUntilUp returns time-until-up. time-until-up.
-func (o LTMMonitorImap) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
+func (o LTMMonitorIMAP) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
 
 // Timeout returns timeout. timeout.
-func (o LTMMonitorImap) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o LTMMonitorIMAP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UpInterval returns up-interval. up-interval.
-func (o LTMMonitorImap) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
+func (o LTMMonitorIMAP) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
 // Username returns username. username.
-func (o LTMMonitorImap) Username() (string, error) { return text(o.node, "username") }
+func (o LTMMonitorIMAP) Username() (string, error) { return text(o.node, "username") }
 
 // LTMMonitorInband is an object of the kind ltm/monitor/inband.
 //
@@ -4822,77 +4822,77 @@ func (o LTMMonitorInband) ResponseTime() (int64, error) { return integer(o.node,
 // RetryTime returns retry-time. retry-time.
 func (o LTMMonitorInband) RetryTime() (int64, error) { return integer(o.node, "retry-time") }
 
-// LTMMonitorLdap is an object of the kind ltm/monitor/ldap.
+// LTMMonitorLDAP is an object of the kind ltm/monitor/ldap.
 //
 // ltm/monitor/ldap.
 //
 // Kind ltm/monitor/ldap. Access: read.
-type LTMMonitorLdap struct{ node }
+type LTMMonitorLDAP struct{ node }
 
-// KindLTMMonitorLdap is the kind of [LTMMonitorLdap], for a load.
-const KindLTMMonitorLdap = "ltm/monitor/ldap"
+// KindLTMMonitorLDAP is the kind of [LTMMonitorLDAP], for a load.
+const KindLTMMonitorLDAP = "ltm/monitor/ldap"
 
 // Kind returns ltm/monitor/ldap.
-func (LTMMonitorLdap) Kind() string { return KindLTMMonitorLdap }
+func (LTMMonitorLDAP) Kind() string { return KindLTMMonitorLDAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMonitorLdap) Ref() Ref[LTMMonitorLdap] { return Ref[LTMMonitorLdap]{o.NativeKey()} }
+func (o LTMMonitorLDAP) Ref() Ref[LTMMonitorLDAP] { return Ref[LTMMonitorLDAP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMMonitorLdap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMMonitorLDAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Base returns base. base.
-func (o LTMMonitorLdap) Base() (string, error) { return text(o.node, "base") }
+func (o LTMMonitorLDAP) Base() (string, error) { return text(o.node, "base") }
 
 // ChaseReferrals returns chase-referrals. chase-referrals.
-func (o LTMMonitorLdap) ChaseReferrals() (string, error) { return text(o.node, "chase-referrals") }
+func (o LTMMonitorLDAP) ChaseReferrals() (string, error) { return text(o.node, "chase-referrals") }
 
 // Debug returns debug. debug.
-func (o LTMMonitorLdap) Debug() (string, error) { return text(o.node, "debug") }
+func (o LTMMonitorLDAP) Debug() (string, error) { return text(o.node, "debug") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMMonitorLdap) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMMonitorLDAP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMMonitorLdap) Description() (string, error) { return text(o.node, "description") }
+func (o LTMMonitorLDAP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorLdap) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorLDAP) Destination() (string, error) { return text(o.node, "destination") }
 
 // Filter returns filter. filter.
-func (o LTMMonitorLdap) Filter() (string, error) { return text(o.node, "filter") }
+func (o LTMMonitorLDAP) Filter() (string, error) { return text(o.node, "filter") }
 
 // Interval returns interval. interval.
-func (o LTMMonitorLdap) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o LTMMonitorLDAP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // MandatoryAttributes returns mandatory-attributes. mandatory-attributes.
-func (o LTMMonitorLdap) MandatoryAttributes() (string, error) {
+func (o LTMMonitorLDAP) MandatoryAttributes() (string, error) {
 	return text(o.node, "mandatory-attributes")
 }
 
 // ManualResume returns manual-resume. manual-resume.
-func (o LTMMonitorLdap) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o LTMMonitorLDAP) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMMonitorLdap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMMonitorLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o LTMMonitorLdap) Password() (string, error) { return text(o.node, "password") }
+func (o LTMMonitorLDAP) Password() (string, error) { return text(o.node, "password") }
 
 // Security returns security. security.
-func (o LTMMonitorLdap) Security() (string, error) { return text(o.node, "security") }
+func (o LTMMonitorLDAP) Security() (string, error) { return text(o.node, "security") }
 
 // TimeUntilUp returns time-until-up. time-until-up.
-func (o LTMMonitorLdap) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
+func (o LTMMonitorLDAP) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
 
 // Timeout returns timeout. timeout.
-func (o LTMMonitorLdap) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o LTMMonitorLDAP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UpInterval returns up-interval. up-interval.
-func (o LTMMonitorLdap) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
+func (o LTMMonitorLDAP) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
 // Username returns username. username.
-func (o LTMMonitorLdap) Username() (string, error) { return text(o.node, "username") }
+func (o LTMMonitorLDAP) Username() (string, error) { return text(o.node, "username") }
 
 // LTMMonitorModuleScore is an object of the kind ltm/monitor/module-score.
 //
@@ -5121,63 +5121,63 @@ func (o LTMMonitorMysql) UpInterval() (int64, error) { return integer(o.node, "u
 // Username returns username. username.
 func (o LTMMonitorMysql) Username() (string, error) { return text(o.node, "username") }
 
-// LTMMonitorNntp is an object of the kind ltm/monitor/nntp.
+// LTMMonitorNNTP is an object of the kind ltm/monitor/nntp.
 //
 // ltm/monitor/nntp.
 //
 // Kind ltm/monitor/nntp. Access: read.
-type LTMMonitorNntp struct{ node }
+type LTMMonitorNNTP struct{ node }
 
-// KindLTMMonitorNntp is the kind of [LTMMonitorNntp], for a load.
-const KindLTMMonitorNntp = "ltm/monitor/nntp"
+// KindLTMMonitorNNTP is the kind of [LTMMonitorNNTP], for a load.
+const KindLTMMonitorNNTP = "ltm/monitor/nntp"
 
 // Kind returns ltm/monitor/nntp.
-func (LTMMonitorNntp) Kind() string { return KindLTMMonitorNntp }
+func (LTMMonitorNNTP) Kind() string { return KindLTMMonitorNNTP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMonitorNntp) Ref() Ref[LTMMonitorNntp] { return Ref[LTMMonitorNntp]{o.NativeKey()} }
+func (o LTMMonitorNNTP) Ref() Ref[LTMMonitorNNTP] { return Ref[LTMMonitorNNTP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMMonitorNntp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMMonitorNNTP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Debug returns debug. debug.
-func (o LTMMonitorNntp) Debug() (string, error) { return text(o.node, "debug") }
+func (o LTMMonitorNNTP) Debug() (string, error) { return text(o.node, "debug") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMMonitorNntp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMMonitorNNTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMMonitorNntp) Description() (string, error) { return text(o.node, "description") }
+func (o LTMMonitorNNTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorNntp) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorNNTP) Destination() (string, error) { return text(o.node, "destination") }
 
 // Interval returns interval. interval.
-func (o LTMMonitorNntp) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o LTMMonitorNNTP) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // ManualResume returns manual-resume. manual-resume.
-func (o LTMMonitorNntp) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o LTMMonitorNNTP) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // Newsgroup returns newsgroup. newsgroup.
-func (o LTMMonitorNntp) Newsgroup() (string, error) { return text(o.node, "newsgroup") }
+func (o LTMMonitorNNTP) Newsgroup() (string, error) { return text(o.node, "newsgroup") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMMonitorNntp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMMonitorNNTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o LTMMonitorNntp) Password() (string, error) { return text(o.node, "password") }
+func (o LTMMonitorNNTP) Password() (string, error) { return text(o.node, "password") }
 
 // TimeUntilUp returns time-until-up. time-until-up.
-func (o LTMMonitorNntp) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
+func (o LTMMonitorNNTP) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
 
 // Timeout returns timeout. timeout.
-func (o LTMMonitorNntp) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o LTMMonitorNNTP) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UpInterval returns up-interval. up-interval.
-func (o LTMMonitorNntp) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
+func (o LTMMonitorNNTP) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
 // Username returns username. username.
-func (o LTMMonitorNntp) Username() (string, error) { return text(o.node, "username") }
+func (o LTMMonitorNNTP) Username() (string, error) { return text(o.node, "username") }
 
 // LTMMonitorNone is an object of the kind ltm/monitor/none.
 //
@@ -5863,69 +5863,69 @@ func (o LTMMonitorSIP) Timeout() (int64, error) { return integer(o.node, "timeou
 // UpInterval returns up-interval. up-interval.
 func (o LTMMonitorSIP) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
-// LTMMonitorSmb is an object of the kind ltm/monitor/smb.
+// LTMMonitorSMB is an object of the kind ltm/monitor/smb.
 //
 // ltm/monitor/smb.
 //
 // Kind ltm/monitor/smb. Access: read.
-type LTMMonitorSmb struct{ node }
+type LTMMonitorSMB struct{ node }
 
-// KindLTMMonitorSmb is the kind of [LTMMonitorSmb], for a load.
-const KindLTMMonitorSmb = "ltm/monitor/smb"
+// KindLTMMonitorSMB is the kind of [LTMMonitorSMB], for a load.
+const KindLTMMonitorSMB = "ltm/monitor/smb"
 
 // Kind returns ltm/monitor/smb.
-func (LTMMonitorSmb) Kind() string { return KindLTMMonitorSmb }
+func (LTMMonitorSMB) Kind() string { return KindLTMMonitorSMB }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMonitorSmb) Ref() Ref[LTMMonitorSmb] { return Ref[LTMMonitorSmb]{o.NativeKey()} }
+func (o LTMMonitorSMB) Ref() Ref[LTMMonitorSMB] { return Ref[LTMMonitorSMB]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMMonitorSmb) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMMonitorSMB) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Debug returns debug. debug.
-func (o LTMMonitorSmb) Debug() (string, error) { return text(o.node, "debug") }
+func (o LTMMonitorSMB) Debug() (string, error) { return text(o.node, "debug") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMMonitorSmb) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMMonitorSMB) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMMonitorSmb) Description() (string, error) { return text(o.node, "description") }
+func (o LTMMonitorSMB) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorSmb) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorSMB) Destination() (string, error) { return text(o.node, "destination") }
 
 // Get returns get. get.
-func (o LTMMonitorSmb) Get() (string, error) { return text(o.node, "get") }
+func (o LTMMonitorSMB) Get() (string, error) { return text(o.node, "get") }
 
 // Interval returns interval. interval.
-func (o LTMMonitorSmb) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o LTMMonitorSMB) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // ManualResume returns manual-resume. manual-resume.
-func (o LTMMonitorSmb) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+func (o LTMMonitorSMB) ManualResume() (string, error) { return text(o.node, "manual-resume") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMMonitorSmb) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMMonitorSMB) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o LTMMonitorSmb) Password() (string, error) { return text(o.node, "password") }
+func (o LTMMonitorSMB) Password() (string, error) { return text(o.node, "password") }
 
 // Server returns server. server.
-func (o LTMMonitorSmb) Server() (string, error) { return text(o.node, "server") }
+func (o LTMMonitorSMB) Server() (string, error) { return text(o.node, "server") }
 
 // Service returns service. service.
-func (o LTMMonitorSmb) Service() (string, error) { return text(o.node, "service") }
+func (o LTMMonitorSMB) Service() (string, error) { return text(o.node, "service") }
 
 // TimeUntilUp returns time-until-up. time-until-up.
-func (o LTMMonitorSmb) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
+func (o LTMMonitorSMB) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
 
 // Timeout returns timeout. timeout.
-func (o LTMMonitorSmb) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o LTMMonitorSMB) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UpInterval returns up-interval. up-interval.
-func (o LTMMonitorSmb) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
+func (o LTMMonitorSMB) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
 // Username returns username. username.
-func (o LTMMonitorSmb) Username() (string, error) { return text(o.node, "username") }
+func (o LTMMonitorSMB) Username() (string, error) { return text(o.node, "username") }
 
 // LTMMonitorSMTP is an object of the kind ltm/monitor/smtp.
 //
@@ -6612,150 +6612,150 @@ func (o LTMMonitorWap) Timeout() (int64, error) { return integer(o.node, "timeou
 // UpInterval returns up-interval. up-interval.
 func (o LTMMonitorWap) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
-// LTMMonitorWmi is an object of the kind ltm/monitor/wmi.
+// LTMMonitorWMI is an object of the kind ltm/monitor/wmi.
 //
 // ltm/monitor/wmi.
 //
 // Kind ltm/monitor/wmi. Access: read.
-type LTMMonitorWmi struct{ node }
+type LTMMonitorWMI struct{ node }
 
-// KindLTMMonitorWmi is the kind of [LTMMonitorWmi], for a load.
-const KindLTMMonitorWmi = "ltm/monitor/wmi"
+// KindLTMMonitorWMI is the kind of [LTMMonitorWMI], for a load.
+const KindLTMMonitorWMI = "ltm/monitor/wmi"
 
 // Kind returns ltm/monitor/wmi.
-func (LTMMonitorWmi) Kind() string { return KindLTMMonitorWmi }
+func (LTMMonitorWMI) Kind() string { return KindLTMMonitorWMI }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMMonitorWmi) Ref() Ref[LTMMonitorWmi] { return Ref[LTMMonitorWmi]{o.NativeKey()} }
+func (o LTMMonitorWMI) Ref() Ref[LTMMonitorWMI] { return Ref[LTMMonitorWMI]{o.NativeKey()} }
 
 // Agent returns agent. agent.
-func (o LTMMonitorWmi) Agent() (string, error) { return text(o.node, "agent") }
+func (o LTMMonitorWMI) Agent() (string, error) { return text(o.node, "agent") }
 
 // AppService returns app-service. app-service.
-func (o LTMMonitorWmi) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMMonitorWMI) AppService() (string, error) { return text(o.node, "app-service") }
 
 // TmCommand returns tm-command. tm-command.
-func (o LTMMonitorWmi) TmCommand() (string, error) { return text(o.node, "tm-command") }
+func (o LTMMonitorWMI) TmCommand() (string, error) { return text(o.node, "tm-command") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMMonitorWmi) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMMonitorWMI) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMMonitorWmi) Description() (string, error) { return text(o.node, "description") }
+func (o LTMMonitorWMI) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorWmi) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorWMI) Destination() (string, error) { return text(o.node, "destination") }
 
 // Interval returns interval. interval.
-func (o LTMMonitorWmi) Interval() (int64, error) { return integer(o.node, "interval") }
+func (o LTMMonitorWMI) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // Method returns method. method.
-func (o LTMMonitorWmi) Method() (string, error) { return text(o.node, "method") }
+func (o LTMMonitorWMI) Method() (string, error) { return text(o.node, "method") }
 
 // Metrics returns metrics. metrics.
-func (o LTMMonitorWmi) Metrics() (string, error) { return text(o.node, "metrics") }
+func (o LTMMonitorWMI) Metrics() (string, error) { return text(o.node, "metrics") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMMonitorWmi) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMMonitorWMI) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o LTMMonitorWmi) Password() (string, error) { return text(o.node, "password") }
+func (o LTMMonitorWMI) Password() (string, error) { return text(o.node, "password") }
 
 // Post returns post. post.
-func (o LTMMonitorWmi) Post() (string, error) { return text(o.node, "post") }
+func (o LTMMonitorWMI) Post() (string, error) { return text(o.node, "post") }
 
 // TimeUntilUp returns time-until-up. time-until-up.
-func (o LTMMonitorWmi) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
+func (o LTMMonitorWMI) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
 
 // Timeout returns timeout. timeout.
-func (o LTMMonitorWmi) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o LTMMonitorWMI) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // URL returns url. url.
-func (o LTMMonitorWmi) URL() (string, error) { return text(o.node, "url") }
+func (o LTMMonitorWMI) URL() (string, error) { return text(o.node, "url") }
 
 // Username returns username. username.
-func (o LTMMonitorWmi) Username() (string, error) { return text(o.node, "username") }
+func (o LTMMonitorWMI) Username() (string, error) { return text(o.node, "username") }
 
-// LTMNat is an object of the kind ltm/nat.
+// LTMNAT is an object of the kind ltm/nat.
 //
 // ltm/nat.
 //
 // Kind ltm/nat. Access: read.
-type LTMNat struct{ node }
+type LTMNAT struct{ node }
 
-// KindLTMNat is the kind of [LTMNat], for a load.
-const KindLTMNat = "ltm/nat"
+// KindLTMNAT is the kind of [LTMNAT], for a load.
+const KindLTMNAT = "ltm/nat"
 
 // Kind returns ltm/nat.
-func (LTMNat) Kind() string { return KindLTMNat }
+func (LTMNAT) Kind() string { return KindLTMNAT }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMNat) Ref() Ref[LTMNat] { return Ref[LTMNat]{o.NativeKey()} }
+func (o LTMNAT) Ref() Ref[LTMNAT] { return Ref[LTMNAT]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMNat) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMNAT) AppService() (string, error) { return text(o.node, "app-service") }
 
-// Arp returns arp. arp. Default: enabled.
-func (o LTMNat) Arp() (string, error) { return text(o.node, "arp") }
+// ARP returns arp. arp. Default: enabled.
+func (o LTMNAT) ARP() (string, error) { return text(o.node, "arp") }
 
 // AutoLasthop returns auto-lasthop. auto-lasthop. Default: default.
-func (o LTMNat) AutoLasthop() (string, error) { return text(o.node, "auto-lasthop") }
+func (o LTMNAT) AutoLasthop() (string, error) { return text(o.node, "auto-lasthop") }
 
 // Description returns description. description.
-func (o LTMNat) Description() (string, error) { return text(o.node, "description") }
+func (o LTMNAT) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o LTMNat) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o LTMNAT) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o LTMNat) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o LTMNAT) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group.
-func (o LTMNat) InheritedTrafficGroup() (string, error) {
+func (o LTMNAT) InheritedTrafficGroup() (string, error) {
 	return text(o.node, "inherited-traffic-group")
 }
 
 // OriginatingAddress returns originating-address. originating-address.
-func (o LTMNat) OriginatingAddress() (string, error) { return text(o.node, "originating-address") }
+func (o LTMNAT) OriginatingAddress() (string, error) { return text(o.node, "originating-address") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMNat) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMNAT) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // TrafficGroup returns traffic-group. traffic-group.
-func (o LTMNat) TrafficGroup() (string, error) { return text(o.node, "traffic-group") }
+func (o LTMNAT) TrafficGroup() (string, error) { return text(o.node, "traffic-group") }
 
 // TranslationAddress returns translation-address. translation-address.
-func (o LTMNat) TranslationAddress() (string, error) { return text(o.node, "translation-address") }
+func (o LTMNAT) TranslationAddress() (string, error) { return text(o.node, "translation-address") }
 
 // Unit returns unit. unit. Default: 1.
-func (o LTMNat) Unit() (int64, error) { return integer(o.node, "unit") }
+func (o LTMNAT) Unit() (int64, error) { return integer(o.node, "unit") }
 
 // VLANsDisabled returns vlans-disabled. vlans-disabled.
-func (o LTMNat) VLANsDisabled() (bool, error) { return flag(o.node, "vlans-disabled") }
+func (o LTMNAT) VLANsDisabled() (bool, error) { return flag(o.node, "vlans-disabled") }
 
 // VLANsEnabled returns vlans-enabled. vlans-enabled.
-func (o LTMNat) VLANsEnabled() (bool, error) { return flag(o.node, "vlans-enabled") }
+func (o LTMNAT) VLANsEnabled() (bool, error) { return flag(o.node, "vlans-enabled") }
 
 // VLANs follows the links vlans. vlans.
-func (o LTMNat) VLANs() Links[NetTunnelsTunnel] {
+func (o LTMNAT) VLANs() Links[NetTunnelsTunnel] {
 	return linksOf[NetTunnelsTunnel](o.node, "vlans", "")
 }
 
-// LTMNatStats is an object of the kind ltm/nat-stats.
+// LTMNATStats is an object of the kind ltm/nat-stats.
 //
 // ltm/nat-stats.
 //
 // Kind ltm/nat-stats. Access: refer.
-type LTMNatStats struct{ node }
+type LTMNATStats struct{ node }
 
-// KindLTMNatStats is the kind of [LTMNatStats], for a load.
-const KindLTMNatStats = "ltm/nat-stats"
+// KindLTMNATStats is the kind of [LTMNATStats], for a load.
+const KindLTMNATStats = "ltm/nat-stats"
 
 // Kind returns ltm/nat-stats.
-func (LTMNatStats) Kind() string { return KindLTMNatStats }
+func (LTMNATStats) Kind() string { return KindLTMNATStats }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMNatStats) Ref() Ref[LTMNatStats] { return Ref[LTMNatStats]{o.NativeKey()} }
+func (o LTMNATStats) Ref() Ref[LTMNATStats] { return Ref[LTMNATStats]{o.NativeKey()} }
 
 // LTMNodeFqdnAddressFamily is a word of the method FqdnAddressFamily of [LTMNode]. A device of a later version
 // can give another word.
@@ -7846,8 +7846,8 @@ func (o LTMPolicy) Status() (string, error) { return text(o.node, "status") }
 func (o LTMPolicy) Strategy() (string, error) { return text(o.node, "strategy") }
 
 // Rules returns the parts rules. rules.
-func (o LTMPolicy) Rules() (Parts[LTMPolicyRules], error) {
-	return partsOf[LTMPolicyRules](o.node, "rules")
+func (o LTMPolicy) Rules() (Parts[LTMPolicyRule], error) {
+	return partsOf[LTMPolicyRule](o.node, "rules")
 }
 
 // LTMPolicyStrategy is an object of the kind ltm/policy-strategy.
@@ -7878,1033 +7878,1015 @@ func (o LTMPolicyStrategy) Strategy() (string, error) { return text(o.node, "str
 // Operands returns operands. operands.
 func (o LTMPolicyStrategy) Operands() (string, error) { return text(o.node, "operands") }
 
-// LTMPolicyStrategyOperands is an object of the kind ltm/policy-strategy/operands.
+// LTMPolicyStrategyOperand is an object of the kind ltm/policy-strategy/operands.
 //
 // ltm/policy-strategy/operands.
 //
 // Kind ltm/policy-strategy/operands. Access: read.
-type LTMPolicyStrategyOperands struct{ node }
+type LTMPolicyStrategyOperand struct{ node }
 
-// KindLTMPolicyStrategyOperands is the kind of [LTMPolicyStrategyOperands], for a load.
-const KindLTMPolicyStrategyOperands = "ltm/policy-strategy/operands"
+// KindLTMPolicyStrategyOperand is the kind of [LTMPolicyStrategyOperand], for a load.
+const KindLTMPolicyStrategyOperand = "ltm/policy-strategy/operands"
 
 // Kind returns ltm/policy-strategy/operands.
-func (LTMPolicyStrategyOperands) Kind() string { return KindLTMPolicyStrategyOperands }
+func (LTMPolicyStrategyOperand) Kind() string { return KindLTMPolicyStrategyOperand }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMPolicyStrategyOperands) Ref() Ref[LTMPolicyStrategyOperands] {
-	return Ref[LTMPolicyStrategyOperands]{o.NativeKey()}
+func (o LTMPolicyStrategyOperand) Ref() Ref[LTMPolicyStrategyOperand] {
+	return Ref[LTMPolicyStrategyOperand]{o.NativeKey()}
 }
 
 // All returns all. all. Default: all.
-func (o LTMPolicyStrategyOperands) All() (bool, error) { return flag(o.node, "all") }
+func (o LTMPolicyStrategyOperand) All() (bool, error) { return flag(o.node, "all") }
 
 // Alpn returns alpn. alpn. Default: all.
-func (o LTMPolicyStrategyOperands) Alpn() (bool, error) { return flag(o.node, "alpn") }
+func (o LTMPolicyStrategyOperand) Alpn() (bool, error) { return flag(o.node, "alpn") }
 
 // AppService returns app-service. app-service.
-func (o LTMPolicyStrategyOperands) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMPolicyStrategyOperand) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Application returns application. application. Default: all.
-func (o LTMPolicyStrategyOperands) Application() (bool, error) { return flag(o.node, "application") }
+func (o LTMPolicyStrategyOperand) Application() (bool, error) { return flag(o.node, "application") }
 
 // ApplicationID returns application-id. application-id. Default: all.
-func (o LTMPolicyStrategyOperands) ApplicationID() (bool, error) {
+func (o LTMPolicyStrategyOperand) ApplicationID() (bool, error) {
 	return flag(o.node, "application-id")
 }
 
 // ApplicationRisk returns application-risk. application-risk. Default: all.
-func (o LTMPolicyStrategyOperands) ApplicationRisk() (bool, error) {
+func (o LTMPolicyStrategyOperand) ApplicationRisk() (bool, error) {
 	return flag(o.node, "application-risk")
 }
 
 // BrowserType returns browser-type. browser-type. Default: all.
-func (o LTMPolicyStrategyOperands) BrowserType() (bool, error) { return flag(o.node, "browser-type") }
+func (o LTMPolicyStrategyOperand) BrowserType() (bool, error) { return flag(o.node, "browser-type") }
 
 // BrowserVersion returns browser-version. browser-version. Default: all.
-func (o LTMPolicyStrategyOperands) BrowserVersion() (bool, error) {
+func (o LTMPolicyStrategyOperand) BrowserVersion() (bool, error) {
 	return flag(o.node, "browser-version")
 }
 
 // Category returns category. category. Default: all.
-func (o LTMPolicyStrategyOperands) Category() (bool, error) { return flag(o.node, "category") }
+func (o LTMPolicyStrategyOperand) Category() (bool, error) { return flag(o.node, "category") }
 
 // CategoryID returns category-id. category-id. Default: all.
-func (o LTMPolicyStrategyOperands) CategoryID() (bool, error) { return flag(o.node, "category-id") }
+func (o LTMPolicyStrategyOperand) CategoryID() (bool, error) { return flag(o.node, "category-id") }
 
 // Cipher returns cipher. cipher. Default: all.
-func (o LTMPolicyStrategyOperands) Cipher() (bool, error) { return flag(o.node, "cipher") }
+func (o LTMPolicyStrategyOperand) Cipher() (bool, error) { return flag(o.node, "cipher") }
 
 // CipherBits returns cipher-bits. cipher-bits. Default: all.
-func (o LTMPolicyStrategyOperands) CipherBits() (bool, error) { return flag(o.node, "cipher-bits") }
+func (o LTMPolicyStrategyOperand) CipherBits() (bool, error) { return flag(o.node, "cipher-bits") }
 
 // Classification returns classification. classification.
-func (o LTMPolicyStrategyOperands) Classification() (bool, error) {
+func (o LTMPolicyStrategyOperand) Classification() (bool, error) {
 	return flag(o.node, "classification")
 }
 
 // ClientSSL returns client-ssl. client-ssl.
-func (o LTMPolicyStrategyOperands) ClientSSL() (bool, error) { return flag(o.node, "client-ssl") }
+func (o LTMPolicyStrategyOperand) ClientSSL() (bool, error) { return flag(o.node, "client-ssl") }
 
 // Code returns code. code. Default: all.
-func (o LTMPolicyStrategyOperands) Code() (bool, error) { return flag(o.node, "code") }
+func (o LTMPolicyStrategyOperand) Code() (bool, error) { return flag(o.node, "code") }
 
 // Continent returns continent. continent. Default: all.
-func (o LTMPolicyStrategyOperands) Continent() (bool, error) { return flag(o.node, "continent") }
+func (o LTMPolicyStrategyOperand) Continent() (bool, error) { return flag(o.node, "continent") }
 
 // CountryCode returns country-code. country-code. Default: all.
-func (o LTMPolicyStrategyOperands) CountryCode() (bool, error) { return flag(o.node, "country-code") }
+func (o LTMPolicyStrategyOperand) CountryCode() (bool, error) { return flag(o.node, "country-code") }
 
 // CountryName returns country-name. country-name. Default: all.
-func (o LTMPolicyStrategyOperands) CountryName() (bool, error) { return flag(o.node, "country-name") }
+func (o LTMPolicyStrategyOperand) CountryName() (bool, error) { return flag(o.node, "country-name") }
 
 // CPUUsage returns cpu-usage. cpu-usage.
-func (o LTMPolicyStrategyOperands) CPUUsage() (bool, error) { return flag(o.node, "cpu-usage") }
+func (o LTMPolicyStrategyOperand) CPUUsage() (bool, error) { return flag(o.node, "cpu-usage") }
 
 // DeviceMake returns device-make. device-make. Default: all.
-func (o LTMPolicyStrategyOperands) DeviceMake() (bool, error) { return flag(o.node, "device-make") }
+func (o LTMPolicyStrategyOperand) DeviceMake() (bool, error) { return flag(o.node, "device-make") }
 
 // DeviceModel returns device-model. device-model. Default: all.
-func (o LTMPolicyStrategyOperands) DeviceModel() (bool, error) { return flag(o.node, "device-model") }
+func (o LTMPolicyStrategyOperand) DeviceModel() (bool, error) { return flag(o.node, "device-model") }
 
 // Domain returns domain. domain. Default: all.
-func (o LTMPolicyStrategyOperands) Domain() (bool, error) { return flag(o.node, "domain") }
+func (o LTMPolicyStrategyOperand) Domain() (bool, error) { return flag(o.node, "domain") }
 
 // Expiry returns expiry. expiry. Default: all.
-func (o LTMPolicyStrategyOperands) Expiry() (bool, error) { return flag(o.node, "expiry") }
+func (o LTMPolicyStrategyOperand) Expiry() (bool, error) { return flag(o.node, "expiry") }
 
 // Extension returns extension. extension. Default: all.
-func (o LTMPolicyStrategyOperands) Extension() (bool, error) { return flag(o.node, "extension") }
+func (o LTMPolicyStrategyOperand) Extension() (bool, error) { return flag(o.node, "extension") }
 
 // Geoip returns geoip. geoip.
-func (o LTMPolicyStrategyOperands) Geoip() (bool, error) { return flag(o.node, "geoip") }
+func (o LTMPolicyStrategyOperand) Geoip() (bool, error) { return flag(o.node, "geoip") }
 
 // Host returns host. host. Default: all.
-func (o LTMPolicyStrategyOperands) Host() (bool, error) { return flag(o.node, "host") }
+func (o LTMPolicyStrategyOperand) Host() (bool, error) { return flag(o.node, "host") }
 
 // HTTPBasicAuth returns http-basic-auth. http-basic-auth.
-func (o LTMPolicyStrategyOperands) HTTPBasicAuth() (bool, error) {
+func (o LTMPolicyStrategyOperand) HTTPBasicAuth() (bool, error) {
 	return flag(o.node, "http-basic-auth")
 }
 
 // HTTPCookie returns http-cookie. http-cookie.
-func (o LTMPolicyStrategyOperands) HTTPCookie() (bool, error) { return flag(o.node, "http-cookie") }
+func (o LTMPolicyStrategyOperand) HTTPCookie() (bool, error) { return flag(o.node, "http-cookie") }
 
 // HTTPHeader returns http-header. http-header.
-func (o LTMPolicyStrategyOperands) HTTPHeader() (bool, error) { return flag(o.node, "http-header") }
+func (o LTMPolicyStrategyOperand) HTTPHeader() (bool, error) { return flag(o.node, "http-header") }
 
 // HTTPHost returns http-host. http-host.
-func (o LTMPolicyStrategyOperands) HTTPHost() (bool, error) { return flag(o.node, "http-host") }
+func (o LTMPolicyStrategyOperand) HTTPHost() (bool, error) { return flag(o.node, "http-host") }
 
 // HTTPMethod returns http-method. http-method.
-func (o LTMPolicyStrategyOperands) HTTPMethod() (bool, error) { return flag(o.node, "http-method") }
+func (o LTMPolicyStrategyOperand) HTTPMethod() (bool, error) { return flag(o.node, "http-method") }
 
 // HTTPReferer returns http-referer. http-referer.
-func (o LTMPolicyStrategyOperands) HTTPReferer() (bool, error) { return flag(o.node, "http-referer") }
+func (o LTMPolicyStrategyOperand) HTTPReferer() (bool, error) { return flag(o.node, "http-referer") }
 
 // HTTPSetCookie returns http-set-cookie. http-set-cookie.
-func (o LTMPolicyStrategyOperands) HTTPSetCookie() (bool, error) {
+func (o LTMPolicyStrategyOperand) HTTPSetCookie() (bool, error) {
 	return flag(o.node, "http-set-cookie")
 }
 
 // HTTPStatus returns http-status. http-status.
-func (o LTMPolicyStrategyOperands) HTTPStatus() (bool, error) { return flag(o.node, "http-status") }
+func (o LTMPolicyStrategyOperand) HTTPStatus() (bool, error) { return flag(o.node, "http-status") }
 
 // HTTPURI returns http-uri. http-uri.
-func (o LTMPolicyStrategyOperands) HTTPURI() (bool, error) { return flag(o.node, "http-uri") }
+func (o LTMPolicyStrategyOperand) HTTPURI() (bool, error) { return flag(o.node, "http-uri") }
 
 // HTTPUserAgent returns http-user-agent. http-user-agent.
-func (o LTMPolicyStrategyOperands) HTTPUserAgent() (bool, error) {
+func (o LTMPolicyStrategyOperand) HTTPUserAgent() (bool, error) {
 	return flag(o.node, "http-user-agent")
 }
 
 // HTTPVersion returns http-version. http-version.
-func (o LTMPolicyStrategyOperands) HTTPVersion() (bool, error) { return flag(o.node, "http-version") }
+func (o LTMPolicyStrategyOperand) HTTPVersion() (bool, error) { return flag(o.node, "http-version") }
 
 // Isp returns isp. isp. Default: all.
-func (o LTMPolicyStrategyOperands) Isp() (bool, error) { return flag(o.node, "isp") }
+func (o LTMPolicyStrategyOperand) Isp() (bool, error) { return flag(o.node, "isp") }
 
 // Key returns key. key. Default: all.
-func (o LTMPolicyStrategyOperands) Key() (bool, error) { return flag(o.node, "key") }
+func (o LTMPolicyStrategyOperand) Key() (bool, error) { return flag(o.node, "key") }
 
 // Last15secs returns last-15secs. last-15secs. Default: all.
-func (o LTMPolicyStrategyOperands) Last15secs() (bool, error) { return flag(o.node, "last-15secs") }
+func (o LTMPolicyStrategyOperand) Last15secs() (bool, error) { return flag(o.node, "last-15secs") }
 
 // Last1min returns last-1min. last-1min. Default: all.
-func (o LTMPolicyStrategyOperands) Last1min() (bool, error) { return flag(o.node, "last-1min") }
+func (o LTMPolicyStrategyOperand) Last1min() (bool, error) { return flag(o.node, "last-1min") }
 
 // Last5mins returns last-5mins. last-5mins. Default: all.
-func (o LTMPolicyStrategyOperands) Last5mins() (bool, error) { return flag(o.node, "last-5mins") }
+func (o LTMPolicyStrategyOperand) Last5mins() (bool, error) { return flag(o.node, "last-5mins") }
 
 // Major returns major. major. Default: all.
-func (o LTMPolicyStrategyOperands) Major() (bool, error) { return flag(o.node, "major") }
+func (o LTMPolicyStrategyOperand) Major() (bool, error) { return flag(o.node, "major") }
 
 // Minor returns minor. minor. Default: all.
-func (o LTMPolicyStrategyOperands) Minor() (bool, error) { return flag(o.node, "minor") }
+func (o LTMPolicyStrategyOperand) Minor() (bool, error) { return flag(o.node, "minor") }
 
-// Mss returns mss. mss. Default: all.
-func (o LTMPolicyStrategyOperands) Mss() (bool, error) { return flag(o.node, "mss") }
+// MSS returns mss. mss. Default: all.
+func (o LTMPolicyStrategyOperand) MSS() (bool, error) { return flag(o.node, "mss") }
 
 // TmName returns tm-name. tm-name. Default: all.
-func (o LTMPolicyStrategyOperands) TmName() (bool, error) { return flag(o.node, "tm-name") }
+func (o LTMPolicyStrategyOperand) TmName() (bool, error) { return flag(o.node, "tm-name") }
 
 // Npn returns npn. npn. Default: all.
-func (o LTMPolicyStrategyOperands) Npn() (bool, error) { return flag(o.node, "npn") }
+func (o LTMPolicyStrategyOperand) Npn() (bool, error) { return flag(o.node, "npn") }
 
 // Org returns org. org. Default: all.
-func (o LTMPolicyStrategyOperands) Org() (bool, error) { return flag(o.node, "org") }
+func (o LTMPolicyStrategyOperand) Org() (bool, error) { return flag(o.node, "org") }
 
 // Password returns password. password. Default: all.
-func (o LTMPolicyStrategyOperands) Password() (bool, error) { return flag(o.node, "password") }
+func (o LTMPolicyStrategyOperand) Password() (bool, error) { return flag(o.node, "password") }
 
 // Path returns path. path. Default: all.
-func (o LTMPolicyStrategyOperands) Path() (bool, error) { return flag(o.node, "path") }
+func (o LTMPolicyStrategyOperand) Path() (bool, error) { return flag(o.node, "path") }
 
 // PathSegment returns path-segment. path-segment. Default: all.
-func (o LTMPolicyStrategyOperands) PathSegment() (bool, error) { return flag(o.node, "path-segment") }
+func (o LTMPolicyStrategyOperand) PathSegment() (bool, error) { return flag(o.node, "path-segment") }
 
 // Port returns port. port. Default: all.
-func (o LTMPolicyStrategyOperands) Port() (bool, error) { return flag(o.node, "port") }
+func (o LTMPolicyStrategyOperand) Port() (bool, error) { return flag(o.node, "port") }
 
 // Protocol returns protocol. protocol. Default: all.
-func (o LTMPolicyStrategyOperands) Protocol() (bool, error) { return flag(o.node, "protocol") }
+func (o LTMPolicyStrategyOperand) Protocol() (bool, error) { return flag(o.node, "protocol") }
 
 // QueryParameter returns query-parameter. query-parameter. Default: all.
-func (o LTMPolicyStrategyOperands) QueryParameter() (bool, error) {
+func (o LTMPolicyStrategyOperand) QueryParameter() (bool, error) {
 	return flag(o.node, "query-parameter")
 }
 
 // QueryString returns query-string. query-string. Default: all.
-func (o LTMPolicyStrategyOperands) QueryString() (bool, error) { return flag(o.node, "query-string") }
+func (o LTMPolicyStrategyOperand) QueryString() (bool, error) { return flag(o.node, "query-string") }
 
 // RegionCode returns region-code. region-code. Default: all.
-func (o LTMPolicyStrategyOperands) RegionCode() (bool, error) { return flag(o.node, "region-code") }
+func (o LTMPolicyStrategyOperand) RegionCode() (bool, error) { return flag(o.node, "region-code") }
 
 // RegionName returns region-name. region-name. Default: all.
-func (o LTMPolicyStrategyOperands) RegionName() (bool, error) { return flag(o.node, "region-name") }
+func (o LTMPolicyStrategyOperand) RegionName() (bool, error) { return flag(o.node, "region-name") }
 
 // Request returns request. request. Default: request.
-func (o LTMPolicyStrategyOperands) Request() (bool, error) { return flag(o.node, "request") }
+func (o LTMPolicyStrategyOperand) Request() (bool, error) { return flag(o.node, "request") }
 
 // Response returns response. response. Default: request.
-func (o LTMPolicyStrategyOperands) Response() (bool, error) { return flag(o.node, "response") }
+func (o LTMPolicyStrategyOperand) Response() (bool, error) { return flag(o.node, "response") }
 
 // RouteDomain returns route-domain. route-domain. Default: all.
-func (o LTMPolicyStrategyOperands) RouteDomain() (bool, error) { return flag(o.node, "route-domain") }
+func (o LTMPolicyStrategyOperand) RouteDomain() (bool, error) { return flag(o.node, "route-domain") }
 
-// Rtt returns rtt. rtt. Default: all.
-func (o LTMPolicyStrategyOperands) Rtt() (bool, error) { return flag(o.node, "rtt") }
+// RTT returns rtt. rtt. Default: all.
+func (o LTMPolicyStrategyOperand) RTT() (bool, error) { return flag(o.node, "rtt") }
 
 // Scheme returns scheme. scheme. Default: all.
-func (o LTMPolicyStrategyOperands) Scheme() (bool, error) { return flag(o.node, "scheme") }
+func (o LTMPolicyStrategyOperand) Scheme() (bool, error) { return flag(o.node, "scheme") }
 
 // TCP returns tcp. tcp.
-func (o LTMPolicyStrategyOperands) TCP() (bool, error) { return flag(o.node, "tcp") }
+func (o LTMPolicyStrategyOperand) TCP() (bool, error) { return flag(o.node, "tcp") }
 
 // Text returns text. text. Default: all.
-func (o LTMPolicyStrategyOperands) Text() (bool, error) { return flag(o.node, "text") }
+func (o LTMPolicyStrategyOperand) Text() (bool, error) { return flag(o.node, "text") }
 
 // UnnamedQueryParameter returns unnamed-query-parameter. unnamed-query-parameter. Default: all.
-func (o LTMPolicyStrategyOperands) UnnamedQueryParameter() (bool, error) {
+func (o LTMPolicyStrategyOperand) UnnamedQueryParameter() (bool, error) {
 	return flag(o.node, "unnamed-query-parameter")
 }
 
 // URLCategory returns url-category. url-category. Default: all.
-func (o LTMPolicyStrategyOperands) URLCategory() (bool, error) { return flag(o.node, "url-category") }
+func (o LTMPolicyStrategyOperand) URLCategory() (bool, error) { return flag(o.node, "url-category") }
 
 // URLCategoryID returns url-category-id. url-category-id. Default: all.
-func (o LTMPolicyStrategyOperands) URLCategoryID() (bool, error) {
+func (o LTMPolicyStrategyOperand) URLCategoryID() (bool, error) {
 	return flag(o.node, "url-category-id")
 }
 
 // UserAgentToken returns user-agent-token. user-agent-token. Default: all.
-func (o LTMPolicyStrategyOperands) UserAgentToken() (bool, error) {
+func (o LTMPolicyStrategyOperand) UserAgentToken() (bool, error) {
 	return flag(o.node, "user-agent-token")
 }
 
 // Username returns username. username. Default: all.
-func (o LTMPolicyStrategyOperands) Username() (bool, error) { return flag(o.node, "username") }
+func (o LTMPolicyStrategyOperand) Username() (bool, error) { return flag(o.node, "username") }
 
 // Value returns value. value. Default: all.
-func (o LTMPolicyStrategyOperands) Value() (bool, error) { return flag(o.node, "value") }
+func (o LTMPolicyStrategyOperand) Value() (bool, error) { return flag(o.node, "value") }
 
 // Version returns version. version. Default: all.
-func (o LTMPolicyStrategyOperands) Version() (bool, error) { return flag(o.node, "version") }
+func (o LTMPolicyStrategyOperand) Version() (bool, error) { return flag(o.node, "version") }
 
 // VLAN returns vlan. vlan. Default: all.
-func (o LTMPolicyStrategyOperands) VLAN() (bool, error) { return flag(o.node, "vlan") }
+func (o LTMPolicyStrategyOperand) VLAN() (bool, error) { return flag(o.node, "vlan") }
 
 // VLANID returns vlan-id. vlan-id. Default: all.
-func (o LTMPolicyStrategyOperands) VLANID() (bool, error) { return flag(o.node, "vlan-id") }
+func (o LTMPolicyStrategyOperand) VLANID() (bool, error) { return flag(o.node, "vlan-id") }
 
 // Websocket returns websocket. websocket.
-func (o LTMPolicyStrategyOperands) Websocket() (bool, error) { return flag(o.node, "websocket") }
+func (o LTMPolicyStrategyOperand) Websocket() (bool, error) { return flag(o.node, "websocket") }
 
-// LTMPolicyRules is an object of the kind ltm/policy/rules.
+// LTMPolicyRule is an object of the kind ltm/policy/rules.
 //
 // ltm/policy/rules.
 //
 // Kind ltm/policy/rules. Access: read.
-type LTMPolicyRules struct{ node }
+type LTMPolicyRule struct{ node }
 
-// KindLTMPolicyRules is the kind of [LTMPolicyRules], for a load.
-const KindLTMPolicyRules = "ltm/policy/rules"
+// KindLTMPolicyRule is the kind of [LTMPolicyRule], for a load.
+const KindLTMPolicyRule = "ltm/policy/rules"
 
 // Kind returns ltm/policy/rules.
-func (LTMPolicyRules) Kind() string { return KindLTMPolicyRules }
+func (LTMPolicyRule) Kind() string { return KindLTMPolicyRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMPolicyRules) Ref() Ref[LTMPolicyRules] { return Ref[LTMPolicyRules]{o.NativeKey()} }
+func (o LTMPolicyRule) Ref() Ref[LTMPolicyRule] { return Ref[LTMPolicyRule]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMPolicyRules) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMPolicyRule) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o LTMPolicyRules) Description() (string, error) { return text(o.node, "description") }
+func (o LTMPolicyRule) Description() (string, error) { return text(o.node, "description") }
 
 // Ordinal returns ordinal. ordinal.
-func (o LTMPolicyRules) Ordinal() (int64, error) { return integer(o.node, "ordinal") }
+func (o LTMPolicyRule) Ordinal() (int64, error) { return integer(o.node, "ordinal") }
 
 // Actions returns actions. actions.
-func (o LTMPolicyRules) Actions() (string, error) { return text(o.node, "actions") }
+func (o LTMPolicyRule) Actions() (string, error) { return text(o.node, "actions") }
 
 // Conditions returns conditions. conditions.
-func (o LTMPolicyRules) Conditions() (string, error) { return text(o.node, "conditions") }
+func (o LTMPolicyRule) Conditions() (string, error) { return text(o.node, "conditions") }
 
-// LTMPolicyRulesActions is an object of the kind ltm/policy/rules/actions.
+// LTMPolicyRuleAction is an object of the kind ltm/policy/rules/actions.
 //
 // ltm/policy/rules/actions.
 //
 // Kind ltm/policy/rules/actions. Access: read.
-type LTMPolicyRulesActions struct{ node }
+type LTMPolicyRuleAction struct{ node }
 
-// KindLTMPolicyRulesActions is the kind of [LTMPolicyRulesActions], for a load.
-const KindLTMPolicyRulesActions = "ltm/policy/rules/actions"
+// KindLTMPolicyRuleAction is the kind of [LTMPolicyRuleAction], for a load.
+const KindLTMPolicyRuleAction = "ltm/policy/rules/actions"
 
 // Kind returns ltm/policy/rules/actions.
-func (LTMPolicyRulesActions) Kind() string { return KindLTMPolicyRulesActions }
+func (LTMPolicyRuleAction) Kind() string { return KindLTMPolicyRuleAction }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMPolicyRulesActions) Ref() Ref[LTMPolicyRulesActions] {
-	return Ref[LTMPolicyRulesActions]{o.NativeKey()}
+func (o LTMPolicyRuleAction) Ref() Ref[LTMPolicyRuleAction] {
+	return Ref[LTMPolicyRuleAction]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o LTMPolicyRulesActions) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMPolicyRuleAction) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Application returns application. application.
-func (o LTMPolicyRulesActions) Application() (string, error) { return text(o.node, "application") }
+func (o LTMPolicyRuleAction) Application() (string, error) { return text(o.node, "application") }
 
 // ASM returns asm. asm.
-func (o LTMPolicyRulesActions) ASM() (bool, error) { return flag(o.node, "asm") }
+func (o LTMPolicyRuleAction) ASM() (bool, error) { return flag(o.node, "asm") }
 
 // Avr returns avr. avr.
-func (o LTMPolicyRulesActions) Avr() (bool, error) { return flag(o.node, "avr") }
+func (o LTMPolicyRuleAction) Avr() (bool, error) { return flag(o.node, "avr") }
 
 // Cache returns cache. cache.
-func (o LTMPolicyRulesActions) Cache() (bool, error) { return flag(o.node, "cache") }
+func (o LTMPolicyRuleAction) Cache() (bool, error) { return flag(o.node, "cache") }
 
 // Carp returns carp. carp.
-func (o LTMPolicyRulesActions) Carp() (bool, error) { return flag(o.node, "carp") }
+func (o LTMPolicyRuleAction) Carp() (bool, error) { return flag(o.node, "carp") }
 
 // Category returns category. category.
-func (o LTMPolicyRulesActions) Category() (string, error) { return text(o.node, "category") }
+func (o LTMPolicyRuleAction) Category() (string, error) { return text(o.node, "category") }
 
 // Ce returns ce. ce.
-func (o LTMPolicyRulesActions) Ce() (bool, error) { return flag(o.node, "ce") }
+func (o LTMPolicyRuleAction) Ce() (bool, error) { return flag(o.node, "ce") }
 
 // Classification returns classification. classification.
-func (o LTMPolicyRulesActions) Classification() (bool, error) { return flag(o.node, "classification") }
+func (o LTMPolicyRuleAction) Classification() (bool, error) { return flag(o.node, "classification") }
 
 // ClassificationDetected returns classification-detected. classification-detected. Default: request.
-func (o LTMPolicyRulesActions) ClassificationDetected() (bool, error) {
+func (o LTMPolicyRuleAction) ClassificationDetected() (bool, error) {
 	return flag(o.node, "classification-detected")
 }
 
 // Classify returns classify. classify.
-func (o LTMPolicyRulesActions) Classify() (bool, error) { return flag(o.node, "classify") }
+func (o LTMPolicyRuleAction) Classify() (bool, error) { return flag(o.node, "classify") }
 
 // ClonePool returns clone-pool. clone-pool.
-func (o LTMPolicyRulesActions) ClonePool() (string, error) { return text(o.node, "clone-pool") }
+func (o LTMPolicyRuleAction) ClonePool() (string, error) { return text(o.node, "clone-pool") }
 
 // Code returns code. code.
-func (o LTMPolicyRulesActions) Code() (int64, error) { return integer(o.node, "code") }
+func (o LTMPolicyRuleAction) Code() (int64, error) { return integer(o.node, "code") }
 
 // Compress returns compress. compress.
-func (o LTMPolicyRulesActions) Compress() (bool, error) { return flag(o.node, "compress") }
+func (o LTMPolicyRuleAction) Compress() (bool, error) { return flag(o.node, "compress") }
 
 // Content returns content. content.
-func (o LTMPolicyRulesActions) Content() (string, error) { return text(o.node, "content") }
+func (o LTMPolicyRuleAction) Content() (string, error) { return text(o.node, "content") }
 
 // CookieHash returns cookie-hash. cookie-hash.
-func (o LTMPolicyRulesActions) CookieHash() (bool, error) { return flag(o.node, "cookie-hash") }
+func (o LTMPolicyRuleAction) CookieHash() (bool, error) { return flag(o.node, "cookie-hash") }
 
 // CookieInsert returns cookie-insert. cookie-insert.
-func (o LTMPolicyRulesActions) CookieInsert() (bool, error) { return flag(o.node, "cookie-insert") }
+func (o LTMPolicyRuleAction) CookieInsert() (bool, error) { return flag(o.node, "cookie-insert") }
 
 // CookiePassive returns cookie-passive. cookie-passive.
-func (o LTMPolicyRulesActions) CookiePassive() (bool, error) { return flag(o.node, "cookie-passive") }
+func (o LTMPolicyRuleAction) CookiePassive() (bool, error) { return flag(o.node, "cookie-passive") }
 
 // CookieRewrite returns cookie-rewrite. cookie-rewrite.
-func (o LTMPolicyRulesActions) CookieRewrite() (bool, error) { return flag(o.node, "cookie-rewrite") }
+func (o LTMPolicyRuleAction) CookieRewrite() (bool, error) { return flag(o.node, "cookie-rewrite") }
 
 // Decompress returns decompress. decompress.
-func (o LTMPolicyRulesActions) Decompress() (bool, error) { return flag(o.node, "decompress") }
+func (o LTMPolicyRuleAction) Decompress() (bool, error) { return flag(o.node, "decompress") }
 
 // Defer returns defer. defer.
-func (o LTMPolicyRulesActions) Defer() (bool, error) { return flag(o.node, "defer") }
+func (o LTMPolicyRuleAction) Defer() (bool, error) { return flag(o.node, "defer") }
 
 // DestinationAddress returns destination-address. destination-address.
-func (o LTMPolicyRulesActions) DestinationAddress() (bool, error) {
+func (o LTMPolicyRuleAction) DestinationAddress() (bool, error) {
 	return flag(o.node, "destination-address")
 }
 
 // Disable returns disable. disable.
-func (o LTMPolicyRulesActions) Disable() (bool, error) { return flag(o.node, "disable") }
+func (o LTMPolicyRuleAction) Disable() (bool, error) { return flag(o.node, "disable") }
 
 // Domain returns domain. domain.
-func (o LTMPolicyRulesActions) Domain() (string, error) { return text(o.node, "domain") }
+func (o LTMPolicyRuleAction) Domain() (string, error) { return text(o.node, "domain") }
 
 // Drop returns drop. drop.
-func (o LTMPolicyRulesActions) Drop() (bool, error) { return flag(o.node, "drop") }
+func (o LTMPolicyRuleAction) Drop() (bool, error) { return flag(o.node, "drop") }
 
 // Enable returns enable. enable.
-func (o LTMPolicyRulesActions) Enable() (bool, error) { return flag(o.node, "enable") }
+func (o LTMPolicyRuleAction) Enable() (bool, error) { return flag(o.node, "enable") }
 
 // Expiry returns expiry. expiry.
-func (o LTMPolicyRulesActions) Expiry() (string, error) { return text(o.node, "expiry") }
+func (o LTMPolicyRuleAction) Expiry() (string, error) { return text(o.node, "expiry") }
 
 // ExpirySecs returns expiry-secs. expiry-secs.
-func (o LTMPolicyRulesActions) ExpirySecs() (int64, error) { return integer(o.node, "expiry-secs") }
+func (o LTMPolicyRuleAction) ExpirySecs() (int64, error) { return integer(o.node, "expiry-secs") }
 
 // Expression returns expression. expression.
-func (o LTMPolicyRulesActions) Expression() (string, error) { return text(o.node, "expression") }
+func (o LTMPolicyRuleAction) Expression() (string, error) { return text(o.node, "expression") }
 
 // Extension returns extension. extension.
-func (o LTMPolicyRulesActions) Extension() (string, error) { return text(o.node, "extension") }
+func (o LTMPolicyRuleAction) Extension() (string, error) { return text(o.node, "extension") }
 
 // Facility returns facility. facility.
-func (o LTMPolicyRulesActions) Facility() (string, error) { return text(o.node, "facility") }
+func (o LTMPolicyRuleAction) Facility() (string, error) { return text(o.node, "facility") }
 
 // Forward returns forward. forward.
-func (o LTMPolicyRulesActions) Forward() (bool, error) { return flag(o.node, "forward") }
+func (o LTMPolicyRuleAction) Forward() (bool, error) { return flag(o.node, "forward") }
 
 // FromProfile returns from-profile. from-profile.
-func (o LTMPolicyRulesActions) FromProfile() (string, error) { return text(o.node, "from-profile") }
+func (o LTMPolicyRuleAction) FromProfile() (string, error) { return text(o.node, "from-profile") }
 
 // Hash returns hash. hash.
-func (o LTMPolicyRulesActions) Hash() (bool, error) { return flag(o.node, "hash") }
+func (o LTMPolicyRuleAction) Hash() (bool, error) { return flag(o.node, "hash") }
 
 // Host returns host. host.
-func (o LTMPolicyRulesActions) Host() (string, error) { return text(o.node, "host") }
+func (o LTMPolicyRuleAction) Host() (string, error) { return text(o.node, "host") }
 
 // HTTP returns http. http.
-func (o LTMPolicyRulesActions) HTTP() (bool, error) { return flag(o.node, "http") }
+func (o LTMPolicyRuleAction) HTTP() (bool, error) { return flag(o.node, "http") }
 
 // HTTPBasicAuth returns http-basic-auth. http-basic-auth.
-func (o LTMPolicyRulesActions) HTTPBasicAuth() (bool, error) { return flag(o.node, "http-basic-auth") }
+func (o LTMPolicyRuleAction) HTTPBasicAuth() (bool, error) { return flag(o.node, "http-basic-auth") }
 
 // HTTPCookie returns http-cookie. http-cookie.
-func (o LTMPolicyRulesActions) HTTPCookie() (bool, error) { return flag(o.node, "http-cookie") }
+func (o LTMPolicyRuleAction) HTTPCookie() (bool, error) { return flag(o.node, "http-cookie") }
 
 // HTTPHeader returns http-header. http-header.
-func (o LTMPolicyRulesActions) HTTPHeader() (bool, error) { return flag(o.node, "http-header") }
+func (o LTMPolicyRuleAction) HTTPHeader() (bool, error) { return flag(o.node, "http-header") }
 
 // HTTPHost returns http-host. http-host.
-func (o LTMPolicyRulesActions) HTTPHost() (bool, error) { return flag(o.node, "http-host") }
+func (o LTMPolicyRuleAction) HTTPHost() (bool, error) { return flag(o.node, "http-host") }
 
 // HTTPReferer returns http-referer. http-referer.
-func (o LTMPolicyRulesActions) HTTPReferer() (bool, error) { return flag(o.node, "http-referer") }
+func (o LTMPolicyRuleAction) HTTPReferer() (bool, error) { return flag(o.node, "http-referer") }
 
 // HTTPReply returns http-reply. http-reply.
-func (o LTMPolicyRulesActions) HTTPReply() (bool, error) { return flag(o.node, "http-reply") }
+func (o LTMPolicyRuleAction) HTTPReply() (bool, error) { return flag(o.node, "http-reply") }
 
 // HTTPSetCookie returns http-set-cookie. http-set-cookie.
-func (o LTMPolicyRulesActions) HTTPSetCookie() (bool, error) { return flag(o.node, "http-set-cookie") }
+func (o LTMPolicyRuleAction) HTTPSetCookie() (bool, error) { return flag(o.node, "http-set-cookie") }
 
 // HTTPURI returns http-uri. http-uri.
-func (o LTMPolicyRulesActions) HTTPURI() (bool, error) { return flag(o.node, "http-uri") }
+func (o LTMPolicyRuleAction) HTTPURI() (bool, error) { return flag(o.node, "http-uri") }
 
 // Ifile returns ifile. ifile.
-func (o LTMPolicyRulesActions) Ifile() (string, error) { return text(o.node, "ifile") }
+func (o LTMPolicyRuleAction) Ifile() (string, error) { return text(o.node, "ifile") }
 
 // Insert returns insert. insert.
-func (o LTMPolicyRulesActions) Insert() (bool, error) { return flag(o.node, "insert") }
+func (o LTMPolicyRuleAction) Insert() (bool, error) { return flag(o.node, "insert") }
 
 // InternalVirtual returns internal-virtual. internal-virtual.
-func (o LTMPolicyRulesActions) InternalVirtual() (string, error) {
+func (o LTMPolicyRuleAction) InternalVirtual() (string, error) {
 	return text(o.node, "internal-virtual")
 }
 
 // IPAddress returns ip-address. ip-address.
-func (o LTMPolicyRulesActions) IPAddress() (string, error) { return text(o.node, "ip-address") }
+func (o LTMPolicyRuleAction) IPAddress() (string, error) { return text(o.node, "ip-address") }
 
 // Key returns key. key.
-func (o LTMPolicyRulesActions) Key() (string, error) { return text(o.node, "key") }
+func (o LTMPolicyRuleAction) Key() (string, error) { return text(o.node, "key") }
 
 // L7dos returns l7dos. l7dos.
-func (o LTMPolicyRulesActions) L7dos() (bool, error) { return flag(o.node, "l7dos") }
+func (o LTMPolicyRuleAction) L7dos() (bool, error) { return flag(o.node, "l7dos") }
 
 // Length returns length. length.
-func (o LTMPolicyRulesActions) Length() (int64, error) { return integer(o.node, "length") }
+func (o LTMPolicyRuleAction) Length() (int64, error) { return integer(o.node, "length") }
 
 // Location returns location. location.
-func (o LTMPolicyRulesActions) Location() (string, error) { return text(o.node, "location") }
+func (o LTMPolicyRuleAction) Location() (string, error) { return text(o.node, "location") }
 
 // Log returns log. log.
-func (o LTMPolicyRulesActions) Log() (bool, error) { return flag(o.node, "log") }
+func (o LTMPolicyRuleAction) Log() (bool, error) { return flag(o.node, "log") }
 
 // LTMPolicy returns ltm-policy. ltm-policy.
-func (o LTMPolicyRulesActions) LTMPolicy() (bool, error) { return flag(o.node, "ltm-policy") }
+func (o LTMPolicyRuleAction) LTMPolicy() (bool, error) { return flag(o.node, "ltm-policy") }
 
 // Member returns member. member.
-func (o LTMPolicyRulesActions) Member() (string, error) { return text(o.node, "member") }
+func (o LTMPolicyRuleAction) Member() (string, error) { return text(o.node, "member") }
 
 // Message returns message. message.
-func (o LTMPolicyRulesActions) Message() (string, error) { return text(o.node, "message") }
+func (o LTMPolicyRuleAction) Message() (string, error) { return text(o.node, "message") }
 
 // TmName returns tm-name. tm-name.
-func (o LTMPolicyRulesActions) TmName() (string, error) { return text(o.node, "tm-name") }
+func (o LTMPolicyRuleAction) TmName() (string, error) { return text(o.node, "tm-name") }
 
 // Netmask returns netmask. netmask.
-func (o LTMPolicyRulesActions) Netmask() (string, error) { return text(o.node, "netmask") }
+func (o LTMPolicyRuleAction) Netmask() (string, error) { return text(o.node, "netmask") }
 
 // Nexthop returns nexthop. nexthop.
-func (o LTMPolicyRulesActions) Nexthop() (string, error) { return text(o.node, "nexthop") }
+func (o LTMPolicyRuleAction) Nexthop() (string, error) { return text(o.node, "nexthop") }
 
 // Node returns node. node.
-func (o LTMPolicyRulesActions) Node() (string, error) { return text(o.node, "node") }
+func (o LTMPolicyRuleAction) Node() (string, error) { return text(o.node, "node") }
 
 // Offset returns offset. offset.
-func (o LTMPolicyRulesActions) Offset() (int64, error) { return integer(o.node, "offset") }
+func (o LTMPolicyRuleAction) Offset() (int64, error) { return integer(o.node, "offset") }
 
 // Path returns path. path.
-func (o LTMPolicyRulesActions) Path() (string, error) { return text(o.node, "path") }
+func (o LTMPolicyRuleAction) Path() (string, error) { return text(o.node, "path") }
 
 // PEM returns pem. pem.
-func (o LTMPolicyRulesActions) PEM() (bool, error) { return flag(o.node, "pem") }
+func (o LTMPolicyRuleAction) PEM() (bool, error) { return flag(o.node, "pem") }
 
 // Persist returns persist. persist.
-func (o LTMPolicyRulesActions) Persist() (bool, error) { return flag(o.node, "persist") }
+func (o LTMPolicyRuleAction) Persist() (bool, error) { return flag(o.node, "persist") }
 
 // Pin returns pin. pin.
-func (o LTMPolicyRulesActions) Pin() (bool, error) { return flag(o.node, "pin") }
+func (o LTMPolicyRuleAction) Pin() (bool, error) { return flag(o.node, "pin") }
 
 // Policy returns policy. policy.
-func (o LTMPolicyRulesActions) Policy() (string, error) { return text(o.node, "policy") }
+func (o LTMPolicyRuleAction) Policy() (string, error) { return text(o.node, "policy") }
 
 // Pool returns pool. pool.
-func (o LTMPolicyRulesActions) Pool() (string, error) { return text(o.node, "pool") }
+func (o LTMPolicyRuleAction) Pool() (string, error) { return text(o.node, "pool") }
 
 // Port returns port. port.
-func (o LTMPolicyRulesActions) Port() (int64, error) { return integer(o.node, "port") }
+func (o LTMPolicyRuleAction) Port() (int64, error) { return integer(o.node, "port") }
 
 // Priority returns priority. priority.
-func (o LTMPolicyRulesActions) Priority() (string, error) { return text(o.node, "priority") }
+func (o LTMPolicyRuleAction) Priority() (string, error) { return text(o.node, "priority") }
 
 // Profile returns profile. profile.
-func (o LTMPolicyRulesActions) Profile() (string, error) { return text(o.node, "profile") }
+func (o LTMPolicyRuleAction) Profile() (string, error) { return text(o.node, "profile") }
 
 // Protocol returns protocol. protocol.
-func (o LTMPolicyRulesActions) Protocol() (string, error) { return text(o.node, "protocol") }
+func (o LTMPolicyRuleAction) Protocol() (string, error) { return text(o.node, "protocol") }
 
 // QueryString returns query-string. query-string.
-func (o LTMPolicyRulesActions) QueryString() (string, error) { return text(o.node, "query-string") }
+func (o LTMPolicyRuleAction) QueryString() (string, error) { return text(o.node, "query-string") }
 
 // Rateclass returns rateclass. rateclass.
-func (o LTMPolicyRulesActions) Rateclass() (string, error) { return text(o.node, "rateclass") }
+func (o LTMPolicyRuleAction) Rateclass() (string, error) { return text(o.node, "rateclass") }
 
 // Redirect returns redirect. redirect.
-func (o LTMPolicyRulesActions) Redirect() (bool, error) { return flag(o.node, "redirect") }
+func (o LTMPolicyRuleAction) Redirect() (bool, error) { return flag(o.node, "redirect") }
 
 // Reject returns reject. reject.
-func (o LTMPolicyRulesActions) Reject() (bool, error) { return flag(o.node, "reject") }
+func (o LTMPolicyRuleAction) Reject() (bool, error) { return flag(o.node, "reject") }
 
 // Remove returns remove. remove.
-func (o LTMPolicyRulesActions) Remove() (bool, error) { return flag(o.node, "remove") }
+func (o LTMPolicyRuleAction) Remove() (bool, error) { return flag(o.node, "remove") }
 
 // Replace returns replace. replace.
-func (o LTMPolicyRulesActions) Replace() (bool, error) { return flag(o.node, "replace") }
+func (o LTMPolicyRuleAction) Replace() (bool, error) { return flag(o.node, "replace") }
 
 // Request returns request. request. Default: request.
-func (o LTMPolicyRulesActions) Request() (bool, error) { return flag(o.node, "request") }
+func (o LTMPolicyRuleAction) Request() (bool, error) { return flag(o.node, "request") }
 
 // RequestAdapt returns request-adapt. request-adapt.
-func (o LTMPolicyRulesActions) RequestAdapt() (bool, error) { return flag(o.node, "request-adapt") }
+func (o LTMPolicyRuleAction) RequestAdapt() (bool, error) { return flag(o.node, "request-adapt") }
 
 // Reset returns reset. reset.
-func (o LTMPolicyRulesActions) Reset() (bool, error) { return flag(o.node, "reset") }
+func (o LTMPolicyRuleAction) Reset() (bool, error) { return flag(o.node, "reset") }
 
 // Response returns response. response. Default: request.
-func (o LTMPolicyRulesActions) Response() (bool, error) { return flag(o.node, "response") }
+func (o LTMPolicyRuleAction) Response() (bool, error) { return flag(o.node, "response") }
 
 // ResponseAdapt returns response-adapt. response-adapt.
-func (o LTMPolicyRulesActions) ResponseAdapt() (bool, error) { return flag(o.node, "response-adapt") }
+func (o LTMPolicyRuleAction) ResponseAdapt() (bool, error) { return flag(o.node, "response-adapt") }
 
 // Scheme returns scheme. scheme.
-func (o LTMPolicyRulesActions) Scheme() (string, error) { return text(o.node, "scheme") }
+func (o LTMPolicyRuleAction) Scheme() (string, error) { return text(o.node, "scheme") }
 
 // Script returns script. script.
-func (o LTMPolicyRulesActions) Script() (string, error) { return text(o.node, "script") }
+func (o LTMPolicyRuleAction) Script() (string, error) { return text(o.node, "script") }
 
 // Select returns select. select.
-func (o LTMPolicyRulesActions) Select() (bool, error) { return flag(o.node, "select") }
+func (o LTMPolicyRuleAction) Select() (bool, error) { return flag(o.node, "select") }
 
 // ServerSSL returns server-ssl. server-ssl.
-func (o LTMPolicyRulesActions) ServerSSL() (bool, error) { return flag(o.node, "server-ssl") }
+func (o LTMPolicyRuleAction) ServerSSL() (bool, error) { return flag(o.node, "server-ssl") }
 
 // SetVariable returns set-variable. set-variable.
-func (o LTMPolicyRulesActions) SetVariable() (bool, error) { return flag(o.node, "set-variable") }
+func (o LTMPolicyRuleAction) SetVariable() (bool, error) { return flag(o.node, "set-variable") }
 
-// Snat returns snat. snat.
-func (o LTMPolicyRulesActions) Snat() (string, error) { return text(o.node, "snat") }
+// SNAT returns snat. snat.
+func (o LTMPolicyRuleAction) SNAT() (string, error) { return text(o.node, "snat") }
 
 // Snatpool returns snatpool. snatpool.
-func (o LTMPolicyRulesActions) Snatpool() (string, error) { return text(o.node, "snatpool") }
+func (o LTMPolicyRuleAction) Snatpool() (string, error) { return text(o.node, "snatpool") }
 
 // SourceAddress returns source-address. source-address.
-func (o LTMPolicyRulesActions) SourceAddress() (bool, error) { return flag(o.node, "source-address") }
+func (o LTMPolicyRuleAction) SourceAddress() (bool, error) { return flag(o.node, "source-address") }
 
 // SSLClientHello returns ssl-client-hello. ssl-client-hello. Default: request.
-func (o LTMPolicyRulesActions) SSLClientHello() (bool, error) {
-	return flag(o.node, "ssl-client-hello")
-}
+func (o LTMPolicyRuleAction) SSLClientHello() (bool, error) { return flag(o.node, "ssl-client-hello") }
 
 // SSLServerHandshake returns ssl-server-handshake. ssl-server-handshake. Default: request.
-func (o LTMPolicyRulesActions) SSLServerHandshake() (bool, error) {
+func (o LTMPolicyRuleAction) SSLServerHandshake() (bool, error) {
 	return flag(o.node, "ssl-server-handshake")
 }
 
 // SSLServerHello returns ssl-server-hello. ssl-server-hello. Default: request.
-func (o LTMPolicyRulesActions) SSLServerHello() (bool, error) {
-	return flag(o.node, "ssl-server-hello")
-}
+func (o LTMPolicyRuleAction) SSLServerHello() (bool, error) { return flag(o.node, "ssl-server-hello") }
 
 // SSLSessionID returns ssl-session-id. ssl-session-id.
-func (o LTMPolicyRulesActions) SSLSessionID() (bool, error) { return flag(o.node, "ssl-session-id") }
+func (o LTMPolicyRuleAction) SSLSessionID() (bool, error) { return flag(o.node, "ssl-session-id") }
 
 // Status returns status. status.
-func (o LTMPolicyRulesActions) Status() (int64, error) { return integer(o.node, "status") }
+func (o LTMPolicyRuleAction) Status() (int64, error) { return integer(o.node, "status") }
 
 // Tcl returns tcl. tcl.
-func (o LTMPolicyRulesActions) Tcl() (bool, error) { return flag(o.node, "tcl") }
+func (o LTMPolicyRuleAction) Tcl() (bool, error) { return flag(o.node, "tcl") }
 
 // TCPNagle returns tcp-nagle. tcp-nagle.
-func (o LTMPolicyRulesActions) TCPNagle() (bool, error) { return flag(o.node, "tcp-nagle") }
+func (o LTMPolicyRuleAction) TCPNagle() (bool, error) { return flag(o.node, "tcp-nagle") }
 
 // Text returns text. text.
-func (o LTMPolicyRulesActions) Text() (string, error) { return text(o.node, "text") }
+func (o LTMPolicyRuleAction) Text() (string, error) { return text(o.node, "text") }
 
 // Timeout returns timeout. timeout.
-func (o LTMPolicyRulesActions) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o LTMPolicyRuleAction) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Uie returns uie. uie.
-func (o LTMPolicyRulesActions) Uie() (bool, error) { return flag(o.node, "uie") }
+func (o LTMPolicyRuleAction) Uie() (bool, error) { return flag(o.node, "uie") }
 
 // Universal returns universal. universal.
-func (o LTMPolicyRulesActions) Universal() (bool, error) { return flag(o.node, "universal") }
+func (o LTMPolicyRuleAction) Universal() (bool, error) { return flag(o.node, "universal") }
 
 // Value returns value. value.
-func (o LTMPolicyRulesActions) Value() (string, error) { return text(o.node, "value") }
+func (o LTMPolicyRuleAction) Value() (string, error) { return text(o.node, "value") }
 
 // Virtual returns virtual. virtual.
-func (o LTMPolicyRulesActions) Virtual() (string, error) { return text(o.node, "virtual") }
+func (o LTMPolicyRuleAction) Virtual() (string, error) { return text(o.node, "virtual") }
 
 // VLAN returns vlan. vlan.
-func (o LTMPolicyRulesActions) VLAN() (string, error) { return text(o.node, "vlan") }
+func (o LTMPolicyRuleAction) VLAN() (string, error) { return text(o.node, "vlan") }
 
 // VLANID returns vlan-id. vlan-id.
-func (o LTMPolicyRulesActions) VLANID() (int64, error) { return integer(o.node, "vlan-id") }
+func (o LTMPolicyRuleAction) VLANID() (int64, error) { return integer(o.node, "vlan-id") }
 
 // Wam returns wam. wam.
-func (o LTMPolicyRulesActions) Wam() (bool, error) { return flag(o.node, "wam") }
+func (o LTMPolicyRuleAction) Wam() (bool, error) { return flag(o.node, "wam") }
 
 // Websocket returns websocket. websocket.
-func (o LTMPolicyRulesActions) Websocket() (bool, error) { return flag(o.node, "websocket") }
+func (o LTMPolicyRuleAction) Websocket() (bool, error) { return flag(o.node, "websocket") }
 
 // Write returns write. write.
-func (o LTMPolicyRulesActions) Write() (bool, error) { return flag(o.node, "write") }
+func (o LTMPolicyRuleAction) Write() (bool, error) { return flag(o.node, "write") }
 
 // WsRequest returns ws-request. ws-request. Default: request.
-func (o LTMPolicyRulesActions) WsRequest() (bool, error) { return flag(o.node, "ws-request") }
+func (o LTMPolicyRuleAction) WsRequest() (bool, error) { return flag(o.node, "ws-request") }
 
 // WsResponse returns ws-response. ws-response. Default: request.
-func (o LTMPolicyRulesActions) WsResponse() (bool, error) { return flag(o.node, "ws-response") }
+func (o LTMPolicyRuleAction) WsResponse() (bool, error) { return flag(o.node, "ws-response") }
 
-// LTMPolicyRulesConditions is an object of the kind ltm/policy/rules/conditions.
+// LTMPolicyRuleCondition is an object of the kind ltm/policy/rules/conditions.
 //
 // ltm/policy/rules/conditions.
 //
 // Kind ltm/policy/rules/conditions. Access: read.
-type LTMPolicyRulesConditions struct{ node }
+type LTMPolicyRuleCondition struct{ node }
 
-// KindLTMPolicyRulesConditions is the kind of [LTMPolicyRulesConditions], for a load.
-const KindLTMPolicyRulesConditions = "ltm/policy/rules/conditions"
+// KindLTMPolicyRuleCondition is the kind of [LTMPolicyRuleCondition], for a load.
+const KindLTMPolicyRuleCondition = "ltm/policy/rules/conditions"
 
 // Kind returns ltm/policy/rules/conditions.
-func (LTMPolicyRulesConditions) Kind() string { return KindLTMPolicyRulesConditions }
+func (LTMPolicyRuleCondition) Kind() string { return KindLTMPolicyRuleCondition }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMPolicyRulesConditions) Ref() Ref[LTMPolicyRulesConditions] {
-	return Ref[LTMPolicyRulesConditions]{o.NativeKey()}
+func (o LTMPolicyRuleCondition) Ref() Ref[LTMPolicyRuleCondition] {
+	return Ref[LTMPolicyRuleCondition]{o.NativeKey()}
 }
 
 // Address returns address. address. Default: all.
-func (o LTMPolicyRulesConditions) Address() (bool, error) { return flag(o.node, "address") }
+func (o LTMPolicyRuleCondition) Address() (bool, error) { return flag(o.node, "address") }
 
 // All returns all. all. Default: all.
-func (o LTMPolicyRulesConditions) All() (bool, error) { return flag(o.node, "all") }
+func (o LTMPolicyRuleCondition) All() (bool, error) { return flag(o.node, "all") }
 
 // Alpn returns alpn. alpn. Default: all.
-func (o LTMPolicyRulesConditions) Alpn() (bool, error) { return flag(o.node, "alpn") }
+func (o LTMPolicyRuleCondition) Alpn() (bool, error) { return flag(o.node, "alpn") }
 
 // AppService returns app-service. app-service.
-func (o LTMPolicyRulesConditions) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMPolicyRuleCondition) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Application returns application. application. Default: all.
-func (o LTMPolicyRulesConditions) Application() (bool, error) { return flag(o.node, "application") }
+func (o LTMPolicyRuleCondition) Application() (bool, error) { return flag(o.node, "application") }
 
 // ApplicationID returns application-id. application-id. Default: all.
-func (o LTMPolicyRulesConditions) ApplicationID() (bool, error) {
-	return flag(o.node, "application-id")
-}
+func (o LTMPolicyRuleCondition) ApplicationID() (bool, error) { return flag(o.node, "application-id") }
 
 // ApplicationRisk returns application-risk. application-risk. Default: all.
-func (o LTMPolicyRulesConditions) ApplicationRisk() (bool, error) {
+func (o LTMPolicyRuleCondition) ApplicationRisk() (bool, error) {
 	return flag(o.node, "application-risk")
 }
 
 // BrowserType returns browser-type. browser-type. Default: all.
-func (o LTMPolicyRulesConditions) BrowserType() (bool, error) { return flag(o.node, "browser-type") }
+func (o LTMPolicyRuleCondition) BrowserType() (bool, error) { return flag(o.node, "browser-type") }
 
 // BrowserVersion returns browser-version. browser-version. Default: all.
-func (o LTMPolicyRulesConditions) BrowserVersion() (bool, error) {
+func (o LTMPolicyRuleCondition) BrowserVersion() (bool, error) {
 	return flag(o.node, "browser-version")
 }
 
 // CaseInsensitive returns case-insensitive. case-insensitive.
-func (o LTMPolicyRulesConditions) CaseInsensitive() (bool, error) {
+func (o LTMPolicyRuleCondition) CaseInsensitive() (bool, error) {
 	return flag(o.node, "case-insensitive")
 }
 
 // CaseSensitive returns case-sensitive. case-sensitive.
-func (o LTMPolicyRulesConditions) CaseSensitive() (bool, error) {
-	return flag(o.node, "case-sensitive")
-}
+func (o LTMPolicyRuleCondition) CaseSensitive() (bool, error) { return flag(o.node, "case-sensitive") }
 
 // Category returns category. category. Default: all.
-func (o LTMPolicyRulesConditions) Category() (bool, error) { return flag(o.node, "category") }
+func (o LTMPolicyRuleCondition) Category() (bool, error) { return flag(o.node, "category") }
 
 // CategoryID returns category-id. category-id. Default: all.
-func (o LTMPolicyRulesConditions) CategoryID() (bool, error) { return flag(o.node, "category-id") }
+func (o LTMPolicyRuleCondition) CategoryID() (bool, error) { return flag(o.node, "category-id") }
 
 // Cipher returns cipher. cipher. Default: all.
-func (o LTMPolicyRulesConditions) Cipher() (bool, error) { return flag(o.node, "cipher") }
+func (o LTMPolicyRuleCondition) Cipher() (bool, error) { return flag(o.node, "cipher") }
 
 // CipherBits returns cipher-bits. cipher-bits. Default: all.
-func (o LTMPolicyRulesConditions) CipherBits() (bool, error) { return flag(o.node, "cipher-bits") }
+func (o LTMPolicyRuleCondition) CipherBits() (bool, error) { return flag(o.node, "cipher-bits") }
 
 // Classification returns classification. classification.
-func (o LTMPolicyRulesConditions) Classification() (bool, error) {
-	return flag(o.node, "classification")
-}
+func (o LTMPolicyRuleCondition) Classification() (bool, error) { return flag(o.node, "classification") }
 
 // ClassificationDetected returns classification-detected. classification-detected. Default: request.
-func (o LTMPolicyRulesConditions) ClassificationDetected() (bool, error) {
+func (o LTMPolicyRuleCondition) ClassificationDetected() (bool, error) {
 	return flag(o.node, "classification-detected")
 }
 
 // ClientSSL returns client-ssl. client-ssl.
-func (o LTMPolicyRulesConditions) ClientSSL() (bool, error) { return flag(o.node, "client-ssl") }
+func (o LTMPolicyRuleCondition) ClientSSL() (bool, error) { return flag(o.node, "client-ssl") }
 
 // Code returns code. code. Default: all.
-func (o LTMPolicyRulesConditions) Code() (bool, error) { return flag(o.node, "code") }
+func (o LTMPolicyRuleCondition) Code() (bool, error) { return flag(o.node, "code") }
 
 // CommonName returns common-name. common-name. Default: all.
-func (o LTMPolicyRulesConditions) CommonName() (bool, error) { return flag(o.node, "common-name") }
+func (o LTMPolicyRuleCondition) CommonName() (bool, error) { return flag(o.node, "common-name") }
 
 // Contains returns contains. contains. Default: equals.
-func (o LTMPolicyRulesConditions) Contains() (bool, error) { return flag(o.node, "contains") }
+func (o LTMPolicyRuleCondition) Contains() (bool, error) { return flag(o.node, "contains") }
 
 // Continent returns continent. continent. Default: all.
-func (o LTMPolicyRulesConditions) Continent() (bool, error) { return flag(o.node, "continent") }
+func (o LTMPolicyRuleCondition) Continent() (bool, error) { return flag(o.node, "continent") }
 
 // CountryCode returns country-code. country-code. Default: all.
-func (o LTMPolicyRulesConditions) CountryCode() (bool, error) { return flag(o.node, "country-code") }
+func (o LTMPolicyRuleCondition) CountryCode() (bool, error) { return flag(o.node, "country-code") }
 
 // CountryName returns country-name. country-name. Default: all.
-func (o LTMPolicyRulesConditions) CountryName() (bool, error) { return flag(o.node, "country-name") }
+func (o LTMPolicyRuleCondition) CountryName() (bool, error) { return flag(o.node, "country-name") }
 
 // CPUUsage returns cpu-usage. cpu-usage.
-func (o LTMPolicyRulesConditions) CPUUsage() (bool, error) { return flag(o.node, "cpu-usage") }
+func (o LTMPolicyRuleCondition) CPUUsage() (bool, error) { return flag(o.node, "cpu-usage") }
 
 // Datagroup returns datagroup. datagroup.
-func (o LTMPolicyRulesConditions) Datagroup() (string, error) { return text(o.node, "datagroup") }
+func (o LTMPolicyRuleCondition) Datagroup() (string, error) { return text(o.node, "datagroup") }
 
 // DeviceMake returns device-make. device-make. Default: all.
-func (o LTMPolicyRulesConditions) DeviceMake() (bool, error) { return flag(o.node, "device-make") }
+func (o LTMPolicyRuleCondition) DeviceMake() (bool, error) { return flag(o.node, "device-make") }
 
 // DeviceModel returns device-model. device-model. Default: all.
-func (o LTMPolicyRulesConditions) DeviceModel() (bool, error) { return flag(o.node, "device-model") }
+func (o LTMPolicyRuleCondition) DeviceModel() (bool, error) { return flag(o.node, "device-model") }
 
 // Domain returns domain. domain. Default: all.
-func (o LTMPolicyRulesConditions) Domain() (bool, error) { return flag(o.node, "domain") }
+func (o LTMPolicyRuleCondition) Domain() (bool, error) { return flag(o.node, "domain") }
 
 // EndsWith returns ends-with. ends-with. Default: equals.
-func (o LTMPolicyRulesConditions) EndsWith() (bool, error) { return flag(o.node, "ends-with") }
+func (o LTMPolicyRuleCondition) EndsWith() (bool, error) { return flag(o.node, "ends-with") }
 
 // Equals returns equals. equals. Default: equals.
-func (o LTMPolicyRulesConditions) Equals() (bool, error) { return flag(o.node, "equals") }
+func (o LTMPolicyRuleCondition) Equals() (bool, error) { return flag(o.node, "equals") }
 
 // Expiry returns expiry. expiry. Default: all.
-func (o LTMPolicyRulesConditions) Expiry() (bool, error) { return flag(o.node, "expiry") }
+func (o LTMPolicyRuleCondition) Expiry() (bool, error) { return flag(o.node, "expiry") }
 
 // Extension returns extension. extension. Default: all.
-func (o LTMPolicyRulesConditions) Extension() (bool, error) { return flag(o.node, "extension") }
+func (o LTMPolicyRuleCondition) Extension() (bool, error) { return flag(o.node, "extension") }
 
 // External returns external. external.
-func (o LTMPolicyRulesConditions) External() (bool, error) { return flag(o.node, "external") }
+func (o LTMPolicyRuleCondition) External() (bool, error) { return flag(o.node, "external") }
 
 // Geoip returns geoip. geoip.
-func (o LTMPolicyRulesConditions) Geoip() (bool, error) { return flag(o.node, "geoip") }
+func (o LTMPolicyRuleCondition) Geoip() (bool, error) { return flag(o.node, "geoip") }
 
 // Greater returns greater. greater. Default: equals.
-func (o LTMPolicyRulesConditions) Greater() (bool, error) { return flag(o.node, "greater") }
+func (o LTMPolicyRuleCondition) Greater() (bool, error) { return flag(o.node, "greater") }
 
 // GreaterOrEqual returns greater-or-equal. greater-or-equal. Default: equals.
-func (o LTMPolicyRulesConditions) GreaterOrEqual() (bool, error) {
+func (o LTMPolicyRuleCondition) GreaterOrEqual() (bool, error) {
 	return flag(o.node, "greater-or-equal")
 }
 
 // Host returns host. host. Default: all.
-func (o LTMPolicyRulesConditions) Host() (bool, error) { return flag(o.node, "host") }
+func (o LTMPolicyRuleCondition) Host() (bool, error) { return flag(o.node, "host") }
 
 // HTTPBasicAuth returns http-basic-auth. http-basic-auth.
-func (o LTMPolicyRulesConditions) HTTPBasicAuth() (bool, error) {
-	return flag(o.node, "http-basic-auth")
-}
+func (o LTMPolicyRuleCondition) HTTPBasicAuth() (bool, error) { return flag(o.node, "http-basic-auth") }
 
 // HTTPCookie returns http-cookie. http-cookie.
-func (o LTMPolicyRulesConditions) HTTPCookie() (bool, error) { return flag(o.node, "http-cookie") }
+func (o LTMPolicyRuleCondition) HTTPCookie() (bool, error) { return flag(o.node, "http-cookie") }
 
 // HTTPHeader returns http-header. http-header.
-func (o LTMPolicyRulesConditions) HTTPHeader() (bool, error) { return flag(o.node, "http-header") }
+func (o LTMPolicyRuleCondition) HTTPHeader() (bool, error) { return flag(o.node, "http-header") }
 
 // HTTPHost returns http-host. http-host.
-func (o LTMPolicyRulesConditions) HTTPHost() (bool, error) { return flag(o.node, "http-host") }
+func (o LTMPolicyRuleCondition) HTTPHost() (bool, error) { return flag(o.node, "http-host") }
 
 // HTTPMethod returns http-method. http-method.
-func (o LTMPolicyRulesConditions) HTTPMethod() (bool, error) { return flag(o.node, "http-method") }
+func (o LTMPolicyRuleCondition) HTTPMethod() (bool, error) { return flag(o.node, "http-method") }
 
 // HTTPReferer returns http-referer. http-referer.
-func (o LTMPolicyRulesConditions) HTTPReferer() (bool, error) { return flag(o.node, "http-referer") }
+func (o LTMPolicyRuleCondition) HTTPReferer() (bool, error) { return flag(o.node, "http-referer") }
 
 // HTTPSetCookie returns http-set-cookie. http-set-cookie.
-func (o LTMPolicyRulesConditions) HTTPSetCookie() (bool, error) {
-	return flag(o.node, "http-set-cookie")
-}
+func (o LTMPolicyRuleCondition) HTTPSetCookie() (bool, error) { return flag(o.node, "http-set-cookie") }
 
 // HTTPStatus returns http-status. http-status.
-func (o LTMPolicyRulesConditions) HTTPStatus() (bool, error) { return flag(o.node, "http-status") }
+func (o LTMPolicyRuleCondition) HTTPStatus() (bool, error) { return flag(o.node, "http-status") }
 
 // HTTPURI returns http-uri. http-uri.
-func (o LTMPolicyRulesConditions) HTTPURI() (bool, error) { return flag(o.node, "http-uri") }
+func (o LTMPolicyRuleCondition) HTTPURI() (bool, error) { return flag(o.node, "http-uri") }
 
 // HTTPUserAgent returns http-user-agent. http-user-agent.
-func (o LTMPolicyRulesConditions) HTTPUserAgent() (bool, error) {
-	return flag(o.node, "http-user-agent")
-}
+func (o LTMPolicyRuleCondition) HTTPUserAgent() (bool, error) { return flag(o.node, "http-user-agent") }
 
 // HTTPVersion returns http-version. http-version.
-func (o LTMPolicyRulesConditions) HTTPVersion() (bool, error) { return flag(o.node, "http-version") }
+func (o LTMPolicyRuleCondition) HTTPVersion() (bool, error) { return flag(o.node, "http-version") }
 
 // Index returns index. index.
-func (o LTMPolicyRulesConditions) Index() (int64, error) { return integer(o.node, "index") }
+func (o LTMPolicyRuleCondition) Index() (int64, error) { return integer(o.node, "index") }
 
 // Internal returns internal. internal.
-func (o LTMPolicyRulesConditions) Internal() (bool, error) { return flag(o.node, "internal") }
+func (o LTMPolicyRuleCondition) Internal() (bool, error) { return flag(o.node, "internal") }
 
 // Isp returns isp. isp. Default: all.
-func (o LTMPolicyRulesConditions) Isp() (bool, error) { return flag(o.node, "isp") }
+func (o LTMPolicyRuleCondition) Isp() (bool, error) { return flag(o.node, "isp") }
 
 // Key returns key. key. Default: all.
-func (o LTMPolicyRulesConditions) Key() (bool, error) { return flag(o.node, "key") }
+func (o LTMPolicyRuleCondition) Key() (bool, error) { return flag(o.node, "key") }
 
 // Last15secs returns last-15secs. last-15secs. Default: all.
-func (o LTMPolicyRulesConditions) Last15secs() (bool, error) { return flag(o.node, "last-15secs") }
+func (o LTMPolicyRuleCondition) Last15secs() (bool, error) { return flag(o.node, "last-15secs") }
 
 // Last1min returns last-1min. last-1min. Default: all.
-func (o LTMPolicyRulesConditions) Last1min() (bool, error) { return flag(o.node, "last-1min") }
+func (o LTMPolicyRuleCondition) Last1min() (bool, error) { return flag(o.node, "last-1min") }
 
 // Last5mins returns last-5mins. last-5mins. Default: all.
-func (o LTMPolicyRulesConditions) Last5mins() (bool, error) { return flag(o.node, "last-5mins") }
+func (o LTMPolicyRuleCondition) Last5mins() (bool, error) { return flag(o.node, "last-5mins") }
 
 // Less returns less. less. Default: equals.
-func (o LTMPolicyRulesConditions) Less() (bool, error) { return flag(o.node, "less") }
+func (o LTMPolicyRuleCondition) Less() (bool, error) { return flag(o.node, "less") }
 
 // LessOrEqual returns less-or-equal. less-or-equal. Default: equals.
-func (o LTMPolicyRulesConditions) LessOrEqual() (bool, error) { return flag(o.node, "less-or-equal") }
+func (o LTMPolicyRuleCondition) LessOrEqual() (bool, error) { return flag(o.node, "less-or-equal") }
 
 // Local returns local. local.
-func (o LTMPolicyRulesConditions) Local() (bool, error) { return flag(o.node, "local") }
+func (o LTMPolicyRuleCondition) Local() (bool, error) { return flag(o.node, "local") }
 
 // Major returns major. major. Default: all.
-func (o LTMPolicyRulesConditions) Major() (bool, error) { return flag(o.node, "major") }
+func (o LTMPolicyRuleCondition) Major() (bool, error) { return flag(o.node, "major") }
 
 // MatchesValue returns matches. matches. Default: equals.
-func (o LTMPolicyRulesConditions) MatchesValue() (bool, error) { return flag(o.node, "matches") }
+func (o LTMPolicyRuleCondition) MatchesValue() (bool, error) { return flag(o.node, "matches") }
 
 // Minor returns minor. minor. Default: all.
-func (o LTMPolicyRulesConditions) Minor() (bool, error) { return flag(o.node, "minor") }
+func (o LTMPolicyRuleCondition) Minor() (bool, error) { return flag(o.node, "minor") }
 
 // Missing returns missing. missing.
-func (o LTMPolicyRulesConditions) Missing() (bool, error) { return flag(o.node, "missing") }
+func (o LTMPolicyRuleCondition) Missing() (bool, error) { return flag(o.node, "missing") }
 
-// Mss returns mss. mss. Default: all.
-func (o LTMPolicyRulesConditions) Mss() (bool, error) { return flag(o.node, "mss") }
+// MSS returns mss. mss. Default: all.
+func (o LTMPolicyRuleCondition) MSS() (bool, error) { return flag(o.node, "mss") }
 
 // TmName returns tm-name. tm-name.
-func (o LTMPolicyRulesConditions) TmName() (string, error) { return text(o.node, "tm-name") }
+func (o LTMPolicyRuleCondition) TmName() (string, error) { return text(o.node, "tm-name") }
 
 // Normalized returns normalized. normalized.
-func (o LTMPolicyRulesConditions) Normalized() (bool, error) { return flag(o.node, "normalized") }
+func (o LTMPolicyRuleCondition) Normalized() (bool, error) { return flag(o.node, "normalized") }
 
 // Not returns not. not.
-func (o LTMPolicyRulesConditions) Not() (bool, error) { return flag(o.node, "not") }
+func (o LTMPolicyRuleCondition) Not() (bool, error) { return flag(o.node, "not") }
 
 // Npn returns npn. npn. Default: all.
-func (o LTMPolicyRulesConditions) Npn() (bool, error) { return flag(o.node, "npn") }
+func (o LTMPolicyRuleCondition) Npn() (bool, error) { return flag(o.node, "npn") }
 
 // Org returns org. org. Default: all.
-func (o LTMPolicyRulesConditions) Org() (bool, error) { return flag(o.node, "org") }
+func (o LTMPolicyRuleCondition) Org() (bool, error) { return flag(o.node, "org") }
 
 // Password returns password. password. Default: all.
-func (o LTMPolicyRulesConditions) Password() (bool, error) { return flag(o.node, "password") }
+func (o LTMPolicyRuleCondition) Password() (bool, error) { return flag(o.node, "password") }
 
 // Path returns path. path. Default: all.
-func (o LTMPolicyRulesConditions) Path() (bool, error) { return flag(o.node, "path") }
+func (o LTMPolicyRuleCondition) Path() (bool, error) { return flag(o.node, "path") }
 
 // PathSegment returns path-segment. path-segment. Default: all.
-func (o LTMPolicyRulesConditions) PathSegment() (bool, error) { return flag(o.node, "path-segment") }
+func (o LTMPolicyRuleCondition) PathSegment() (bool, error) { return flag(o.node, "path-segment") }
 
 // Port returns port. port. Default: all.
-func (o LTMPolicyRulesConditions) Port() (bool, error) { return flag(o.node, "port") }
+func (o LTMPolicyRuleCondition) Port() (bool, error) { return flag(o.node, "port") }
 
 // Present returns present. present.
-func (o LTMPolicyRulesConditions) Present() (bool, error) { return flag(o.node, "present") }
+func (o LTMPolicyRuleCondition) Present() (bool, error) { return flag(o.node, "present") }
 
 // Protocol returns protocol. protocol. Default: all.
-func (o LTMPolicyRulesConditions) Protocol() (bool, error) { return flag(o.node, "protocol") }
+func (o LTMPolicyRuleCondition) Protocol() (bool, error) { return flag(o.node, "protocol") }
 
 // QueryParameter returns query-parameter. query-parameter. Default: all.
-func (o LTMPolicyRulesConditions) QueryParameter() (bool, error) {
+func (o LTMPolicyRuleCondition) QueryParameter() (bool, error) {
 	return flag(o.node, "query-parameter")
 }
 
 // QueryString returns query-string. query-string. Default: all.
-func (o LTMPolicyRulesConditions) QueryString() (bool, error) { return flag(o.node, "query-string") }
+func (o LTMPolicyRuleCondition) QueryString() (bool, error) { return flag(o.node, "query-string") }
 
 // RegionCode returns region-code. region-code. Default: all.
-func (o LTMPolicyRulesConditions) RegionCode() (bool, error) { return flag(o.node, "region-code") }
+func (o LTMPolicyRuleCondition) RegionCode() (bool, error) { return flag(o.node, "region-code") }
 
 // RegionName returns region-name. region-name. Default: all.
-func (o LTMPolicyRulesConditions) RegionName() (bool, error) { return flag(o.node, "region-name") }
+func (o LTMPolicyRuleCondition) RegionName() (bool, error) { return flag(o.node, "region-name") }
 
 // Remote returns remote. remote.
-func (o LTMPolicyRulesConditions) Remote() (bool, error) { return flag(o.node, "remote") }
+func (o LTMPolicyRuleCondition) Remote() (bool, error) { return flag(o.node, "remote") }
 
 // Request returns request. request. Default: request.
-func (o LTMPolicyRulesConditions) Request() (bool, error) { return flag(o.node, "request") }
+func (o LTMPolicyRuleCondition) Request() (bool, error) { return flag(o.node, "request") }
 
 // Response returns response. response. Default: request.
-func (o LTMPolicyRulesConditions) Response() (bool, error) { return flag(o.node, "response") }
+func (o LTMPolicyRuleCondition) Response() (bool, error) { return flag(o.node, "response") }
 
 // RouteDomain returns route-domain. route-domain. Default: all.
-func (o LTMPolicyRulesConditions) RouteDomain() (bool, error) { return flag(o.node, "route-domain") }
+func (o LTMPolicyRuleCondition) RouteDomain() (bool, error) { return flag(o.node, "route-domain") }
 
-// Rtt returns rtt. rtt. Default: all.
-func (o LTMPolicyRulesConditions) Rtt() (bool, error) { return flag(o.node, "rtt") }
+// RTT returns rtt. rtt. Default: all.
+func (o LTMPolicyRuleCondition) RTT() (bool, error) { return flag(o.node, "rtt") }
 
 // Scheme returns scheme. scheme. Default: all.
-func (o LTMPolicyRulesConditions) Scheme() (bool, error) { return flag(o.node, "scheme") }
+func (o LTMPolicyRuleCondition) Scheme() (bool, error) { return flag(o.node, "scheme") }
 
 // ServerName returns server-name. server-name. Default: all.
-func (o LTMPolicyRulesConditions) ServerName() (bool, error) { return flag(o.node, "server-name") }
+func (o LTMPolicyRuleCondition) ServerName() (bool, error) { return flag(o.node, "server-name") }
 
 // SSLCert returns ssl-cert. ssl-cert.
-func (o LTMPolicyRulesConditions) SSLCert() (bool, error) { return flag(o.node, "ssl-cert") }
+func (o LTMPolicyRuleCondition) SSLCert() (bool, error) { return flag(o.node, "ssl-cert") }
 
 // SSLClientHello returns ssl-client-hello. ssl-client-hello. Default: request.
-func (o LTMPolicyRulesConditions) SSLClientHello() (bool, error) {
+func (o LTMPolicyRuleCondition) SSLClientHello() (bool, error) {
 	return flag(o.node, "ssl-client-hello")
 }
 
 // SSLExtension returns ssl-extension. ssl-extension.
-func (o LTMPolicyRulesConditions) SSLExtension() (bool, error) { return flag(o.node, "ssl-extension") }
+func (o LTMPolicyRuleCondition) SSLExtension() (bool, error) { return flag(o.node, "ssl-extension") }
 
 // SSLServerHandshake returns ssl-server-handshake. ssl-server-handshake. Default: request.
-func (o LTMPolicyRulesConditions) SSLServerHandshake() (bool, error) {
+func (o LTMPolicyRuleCondition) SSLServerHandshake() (bool, error) {
 	return flag(o.node, "ssl-server-handshake")
 }
 
 // SSLServerHello returns ssl-server-hello. ssl-server-hello. Default: request.
-func (o LTMPolicyRulesConditions) SSLServerHello() (bool, error) {
+func (o LTMPolicyRuleCondition) SSLServerHello() (bool, error) {
 	return flag(o.node, "ssl-server-hello")
 }
 
 // StartsWith returns starts-with. starts-with. Default: equals.
-func (o LTMPolicyRulesConditions) StartsWith() (bool, error) { return flag(o.node, "starts-with") }
+func (o LTMPolicyRuleCondition) StartsWith() (bool, error) { return flag(o.node, "starts-with") }
 
 // TCP returns tcp. tcp.
-func (o LTMPolicyRulesConditions) TCP() (bool, error) { return flag(o.node, "tcp") }
+func (o LTMPolicyRuleCondition) TCP() (bool, error) { return flag(o.node, "tcp") }
 
 // Text returns text. text. Default: all.
-func (o LTMPolicyRulesConditions) Text() (bool, error) { return flag(o.node, "text") }
+func (o LTMPolicyRuleCondition) Text() (bool, error) { return flag(o.node, "text") }
 
 // UnnamedQueryParameter returns unnamed-query-parameter. unnamed-query-parameter. Default: all.
-func (o LTMPolicyRulesConditions) UnnamedQueryParameter() (bool, error) {
+func (o LTMPolicyRuleCondition) UnnamedQueryParameter() (bool, error) {
 	return flag(o.node, "unnamed-query-parameter")
 }
 
 // URLCategory returns url-category. url-category. Default: all.
-func (o LTMPolicyRulesConditions) URLCategory() (bool, error) { return flag(o.node, "url-category") }
+func (o LTMPolicyRuleCondition) URLCategory() (bool, error) { return flag(o.node, "url-category") }
 
 // URLCategoryID returns url-category-id. url-category-id. Default: all.
-func (o LTMPolicyRulesConditions) URLCategoryID() (bool, error) {
-	return flag(o.node, "url-category-id")
-}
+func (o LTMPolicyRuleCondition) URLCategoryID() (bool, error) { return flag(o.node, "url-category-id") }
 
 // UserAgentToken returns user-agent-token. user-agent-token. Default: all.
-func (o LTMPolicyRulesConditions) UserAgentToken() (bool, error) {
+func (o LTMPolicyRuleCondition) UserAgentToken() (bool, error) {
 	return flag(o.node, "user-agent-token")
 }
 
 // Username returns username. username. Default: all.
-func (o LTMPolicyRulesConditions) Username() (bool, error) { return flag(o.node, "username") }
+func (o LTMPolicyRuleCondition) Username() (bool, error) { return flag(o.node, "username") }
 
 // Value returns value. value. Default: all.
-func (o LTMPolicyRulesConditions) Value() (bool, error) { return flag(o.node, "value") }
+func (o LTMPolicyRuleCondition) Value() (bool, error) { return flag(o.node, "value") }
 
 // Values returns values. values.
-func (o LTMPolicyRulesConditions) Values() (string, error) { return text(o.node, "values") }
+func (o LTMPolicyRuleCondition) Values() (string, error) { return text(o.node, "values") }
 
 // Version returns version. version. Default: all.
-func (o LTMPolicyRulesConditions) Version() (bool, error) { return flag(o.node, "version") }
+func (o LTMPolicyRuleCondition) Version() (bool, error) { return flag(o.node, "version") }
 
 // VLAN returns vlan. vlan. Default: all.
-func (o LTMPolicyRulesConditions) VLAN() (bool, error) { return flag(o.node, "vlan") }
+func (o LTMPolicyRuleCondition) VLAN() (bool, error) { return flag(o.node, "vlan") }
 
 // VLANID returns vlan-id. vlan-id. Default: all.
-func (o LTMPolicyRulesConditions) VLANID() (bool, error) { return flag(o.node, "vlan-id") }
+func (o LTMPolicyRuleCondition) VLANID() (bool, error) { return flag(o.node, "vlan-id") }
 
 // Websocket returns websocket. websocket.
-func (o LTMPolicyRulesConditions) Websocket() (bool, error) { return flag(o.node, "websocket") }
+func (o LTMPolicyRuleCondition) Websocket() (bool, error) { return flag(o.node, "websocket") }
 
 // WsRequest returns ws-request. ws-request. Default: request.
-func (o LTMPolicyRulesConditions) WsRequest() (bool, error) { return flag(o.node, "ws-request") }
+func (o LTMPolicyRuleCondition) WsRequest() (bool, error) { return flag(o.node, "ws-request") }
 
 // WsResponse returns ws-response. ws-response. Default: request.
-func (o LTMPolicyRulesConditions) WsResponse() (bool, error) { return flag(o.node, "ws-response") }
+func (o LTMPolicyRuleCondition) WsResponse() (bool, error) { return flag(o.node, "ws-response") }
 
 // LTMPoolMinUpMembersAction is a word of the method MinUpMembersAction of [LTMPool]. A device of a later version
 // can give another word.
@@ -8963,8 +8945,8 @@ func (LTMPool) Kind() string { return KindLTMPool }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMPool) Ref() Ref[LTMPool] { return Ref[LTMPool]{o.NativeKey()} }
 
-// AllowNat returns allow-nat. Allow NAT. Default: yes.
-func (o LTMPool) AllowNat() (bool, error) { return flag(o.node, "allow-nat") }
+// AllowNAT returns allow-nat. Allow NAT. Default: yes.
+func (o LTMPool) AllowNAT() (bool, error) { return flag(o.node, "allow-nat") }
 
 // Description returns description. Description.
 func (o LTMPool) Description() (string, error) { return text(o.node, "description") }
@@ -8975,8 +8957,8 @@ func (o LTMPool) LoadBalancingMode() (string, error) { return text(o.node, "load
 // MinActiveMembers returns min-active-members. Priority group activation. Default: 0.
 func (o LTMPool) MinActiveMembers() (int64, error) { return integer(o.node, "min-active-members") }
 
-// AllowSnat returns allow-snat. Allow SNAT. Default: yes.
-func (o LTMPool) AllowSnat() (bool, error) { return flag(o.node, "allow-snat") }
+// AllowSNAT returns allow-snat. Allow SNAT. Default: yes.
+func (o LTMPool) AllowSNAT() (bool, error) { return flag(o.node, "allow-snat") }
 
 // Monitor returns monitor. Health monitors.
 func (o LTMPool) Monitor() (MonitorRule, error) { return monitorRule(o.node, "monitor") }
@@ -8985,8 +8967,8 @@ func (o LTMPool) Monitor() (MonitorRule, error) { return monitorRule(o.node, "mo
 func (o LTMPool) AutoscaleGroupID() (string, error) { return text(o.node, "autoscale-group-id") }
 
 // Members returns the parts members. Members.
-func (o LTMPool) Members() (Parts[LTMPoolMembers], error) {
-	return partsOf[LTMPoolMembers](o.node, "members")
+func (o LTMPool) Members() (Parts[LTMPoolMember], error) {
+	return partsOf[LTMPoolMember](o.node, "members")
 }
 
 // GatewayFailsafeDeviceLink returns the link of [LTMPool.GatewayFailsafeDevice] with its state.
@@ -9061,8 +9043,8 @@ func (o LTMPool) TrafficAccelerationStatus() (string, error) {
 }
 
 // Profiles follows the links profiles. profiles.
-func (o LTMPool) Profiles() Links[NetTunnelsGre] {
-	return linksOf[NetTunnelsGre](o.node, "profiles", "")
+func (o LTMPool) Profiles() Links[NetTunnelsGRE] {
+	return linksOf[NetTunnelsGRE](o.node, "profiles", "")
 }
 
 // LTMPoolEdit changes one ltm/pool in a transaction. A Set method sets a field, and a
@@ -9075,14 +9057,14 @@ func EditLTMPool(tx Editor, target Named[LTMPool]) LTMPoolEdit {
 	return LTMPoolEdit{editOf(tx, target.Ref())}
 }
 
-// SetAllowNat sets allow-nat. Allow NAT. Default: yes.
-func (e LTMPoolEdit) SetAllowNat(value bool) LTMPoolEdit {
+// SetAllowNAT sets allow-nat. Allow NAT. Default: yes.
+func (e LTMPoolEdit) SetAllowNAT(value bool) LTMPoolEdit {
 	e.toggle("allow-nat", value, "yes", "no")
 	return e
 }
 
-// ClearAllowNat gives allow-nat its default.
-func (e LTMPoolEdit) ClearAllowNat() LTMPoolEdit {
+// ClearAllowNAT gives allow-nat its default.
+func (e LTMPoolEdit) ClearAllowNAT() LTMPoolEdit {
 	e.clear("allow-nat")
 	return e
 }
@@ -9123,14 +9105,14 @@ func (e LTMPoolEdit) ClearMinActiveMembers() LTMPoolEdit {
 	return e
 }
 
-// SetAllowSnat sets allow-snat. Allow SNAT. Default: yes.
-func (e LTMPoolEdit) SetAllowSnat(value bool) LTMPoolEdit {
+// SetAllowSNAT sets allow-snat. Allow SNAT. Default: yes.
+func (e LTMPoolEdit) SetAllowSNAT(value bool) LTMPoolEdit {
 	e.toggle("allow-snat", value, "yes", "no")
 	return e
 }
 
-// ClearAllowSnat gives allow-snat its default.
-func (e LTMPoolEdit) ClearAllowSnat() LTMPoolEdit {
+// ClearAllowSNAT gives allow-snat its default.
+func (e LTMPoolEdit) ClearAllowSNAT() LTMPoolEdit {
 	e.clear("allow-snat")
 	return e
 }
@@ -9160,8 +9142,8 @@ func (e LTMPoolEdit) ClearAutoscaleGroupID() LTMPoolEdit {
 }
 
 // Members returns the edit of the part of members with a name.
-func (e LTMPoolEdit) Members(name string) LTMPoolMembersEdit {
-	return LTMPoolMembersEdit{e.part("members", "ltm/pool/members", name)}
+func (e LTMPoolEdit) Members(name string) LTMPoolMemberEdit {
+	return LTMPoolMemberEdit{e.part("members", "ltm/pool/members", name)}
 }
 
 // RemoveMembers removes the part of members with a name, and leaves the others.
@@ -9387,7 +9369,7 @@ func (e LTMPoolEdit) ClearTrafficAccelerationStatus() LTMPoolEdit {
 }
 
 // SetProfiles sets profiles. profiles.
-func (e LTMPoolEdit) SetProfiles(targets ...Named[NetTunnelsGre]) LTMPoolEdit {
+func (e LTMPoolEdit) SetProfiles(targets ...Named[NetTunnelsGRE]) LTMPoolEdit {
 	linksTo(e.edit, "profiles", targets)
 	return e
 }
@@ -9398,303 +9380,303 @@ func (e LTMPoolEdit) ClearProfiles() LTMPoolEdit {
 	return e
 }
 
-// LTMPoolMembers is an object of the kind ltm/pool/members.
+// LTMPoolMember is an object of the kind ltm/pool/members.
 //
 // Pool member.
 //
 // Kind ltm/pool/members. Access: manage.
-type LTMPoolMembers struct{ node }
+type LTMPoolMember struct{ node }
 
-// KindLTMPoolMembers is the kind of [LTMPoolMembers], for a load.
-const KindLTMPoolMembers = "ltm/pool/members"
+// KindLTMPoolMember is the kind of [LTMPoolMember], for a load.
+const KindLTMPoolMember = "ltm/pool/members"
 
 // Kind returns ltm/pool/members.
-func (LTMPoolMembers) Kind() string { return KindLTMPoolMembers }
+func (LTMPoolMember) Kind() string { return KindLTMPoolMember }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMPoolMembers) Ref() Ref[LTMPoolMembers] { return Ref[LTMPoolMembers]{o.NativeKey()} }
+func (o LTMPoolMember) Ref() Ref[LTMPoolMember] { return Ref[LTMPoolMember]{o.NativeKey()} }
 
-// NodeLink returns the link of [LTMPoolMembers.Node] with its state.
-func (o LTMPoolMembers) NodeLink() Link[LTMNode] { return linkOf[LTMNode](o.node, "node") }
+// NodeLink returns the link of [LTMPoolMember.Node] with its state.
+func (o LTMPoolMember) NodeLink() Link[LTMNode] { return linkOf[LTMNode](o.node, "node") }
 
 // Node follows the link node. Node.
-func (o LTMPoolMembers) Node() (LTMNode, error) { return o.NodeLink().Get() }
+func (o LTMPoolMember) Node() (LTMNode, error) { return o.NodeLink().Get() }
 
 // Address returns address. Address. Only a replacement of the object changes it.
-func (o LTMPoolMembers) Address() (model.Address, error) { return address(o.node, "address") }
+func (o LTMPoolMember) Address() (model.Address, error) { return address(o.node, "address") }
 
 // ConnectionLimit returns connection-limit. Connection limit. Default: 0.
-func (o LTMPoolMembers) ConnectionLimit() (int64, error) { return integer(o.node, "connection-limit") }
+func (o LTMPoolMember) ConnectionLimit() (int64, error) { return integer(o.node, "connection-limit") }
 
 // Description returns description. Description.
-func (o LTMPoolMembers) Description() (string, error) { return text(o.node, "description") }
+func (o LTMPoolMember) Description() (string, error) { return text(o.node, "description") }
 
 // RateLimit returns rate-limit. Connection rate limit. Default: disabled.
-func (o LTMPoolMembers) RateLimit() (string, error) { return text(o.node, "rate-limit") }
+func (o LTMPoolMember) RateLimit() (string, error) { return text(o.node, "rate-limit") }
 
 // PriorityGroup returns priority-group. Priority group. Default: 0.
-func (o LTMPoolMembers) PriorityGroup() (int64, error) { return integer(o.node, "priority-group") }
+func (o LTMPoolMember) PriorityGroup() (int64, error) { return integer(o.node, "priority-group") }
 
 // Ratio returns ratio. Ratio. Default: 1.
-func (o LTMPoolMembers) Ratio() (int64, error) { return integer(o.node, "ratio") }
+func (o LTMPoolMember) Ratio() (int64, error) { return integer(o.node, "ratio") }
 
 // Monitor returns monitor. Health monitors. Default: default.
-func (o LTMPoolMembers) Monitor() (MonitorRule, error) { return monitorRule(o.node, "monitor") }
+func (o LTMPoolMember) Monitor() (MonitorRule, error) { return monitorRule(o.node, "monitor") }
 
 // Session returns session. Session. Default: user-enabled.
-func (o LTMPoolMembers) Session() (string, error) { return text(o.node, "session") }
+func (o LTMPoolMember) Session() (string, error) { return text(o.node, "session") }
 
 // AppService returns app-service. app-service.
-func (o LTMPoolMembers) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMPoolMember) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DynamicRatio returns dynamic-ratio. dynamic-ratio. Default: 1.
-func (o LTMPoolMembers) DynamicRatio() (int64, error) { return integer(o.node, "dynamic-ratio") }
+func (o LTMPoolMember) DynamicRatio() (int64, error) { return integer(o.node, "dynamic-ratio") }
 
 // Ephemeral returns ephemeral. ephemeral. Default: false. The device sets it.
-func (o LTMPoolMembers) Ephemeral() (string, error) { return text(o.node, "ephemeral") }
+func (o LTMPoolMember) Ephemeral() (string, error) { return text(o.node, "ephemeral") }
 
 // InheritProfile returns inherit-profile. inherit-profile. Default: enabled.
-func (o LTMPoolMembers) InheritProfile() (string, error) { return text(o.node, "inherit-profile") }
+func (o LTMPoolMember) InheritProfile() (string, error) { return text(o.node, "inherit-profile") }
 
 // Logging returns logging. logging. Default: disabled.
-func (o LTMPoolMembers) Logging() (string, error) { return text(o.node, "logging") }
+func (o LTMPoolMember) Logging() (string, error) { return text(o.node, "logging") }
 
 // State returns state. state.
-func (o LTMPoolMembers) State() (string, error) { return text(o.node, "state") }
+func (o LTMPoolMember) State() (string, error) { return text(o.node, "state") }
 
 // TrafficAccelerationStatus returns traffic-acceleration-status. traffic-acceleration-status. Default: none.
-func (o LTMPoolMembers) TrafficAccelerationStatus() (string, error) {
+func (o LTMPoolMember) TrafficAccelerationStatus() (string, error) {
 	return text(o.node, "traffic-acceleration-status")
 }
 
 // Profiles follows the links profiles. profiles.
-func (o LTMPoolMembers) Profiles() Links[NetTunnelsGre] {
-	return linksOf[NetTunnelsGre](o.node, "profiles", "")
+func (o LTMPoolMember) Profiles() Links[NetTunnelsGRE] {
+	return linksOf[NetTunnelsGRE](o.node, "profiles", "")
 }
 
 // Fqdn returns fqdn. fqdn. Default: none. Only a replacement of the object changes it.
-func (o LTMPoolMembers) Fqdn() (string, error) { return text(o.node, "fqdn") }
+func (o LTMPoolMember) Fqdn() (string, error) { return text(o.node, "fqdn") }
 
 // FqdnAutopopulate returns fqdn-autopopulate. fqdn-autopopulate. Default: disabled. Only a replacement of the object changes it.
-func (o LTMPoolMembers) FqdnAutopopulate() (bool, error) { return flag(o.node, "fqdn-autopopulate") }
+func (o LTMPoolMember) FqdnAutopopulate() (bool, error) { return flag(o.node, "fqdn-autopopulate") }
 
-// LTMPoolMembersEdit changes one ltm/pool/members in a transaction. A Set method sets a field, and a
+// LTMPoolMemberEdit changes one ltm/pool/members in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
-type LTMPoolMembersEdit struct{ edit }
+type LTMPoolMemberEdit struct{ edit }
 
 // SetNode sets node. Node.
-func (e LTMPoolMembersEdit) SetNode(target Named[LTMNode]) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetNode(target Named[LTMNode]) LTMPoolMemberEdit {
 	linkTo(e.edit, "node", target)
 	return e
 }
 
 // ClearNode gives node its default.
-func (e LTMPoolMembersEdit) ClearNode() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearNode() LTMPoolMemberEdit {
 	e.clear("node")
 	return e
 }
 
 // SetAddress sets address. Address. Only a replacement of the object changes it.
-func (e LTMPoolMembersEdit) SetAddress(value model.Address) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetAddress(value model.Address) LTMPoolMemberEdit {
 	e.set("address", native.Address(value.String()))
 	return e
 }
 
 // ClearAddress gives address its default.
-func (e LTMPoolMembersEdit) ClearAddress() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearAddress() LTMPoolMemberEdit {
 	e.clear("address")
 	return e
 }
 
 // SetConnectionLimit sets connection-limit. Connection limit. Default: 0.
-func (e LTMPoolMembersEdit) SetConnectionLimit(value int64) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetConnectionLimit(value int64) LTMPoolMemberEdit {
 	e.set("connection-limit", native.Integer(value))
 	return e
 }
 
 // ClearConnectionLimit gives connection-limit its default.
-func (e LTMPoolMembersEdit) ClearConnectionLimit() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearConnectionLimit() LTMPoolMemberEdit {
 	e.clear("connection-limit")
 	return e
 }
 
 // SetDescription sets description. Description.
-func (e LTMPoolMembersEdit) SetDescription(value string) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetDescription(value string) LTMPoolMemberEdit {
 	e.set("description", native.Text(value))
 	return e
 }
 
 // ClearDescription gives description its default.
-func (e LTMPoolMembersEdit) ClearDescription() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearDescription() LTMPoolMemberEdit {
 	e.clear("description")
 	return e
 }
 
 // SetRateLimit sets rate-limit. Connection rate limit. Default: disabled.
-func (e LTMPoolMembersEdit) SetRateLimit(value string) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetRateLimit(value string) LTMPoolMemberEdit {
 	e.set("rate-limit", native.Text(value))
 	return e
 }
 
 // ClearRateLimit gives rate-limit its default.
-func (e LTMPoolMembersEdit) ClearRateLimit() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearRateLimit() LTMPoolMemberEdit {
 	e.clear("rate-limit")
 	return e
 }
 
 // SetPriorityGroup sets priority-group. Priority group. Default: 0.
-func (e LTMPoolMembersEdit) SetPriorityGroup(value int64) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetPriorityGroup(value int64) LTMPoolMemberEdit {
 	e.set("priority-group", native.Integer(value))
 	return e
 }
 
 // ClearPriorityGroup gives priority-group its default.
-func (e LTMPoolMembersEdit) ClearPriorityGroup() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearPriorityGroup() LTMPoolMemberEdit {
 	e.clear("priority-group")
 	return e
 }
 
 // SetRatio sets ratio. Ratio. Default: 1.
-func (e LTMPoolMembersEdit) SetRatio(value int64) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetRatio(value int64) LTMPoolMemberEdit {
 	e.set("ratio", native.Integer(value))
 	return e
 }
 
 // ClearRatio gives ratio its default.
-func (e LTMPoolMembersEdit) ClearRatio() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearRatio() LTMPoolMemberEdit {
 	e.clear("ratio")
 	return e
 }
 
 // SetMonitor sets monitor. Health monitors. Default: default.
-func (e LTMPoolMembersEdit) SetMonitor(rule MonitorRule) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetMonitor(rule MonitorRule) LTMPoolMemberEdit {
 	e.set("monitor", native.Text(rule.String()))
 	return e
 }
 
 // ClearMonitor gives monitor its default.
-func (e LTMPoolMembersEdit) ClearMonitor() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearMonitor() LTMPoolMemberEdit {
 	e.clear("monitor")
 	return e
 }
 
 // SetSession sets session. Session. Default: user-enabled.
-func (e LTMPoolMembersEdit) SetSession(value string) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetSession(value string) LTMPoolMemberEdit {
 	e.set("session", native.Text(value))
 	return e
 }
 
 // ClearSession gives session its default.
-func (e LTMPoolMembersEdit) ClearSession() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearSession() LTMPoolMemberEdit {
 	e.clear("session")
 	return e
 }
 
 // SetAppService sets app-service. app-service.
-func (e LTMPoolMembersEdit) SetAppService(value string) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetAppService(value string) LTMPoolMemberEdit {
 	e.set("app-service", native.Text(value))
 	return e
 }
 
 // ClearAppService gives app-service its default.
-func (e LTMPoolMembersEdit) ClearAppService() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearAppService() LTMPoolMemberEdit {
 	e.clear("app-service")
 	return e
 }
 
 // SetDynamicRatio sets dynamic-ratio. dynamic-ratio. Default: 1.
-func (e LTMPoolMembersEdit) SetDynamicRatio(value int64) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetDynamicRatio(value int64) LTMPoolMemberEdit {
 	e.set("dynamic-ratio", native.Integer(value))
 	return e
 }
 
 // ClearDynamicRatio gives dynamic-ratio its default.
-func (e LTMPoolMembersEdit) ClearDynamicRatio() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearDynamicRatio() LTMPoolMemberEdit {
 	e.clear("dynamic-ratio")
 	return e
 }
 
 // SetInheritProfile sets inherit-profile. inherit-profile. Default: enabled.
-func (e LTMPoolMembersEdit) SetInheritProfile(value string) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetInheritProfile(value string) LTMPoolMemberEdit {
 	e.set("inherit-profile", native.Text(value))
 	return e
 }
 
 // ClearInheritProfile gives inherit-profile its default.
-func (e LTMPoolMembersEdit) ClearInheritProfile() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearInheritProfile() LTMPoolMemberEdit {
 	e.clear("inherit-profile")
 	return e
 }
 
 // SetLogging sets logging. logging. Default: disabled.
-func (e LTMPoolMembersEdit) SetLogging(value string) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetLogging(value string) LTMPoolMemberEdit {
 	e.set("logging", native.Text(value))
 	return e
 }
 
 // ClearLogging gives logging its default.
-func (e LTMPoolMembersEdit) ClearLogging() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearLogging() LTMPoolMemberEdit {
 	e.clear("logging")
 	return e
 }
 
 // SetState sets state. state.
-func (e LTMPoolMembersEdit) SetState(value string) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetState(value string) LTMPoolMemberEdit {
 	e.set("state", native.Text(value))
 	return e
 }
 
 // ClearState gives state its default.
-func (e LTMPoolMembersEdit) ClearState() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearState() LTMPoolMemberEdit {
 	e.clear("state")
 	return e
 }
 
 // SetTrafficAccelerationStatus sets traffic-acceleration-status. traffic-acceleration-status. Default: none.
-func (e LTMPoolMembersEdit) SetTrafficAccelerationStatus(value string) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetTrafficAccelerationStatus(value string) LTMPoolMemberEdit {
 	e.set("traffic-acceleration-status", native.Text(value))
 	return e
 }
 
 // ClearTrafficAccelerationStatus gives traffic-acceleration-status its default.
-func (e LTMPoolMembersEdit) ClearTrafficAccelerationStatus() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearTrafficAccelerationStatus() LTMPoolMemberEdit {
 	e.clear("traffic-acceleration-status")
 	return e
 }
 
 // SetProfiles sets profiles. profiles.
-func (e LTMPoolMembersEdit) SetProfiles(targets ...Named[NetTunnelsGre]) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetProfiles(targets ...Named[NetTunnelsGRE]) LTMPoolMemberEdit {
 	linksTo(e.edit, "profiles", targets)
 	return e
 }
 
 // ClearProfiles gives profiles its default.
-func (e LTMPoolMembersEdit) ClearProfiles() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearProfiles() LTMPoolMemberEdit {
 	e.clear("profiles")
 	return e
 }
 
 // SetFqdn sets fqdn. fqdn. Default: none. Only a replacement of the object changes it.
-func (e LTMPoolMembersEdit) SetFqdn(value string) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetFqdn(value string) LTMPoolMemberEdit {
 	e.set("fqdn", native.Text(value))
 	return e
 }
 
 // ClearFqdn gives fqdn its default.
-func (e LTMPoolMembersEdit) ClearFqdn() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearFqdn() LTMPoolMemberEdit {
 	e.clear("fqdn")
 	return e
 }
 
 // SetFqdnAutopopulate sets fqdn-autopopulate. fqdn-autopopulate. Default: disabled. Only a replacement of the object changes it.
-func (e LTMPoolMembersEdit) SetFqdnAutopopulate(value bool) LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) SetFqdnAutopopulate(value bool) LTMPoolMemberEdit {
 	e.toggle("fqdn-autopopulate", value, "enabled", "disabled")
 	return e
 }
 
 // ClearFqdnAutopopulate gives fqdn-autopopulate its default.
-func (e LTMPoolMembersEdit) ClearFqdnAutopopulate() LTMPoolMembersEdit {
+func (e LTMPoolMemberEdit) ClearFqdnAutopopulate() LTMPoolMemberEdit {
 	e.clear("fqdn-autopopulate")
 	return e
 }
@@ -9880,22 +9862,22 @@ func (o LTMProfileAnalytics) Alerts() (string, error) { return text(o.node, "ale
 // TrafficCapture returns traffic-capture. traffic-capture.
 func (o LTMProfileAnalytics) TrafficCapture() (string, error) { return text(o.node, "traffic-capture") }
 
-// LTMProfileAnalyticsAlerts is an object of the kind ltm/profile/analytics/alerts.
+// LTMProfileAnalyticsAlert is an object of the kind ltm/profile/analytics/alerts.
 //
 // ltm/profile/analytics/alerts.
 //
 // Kind ltm/profile/analytics/alerts. Access: refer.
-type LTMProfileAnalyticsAlerts struct{ node }
+type LTMProfileAnalyticsAlert struct{ node }
 
-// KindLTMProfileAnalyticsAlerts is the kind of [LTMProfileAnalyticsAlerts], for a load.
-const KindLTMProfileAnalyticsAlerts = "ltm/profile/analytics/alerts"
+// KindLTMProfileAnalyticsAlert is the kind of [LTMProfileAnalyticsAlert], for a load.
+const KindLTMProfileAnalyticsAlert = "ltm/profile/analytics/alerts"
 
 // Kind returns ltm/profile/analytics/alerts.
-func (LTMProfileAnalyticsAlerts) Kind() string { return KindLTMProfileAnalyticsAlerts }
+func (LTMProfileAnalyticsAlert) Kind() string { return KindLTMProfileAnalyticsAlert }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileAnalyticsAlerts) Ref() Ref[LTMProfileAnalyticsAlerts] {
-	return Ref[LTMProfileAnalyticsAlerts]{o.NativeKey()}
+func (o LTMProfileAnalyticsAlert) Ref() Ref[LTMProfileAnalyticsAlert] {
+	return Ref[LTMProfileAnalyticsAlert]{o.NativeKey()}
 }
 
 // LTMProfileAnalyticsTrafficCapture is an object of the kind ltm/profile/analytics/traffic-capture.
@@ -9944,11 +9926,11 @@ func (o LTMProfileCertificateAuthority) AuthenticateDepth() (int64, error) {
 	return integer(o.node, "authenticate-depth")
 }
 
-// CaFile returns ca-file. ca-file.
-func (o LTMProfileCertificateAuthority) CaFile() (string, error) { return text(o.node, "ca-file") }
+// CAFile returns ca-file. ca-file.
+func (o LTMProfileCertificateAuthority) CAFile() (string, error) { return text(o.node, "ca-file") }
 
-// CrlFile returns crl-file. crl-file.
-func (o LTMProfileCertificateAuthority) CrlFile() (string, error) { return text(o.node, "crl-file") }
+// CRLFile returns crl-file. crl-file.
+func (o LTMProfileCertificateAuthority) CRLFile() (string, error) { return text(o.node, "crl-file") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
 func (o LTMProfileCertificateAuthority) DefaultsFrom() (string, error) {
@@ -9970,8 +9952,8 @@ func (o LTMProfileCertificateAuthority) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
-// UpdateCrl returns update-crl. update-crl.
-func (o LTMProfileCertificateAuthority) UpdateCrl() (string, error) {
+// UpdateCRL returns update-crl. update-crl.
+func (o LTMProfileCertificateAuthority) UpdateCRL() (string, error) {
 	return text(o.node, "update-crl")
 }
 
@@ -10041,40 +10023,40 @@ func (o LTMProfileClassification) SMTPServer() (string, error) { return text(o.n
 // Urlcat returns urlcat. urlcat. Default: off.
 func (o LTMProfileClassification) Urlcat() (string, error) { return text(o.node, "urlcat") }
 
-// LTMProfileClientLdap is an object of the kind ltm/profile/client-ldap.
+// LTMProfileClientLDAP is an object of the kind ltm/profile/client-ldap.
 //
 // ltm/profile/client-ldap.
 //
 // Kind ltm/profile/client-ldap. Access: read.
-type LTMProfileClientLdap struct{ node }
+type LTMProfileClientLDAP struct{ node }
 
-// KindLTMProfileClientLdap is the kind of [LTMProfileClientLdap], for a load.
-const KindLTMProfileClientLdap = "ltm/profile/client-ldap"
+// KindLTMProfileClientLDAP is the kind of [LTMProfileClientLDAP], for a load.
+const KindLTMProfileClientLDAP = "ltm/profile/client-ldap"
 
 // Kind returns ltm/profile/client-ldap.
-func (LTMProfileClientLdap) Kind() string { return KindLTMProfileClientLdap }
+func (LTMProfileClientLDAP) Kind() string { return KindLTMProfileClientLDAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileClientLdap) Ref() Ref[LTMProfileClientLdap] {
-	return Ref[LTMProfileClientLdap]{o.NativeKey()}
+func (o LTMProfileClientLDAP) Ref() Ref[LTMProfileClientLDAP] {
+	return Ref[LTMProfileClientLDAP]{o.NativeKey()}
 }
 
 // ActivationMode returns activation-mode. activation-mode. Default: none.
-func (o LTMProfileClientLdap) ActivationMode() (string, error) {
+func (o LTMProfileClientLDAP) ActivationMode() (string, error) {
 	return text(o.node, "activation-mode")
 }
 
 // AppService returns app-service. app-service.
-func (o LTMProfileClientLdap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMProfileClientLDAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileClientLdap) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMProfileClientLDAP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMProfileClientLdap) Description() (string, error) { return text(o.node, "description") }
+func (o LTMProfileClientLDAP) Description() (string, error) { return text(o.node, "description") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMProfileClientLdap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMProfileClientLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // LTMProfileClientSSLAuthenticate is a word of the method Authenticate of [LTMProfileClientSSL]. A device of a later version
 // can give another word.
@@ -10225,8 +10207,8 @@ func (o LTMProfileClientSSL) AllowDynamicRecordSizing() (bool, error) {
 // Options returns options. Options.
 func (o LTMProfileClientSSL) Options() (string, error) { return text(o.node, "options") }
 
-// AllowExpiredCrl returns allow-expired-crl. Expired CRL allowed.
-func (o LTMProfileClientSSL) AllowExpiredCrl() (bool, error) {
+// AllowExpiredCRL returns allow-expired-crl. Expired CRL allowed.
+func (o LTMProfileClientSSL) AllowExpiredCRL() (bool, error) {
 	return flag(o.node, "allow-expired-crl")
 }
 
@@ -10258,13 +10240,13 @@ func (o LTMProfileClientSSL) C3dDropUnknownOCSPStatus() (string, error) {
 	return text(o.node, "c3d-drop-unknown-ocsp-status")
 }
 
-// CaFileLink returns the link of [LTMProfileClientSSL.CaFile] with its state.
-func (o LTMProfileClientSSL) CaFileLink() Link[SysFileSSLCert] {
+// CAFileLink returns the link of [LTMProfileClientSSL.CAFile] with its state.
+func (o LTMProfileClientSSL) CAFileLink() Link[SysFileSSLCert] {
 	return linkOf[SysFileSSLCert](o.node, "ca-file")
 }
 
-// CaFile follows the link ca-file. Trusted certificate authorities.
-func (o LTMProfileClientSSL) CaFile() (SysFileSSLCert, error) { return o.CaFileLink().Get() }
+// CAFile follows the link ca-file. Trusted certificate authorities.
+func (o LTMProfileClientSSL) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
 
 // CacheSize returns cache-size. Session cache size.
 func (o LTMProfileClientSSL) CacheSize() (int64, error) { return integer(o.node, "cache-size") }
@@ -10280,14 +10262,14 @@ func (o LTMProfileClientSSL) CertLookupByIpaddrPort() (bool, error) {
 	return flag(o.node, "cert-lookup-by-ipaddr-port")
 }
 
-// ClientCertCaLink returns the link of [LTMProfileClientSSL.ClientCertCa] with its state.
-func (o LTMProfileClientSSL) ClientCertCaLink() Link[SysFileSSLCert] {
+// ClientCertCALink returns the link of [LTMProfileClientSSL.ClientCertCA] with its state.
+func (o LTMProfileClientSSL) ClientCertCALink() Link[SysFileSSLCert] {
 	return linkOf[SysFileSSLCert](o.node, "client-cert-ca")
 }
 
-// ClientCertCa follows the link client-cert-ca. Advertised certificate authorities.
-func (o LTMProfileClientSSL) ClientCertCa() (SysFileSSLCert, error) {
-	return o.ClientCertCaLink().Get()
+// ClientCertCA follows the link client-cert-ca. Advertised certificate authorities.
+func (o LTMProfileClientSSL) ClientCertCA() (SysFileSSLCert, error) {
+	return o.ClientCertCALink().Get()
 }
 
 // Data0rtt returns data-0rtt. TLS 1.3 early data.
@@ -10306,8 +10288,8 @@ func (o LTMProfileClientSSL) HandshakeTimeout() (string, error) {
 	return text(o.node, "handshake-timeout")
 }
 
-// InheritCaCertkeychain returns inherit-ca-certkeychain. CA key chain comes from the parent. The device sets it.
-func (o LTMProfileClientSSL) InheritCaCertkeychain() (string, error) {
+// InheritCACertkeychain returns inherit-ca-certkeychain. CA key chain comes from the parent. The device sets it.
+func (o LTMProfileClientSSL) InheritCACertkeychain() (string, error) {
 	return text(o.node, "inherit-ca-certkeychain")
 }
 
@@ -10442,11 +10424,11 @@ func (o LTMProfileClientSSL) SessionTicketTimeout() (int64, error) {
 	return integer(o.node, "session-ticket-timeout")
 }
 
-// SniDefault returns sni-default. Default profile for SNI. Default: false.
-func (o LTMProfileClientSSL) SniDefault() (bool, error) { return flag(o.node, "sni-default") }
+// SNIDefault returns sni-default. Default profile for SNI. Default: false.
+func (o LTMProfileClientSSL) SNIDefault() (bool, error) { return flag(o.node, "sni-default") }
 
-// SniRequire returns sni-require. SNI is required. Default: false.
-func (o LTMProfileClientSSL) SniRequire() (bool, error) { return flag(o.node, "sni-require") }
+// SNIRequire returns sni-require. SNI is required. Default: false.
+func (o LTMProfileClientSSL) SNIRequire() (bool, error) { return flag(o.node, "sni-require") }
 
 // SSLC3d returns ssl-c3d. Client certificate constrained delegation.
 func (o LTMProfileClientSSL) SSLC3d() (string, error) { return text(o.node, "ssl-c3d") }
@@ -10486,8 +10468,8 @@ func (o LTMProfileClientSSL) CertExtensionIncludes() (string, error) {
 	return text(o.node, "cert-extension-includes")
 }
 
-// CrlFile returns crl-file. crl-file.
-func (o LTMProfileClientSSL) CrlFile() (string, error) { return text(o.node, "crl-file") }
+// CRLFile returns crl-file. crl-file.
+func (o LTMProfileClientSSL) CRLFile() (string, error) { return text(o.node, "crl-file") }
 
 // Description returns description. description.
 func (o LTMProfileClientSSL) Description() (string, error) { return text(o.node, "description") }
@@ -10518,14 +10500,14 @@ func (o LTMProfileClientSSL) TmPartition() (string, error) { return text(o.node,
 // Passphrase returns passphrase. passphrase.
 func (o LTMProfileClientSSL) Passphrase() (string, error) { return text(o.node, "passphrase") }
 
-// ProxyCaCert returns proxy-ca-cert. proxy-ca-cert.
-func (o LTMProfileClientSSL) ProxyCaCert() (string, error) { return text(o.node, "proxy-ca-cert") }
+// ProxyCACert returns proxy-ca-cert. proxy-ca-cert.
+func (o LTMProfileClientSSL) ProxyCACert() (string, error) { return text(o.node, "proxy-ca-cert") }
 
-// ProxyCaKey returns proxy-ca-key. proxy-ca-key.
-func (o LTMProfileClientSSL) ProxyCaKey() (string, error) { return text(o.node, "proxy-ca-key") }
+// ProxyCAKey returns proxy-ca-key. proxy-ca-key.
+func (o LTMProfileClientSSL) ProxyCAKey() (string, error) { return text(o.node, "proxy-ca-key") }
 
-// ProxyCaPassphrase returns proxy-ca-passphrase. proxy-ca-passphrase.
-func (o LTMProfileClientSSL) ProxyCaPassphrase() (string, error) {
+// ProxyCAPassphrase returns proxy-ca-passphrase. proxy-ca-passphrase.
+func (o LTMProfileClientSSL) ProxyCAPassphrase() (string, error) {
 	return text(o.node, "proxy-ca-passphrase")
 }
 
@@ -10650,14 +10632,14 @@ func (e LTMProfileClientSSLEdit) ClearOptions() LTMProfileClientSSLEdit {
 	return e
 }
 
-// SetAllowExpiredCrl sets allow-expired-crl. Expired CRL allowed.
-func (e LTMProfileClientSSLEdit) SetAllowExpiredCrl(value bool) LTMProfileClientSSLEdit {
+// SetAllowExpiredCRL sets allow-expired-crl. Expired CRL allowed.
+func (e LTMProfileClientSSLEdit) SetAllowExpiredCRL(value bool) LTMProfileClientSSLEdit {
 	e.toggle("allow-expired-crl", value, "enabled", "disabled")
 	return e
 }
 
-// ClearAllowExpiredCrl gives allow-expired-crl its default.
-func (e LTMProfileClientSSLEdit) ClearAllowExpiredCrl() LTMProfileClientSSLEdit {
+// ClearAllowExpiredCRL gives allow-expired-crl its default.
+func (e LTMProfileClientSSLEdit) ClearAllowExpiredCRL() LTMProfileClientSSLEdit {
 	e.clear("allow-expired-crl")
 	return e
 }
@@ -10734,14 +10716,14 @@ func (e LTMProfileClientSSLEdit) ClearC3dDropUnknownOCSPStatus() LTMProfileClien
 	return e
 }
 
-// SetCaFile sets ca-file. Trusted certificate authorities.
-func (e LTMProfileClientSSLEdit) SetCaFile(target Named[SysFileSSLCert]) LTMProfileClientSSLEdit {
+// SetCAFile sets ca-file. Trusted certificate authorities.
+func (e LTMProfileClientSSLEdit) SetCAFile(target Named[SysFileSSLCert]) LTMProfileClientSSLEdit {
 	linkTo(e.edit, "ca-file", target)
 	return e
 }
 
-// ClearCaFile gives ca-file its default.
-func (e LTMProfileClientSSLEdit) ClearCaFile() LTMProfileClientSSLEdit {
+// ClearCAFile gives ca-file its default.
+func (e LTMProfileClientSSLEdit) ClearCAFile() LTMProfileClientSSLEdit {
 	e.clear("ca-file")
 	return e
 }
@@ -10794,14 +10776,14 @@ func (e LTMProfileClientSSLEdit) ClearCertLookupByIpaddrPort() LTMProfileClientS
 	return e
 }
 
-// SetClientCertCa sets client-cert-ca. Advertised certificate authorities.
-func (e LTMProfileClientSSLEdit) SetClientCertCa(target Named[SysFileSSLCert]) LTMProfileClientSSLEdit {
+// SetClientCertCA sets client-cert-ca. Advertised certificate authorities.
+func (e LTMProfileClientSSLEdit) SetClientCertCA(target Named[SysFileSSLCert]) LTMProfileClientSSLEdit {
 	linkTo(e.edit, "client-cert-ca", target)
 	return e
 }
 
-// ClearClientCertCa gives client-cert-ca its default.
-func (e LTMProfileClientSSLEdit) ClearClientCertCa() LTMProfileClientSSLEdit {
+// ClearClientCertCA gives client-cert-ca its default.
+func (e LTMProfileClientSSLEdit) ClearClientCertCA() LTMProfileClientSSLEdit {
 	e.clear("client-cert-ca")
 	return e
 }
@@ -11178,26 +11160,26 @@ func (e LTMProfileClientSSLEdit) ClearSessionTicketTimeout() LTMProfileClientSSL
 	return e
 }
 
-// SetSniDefault sets sni-default. Default profile for SNI. Default: false.
-func (e LTMProfileClientSSLEdit) SetSniDefault(value bool) LTMProfileClientSSLEdit {
+// SetSNIDefault sets sni-default. Default profile for SNI. Default: false.
+func (e LTMProfileClientSSLEdit) SetSNIDefault(value bool) LTMProfileClientSSLEdit {
 	e.toggle("sni-default", value, "true", "false")
 	return e
 }
 
-// ClearSniDefault gives sni-default its default.
-func (e LTMProfileClientSSLEdit) ClearSniDefault() LTMProfileClientSSLEdit {
+// ClearSNIDefault gives sni-default its default.
+func (e LTMProfileClientSSLEdit) ClearSNIDefault() LTMProfileClientSSLEdit {
 	e.clear("sni-default")
 	return e
 }
 
-// SetSniRequire sets sni-require. SNI is required. Default: false.
-func (e LTMProfileClientSSLEdit) SetSniRequire(value bool) LTMProfileClientSSLEdit {
+// SetSNIRequire sets sni-require. SNI is required. Default: false.
+func (e LTMProfileClientSSLEdit) SetSNIRequire(value bool) LTMProfileClientSSLEdit {
 	e.toggle("sni-require", value, "true", "false")
 	return e
 }
 
-// ClearSniRequire gives sni-require its default.
-func (e LTMProfileClientSSLEdit) ClearSniRequire() LTMProfileClientSSLEdit {
+// ClearSNIRequire gives sni-require its default.
+func (e LTMProfileClientSSLEdit) ClearSNIRequire() LTMProfileClientSSLEdit {
 	e.clear("sni-require")
 	return e
 }
@@ -11322,14 +11304,14 @@ func (e LTMProfileClientSSLEdit) ClearCertExtensionIncludes() LTMProfileClientSS
 	return e
 }
 
-// SetCrlFile sets crl-file. crl-file.
-func (e LTMProfileClientSSLEdit) SetCrlFile(value string) LTMProfileClientSSLEdit {
+// SetCRLFile sets crl-file. crl-file.
+func (e LTMProfileClientSSLEdit) SetCRLFile(value string) LTMProfileClientSSLEdit {
 	e.set("crl-file", native.Text(value))
 	return e
 }
 
-// ClearCrlFile gives crl-file its default.
-func (e LTMProfileClientSSLEdit) ClearCrlFile() LTMProfileClientSSLEdit {
+// ClearCRLFile gives crl-file its default.
+func (e LTMProfileClientSSLEdit) ClearCRLFile() LTMProfileClientSSLEdit {
 	e.clear("crl-file")
 	return e
 }
@@ -11418,38 +11400,38 @@ func (e LTMProfileClientSSLEdit) ClearPassphrase() LTMProfileClientSSLEdit {
 	return e
 }
 
-// SetProxyCaCert sets proxy-ca-cert. proxy-ca-cert.
-func (e LTMProfileClientSSLEdit) SetProxyCaCert(value string) LTMProfileClientSSLEdit {
+// SetProxyCACert sets proxy-ca-cert. proxy-ca-cert.
+func (e LTMProfileClientSSLEdit) SetProxyCACert(value string) LTMProfileClientSSLEdit {
 	e.set("proxy-ca-cert", native.Text(value))
 	return e
 }
 
-// ClearProxyCaCert gives proxy-ca-cert its default.
-func (e LTMProfileClientSSLEdit) ClearProxyCaCert() LTMProfileClientSSLEdit {
+// ClearProxyCACert gives proxy-ca-cert its default.
+func (e LTMProfileClientSSLEdit) ClearProxyCACert() LTMProfileClientSSLEdit {
 	e.clear("proxy-ca-cert")
 	return e
 }
 
-// SetProxyCaKey sets proxy-ca-key. proxy-ca-key.
-func (e LTMProfileClientSSLEdit) SetProxyCaKey(value string) LTMProfileClientSSLEdit {
+// SetProxyCAKey sets proxy-ca-key. proxy-ca-key.
+func (e LTMProfileClientSSLEdit) SetProxyCAKey(value string) LTMProfileClientSSLEdit {
 	e.set("proxy-ca-key", native.Text(value))
 	return e
 }
 
-// ClearProxyCaKey gives proxy-ca-key its default.
-func (e LTMProfileClientSSLEdit) ClearProxyCaKey() LTMProfileClientSSLEdit {
+// ClearProxyCAKey gives proxy-ca-key its default.
+func (e LTMProfileClientSSLEdit) ClearProxyCAKey() LTMProfileClientSSLEdit {
 	e.clear("proxy-ca-key")
 	return e
 }
 
-// SetProxyCaPassphrase sets proxy-ca-passphrase. proxy-ca-passphrase.
-func (e LTMProfileClientSSLEdit) SetProxyCaPassphrase(token secret.SecretToken) LTMProfileClientSSLEdit {
+// SetProxyCAPassphrase sets proxy-ca-passphrase. proxy-ca-passphrase.
+func (e LTMProfileClientSSLEdit) SetProxyCAPassphrase(token secret.SecretToken) LTMProfileClientSSLEdit {
 	e.secret("proxy-ca-passphrase", token)
 	return e
 }
 
-// ClearProxyCaPassphrase gives proxy-ca-passphrase its default.
-func (e LTMProfileClientSSLEdit) ClearProxyCaPassphrase() LTMProfileClientSSLEdit {
+// ClearProxyCAPassphrase gives proxy-ca-passphrase its default.
+func (e LTMProfileClientSSLEdit) ClearProxyCAPassphrase() LTMProfileClientSSLEdit {
 	e.clear("proxy-ca-passphrase")
 	return e
 }
@@ -11874,8 +11856,8 @@ func (o LTMProfileDNS) EnableDNSFirewall() (string, error) {
 	return text(o.node, "enable-dns-firewall")
 }
 
-// EnableDnssec returns enable-dnssec. enable-dnssec. Default: yes.
-func (o LTMProfileDNS) EnableDnssec() (string, error) { return text(o.node, "enable-dnssec") }
+// EnableDNSSEC returns enable-dnssec. enable-dnssec. Default: yes.
+func (o LTMProfileDNS) EnableDNSSEC() (string, error) { return text(o.node, "enable-dnssec") }
 
 // EnableGTM returns enable-gtm. enable-gtm. Default: yes.
 func (o LTMProfileDNS) EnableGTM() (string, error) { return text(o.node, "enable-gtm") }
@@ -12085,8 +12067,8 @@ func (o LTMProfileFasthttp) ForceHTTP10Response() (string, error) {
 	return text(o.node, "force-http-10-response")
 }
 
-// HardwareSynCookie returns hardware-syn-cookie. hardware-syn-cookie. Default: disabled.
-func (o LTMProfileFasthttp) HardwareSynCookie() (string, error) {
+// HardwareSYNCookie returns hardware-syn-cookie. hardware-syn-cookie. Default: disabled.
+func (o LTMProfileFasthttp) HardwareSYNCookie() (string, error) {
 	return text(o.node, "hardware-syn-cookie")
 }
 
@@ -12115,8 +12097,8 @@ func (o LTMProfileFasthttp) MaxHeaderSize() (int64, error) { return integer(o.no
 // MaxRequests returns max-requests. max-requests. Default: 0.
 func (o LTMProfileFasthttp) MaxRequests() (int64, error) { return integer(o.node, "max-requests") }
 
-// MssOverride returns mss-override. mss-override. Default: 0.
-func (o LTMProfileFasthttp) MssOverride() (int64, error) { return integer(o.node, "mss-override") }
+// MSSOverride returns mss-override. mss-override. Default: 0.
+func (o LTMProfileFasthttp) MSSOverride() (int64, error) { return integer(o.node, "mss-override") }
 
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMProfileFasthttp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
@@ -12180,8 +12162,8 @@ func (o LTMProfileFastl4) ExplicitFlowMigration() (string, error) {
 	return text(o.node, "explicit-flow-migration")
 }
 
-// HardwareSynCookie returns hardware-syn-cookie. hardware-syn-cookie. Default: disabled.
-func (o LTMProfileFastl4) HardwareSynCookie() (string, error) {
+// HardwareSYNCookie returns hardware-syn-cookie. hardware-syn-cookie. Default: disabled.
+func (o LTMProfileFastl4) HardwareSYNCookie() (string, error) {
 	return text(o.node, "hardware-syn-cookie")
 }
 
@@ -12232,8 +12214,8 @@ func (o LTMProfileFastl4) LooseInitialization() (string, error) {
 	return text(o.node, "loose-initialization")
 }
 
-// MssOverride returns mss-override. mss-override. Default: 0.
-func (o LTMProfileFastl4) MssOverride() (int64, error) { return integer(o.node, "mss-override") }
+// MSSOverride returns mss-override. mss-override. Default: 0.
+func (o LTMProfileFastl4) MSSOverride() (int64, error) { return integer(o.node, "mss-override") }
 
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMProfileFastl4) TmPartition() (string, error) { return text(o.node, "tm-partition") }
@@ -12288,11 +12270,11 @@ func (o LTMProfileFastl4) ReceiveWindowSize() (int64, error) {
 // ResetOnTimeout returns reset-on-timeout. reset-on-timeout.
 func (o LTMProfileFastl4) ResetOnTimeout() (string, error) { return text(o.node, "reset-on-timeout") }
 
-// RttFromClient returns rtt-from-client. rtt-from-client. Default: disabled.
-func (o LTMProfileFastl4) RttFromClient() (string, error) { return text(o.node, "rtt-from-client") }
+// RTTFromClient returns rtt-from-client. rtt-from-client. Default: disabled.
+func (o LTMProfileFastl4) RTTFromClient() (string, error) { return text(o.node, "rtt-from-client") }
 
-// RttFromServer returns rtt-from-server. rtt-from-server. Default: disabled.
-func (o LTMProfileFastl4) RttFromServer() (string, error) { return text(o.node, "rtt-from-server") }
+// RTTFromServer returns rtt-from-server. rtt-from-server. Default: disabled.
+func (o LTMProfileFastl4) RTTFromServer() (string, error) { return text(o.node, "rtt-from-server") }
 
 // ServerSack returns server-sack. server-sack. Default: disabled.
 func (o LTMProfileFastl4) ServerSack() (string, error) { return text(o.node, "server-sack") }
@@ -12300,16 +12282,16 @@ func (o LTMProfileFastl4) ServerSack() (string, error) { return text(o.node, "se
 // ServerTimestamp returns server-timestamp. server-timestamp. Default: disabled.
 func (o LTMProfileFastl4) ServerTimestamp() (string, error) { return text(o.node, "server-timestamp") }
 
-// SoftwareSynCookie returns software-syn-cookie. software-syn-cookie. Default: disabled.
-func (o LTMProfileFastl4) SoftwareSynCookie() (string, error) {
+// SoftwareSYNCookie returns software-syn-cookie. software-syn-cookie. Default: disabled.
+func (o LTMProfileFastl4) SoftwareSYNCookie() (string, error) {
 	return text(o.node, "software-syn-cookie")
 }
 
-// SynCookieEnable returns syn-cookie-enable. syn-cookie-enable. Default: enabled.
-func (o LTMProfileFastl4) SynCookieEnable() (string, error) { return text(o.node, "syn-cookie-enable") }
+// SYNCookieEnable returns syn-cookie-enable. syn-cookie-enable. Default: enabled.
+func (o LTMProfileFastl4) SYNCookieEnable() (string, error) { return text(o.node, "syn-cookie-enable") }
 
-// SynCookieWhitelist returns syn-cookie-whitelist. syn-cookie-whitelist. Default: disabled.
-func (o LTMProfileFastl4) SynCookieWhitelist() (string, error) {
+// SYNCookieWhitelist returns syn-cookie-whitelist. syn-cookie-whitelist. Default: disabled.
+func (o LTMProfileFastl4) SYNCookieWhitelist() (string, error) {
 	return text(o.node, "syn-cookie-whitelist")
 }
 
@@ -12413,14 +12395,14 @@ func (e LTMProfileFastl4Edit) ClearExplicitFlowMigration() LTMProfileFastl4Edit 
 	return e
 }
 
-// SetHardwareSynCookie sets hardware-syn-cookie. hardware-syn-cookie. Default: disabled.
-func (e LTMProfileFastl4Edit) SetHardwareSynCookie(value string) LTMProfileFastl4Edit {
+// SetHardwareSYNCookie sets hardware-syn-cookie. hardware-syn-cookie. Default: disabled.
+func (e LTMProfileFastl4Edit) SetHardwareSYNCookie(value string) LTMProfileFastl4Edit {
 	e.set("hardware-syn-cookie", native.Text(value))
 	return e
 }
 
-// ClearHardwareSynCookie gives hardware-syn-cookie its default.
-func (e LTMProfileFastl4Edit) ClearHardwareSynCookie() LTMProfileFastl4Edit {
+// ClearHardwareSYNCookie gives hardware-syn-cookie its default.
+func (e LTMProfileFastl4Edit) ClearHardwareSYNCookie() LTMProfileFastl4Edit {
 	e.clear("hardware-syn-cookie")
 	return e
 }
@@ -12581,14 +12563,14 @@ func (e LTMProfileFastl4Edit) ClearLooseInitialization() LTMProfileFastl4Edit {
 	return e
 }
 
-// SetMssOverride sets mss-override. mss-override. Default: 0.
-func (e LTMProfileFastl4Edit) SetMssOverride(value int64) LTMProfileFastl4Edit {
+// SetMSSOverride sets mss-override. mss-override. Default: 0.
+func (e LTMProfileFastl4Edit) SetMSSOverride(value int64) LTMProfileFastl4Edit {
 	e.set("mss-override", native.Integer(value))
 	return e
 }
 
-// ClearMssOverride gives mss-override its default.
-func (e LTMProfileFastl4Edit) ClearMssOverride() LTMProfileFastl4Edit {
+// ClearMSSOverride gives mss-override its default.
+func (e LTMProfileFastl4Edit) ClearMSSOverride() LTMProfileFastl4Edit {
 	e.clear("mss-override")
 	return e
 }
@@ -12749,26 +12731,26 @@ func (e LTMProfileFastl4Edit) ClearResetOnTimeout() LTMProfileFastl4Edit {
 	return e
 }
 
-// SetRttFromClient sets rtt-from-client. rtt-from-client. Default: disabled.
-func (e LTMProfileFastl4Edit) SetRttFromClient(value string) LTMProfileFastl4Edit {
+// SetRTTFromClient sets rtt-from-client. rtt-from-client. Default: disabled.
+func (e LTMProfileFastl4Edit) SetRTTFromClient(value string) LTMProfileFastl4Edit {
 	e.set("rtt-from-client", native.Text(value))
 	return e
 }
 
-// ClearRttFromClient gives rtt-from-client its default.
-func (e LTMProfileFastl4Edit) ClearRttFromClient() LTMProfileFastl4Edit {
+// ClearRTTFromClient gives rtt-from-client its default.
+func (e LTMProfileFastl4Edit) ClearRTTFromClient() LTMProfileFastl4Edit {
 	e.clear("rtt-from-client")
 	return e
 }
 
-// SetRttFromServer sets rtt-from-server. rtt-from-server. Default: disabled.
-func (e LTMProfileFastl4Edit) SetRttFromServer(value string) LTMProfileFastl4Edit {
+// SetRTTFromServer sets rtt-from-server. rtt-from-server. Default: disabled.
+func (e LTMProfileFastl4Edit) SetRTTFromServer(value string) LTMProfileFastl4Edit {
 	e.set("rtt-from-server", native.Text(value))
 	return e
 }
 
-// ClearRttFromServer gives rtt-from-server its default.
-func (e LTMProfileFastl4Edit) ClearRttFromServer() LTMProfileFastl4Edit {
+// ClearRTTFromServer gives rtt-from-server its default.
+func (e LTMProfileFastl4Edit) ClearRTTFromServer() LTMProfileFastl4Edit {
 	e.clear("rtt-from-server")
 	return e
 }
@@ -12797,38 +12779,38 @@ func (e LTMProfileFastl4Edit) ClearServerTimestamp() LTMProfileFastl4Edit {
 	return e
 }
 
-// SetSoftwareSynCookie sets software-syn-cookie. software-syn-cookie. Default: disabled.
-func (e LTMProfileFastl4Edit) SetSoftwareSynCookie(value string) LTMProfileFastl4Edit {
+// SetSoftwareSYNCookie sets software-syn-cookie. software-syn-cookie. Default: disabled.
+func (e LTMProfileFastl4Edit) SetSoftwareSYNCookie(value string) LTMProfileFastl4Edit {
 	e.set("software-syn-cookie", native.Text(value))
 	return e
 }
 
-// ClearSoftwareSynCookie gives software-syn-cookie its default.
-func (e LTMProfileFastl4Edit) ClearSoftwareSynCookie() LTMProfileFastl4Edit {
+// ClearSoftwareSYNCookie gives software-syn-cookie its default.
+func (e LTMProfileFastl4Edit) ClearSoftwareSYNCookie() LTMProfileFastl4Edit {
 	e.clear("software-syn-cookie")
 	return e
 }
 
-// SetSynCookieEnable sets syn-cookie-enable. syn-cookie-enable. Default: enabled.
-func (e LTMProfileFastl4Edit) SetSynCookieEnable(value string) LTMProfileFastl4Edit {
+// SetSYNCookieEnable sets syn-cookie-enable. syn-cookie-enable. Default: enabled.
+func (e LTMProfileFastl4Edit) SetSYNCookieEnable(value string) LTMProfileFastl4Edit {
 	e.set("syn-cookie-enable", native.Text(value))
 	return e
 }
 
-// ClearSynCookieEnable gives syn-cookie-enable its default.
-func (e LTMProfileFastl4Edit) ClearSynCookieEnable() LTMProfileFastl4Edit {
+// ClearSYNCookieEnable gives syn-cookie-enable its default.
+func (e LTMProfileFastl4Edit) ClearSYNCookieEnable() LTMProfileFastl4Edit {
 	e.clear("syn-cookie-enable")
 	return e
 }
 
-// SetSynCookieWhitelist sets syn-cookie-whitelist. syn-cookie-whitelist. Default: disabled.
-func (e LTMProfileFastl4Edit) SetSynCookieWhitelist(value string) LTMProfileFastl4Edit {
+// SetSYNCookieWhitelist sets syn-cookie-whitelist. syn-cookie-whitelist. Default: disabled.
+func (e LTMProfileFastl4Edit) SetSYNCookieWhitelist(value string) LTMProfileFastl4Edit {
 	e.set("syn-cookie-whitelist", native.Text(value))
 	return e
 }
 
-// ClearSynCookieWhitelist gives syn-cookie-whitelist its default.
-func (e LTMProfileFastl4Edit) ClearSynCookieWhitelist() LTMProfileFastl4Edit {
+// ClearSYNCookieWhitelist gives syn-cookie-whitelist its default.
+func (e LTMProfileFastl4Edit) ClearSYNCookieWhitelist() LTMProfileFastl4Edit {
 	e.clear("syn-cookie-whitelist")
 	return e
 }
@@ -12987,59 +12969,59 @@ func (o LTMProfileFix) StatisticsSampleInterval() (int64, error) {
 	return integer(o.node, "statistics-sample-interval")
 }
 
-// LTMProfileFtp is an object of the kind ltm/profile/ftp.
+// LTMProfileFTP is an object of the kind ltm/profile/ftp.
 //
 // ltm/profile/ftp.
 //
 // Kind ltm/profile/ftp. Access: read.
-type LTMProfileFtp struct{ node }
+type LTMProfileFTP struct{ node }
 
-// KindLTMProfileFtp is the kind of [LTMProfileFtp], for a load.
-const KindLTMProfileFtp = "ltm/profile/ftp"
+// KindLTMProfileFTP is the kind of [LTMProfileFTP], for a load.
+const KindLTMProfileFTP = "ltm/profile/ftp"
 
 // Kind returns ltm/profile/ftp.
-func (LTMProfileFtp) Kind() string { return KindLTMProfileFtp }
+func (LTMProfileFTP) Kind() string { return KindLTMProfileFTP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileFtp) Ref() Ref[LTMProfileFtp] { return Ref[LTMProfileFtp]{o.NativeKey()} }
+func (o LTMProfileFTP) Ref() Ref[LTMProfileFTP] { return Ref[LTMProfileFTP]{o.NativeKey()} }
 
-// AllowFtps returns allow-ftps. allow-ftps. Default: disabled.
-func (o LTMProfileFtp) AllowFtps() (string, error) { return text(o.node, "allow-ftps") }
+// AllowFTPs returns allow-ftps. allow-ftps. Default: disabled.
+func (o LTMProfileFTP) AllowFTPs() (string, error) { return text(o.node, "allow-ftps") }
 
 // AppService returns app-service. app-service.
-func (o LTMProfileFtp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMProfileFTP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileFtp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMProfileFTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMProfileFtp) Description() (string, error) { return text(o.node, "description") }
+func (o LTMProfileFTP) Description() (string, error) { return text(o.node, "description") }
 
 // InheritParentProfile returns inherit-parent-profile. inherit-parent-profile. Default: disabled.
-func (o LTMProfileFtp) InheritParentProfile() (string, error) {
+func (o LTMProfileFTP) InheritParentProfile() (string, error) {
 	return text(o.node, "inherit-parent-profile")
 }
 
 // InheritVLANList returns inherit-vlan-list. inherit-vlan-list. Default: disabled.
-func (o LTMProfileFtp) InheritVLANList() (string, error) { return text(o.node, "inherit-vlan-list") }
+func (o LTMProfileFTP) InheritVLANList() (string, error) { return text(o.node, "inherit-vlan-list") }
 
 // LogProfile returns log-profile. log-profile.
-func (o LTMProfileFtp) LogProfile() (string, error) { return text(o.node, "log-profile") }
+func (o LTMProfileFTP) LogProfile() (string, error) { return text(o.node, "log-profile") }
 
 // LogPublisher returns log-publisher. log-publisher.
-func (o LTMProfileFtp) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
+func (o LTMProfileFTP) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMProfileFtp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMProfileFTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Port returns port. port. Default: 20.
-func (o LTMProfileFtp) Port() (int64, error) { return integer(o.node, "port") }
+func (o LTMProfileFTP) Port() (int64, error) { return integer(o.node, "port") }
 
 // Security returns security. security.
-func (o LTMProfileFtp) Security() (string, error) { return text(o.node, "security") }
+func (o LTMProfileFTP) Security() (string, error) { return text(o.node, "security") }
 
 // TranslateExtended returns translate-extended. translate-extended. Default: enabled.
-func (o LTMProfileFtp) TranslateExtended() (string, error) { return text(o.node, "translate-extended") }
+func (o LTMProfileFTP) TranslateExtended() (string, error) { return text(o.node, "translate-extended") }
 
 // LTMProfileGeoredundancy is an object of the kind ltm/profile/georedundancy.
 //
@@ -13145,8 +13127,8 @@ func (LTMProfileHTTP) Kind() string { return KindLTMProfileHTTP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileHTTP) Ref() Ref[LTMProfileHTTP] { return Ref[LTMProfileHTTP]{o.NativeKey()} }
 
-// AcceptXff returns accept-xff. accept-xff. Default: disabled.
-func (o LTMProfileHTTP) AcceptXff() (string, error) { return text(o.node, "accept-xff") }
+// AcceptXFF returns accept-xff. accept-xff. Default: disabled.
+func (o LTMProfileHTTP) AcceptXFF() (string, error) { return text(o.node, "accept-xff") }
 
 // AppService returns app-service. app-service.
 func (o LTMProfileHTTP) AppService() (string, error) { return text(o.node, "app-service") }
@@ -13230,8 +13212,8 @@ func (o LTMProfileHTTP) ViaRequest() (string, error) { return text(o.node, "via-
 // ViaResponse returns via-response. via-response. Default: preserve.
 func (o LTMProfileHTTP) ViaResponse() (string, error) { return text(o.node, "via-response") }
 
-// XffAlternativeNames returns xff-alternative-names. xff-alternative-names.
-func (o LTMProfileHTTP) XffAlternativeNames() (string, error) {
+// XFFAlternativeNames returns xff-alternative-names. xff-alternative-names.
+func (o LTMProfileHTTP) XFFAlternativeNames() (string, error) {
 	return text(o.node, "xff-alternative-names")
 }
 
@@ -13245,14 +13227,14 @@ func EditLTMProfileHTTP(tx Editor, target Named[LTMProfileHTTP]) LTMProfileHTTPE
 	return LTMProfileHTTPEdit{editOf(tx, target.Ref())}
 }
 
-// SetAcceptXff sets accept-xff. accept-xff. Default: disabled.
-func (e LTMProfileHTTPEdit) SetAcceptXff(value string) LTMProfileHTTPEdit {
+// SetAcceptXFF sets accept-xff. accept-xff. Default: disabled.
+func (e LTMProfileHTTPEdit) SetAcceptXFF(value string) LTMProfileHTTPEdit {
 	e.set("accept-xff", native.Text(value))
 	return e
 }
 
-// ClearAcceptXff gives accept-xff its default.
-func (e LTMProfileHTTPEdit) ClearAcceptXff() LTMProfileHTTPEdit {
+// ClearAcceptXFF gives accept-xff its default.
+func (e LTMProfileHTTPEdit) ClearAcceptXFF() LTMProfileHTTPEdit {
 	e.clear("accept-xff")
 	return e
 }
@@ -13545,14 +13527,14 @@ func (e LTMProfileHTTPEdit) ClearViaResponse() LTMProfileHTTPEdit {
 	return e
 }
 
-// SetXffAlternativeNames sets xff-alternative-names. xff-alternative-names.
-func (e LTMProfileHTTPEdit) SetXffAlternativeNames(value string) LTMProfileHTTPEdit {
+// SetXFFAlternativeNames sets xff-alternative-names. xff-alternative-names.
+func (e LTMProfileHTTPEdit) SetXFFAlternativeNames(value string) LTMProfileHTTPEdit {
 	e.set("xff-alternative-names", native.Text(value))
 	return e
 }
 
-// ClearXffAlternativeNames gives xff-alternative-names its default.
-func (e LTMProfileHTTPEdit) ClearXffAlternativeNames() LTMProfileHTTPEdit {
+// ClearXFFAlternativeNames gives xff-alternative-names its default.
+func (e LTMProfileHTTPEdit) ClearXFFAlternativeNames() LTMProfileHTTPEdit {
 	e.clear("xff-alternative-names")
 	return e
 }
@@ -14256,48 +14238,48 @@ func (o LTMProfileHttprouter) Ref() Ref[LTMProfileHttprouter] {
 	return Ref[LTMProfileHttprouter]{o.NativeKey()}
 }
 
-// LTMProfileIcap is an object of the kind ltm/profile/icap.
+// LTMProfileICAP is an object of the kind ltm/profile/icap.
 //
 // ltm/profile/icap.
 //
 // Kind ltm/profile/icap. Access: read.
-type LTMProfileIcap struct{ node }
+type LTMProfileICAP struct{ node }
 
-// KindLTMProfileIcap is the kind of [LTMProfileIcap], for a load.
-const KindLTMProfileIcap = "ltm/profile/icap"
+// KindLTMProfileICAP is the kind of [LTMProfileICAP], for a load.
+const KindLTMProfileICAP = "ltm/profile/icap"
 
 // Kind returns ltm/profile/icap.
-func (LTMProfileIcap) Kind() string { return KindLTMProfileIcap }
+func (LTMProfileICAP) Kind() string { return KindLTMProfileICAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileIcap) Ref() Ref[LTMProfileIcap] { return Ref[LTMProfileIcap]{o.NativeKey()} }
+func (o LTMProfileICAP) Ref() Ref[LTMProfileICAP] { return Ref[LTMProfileICAP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMProfileIcap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMProfileICAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileIcap) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMProfileICAP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // HeaderFrom returns header-from. header-from.
-func (o LTMProfileIcap) HeaderFrom() (string, error) { return text(o.node, "header-from") }
+func (o LTMProfileICAP) HeaderFrom() (string, error) { return text(o.node, "header-from") }
 
 // Host returns host. host.
-func (o LTMProfileIcap) Host() (string, error) { return text(o.node, "host") }
+func (o LTMProfileICAP) Host() (string, error) { return text(o.node, "host") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMProfileIcap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMProfileICAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // PreviewLength returns preview-length. preview-length. Default: 0.
-func (o LTMProfileIcap) PreviewLength() (int64, error) { return integer(o.node, "preview-length") }
+func (o LTMProfileICAP) PreviewLength() (int64, error) { return integer(o.node, "preview-length") }
 
 // Referer returns referer. referer.
-func (o LTMProfileIcap) Referer() (string, error) { return text(o.node, "referer") }
+func (o LTMProfileICAP) Referer() (string, error) { return text(o.node, "referer") }
 
 // URI returns uri. uri.
-func (o LTMProfileIcap) URI() (string, error) { return text(o.node, "uri") }
+func (o LTMProfileICAP) URI() (string, error) { return text(o.node, "uri") }
 
 // UserAgent returns user-agent. user-agent.
-func (o LTMProfileIcap) UserAgent() (string, error) { return text(o.node, "user-agent") }
+func (o LTMProfileICAP) UserAgent() (string, error) { return text(o.node, "user-agent") }
 
 // LTMProfileIiop is an object of the kind ltm/profile/iiop.
 //
@@ -14349,21 +14331,21 @@ func (o LTMProfileIlx) TmPartition() (string, error) { return text(o.node, "tm-p
 // Plugin returns plugin. plugin.
 func (o LTMProfileIlx) Plugin() (string, error) { return text(o.node, "plugin") }
 
-// LTMProfileImap is an object of the kind ltm/profile/imap.
+// LTMProfileIMAP is an object of the kind ltm/profile/imap.
 //
 // ltm/profile/imap.
 //
 // Kind ltm/profile/imap. Access: refer.
-type LTMProfileImap struct{ node }
+type LTMProfileIMAP struct{ node }
 
-// KindLTMProfileImap is the kind of [LTMProfileImap], for a load.
-const KindLTMProfileImap = "ltm/profile/imap"
+// KindLTMProfileIMAP is the kind of [LTMProfileIMAP], for a load.
+const KindLTMProfileIMAP = "ltm/profile/imap"
 
 // Kind returns ltm/profile/imap.
-func (LTMProfileImap) Kind() string { return KindLTMProfileImap }
+func (LTMProfileIMAP) Kind() string { return KindLTMProfileIMAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileImap) Ref() Ref[LTMProfileImap] { return Ref[LTMProfileImap]{o.NativeKey()} }
+func (o LTMProfileIMAP) Ref() Ref[LTMProfileIMAP] { return Ref[LTMProfileIMAP]{o.NativeKey()} }
 
 // LTMProfileIpother is an object of the kind ltm/profile/ipother.
 //
@@ -14651,22 +14633,22 @@ func (LTMProfileMssql) Kind() string { return KindLTMProfileMssql }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileMssql) Ref() Ref[LTMProfileMssql] { return Ref[LTMProfileMssql]{o.NativeKey()} }
 
-// LTMProfileNatStats is an object of the kind ltm/profile/nat-stats.
+// LTMProfileNATStats is an object of the kind ltm/profile/nat-stats.
 //
 // ltm/profile/nat-stats.
 //
 // Kind ltm/profile/nat-stats. Access: refer.
-type LTMProfileNatStats struct{ node }
+type LTMProfileNATStats struct{ node }
 
-// KindLTMProfileNatStats is the kind of [LTMProfileNatStats], for a load.
-const KindLTMProfileNatStats = "ltm/profile/nat-stats"
+// KindLTMProfileNATStats is the kind of [LTMProfileNATStats], for a load.
+const KindLTMProfileNATStats = "ltm/profile/nat-stats"
 
 // Kind returns ltm/profile/nat-stats.
-func (LTMProfileNatStats) Kind() string { return KindLTMProfileNatStats }
+func (LTMProfileNATStats) Kind() string { return KindLTMProfileNATStats }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileNatStats) Ref() Ref[LTMProfileNatStats] {
-	return Ref[LTMProfileNatStats]{o.NativeKey()}
+func (o LTMProfileNATStats) Ref() Ref[LTMProfileNATStats] {
+	return Ref[LTMProfileNATStats]{o.NativeKey()}
 }
 
 // LTMProfileNetflow is an object of the kind ltm/profile/netflow.
@@ -14867,8 +14849,8 @@ func (o LTMProfileOCSPStaplingParams) StrictRespCertCheck() (string, error) {
 // Timeout returns timeout. timeout. Default: 8.
 func (o LTMProfileOCSPStaplingParams) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
-// TrustedCa returns trusted-ca. trusted-ca.
-func (o LTMProfileOCSPStaplingParams) TrustedCa() (string, error) { return text(o.node, "trusted-ca") }
+// TrustedCA returns trusted-ca. trusted-ca.
+func (o LTMProfileOCSPStaplingParams) TrustedCA() (string, error) { return text(o.node, "trusted-ca") }
 
 // TrustedResponders returns trusted-responders. trusted-responders.
 func (o LTMProfileOCSPStaplingParams) TrustedResponders() (string, error) {
@@ -15168,44 +15150,44 @@ func (LTMProfilePop3) Kind() string { return KindLTMProfilePop3 }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfilePop3) Ref() Ref[LTMProfilePop3] { return Ref[LTMProfilePop3]{o.NativeKey()} }
 
-// LTMProfilePptp is an object of the kind ltm/profile/pptp.
+// LTMProfilePPTP is an object of the kind ltm/profile/pptp.
 //
 // ltm/profile/pptp.
 //
 // Kind ltm/profile/pptp. Access: read.
-type LTMProfilePptp struct{ node }
+type LTMProfilePPTP struct{ node }
 
-// KindLTMProfilePptp is the kind of [LTMProfilePptp], for a load.
-const KindLTMProfilePptp = "ltm/profile/pptp"
+// KindLTMProfilePPTP is the kind of [LTMProfilePPTP], for a load.
+const KindLTMProfilePPTP = "ltm/profile/pptp"
 
 // Kind returns ltm/profile/pptp.
-func (LTMProfilePptp) Kind() string { return KindLTMProfilePptp }
+func (LTMProfilePPTP) Kind() string { return KindLTMProfilePPTP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfilePptp) Ref() Ref[LTMProfilePptp] { return Ref[LTMProfilePptp]{o.NativeKey()} }
+func (o LTMProfilePPTP) Ref() Ref[LTMProfilePPTP] { return Ref[LTMProfilePPTP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMProfilePptp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMProfilePPTP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CsvFormat returns csv-format. csv-format. Default: disabled.
-func (o LTMProfilePptp) CsvFormat() (string, error) { return text(o.node, "csv-format") }
+func (o LTMProfilePPTP) CsvFormat() (string, error) { return text(o.node, "csv-format") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfilePptp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMProfilePPTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMProfilePptp) Description() (string, error) { return text(o.node, "description") }
+func (o LTMProfilePPTP) Description() (string, error) { return text(o.node, "description") }
 
 // IncludeDestinationIP returns include-destination-ip. include-destination-ip. Default: disabled.
-func (o LTMProfilePptp) IncludeDestinationIP() (string, error) {
+func (o LTMProfilePPTP) IncludeDestinationIP() (string, error) {
 	return text(o.node, "include-destination-ip")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMProfilePptp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMProfilePPTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // PublisherName returns publisher-name. publisher-name.
-func (o LTMProfilePptp) PublisherName() (string, error) { return text(o.node, "publisher-name") }
+func (o LTMProfilePPTP) PublisherName() (string, error) { return text(o.node, "publisher-name") }
 
 // LTMProfileQoe is an object of the kind ltm/profile/qoe.
 //
@@ -15584,11 +15566,11 @@ func (o LTMProfileRewrite) ClientCachingType() (string, error) {
 // DefaultsFrom returns defaults-from. defaults-from.
 func (o LTMProfileRewrite) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
-// JavaCaFile returns java-ca-file. java-ca-file.
-func (o LTMProfileRewrite) JavaCaFile() (string, error) { return text(o.node, "java-ca-file") }
+// JavaCAFile returns java-ca-file. java-ca-file.
+func (o LTMProfileRewrite) JavaCAFile() (string, error) { return text(o.node, "java-ca-file") }
 
-// JavaCrl returns java-crl. java-crl.
-func (o LTMProfileRewrite) JavaCrl() (string, error) { return text(o.node, "java-crl") }
+// JavaCRL returns java-crl. java-crl.
+func (o LTMProfileRewrite) JavaCRL() (string, error) { return text(o.node, "java-crl") }
 
 // JavaSignKey returns java-sign-key. java-sign-key.
 func (o LTMProfileRewrite) JavaSignKey() (string, error) { return text(o.node, "java-sign-key") }
@@ -15626,259 +15608,259 @@ func (o LTMProfileRewrite) SplitTunneling() (string, error) { return text(o.node
 // URIRules returns uri-rules. uri-rules.
 func (o LTMProfileRewrite) URIRules() (string, error) { return text(o.node, "uri-rules") }
 
-// LTMProfileRewriteURIRules is an object of the kind ltm/profile/rewrite/uri-rules.
+// LTMProfileRewriteURIRule is an object of the kind ltm/profile/rewrite/uri-rules.
 //
 // ltm/profile/rewrite/uri-rules.
 //
 // Kind ltm/profile/rewrite/uri-rules. Access: refer.
-type LTMProfileRewriteURIRules struct{ node }
+type LTMProfileRewriteURIRule struct{ node }
 
-// KindLTMProfileRewriteURIRules is the kind of [LTMProfileRewriteURIRules], for a load.
-const KindLTMProfileRewriteURIRules = "ltm/profile/rewrite/uri-rules"
+// KindLTMProfileRewriteURIRule is the kind of [LTMProfileRewriteURIRule], for a load.
+const KindLTMProfileRewriteURIRule = "ltm/profile/rewrite/uri-rules"
 
 // Kind returns ltm/profile/rewrite/uri-rules.
-func (LTMProfileRewriteURIRules) Kind() string { return KindLTMProfileRewriteURIRules }
+func (LTMProfileRewriteURIRule) Kind() string { return KindLTMProfileRewriteURIRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileRewriteURIRules) Ref() Ref[LTMProfileRewriteURIRules] {
-	return Ref[LTMProfileRewriteURIRules]{o.NativeKey()}
+func (o LTMProfileRewriteURIRule) Ref() Ref[LTMProfileRewriteURIRule] {
+	return Ref[LTMProfileRewriteURIRule]{o.NativeKey()}
 }
 
-// LTMProfileRtsp is an object of the kind ltm/profile/rtsp.
+// LTMProfileRTSP is an object of the kind ltm/profile/rtsp.
 //
 // ltm/profile/rtsp.
 //
 // Kind ltm/profile/rtsp. Access: read.
-type LTMProfileRtsp struct{ node }
+type LTMProfileRTSP struct{ node }
 
-// KindLTMProfileRtsp is the kind of [LTMProfileRtsp], for a load.
-const KindLTMProfileRtsp = "ltm/profile/rtsp"
+// KindLTMProfileRTSP is the kind of [LTMProfileRTSP], for a load.
+const KindLTMProfileRTSP = "ltm/profile/rtsp"
 
 // Kind returns ltm/profile/rtsp.
-func (LTMProfileRtsp) Kind() string { return KindLTMProfileRtsp }
+func (LTMProfileRTSP) Kind() string { return KindLTMProfileRTSP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileRtsp) Ref() Ref[LTMProfileRtsp] { return Ref[LTMProfileRtsp]{o.NativeKey()} }
+func (o LTMProfileRTSP) Ref() Ref[LTMProfileRTSP] { return Ref[LTMProfileRTSP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMProfileRtsp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMProfileRTSP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // CheckSource returns check-source. check-source. Default: enabled.
-func (o LTMProfileRtsp) CheckSource() (string, error) { return text(o.node, "check-source") }
+func (o LTMProfileRTSP) CheckSource() (string, error) { return text(o.node, "check-source") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileRtsp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMProfileRTSP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMProfileRtsp) Description() (string, error) { return text(o.node, "description") }
+func (o LTMProfileRTSP) Description() (string, error) { return text(o.node, "description") }
 
 // IdleTimeout returns idle-timeout. idle-timeout. Default: 300.
-func (o LTMProfileRtsp) IdleTimeout() (string, error) { return text(o.node, "idle-timeout") }
+func (o LTMProfileRTSP) IdleTimeout() (string, error) { return text(o.node, "idle-timeout") }
 
 // LogProfile returns log-profile. log-profile.
-func (o LTMProfileRtsp) LogProfile() (string, error) { return text(o.node, "log-profile") }
+func (o LTMProfileRTSP) LogProfile() (string, error) { return text(o.node, "log-profile") }
 
 // LogPublisher returns log-publisher. log-publisher.
-func (o LTMProfileRtsp) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
+func (o LTMProfileRTSP) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
 
 // MaxHeaderSize returns max-header-size. max-header-size. Default: 4096.
-func (o LTMProfileRtsp) MaxHeaderSize() (int64, error) { return integer(o.node, "max-header-size") }
+func (o LTMProfileRTSP) MaxHeaderSize() (int64, error) { return integer(o.node, "max-header-size") }
 
 // MaxQueuedData returns max-queued-data. max-queued-data. Default: 32768.
-func (o LTMProfileRtsp) MaxQueuedData() (int64, error) { return integer(o.node, "max-queued-data") }
+func (o LTMProfileRTSP) MaxQueuedData() (int64, error) { return integer(o.node, "max-queued-data") }
 
 // MulticastRedirect returns multicast-redirect. multicast-redirect. Default: disabled.
-func (o LTMProfileRtsp) MulticastRedirect() (string, error) {
+func (o LTMProfileRTSP) MulticastRedirect() (string, error) {
 	return text(o.node, "multicast-redirect")
 }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMProfileRtsp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMProfileRTSP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Proxy returns proxy. proxy. Default: none.
-func (o LTMProfileRtsp) Proxy() (string, error) { return text(o.node, "proxy") }
+func (o LTMProfileRTSP) Proxy() (string, error) { return text(o.node, "proxy") }
 
 // ProxyHeader returns proxy-header. proxy-header.
-func (o LTMProfileRtsp) ProxyHeader() (string, error) { return text(o.node, "proxy-header") }
+func (o LTMProfileRTSP) ProxyHeader() (string, error) { return text(o.node, "proxy-header") }
 
 // RealHTTPPersistence returns real-http-persistence. real-http-persistence. Default: enabled.
-func (o LTMProfileRtsp) RealHTTPPersistence() (string, error) {
+func (o LTMProfileRTSP) RealHTTPPersistence() (string, error) {
 	return text(o.node, "real-http-persistence")
 }
 
 // RtcpPort returns rtcp-port. rtcp-port. Default: 0.
-func (o LTMProfileRtsp) RtcpPort() (int64, error) { return integer(o.node, "rtcp-port") }
+func (o LTMProfileRTSP) RtcpPort() (int64, error) { return integer(o.node, "rtcp-port") }
 
 // RTPPort returns rtp-port. rtp-port. Default: 0.
-func (o LTMProfileRtsp) RTPPort() (int64, error) { return integer(o.node, "rtp-port") }
+func (o LTMProfileRTSP) RTPPort() (int64, error) { return integer(o.node, "rtp-port") }
 
 // SessionReconnect returns session-reconnect. session-reconnect. Default: disabled.
-func (o LTMProfileRtsp) SessionReconnect() (string, error) { return text(o.node, "session-reconnect") }
+func (o LTMProfileRTSP) SessionReconnect() (string, error) { return text(o.node, "session-reconnect") }
 
 // UnicastRedirect returns unicast-redirect. unicast-redirect. Default: disabled.
-func (o LTMProfileRtsp) UnicastRedirect() (string, error) { return text(o.node, "unicast-redirect") }
+func (o LTMProfileRTSP) UnicastRedirect() (string, error) { return text(o.node, "unicast-redirect") }
 
-// LTMProfileSctp is an object of the kind ltm/profile/sctp.
+// LTMProfileSCTP is an object of the kind ltm/profile/sctp.
 //
 // ltm/profile/sctp.
 //
 // Kind ltm/profile/sctp. Access: read.
-type LTMProfileSctp struct{ node }
+type LTMProfileSCTP struct{ node }
 
-// KindLTMProfileSctp is the kind of [LTMProfileSctp], for a load.
-const KindLTMProfileSctp = "ltm/profile/sctp"
+// KindLTMProfileSCTP is the kind of [LTMProfileSCTP], for a load.
+const KindLTMProfileSCTP = "ltm/profile/sctp"
 
 // Kind returns ltm/profile/sctp.
-func (LTMProfileSctp) Kind() string { return KindLTMProfileSctp }
+func (LTMProfileSCTP) Kind() string { return KindLTMProfileSCTP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileSctp) Ref() Ref[LTMProfileSctp] { return Ref[LTMProfileSctp]{o.NativeKey()} }
+func (o LTMProfileSCTP) Ref() Ref[LTMProfileSCTP] { return Ref[LTMProfileSCTP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMProfileSctp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMProfileSCTP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // ClientSideMultihoming returns client-side-multihoming. client-side-multihoming. Default: disabled.
-func (o LTMProfileSctp) ClientSideMultihoming() (string, error) {
+func (o LTMProfileSCTP) ClientSideMultihoming() (string, error) {
 	return text(o.node, "client-side-multihoming")
 }
 
 // CookieExpiration returns cookie-expiration. cookie-expiration. Default: 60.
-func (o LTMProfileSctp) CookieExpiration() (int64, error) {
+func (o LTMProfileSCTP) CookieExpiration() (int64, error) {
 	return integer(o.node, "cookie-expiration")
 }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileSctp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMProfileSCTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMProfileSctp) Description() (string, error) { return text(o.node, "description") }
+func (o LTMProfileSCTP) Description() (string, error) { return text(o.node, "description") }
 
 // HeartbeatInterval returns heartbeat-interval. heartbeat-interval. Default: 30.
-func (o LTMProfileSctp) HeartbeatInterval() (int64, error) {
+func (o LTMProfileSCTP) HeartbeatInterval() (int64, error) {
 	return integer(o.node, "heartbeat-interval")
 }
 
 // HeartbeatMaxBurst returns heartbeat-max-burst. heartbeat-max-burst. Default: 1.
-func (o LTMProfileSctp) HeartbeatMaxBurst() (int64, error) {
+func (o LTMProfileSCTP) HeartbeatMaxBurst() (int64, error) {
 	return integer(o.node, "heartbeat-max-burst")
 }
 
 // IdleTimeout returns idle-timeout. idle-timeout. Default: 300.
-func (o LTMProfileSctp) IdleTimeout() (int64, error) { return integer(o.node, "idle-timeout") }
+func (o LTMProfileSCTP) IdleTimeout() (int64, error) { return integer(o.node, "idle-timeout") }
 
 // InStreams returns in-streams. in-streams. Default: 2.
-func (o LTMProfileSctp) InStreams() (int64, error) { return integer(o.node, "in-streams") }
+func (o LTMProfileSCTP) InStreams() (int64, error) { return integer(o.node, "in-streams") }
 
 // InitMaxRetries returns init-max-retries. init-max-retries. Default: 8.
-func (o LTMProfileSctp) InitMaxRetries() (int64, error) { return integer(o.node, "init-max-retries") }
+func (o LTMProfileSCTP) InitMaxRetries() (int64, error) { return integer(o.node, "init-max-retries") }
 
 // IPTos returns ip-tos. ip-tos. Default: 0.
-func (o LTMProfileSctp) IPTos() (string, error) { return text(o.node, "ip-tos") }
+func (o LTMProfileSCTP) IPTos() (string, error) { return text(o.node, "ip-tos") }
 
 // LinkQos returns link-qos. link-qos. Default: 0.
-func (o LTMProfileSctp) LinkQos() (string, error) { return text(o.node, "link-qos") }
+func (o LTMProfileSCTP) LinkQos() (string, error) { return text(o.node, "link-qos") }
 
 // MaxBurst returns max-burst. max-burst. Default: 4.
-func (o LTMProfileSctp) MaxBurst() (int64, error) { return integer(o.node, "max-burst") }
+func (o LTMProfileSCTP) MaxBurst() (int64, error) { return integer(o.node, "max-burst") }
 
 // MaxCommunicationPaths returns max-communication-paths. max-communication-paths. Default: 16.
-func (o LTMProfileSctp) MaxCommunicationPaths() (int64, error) {
+func (o LTMProfileSCTP) MaxCommunicationPaths() (int64, error) {
 	return integer(o.node, "max-communication-paths")
 }
 
 // MaxPathRetransmitLimit returns max-path-retransmit-limit. max-path-retransmit-limit. Default: 5.
-func (o LTMProfileSctp) MaxPathRetransmitLimit() (int64, error) {
+func (o LTMProfileSCTP) MaxPathRetransmitLimit() (int64, error) {
 	return integer(o.node, "max-path-retransmit-limit")
 }
 
 // OutStreams returns out-streams. out-streams. Default: 2.
-func (o LTMProfileSctp) OutStreams() (int64, error) { return integer(o.node, "out-streams") }
+func (o LTMProfileSCTP) OutStreams() (int64, error) { return integer(o.node, "out-streams") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMProfileSctp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMProfileSCTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // ProxyBufferHigh returns proxy-buffer-high. proxy-buffer-high. Default: 16384.
-func (o LTMProfileSctp) ProxyBufferHigh() (int64, error) { return integer(o.node, "proxy-buffer-high") }
+func (o LTMProfileSCTP) ProxyBufferHigh() (int64, error) { return integer(o.node, "proxy-buffer-high") }
 
 // ProxyBufferLow returns proxy-buffer-low. proxy-buffer-low. Default: 4096.
-func (o LTMProfileSctp) ProxyBufferLow() (int64, error) { return integer(o.node, "proxy-buffer-low") }
+func (o LTMProfileSCTP) ProxyBufferLow() (int64, error) { return integer(o.node, "proxy-buffer-low") }
 
 // ReceiveChunks returns receive-chunks. receive-chunks. Default: 256.
-func (o LTMProfileSctp) ReceiveChunks() (int64, error) { return integer(o.node, "receive-chunks") }
+func (o LTMProfileSCTP) ReceiveChunks() (int64, error) { return integer(o.node, "receive-chunks") }
 
 // ReceiveOrdered returns receive-ordered. receive-ordered.
-func (o LTMProfileSctp) ReceiveOrdered() (string, error) { return text(o.node, "receive-ordered") }
+func (o LTMProfileSCTP) ReceiveOrdered() (string, error) { return text(o.node, "receive-ordered") }
 
 // ReceiveWindowSize returns receive-window-size. receive-window-size.
-func (o LTMProfileSctp) ReceiveWindowSize() (int64, error) {
+func (o LTMProfileSCTP) ReceiveWindowSize() (int64, error) {
 	return integer(o.node, "receive-window-size")
 }
 
 // ResetOnTimeout returns reset-on-timeout. reset-on-timeout.
-func (o LTMProfileSctp) ResetOnTimeout() (string, error) { return text(o.node, "reset-on-timeout") }
+func (o LTMProfileSCTP) ResetOnTimeout() (string, error) { return text(o.node, "reset-on-timeout") }
 
 // Secret returns secret. secret.
-func (o LTMProfileSctp) Secret() (string, error) { return text(o.node, "secret") }
+func (o LTMProfileSCTP) Secret() (string, error) { return text(o.node, "secret") }
 
 // SendBufferSize returns send-buffer-size. send-buffer-size.
-func (o LTMProfileSctp) SendBufferSize() (int64, error) { return integer(o.node, "send-buffer-size") }
+func (o LTMProfileSCTP) SendBufferSize() (int64, error) { return integer(o.node, "send-buffer-size") }
 
 // SendMaxRetries returns send-max-retries. send-max-retries. Default: 10.
-func (o LTMProfileSctp) SendMaxRetries() (int64, error) { return integer(o.node, "send-max-retries") }
+func (o LTMProfileSCTP) SendMaxRetries() (int64, error) { return integer(o.node, "send-max-retries") }
 
 // SendPartial returns send-partial. send-partial.
-func (o LTMProfileSctp) SendPartial() (string, error) { return text(o.node, "send-partial") }
+func (o LTMProfileSCTP) SendPartial() (string, error) { return text(o.node, "send-partial") }
 
 // ServerSideMultihoming returns server-side-multihoming. server-side-multihoming. Default: disabled.
-func (o LTMProfileSctp) ServerSideMultihoming() (string, error) {
+func (o LTMProfileSCTP) ServerSideMultihoming() (string, error) {
 	return text(o.node, "server-side-multihoming")
 }
 
 // TCPShutdown returns tcp-shutdown. tcp-shutdown.
-func (o LTMProfileSctp) TCPShutdown() (string, error) { return text(o.node, "tcp-shutdown") }
+func (o LTMProfileSCTP) TCPShutdown() (string, error) { return text(o.node, "tcp-shutdown") }
 
 // TransmitChunks returns transmit-chunks. transmit-chunks. Default: 256.
-func (o LTMProfileSctp) TransmitChunks() (int64, error) { return integer(o.node, "transmit-chunks") }
+func (o LTMProfileSCTP) TransmitChunks() (int64, error) { return integer(o.node, "transmit-chunks") }
 
 // AlternateAddresses follows the links alternate-addresses. alternate-addresses.
-func (o LTMProfileSctp) AlternateAddresses() Links[LTMVirtualAddress] {
+func (o LTMProfileSCTP) AlternateAddresses() Links[LTMVirtualAddress] {
 	return linksOf[LTMVirtualAddress](o.node, "alternate-addresses", "")
 }
 
-// LTMProfileServerLdap is an object of the kind ltm/profile/server-ldap.
+// LTMProfileServerLDAP is an object of the kind ltm/profile/server-ldap.
 //
 // ltm/profile/server-ldap.
 //
 // Kind ltm/profile/server-ldap. Access: read.
-type LTMProfileServerLdap struct{ node }
+type LTMProfileServerLDAP struct{ node }
 
-// KindLTMProfileServerLdap is the kind of [LTMProfileServerLdap], for a load.
-const KindLTMProfileServerLdap = "ltm/profile/server-ldap"
+// KindLTMProfileServerLDAP is the kind of [LTMProfileServerLDAP], for a load.
+const KindLTMProfileServerLDAP = "ltm/profile/server-ldap"
 
 // Kind returns ltm/profile/server-ldap.
-func (LTMProfileServerLdap) Kind() string { return KindLTMProfileServerLdap }
+func (LTMProfileServerLDAP) Kind() string { return KindLTMProfileServerLDAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileServerLdap) Ref() Ref[LTMProfileServerLdap] {
-	return Ref[LTMProfileServerLdap]{o.NativeKey()}
+func (o LTMProfileServerLDAP) Ref() Ref[LTMProfileServerLDAP] {
+	return Ref[LTMProfileServerLDAP]{o.NativeKey()}
 }
 
 // ActivationMode returns activation-mode. activation-mode. Default: none.
-func (o LTMProfileServerLdap) ActivationMode() (string, error) {
+func (o LTMProfileServerLDAP) ActivationMode() (string, error) {
 	return text(o.node, "activation-mode")
 }
 
 // AppService returns app-service. app-service.
-func (o LTMProfileServerLdap) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMProfileServerLDAP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileServerLdap) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMProfileServerLDAP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMProfileServerLdap) Description() (string, error) { return text(o.node, "description") }
+func (o LTMProfileServerLDAP) Description() (string, error) { return text(o.node, "description") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMProfileServerLdap) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMProfileServerLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // LTMProfileServerSSL is an object of the kind ltm/profile/server-ssl.
 //
@@ -15949,8 +15931,8 @@ func (o LTMProfileServerSSL) Options() (string, error) { return text(o.node, "op
 // AlertTimeout returns alert-timeout. alert-timeout.
 func (o LTMProfileServerSSL) AlertTimeout() (string, error) { return text(o.node, "alert-timeout") }
 
-// AllowExpiredCrl returns allow-expired-crl. allow-expired-crl.
-func (o LTMProfileServerSSL) AllowExpiredCrl() (string, error) {
+// AllowExpiredCRL returns allow-expired-crl. allow-expired-crl.
+func (o LTMProfileServerSSL) AllowExpiredCRL() (string, error) {
 	return text(o.node, "allow-expired-crl")
 }
 
@@ -15980,8 +15962,8 @@ func (o LTMProfileServerSSL) BypassOnHandshakeAlert() (string, error) {
 	return text(o.node, "bypass-on-handshake-alert")
 }
 
-// CaFile returns ca-file. ca-file.
-func (o LTMProfileServerSSL) CaFile() (string, error) { return text(o.node, "ca-file") }
+// CAFile returns ca-file. ca-file.
+func (o LTMProfileServerSSL) CAFile() (string, error) { return text(o.node, "ca-file") }
 
 // CacheSize returns cache-size. cache-size.
 func (o LTMProfileServerSSL) CacheSize() (int64, error) { return integer(o.node, "cache-size") }
@@ -15989,8 +15971,8 @@ func (o LTMProfileServerSSL) CacheSize() (int64, error) { return integer(o.node,
 // CacheTimeout returns cache-timeout. cache-timeout.
 func (o LTMProfileServerSSL) CacheTimeout() (int64, error) { return integer(o.node, "cache-timeout") }
 
-// CrlFile returns crl-file. crl-file.
-func (o LTMProfileServerSSL) CrlFile() (string, error) { return text(o.node, "crl-file") }
+// CRLFile returns crl-file. crl-file.
+func (o LTMProfileServerSSL) CRLFile() (string, error) { return text(o.node, "crl-file") }
 
 // Description returns description. description.
 func (o LTMProfileServerSSL) Description() (string, error) { return text(o.node, "description") }
@@ -16073,11 +16055,11 @@ func (o LTMProfileServerSSL) SessionMirroring() (string, error) {
 // SessionTicket returns session-ticket. session-ticket.
 func (o LTMProfileServerSSL) SessionTicket() (string, error) { return text(o.node, "session-ticket") }
 
-// SniDefault returns sni-default. sni-default. Default: false.
-func (o LTMProfileServerSSL) SniDefault() (string, error) { return text(o.node, "sni-default") }
+// SNIDefault returns sni-default. sni-default. Default: false.
+func (o LTMProfileServerSSL) SNIDefault() (string, error) { return text(o.node, "sni-default") }
 
-// SniRequire returns sni-require. sni-require. Default: false.
-func (o LTMProfileServerSSL) SniRequire() (string, error) { return text(o.node, "sni-require") }
+// SNIRequire returns sni-require. sni-require. Default: false.
+func (o LTMProfileServerSSL) SNIRequire() (string, error) { return text(o.node, "sni-require") }
 
 // SSLForwardProxy returns ssl-forward-proxy. ssl-forward-proxy. Default: disabled.
 func (o LTMProfileServerSSL) SSLForwardProxy() (string, error) {
@@ -16211,14 +16193,14 @@ func (e LTMProfileServerSSLEdit) ClearAlertTimeout() LTMProfileServerSSLEdit {
 	return e
 }
 
-// SetAllowExpiredCrl sets allow-expired-crl. allow-expired-crl.
-func (e LTMProfileServerSSLEdit) SetAllowExpiredCrl(value string) LTMProfileServerSSLEdit {
+// SetAllowExpiredCRL sets allow-expired-crl. allow-expired-crl.
+func (e LTMProfileServerSSLEdit) SetAllowExpiredCRL(value string) LTMProfileServerSSLEdit {
 	e.set("allow-expired-crl", native.Text(value))
 	return e
 }
 
-// ClearAllowExpiredCrl gives allow-expired-crl its default.
-func (e LTMProfileServerSSLEdit) ClearAllowExpiredCrl() LTMProfileServerSSLEdit {
+// ClearAllowExpiredCRL gives allow-expired-crl its default.
+func (e LTMProfileServerSSLEdit) ClearAllowExpiredCRL() LTMProfileServerSSLEdit {
 	e.clear("allow-expired-crl")
 	return e
 }
@@ -16295,14 +16277,14 @@ func (e LTMProfileServerSSLEdit) ClearBypassOnHandshakeAlert() LTMProfileServerS
 	return e
 }
 
-// SetCaFile sets ca-file. ca-file.
-func (e LTMProfileServerSSLEdit) SetCaFile(value string) LTMProfileServerSSLEdit {
+// SetCAFile sets ca-file. ca-file.
+func (e LTMProfileServerSSLEdit) SetCAFile(value string) LTMProfileServerSSLEdit {
 	e.set("ca-file", native.Text(value))
 	return e
 }
 
-// ClearCaFile gives ca-file its default.
-func (e LTMProfileServerSSLEdit) ClearCaFile() LTMProfileServerSSLEdit {
+// ClearCAFile gives ca-file its default.
+func (e LTMProfileServerSSLEdit) ClearCAFile() LTMProfileServerSSLEdit {
 	e.clear("ca-file")
 	return e
 }
@@ -16331,14 +16313,14 @@ func (e LTMProfileServerSSLEdit) ClearCacheTimeout() LTMProfileServerSSLEdit {
 	return e
 }
 
-// SetCrlFile sets crl-file. crl-file.
-func (e LTMProfileServerSSLEdit) SetCrlFile(value string) LTMProfileServerSSLEdit {
+// SetCRLFile sets crl-file. crl-file.
+func (e LTMProfileServerSSLEdit) SetCRLFile(value string) LTMProfileServerSSLEdit {
 	e.set("crl-file", native.Text(value))
 	return e
 }
 
-// ClearCrlFile gives crl-file its default.
-func (e LTMProfileServerSSLEdit) ClearCrlFile() LTMProfileServerSSLEdit {
+// ClearCRLFile gives crl-file its default.
+func (e LTMProfileServerSSLEdit) ClearCRLFile() LTMProfileServerSSLEdit {
 	e.clear("crl-file")
 	return e
 }
@@ -16595,26 +16577,26 @@ func (e LTMProfileServerSSLEdit) ClearSessionTicket() LTMProfileServerSSLEdit {
 	return e
 }
 
-// SetSniDefault sets sni-default. sni-default. Default: false.
-func (e LTMProfileServerSSLEdit) SetSniDefault(value string) LTMProfileServerSSLEdit {
+// SetSNIDefault sets sni-default. sni-default. Default: false.
+func (e LTMProfileServerSSLEdit) SetSNIDefault(value string) LTMProfileServerSSLEdit {
 	e.set("sni-default", native.Text(value))
 	return e
 }
 
-// ClearSniDefault gives sni-default its default.
-func (e LTMProfileServerSSLEdit) ClearSniDefault() LTMProfileServerSSLEdit {
+// ClearSNIDefault gives sni-default its default.
+func (e LTMProfileServerSSLEdit) ClearSNIDefault() LTMProfileServerSSLEdit {
 	e.clear("sni-default")
 	return e
 }
 
-// SetSniRequire sets sni-require. sni-require. Default: false.
-func (e LTMProfileServerSSLEdit) SetSniRequire(value string) LTMProfileServerSSLEdit {
+// SetSNIRequire sets sni-require. sni-require. Default: false.
+func (e LTMProfileServerSSLEdit) SetSNIRequire(value string) LTMProfileServerSSLEdit {
 	e.set("sni-require", native.Text(value))
 	return e
 }
 
-// ClearSniRequire gives sni-require its default.
-func (e LTMProfileServerSSLEdit) ClearSniRequire() LTMProfileServerSSLEdit {
+// ClearSNIRequire gives sni-require its default.
+func (e LTMProfileServerSSLEdit) ClearSNIRequire() LTMProfileServerSSLEdit {
 	e.clear("sni-require")
 	return e
 }
@@ -17310,8 +17292,8 @@ func (o LTMProfileTCP) Ref() Ref[LTMProfileTCP] { return Ref[LTMProfileTCP]{o.Na
 // Abc returns abc. abc. Default: enabled.
 func (o LTMProfileTCP) Abc() (string, error) { return text(o.node, "abc") }
 
-// AckOnPush returns ack-on-push. ack-on-push. Default: disabled.
-func (o LTMProfileTCP) AckOnPush() (string, error) { return text(o.node, "ack-on-push") }
+// ACKOnPush returns ack-on-push. ack-on-push. Default: disabled.
+func (o LTMProfileTCP) ACKOnPush() (string, error) { return text(o.node, "ack-on-push") }
 
 // AppService returns app-service. app-service.
 func (o LTMProfileTCP) AppService() (string, error) { return text(o.node, "app-service") }
@@ -17358,8 +17340,8 @@ func (o LTMProfileTCP) DelayWindowControl() (string, error) {
 	return text(o.node, "delay-window-control")
 }
 
-// DelayedAcks returns delayed-acks. delayed-acks.
-func (o LTMProfileTCP) DelayedAcks() (string, error) { return text(o.node, "delayed-acks") }
+// DelayedACKs returns delayed-acks. delayed-acks.
+func (o LTMProfileTCP) DelayedACKs() (string, error) { return text(o.node, "delayed-acks") }
 
 // Description returns description. description.
 func (o LTMProfileTCP) Description() (string, error) { return text(o.node, "description") }
@@ -17392,8 +17374,8 @@ func (o LTMProfileTCP) FinWait2Timeout() (int64, error) { return integer(o.node,
 // FinWaitTimeout returns fin-wait-timeout. fin-wait-timeout.
 func (o LTMProfileTCP) FinWaitTimeout() (int64, error) { return integer(o.node, "fin-wait-timeout") }
 
-// HardwareSynCookie returns hardware-syn-cookie. hardware-syn-cookie. Default: enabled.
-func (o LTMProfileTCP) HardwareSynCookie() (string, error) {
+// HardwareSYNCookie returns hardware-syn-cookie. hardware-syn-cookie. Default: enabled.
+func (o LTMProfileTCP) HardwareSYNCookie() (string, error) {
 	return text(o.node, "hardware-syn-cookie")
 }
 
@@ -17449,51 +17431,51 @@ func (o LTMProfileTCP) Md5SignaturePassphrase() (string, error) {
 // MinimumRto returns minimum-rto. minimum-rto. Default: 0.
 func (o LTMProfileTCP) MinimumRto() (int64, error) { return integer(o.node, "minimum-rto") }
 
-// Mptcp returns mptcp. mptcp. Default: disabled.
-func (o LTMProfileTCP) Mptcp() (string, error) { return text(o.node, "mptcp") }
+// MPTCP returns mptcp. mptcp. Default: disabled.
+func (o LTMProfileTCP) MPTCP() (string, error) { return text(o.node, "mptcp") }
 
-// MptcpCsum returns mptcp-csum. mptcp-csum. Default: disabled.
-func (o LTMProfileTCP) MptcpCsum() (string, error) { return text(o.node, "mptcp-csum") }
+// MPTCPCsum returns mptcp-csum. mptcp-csum. Default: disabled.
+func (o LTMProfileTCP) MPTCPCsum() (string, error) { return text(o.node, "mptcp-csum") }
 
-// MptcpCsumVerify returns mptcp-csum-verify. mptcp-csum-verify. Default: disabled.
-func (o LTMProfileTCP) MptcpCsumVerify() (string, error) { return text(o.node, "mptcp-csum-verify") }
+// MPTCPCsumVerify returns mptcp-csum-verify. mptcp-csum-verify. Default: disabled.
+func (o LTMProfileTCP) MPTCPCsumVerify() (string, error) { return text(o.node, "mptcp-csum-verify") }
 
-// MptcpDebug returns mptcp-debug. mptcp-debug. Default: disabled.
-func (o LTMProfileTCP) MptcpDebug() (string, error) { return text(o.node, "mptcp-debug") }
+// MPTCPDebug returns mptcp-debug. mptcp-debug. Default: disabled.
+func (o LTMProfileTCP) MPTCPDebug() (string, error) { return text(o.node, "mptcp-debug") }
 
-// MptcpFallback returns mptcp-fallback. mptcp-fallback. Default: reset.
-func (o LTMProfileTCP) MptcpFallback() (string, error) { return text(o.node, "mptcp-fallback") }
+// MPTCPFallback returns mptcp-fallback. mptcp-fallback. Default: reset.
+func (o LTMProfileTCP) MPTCPFallback() (string, error) { return text(o.node, "mptcp-fallback") }
 
-// MptcpFastjoin returns mptcp-fastjoin. mptcp-fastjoin. Default: disabled.
-func (o LTMProfileTCP) MptcpFastjoin() (string, error) { return text(o.node, "mptcp-fastjoin") }
+// MPTCPFastjoin returns mptcp-fastjoin. mptcp-fastjoin. Default: disabled.
+func (o LTMProfileTCP) MPTCPFastjoin() (string, error) { return text(o.node, "mptcp-fastjoin") }
 
-// MptcpIdleTimeout returns mptcp-idle-timeout. mptcp-idle-timeout. Default: 300.
-func (o LTMProfileTCP) MptcpIdleTimeout() (int64, error) {
+// MPTCPIdleTimeout returns mptcp-idle-timeout. mptcp-idle-timeout. Default: 300.
+func (o LTMProfileTCP) MPTCPIdleTimeout() (int64, error) {
 	return integer(o.node, "mptcp-idle-timeout")
 }
 
-// MptcpJoinMax returns mptcp-join-max. mptcp-join-max. Default: 5.
-func (o LTMProfileTCP) MptcpJoinMax() (int64, error) { return integer(o.node, "mptcp-join-max") }
+// MPTCPJoinMax returns mptcp-join-max. mptcp-join-max. Default: 5.
+func (o LTMProfileTCP) MPTCPJoinMax() (int64, error) { return integer(o.node, "mptcp-join-max") }
 
-// MptcpMakeafterbreak returns mptcp-makeafterbreak. mptcp-makeafterbreak. Default: disabled.
-func (o LTMProfileTCP) MptcpMakeafterbreak() (string, error) {
+// MPTCPMakeafterbreak returns mptcp-makeafterbreak. mptcp-makeafterbreak. Default: disabled.
+func (o LTMProfileTCP) MPTCPMakeafterbreak() (string, error) {
 	return text(o.node, "mptcp-makeafterbreak")
 }
 
-// MptcpNojoindssack returns mptcp-nojoindssack. mptcp-nojoindssack. Default: disabled.
-func (o LTMProfileTCP) MptcpNojoindssack() (string, error) { return text(o.node, "mptcp-nojoindssack") }
+// MPTCPNojoindssack returns mptcp-nojoindssack. mptcp-nojoindssack. Default: disabled.
+func (o LTMProfileTCP) MPTCPNojoindssack() (string, error) { return text(o.node, "mptcp-nojoindssack") }
 
-// MptcpRtomax returns mptcp-rtomax. mptcp-rtomax. Default: 5.
-func (o LTMProfileTCP) MptcpRtomax() (int64, error) { return integer(o.node, "mptcp-rtomax") }
+// MPTCPRtomax returns mptcp-rtomax. mptcp-rtomax. Default: 5.
+func (o LTMProfileTCP) MPTCPRtomax() (int64, error) { return integer(o.node, "mptcp-rtomax") }
 
-// MptcpRxmitmin returns mptcp-rxmitmin. mptcp-rxmitmin. Default: 1000.
-func (o LTMProfileTCP) MptcpRxmitmin() (int64, error) { return integer(o.node, "mptcp-rxmitmin") }
+// MPTCPRxmitmin returns mptcp-rxmitmin. mptcp-rxmitmin. Default: 1000.
+func (o LTMProfileTCP) MPTCPRxmitmin() (int64, error) { return integer(o.node, "mptcp-rxmitmin") }
 
-// MptcpSubflowmax returns mptcp-subflowmax. mptcp-subflowmax. Default: 6.
-func (o LTMProfileTCP) MptcpSubflowmax() (int64, error) { return integer(o.node, "mptcp-subflowmax") }
+// MPTCPSubflowmax returns mptcp-subflowmax. mptcp-subflowmax. Default: 6.
+func (o LTMProfileTCP) MPTCPSubflowmax() (int64, error) { return integer(o.node, "mptcp-subflowmax") }
 
-// MptcpTimeout returns mptcp-timeout. mptcp-timeout. Default: 3600.
-func (o LTMProfileTCP) MptcpTimeout() (int64, error) { return integer(o.node, "mptcp-timeout") }
+// MPTCPTimeout returns mptcp-timeout. mptcp-timeout. Default: 3600.
+func (o LTMProfileTCP) MPTCPTimeout() (int64, error) { return integer(o.node, "mptcp-timeout") }
 
 // Nagle returns nagle. nagle. Default: disabled.
 func (o LTMProfileTCP) Nagle() (string, error) { return text(o.node, "nagle") }
@@ -17517,8 +17499,8 @@ func (o LTMProfileTCP) ProxyBufferHigh() (int64, error) { return integer(o.node,
 // ProxyBufferLow returns proxy-buffer-low. proxy-buffer-low. Default: 4096.
 func (o LTMProfileTCP) ProxyBufferLow() (int64, error) { return integer(o.node, "proxy-buffer-low") }
 
-// ProxyMss returns proxy-mss. proxy-mss. Default: enabled.
-func (o LTMProfileTCP) ProxyMss() (string, error) { return text(o.node, "proxy-mss") }
+// ProxyMSS returns proxy-mss. proxy-mss. Default: enabled.
+func (o LTMProfileTCP) ProxyMSS() (string, error) { return text(o.node, "proxy-mss") }
 
 // ProxyOptions returns proxy-options. proxy-options. Default: enabled.
 func (o LTMProfileTCP) ProxyOptions() (string, error) { return text(o.node, "proxy-options") }
@@ -17540,8 +17522,8 @@ func (o LTMProfileTCP) ResetOnTimeout() (string, error) { return text(o.node, "r
 // RexmtThresh returns rexmt-thresh. rexmt-thresh. Default: 3.
 func (o LTMProfileTCP) RexmtThresh() (int64, error) { return integer(o.node, "rexmt-thresh") }
 
-// SelectiveAcks returns selective-acks. selective-acks.
-func (o LTMProfileTCP) SelectiveAcks() (string, error) { return text(o.node, "selective-acks") }
+// SelectiveACKs returns selective-acks. selective-acks.
+func (o LTMProfileTCP) SelectiveACKs() (string, error) { return text(o.node, "selective-acks") }
 
 // SelectiveNack returns selective-nack. selective-nack. Default: disabled.
 func (o LTMProfileTCP) SelectiveNack() (string, error) { return text(o.node, "selective-nack") }
@@ -17552,19 +17534,19 @@ func (o LTMProfileTCP) SendBufferSize() (int64, error) { return integer(o.node, 
 // SlowStart returns slow-start. slow-start. Default: enabled.
 func (o LTMProfileTCP) SlowStart() (string, error) { return text(o.node, "slow-start") }
 
-// SynCookieEnable returns syn-cookie-enable. syn-cookie-enable. Default: enabled.
-func (o LTMProfileTCP) SynCookieEnable() (string, error) { return text(o.node, "syn-cookie-enable") }
+// SYNCookieEnable returns syn-cookie-enable. syn-cookie-enable. Default: enabled.
+func (o LTMProfileTCP) SYNCookieEnable() (string, error) { return text(o.node, "syn-cookie-enable") }
 
-// SynCookieWhitelist returns syn-cookie-whitelist. syn-cookie-whitelist. Default: disabled.
-func (o LTMProfileTCP) SynCookieWhitelist() (string, error) {
+// SYNCookieWhitelist returns syn-cookie-whitelist. syn-cookie-whitelist. Default: disabled.
+func (o LTMProfileTCP) SYNCookieWhitelist() (string, error) {
 	return text(o.node, "syn-cookie-whitelist")
 }
 
-// SynMaxRetrans returns syn-max-retrans. syn-max-retrans.
-func (o LTMProfileTCP) SynMaxRetrans() (int64, error) { return integer(o.node, "syn-max-retrans") }
+// SYNMaxRetrans returns syn-max-retrans. syn-max-retrans.
+func (o LTMProfileTCP) SYNMaxRetrans() (int64, error) { return integer(o.node, "syn-max-retrans") }
 
-// SynRtoBase returns syn-rto-base. syn-rto-base. Default: 0.
-func (o LTMProfileTCP) SynRtoBase() (int64, error) { return integer(o.node, "syn-rto-base") }
+// SYNRtoBase returns syn-rto-base. syn-rto-base. Default: 0.
+func (o LTMProfileTCP) SYNRtoBase() (int64, error) { return integer(o.node, "syn-rto-base") }
 
 // TailLossProbe returns tail-loss-probe. tail-loss-probe. Default: disabled.
 func (o LTMProfileTCP) TailLossProbe() (string, error) { return text(o.node, "tail-loss-probe") }
@@ -17611,14 +17593,14 @@ func (e LTMProfileTCPEdit) ClearAbc() LTMProfileTCPEdit {
 	return e
 }
 
-// SetAckOnPush sets ack-on-push. ack-on-push. Default: disabled.
-func (e LTMProfileTCPEdit) SetAckOnPush(value string) LTMProfileTCPEdit {
+// SetACKOnPush sets ack-on-push. ack-on-push. Default: disabled.
+func (e LTMProfileTCPEdit) SetACKOnPush(value string) LTMProfileTCPEdit {
 	e.set("ack-on-push", native.Text(value))
 	return e
 }
 
-// ClearAckOnPush gives ack-on-push its default.
-func (e LTMProfileTCPEdit) ClearAckOnPush() LTMProfileTCPEdit {
+// ClearACKOnPush gives ack-on-push its default.
+func (e LTMProfileTCPEdit) ClearACKOnPush() LTMProfileTCPEdit {
 	e.clear("ack-on-push")
 	return e
 }
@@ -17755,14 +17737,14 @@ func (e LTMProfileTCPEdit) ClearDelayWindowControl() LTMProfileTCPEdit {
 	return e
 }
 
-// SetDelayedAcks sets delayed-acks. delayed-acks.
-func (e LTMProfileTCPEdit) SetDelayedAcks(value string) LTMProfileTCPEdit {
+// SetDelayedACKs sets delayed-acks. delayed-acks.
+func (e LTMProfileTCPEdit) SetDelayedACKs(value string) LTMProfileTCPEdit {
 	e.set("delayed-acks", native.Text(value))
 	return e
 }
 
-// ClearDelayedAcks gives delayed-acks its default.
-func (e LTMProfileTCPEdit) ClearDelayedAcks() LTMProfileTCPEdit {
+// ClearDelayedACKs gives delayed-acks its default.
+func (e LTMProfileTCPEdit) ClearDelayedACKs() LTMProfileTCPEdit {
 	e.clear("delayed-acks")
 	return e
 }
@@ -17875,14 +17857,14 @@ func (e LTMProfileTCPEdit) ClearFinWaitTimeout() LTMProfileTCPEdit {
 	return e
 }
 
-// SetHardwareSynCookie sets hardware-syn-cookie. hardware-syn-cookie. Default: enabled.
-func (e LTMProfileTCPEdit) SetHardwareSynCookie(value string) LTMProfileTCPEdit {
+// SetHardwareSYNCookie sets hardware-syn-cookie. hardware-syn-cookie. Default: enabled.
+func (e LTMProfileTCPEdit) SetHardwareSYNCookie(value string) LTMProfileTCPEdit {
 	e.set("hardware-syn-cookie", native.Text(value))
 	return e
 }
 
-// ClearHardwareSynCookie gives hardware-syn-cookie its default.
-func (e LTMProfileTCPEdit) ClearHardwareSynCookie() LTMProfileTCPEdit {
+// ClearHardwareSYNCookie gives hardware-syn-cookie its default.
+func (e LTMProfileTCPEdit) ClearHardwareSYNCookie() LTMProfileTCPEdit {
 	e.clear("hardware-syn-cookie")
 	return e
 }
@@ -18079,170 +18061,170 @@ func (e LTMProfileTCPEdit) ClearMinimumRto() LTMProfileTCPEdit {
 	return e
 }
 
-// SetMptcp sets mptcp. mptcp. Default: disabled.
-func (e LTMProfileTCPEdit) SetMptcp(value string) LTMProfileTCPEdit {
+// SetMPTCP sets mptcp. mptcp. Default: disabled.
+func (e LTMProfileTCPEdit) SetMPTCP(value string) LTMProfileTCPEdit {
 	e.set("mptcp", native.Text(value))
 	return e
 }
 
-// ClearMptcp gives mptcp its default.
-func (e LTMProfileTCPEdit) ClearMptcp() LTMProfileTCPEdit {
+// ClearMPTCP gives mptcp its default.
+func (e LTMProfileTCPEdit) ClearMPTCP() LTMProfileTCPEdit {
 	e.clear("mptcp")
 	return e
 }
 
-// SetMptcpCsum sets mptcp-csum. mptcp-csum. Default: disabled.
-func (e LTMProfileTCPEdit) SetMptcpCsum(value string) LTMProfileTCPEdit {
+// SetMPTCPCsum sets mptcp-csum. mptcp-csum. Default: disabled.
+func (e LTMProfileTCPEdit) SetMPTCPCsum(value string) LTMProfileTCPEdit {
 	e.set("mptcp-csum", native.Text(value))
 	return e
 }
 
-// ClearMptcpCsum gives mptcp-csum its default.
-func (e LTMProfileTCPEdit) ClearMptcpCsum() LTMProfileTCPEdit {
+// ClearMPTCPCsum gives mptcp-csum its default.
+func (e LTMProfileTCPEdit) ClearMPTCPCsum() LTMProfileTCPEdit {
 	e.clear("mptcp-csum")
 	return e
 }
 
-// SetMptcpCsumVerify sets mptcp-csum-verify. mptcp-csum-verify. Default: disabled.
-func (e LTMProfileTCPEdit) SetMptcpCsumVerify(value string) LTMProfileTCPEdit {
+// SetMPTCPCsumVerify sets mptcp-csum-verify. mptcp-csum-verify. Default: disabled.
+func (e LTMProfileTCPEdit) SetMPTCPCsumVerify(value string) LTMProfileTCPEdit {
 	e.set("mptcp-csum-verify", native.Text(value))
 	return e
 }
 
-// ClearMptcpCsumVerify gives mptcp-csum-verify its default.
-func (e LTMProfileTCPEdit) ClearMptcpCsumVerify() LTMProfileTCPEdit {
+// ClearMPTCPCsumVerify gives mptcp-csum-verify its default.
+func (e LTMProfileTCPEdit) ClearMPTCPCsumVerify() LTMProfileTCPEdit {
 	e.clear("mptcp-csum-verify")
 	return e
 }
 
-// SetMptcpDebug sets mptcp-debug. mptcp-debug. Default: disabled.
-func (e LTMProfileTCPEdit) SetMptcpDebug(value string) LTMProfileTCPEdit {
+// SetMPTCPDebug sets mptcp-debug. mptcp-debug. Default: disabled.
+func (e LTMProfileTCPEdit) SetMPTCPDebug(value string) LTMProfileTCPEdit {
 	e.set("mptcp-debug", native.Text(value))
 	return e
 }
 
-// ClearMptcpDebug gives mptcp-debug its default.
-func (e LTMProfileTCPEdit) ClearMptcpDebug() LTMProfileTCPEdit {
+// ClearMPTCPDebug gives mptcp-debug its default.
+func (e LTMProfileTCPEdit) ClearMPTCPDebug() LTMProfileTCPEdit {
 	e.clear("mptcp-debug")
 	return e
 }
 
-// SetMptcpFallback sets mptcp-fallback. mptcp-fallback. Default: reset.
-func (e LTMProfileTCPEdit) SetMptcpFallback(value string) LTMProfileTCPEdit {
+// SetMPTCPFallback sets mptcp-fallback. mptcp-fallback. Default: reset.
+func (e LTMProfileTCPEdit) SetMPTCPFallback(value string) LTMProfileTCPEdit {
 	e.set("mptcp-fallback", native.Text(value))
 	return e
 }
 
-// ClearMptcpFallback gives mptcp-fallback its default.
-func (e LTMProfileTCPEdit) ClearMptcpFallback() LTMProfileTCPEdit {
+// ClearMPTCPFallback gives mptcp-fallback its default.
+func (e LTMProfileTCPEdit) ClearMPTCPFallback() LTMProfileTCPEdit {
 	e.clear("mptcp-fallback")
 	return e
 }
 
-// SetMptcpFastjoin sets mptcp-fastjoin. mptcp-fastjoin. Default: disabled.
-func (e LTMProfileTCPEdit) SetMptcpFastjoin(value string) LTMProfileTCPEdit {
+// SetMPTCPFastjoin sets mptcp-fastjoin. mptcp-fastjoin. Default: disabled.
+func (e LTMProfileTCPEdit) SetMPTCPFastjoin(value string) LTMProfileTCPEdit {
 	e.set("mptcp-fastjoin", native.Text(value))
 	return e
 }
 
-// ClearMptcpFastjoin gives mptcp-fastjoin its default.
-func (e LTMProfileTCPEdit) ClearMptcpFastjoin() LTMProfileTCPEdit {
+// ClearMPTCPFastjoin gives mptcp-fastjoin its default.
+func (e LTMProfileTCPEdit) ClearMPTCPFastjoin() LTMProfileTCPEdit {
 	e.clear("mptcp-fastjoin")
 	return e
 }
 
-// SetMptcpIdleTimeout sets mptcp-idle-timeout. mptcp-idle-timeout. Default: 300.
-func (e LTMProfileTCPEdit) SetMptcpIdleTimeout(value int64) LTMProfileTCPEdit {
+// SetMPTCPIdleTimeout sets mptcp-idle-timeout. mptcp-idle-timeout. Default: 300.
+func (e LTMProfileTCPEdit) SetMPTCPIdleTimeout(value int64) LTMProfileTCPEdit {
 	e.set("mptcp-idle-timeout", native.Integer(value))
 	return e
 }
 
-// ClearMptcpIdleTimeout gives mptcp-idle-timeout its default.
-func (e LTMProfileTCPEdit) ClearMptcpIdleTimeout() LTMProfileTCPEdit {
+// ClearMPTCPIdleTimeout gives mptcp-idle-timeout its default.
+func (e LTMProfileTCPEdit) ClearMPTCPIdleTimeout() LTMProfileTCPEdit {
 	e.clear("mptcp-idle-timeout")
 	return e
 }
 
-// SetMptcpJoinMax sets mptcp-join-max. mptcp-join-max. Default: 5.
-func (e LTMProfileTCPEdit) SetMptcpJoinMax(value int64) LTMProfileTCPEdit {
+// SetMPTCPJoinMax sets mptcp-join-max. mptcp-join-max. Default: 5.
+func (e LTMProfileTCPEdit) SetMPTCPJoinMax(value int64) LTMProfileTCPEdit {
 	e.set("mptcp-join-max", native.Integer(value))
 	return e
 }
 
-// ClearMptcpJoinMax gives mptcp-join-max its default.
-func (e LTMProfileTCPEdit) ClearMptcpJoinMax() LTMProfileTCPEdit {
+// ClearMPTCPJoinMax gives mptcp-join-max its default.
+func (e LTMProfileTCPEdit) ClearMPTCPJoinMax() LTMProfileTCPEdit {
 	e.clear("mptcp-join-max")
 	return e
 }
 
-// SetMptcpMakeafterbreak sets mptcp-makeafterbreak. mptcp-makeafterbreak. Default: disabled.
-func (e LTMProfileTCPEdit) SetMptcpMakeafterbreak(value string) LTMProfileTCPEdit {
+// SetMPTCPMakeafterbreak sets mptcp-makeafterbreak. mptcp-makeafterbreak. Default: disabled.
+func (e LTMProfileTCPEdit) SetMPTCPMakeafterbreak(value string) LTMProfileTCPEdit {
 	e.set("mptcp-makeafterbreak", native.Text(value))
 	return e
 }
 
-// ClearMptcpMakeafterbreak gives mptcp-makeafterbreak its default.
-func (e LTMProfileTCPEdit) ClearMptcpMakeafterbreak() LTMProfileTCPEdit {
+// ClearMPTCPMakeafterbreak gives mptcp-makeafterbreak its default.
+func (e LTMProfileTCPEdit) ClearMPTCPMakeafterbreak() LTMProfileTCPEdit {
 	e.clear("mptcp-makeafterbreak")
 	return e
 }
 
-// SetMptcpNojoindssack sets mptcp-nojoindssack. mptcp-nojoindssack. Default: disabled.
-func (e LTMProfileTCPEdit) SetMptcpNojoindssack(value string) LTMProfileTCPEdit {
+// SetMPTCPNojoindssack sets mptcp-nojoindssack. mptcp-nojoindssack. Default: disabled.
+func (e LTMProfileTCPEdit) SetMPTCPNojoindssack(value string) LTMProfileTCPEdit {
 	e.set("mptcp-nojoindssack", native.Text(value))
 	return e
 }
 
-// ClearMptcpNojoindssack gives mptcp-nojoindssack its default.
-func (e LTMProfileTCPEdit) ClearMptcpNojoindssack() LTMProfileTCPEdit {
+// ClearMPTCPNojoindssack gives mptcp-nojoindssack its default.
+func (e LTMProfileTCPEdit) ClearMPTCPNojoindssack() LTMProfileTCPEdit {
 	e.clear("mptcp-nojoindssack")
 	return e
 }
 
-// SetMptcpRtomax sets mptcp-rtomax. mptcp-rtomax. Default: 5.
-func (e LTMProfileTCPEdit) SetMptcpRtomax(value int64) LTMProfileTCPEdit {
+// SetMPTCPRtomax sets mptcp-rtomax. mptcp-rtomax. Default: 5.
+func (e LTMProfileTCPEdit) SetMPTCPRtomax(value int64) LTMProfileTCPEdit {
 	e.set("mptcp-rtomax", native.Integer(value))
 	return e
 }
 
-// ClearMptcpRtomax gives mptcp-rtomax its default.
-func (e LTMProfileTCPEdit) ClearMptcpRtomax() LTMProfileTCPEdit {
+// ClearMPTCPRtomax gives mptcp-rtomax its default.
+func (e LTMProfileTCPEdit) ClearMPTCPRtomax() LTMProfileTCPEdit {
 	e.clear("mptcp-rtomax")
 	return e
 }
 
-// SetMptcpRxmitmin sets mptcp-rxmitmin. mptcp-rxmitmin. Default: 1000.
-func (e LTMProfileTCPEdit) SetMptcpRxmitmin(value int64) LTMProfileTCPEdit {
+// SetMPTCPRxmitmin sets mptcp-rxmitmin. mptcp-rxmitmin. Default: 1000.
+func (e LTMProfileTCPEdit) SetMPTCPRxmitmin(value int64) LTMProfileTCPEdit {
 	e.set("mptcp-rxmitmin", native.Integer(value))
 	return e
 }
 
-// ClearMptcpRxmitmin gives mptcp-rxmitmin its default.
-func (e LTMProfileTCPEdit) ClearMptcpRxmitmin() LTMProfileTCPEdit {
+// ClearMPTCPRxmitmin gives mptcp-rxmitmin its default.
+func (e LTMProfileTCPEdit) ClearMPTCPRxmitmin() LTMProfileTCPEdit {
 	e.clear("mptcp-rxmitmin")
 	return e
 }
 
-// SetMptcpSubflowmax sets mptcp-subflowmax. mptcp-subflowmax. Default: 6.
-func (e LTMProfileTCPEdit) SetMptcpSubflowmax(value int64) LTMProfileTCPEdit {
+// SetMPTCPSubflowmax sets mptcp-subflowmax. mptcp-subflowmax. Default: 6.
+func (e LTMProfileTCPEdit) SetMPTCPSubflowmax(value int64) LTMProfileTCPEdit {
 	e.set("mptcp-subflowmax", native.Integer(value))
 	return e
 }
 
-// ClearMptcpSubflowmax gives mptcp-subflowmax its default.
-func (e LTMProfileTCPEdit) ClearMptcpSubflowmax() LTMProfileTCPEdit {
+// ClearMPTCPSubflowmax gives mptcp-subflowmax its default.
+func (e LTMProfileTCPEdit) ClearMPTCPSubflowmax() LTMProfileTCPEdit {
 	e.clear("mptcp-subflowmax")
 	return e
 }
 
-// SetMptcpTimeout sets mptcp-timeout. mptcp-timeout. Default: 3600.
-func (e LTMProfileTCPEdit) SetMptcpTimeout(value int64) LTMProfileTCPEdit {
+// SetMPTCPTimeout sets mptcp-timeout. mptcp-timeout. Default: 3600.
+func (e LTMProfileTCPEdit) SetMPTCPTimeout(value int64) LTMProfileTCPEdit {
 	e.set("mptcp-timeout", native.Integer(value))
 	return e
 }
 
-// ClearMptcpTimeout gives mptcp-timeout its default.
-func (e LTMProfileTCPEdit) ClearMptcpTimeout() LTMProfileTCPEdit {
+// ClearMPTCPTimeout gives mptcp-timeout its default.
+func (e LTMProfileTCPEdit) ClearMPTCPTimeout() LTMProfileTCPEdit {
 	e.clear("mptcp-timeout")
 	return e
 }
@@ -18319,14 +18301,14 @@ func (e LTMProfileTCPEdit) ClearProxyBufferLow() LTMProfileTCPEdit {
 	return e
 }
 
-// SetProxyMss sets proxy-mss. proxy-mss. Default: enabled.
-func (e LTMProfileTCPEdit) SetProxyMss(value string) LTMProfileTCPEdit {
+// SetProxyMSS sets proxy-mss. proxy-mss. Default: enabled.
+func (e LTMProfileTCPEdit) SetProxyMSS(value string) LTMProfileTCPEdit {
 	e.set("proxy-mss", native.Text(value))
 	return e
 }
 
-// ClearProxyMss gives proxy-mss its default.
-func (e LTMProfileTCPEdit) ClearProxyMss() LTMProfileTCPEdit {
+// ClearProxyMSS gives proxy-mss its default.
+func (e LTMProfileTCPEdit) ClearProxyMSS() LTMProfileTCPEdit {
 	e.clear("proxy-mss")
 	return e
 }
@@ -18403,14 +18385,14 @@ func (e LTMProfileTCPEdit) ClearRexmtThresh() LTMProfileTCPEdit {
 	return e
 }
 
-// SetSelectiveAcks sets selective-acks. selective-acks.
-func (e LTMProfileTCPEdit) SetSelectiveAcks(value string) LTMProfileTCPEdit {
+// SetSelectiveACKs sets selective-acks. selective-acks.
+func (e LTMProfileTCPEdit) SetSelectiveACKs(value string) LTMProfileTCPEdit {
 	e.set("selective-acks", native.Text(value))
 	return e
 }
 
-// ClearSelectiveAcks gives selective-acks its default.
-func (e LTMProfileTCPEdit) ClearSelectiveAcks() LTMProfileTCPEdit {
+// ClearSelectiveACKs gives selective-acks its default.
+func (e LTMProfileTCPEdit) ClearSelectiveACKs() LTMProfileTCPEdit {
 	e.clear("selective-acks")
 	return e
 }
@@ -18451,50 +18433,50 @@ func (e LTMProfileTCPEdit) ClearSlowStart() LTMProfileTCPEdit {
 	return e
 }
 
-// SetSynCookieEnable sets syn-cookie-enable. syn-cookie-enable. Default: enabled.
-func (e LTMProfileTCPEdit) SetSynCookieEnable(value string) LTMProfileTCPEdit {
+// SetSYNCookieEnable sets syn-cookie-enable. syn-cookie-enable. Default: enabled.
+func (e LTMProfileTCPEdit) SetSYNCookieEnable(value string) LTMProfileTCPEdit {
 	e.set("syn-cookie-enable", native.Text(value))
 	return e
 }
 
-// ClearSynCookieEnable gives syn-cookie-enable its default.
-func (e LTMProfileTCPEdit) ClearSynCookieEnable() LTMProfileTCPEdit {
+// ClearSYNCookieEnable gives syn-cookie-enable its default.
+func (e LTMProfileTCPEdit) ClearSYNCookieEnable() LTMProfileTCPEdit {
 	e.clear("syn-cookie-enable")
 	return e
 }
 
-// SetSynCookieWhitelist sets syn-cookie-whitelist. syn-cookie-whitelist. Default: disabled.
-func (e LTMProfileTCPEdit) SetSynCookieWhitelist(value string) LTMProfileTCPEdit {
+// SetSYNCookieWhitelist sets syn-cookie-whitelist. syn-cookie-whitelist. Default: disabled.
+func (e LTMProfileTCPEdit) SetSYNCookieWhitelist(value string) LTMProfileTCPEdit {
 	e.set("syn-cookie-whitelist", native.Text(value))
 	return e
 }
 
-// ClearSynCookieWhitelist gives syn-cookie-whitelist its default.
-func (e LTMProfileTCPEdit) ClearSynCookieWhitelist() LTMProfileTCPEdit {
+// ClearSYNCookieWhitelist gives syn-cookie-whitelist its default.
+func (e LTMProfileTCPEdit) ClearSYNCookieWhitelist() LTMProfileTCPEdit {
 	e.clear("syn-cookie-whitelist")
 	return e
 }
 
-// SetSynMaxRetrans sets syn-max-retrans. syn-max-retrans.
-func (e LTMProfileTCPEdit) SetSynMaxRetrans(value int64) LTMProfileTCPEdit {
+// SetSYNMaxRetrans sets syn-max-retrans. syn-max-retrans.
+func (e LTMProfileTCPEdit) SetSYNMaxRetrans(value int64) LTMProfileTCPEdit {
 	e.set("syn-max-retrans", native.Integer(value))
 	return e
 }
 
-// ClearSynMaxRetrans gives syn-max-retrans its default.
-func (e LTMProfileTCPEdit) ClearSynMaxRetrans() LTMProfileTCPEdit {
+// ClearSYNMaxRetrans gives syn-max-retrans its default.
+func (e LTMProfileTCPEdit) ClearSYNMaxRetrans() LTMProfileTCPEdit {
 	e.clear("syn-max-retrans")
 	return e
 }
 
-// SetSynRtoBase sets syn-rto-base. syn-rto-base. Default: 0.
-func (e LTMProfileTCPEdit) SetSynRtoBase(value int64) LTMProfileTCPEdit {
+// SetSYNRtoBase sets syn-rto-base. syn-rto-base. Default: 0.
+func (e LTMProfileTCPEdit) SetSYNRtoBase(value int64) LTMProfileTCPEdit {
 	e.set("syn-rto-base", native.Integer(value))
 	return e
 }
 
-// ClearSynRtoBase gives syn-rto-base its default.
-func (e LTMProfileTCPEdit) ClearSynRtoBase() LTMProfileTCPEdit {
+// ClearSYNRtoBase gives syn-rto-base its default.
+func (e LTMProfileTCPEdit) ClearSYNRtoBase() LTMProfileTCPEdit {
 	e.clear("syn-rto-base")
 	return e
 }
@@ -18692,60 +18674,60 @@ func (LTMProfileTdr) Kind() string { return KindLTMProfileTdr }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileTdr) Ref() Ref[LTMProfileTdr] { return Ref[LTMProfileTdr]{o.NativeKey()} }
 
-// LTMProfileTdrFilters is an object of the kind ltm/profile/tdr/filters.
+// LTMProfileTdrFilter is an object of the kind ltm/profile/tdr/filters.
 //
 // ltm/profile/tdr/filters.
 //
 // Kind ltm/profile/tdr/filters. Access: refer.
-type LTMProfileTdrFilters struct{ node }
+type LTMProfileTdrFilter struct{ node }
 
-// KindLTMProfileTdrFilters is the kind of [LTMProfileTdrFilters], for a load.
-const KindLTMProfileTdrFilters = "ltm/profile/tdr/filters"
+// KindLTMProfileTdrFilter is the kind of [LTMProfileTdrFilter], for a load.
+const KindLTMProfileTdrFilter = "ltm/profile/tdr/filters"
 
 // Kind returns ltm/profile/tdr/filters.
-func (LTMProfileTdrFilters) Kind() string { return KindLTMProfileTdrFilters }
+func (LTMProfileTdrFilter) Kind() string { return KindLTMProfileTdrFilter }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileTdrFilters) Ref() Ref[LTMProfileTdrFilters] {
-	return Ref[LTMProfileTdrFilters]{o.NativeKey()}
+func (o LTMProfileTdrFilter) Ref() Ref[LTMProfileTdrFilter] {
+	return Ref[LTMProfileTdrFilter]{o.NativeKey()}
 }
 
-// LTMProfileTftp is an object of the kind ltm/profile/tftp.
+// LTMProfileTFTP is an object of the kind ltm/profile/tftp.
 //
 // ltm/profile/tftp.
 //
 // Kind ltm/profile/tftp. Access: read.
-type LTMProfileTftp struct{ node }
+type LTMProfileTFTP struct{ node }
 
-// KindLTMProfileTftp is the kind of [LTMProfileTftp], for a load.
-const KindLTMProfileTftp = "ltm/profile/tftp"
+// KindLTMProfileTFTP is the kind of [LTMProfileTFTP], for a load.
+const KindLTMProfileTFTP = "ltm/profile/tftp"
 
 // Kind returns ltm/profile/tftp.
-func (LTMProfileTftp) Kind() string { return KindLTMProfileTftp }
+func (LTMProfileTFTP) Kind() string { return KindLTMProfileTFTP }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMProfileTftp) Ref() Ref[LTMProfileTftp] { return Ref[LTMProfileTftp]{o.NativeKey()} }
+func (o LTMProfileTFTP) Ref() Ref[LTMProfileTFTP] { return Ref[LTMProfileTFTP]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMProfileTftp) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMProfileTFTP) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileTftp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o LTMProfileTFTP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o LTMProfileTftp) Description() (string, error) { return text(o.node, "description") }
+func (o LTMProfileTFTP) Description() (string, error) { return text(o.node, "description") }
 
 // IdleTimeout returns idle-timeout. idle-timeout. Default: 30.
-func (o LTMProfileTftp) IdleTimeout() (string, error) { return text(o.node, "idle-timeout") }
+func (o LTMProfileTFTP) IdleTimeout() (string, error) { return text(o.node, "idle-timeout") }
 
 // LogProfile returns log-profile. log-profile.
-func (o LTMProfileTftp) LogProfile() (string, error) { return text(o.node, "log-profile") }
+func (o LTMProfileTFTP) LogProfile() (string, error) { return text(o.node, "log-profile") }
 
 // LogPublisher returns log-publisher. log-publisher.
-func (o LTMProfileTftp) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
+func (o LTMProfileTFTP) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMProfileTftp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMProfileTFTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // LTMProfileTrafficAcceleration is an object of the kind ltm/profile/traffic-acceleration.
 //
@@ -18868,8 +18850,8 @@ func (o LTMProfileUDP) NoChecksum() (string, error) { return text(o.node, "no-ch
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMProfileUDP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// ProxyMss returns proxy-mss. proxy-mss.
-func (o LTMProfileUDP) ProxyMss() (string, error) { return text(o.node, "proxy-mss") }
+// ProxyMSS returns proxy-mss. proxy-mss.
+func (o LTMProfileUDP) ProxyMSS() (string, error) { return text(o.node, "proxy-mss") }
 
 // LTMProfileUDPEdit changes one ltm/profile/udp in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -19073,14 +19055,14 @@ func (e LTMProfileUDPEdit) ClearTmPartition() LTMProfileUDPEdit {
 	return e
 }
 
-// SetProxyMss sets proxy-mss. proxy-mss.
-func (e LTMProfileUDPEdit) SetProxyMss(value string) LTMProfileUDPEdit {
+// SetProxyMSS sets proxy-mss. proxy-mss.
+func (e LTMProfileUDPEdit) SetProxyMSS(value string) LTMProfileUDPEdit {
 	e.set("proxy-mss", native.Text(value))
 	return e
 }
 
-// ClearProxyMss gives proxy-mss its default.
-func (e LTMProfileUDPEdit) ClearProxyMss() LTMProfileUDPEdit {
+// ClearProxyMSS gives proxy-mss its default.
+func (e LTMProfileUDPEdit) ClearProxyMSS() LTMProfileUDPEdit {
 	e.clear("proxy-mss")
 	return e
 }
@@ -19745,128 +19727,128 @@ func (LTMRuleProfiler) Kind() string { return KindLTMRuleProfiler }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMRuleProfiler) Ref() Ref[LTMRuleProfiler] { return Ref[LTMRuleProfiler]{o.NativeKey()} }
 
-// LTMSnat is an object of the kind ltm/snat.
+// LTMSNAT is an object of the kind ltm/snat.
 //
 // ltm/snat.
 //
 // Kind ltm/snat. Access: read.
-type LTMSnat struct{ node }
+type LTMSNAT struct{ node }
 
-// KindLTMSnat is the kind of [LTMSnat], for a load.
-const KindLTMSnat = "ltm/snat"
+// KindLTMSNAT is the kind of [LTMSNAT], for a load.
+const KindLTMSNAT = "ltm/snat"
 
 // Kind returns ltm/snat.
-func (LTMSnat) Kind() string { return KindLTMSnat }
+func (LTMSNAT) Kind() string { return KindLTMSNAT }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMSnat) Ref() Ref[LTMSnat] { return Ref[LTMSnat]{o.NativeKey()} }
+func (o LTMSNAT) Ref() Ref[LTMSNAT] { return Ref[LTMSNAT]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o LTMSnat) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMSNAT) AppService() (string, error) { return text(o.node, "app-service") }
 
 // AutoLasthop returns auto-lasthop. auto-lasthop. Default: default.
-func (o LTMSnat) AutoLasthop() (string, error) { return text(o.node, "auto-lasthop") }
+func (o LTMSNAT) AutoLasthop() (string, error) { return text(o.node, "auto-lasthop") }
 
 // Automap returns automap. automap. Default: none.
-func (o LTMSnat) Automap() (bool, error) { return flag(o.node, "automap") }
+func (o LTMSNAT) Automap() (bool, error) { return flag(o.node, "automap") }
 
 // Description returns description. description.
-func (o LTMSnat) Description() (string, error) { return text(o.node, "description") }
+func (o LTMSNAT) Description() (string, error) { return text(o.node, "description") }
 
 // Mirror returns mirror. mirror.
-func (o LTMSnat) Mirror() (string, error) { return text(o.node, "mirror") }
+func (o LTMSNAT) Mirror() (string, error) { return text(o.node, "mirror") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMSnat) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMSNAT) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Snatpool returns snatpool. snatpool.
-func (o LTMSnat) Snatpool() (string, error) { return text(o.node, "snatpool") }
+func (o LTMSNAT) Snatpool() (string, error) { return text(o.node, "snatpool") }
 
 // SourcePort returns source-port. source-port. Default: preserve.
-func (o LTMSnat) SourcePort() (string, error) { return text(o.node, "source-port") }
+func (o LTMSNAT) SourcePort() (string, error) { return text(o.node, "source-port") }
 
 // Translation returns translation. translation.
-func (o LTMSnat) Translation() (string, error) { return text(o.node, "translation") }
+func (o LTMSNAT) Translation() (string, error) { return text(o.node, "translation") }
 
 // VLANsDisabled returns vlans-disabled. vlans-disabled.
-func (o LTMSnat) VLANsDisabled() (bool, error) { return flag(o.node, "vlans-disabled") }
+func (o LTMSNAT) VLANsDisabled() (bool, error) { return flag(o.node, "vlans-disabled") }
 
 // VLANsEnabled returns vlans-enabled. vlans-enabled.
-func (o LTMSnat) VLANsEnabled() (bool, error) { return flag(o.node, "vlans-enabled") }
+func (o LTMSNAT) VLANsEnabled() (bool, error) { return flag(o.node, "vlans-enabled") }
 
 // VLANs follows the links vlans. vlans.
-func (o LTMSnat) VLANs() Links[NetTunnelsTunnel] {
+func (o LTMSNAT) VLANs() Links[NetTunnelsTunnel] {
 	return linksOf[NetTunnelsTunnel](o.node, "vlans", "")
 }
 
-// LTMSnatTranslation is an object of the kind ltm/snat-translation.
+// LTMSNATTranslation is an object of the kind ltm/snat-translation.
 //
 // ltm/snat-translation.
 //
 // Kind ltm/snat-translation. Access: read.
-type LTMSnatTranslation struct{ node }
+type LTMSNATTranslation struct{ node }
 
-// KindLTMSnatTranslation is the kind of [LTMSnatTranslation], for a load.
-const KindLTMSnatTranslation = "ltm/snat-translation"
+// KindLTMSNATTranslation is the kind of [LTMSNATTranslation], for a load.
+const KindLTMSNATTranslation = "ltm/snat-translation"
 
 // Kind returns ltm/snat-translation.
-func (LTMSnatTranslation) Kind() string { return KindLTMSnatTranslation }
+func (LTMSNATTranslation) Kind() string { return KindLTMSNATTranslation }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMSnatTranslation) Ref() Ref[LTMSnatTranslation] {
-	return Ref[LTMSnatTranslation]{o.NativeKey()}
+func (o LTMSNATTranslation) Ref() Ref[LTMSNATTranslation] {
+	return Ref[LTMSNATTranslation]{o.NativeKey()}
 }
 
 // Address returns address. address.
-func (o LTMSnatTranslation) Address() (string, error) { return text(o.node, "address") }
+func (o LTMSNATTranslation) Address() (string, error) { return text(o.node, "address") }
 
 // AppService returns app-service. app-service.
-func (o LTMSnatTranslation) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMSNATTranslation) AppService() (string, error) { return text(o.node, "app-service") }
 
-// Arp returns arp. arp. Default: enabled.
-func (o LTMSnatTranslation) Arp() (string, error) { return text(o.node, "arp") }
+// ARP returns arp. arp. Default: enabled.
+func (o LTMSNATTranslation) ARP() (string, error) { return text(o.node, "arp") }
 
 // ConnectionLimit returns connection-limit. connection-limit. Default: 0.
-func (o LTMSnatTranslation) ConnectionLimit() (int64, error) {
+func (o LTMSNATTranslation) ConnectionLimit() (int64, error) {
 	return integer(o.node, "connection-limit")
 }
 
 // Description returns description. description.
-func (o LTMSnatTranslation) Description() (string, error) { return text(o.node, "description") }
+func (o LTMSNATTranslation) Description() (string, error) { return text(o.node, "description") }
 
 // Disabled returns disabled. disabled. Default: true.
-func (o LTMSnatTranslation) Disabled() (bool, error) { return flag(o.node, "disabled") }
+func (o LTMSNATTranslation) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // Enabled returns enabled. enabled. Default: true.
-func (o LTMSnatTranslation) Enabled() (bool, error) { return flag(o.node, "enabled") }
+func (o LTMSNATTranslation) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group.
-func (o LTMSnatTranslation) InheritedTrafficGroup() (string, error) {
+func (o LTMSNATTranslation) InheritedTrafficGroup() (string, error) {
 	return text(o.node, "inherited-traffic-group")
 }
 
 // IPIdleTimeout returns ip-idle-timeout. ip-idle-timeout. Default: -1.
-func (o LTMSnatTranslation) IPIdleTimeout() (string, error) { return text(o.node, "ip-idle-timeout") }
+func (o LTMSNATTranslation) IPIdleTimeout() (string, error) { return text(o.node, "ip-idle-timeout") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o LTMSnatTranslation) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o LTMSNATTranslation) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // TCPIdleTimeout returns tcp-idle-timeout. tcp-idle-timeout. Default: -1.
-func (o LTMSnatTranslation) TCPIdleTimeout() (string, error) { return text(o.node, "tcp-idle-timeout") }
+func (o LTMSNATTranslation) TCPIdleTimeout() (string, error) { return text(o.node, "tcp-idle-timeout") }
 
 // TrafficAccelerationStatus returns traffic-acceleration-status. traffic-acceleration-status. Default: none.
-func (o LTMSnatTranslation) TrafficAccelerationStatus() (string, error) {
+func (o LTMSNATTranslation) TrafficAccelerationStatus() (string, error) {
 	return text(o.node, "traffic-acceleration-status")
 }
 
 // TrafficGroup returns traffic-group. traffic-group.
-func (o LTMSnatTranslation) TrafficGroup() (string, error) { return text(o.node, "traffic-group") }
+func (o LTMSNATTranslation) TrafficGroup() (string, error) { return text(o.node, "traffic-group") }
 
 // UDPIdleTimeout returns udp-idle-timeout. udp-idle-timeout. Default: -1.
-func (o LTMSnatTranslation) UDPIdleTimeout() (string, error) { return text(o.node, "udp-idle-timeout") }
+func (o LTMSNATTranslation) UDPIdleTimeout() (string, error) { return text(o.node, "udp-idle-timeout") }
 
 // Unit returns unit. unit. Default: 1.
-func (o LTMSnatTranslation) Unit() (int64, error) { return integer(o.node, "unit") }
+func (o LTMSNATTranslation) Unit() (int64, error) { return integer(o.node, "unit") }
 
 // LTMSnatpool is an object of the kind ltm/snatpool.
 //
@@ -19899,8 +19881,8 @@ func (o LTMSnatpool) TrafficAccelerationStatus() (string, error) {
 }
 
 // Members follows the links members. members.
-func (o LTMSnatpool) Members() Links[LTMSnatTranslation] {
-	return linksOf[LTMSnatTranslation](o.node, "members", "")
+func (o LTMSnatpool) Members() Links[LTMSNATTranslation] {
+	return linksOf[LTMSNATTranslation](o.node, "members", "")
 }
 
 // LTMTacdbCustomdb is an object of the kind ltm/tacdb/customdb.
@@ -20485,8 +20467,8 @@ func (o LTMVirtual) RateLimitMode() (LTMVirtualRateLimitMode, error) {
 // RateLimitSrcMask returns rate-limit-src-mask. Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: 0.
 func (o LTMVirtual) RateLimitSrcMask() (int64, error) { return integer(o.node, "rate-limit-src-mask") }
 
-// ServersslUseSni returns serverssl-use-sni. Server SSL uses SNI. Default: disabled.
-func (o LTMVirtual) ServersslUseSni() (bool, error) { return flag(o.node, "serverssl-use-sni") }
+// ServersslUseSNI returns serverssl-use-sni. Server SSL uses SNI. Default: disabled.
+func (o LTMVirtual) ServersslUseSNI() (bool, error) { return flag(o.node, "serverssl-use-sni") }
 
 // ServiceDownImmediateAction returns service-down-immediate-action. Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: none.
 func (o LTMVirtual) ServiceDownImmediateAction() (LTMVirtualServiceDownImmediateAction, error) {
@@ -20520,8 +20502,8 @@ func (o LTMVirtual) TransparentNexthopLink() Link[Object] {
 // TransparentNexthop follows the link transparent-nexthop. Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation.
 func (o LTMVirtual) TransparentNexthop() (Object, error) { return o.TransparentNexthopLink().Get() }
 
-// DhcpRelay returns dhcp-relay. DHCP relay. Relays DHCP requests to members of the selected pool. Default: false. Only a replacement of the object changes it.
-func (o LTMVirtual) DhcpRelay() (bool, error) { return flag(o.node, "dhcp-relay") }
+// DHCPRelay returns dhcp-relay. DHCP relay. Relays DHCP requests to members of the selected pool. Default: false. Only a replacement of the object changes it.
+func (o LTMVirtual) DHCPRelay() (bool, error) { return flag(o.node, "dhcp-relay") }
 
 // Internal returns internal. Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: false. Only a replacement of the object changes it.
 func (o LTMVirtual) Internal() (bool, error) { return flag(o.node, "internal") }
@@ -20555,11 +20537,11 @@ func (o LTMVirtual) MobileAppTunnel() (string, error) { return text(o.node, "mob
 // TmPartition returns tm-partition. tm-partition. Administrative partition indicated by this property.
 func (o LTMVirtual) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// SnatLink returns the link of [LTMVirtual.Snat] with its state.
-func (o LTMVirtual) SnatLink() Link[LTMSnatpool] { return linkOf[LTMSnatpool](o.node, "snat") }
+// SNATLink returns the link of [LTMVirtual.SNAT] with its state.
+func (o LTMVirtual) SNATLink() Link[LTMSnatpool] { return linkOf[LTMSnatpool](o.node, "snat") }
 
-// Snat returns snat. snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
-func (o LTMVirtual) Snat() (LinkOrWord[LTMSnatpool], error) {
+// SNAT returns snat. snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
+func (o LTMVirtual) SNAT() (LinkOrWord[LTMSnatpool], error) {
 	return linkOrWord[LTMSnatpool](o.node, "snat")
 }
 
@@ -20572,8 +20554,8 @@ func (o LTMVirtual) Snatpool() (LTMSnatpool, error) { return o.SnatpoolLink().Ge
 // Stateless returns stateless. stateless. Distributes packets without retaining connection state. Default: pool-based.
 func (o LTMVirtual) Stateless() (bool, error) { return flag(o.node, "stateless") }
 
-// SynCookieStatus returns syn-cookie-status. syn-cookie-status. TMM-reported SYN cookie status. Default: not-activated.
-func (o LTMVirtual) SynCookieStatus() (string, error) { return text(o.node, "syn-cookie-status") }
+// SYNCookieStatus returns syn-cookie-status. syn-cookie-status. TMM-reported SYN cookie status. Default: not-activated.
+func (o LTMVirtual) SYNCookieStatus() (string, error) { return text(o.node, "syn-cookie-status") }
 
 // ThroughputCapacity returns throughput-capacity. throughput-capacity. Virtual-server throughput capacity, expressed in Mbps.
 func (o LTMVirtual) ThroughputCapacity() (int64, error) {
@@ -20608,20 +20590,20 @@ func (o LTMVirtual) FwStagedPolicyRules() (string, error) {
 }
 
 // Policies returns the parts policies. policies.
-func (o LTMVirtual) Policies() (Parts[LTMVirtualPolicies], error) {
-	return partsOf[LTMVirtualPolicies](o.node, "policies")
+func (o LTMVirtual) Policies() (Parts[LTMVirtualPolicy], error) {
+	return partsOf[LTMVirtualPolicy](o.node, "policies")
 }
 
 // Profiles follows the links profiles. profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
 func (o LTMVirtual) Profiles() Links[Object] { return linksOf[Object](o.node, "profiles", "profile") }
 
 // ProfilesEntries returns the links of [LTMVirtual.Profiles] with the settings of each.
-func (o LTMVirtual) ProfilesEntries() (Parts[LTMVirtualProfiles], error) {
-	return partsOf[LTMVirtualProfiles](o.node, "profiles")
+func (o LTMVirtual) ProfilesEntries() (Parts[LTMVirtualProfile], error) {
+	return partsOf[LTMVirtualProfile](o.node, "profiles")
 }
 
-// SecurityNatRules returns security-nat-rules. security-nat-rules.
-func (o LTMVirtual) SecurityNatRules() (string, error) { return text(o.node, "security-nat-rules") }
+// SecurityNATRules returns security-nat-rules. security-nat-rules.
+func (o LTMVirtual) SecurityNATRules() (string, error) { return text(o.node, "security-nat-rules") }
 
 // Auth follows the links auth. auth.
 func (o LTMVirtual) Auth() Links[LTMAuthProfile] { return linksOf[LTMAuthProfile](o.node, "auth", "") }
@@ -21023,14 +21005,14 @@ func (e LTMVirtualEdit) ClearRateLimitSrcMask() LTMVirtualEdit {
 	return e
 }
 
-// SetServersslUseSni sets serverssl-use-sni. Server SSL uses SNI. Default: disabled.
-func (e LTMVirtualEdit) SetServersslUseSni(value bool) LTMVirtualEdit {
+// SetServersslUseSNI sets serverssl-use-sni. Server SSL uses SNI. Default: disabled.
+func (e LTMVirtualEdit) SetServersslUseSNI(value bool) LTMVirtualEdit {
 	e.toggle("serverssl-use-sni", value, "enabled", "disabled")
 	return e
 }
 
-// ClearServersslUseSni gives serverssl-use-sni its default.
-func (e LTMVirtualEdit) ClearServersslUseSni() LTMVirtualEdit {
+// ClearServersslUseSNI gives serverssl-use-sni its default.
+func (e LTMVirtualEdit) ClearServersslUseSNI() LTMVirtualEdit {
 	e.clear("serverssl-use-sni")
 	return e
 }
@@ -21107,14 +21089,14 @@ func (e LTMVirtualEdit) ClearTransparentNexthop() LTMVirtualEdit {
 	return e
 }
 
-// SetDhcpRelay sets dhcp-relay. DHCP relay. Relays DHCP requests to members of the selected pool. Default: false. Only a replacement of the object changes it.
-func (e LTMVirtualEdit) SetDhcpRelay(value bool) LTMVirtualEdit {
+// SetDHCPRelay sets dhcp-relay. DHCP relay. Relays DHCP requests to members of the selected pool. Default: false. Only a replacement of the object changes it.
+func (e LTMVirtualEdit) SetDHCPRelay(value bool) LTMVirtualEdit {
 	e.set("dhcp-relay", native.Flag(value))
 	return e
 }
 
-// ClearDhcpRelay gives dhcp-relay its default.
-func (e LTMVirtualEdit) ClearDhcpRelay() LTMVirtualEdit {
+// ClearDHCPRelay gives dhcp-relay its default.
+func (e LTMVirtualEdit) ClearDHCPRelay() LTMVirtualEdit {
 	e.clear("dhcp-relay")
 	return e
 }
@@ -21239,20 +21221,20 @@ func (e LTMVirtualEdit) ClearTmPartition() LTMVirtualEdit {
 	return e
 }
 
-// SetSnat sets snat. snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
-func (e LTMVirtualEdit) SetSnat(target Named[LTMSnatpool]) LTMVirtualEdit {
+// SetSNAT sets snat. snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
+func (e LTMVirtualEdit) SetSNAT(target Named[LTMSnatpool]) LTMVirtualEdit {
 	linkTo(e.edit, "snat", target)
 	return e
 }
 
-// ClearSnat gives snat its default.
-func (e LTMVirtualEdit) ClearSnat() LTMVirtualEdit {
+// ClearSNAT gives snat its default.
+func (e LTMVirtualEdit) ClearSNAT() LTMVirtualEdit {
 	e.clear("snat")
 	return e
 }
 
-// SetSnatWord sets a word in place of the link snat.
-func (e LTMVirtualEdit) SetSnatWord(word string) LTMVirtualEdit {
+// SetSNATWord sets a word in place of the link snat.
+func (e LTMVirtualEdit) SetSNATWord(word string) LTMVirtualEdit {
 	e.set("snat", native.Text(word))
 	return e
 }
@@ -21281,14 +21263,14 @@ func (e LTMVirtualEdit) ClearStateless() LTMVirtualEdit {
 	return e
 }
 
-// SetSynCookieStatus sets syn-cookie-status. syn-cookie-status. TMM-reported SYN cookie status. Default: not-activated.
-func (e LTMVirtualEdit) SetSynCookieStatus(value string) LTMVirtualEdit {
+// SetSYNCookieStatus sets syn-cookie-status. syn-cookie-status. TMM-reported SYN cookie status. Default: not-activated.
+func (e LTMVirtualEdit) SetSYNCookieStatus(value string) LTMVirtualEdit {
 	e.set("syn-cookie-status", native.Text(value))
 	return e
 }
 
-// ClearSynCookieStatus gives syn-cookie-status its default.
-func (e LTMVirtualEdit) ClearSynCookieStatus() LTMVirtualEdit {
+// ClearSYNCookieStatus gives syn-cookie-status its default.
+func (e LTMVirtualEdit) ClearSYNCookieStatus() LTMVirtualEdit {
 	e.clear("syn-cookie-status")
 	return e
 }
@@ -21378,8 +21360,8 @@ func (e LTMVirtualEdit) ClearFwStagedPolicyRules() LTMVirtualEdit {
 }
 
 // Policies returns the edit of the part of policies with a name.
-func (e LTMVirtualEdit) Policies(name string) LTMVirtualPoliciesEdit {
-	return LTMVirtualPoliciesEdit{e.part("policies", "ltm/virtual/policies", name)}
+func (e LTMVirtualEdit) Policies(name string) LTMVirtualPolicyEdit {
+	return LTMVirtualPolicyEdit{e.part("policies", "ltm/virtual/policies", name)}
 }
 
 // RemovePolicies removes the part of policies with a name, and leaves the others.
@@ -21389,8 +21371,8 @@ func (e LTMVirtualEdit) RemovePolicies(name string) LTMVirtualEdit {
 }
 
 // Profiles returns the edit of the part of profiles with a name.
-func (e LTMVirtualEdit) Profiles(name string) LTMVirtualProfilesEdit {
-	return LTMVirtualProfilesEdit{e.part("profiles", "ltm/virtual/profiles", name)}
+func (e LTMVirtualEdit) Profiles(name string) LTMVirtualProfileEdit {
+	return LTMVirtualProfileEdit{e.part("profiles", "ltm/virtual/profiles", name)}
 }
 
 // RemoveProfiles removes the part of profiles with a name, and leaves the others.
@@ -21399,14 +21381,14 @@ func (e LTMVirtualEdit) RemoveProfiles(name string) LTMVirtualEdit {
 	return e
 }
 
-// SetSecurityNatRules sets security-nat-rules. security-nat-rules.
-func (e LTMVirtualEdit) SetSecurityNatRules(value string) LTMVirtualEdit {
+// SetSecurityNATRules sets security-nat-rules. security-nat-rules.
+func (e LTMVirtualEdit) SetSecurityNATRules(value string) LTMVirtualEdit {
 	e.set("security-nat-rules", native.Text(value))
 	return e
 }
 
-// ClearSecurityNatRules gives security-nat-rules its default.
-func (e LTMVirtualEdit) ClearSecurityNatRules() LTMVirtualEdit {
+// ClearSecurityNATRules gives security-nat-rules its default.
+func (e LTMVirtualEdit) ClearSecurityNATRules() LTMVirtualEdit {
 	e.clear("security-nat-rules")
 	return e
 }
@@ -21481,8 +21463,8 @@ func (o LTMVirtualAddress) Address() (string, error) { return text(o.node, "addr
 // AppService returns app-service. app-service.
 func (o LTMVirtualAddress) AppService() (string, error) { return text(o.node, "app-service") }
 
-// Arp returns arp. arp. Default: enabled.
-func (o LTMVirtualAddress) Arp() (string, error) { return text(o.node, "arp") }
+// ARP returns arp. arp. Default: enabled.
+func (o LTMVirtualAddress) ARP() (string, error) { return text(o.node, "arp") }
 
 // AutoDelete returns auto-delete. auto-delete. Default: true.
 func (o LTMVirtualAddress) AutoDelete() (string, error) { return text(o.node, "auto-delete") }
@@ -21501,8 +21483,8 @@ func (o LTMVirtualAddress) Enabled() (string, error) { return text(o.node, "enab
 // Floating returns floating. floating. Default: enabled.
 func (o LTMVirtualAddress) Floating() (string, error) { return text(o.node, "floating") }
 
-// IcmpEcho returns icmp-echo. icmp-echo. Default: enabled.
-func (o LTMVirtualAddress) IcmpEcho() (string, error) { return text(o.node, "icmp-echo") }
+// ICMPEcho returns icmp-echo. icmp-echo. Default: enabled.
+func (o LTMVirtualAddress) ICMPEcho() (string, error) { return text(o.node, "icmp-echo") }
 
 // InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group.
 func (o LTMVirtualAddress) InheritedTrafficGroup() (string, error) {
@@ -21594,296 +21576,290 @@ func (o LTMVirtualFwActive) Status() (string, error) { return text(o.node, "stat
 // VirtualServer returns virtual-server. virtual-server.
 func (o LTMVirtualFwActive) VirtualServer() (string, error) { return text(o.node, "virtual-server") }
 
-// LTMVirtualFwEnforcedPolicyRules is an object of the kind ltm/virtual/fw-enforced-policy-rules.
+// LTMVirtualFwEnforcedPolicyRule is an object of the kind ltm/virtual/fw-enforced-policy-rules.
 //
 // ltm/virtual/fw-enforced-policy-rules.
 //
 // Kind ltm/virtual/fw-enforced-policy-rules. Access: read.
-type LTMVirtualFwEnforcedPolicyRules struct{ node }
+type LTMVirtualFwEnforcedPolicyRule struct{ node }
 
-// KindLTMVirtualFwEnforcedPolicyRules is the kind of [LTMVirtualFwEnforcedPolicyRules], for a load.
-const KindLTMVirtualFwEnforcedPolicyRules = "ltm/virtual/fw-enforced-policy-rules"
+// KindLTMVirtualFwEnforcedPolicyRule is the kind of [LTMVirtualFwEnforcedPolicyRule], for a load.
+const KindLTMVirtualFwEnforcedPolicyRule = "ltm/virtual/fw-enforced-policy-rules"
 
 // Kind returns ltm/virtual/fw-enforced-policy-rules.
-func (LTMVirtualFwEnforcedPolicyRules) Kind() string { return KindLTMVirtualFwEnforcedPolicyRules }
+func (LTMVirtualFwEnforcedPolicyRule) Kind() string { return KindLTMVirtualFwEnforcedPolicyRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMVirtualFwEnforcedPolicyRules) Ref() Ref[LTMVirtualFwEnforcedPolicyRules] {
-	return Ref[LTMVirtualFwEnforcedPolicyRules]{o.NativeKey()}
+func (o LTMVirtualFwEnforcedPolicyRule) Ref() Ref[LTMVirtualFwEnforcedPolicyRule] {
+	return Ref[LTMVirtualFwEnforcedPolicyRule]{o.NativeKey()}
 }
 
 // Action returns action. action. Default: none.
-func (o LTMVirtualFwEnforcedPolicyRules) Action() (string, error) { return text(o.node, "action") }
+func (o LTMVirtualFwEnforcedPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
 // AppService returns app-service. app-service.
-func (o LTMVirtualFwEnforcedPolicyRules) AppService() (string, error) {
+func (o LTMVirtualFwEnforcedPolicyRule) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // Description returns description. description.
-func (o LTMVirtualFwEnforcedPolicyRules) Description() (string, error) {
+func (o LTMVirtualFwEnforcedPolicyRule) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // IPProtocol returns ip-protocol. ip-protocol.
-func (o LTMVirtualFwEnforcedPolicyRules) IPProtocol() (string, error) {
+func (o LTMVirtualFwEnforcedPolicyRule) IPProtocol() (string, error) {
 	return text(o.node, "ip-protocol")
 }
 
 // Irule returns irule. irule.
-func (o LTMVirtualFwEnforcedPolicyRules) Irule() (string, error) { return text(o.node, "irule") }
+func (o LTMVirtualFwEnforcedPolicyRule) Irule() (string, error) { return text(o.node, "irule") }
 
 // IruleSampleRate returns irule-sample-rate. irule-sample-rate. Default: 1.
-func (o LTMVirtualFwEnforcedPolicyRules) IruleSampleRate() (int64, error) {
+func (o LTMVirtualFwEnforcedPolicyRule) IruleSampleRate() (int64, error) {
 	return integer(o.node, "irule-sample-rate")
 }
 
 // Log returns log. log. Default: no.
-func (o LTMVirtualFwEnforcedPolicyRules) Log() (string, error) { return text(o.node, "log") }
+func (o LTMVirtualFwEnforcedPolicyRule) Log() (string, error) { return text(o.node, "log") }
 
 // PlaceAfter returns place-after. place-after.
-func (o LTMVirtualFwEnforcedPolicyRules) PlaceAfter() (string, error) {
+func (o LTMVirtualFwEnforcedPolicyRule) PlaceAfter() (string, error) {
 	return text(o.node, "place-after")
 }
 
 // PlaceBefore returns place-before. place-before.
-func (o LTMVirtualFwEnforcedPolicyRules) PlaceBefore() (string, error) {
+func (o LTMVirtualFwEnforcedPolicyRule) PlaceBefore() (string, error) {
 	return text(o.node, "place-before")
 }
 
 // RuleList returns rule-list. rule-list.
-func (o LTMVirtualFwEnforcedPolicyRules) RuleList() (string, error) { return text(o.node, "rule-list") }
+func (o LTMVirtualFwEnforcedPolicyRule) RuleList() (string, error) { return text(o.node, "rule-list") }
 
 // Schedule returns schedule. schedule.
-func (o LTMVirtualFwEnforcedPolicyRules) Schedule() (string, error) { return text(o.node, "schedule") }
+func (o LTMVirtualFwEnforcedPolicyRule) Schedule() (string, error) { return text(o.node, "schedule") }
 
 // ServicePolicy returns service-policy. service-policy.
-func (o LTMVirtualFwEnforcedPolicyRules) ServicePolicy() (string, error) {
+func (o LTMVirtualFwEnforcedPolicyRule) ServicePolicy() (string, error) {
 	return text(o.node, "service-policy")
 }
 
 // Status returns status. status. Default: enabled.
-func (o LTMVirtualFwEnforcedPolicyRules) Status() (string, error) { return text(o.node, "status") }
+func (o LTMVirtualFwEnforcedPolicyRule) Status() (string, error) { return text(o.node, "status") }
 
 // VirtualServer returns virtual-server. virtual-server.
-func (o LTMVirtualFwEnforcedPolicyRules) VirtualServer() (string, error) {
+func (o LTMVirtualFwEnforcedPolicyRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
-// LTMVirtualFwStagedPolicyRules is an object of the kind ltm/virtual/fw-staged-policy-rules.
+// LTMVirtualFwStagedPolicyRule is an object of the kind ltm/virtual/fw-staged-policy-rules.
 //
 // ltm/virtual/fw-staged-policy-rules.
 //
 // Kind ltm/virtual/fw-staged-policy-rules. Access: read.
-type LTMVirtualFwStagedPolicyRules struct{ node }
+type LTMVirtualFwStagedPolicyRule struct{ node }
 
-// KindLTMVirtualFwStagedPolicyRules is the kind of [LTMVirtualFwStagedPolicyRules], for a load.
-const KindLTMVirtualFwStagedPolicyRules = "ltm/virtual/fw-staged-policy-rules"
+// KindLTMVirtualFwStagedPolicyRule is the kind of [LTMVirtualFwStagedPolicyRule], for a load.
+const KindLTMVirtualFwStagedPolicyRule = "ltm/virtual/fw-staged-policy-rules"
 
 // Kind returns ltm/virtual/fw-staged-policy-rules.
-func (LTMVirtualFwStagedPolicyRules) Kind() string { return KindLTMVirtualFwStagedPolicyRules }
+func (LTMVirtualFwStagedPolicyRule) Kind() string { return KindLTMVirtualFwStagedPolicyRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMVirtualFwStagedPolicyRules) Ref() Ref[LTMVirtualFwStagedPolicyRules] {
-	return Ref[LTMVirtualFwStagedPolicyRules]{o.NativeKey()}
+func (o LTMVirtualFwStagedPolicyRule) Ref() Ref[LTMVirtualFwStagedPolicyRule] {
+	return Ref[LTMVirtualFwStagedPolicyRule]{o.NativeKey()}
 }
 
 // Action returns action. action. Default: none.
-func (o LTMVirtualFwStagedPolicyRules) Action() (string, error) { return text(o.node, "action") }
+func (o LTMVirtualFwStagedPolicyRule) Action() (string, error) { return text(o.node, "action") }
 
 // AppService returns app-service. app-service.
-func (o LTMVirtualFwStagedPolicyRules) AppService() (string, error) {
+func (o LTMVirtualFwStagedPolicyRule) AppService() (string, error) {
 	return text(o.node, "app-service")
 }
 
 // Description returns description. description.
-func (o LTMVirtualFwStagedPolicyRules) Description() (string, error) {
+func (o LTMVirtualFwStagedPolicyRule) Description() (string, error) {
 	return text(o.node, "description")
 }
 
 // IPProtocol returns ip-protocol. ip-protocol.
-func (o LTMVirtualFwStagedPolicyRules) IPProtocol() (string, error) {
+func (o LTMVirtualFwStagedPolicyRule) IPProtocol() (string, error) {
 	return text(o.node, "ip-protocol")
 }
 
 // Irule returns irule. irule.
-func (o LTMVirtualFwStagedPolicyRules) Irule() (string, error) { return text(o.node, "irule") }
+func (o LTMVirtualFwStagedPolicyRule) Irule() (string, error) { return text(o.node, "irule") }
 
 // IruleSampleRate returns irule-sample-rate. irule-sample-rate. Default: 1.
-func (o LTMVirtualFwStagedPolicyRules) IruleSampleRate() (int64, error) {
+func (o LTMVirtualFwStagedPolicyRule) IruleSampleRate() (int64, error) {
 	return integer(o.node, "irule-sample-rate")
 }
 
 // Log returns log. log. Default: no.
-func (o LTMVirtualFwStagedPolicyRules) Log() (string, error) { return text(o.node, "log") }
+func (o LTMVirtualFwStagedPolicyRule) Log() (string, error) { return text(o.node, "log") }
 
 // PlaceAfter returns place-after. place-after.
-func (o LTMVirtualFwStagedPolicyRules) PlaceAfter() (string, error) {
+func (o LTMVirtualFwStagedPolicyRule) PlaceAfter() (string, error) {
 	return text(o.node, "place-after")
 }
 
 // PlaceBefore returns place-before. place-before.
-func (o LTMVirtualFwStagedPolicyRules) PlaceBefore() (string, error) {
+func (o LTMVirtualFwStagedPolicyRule) PlaceBefore() (string, error) {
 	return text(o.node, "place-before")
 }
 
 // RuleList returns rule-list. rule-list.
-func (o LTMVirtualFwStagedPolicyRules) RuleList() (string, error) { return text(o.node, "rule-list") }
+func (o LTMVirtualFwStagedPolicyRule) RuleList() (string, error) { return text(o.node, "rule-list") }
 
 // Schedule returns schedule. schedule.
-func (o LTMVirtualFwStagedPolicyRules) Schedule() (string, error) { return text(o.node, "schedule") }
+func (o LTMVirtualFwStagedPolicyRule) Schedule() (string, error) { return text(o.node, "schedule") }
 
 // ServicePolicy returns service-policy. service-policy.
-func (o LTMVirtualFwStagedPolicyRules) ServicePolicy() (string, error) {
+func (o LTMVirtualFwStagedPolicyRule) ServicePolicy() (string, error) {
 	return text(o.node, "service-policy")
 }
 
 // Status returns status. status. Default: enabled.
-func (o LTMVirtualFwStagedPolicyRules) Status() (string, error) { return text(o.node, "status") }
+func (o LTMVirtualFwStagedPolicyRule) Status() (string, error) { return text(o.node, "status") }
 
 // VirtualServer returns virtual-server. virtual-server.
-func (o LTMVirtualFwStagedPolicyRules) VirtualServer() (string, error) {
+func (o LTMVirtualFwStagedPolicyRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
-// LTMVirtualPolicies is an object of the kind ltm/virtual/policies.
+// LTMVirtualPolicy is an object of the kind ltm/virtual/policies.
 //
 // ltm/virtual/policies.
 //
 // Kind ltm/virtual/policies. Access: manage.
-type LTMVirtualPolicies struct{ node }
+type LTMVirtualPolicy struct{ node }
 
-// KindLTMVirtualPolicies is the kind of [LTMVirtualPolicies], for a load.
-const KindLTMVirtualPolicies = "ltm/virtual/policies"
+// KindLTMVirtualPolicy is the kind of [LTMVirtualPolicy], for a load.
+const KindLTMVirtualPolicy = "ltm/virtual/policies"
 
 // Kind returns ltm/virtual/policies.
-func (LTMVirtualPolicies) Kind() string { return KindLTMVirtualPolicies }
+func (LTMVirtualPolicy) Kind() string { return KindLTMVirtualPolicy }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMVirtualPolicies) Ref() Ref[LTMVirtualPolicies] {
-	return Ref[LTMVirtualPolicies]{o.NativeKey()}
-}
+func (o LTMVirtualPolicy) Ref() Ref[LTMVirtualPolicy] { return Ref[LTMVirtualPolicy]{o.NativeKey()} }
 
-// LTMVirtualPoliciesEdit changes one ltm/virtual/policies in a transaction. A Set method sets a field, and a
+// LTMVirtualPolicyEdit changes one ltm/virtual/policies in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
-type LTMVirtualPoliciesEdit struct{ edit }
+type LTMVirtualPolicyEdit struct{ edit }
 
-// LTMVirtualProfilesContext is a word of the method Context of [LTMVirtualProfiles]. A device of a later version
+// LTMVirtualProfileContext is a word of the method Context of [LTMVirtualProfile]. A device of a later version
 // can give another word.
-type LTMVirtualProfilesContext string
+type LTMVirtualProfileContext string
 
 // The words that the catalogue has.
 const (
-	LTMVirtualProfilesContextAll        LTMVirtualProfilesContext = "all"
-	LTMVirtualProfilesContextClientside LTMVirtualProfilesContext = "clientside"
-	LTMVirtualProfilesContextServerside LTMVirtualProfilesContext = "serverside"
+	LTMVirtualProfileContextAll        LTMVirtualProfileContext = "all"
+	LTMVirtualProfileContextClientside LTMVirtualProfileContext = "clientside"
+	LTMVirtualProfileContextServerside LTMVirtualProfileContext = "serverside"
 )
 
 // Known is true for a word that the catalogue has.
-func (word LTMVirtualProfilesContext) Known() bool {
+func (word LTMVirtualProfileContext) Known() bool {
 	switch word {
-	case LTMVirtualProfilesContextAll, LTMVirtualProfilesContextClientside, LTMVirtualProfilesContextServerside:
+	case LTMVirtualProfileContextAll, LTMVirtualProfileContextClientside, LTMVirtualProfileContextServerside:
 		return true
 	}
 	return false
 }
 
-// LTMVirtualProfiles is an object of the kind ltm/virtual/profiles.
+// LTMVirtualProfile is an object of the kind ltm/virtual/profiles.
 //
 // ltm/virtual/profiles.
 //
 // Kind ltm/virtual/profiles. Access: manage.
-type LTMVirtualProfiles struct{ node }
+type LTMVirtualProfile struct{ node }
 
-// KindLTMVirtualProfiles is the kind of [LTMVirtualProfiles], for a load.
-const KindLTMVirtualProfiles = "ltm/virtual/profiles"
+// KindLTMVirtualProfile is the kind of [LTMVirtualProfile], for a load.
+const KindLTMVirtualProfile = "ltm/virtual/profiles"
 
 // Kind returns ltm/virtual/profiles.
-func (LTMVirtualProfiles) Kind() string { return KindLTMVirtualProfiles }
+func (LTMVirtualProfile) Kind() string { return KindLTMVirtualProfile }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMVirtualProfiles) Ref() Ref[LTMVirtualProfiles] {
-	return Ref[LTMVirtualProfiles]{o.NativeKey()}
-}
+func (o LTMVirtualProfile) Ref() Ref[LTMVirtualProfile] { return Ref[LTMVirtualProfile]{o.NativeKey()} }
 
-// ProfileLink returns the link of [LTMVirtualProfiles.Profile] with its state.
-func (o LTMVirtualProfiles) ProfileLink() Link[Object] { return linkOf[Object](o.node, "profile") }
+// ProfileLink returns the link of [LTMVirtualProfile.Profile] with its state.
+func (o LTMVirtualProfile) ProfileLink() Link[Object] { return linkOf[Object](o.node, "profile") }
 
 // Profile follows the link profile. Profile.
-func (o LTMVirtualProfiles) Profile() (Object, error) { return o.ProfileLink().Get() }
+func (o LTMVirtualProfile) Profile() (Object, error) { return o.ProfileLink().Get() }
 
 // Context returns context. Side of the connection. Default: all.
-func (o LTMVirtualProfiles) Context() (LTMVirtualProfilesContext, error) {
-	return word[LTMVirtualProfilesContext](o.node, "context")
+func (o LTMVirtualProfile) Context() (LTMVirtualProfileContext, error) {
+	return word[LTMVirtualProfileContext](o.node, "context")
 }
 
-// LTMVirtualProfilesEdit changes one ltm/virtual/profiles in a transaction. A Set method sets a field, and a
+// LTMVirtualProfileEdit changes one ltm/virtual/profiles in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
-type LTMVirtualProfilesEdit struct{ edit }
+type LTMVirtualProfileEdit struct{ edit }
 
 // SetProfile sets profile. Profile.
-func (e LTMVirtualProfilesEdit) SetProfile(target Target) LTMVirtualProfilesEdit {
+func (e LTMVirtualProfileEdit) SetProfile(target Target) LTMVirtualProfileEdit {
 	e.link("profile", target, "ltm/profile/aimcp", "ltm/profile/analytics", "ltm/profile/certificate-authority", "ltm/profile/classification", "ltm/profile/client-ldap", "ltm/profile/client-ssl", "ltm/profile/connector", "ltm/profile/dhcpv4", "ltm/profile/dhcpv6", "ltm/profile/diameter", "ltm/profile/dns", "ltm/profile/dns-logging", "ltm/profile/doh-proxy", "ltm/profile/doh-server", "ltm/profile/fasthttp", "ltm/profile/fastl4", "ltm/profile/fix", "ltm/profile/ftp", "ltm/profile/georedundancy", "ltm/profile/gtp", "ltm/profile/html", "ltm/profile/http", "ltm/profile/http-compression", "ltm/profile/http-proxy-connect", "ltm/profile/http2", "ltm/profile/http3", "ltm/profile/httprouter", "ltm/profile/icap", "ltm/profile/iiop", "ltm/profile/ilx", "ltm/profile/imap", "ltm/profile/ipother", "ltm/profile/ipsecalg", "ltm/profile/json", "ltm/profile/map-t", "ltm/profile/mblb", "ltm/profile/mqtt", "ltm/profile/mr-ratelimit", "ltm/profile/mr-ratelimit-action", "ltm/profile/mssql", "ltm/profile/nat-stats", "ltm/profile/netflow", "ltm/profile/ntlm", "ltm/profile/ocsp", "ltm/profile/ocsp-stapling-params", "ltm/profile/one-connect", "ltm/profile/pcp", "ltm/profile/pop3", "ltm/profile/pptp", "ltm/profile/qoe", "ltm/profile/quic", "ltm/profile/radius", "ltm/profile/ramcache", "ltm/profile/request-adapt", "ltm/profile/request-log", "ltm/profile/response-adapt", "ltm/profile/rewrite", "ltm/profile/rtsp", "ltm/profile/sctp", "ltm/profile/server-ldap", "ltm/profile/server-ssl", "ltm/profile/service", "ltm/profile/sip", "ltm/profile/smtp", "ltm/profile/smtps", "ltm/profile/socks", "ltm/profile/splitsessionclient", "ltm/profile/splitsessionserver", "ltm/profile/sse", "ltm/profile/statistics", "ltm/profile/stream", "ltm/profile/tcp", "ltm/profile/tcp-analytics", "ltm/profile/tdr", "ltm/profile/tftp", "ltm/profile/traffic-acceleration", "ltm/profile/udp", "ltm/profile/wa-cache", "ltm/profile/web-acceleration", "ltm/profile/web-security", "ltm/profile/websocket", "ltm/profile/xml", "apm/profile/access", "apm/profile/connectivity", "apm/profile/eca", "apm/profile/exchange", "apm/profile/oauth", "apm/profile/oauthplugin", "apm/profile/ping-access", "apm/profile/remote-desktop", "apm/profile/vdi", "apm/profile/vmware-view", "apm/profile/webssh", "security/anti-fraud/profile", "security/bot-defense/profile", "security/dos/profile")
 	return e
 }
 
 // ClearProfile gives profile its default.
-func (e LTMVirtualProfilesEdit) ClearProfile() LTMVirtualProfilesEdit {
+func (e LTMVirtualProfileEdit) ClearProfile() LTMVirtualProfileEdit {
 	e.clear("profile")
 	return e
 }
 
 // SetContext sets context. Side of the connection. Default: all.
-func (e LTMVirtualProfilesEdit) SetContext(value LTMVirtualProfilesContext) LTMVirtualProfilesEdit {
+func (e LTMVirtualProfileEdit) SetContext(value LTMVirtualProfileContext) LTMVirtualProfileEdit {
 	e.word("context", string(value), value.Known())
 	return e
 }
 
 // ClearContext gives context its default.
-func (e LTMVirtualProfilesEdit) ClearContext() LTMVirtualProfilesEdit {
+func (e LTMVirtualProfileEdit) ClearContext() LTMVirtualProfileEdit {
 	e.clear("context")
 	return e
 }
 
-// LTMVirtualSecurityNatRules is an object of the kind ltm/virtual/security-nat-rules.
+// LTMVirtualSecurityNATRule is an object of the kind ltm/virtual/security-nat-rules.
 //
 // ltm/virtual/security-nat-rules.
 //
 // Kind ltm/virtual/security-nat-rules. Access: read.
-type LTMVirtualSecurityNatRules struct{ node }
+type LTMVirtualSecurityNATRule struct{ node }
 
-// KindLTMVirtualSecurityNatRules is the kind of [LTMVirtualSecurityNatRules], for a load.
-const KindLTMVirtualSecurityNatRules = "ltm/virtual/security-nat-rules"
+// KindLTMVirtualSecurityNATRule is the kind of [LTMVirtualSecurityNATRule], for a load.
+const KindLTMVirtualSecurityNATRule = "ltm/virtual/security-nat-rules"
 
 // Kind returns ltm/virtual/security-nat-rules.
-func (LTMVirtualSecurityNatRules) Kind() string { return KindLTMVirtualSecurityNatRules }
+func (LTMVirtualSecurityNATRule) Kind() string { return KindLTMVirtualSecurityNATRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o LTMVirtualSecurityNatRules) Ref() Ref[LTMVirtualSecurityNatRules] {
-	return Ref[LTMVirtualSecurityNatRules]{o.NativeKey()}
+func (o LTMVirtualSecurityNATRule) Ref() Ref[LTMVirtualSecurityNATRule] {
+	return Ref[LTMVirtualSecurityNATRule]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o LTMVirtualSecurityNatRules) AppService() (string, error) { return text(o.node, "app-service") }
+func (o LTMVirtualSecurityNATRule) AppService() (string, error) { return text(o.node, "app-service") }
 
 // Description returns description. description.
-func (o LTMVirtualSecurityNatRules) Description() (string, error) { return text(o.node, "description") }
+func (o LTMVirtualSecurityNATRule) Description() (string, error) { return text(o.node, "description") }
 
 // IPProtocol returns ip-protocol. ip-protocol.
-func (o LTMVirtualSecurityNatRules) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
+func (o LTMVirtualSecurityNATRule) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
 
 // LogProfile returns log-profile. log-profile.
-func (o LTMVirtualSecurityNatRules) LogProfile() (string, error) { return text(o.node, "log-profile") }
+func (o LTMVirtualSecurityNATRule) LogProfile() (string, error) { return text(o.node, "log-profile") }
 
 // PlaceAfter returns place-after. place-after.
-func (o LTMVirtualSecurityNatRules) PlaceAfter() (string, error) { return text(o.node, "place-after") }
+func (o LTMVirtualSecurityNATRule) PlaceAfter() (string, error) { return text(o.node, "place-after") }
 
 // PlaceBefore returns place-before. place-before.
-func (o LTMVirtualSecurityNatRules) PlaceBefore() (string, error) {
-	return text(o.node, "place-before")
-}
+func (o LTMVirtualSecurityNATRule) PlaceBefore() (string, error) { return text(o.node, "place-before") }
 
 // Status returns status. status. Default: enabled.
-func (o LTMVirtualSecurityNatRules) Status() (string, error) { return text(o.node, "status") }
+func (o LTMVirtualSecurityNATRule) Status() (string, error) { return text(o.node, "status") }

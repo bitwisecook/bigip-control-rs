@@ -468,10 +468,10 @@ read_kind! {
     /// pem/policy/rules.
     ///
     /// Kind `pem/policy/rules`. Access: read.
-    PolicyRules, "pem/policy/rules", Read
+    PolicyRule, "pem/policy/rules", Read
 }
 
-impl<'v> PolicyRules<'v> {
+impl<'v> PolicyRule<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -613,10 +613,10 @@ read_kind! {
     /// pem/policy/rules/flow-info-filters.
     ///
     /// Kind `pem/policy/rules/flow-info-filters`. Access: read.
-    PolicyRulesFlowInfoFilters, "pem/policy/rules/flow-info-filters", Read
+    PolicyRuleFlowInfoFilter, "pem/policy/rules/flow-info-filters", Read
 }
 
-impl<'v> PolicyRulesFlowInfoFilters<'v> {
+impl<'v> PolicyRuleFlowInfoFilter<'v> {
     /// app-service.
     ///
     /// # Errors

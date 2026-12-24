@@ -58,8 +58,8 @@ func (o PEMForwardingEndpoint) TmPartition() (string, error) { return text(o.nod
 // Pool returns pool. pool.
 func (o PEMForwardingEndpoint) Pool() (string, error) { return text(o.node, "pool") }
 
-// SnatPool returns snat-pool. snat-pool.
-func (o PEMForwardingEndpoint) SnatPool() (string, error) { return text(o.node, "snat-pool") }
+// SNATPool returns snat-pool. snat-pool.
+func (o PEMForwardingEndpoint) SNATPool() (string, error) { return text(o.node, "snat-pool") }
 
 // SourcePort returns source-port. source-port. Default: preserve.
 func (o PEMForwardingEndpoint) SourcePort() (string, error) { return text(o.node, "source-port") }
@@ -421,149 +421,139 @@ func (o PEMPolicy) Transactional() (string, error) { return text(o.node, "transa
 // Rules returns rules. rules.
 func (o PEMPolicy) Rules() (string, error) { return text(o.node, "rules") }
 
-// PEMPolicyRules is an object of the kind pem/policy/rules.
+// PEMPolicyRule is an object of the kind pem/policy/rules.
 //
 // pem/policy/rules.
 //
 // Kind pem/policy/rules. Access: read.
-type PEMPolicyRules struct{ node }
+type PEMPolicyRule struct{ node }
 
-// KindPEMPolicyRules is the kind of [PEMPolicyRules], for a load.
-const KindPEMPolicyRules = "pem/policy/rules"
+// KindPEMPolicyRule is the kind of [PEMPolicyRule], for a load.
+const KindPEMPolicyRule = "pem/policy/rules"
 
 // Kind returns pem/policy/rules.
-func (PEMPolicyRules) Kind() string { return KindPEMPolicyRules }
+func (PEMPolicyRule) Kind() string { return KindPEMPolicyRule }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o PEMPolicyRules) Ref() Ref[PEMPolicyRules] { return Ref[PEMPolicyRules]{o.NativeKey()} }
+func (o PEMPolicyRule) Ref() Ref[PEMPolicyRule] { return Ref[PEMPolicyRule]{o.NativeKey()} }
 
 // AppService returns app-service. app-service.
-func (o PEMPolicyRules) AppService() (string, error) { return text(o.node, "app-service") }
+func (o PEMPolicyRule) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DscpMarkingDownlink returns dscp-marking-downlink. dscp-marking-downlink. Default: 64.
-func (o PEMPolicyRules) DscpMarkingDownlink() (string, error) {
+func (o PEMPolicyRule) DscpMarkingDownlink() (string, error) {
 	return text(o.node, "dscp-marking-downlink")
 }
 
 // DscpMarkingUplink returns dscp-marking-uplink. dscp-marking-uplink. Default: 64.
-func (o PEMPolicyRules) DscpMarkingUplink() (string, error) {
+func (o PEMPolicyRule) DscpMarkingUplink() (string, error) {
 	return text(o.node, "dscp-marking-uplink")
 }
 
 // GateStatus returns gate-status. gate-status. Default: enabled.
-func (o PEMPolicyRules) GateStatus() (string, error) { return text(o.node, "gate-status") }
+func (o PEMPolicyRule) GateStatus() (string, error) { return text(o.node, "gate-status") }
 
 // Intercept returns intercept. intercept.
-func (o PEMPolicyRules) Intercept() (string, error) { return text(o.node, "intercept") }
+func (o PEMPolicyRule) Intercept() (string, error) { return text(o.node, "intercept") }
 
 // Irule returns irule. irule.
-func (o PEMPolicyRules) Irule() (string, error) { return text(o.node, "irule") }
+func (o PEMPolicyRule) Irule() (string, error) { return text(o.node, "irule") }
 
 // L2MarkingDownlink returns l2-marking-downlink. l2-marking-downlink. Default: 8.
-func (o PEMPolicyRules) L2MarkingDownlink() (string, error) {
+func (o PEMPolicyRule) L2MarkingDownlink() (string, error) {
 	return text(o.node, "l2-marking-downlink")
 }
 
 // L2MarkingUplink returns l2-marking-uplink. l2-marking-uplink. Default: 8.
-func (o PEMPolicyRules) L2MarkingUplink() (string, error) { return text(o.node, "l2-marking-uplink") }
+func (o PEMPolicyRule) L2MarkingUplink() (string, error) { return text(o.node, "l2-marking-uplink") }
 
 // Precedence returns precedence. precedence.
-func (o PEMPolicyRules) Precedence() (int64, error) { return integer(o.node, "precedence") }
+func (o PEMPolicyRule) Precedence() (int64, error) { return integer(o.node, "precedence") }
 
 // QosRatePirDownlink returns qos-rate-pir-downlink. qos-rate-pir-downlink.
-func (o PEMPolicyRules) QosRatePirDownlink() (string, error) {
+func (o PEMPolicyRule) QosRatePirDownlink() (string, error) {
 	return text(o.node, "qos-rate-pir-downlink")
 }
 
 // QosRatePirUplink returns qos-rate-pir-uplink. qos-rate-pir-uplink.
-func (o PEMPolicyRules) QosRatePirUplink() (string, error) {
-	return text(o.node, "qos-rate-pir-uplink")
-}
+func (o PEMPolicyRule) QosRatePirUplink() (string, error) { return text(o.node, "qos-rate-pir-uplink") }
 
 // ServiceChain returns service-chain. service-chain.
-func (o PEMPolicyRules) ServiceChain() (string, error) { return text(o.node, "service-chain") }
+func (o PEMPolicyRule) ServiceChain() (string, error) { return text(o.node, "service-chain") }
 
 // TclFilter returns tcl-filter. tcl-filter.
-func (o PEMPolicyRules) TclFilter() (string, error) { return text(o.node, "tcl-filter") }
+func (o PEMPolicyRule) TclFilter() (string, error) { return text(o.node, "tcl-filter") }
 
 // TCPAnalyticsEnable returns tcp-analytics-enable. tcp-analytics-enable. Default: disabled.
-func (o PEMPolicyRules) TCPAnalyticsEnable() (string, error) {
+func (o PEMPolicyRule) TCPAnalyticsEnable() (string, error) {
 	return text(o.node, "tcp-analytics-enable")
 }
 
 // TCPOptimizationDownlink returns tcp-optimization-downlink. tcp-optimization-downlink.
-func (o PEMPolicyRules) TCPOptimizationDownlink() (string, error) {
+func (o PEMPolicyRule) TCPOptimizationDownlink() (string, error) {
 	return text(o.node, "tcp-optimization-downlink")
 }
 
 // TCPOptimizationUplink returns tcp-optimization-uplink. tcp-optimization-uplink.
-func (o PEMPolicyRules) TCPOptimizationUplink() (string, error) {
+func (o PEMPolicyRule) TCPOptimizationUplink() (string, error) {
 	return text(o.node, "tcp-optimization-uplink")
 }
 
 // FlowInfoFilters returns flow-info-filters. flow-info-filters.
-func (o PEMPolicyRules) FlowInfoFilters() (string, error) { return text(o.node, "flow-info-filters") }
+func (o PEMPolicyRule) FlowInfoFilters() (string, error) { return text(o.node, "flow-info-filters") }
 
-// PEMPolicyRulesFlowInfoFilters is an object of the kind pem/policy/rules/flow-info-filters.
+// PEMPolicyRuleFlowInfoFilter is an object of the kind pem/policy/rules/flow-info-filters.
 //
 // pem/policy/rules/flow-info-filters.
 //
 // Kind pem/policy/rules/flow-info-filters. Access: read.
-type PEMPolicyRulesFlowInfoFilters struct{ node }
+type PEMPolicyRuleFlowInfoFilter struct{ node }
 
-// KindPEMPolicyRulesFlowInfoFilters is the kind of [PEMPolicyRulesFlowInfoFilters], for a load.
-const KindPEMPolicyRulesFlowInfoFilters = "pem/policy/rules/flow-info-filters"
+// KindPEMPolicyRuleFlowInfoFilter is the kind of [PEMPolicyRuleFlowInfoFilter], for a load.
+const KindPEMPolicyRuleFlowInfoFilter = "pem/policy/rules/flow-info-filters"
 
 // Kind returns pem/policy/rules/flow-info-filters.
-func (PEMPolicyRulesFlowInfoFilters) Kind() string { return KindPEMPolicyRulesFlowInfoFilters }
+func (PEMPolicyRuleFlowInfoFilter) Kind() string { return KindPEMPolicyRuleFlowInfoFilter }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o PEMPolicyRulesFlowInfoFilters) Ref() Ref[PEMPolicyRulesFlowInfoFilters] {
-	return Ref[PEMPolicyRulesFlowInfoFilters]{o.NativeKey()}
+func (o PEMPolicyRuleFlowInfoFilter) Ref() Ref[PEMPolicyRuleFlowInfoFilter] {
+	return Ref[PEMPolicyRuleFlowInfoFilter]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o PEMPolicyRulesFlowInfoFilters) AppService() (string, error) {
-	return text(o.node, "app-service")
-}
+func (o PEMPolicyRuleFlowInfoFilter) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DscpCode returns dscp-code. dscp-code. Default: 64.
-func (o PEMPolicyRulesFlowInfoFilters) DscpCode() (string, error) { return text(o.node, "dscp-code") }
+func (o PEMPolicyRuleFlowInfoFilter) DscpCode() (string, error) { return text(o.node, "dscp-code") }
 
 // DstIPAddr returns dst-ip-addr. dst-ip-addr.
-func (o PEMPolicyRulesFlowInfoFilters) DstIPAddr() (string, error) {
-	return text(o.node, "dst-ip-addr")
-}
+func (o PEMPolicyRuleFlowInfoFilter) DstIPAddr() (string, error) { return text(o.node, "dst-ip-addr") }
 
 // DstPort returns dst-port. dst-port. Default: 0.
-func (o PEMPolicyRulesFlowInfoFilters) DstPort() (int64, error) { return integer(o.node, "dst-port") }
+func (o PEMPolicyRuleFlowInfoFilter) DstPort() (int64, error) { return integer(o.node, "dst-port") }
 
 // FromVLAN returns from-vlan. from-vlan.
-func (o PEMPolicyRulesFlowInfoFilters) FromVLAN() (string, error) { return text(o.node, "from-vlan") }
+func (o PEMPolicyRuleFlowInfoFilter) FromVLAN() (string, error) { return text(o.node, "from-vlan") }
 
 // IPAddrType returns ip-addr-type. ip-addr-type. Default: any.
-func (o PEMPolicyRulesFlowInfoFilters) IPAddrType() (string, error) {
+func (o PEMPolicyRuleFlowInfoFilter) IPAddrType() (string, error) {
 	return text(o.node, "ip-addr-type")
 }
 
 // L2Endpoint returns l2-endpoint. l2-endpoint. Default: disabled.
-func (o PEMPolicyRulesFlowInfoFilters) L2Endpoint() (string, error) {
-	return text(o.node, "l2-endpoint")
-}
+func (o PEMPolicyRuleFlowInfoFilter) L2Endpoint() (string, error) { return text(o.node, "l2-endpoint") }
 
 // Operation returns operation. operation. Default: match.
-func (o PEMPolicyRulesFlowInfoFilters) Operation() (string, error) { return text(o.node, "operation") }
+func (o PEMPolicyRuleFlowInfoFilter) Operation() (string, error) { return text(o.node, "operation") }
 
 // Proto returns proto. proto. Default: any.
-func (o PEMPolicyRulesFlowInfoFilters) Proto() (string, error) { return text(o.node, "proto") }
+func (o PEMPolicyRuleFlowInfoFilter) Proto() (string, error) { return text(o.node, "proto") }
 
 // SrcIPAddr returns src-ip-addr. src-ip-addr.
-func (o PEMPolicyRulesFlowInfoFilters) SrcIPAddr() (string, error) {
-	return text(o.node, "src-ip-addr")
-}
+func (o PEMPolicyRuleFlowInfoFilter) SrcIPAddr() (string, error) { return text(o.node, "src-ip-addr") }
 
 // SrcPort returns src-port. src-port. Default: 0.
-func (o PEMPolicyRulesFlowInfoFilters) SrcPort() (int64, error) { return integer(o.node, "src-port") }
+func (o PEMPolicyRuleFlowInfoFilter) SrcPort() (int64, error) { return integer(o.node, "src-port") }
 
 // PEMProfileDiameterEndpoint is an object of the kind pem/profile/diameter-endpoint.
 //
@@ -641,49 +631,49 @@ func (o PEMProfileDiameterEndpoint) SupportedApps() (string, error) {
 	return text(o.node, "supported-apps")
 }
 
-// PEMProfileRadiusAaa is an object of the kind pem/profile/radius-aaa.
+// PEMProfileRadiusAAA is an object of the kind pem/profile/radius-aaa.
 //
 // pem/profile/radius-aaa.
 //
 // Kind pem/profile/radius-aaa. Access: read.
-type PEMProfileRadiusAaa struct{ node }
+type PEMProfileRadiusAAA struct{ node }
 
-// KindPEMProfileRadiusAaa is the kind of [PEMProfileRadiusAaa], for a load.
-const KindPEMProfileRadiusAaa = "pem/profile/radius-aaa"
+// KindPEMProfileRadiusAAA is the kind of [PEMProfileRadiusAAA], for a load.
+const KindPEMProfileRadiusAAA = "pem/profile/radius-aaa"
 
 // Kind returns pem/profile/radius-aaa.
-func (PEMProfileRadiusAaa) Kind() string { return KindPEMProfileRadiusAaa }
+func (PEMProfileRadiusAAA) Kind() string { return KindPEMProfileRadiusAAA }
 
 // Ref returns the name of the object with its kind, which needs no view.
-func (o PEMProfileRadiusAaa) Ref() Ref[PEMProfileRadiusAaa] {
-	return Ref[PEMProfileRadiusAaa]{o.NativeKey()}
+func (o PEMProfileRadiusAAA) Ref() Ref[PEMProfileRadiusAAA] {
+	return Ref[PEMProfileRadiusAAA]{o.NativeKey()}
 }
 
 // AppService returns app-service. app-service.
-func (o PEMProfileRadiusAaa) AppService() (string, error) { return text(o.node, "app-service") }
+func (o PEMProfileRadiusAAA) AppService() (string, error) { return text(o.node, "app-service") }
 
 // DefaultsFrom returns defaults-from. defaults-from.
-func (o PEMProfileRadiusAaa) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+func (o PEMProfileRadiusAAA) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
 
 // Description returns description. description.
-func (o PEMProfileRadiusAaa) Description() (string, error) { return text(o.node, "description") }
+func (o PEMProfileRadiusAAA) Description() (string, error) { return text(o.node, "description") }
 
 // TmPartition returns tm-partition. tm-partition.
-func (o PEMProfileRadiusAaa) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+func (o PEMProfileRadiusAAA) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Password returns password. password.
-func (o PEMProfileRadiusAaa) Password() (string, error) { return text(o.node, "password") }
+func (o PEMProfileRadiusAAA) Password() (string, error) { return text(o.node, "password") }
 
 // RetransmissionTimeout returns retransmission-timeout. retransmission-timeout. Default: 5.
-func (o PEMProfileRadiusAaa) RetransmissionTimeout() (int64, error) {
+func (o PEMProfileRadiusAAA) RetransmissionTimeout() (int64, error) {
 	return integer(o.node, "retransmission-timeout")
 }
 
 // SharedSecret returns shared-secret. shared-secret.
-func (o PEMProfileRadiusAaa) SharedSecret() (string, error) { return text(o.node, "shared-secret") }
+func (o PEMProfileRadiusAAA) SharedSecret() (string, error) { return text(o.node, "shared-secret") }
 
 // TransactionTimeout returns transaction-timeout. transaction-timeout. Default: 30.
-func (o PEMProfileRadiusAaa) TransactionTimeout() (int64, error) {
+func (o PEMProfileRadiusAAA) TransactionTimeout() (int64, error) {
 	return integer(o.node, "transaction-timeout")
 }
 
@@ -1125,8 +1115,8 @@ func (o PEMSessiondb) SessionState() (string, error) { return text(o.node, "sess
 // SubscriberID returns subscriber-id. subscriber-id.
 func (o PEMSessiondb) SubscriberID() (string, error) { return text(o.node, "subscriber-id") }
 
-// Tmm returns tmm. tmm.
-func (o PEMSessiondb) Tmm() (int64, error) { return integer(o.node, "tmm") }
+// TMM returns tmm. tmm.
+func (o PEMSessiondb) TMM() (int64, error) { return integer(o.node, "tmm") }
 
 // UserLocationInfo returns user-location-info. user-location-info.
 func (o PEMSessiondb) UserLocationInfo() (string, error) { return text(o.node, "user-location-info") }

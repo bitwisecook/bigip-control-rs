@@ -257,7 +257,7 @@ module BigIP
       # sys/application/template/actions.
       #
       # Kind <tt>sys/application/template/actions</tt>. Access: refer.
-      class ApplicationTemplateActions < ::BigIP::Model::KindObject
+      class ApplicationTemplateAction < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -644,7 +644,7 @@ module BigIP
       # sys/crypto/cert/cert-validators.
       #
       # Kind <tt>sys/crypto/cert/cert-validators</tt>. Access: refer.
-      class CryptoCertCertValidators < ::BigIP::Model::KindObject
+      class CryptoCertCertValidator < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1643,7 +1643,7 @@ module BigIP
       # sys/file/apache-ssl-cert/bundle-certificates.
       #
       # Kind <tt>sys/file/apache-ssl-cert/bundle-certificates</tt>. Access: refer.
-      class FileApacheSslCertBundleCertificates < ::BigIP::Model::KindObject
+      class FileApacheSslCertBundleCertificate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -2047,7 +2047,7 @@ module BigIP
         def system_path: () -> String?
 
         # Certificates in the bundle. The device sets it.
-        def bundle_certificates: () -> Hash[String, ::BigIP::Model::Sys::FileSslCertBundleCertificates]
+        def bundle_certificates: () -> Hash[String, ::BigIP::Model::Sys::FileSslCertBundleCertificate]
 
         # Serial number. The device sets it.
         def serial_number: () -> String?
@@ -2228,7 +2228,7 @@ module BigIP
       # Certificate in a bundle.
       #
       # Kind <tt>sys/file/ssl-cert/bundle-certificates</tt>. Access: manage.
-      class FileSslCertBundleCertificates < ::BigIP::Model::KindObject
+      class FileSslCertBundleCertificate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2268,14 +2268,14 @@ module BigIP
 
       # The changes to one <tt>sys/file/ssl-cert/bundle-certificates</tt> in a transaction. Assign a field to set it, and call its
       # <tt>clear_</tt> method to clear it.
-      class FileSslCertBundleCertificatesEdit < ::BigIP::Model::KindEdit
+      class FileSslCertBundleCertificateEdit < ::BigIP::Model::KindEdit
         KIND: String
       end
 
       # sys/file/ssl-cert/cert-validators.
       #
       # Kind <tt>sys/file/ssl-cert/cert-validators</tt>. Access: refer.
-      class FileSslCertCertValidators < ::BigIP::Model::KindObject
+      class FileSslCertCertValidator < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -2586,7 +2586,7 @@ module BigIP
       # sys/file/system-ssl-cert/bundle-certificates.
       #
       # Kind <tt>sys/file/system-ssl-cert/bundle-certificates</tt>. Access: refer.
-      class FileSystemSslCertBundleCertificates < ::BigIP::Model::KindObject
+      class FileSystemSslCertBundleCertificate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -3089,7 +3089,7 @@ module BigIP
       # sys/icall/handler/perpetual/subscriptions.
       #
       # Kind <tt>sys/icall/handler/perpetual/subscriptions</tt>. Access: refer.
-      class IcallHandlerPerpetualSubscriptions < ::BigIP::Model::KindObject
+      class IcallHandlerPerpetualSubscription < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -3120,7 +3120,7 @@ module BigIP
       # sys/icall/handler/triggered/subscriptions.
       #
       # Kind <tt>sys/icall/handler/triggered/subscriptions</tt>. Access: refer.
-      class IcallHandlerTriggeredSubscriptions < ::BigIP::Model::KindObject
+      class IcallHandlerTriggeredSubscription < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -3604,7 +3604,7 @@ module BigIP
       # sys/ltcfg-class/fields.
       #
       # Kind <tt>sys/ltcfg-class/fields</tt>. Access: read.
-      class LtcfgClassFields < ::BigIP::Model::KindObject
+      class LtcfgClassField < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3671,7 +3671,7 @@ module BigIP
       # sys/ltcfg-instance/fields.
       #
       # Kind <tt>sys/ltcfg-instance/fields</tt>. Access: read.
-      class LtcfgInstanceFields < ::BigIP::Model::KindObject
+      class LtcfgInstanceField < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 

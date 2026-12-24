@@ -433,14 +433,14 @@ extension Asm {
     /// asm/policies/access-profiles.
     ///
     /// Kind `asm/policies/access-profiles`. Access: refer.
-    public struct PoliciesAccessProfiles: BigipModel.ModelObject {
+    public struct PoliciesAccessProfile: BigipModel.ModelObject {
         public static let kind = "asm/policies/access-profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesAccessProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesAccessProfile")
             self.observation = observation
         }
 
@@ -452,14 +452,14 @@ extension Asm {
     /// asm/policies/action-items.
     ///
     /// Kind `asm/policies/action-items`. Access: refer.
-    public struct PoliciesActionItems: BigipModel.ModelObject {
+    public struct PoliciesActionItem: BigipModel.ModelObject {
         public static let kind = "asm/policies/action-items"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesActionItems")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesActionItem")
             self.observation = observation
         }
 
@@ -471,14 +471,14 @@ extension Asm {
     /// asm/policies/audit-logs.
     ///
     /// Kind `asm/policies/audit-logs`. Access: refer.
-    public struct PoliciesAuditLogs: BigipModel.ModelObject {
+    public struct PoliciesAuditLog: BigipModel.ModelObject {
         public static let kind = "asm/policies/audit-logs"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesAuditLogs")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesAuditLog")
             self.observation = observation
         }
 
@@ -490,14 +490,14 @@ extension Asm {
     /// asm/policies/blocking-settings/evasions.
     ///
     /// Kind `asm/policies/blocking-settings/evasions`. Access: refer.
-    public struct PoliciesBlockingSettingsEvasions: BigipModel.ModelObject {
+    public struct PoliciesBlockingSettingsEvasion: BigipModel.ModelObject {
         public static let kind = "asm/policies/blocking-settings/evasions"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesBlockingSettingsEvasions")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesBlockingSettingsEvasion")
             self.observation = observation
         }
 
@@ -509,14 +509,14 @@ extension Asm {
     /// asm/policies/blocking-settings/http-protocols.
     ///
     /// Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
-    public struct PoliciesBlockingSettingsHttpProtocols: BigipModel.ModelObject {
+    public struct PoliciesBlockingSettingsHttpProtocol: BigipModel.ModelObject {
         public static let kind = "asm/policies/blocking-settings/http-protocols"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesBlockingSettingsHttpProtocols")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesBlockingSettingsHttpProtocol")
             self.observation = observation
         }
 
@@ -528,14 +528,14 @@ extension Asm {
     /// asm/policies/blocking-settings/violations.
     ///
     /// Kind `asm/policies/blocking-settings/violations`. Access: refer.
-    public struct PoliciesBlockingSettingsViolations: BigipModel.ModelObject {
+    public struct PoliciesBlockingSettingsViolation: BigipModel.ModelObject {
         public static let kind = "asm/policies/blocking-settings/violations"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesBlockingSettingsViolations")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesBlockingSettingsViolation")
             self.observation = observation
         }
 
@@ -547,7 +547,7 @@ extension Asm {
     /// asm/policies/blocking-settings/web-services-securities.
     ///
     /// Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
-    public struct PoliciesBlockingSettingsWebServicesSecurities: BigipModel.ModelObject {
+    public struct PoliciesBlockingSettingsWebServicesSecurity: BigipModel.ModelObject {
         public static let kind = "asm/policies/blocking-settings/web-services-securities"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
@@ -555,7 +555,7 @@ extension Asm {
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
             try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Asm.PoliciesBlockingSettingsWebServicesSecurities")
+                observation, Self.kind, "BigipModel.Asm.PoliciesBlockingSettingsWebServicesSecurity")
             self.observation = observation
         }
 
@@ -567,14 +567,14 @@ extension Asm {
     /// asm/policies/brute-force-attack-preventions.
     ///
     /// Kind `asm/policies/brute-force-attack-preventions`. Access: refer.
-    public struct PoliciesBruteForceAttackPreventions: BigipModel.ModelObject {
+    public struct PoliciesBruteForceAttackPrevention: BigipModel.ModelObject {
         public static let kind = "asm/policies/brute-force-attack-preventions"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesBruteForceAttackPreventions")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesBruteForceAttackPrevention")
             self.observation = observation
         }
 
@@ -586,14 +586,14 @@ extension Asm {
     /// asm/policies/character-sets.
     ///
     /// Kind `asm/policies/character-sets`. Access: refer.
-    public struct PoliciesCharacterSets: BigipModel.ModelObject {
+    public struct PoliciesCharacterSet: BigipModel.ModelObject {
         public static let kind = "asm/policies/character-sets"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesCharacterSets")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesCharacterSet")
             self.observation = observation
         }
 
@@ -605,14 +605,14 @@ extension Asm {
     /// asm/policies/content-profiles.
     ///
     /// Kind `asm/policies/content-profiles`. Access: refer.
-    public struct PoliciesContentProfiles: BigipModel.ModelObject {
+    public struct PoliciesContentProfile: BigipModel.ModelObject {
         public static let kind = "asm/policies/content-profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesContentProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesContentProfile")
             self.observation = observation
         }
 
@@ -624,14 +624,14 @@ extension Asm {
     /// asm/policies/csrf-urls.
     ///
     /// Kind `asm/policies/csrf-urls`. Access: refer.
-    public struct PoliciesCsrfUrls: BigipModel.ModelObject {
+    public struct PoliciesCsrfUrl: BigipModel.ModelObject {
         public static let kind = "asm/policies/csrf-urls"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesCsrfUrls")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesCsrfUrl")
             self.observation = observation
         }
 
@@ -643,14 +643,14 @@ extension Asm {
     /// asm/policies/deception-response-pages.
     ///
     /// Kind `asm/policies/deception-response-pages`. Access: refer.
-    public struct PoliciesDeceptionResponsePages: BigipModel.ModelObject {
+    public struct PoliciesDeceptionResponsePage: BigipModel.ModelObject {
         public static let kind = "asm/policies/deception-response-pages"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesDeceptionResponsePages")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesDeceptionResponsePage")
             self.observation = observation
         }
 
@@ -662,14 +662,14 @@ extension Asm {
     /// asm/policies/disabled-action-items.
     ///
     /// Kind `asm/policies/disabled-action-items`. Access: refer.
-    public struct PoliciesDisabledActionItems: BigipModel.ModelObject {
+    public struct PoliciesDisabledActionItem: BigipModel.ModelObject {
         public static let kind = "asm/policies/disabled-action-items"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesDisabledActionItems")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesDisabledActionItem")
             self.observation = observation
         }
 
@@ -681,14 +681,14 @@ extension Asm {
     /// asm/policies/disallowed-geolocations.
     ///
     /// Kind `asm/policies/disallowed-geolocations`. Access: refer.
-    public struct PoliciesDisallowedGeolocations: BigipModel.ModelObject {
+    public struct PoliciesDisallowedGeolocation: BigipModel.ModelObject {
         public static let kind = "asm/policies/disallowed-geolocations"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesDisallowedGeolocations")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesDisallowedGeolocation")
             self.observation = observation
         }
 
@@ -700,14 +700,14 @@ extension Asm {
     /// asm/policies/extractions.
     ///
     /// Kind `asm/policies/extractions`. Access: refer.
-    public struct PoliciesExtractions: BigipModel.ModelObject {
+    public struct PoliciesExtraction: BigipModel.ModelObject {
         public static let kind = "asm/policies/extractions"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesExtractions")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesExtraction")
             self.observation = observation
         }
 
@@ -719,14 +719,14 @@ extension Asm {
     /// asm/policies/flows.
     ///
     /// Kind `asm/policies/flows`. Access: refer.
-    public struct PoliciesFlows: BigipModel.ModelObject {
+    public struct PoliciesFlow: BigipModel.ModelObject {
         public static let kind = "asm/policies/flows"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesFlows")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesFlow")
             self.observation = observation
         }
 
@@ -738,14 +738,14 @@ extension Asm {
     /// asm/policies/graphql-profiles.
     ///
     /// Kind `asm/policies/graphql-profiles`. Access: refer.
-    public struct PoliciesGraphqlProfiles: BigipModel.ModelObject {
+    public struct PoliciesGraphqlProfile: BigipModel.ModelObject {
         public static let kind = "asm/policies/graphql-profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesGraphqlProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesGraphqlProfile")
             self.observation = observation
         }
 
@@ -757,14 +757,14 @@ extension Asm {
     /// asm/policies/gwt-profiles.
     ///
     /// Kind `asm/policies/gwt-profiles`. Access: refer.
-    public struct PoliciesGwtProfiles: BigipModel.ModelObject {
+    public struct PoliciesGwtProfile: BigipModel.ModelObject {
         public static let kind = "asm/policies/gwt-profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesGwtProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesGwtProfile")
             self.observation = observation
         }
 
@@ -776,14 +776,14 @@ extension Asm {
     /// asm/policies/history-revisions.
     ///
     /// Kind `asm/policies/history-revisions`. Access: refer.
-    public struct PoliciesHistoryRevisions: BigipModel.ModelObject {
+    public struct PoliciesHistoryRevision: BigipModel.ModelObject {
         public static let kind = "asm/policies/history-revisions"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesHistoryRevisions")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesHistoryRevision")
             self.observation = observation
         }
 
@@ -795,14 +795,14 @@ extension Asm {
     /// asm/policies/idl-files.
     ///
     /// Kind `asm/policies/idl-files`. Access: refer.
-    public struct PoliciesIdlFiles: BigipModel.ModelObject {
+    public struct PoliciesIdlFile: BigipModel.ModelObject {
         public static let kind = "asm/policies/idl-files"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesIdlFiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesIdlFile")
             self.observation = observation
         }
 
@@ -814,14 +814,14 @@ extension Asm {
     /// asm/policies/json-profiles.
     ///
     /// Kind `asm/policies/json-profiles`. Access: refer.
-    public struct PoliciesJsonProfiles: BigipModel.ModelObject {
+    public struct PoliciesJsonProfile: BigipModel.ModelObject {
         public static let kind = "asm/policies/json-profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesJsonProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesJsonProfile")
             self.observation = observation
         }
 
@@ -833,14 +833,14 @@ extension Asm {
     /// asm/policies/json-validation-files.
     ///
     /// Kind `asm/policies/json-validation-files`. Access: refer.
-    public struct PoliciesJsonValidationFiles: BigipModel.ModelObject {
+    public struct PoliciesJsonValidationFile: BigipModel.ModelObject {
         public static let kind = "asm/policies/json-validation-files"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesJsonValidationFiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesJsonValidationFile")
             self.observation = observation
         }
 
@@ -852,14 +852,14 @@ extension Asm {
     /// asm/policies/login-pages.
     ///
     /// Kind `asm/policies/login-pages`. Access: refer.
-    public struct PoliciesLoginPages: BigipModel.ModelObject {
+    public struct PoliciesLoginPage: BigipModel.ModelObject {
         public static let kind = "asm/policies/login-pages"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesLoginPages")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesLoginPage")
             self.observation = observation
         }
 
@@ -871,14 +871,14 @@ extension Asm {
     /// asm/policies/microservices.
     ///
     /// Kind `asm/policies/microservices`. Access: refer.
-    public struct PoliciesMicroservices: BigipModel.ModelObject {
+    public struct PoliciesMicroservice: BigipModel.ModelObject {
         public static let kind = "asm/policies/microservices"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesMicroservices")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesMicroservice")
             self.observation = observation
         }
 
@@ -890,14 +890,14 @@ extension Asm {
     /// asm/policies/navigation-parameters.
     ///
     /// Kind `asm/policies/navigation-parameters`. Access: refer.
-    public struct PoliciesNavigationParameters: BigipModel.ModelObject {
+    public struct PoliciesNavigationParameter: BigipModel.ModelObject {
         public static let kind = "asm/policies/navigation-parameters"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesNavigationParameters")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesNavigationParameter")
             self.observation = observation
         }
 
@@ -909,14 +909,14 @@ extension Asm {
     /// asm/policies/open-api-files.
     ///
     /// Kind `asm/policies/open-api-files`. Access: refer.
-    public struct PoliciesOpenApiFiles: BigipModel.ModelObject {
+    public struct PoliciesOpenApiFile: BigipModel.ModelObject {
         public static let kind = "asm/policies/open-api-files"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesOpenApiFiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesOpenApiFile")
             self.observation = observation
         }
 
@@ -928,14 +928,14 @@ extension Asm {
     /// asm/policies/plain-text-profiles.
     ///
     /// Kind `asm/policies/plain-text-profiles`. Access: refer.
-    public struct PoliciesPlainTextProfiles: BigipModel.ModelObject {
+    public struct PoliciesPlainTextProfile: BigipModel.ModelObject {
         public static let kind = "asm/policies/plain-text-profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesPlainTextProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesPlainTextProfile")
             self.observation = observation
         }
 
@@ -947,14 +947,14 @@ extension Asm {
     /// asm/policies/redirection-protection-domains.
     ///
     /// Kind `asm/policies/redirection-protection-domains`. Access: refer.
-    public struct PoliciesRedirectionProtectionDomains: BigipModel.ModelObject {
+    public struct PoliciesRedirectionProtectionDomain: BigipModel.ModelObject {
         public static let kind = "asm/policies/redirection-protection-domains"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesRedirectionProtectionDomains")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesRedirectionProtectionDomain")
             self.observation = observation
         }
 
@@ -966,14 +966,14 @@ extension Asm {
     /// asm/policies/response-pages.
     ///
     /// Kind `asm/policies/response-pages`. Access: refer.
-    public struct PoliciesResponsePages: BigipModel.ModelObject {
+    public struct PoliciesResponsePage: BigipModel.ModelObject {
         public static let kind = "asm/policies/response-pages"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesResponsePages")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesResponsePage")
             self.observation = observation
         }
 
@@ -985,14 +985,14 @@ extension Asm {
     /// asm/policies/sections.
     ///
     /// Kind `asm/policies/sections`. Access: refer.
-    public struct PoliciesSections: BigipModel.ModelObject {
+    public struct PoliciesSection: BigipModel.ModelObject {
         public static let kind = "asm/policies/sections"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSections")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSection")
             self.observation = observation
         }
 
@@ -1004,14 +1004,14 @@ extension Asm {
     /// asm/policies/sensitive-parameters.
     ///
     /// Kind `asm/policies/sensitive-parameters`. Access: refer.
-    public struct PoliciesSensitiveParameters: BigipModel.ModelObject {
+    public struct PoliciesSensitiveParameter: BigipModel.ModelObject {
         public static let kind = "asm/policies/sensitive-parameters"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSensitiveParameters")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSensitiveParameter")
             self.observation = observation
         }
 
@@ -1023,14 +1023,14 @@ extension Asm {
     /// asm/policies/server-technologies.
     ///
     /// Kind `asm/policies/server-technologies`. Access: refer.
-    public struct PoliciesServerTechnologies: BigipModel.ModelObject {
+    public struct PoliciesServerTechnology: BigipModel.ModelObject {
         public static let kind = "asm/policies/server-technologies"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesServerTechnologies")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesServerTechnology")
             self.observation = observation
         }
 
@@ -1042,14 +1042,14 @@ extension Asm {
     /// asm/policies/session-tracking-statuses.
     ///
     /// Kind `asm/policies/session-tracking-statuses`. Access: refer.
-    public struct PoliciesSessionTrackingStatuses: BigipModel.ModelObject {
+    public struct PoliciesSessionTrackingStatus: BigipModel.ModelObject {
         public static let kind = "asm/policies/session-tracking-statuses"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSessionTrackingStatuses")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSessionTrackingStatus")
             self.observation = observation
         }
 
@@ -1061,14 +1061,14 @@ extension Asm {
     /// asm/policies/signature-requirements.
     ///
     /// Kind `asm/policies/signature-requirements`. Access: refer.
-    public struct PoliciesSignatureRequirements: BigipModel.ModelObject {
+    public struct PoliciesSignatureRequirement: BigipModel.ModelObject {
         public static let kind = "asm/policies/signature-requirements"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSignatureRequirements")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSignatureRequirement")
             self.observation = observation
         }
 
@@ -1080,14 +1080,14 @@ extension Asm {
     /// asm/policies/signatures.
     ///
     /// Kind `asm/policies/signatures`. Access: refer.
-    public struct PoliciesSignatures: BigipModel.ModelObject {
+    public struct PoliciesSignature: BigipModel.ModelObject {
         public static let kind = "asm/policies/signatures"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSignatures")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSignature")
             self.observation = observation
         }
 
@@ -1099,14 +1099,14 @@ extension Asm {
     /// asm/policies/ssrf-hosts.
     ///
     /// Kind `asm/policies/ssrf-hosts`. Access: refer.
-    public struct PoliciesSsrfHosts: BigipModel.ModelObject {
+    public struct PoliciesSsrfHost: BigipModel.ModelObject {
         public static let kind = "asm/policies/ssrf-hosts"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSsrfHosts")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSsrfHost")
             self.observation = observation
         }
 
@@ -1118,14 +1118,14 @@ extension Asm {
     /// asm/policies/suggestions.
     ///
     /// Kind `asm/policies/suggestions`. Access: refer.
-    public struct PoliciesSuggestions: BigipModel.ModelObject {
+    public struct PoliciesSuggestion: BigipModel.ModelObject {
         public static let kind = "asm/policies/suggestions"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSuggestions")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSuggestion")
             self.observation = observation
         }
 
@@ -1137,14 +1137,14 @@ extension Asm {
     /// asm/policies/threat-campaigns.
     ///
     /// Kind `asm/policies/threat-campaigns`. Access: refer.
-    public struct PoliciesThreatCampaigns: BigipModel.ModelObject {
+    public struct PoliciesThreatCampaign: BigipModel.ModelObject {
         public static let kind = "asm/policies/threat-campaigns"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesThreatCampaigns")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesThreatCampaign")
             self.observation = observation
         }
 
@@ -1156,14 +1156,14 @@ extension Asm {
     /// asm/policies/urls/parameters.
     ///
     /// Kind `asm/policies/urls/parameters`. Access: refer.
-    public struct PoliciesUrlsParameters: BigipModel.ModelObject {
+    public struct PoliciesUrlsParameter: BigipModel.ModelObject {
         public static let kind = "asm/policies/urls/parameters"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesUrlsParameters")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesUrlsParameter")
             self.observation = observation
         }
 
@@ -1175,14 +1175,14 @@ extension Asm {
     /// asm/policies/vulnerabilities.
     ///
     /// Kind `asm/policies/vulnerabilities`. Access: refer.
-    public struct PoliciesVulnerabilities: BigipModel.ModelObject {
+    public struct PoliciesVulnerability: BigipModel.ModelObject {
         public static let kind = "asm/policies/vulnerabilities"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesVulnerabilities")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesVulnerability")
             self.observation = observation
         }
 
@@ -1194,7 +1194,7 @@ extension Asm {
     /// asm/policies/vulnerability-assessment/scanner-sync-statuses.
     ///
     /// Kind `asm/policies/vulnerability-assessment/scanner-sync-statuses`. Access: refer.
-    public struct PoliciesVulnerabilityAssessmentScannerSyncStatuses: BigipModel.ModelObject {
+    public struct PoliciesVulnerabilityAssessmentScannerSyncStatus: BigipModel.ModelObject {
         public static let kind = "asm/policies/vulnerability-assessment/scanner-sync-statuses"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
@@ -1202,7 +1202,7 @@ extension Asm {
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
             try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Asm.PoliciesVulnerabilityAssessmentScannerSyncStatuses")
+                observation, Self.kind, "BigipModel.Asm.PoliciesVulnerabilityAssessmentScannerSyncStatus")
             self.observation = observation
         }
 
@@ -1214,14 +1214,14 @@ extension Asm {
     /// asm/policies/webhooks.
     ///
     /// Kind `asm/policies/webhooks`. Access: refer.
-    public struct PoliciesWebhooks: BigipModel.ModelObject {
+    public struct PoliciesWebhook: BigipModel.ModelObject {
         public static let kind = "asm/policies/webhooks"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesWebhooks")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesWebhook")
             self.observation = observation
         }
 
@@ -1233,14 +1233,14 @@ extension Asm {
     /// asm/policies/websocket-urls.
     ///
     /// Kind `asm/policies/websocket-urls`. Access: refer.
-    public struct PoliciesWebsocketUrls: BigipModel.ModelObject {
+    public struct PoliciesWebsocketUrl: BigipModel.ModelObject {
         public static let kind = "asm/policies/websocket-urls"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesWebsocketUrls")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesWebsocketUrl")
             self.observation = observation
         }
 
@@ -1252,14 +1252,14 @@ extension Asm {
     /// asm/policies/whitelist-ips.
     ///
     /// Kind `asm/policies/whitelist-ips`. Access: refer.
-    public struct PoliciesWhitelistIps: BigipModel.ModelObject {
+    public struct PoliciesWhitelistIp: BigipModel.ModelObject {
         public static let kind = "asm/policies/whitelist-ips"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesWhitelistIps")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesWhitelistIp")
             self.observation = observation
         }
 
@@ -1271,14 +1271,14 @@ extension Asm {
     /// asm/policies/xml-profiles.
     ///
     /// Kind `asm/policies/xml-profiles`. Access: refer.
-    public struct PoliciesXmlProfiles: BigipModel.ModelObject {
+    public struct PoliciesXmlProfile: BigipModel.ModelObject {
         public static let kind = "asm/policies/xml-profiles"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesXmlProfiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesXmlProfile")
             self.observation = observation
         }
 
@@ -1290,14 +1290,14 @@ extension Asm {
     /// asm/policies/xml-validation-files.
     ///
     /// Kind `asm/policies/xml-validation-files`. Access: refer.
-    public struct PoliciesXmlValidationFiles: BigipModel.ModelObject {
+    public struct PoliciesXmlValidationFile: BigipModel.ModelObject {
         public static let kind = "asm/policies/xml-validation-files"
         public static let access = BigipModel.KindAccess.refer
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesXmlValidationFiles")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesXmlValidationFile")
             self.observation = observation
         }
 
