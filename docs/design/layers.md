@@ -1011,6 +1011,13 @@ A commit that was verified can drift later. A state that converged can have an a
 - An object with a higher generation was changed later, by this or another writer.
 - An object of the unit with a lower generation was not changed by this commit.
 
+**A boot into another volume.** A boot needs a connection with `with_reboot_writer`, which names the one program that reboots the device. The device cannot enforce this, so the name is a promise of the program.
+
+- The reviewed evidence has the base MAC address, the boot instance, both releases, the default volume and the licence eligibility of the target. The SDK reads it again just before the one command.
+- After an acknowledgement the commit waits until the target volume runs in a new boot instance, for the time of the call or 30 minutes. After a lost reply the run is in doubt, and a recovery ends as satisfied when the target runs. The command is never sent again.
+- A run stays in doubt when the device comes back on the old volume, or when another appliance answers. A person must then look at the device.
+- The other volume can have other accounts, another host key and another certificate. Open the adaptor again with them and with the same writer name and journal.
+
 **A restore of the device.** The device does not report a restore, and generations and fences can go back with the configuration. Thus the generation alone is no proof. The guarantee is about content: an old baseline never writes over a value that the restore changed.
 
 - A loaded transaction, a stored preview and a revert compare the fresh read with the content of their baseline, and stop as `stale` when it differs.
