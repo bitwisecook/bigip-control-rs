@@ -104,6 +104,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             text_parts(input, file.folder);
             full_parent(input, file.folder);
             full_persistence(input, file.folder);
+            full_proxy(input, file.folder);
             crate::codec::listener::from_tmsh(input, file.folder);
             crate::codec::node::from_tmsh(input);
             crate::codec::ssl::settle(input, file.folder);
@@ -179,6 +180,34 @@ fn full_name(name: &str, folder: &str) -> String {
         folder => folder,
     };
     format!("{folder}/{name}")
+}
+
+/// Gives the objects in the explicit proxy of an HTTP profile their full names.
+/// The catalogue does not describe the block.
+fn full_proxy(input: &mut Input, folder: &str) {
+    if input.kind.path() != "ltm/profile/http" {
+        return;
+    }
+    let Some([text]) = input.lists.get_mut("explicit-proxy").map(Vec::as_mut_slice) else {
+        return;
+    };
+    let inside = text.trim().strip_prefix('{');
+    let Some(inside) = inside.and_then(|text| text.strip_suffix('}')) else {
+        return;
+    };
+    let settings = tmsh::settings(inside).into_iter().map(|setting| {
+        let is_name = matches!(
+            &*setting.key,
+            "dns-resolver" | "route-domain" | "tunnel-name"
+        );
+        let value = &*setting.value;
+        if is_name && value != "none" && !value.bytes().all(|byte| byte.is_ascii_digit()) {
+            format!("{} {}", setting.key, full_name(value, folder))
+        } else {
+            format!("{} {value}", setting.key)
+        }
+    });
+    *text = format!("{{ {} }}", settings.collect::<Vec<_>>().join(" ")).into();
 }
 
 /// Gives the persistence profiles of a virtual server their full names. The

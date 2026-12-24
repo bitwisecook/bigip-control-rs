@@ -166,6 +166,65 @@ fn the_revert_of_a_create_stops_for_a_part_of_another_writer() {
     }
 }
 
+/// A profile of the lab as a GET gives it, and the persistence of a virtual server.
+#[test]
+fn the_lists_and_blocks_of_rest_come_back() {
+    let mut http: serde_json::Value =
+        serde_json::from_str(include_str!("data/http-profile.json")).unwrap();
+    let plain = http.clone();
+    http["fallbackHost"] = json!("http://fallback.example.test");
+    http["fallbackStatusCodes"] = json!(["500", "503-504"]);
+    http["responseHeadersPermitted"] = json!(["Server"]);
+    http["encryptCookies"] = json!(["one", "two"]);
+    http["explicitProxy"]["dnsResolver"] = json!("/P/res");
+    http["explicitProxy"]["hostNames"] = json!(["a.example.test", "b.example.test"]);
+    let call = Call::new();
+    for (name, fields) in [("/P/plain", &plain), ("/P/full", &http)] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let kind = "ltm/profile/http";
+        let object = gtm::object(kind, name, 100, fields);
+        let mut state = fixture.state();
+        let all = state.gtm.entry(kind.into()).or_default();
+        all.insert(name.into(), object);
+        drop(state);
+        goes_and_comes_back(&fixture, "rest", kind, name, 0);
+        let state = fixture.state();
+        let back = &state.gtm[kind][name];
+        for (field, value) in fields.as_object().unwrap() {
+            if field.ends_with("Reference") || field == "appService" {
+                continue;
+            }
+            // REST leaves out a text without a value.
+            if value != "none" || back.get(field).is_some() {
+                assert_eq!(back.get(field), Some(value), "{name}: {field}");
+            }
+        }
+    }
+
+    let fixture = Fixture::with_pool("/P/shop", &[]);
+    fixture.add_listener("/P/web", "192.0.2.10:80");
+    let persist = json!([{"name": "cookie", "partition": "Common", "tmDefault": "yes",
+        "nameReference": {"link": "https://device/x"}}]);
+    let mut state = fixture.state();
+    let fields = state.virtual_fields.entry("/P/web".into()).or_default();
+    fields.insert("persist".into(), persist);
+    drop(state);
+    let device = device(&fixture, "rest");
+    let mut tx = device.transaction(None);
+    tx.delete(&ObjectRef::new("ltm/virtual", "/P/web"));
+    assert!(
+        tx.commit(&call)
+            .unwrap()
+            .revert(&call)
+            .unwrap()
+            .is_committed()
+    );
+    assert_eq!(
+        fixture.state().virtual_fields["/P/web"]["persist"],
+        json!([{"name": "cookie", "partition": "Common", "tmDefault": "yes"}])
+    );
+}
+
 /// What the preview says of the delete of an object. If it promises a way back,
 /// the object goes and comes back.
 fn promise(device: &Device, key: &ObjectRef) -> String {
@@ -206,10 +265,16 @@ fn a_delete_promises_only_what_the_public_records_allow() {
             json!({"inheritCertkeychain": "false", "certKeyChain": entry}),
         ),
         ("ltm/profile/http", "/P/own", json!({})),
+        (
+            "ltm/profile/http",
+            "/P/quote",
+            json!({"explicitProxy": {"badRequestMessage": "say \"no\""}}),
+        ),
         ("gtm/pool/a", "/P/own", json!({})),
         ("gtm/wideip/a", "/P/own", json!({})),
     ];
     let (back, none) = ("comes back", "no capability record for delete");
+    let quote = "BIG-IP does not keep a double quote";
     let part = "no capability record for add-part of ltm/profile/client-ssl";
     for (kind, name, rest, tmsh) in [
         ("ltm/pool", "/P/shop", back, Some(back)),
@@ -217,6 +282,8 @@ fn a_delete_promises_only_what_the_public_records_allow() {
         ("ltm/node", "/P/own", back, Some(back)),
         ("ltm/profile/client-ssl", "/P/own", back, Some(back)),
         ("ltm/profile/client-ssl", "/P/entry", part, Some(part)),
+        // The commit of the revert would refuse the quote.
+        ("ltm/profile/http", "/P/quote", quote, None),
         // The fixture has no tmsh for these.
         ("ltm/profile/http", "/P/own", back, None),
         ("gtm/pool/a", "/P/own", none, None),

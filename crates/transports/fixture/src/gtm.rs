@@ -336,6 +336,9 @@ fn write(
             {
                 return Some(Err(refused));
             }
+            if let Some(text) = plain::refused_options(kind, body) {
+                return Some(Err((400, format!("\"{text}\" unexpected argument"))));
+            }
             let mut created = object(kind, &full_path, generation, body);
             for (_, word, state) in entries(kind) {
                 let items: Vec<Value> = body[word]
