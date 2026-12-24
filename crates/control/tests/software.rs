@@ -519,8 +519,10 @@ fn matching_inventory_can_settle_only_on_the_original_install_member() {
 
 struct BootPreviewFixture {
     sync_mode: &'static str,
-    scope: Mutex<Option<&'static str>>,
+    member: Mutex<&'static str>,
     after: AtomicU8,
+    /// The reads that fail after the reboot, before the target volume answers.
+    down: AtomicU8,
     sends: AtomicU8,
     reply: Reply,
 }
@@ -529,8 +531,9 @@ impl BootPreviewFixture {
     fn new(sync_mode: &'static str) -> Self {
         Self {
             sync_mode,
-            scope: Mutex::new(None),
+            member: Mutex::new(MEMBER),
             after: AtomicU8::new(0),
+            down: AtomicU8::new(0),
             sends: AtomicU8::new(0),
             reply: Reply::Acknowledge,
         }
@@ -548,12 +551,26 @@ const SOURCE_LISTING: &str = concat!(
 impl TmshCarrier for BootPreviewFixture {
     fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         assert!(request.input.is_none());
+        if self.sends.load(SeqCst) > 0 && self.down.load(SeqCst) > 0 {
+            if self.down.fetch_sub(1, SeqCst) == 1 {
+                self.after.store(1, SeqCst);
+            }
+            return Err(Problem::new(
+                Class::Unavailable,
+                "fixture.boots",
+                "the device boots",
+            ));
+        }
         let after = self.after.load(SeqCst);
         let stdout = match request.command.as_deref() {
             Some("show sys version") => {
                 "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n".into()
             }
 
+            Some("list /cm device recursive self-device base-mac") => format!(
+                "cm device /Common/edge {{\n self-device true\n base-mac {}\n}}\n",
+                self.member.lock().unwrap()
+            ),
             Some("show /cm sync-status field-fmt") => {
                 format!("cm cmi-sync-status {{\n mode {}\n}}\n", self.sync_mode)
             }
@@ -606,13 +623,6 @@ impl TmshCarrier for BootPreviewFixture {
     fn protects_replies(&self) -> bool {
         true
     }
-
-    fn software_boot_scope(&self, boot_id: &str, command: &str) -> Option<String> {
-        if boot_id == SOURCE_BOOT && command == REBOOT {
-            return self.scope.lock().unwrap().map(str::to_owned);
-        }
-        None
-    }
 }
 
 fn boot_request(
@@ -635,7 +645,7 @@ fn boot_request(
 }
 
 #[test]
-fn software_boot_preview_reads_native_evidence_and_never_qualifies_submission() {
+fn a_connection_without_a_reboot_writer_previews_a_boot_and_cannot_send_it() {
     let call = Call::new();
     let request = boot_request(bigip_control::baseline::software_boot::Action::Boot);
     let device = |sync_mode| {
@@ -656,6 +666,14 @@ fn software_boot_preview_reads_native_evidence_and_never_qualifies_submission() 
     transaction.load(&call).unwrap();
     let preview = transaction.preview();
     assert!(!preview.is_ready());
+    assert!(
+        preview
+            .blockers
+            .iter()
+            .any(|problem| problem.message.contains("reboot writer")),
+        "{:?}",
+        preview.blockers
+    );
     assert!(
         preview
             .units
@@ -692,52 +710,83 @@ impl Recorder for BootJournal<'_> {
     clippy::too_many_lines,
     reason = "exercise submission and journal restart together"
 )]
-fn boot_recovery_requires_durable_acknowledgement_same_scope_and_a_new_boot_instance() {
+fn boot_recovery_needs_the_same_writer_and_appliance_and_a_new_boot_instance() {
     use bigip_adaptor::{Appliance, Bound, Writes};
     use bigip_control::baseline::software_boot::Action;
     use bigip_execution::{AttemptRecord, Executor, FileStore, RunState, Store};
 
-    for (case, action, reply, after, scope, committed) in [
+    let ack = Reply::Acknowledge;
+    for (case, action, reply, after, writer, member, state) in [
         (
             "boot",
             Action::Boot,
-            Reply::Acknowledge,
+            ack,
             1,
-            Some("lab"),
-            true,
+            "lab",
+            MEMBER,
+            RunState::Committed,
         ),
         (
             "rollback",
             Action::Rollback,
-            Reply::Acknowledge,
+            ack,
             1,
-            Some("lab"),
-            true,
+            "lab",
+            MEMBER,
+            RunState::Committed,
         ),
-        ("lost", Action::Boot, Reply::Lose, 1, Some("lab"), false),
+        (
+            "lost",
+            Action::Boot,
+            Reply::Lose,
+            1,
+            "lab",
+            MEMBER,
+            RunState::Satisfied,
+        ),
+        (
+            "lost-same-boot",
+            Action::Boot,
+            Reply::Lose,
+            2,
+            "lab",
+            MEMBER,
+            RunState::InDoubt,
+        ),
         (
             "same-boot",
             Action::Boot,
-            Reply::Acknowledge,
+            ack,
             2,
-            Some("lab"),
-            false,
+            "lab",
+            MEMBER,
+            RunState::InDoubt,
         ),
         (
-            "changed-scope",
+            "other-writer",
             Action::Boot,
-            Reply::Acknowledge,
+            ack,
             1,
-            Some("other"),
-            false,
+            "other",
+            MEMBER,
+            RunState::InDoubt,
+        ),
+        (
+            "other-appliance",
+            Action::Boot,
+            ack,
+            1,
+            "lab",
+            OTHER_MEMBER,
+            RunState::InDoubt,
         ),
     ] {
         let fixture = Arc::new(BootPreviewFixture {
-            scope: Mutex::new(Some("lab")),
             reply,
             ..BootPreviewFixture::new("standalone")
         });
-        let driver = TmshDriver::new(Connection::tmsh(fixture.clone()));
+        let connect = |writer| Connection::tmsh(fixture.clone()).with_reboot_writer(writer);
+        let driver = TmshDriver::new(connect("lab"));
         let adaptor =
             Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory()).unwrap();
         let device = adaptor.device("edge").unwrap();
@@ -755,15 +804,18 @@ fn boot_recovery_requires_durable_acknowledgement_same_scope_and_a_new_boot_inst
             "bigip.qualify.capability"
         );
 
-        let codec = Arc::new(TmshCodec::new(fixture.clone()));
-        let appliance = Appliance::new(
-            "edge",
-            Bound::Codec(codec.clone()),
-            Some(Writes {
-                source: codec.clone(),
-                transactions: codec.clone(),
-            }),
-        );
+        let bind = |codec: &Arc<TmshCodec<Connection>>| {
+            Appliance::new(
+                "edge",
+                Bound::Codec(codec.clone()),
+                Some(Writes {
+                    source: codec.clone(),
+                    transactions: codec.clone(),
+                }),
+            )
+        };
+        let codec = Arc::new(TmshCodec::new(connect("lab")));
+        let appliance = bind(&codec);
         let directory =
             std::env::temp_dir().join(format!("bigip-reboot-{}-{case}", std::process::id()));
         let store = FileStore::open(&directory).unwrap();
@@ -784,7 +836,7 @@ fn boot_recovery_requires_durable_acknowledgement_same_scope_and_a_new_boot_inst
             index: 0,
         });
         store.put(&record).unwrap();
-        // Exercise the codec with a real journal and a fixture writer scope.
+        // Exercise the codec with a real journal.
         let journal = BootJournal {
             store: &store,
             run: &run.0,
@@ -805,7 +857,9 @@ fn boot_recovery_requires_durable_acknowledgement_same_scope_and_a_new_boot_inst
         );
         assert_eq!(fixture.sends.load(SeqCst), 0);
         fixture.after.store(0, SeqCst);
-        let outcome = codec.submit(&call, unit, &run.0, &attempt, &journal);
+        // The call ends before the device runs the target volume.
+        let short = Call::within(Duration::from_millis(500));
+        let outcome = codec.submit(&short, unit, &run.0, &attempt, &journal);
         assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
         drop(store);
 
@@ -820,19 +874,50 @@ fn boot_recovery_requires_durable_acknowledgement_same_scope_and_a_new_boot_inst
             }
         );
         fixture.after.store(after, SeqCst);
-        *fixture.scope.lock().unwrap() = scope;
-        let recovered = Executor::new(&store, &appliance)
-            .drive(&call, &run)
-            .unwrap();
-        assert_eq!(
-            recovered.state,
-            if committed {
-                RunState::Committed
-            } else {
-                RunState::InDoubt
-            }
-        );
+        *fixture.member.lock().unwrap() = member;
+        let reopened = bind(&Arc::new(TmshCodec::new(connect(writer))));
+        let recovered = Executor::new(&store, &reopened).drive(&call, &run).unwrap();
+        assert_eq!(recovered.state, state, "{case}");
         assert_eq!(fixture.sends.load(SeqCst), 1);
         std::fs::remove_dir_all(directory).unwrap();
+    }
+}
+
+#[test]
+fn an_acknowledged_boot_waits_until_the_target_volume_answers() {
+    let fixture = Arc::new(BootPreviewFixture {
+        down: AtomicU8::new(2),
+        ..BootPreviewFixture::new("standalone")
+    });
+    let connection = Connection::tmsh(fixture.clone()).with_reboot_writer("lab");
+    let adaptor = Adaptor::open(
+        [("edge", Drivers::from(TmshDriver::new(connection.clone())))],
+        Providers::in_memory(),
+    )
+    .unwrap();
+    let request = boot_request(bigip_control::baseline::software_boot::Action::Boot);
+    let mut transaction = adaptor
+        .device("edge")
+        .unwrap()
+        .software_boot(&request, "wait");
+    let call = Call::new();
+    transaction.load(&call).unwrap();
+    let preview = transaction.preview();
+    let unit = &preview.units_for_execution()[0];
+    let codec = TmshCodec::new(connection);
+    let receipts = Receipts::default();
+    let outcome = codec.submit(&call, unit, "run", "attempt", &receipts);
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    assert_eq!(receipts.0.lock().unwrap().len(), 2);
+    assert_eq!(fixture.sends.load(SeqCst), 1);
+}
+
+#[derive(Default)]
+struct Receipts(Mutex<Vec<Receipt>>);
+
+impl Recorder for Receipts {
+    fn receipt(&self, _: &str, receipt: &Receipt) -> Result<(), Problem> {
+        self.0.lock().unwrap().push(receipt.clone());
+        Ok(())
     }
 }

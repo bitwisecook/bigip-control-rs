@@ -257,14 +257,13 @@ pub trait TmshCarrier: Send + Sync {
     /// A problem with the delivery of the request.
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem>;
 
-    /// Identifies a qualified exclusive reboot writer for the exact reviewed
-    /// boot instance and native command. The scope must bind the same appliance
-    /// across reconnects and exclude outside software changes and reboot
-    /// writers through recovery. Its identifier must be nonsecret and must
-    /// change if the exclusion or appliance identity changes.
+    /// Names the only writer that reboots the device, for the exact reviewed
+    /// boot instance and native command. It must exclude outside software
+    /// changes and other reboots until the boot has settled. The name must be
+    /// nonsecret, and must change if the exclusion changes.
     ///
-    /// The carrier must qualify the native acknowledgement semantics before
-    /// supplying a scope. Built-in carriers leave this capability disabled.
+    /// Without a name a reboot is refused. Built-in carriers have none: the
+    /// program gives it to its connection.
     fn software_boot_scope(&self, _boot_id: &str, _command: &str) -> Option<String> {
         None
     }
