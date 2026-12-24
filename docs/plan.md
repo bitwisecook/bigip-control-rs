@@ -70,7 +70,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In the lab, attach and detach the LTM policies of a virtual server (LAB-121), change the rules of an LTM policy under traffic (LAB-122), and use the managed bridge of a WAF policy with real requests (LAB-123). Each revert gives the objects back as before, over REST and tmsh.
   - [x] In fixtures and in the lab, a recovery removes the draft of an LTM policy that a lost connection left, unless another writer changed it.
   - [x] Add the public records for the rules of an LTM policy.
-  - [ ] Qualify the data group records (LAB-124) and the managed DNS bridge (LAB-125) through the SDK, each with a revert. Fixtures pass both over REST and tmsh. LAB-75 and LAB-76 show only the raw forms.
+  - [ ] Correct the address records of a data group (WB-097), and add the public records for data groups (LAB-124) and the managed DNS bridge (LAB-125, which passes). LAB-75 and LAB-76 show only the raw forms.
 - [x] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
   - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
