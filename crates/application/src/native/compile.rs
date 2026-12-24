@@ -636,6 +636,10 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
         {
             return Ok(Desired::Value(Value::from(text.as_str())));
         }
+        // The device writes a service, such as `https`, as its number.
+        Json::String(text) if matches!(field.form, Form::Endpoint(_)) => field
+            .form
+            .read(&bigip_planner::names::with_port_number(text)),
         Json::String(text) => field.form.read(text),
         Json::Number(number) => Value::Integer(
             number

@@ -85,7 +85,7 @@ pub(crate) fn update(object: &mut Map<String, Value>, field: &str, new: &Value) 
             old.extend(new.clone());
         }
         _ => {
-            if field == ENTRIES {
+            if matches!(field, ENTRIES | "cert" | "key" | "chain") {
                 object.insert("inheritCertkeychain".into(), json!("false"));
             }
             object.insert(field.into(), new.clone());
@@ -135,13 +135,14 @@ fn complete_entries(profile: &mut Map<String, Value>) {
     }
 }
 
-/// Shows the list of options as a text, and ends the inheritance of the CA for a
+/// Shows the list of options as a sorted text, and ends the inheritance of the CA for a
 /// new profile with a CA of its own, also with the value `none`.
 fn complete_options(profile: &mut Map<String, Value>) {
     let text = match profile.get("tmOptions") {
         None => "{ dont-insert-empty-fragments no-tlsv1.3 }".to_owned(),
         Some(Value::Array(names)) => {
-            let names: Vec<_> = names.iter().filter_map(Value::as_str).collect();
+            let mut names: Vec<_> = names.iter().filter_map(Value::as_str).collect();
+            names.sort_unstable();
             format!("{{ {} }}", names.join(" "))
         }
         Some(_) => return,
@@ -259,6 +260,16 @@ fn rest_value(choice: &Choice, text: &str) -> Value {
     }
 }
 
+/// The name that REST has for no monitor on a node or a pool member. tmsh has
+/// it without the first `/` in the folder `/`, and `none` in `/Common`.
+pub(crate) const NO_MONITOR: &str = "/Common/none";
+
+pub(crate) fn name_no_monitor(object: &mut Map<String, Value>) {
+    if let Some(monitor) = object.get_mut("monitor").filter(|text| **text == "none") {
+        *monitor = json!(NO_MONITOR);
+    }
+}
+
 /// Gives each option that has no value the value of a new object.
 pub(crate) fn defaults(kind: &str, object: &mut Value) {
     let Some(object) = object.as_object_mut() else {
@@ -285,6 +296,9 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
         } else if choice.default == "-" && is_none {
             object.remove(&name);
         }
+    }
+    if kind == "ltm/node" {
+        name_no_monitor(object);
     }
     for secret in ["secret", "passphrase", "proxyCaPassphrase"] {
         if object.contains_key(secret) {
@@ -469,6 +483,7 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
                 format!("{text}{unit}")
             }
             Some(Value::String(text)) if choice.tmsh == "options" => text.clone(),
+            Some(Value::String(text)) if text == NO_MONITOR => text[1..].to_owned(),
             Some(Value::String(text)) => quote(text).into_owned(),
             Some(value) => value.to_string(),
         };

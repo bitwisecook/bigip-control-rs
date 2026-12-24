@@ -970,10 +970,10 @@ impl Planner<'_> {
                 self.pending(baseline, path, source);
                 return;
             }
-            FieldEdit::Set(value) => (
-                Proposed::Value((*value).clone()),
-                Change::Set((*value).clone()),
-            ),
+            FieldEdit::Set(value) => {
+                let value = parts::writable(&object.key.kind, &field, (*value).clone());
+                (Proposed::Value(value.clone()), Change::Set(value))
+            }
             FieldEdit::Null => (Proposed::Null, Change::Null),
             FieldEdit::Clear => (Proposed::Default, Change::Clear),
         };
@@ -987,7 +987,10 @@ impl Planner<'_> {
             return;
         }
         let before = object.field(&field);
-        if let Some(blocker) = self.without_value(baseline, path, object, &field, &before) {
+        let shown = matches!(&change, Change::Set(value)
+            if parts::same_list(&object.key.kind, &field, &before, value) == Some(true));
+        if !shown && let Some(blocker) = self.without_value(baseline, path, object, &field, &before)
+        {
             self.plan.blockers.push(blocker);
             return;
         }
@@ -1019,7 +1022,12 @@ impl Planner<'_> {
                 ));
                 Change::Irreversible
             } else {
-                restore(&before)
+                match restore(&before) {
+                    Change::Set(value) => {
+                        Change::Set(parts::writable(&object.key.kind, &field, value))
+                    }
+                    other => other,
+                }
             };
             self.plan.operations.push(Operation {
                 target: object.key.clone(),

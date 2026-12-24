@@ -17,10 +17,6 @@ const ENVELOPE: [&str; 7] = [
     "fullPath",
 ];
 
-/// REST returns `monitor none` of a node as this name. There is no monitor with
-/// this name.
-const NO_MONITOR: &str = "/Common/none";
-
 /// REST returns this address for a node or member that has a host name.
 const NO_ADDRESS: &str = "any6";
 
@@ -160,7 +156,7 @@ fn read_field(
             };
             let text = match &field.form {
                 Form::Address if text == NO_ADDRESS => return Ok(()),
-                Form::Monitors(_) if text.trim() == NO_MONITOR => "none".into(),
+                Form::Monitors(_) if text.trim() == crate::codec::NO_MONITOR => "none".into(),
                 _ => text,
             };
             input.words.insert(name.into(), text.into());
