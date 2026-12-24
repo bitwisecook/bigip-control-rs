@@ -6,21 +6,28 @@
 package native_test
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 )
 
-const shopArchive = "../../../../fixtures/tls-path/backup.ucs"
+// shopArchive is the path of a UCS. An installed module has no fixtures folder,
+// so its test gives the folder in BIGIP_FIXTURES.
+func shopArchive() string {
+	return filepath.Join(cmp.Or(os.Getenv("BIGIP_FIXTURES"), "../../../../fixtures"), "tls-path/backup.ucs")
+}
 
 func TestAnEstateLoadHasAResultForEachDevice(t *testing.T) {
 	made := connection(t)
 	// A connection is a driver too: the library chooses the driver of the connection.
 	adaptor, _ := open(t, native.Drivers{
-		"east-a": {made(native.File(shopArchive))},
+		"east-a": {made(native.File(shopArchive()))},
 		"west":   {made(native.File("no-such-file.ucs"))},
 	}, native.Providers{})
 	estate, err := adaptor.Estate()
@@ -47,7 +54,7 @@ func TestAnEstateLoadHasAResultForEachDevice(t *testing.T) {
 
 func TestAnArchiveHasNoIdentityAndNoAccount(t *testing.T) {
 	ctx := context.Background()
-	_, device := open(t, native.Drivers{"east-a": {connection(t)(native.File(shopArchive))}}, native.Providers{})
+	_, device := open(t, native.Drivers{"east-a": {connection(t)(native.File(shopArchive()))}}, native.Providers{})
 	if _, err := device.Identity(ctx); !errors.Is(err, bigip.ErrUnsupported) {
 		t.Errorf("the identity gave %v", err)
 	}
@@ -58,7 +65,7 @@ func TestAnArchiveHasNoIdentityAndNoAccount(t *testing.T) {
 
 func TestTheLinksOfAnotherViewAreAnError(t *testing.T) {
 	ctx := context.Background()
-	_, device := open(t, native.Drivers{"east-a": {connection(t)(native.File(shopArchive))}}, native.Providers{})
+	_, device := open(t, native.Drivers{"east-a": {connection(t)(native.File(shopArchive()))}}, native.Providers{})
 	var views [2]*native.View
 	for index := range views {
 		view, err := device.Load(ctx, native.LoadOptions{Kinds: []string{"ltm/virtual"}})
