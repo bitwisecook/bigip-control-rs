@@ -1734,3 +1734,70 @@ driver = "rest"
 route = "route:rest-object:1"
 version = "21.1.0.4"
 build = "0.0.3"
+
+# VLANs, self IPs and routes, one command each. An outside change and a lost
+# reply were tried on lab2.
+[[capability]]
+id = "sys/network-object#ensure-vlan"
+operation = "ensure-vlan"
+kind = "sys/network-object"
+driver = "tmsh"
+route = "route:tmsh-network-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/network-object#ensure-self"
+operation = "ensure-self"
+kind = "sys/network-object"
+driver = "tmsh"
+route = "route:tmsh-network-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/network-object#ensure-route"
+operation = "ensure-route"
+kind = "sys/network-object"
+driver = "tmsh"
+route = "route:tmsh-network-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# A device group, and its members.
+[[capability]]
+id = "cm/device-group/step#ensure-group"
+operation = "ensure-group"
+kind = "cm/device-group/step"
+driver = "tmsh"
+route = "route:tmsh-device-group:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "cm/device-group/step#remove-group"
+operation = "remove-group"
+kind = "cm/device-group/step"
+driver = "tmsh"
+route = "route:tmsh-device-group:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# A traffic group with its HA order. BIG-IP refuses to remove one in use.
+[[capability]]
+id = "cm/traffic-group/step#ensure-traffic-group"
+operation = "ensure-traffic-group"
+kind = "cm/traffic-group/step"
+driver = "tmsh"
+route = "route:tmsh-traffic-group:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "cm/traffic-group/step#remove-traffic-group"
+operation = "remove-traffic-group"
+kind = "cm/traffic-group/step"
+driver = "tmsh"
+route = "route:tmsh-traffic-group:1"
+version = "21.1.0.4"
+build = "0.0.3"

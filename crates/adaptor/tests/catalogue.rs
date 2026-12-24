@@ -62,10 +62,13 @@ fn the_list_of_managed_fields_tells_what_a_change_can_do() {
             .any(|k| k.kind.path() == kind && !k.fields.is_empty());
         // An engine writes these, and not a plan of fields.
         let by_engine = [
+            "cm/device-group/step",
+            "cm/traffic-group/step",
             "sys/application/service",
             "sys/extension-packages",
             "sys/iapps-lx-block",
             "sys/management-network",
+            "sys/network-object",
             "sys/provision",
             "sys/software-install",
         ];
@@ -231,7 +234,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 194);
+    assert_eq!(routes.len(), 201);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -346,7 +349,7 @@ fn an_onboarding_engine_is_recorded_for_one_build() {
         "delete",
         "update-inputs",
     ];
-    let expected: [(&str, &str, &[&str]); 10] = [
+    let expected: [(&str, &str, &[&str]); 15] = [
         (
             "sys/management-network",
             "route:tmsh-management-network:1",
@@ -373,6 +376,24 @@ fn an_onboarding_engine_is_recorded_for_one_build() {
             "route:tmsh-software-install:1",
             &["install"],
         ),
+        (
+            "sys/network-object",
+            "route:tmsh-network-object:1",
+            &["ensure-route", "ensure-self", "ensure-vlan"],
+        ),
+        (
+            "cm/device-group/step",
+            "route:tmsh-device-group:1",
+            &["ensure-group", "remove-group"],
+        ),
+        (
+            "cm/traffic-group/step",
+            "route:tmsh-traffic-group:1",
+            &["ensure-traffic-group", "remove-traffic-group"],
+        ),
+        // The lab did not confirm these yet.
+        ("sys/failover/step", "route:tmsh-failover:1", &[]),
+        ("cm/device-trust", "route:tmsh-device-trust:1", &[]),
     ];
     let routes = bigip_adaptor::appliance::capabilities();
     for (kind, route, operations) in expected {
