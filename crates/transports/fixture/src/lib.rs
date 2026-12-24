@@ -810,7 +810,7 @@ fn ltm_policy_json(full_path: &str, generation: u64, rules: &Value) -> Value {
         "generation": generation,
         "strategy": "/Common/first-match",
         "status": if sub_path.is_some() { "draft" } else { "published" },
-        "requires": ["http"],
+        "requires": policy::requires(rules),
         "controls": policy::controls(rules),
         "rulesReference": rules.clone(),
     });
@@ -1008,7 +1008,12 @@ impl State {
         }
         let mut made = ltm_policy_json(&draft, generation, &policy::rules(body));
         if let Some(strategy) = body["strategy"].as_str() {
-            made["strategy"] = json!(strategy);
+            let folder = if strategy.starts_with('/') {
+                ""
+            } else {
+                "/Common/"
+            };
+            made["strategy"] = json!(format!("{folder}{strategy}"));
         }
         if let Some(all) = &mut self.drafts_written
             && body["rules"]

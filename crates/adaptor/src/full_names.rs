@@ -12,19 +12,27 @@ use bigip_call::{Class, Problem};
 use bigip_object::{Form, ObjectRef, Value};
 use bigip_planner::{Change, Desired, Edit, Plan};
 
+use crate::codec::ltm_policy::STRATEGY;
+
 const SNAT_POOL: &str = "ltm/snatpool";
 const MEMBERS: &str = "members";
+/// The strategies that BIG-IP has in `/Common`.
+const STRATEGIES: [&str; 3] = ["all-match", "best-match", "first-match"];
 
-/// The edits with each bare address of a SNAT pool in the partition of the
-/// pool, where the device puts it.
+/// The edits with each bare address of a SNAT pool in the partition of the pool,
+/// where the device puts it, and with the full name of a strategy of BIG-IP.
 pub(crate) fn complete(edits: &[Edit]) -> Cow<'_, [Edit]> {
-    let of_pool = |key: &ObjectRef| key.kind.path() == SNAT_POOL;
+    let field_of = |key: &ObjectRef| match key.kind.path().as_str() {
+        SNAT_POOL => Some(MEMBERS),
+        "ltm/policy" => Some(STRATEGY),
+        _ => None,
+    };
     let any = edits.iter().any(|edit| match edit {
         Edit::Set { key, .. }
         | Edit::Add { key, .. }
         | Edit::Restore { key, .. }
         | Edit::Ensure { key, .. }
-        | Edit::Converge { key, .. } => of_pool(key),
+        | Edit::Converge { key, .. } => field_of(key).is_some(),
         _ => false,
     });
     if !any {
@@ -32,23 +40,36 @@ pub(crate) fn complete(edits: &[Edit]) -> Cow<'_, [Edit]> {
     }
     let mut edits = edits.to_vec();
     for edit in &mut edits {
-        let (key, members) = match edit {
-            Edit::Set { key, path, value } if matches!(&*path.0, [one] if &**one == MEMBERS) => {
-                (key, Some(value))
+        let (key, value) = match edit {
+            Edit::Set { key, path, value } => {
+                let known = field_of(key);
+                let given = matches!(&*path.0, [one] if Some(&**one) == known);
+                (key, given.then_some(value))
             }
             Edit::Add { key, fields }
             | Edit::Restore { key, fields }
-            | Edit::Ensure { key, fields } => (key, fields.get_mut(MEMBERS)),
-            Edit::Converge { key, desired, .. } => match desired.get_mut(MEMBERS) {
-                Some(Desired::Value(value)) => (key, Some(value)),
-                _ => continue,
-            },
+            | Edit::Ensure { key, fields } => {
+                let value = field_of(key).and_then(|field| fields.get_mut(field));
+                (key, value)
+            }
+            Edit::Converge { key, desired, .. } => {
+                match field_of(key).and_then(|field| desired.get_mut(field)) {
+                    Some(Desired::Value(value)) => (key, Some(value)),
+                    _ => continue,
+                }
+            }
             _ => continue,
         };
-        if let (true, Some(Value::List(members))) = (of_pool(key), members) {
-            for one in members {
-                in_partition(key, one);
+        match value {
+            Some(Value::List(members)) if field_of(key) == Some(MEMBERS) => {
+                for one in members {
+                    in_partition(key, one);
+                }
             }
+            Some(Value::Text(name)) if STRATEGIES.contains(&&**name) => {
+                *name = format!("/Common/{name}").into();
+            }
+            _ => {}
         }
     }
     Cow::Owned(edits)

@@ -306,6 +306,142 @@ fn a_stop_before_the_publish_leaves_no_draft() -> Result<(), Error> {
     Ok(())
 }
 
+/// tmsh gives the strategy without its folder and lists read-only settings, and a
+/// program can give the short name too.
+#[test]
+fn a_new_policy_reverts_with_each_name_of_its_strategy() -> Result<(), Error> {
+    let call = Call::new();
+    for (fixture, device) in devices()? {
+        for name in ["/Common/first-match", "first-match"] {
+            let mut tx = device.transaction(None);
+            add(&mut tx, &policy(), [("strategy", name.into())]);
+            let made = tx.commit(&call)?;
+            assert!(made.is_committed(), "{made:?}");
+            let mut same = device.transaction(None);
+            same.set(&policy(), &["strategy"], name.into());
+            same.load(&call)?;
+            assert_eq!(same.preview().units.len(), 0);
+            assert!(made.revert(&call)?.is_committed());
+            assert_eq!(stored(&fixture), None);
+        }
+    }
+    Ok(())
+}
+
+/// BIG-IP adds `requires { http }` for a forward action.
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules on route:rest-part:1 and route:tmsh-transaction:1"]
+fn a_new_policy_with_only_a_forward_action_reverts() -> Result<(), Error> {
+    let call = Call::new();
+    for (fixture, device) in devices()? {
+        let mut tx = device.transaction(None);
+        add(&mut tx, &policy(), [("strategy", "first-match".into())]);
+        add(&mut tx, &rule("shop"), [("actions", text(&[FORWARD]))]);
+        let made = tx.commit(&call)?;
+        assert_eq!(fixture.state().ltm_policies[POLICY]["requires"][0], "http");
+        assert!(made.revert(&call)?.is_committed());
+        assert_eq!(stored(&fixture), None);
+    }
+    Ok(())
+}
+
+const DRAFT: &str = "/P/Drafts/shop";
+
+/// The publish does not go through, and the connection is away for the cleanup.
+fn stop_without_connection(
+    fixture: &Device,
+    tx: &mut blocking::Transaction,
+    tmsh: bool,
+) -> Result<(), Error> {
+    let call = Call::new();
+    tx.load(&call)?;
+    assert!(tx.preview().units.len() > 1);
+    let lost = if tmsh {
+        [
+            ("TMSH", "publish ltm policy"),
+            ("TMSH", "delete ltm policy"),
+        ]
+    } else {
+        [("POST", "publish"), ("DELETE", "/mgmt/tm/ltm/policy")]
+    };
+    // The driver tries four times. After five failures the session pauses.
+    let [publish, delete] = lost;
+    fixture.fault_at(
+        publish.0,
+        publish.1,
+        Point::Reply(503, "the service stopped"),
+    );
+    for _ in 0..4 {
+        fixture.fault_at(delete.0, delete.1, Point::BeforeSend);
+    }
+    let error = tx.commit(&call).unwrap_err();
+    fixture.clear_faults();
+    assert!(error.to_string().contains("until a recovery"), "{error}");
+    assert!(fixture.state().ltm_policies.contains_key(DRAFT));
+    Ok(())
+}
+
+/// The recovery removes the draft, and leaves it where another writer changed it.
+fn recover_draft(fixture: &Device, adaptor: &blocking::Adaptor, foreign: bool) {
+    let call = Call::new();
+    let [ended] = &adaptor.recover(&call).unwrap()[..] else {
+        panic!("one run has something to do");
+    };
+    assert_ne!(ended.state, "committed");
+    assert_eq!(fixture.state().ltm_policies.contains_key(DRAFT), foreign);
+    assert!(adaptor.recover(&call).unwrap().is_empty(), "it is settled");
+}
+
+#[test]
+fn a_recovery_removes_the_draft_of_a_changed_policy() -> Result<(), Error> {
+    for tmsh in [false, true] {
+        // With a pool, the publish is a part of the switch of a virtual transaction.
+        for (foreign, pool) in [(false, false), (true, false), (false, true)] {
+            let (fixture, adaptor) = open(tmsh)?;
+            fixture.add_ltm_policy(POLICY, &[("waf", "0", "/P/protection")]);
+            let mut tx = adaptor.device("east-a")?.transaction(Some("stop"));
+            tx.set(&policy(), &["strategy"], "best-match".into());
+            if pool {
+                let pool = ObjectRef::new("ltm/pool", "/P/a");
+                tx.set(&pool, &["description"], "changed".into());
+            }
+            stop_without_connection(&fixture, &mut tx, tmsh)?;
+            if foreign {
+                let mut state = fixture.state();
+                let draft = state.ltm_policies.get_mut(DRAFT).unwrap();
+                draft["rulesReference"]["items"][0]["ordinal"] = 7.into();
+            }
+            recover_draft(&fixture, &adaptor, foreign);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part of ltm/policy/rules on route:rest-part:1 and route:tmsh-transaction:1"]
+fn a_recovery_removes_the_draft_of_a_new_policy() -> Result<(), Error> {
+    for tmsh in [false, true] {
+        for foreign in [false, true] {
+            let (fixture, adaptor) = open(tmsh)?;
+            let mut tx = adaptor.device("east-a")?.transaction(Some("stop"));
+            add(&mut tx, &policy(), [("strategy", "first-match".into())]);
+            let fields = [("conditions", text(&[HOST])), ("actions", text(&[FORWARD]))];
+            add(&mut tx, &rule("shop"), fields);
+            stop_without_connection(&fixture, &mut tx, tmsh)?;
+            if foreign {
+                let mut state = fixture.state();
+                let draft = state.ltm_policies.get_mut(DRAFT).unwrap();
+                let items = draft["rulesReference"]["items"].as_array_mut().unwrap();
+                let mut other = items[0].clone();
+                other["name"] = "other".into();
+                items.push(other);
+            }
+            recover_draft(&fixture, &adaptor, foreign);
+        }
+    }
+    Ok(())
+}
+
 /// A draft that no run of this session made stays, and the next run says so.
 #[test]
 #[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part of ltm/policy/rules on route:rest-part:1 and route:tmsh-transaction:1"]

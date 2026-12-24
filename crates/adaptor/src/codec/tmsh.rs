@@ -159,10 +159,16 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
     batch
 }
 
-/// Gives the parent of a profile or a monitor its full name. The catalogue has it
-/// as text for most kinds. In the root folder, tmsh leaves `/Common` out.
+/// Gives the parent of a profile or a monitor, and the strategy of an LTM policy, its
+/// full name. The catalogue has it as text for most kinds. In the root folder, tmsh
+/// leaves `/Common` out.
 fn full_parent(input: &mut Input, folder: &str) {
-    let Some(parent) = input.words.get_mut("defaults-from") else {
+    let field = if crate::codec::ltm_policy::is_policy(&input.kind) {
+        crate::codec::ltm_policy::STRATEGY
+    } else {
+        "defaults-from"
+    };
+    let Some(parent) = input.words.get_mut(field) else {
         return;
     };
     if !matches!(&**parent, "" | "none") {
