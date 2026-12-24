@@ -10,14 +10,14 @@ use std::collections::BTreeMap;
 
 use base64::Engine as _;
 use bigip_adaptor::codec::asm::document_view;
-use bigip_control::blocking::{self, Driver, Providers};
+use bigip_control::blocking::{self, Driver, Drivers, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
-use bigip_control::{Call, Error, ObjectRef, Problem, Value};
-use bigip_object::{Field, Form, Kind};
+use bigip_control::{Call, Error, ObjectRef, Problem, Read, Value};
+use bigip_object::{Field, FieldState, Form, Kind, Presence, UnreadReason};
 use bigip_transport::{HttpExchange as _, HttpRequest, ShellCarrier, ShellReply, ShellRequest};
-use bigip_transport_fixture::Device;
+use bigip_transport_fixture::{Device, Point};
 use serde_json::json;
 
 const POLICY: &str = "/P/wp";
@@ -56,7 +56,24 @@ fn device() -> Device {
     let device = Device::default();
     // The service gives each of these fields, also at its default.
     let fields = json!({"enforcementMode": "blocking", "description": "start",
-        "protocolIndependent": false, "enablePassiveMode": false});
+        "protocolIndependent": false, "enablePassiveMode": false,
+        "general": {"enforcementReadinessPeriod": 7, "maskCreditCardNumbersInRequest": true,
+            "pathParameterHandling": "as-parameters", "triggerAsmIruleEvent": "disabled",
+            "trustXff": false, "enableEventCorrelation": true,
+            "allowedResponseCodes": [400, 404]},
+        "data-guard": {"enabled": true, "creditCardNumbers": true, "usSocialSecurityNumbers": true,
+            "customPatterns": false, "exceptionPatterns": false, "fileContentDetection": false,
+            "maskData": true, "enforcementMode": "ignore-urls-in-list",
+            "lastCcnDigitsToExpose": 4, "lastSsnDigitsToExpose": 4},
+        "csrf-protection": {"enabled": true, "expirationTimeInSeconds": "disabled", "sslOnly": false},
+        "behavioral-enforcement": {"enableBehavioralEnforcement": false},
+        "cookie-settings": {"maximumCookieHeaderLength": "8192"},
+        "header-settings": {"maximumHttpHeaderLength": "8192"},
+        "database-protection": {"databaseProtectionEnabled": false, "userSource": "apm"},
+        "antivirus": {"inspectHttpUploads": false},
+        "policy-builder": {"fullyAutomatic": false, "learningMode": "manual"},
+        "signature-settings": {"minimumAccuracyForAutoAddedSignatures": "low",
+            "signatureStaging": true}});
     device.add_waf_policy_at(ID, POLICY, &fields);
     let sets = [("s1", "Generic"), ("s2", "Other set: 100%")];
     device.state().waf.signature_sets = sets.map(|(id, n)| (id.into(), n.into())).into();
@@ -194,11 +211,19 @@ fn revert(outcome: &blocking::CommitOutcome) {
 /// Sets each field to its first or its second value.
 fn set_all(tx: &mut blocking::Transaction, key: &ObjectRef, at: usize) {
     for field in writable(&key.kind) {
+        // The device gives the details of these two only while they are on.
+        let switch = ["data-guard-enabled", "csrf-protection-enabled"];
+        let at = if switch.contains(&&*field.name) {
+            0
+        } else {
+            at
+        };
         tx.set(key, &[&field.name], values(field)[at].clone());
     }
 }
 
-/// Gives each field that has a default its default. False if there is none.
+/// Gives each field that has a default its default. False if there is none. A
+/// field that shows its default already needs no write.
 fn clear_all(adaptor: &blocking::Adaptor, key: &ObjectRef) -> bool {
     let mut fields = writable(&key.kind)
         .filter(|f| f.omitted.is_some())
@@ -206,8 +231,10 @@ fn clear_all(adaptor: &blocking::Adaptor, key: &ObjectRef) -> bool {
     if fields.peek().is_none() {
         return false;
     }
-    let clear = |tx: &mut blocking::Transaction| fields.for_each(|f| tx.clear(key, &[&f.name]));
-    change(adaptor, clear).unwrap();
+    let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+    fields.for_each(|f| tx.clear(key, &[&f.name]));
+    tx.accept_irreversible();
+    tx.commit(&Call::new()).unwrap();
     true
 }
 
@@ -296,4 +323,245 @@ fn a_signature_set_that_the_device_does_not_have_is_not_sent() {
         let bulk = |(method, path): &&(String, String)| method == "POST" && path.contains("/bulk");
         assert_eq!(state.log.iter().filter(bulk).count(), 0, "{carrier}");
     }
+}
+
+#[test]
+fn a_policy_that_the_account_does_not_see_is_not_absent() {
+    for (carrier, device, adaptor) in carriers() {
+        let partition = POLICY.trim_start_matches('/').split('/').next().unwrap();
+        device.state().hidden.insert(partition.to_owned());
+        let url = policy().part("asm/policy/url", "https:/new");
+        let edits: [&dyn Fn(&mut blocking::Transaction); 4] = [
+            &|tx| tx.set(&policy(), &["description"], Value::Text("two".into())),
+            &|tx| tx.add(&url, [("method".to_owned(), Value::Text("GET".into()))]),
+            &|tx| tx.set(&url, &["method"], Value::Text("GET".into())),
+            &|tx| tx.delete(&url),
+        ];
+        for (at, edit) in edits.iter().enumerate() {
+            let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+            edit(&mut tx);
+            let refused = tx.commit(&Call::new()).unwrap_err();
+            let problem = refused.problem();
+            assert_eq!(
+                problem.code, "bigip.preview.incomplete-baseline",
+                "{carrier} {at}"
+            );
+            assert!(
+                !device
+                    .state()
+                    .log
+                    .iter()
+                    .any(|(_, path)| path.contains("/bulk"))
+            );
+        }
+    }
+}
+
+#[test]
+fn a_build_without_a_settings_resource_keeps_the_other_fields() {
+    for (carrier, device, adaptor) in carriers() {
+        {
+            let mut state = device.state();
+            let held = state.waf.by_id.get_mut(ID).unwrap();
+            held.fields.remove("policy-builder");
+        }
+        let handle = adaptor.device("east-a").unwrap();
+        let view = handle.load(&Call::new(), &[policy()]).unwrap();
+        let seen = view.observation(&policy()).expect("the policy");
+        assert_eq!(seen.field("trust-xff").value(), Some(&Value::Flag(false)));
+        let missing = seen.field("learning-mode");
+        assert!(
+            matches!(missing, bigip_object::FieldState::Unread(_)),
+            "{carrier}: {missing:?}"
+        );
+        let mut tx = handle.transaction(None);
+        tx.set(&policy(), &["learning-mode"], Value::Text("manual".into()));
+        assert!(tx.commit(&Call::new()).is_err(), "{carrier}");
+        let state = device.state();
+        let bulk = |(method, path): &&(String, String)| method == "POST" && path.contains("/bulk");
+        assert_eq!(state.log.iter().filter(bulk).count(), 0, "{carrier}");
+    }
+}
+
+#[test]
+fn data_guard_and_its_details_change_in_one_request() {
+    for (carrier, device, adaptor) in carriers() {
+        let commit = |fields: &[(&str, bool)]| {
+            let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+            for (name, value) in fields {
+                tx.set(&policy(), &[name], Value::Flag(*value));
+            }
+            tx.commit(&Call::new())
+        };
+        let (on, mask) = ("data-guard-enabled", "data-guard-mask-data");
+        let held = || device.state().waf.by_id[ID].fields["data-guard"].clone();
+        let off = json!({"enabled": false, "enforcementMode": "ignore-urls-in-list"});
+        assert!(commit(&[(on, false)]).unwrap().is_committed());
+        assert_eq!(held(), off, "{carrier}");
+
+        // The device would answer 200 and drop the value.
+        let refused = commit(&[(mask, true)]).unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.units.field");
+        assert!(refused.problem().message.contains(on), "{refused:?}");
+
+        let outcome = commit(&[(on, true), (mask, true)]).unwrap();
+        assert!(outcome.is_committed());
+        assert_eq!(
+            (&held()["enabled"], &held()["maskData"]),
+            (&json!(true), &json!(true))
+        );
+        revert(&outcome);
+        assert_eq!(held(), off, "{carrier}");
+    }
+}
+
+/// A build that does not give each setting, so the read asks the next driver.
+fn older(name: &str) -> Device {
+    let device = Device::default();
+    device.add_waf_policy_at(
+        ID,
+        name,
+        &json!({"enforcementMode": "blocking", "active": true}),
+    );
+    let urls = vec![json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true})];
+    let mut state = device.state();
+    let parts = &mut state.waf.by_id.get_mut(ID).unwrap().parts;
+    parts.insert("urls".into(), urls);
+    drop(state);
+    device
+}
+
+fn rest(device: &Device) -> Driver {
+    RestDriver::new(Connection::exchange(device.clone())).into()
+}
+
+fn tmsh(device: &Device) -> Driver {
+    TmshDriver::new(Connection::tmsh(device.clone())).into()
+}
+
+/// tmsh does not find a policy outside `/Common` with `all-properties` (WB-077).
+#[test]
+fn a_policy_in_any_partition_is_there_with_each_order_of_the_drivers() -> Result<(), Error> {
+    for name in ["/Common/wp", POLICY] {
+        let device = older(name);
+        let key = ObjectRef::new("asm/policy", name);
+        let missing = ObjectRef::new("asm/policy", "/P/missing");
+        let read = |drivers: Vec<Driver>| {
+            let adaptor = blocking::Adaptor::open(
+                [("east-a", Drivers::from(drivers))],
+                Providers::in_memory(),
+            )?;
+            adaptor
+                .device("east-a")?
+                .load(&Call::new(), Read::keys([key.clone(), missing.clone()]))
+        };
+        let alone = read(vec![rest(&device)])?;
+        let alone = alone.observation(&key).unwrap();
+        assert!(alone.fields.values().any(|state| !state.is_read()));
+        assert_eq!(alone.parts.len(), 1);
+        for drivers in [
+            vec![rest(&device), tmsh(&device)],
+            vec![tmsh(&device), rest(&device)],
+            vec![tmsh(&device)],
+        ] {
+            let count = drivers.len();
+            let view = read(drivers)?;
+            let found = view.observation(&key).unwrap();
+            assert_eq!(found.presence, Presence::Present);
+            for (field, state) in alone.fields.iter().filter(|(_, state)| state.is_read()) {
+                let now = &found.fields[field];
+                assert!(
+                    if count == 1 {
+                        !now.is_read() || now.same_value(state)
+                    } else {
+                        now.same_value(state)
+                    },
+                    "{name} {field}: {now:?} {state:?}"
+                );
+            }
+            let parts = if count == 1 { 0 } else { alone.parts.len() };
+            assert_eq!(found.parts.len(), parts);
+            let absent = view.observation(&missing).unwrap();
+            assert_eq!(absent.presence, Presence::Absent, "{count}");
+        }
+
+        for drivers in [vec![rest(&device), tmsh(&device)], vec![tmsh(&device)]] {
+            let adaptor = blocking::Adaptor::open(
+                [("east-a", Drivers::from(drivers))],
+                Providers::in_memory(),
+            )?;
+            let east = adaptor.device("east-a")?;
+            let all = east.load(&Call::new(), Read::kind("asm/policy"))?;
+            assert!(all.observation(&key).is_some(), "{name}");
+        }
+        let both = Drivers::from([rest(&device), tmsh(&device)]);
+        let adaptor = blocking::Adaptor::open([("east-a", both)], Providers::in_memory())?;
+        let mut tx = adaptor.device("east-a")?.transaction(None);
+        tx.set(&key, &["enforcement-mode"], "blocking".into());
+        tx.load(&Call::new())?;
+        assert!(tx.preview().is_ready(), "{:?}", tx.preview().blockers);
+        assert_eq!(tx.preview().to_json()["units"], json!([]));
+    }
+    Ok(())
+}
+
+/// The first driver has answered, so a failure of the next leaves only the extra
+/// fields unread.
+#[test]
+fn a_refusal_of_the_next_driver_does_not_hide_the_policy() -> Result<(), Error> {
+    let device = older(POLICY);
+    let open = Drivers::from([rest(&device), tmsh(&device)]);
+    let adaptor = blocking::Adaptor::open([("east-a", open)], Providers::in_memory())?;
+    let load = || {
+        adaptor
+            .device("east-a")?
+            .load(&Call::new(), Read::keys([policy()]))
+    };
+    device.fault_at(
+        "TMSH",
+        "list asm policy",
+        Point::Reply(1, "Syntax Error: no such module"),
+    );
+    let view = load()?;
+    let found = view.observation(&policy()).unwrap();
+    assert_eq!(found.presence, Presence::Present);
+    let unread: Vec<_> = found
+        .fields
+        .values()
+        .filter(|state| !state.is_read())
+        .collect();
+    assert_ne!(unread.len(), 0);
+    for state in unread {
+        let FieldState::Unread(UnreadReason::Failed(why)) = state else {
+            panic!("{state:?}");
+        };
+        assert!(
+            why.contains("tmsh driver") && why.contains("no such module"),
+            "{why}"
+        );
+    }
+    Ok(())
+}
+
+/// A build without one kind of part answers its page with 404. The policy is there,
+/// and only that list is unread.
+#[test]
+fn a_missing_kind_of_part_does_not_make_the_policy_absent() -> Result<(), Error> {
+    for (route, device, adaptor) in carriers() {
+        let east = adaptor.device("east-a")?;
+        for _ in 0..2 {
+            let reply = Point::Reply(404, "Public URI path not registered");
+            device.fault_at("GET", "/wpid/host-names", reply);
+        }
+        let view = east.load(&Call::new(), Read::key(policy()))?;
+        let found = view.observation(&policy()).unwrap();
+        assert_eq!(found.presence, Presence::Present, "{route}");
+        assert!(!found.fields["host-names"].is_read(), "{route}");
+        assert!(found.fields["urls"].is_read(), "{route}");
+        device.clear_faults();
+        let view = east.load(&Call::new(), Read::key(policy()))?;
+        let found = view.observation(&policy()).unwrap();
+        assert!(found.fields["host-names"].is_read(), "{route}");
+    }
+    Ok(())
 }

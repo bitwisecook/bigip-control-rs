@@ -111,6 +111,7 @@ impl FileSession {
         permit_save: bool,
     ) -> Result<artefact::ArtefactRef, Problem> {
         let transfer = self.transfer(access);
+        let call = &call.or_within(artefact::LIMIT);
         if let Some(exchange) = &self.rest
             && let artefact::Artefact::Ucs {
                 name,
@@ -126,7 +127,7 @@ impl FileSession {
                     driver.carries_secrets()?;
                     let identity = driver.appliance_identity(call)?;
                     driver.save_encrypted_ucs(call, name.as_str(), token)?;
-                    Ok(identity)
+                    Ok((identity, Vec::new()))
                 })?;
             driver
                 .verify_appliance(call, &identity, name.as_str())
@@ -600,6 +601,16 @@ impl fmt::Debug for Transfer {
             .field("areas", &self.areas)
             .finish()
     }
+}
+
+/// Whether tmsh can take the text as the passphrase of a UCS in one line
+/// of input. A line break would start a second command.
+///
+/// BIG-IP 21.1.0.4 refuses the four other characters in the lab, and possibly
+/// more.
+fn is_passphrase(text: &str) -> bool {
+    !text.is_empty()
+        && !text.contains(|c: char| c.is_control() || matches!(c, '\'' | '"' | '$' | '\\'))
 }
 
 fn quote(path: &str) -> String {
@@ -1124,6 +1135,39 @@ impl Transfer {
         }
         let fetched = self.download(call, file, u64::MAX)?;
         Ok((fetched.bytes.len() as u64, fetched.digest))
+    }
+
+    /// The paths that have no file now. None without a device shell.
+    fn absent(&self, call: &Call, paths: &[String]) -> Result<Option<Vec<String>>, FileError> {
+        let Some(shell) = self.shell() else {
+            return Ok(None);
+        };
+        let tests: Vec<String> = paths
+            .iter()
+            .map(|path| format!("[ -e {0} ] || echo {0}", quote(path)))
+            .collect();
+        let out = Self::run_shell(&**shell, call, &ShellRequest::new(tests.join("; ")))?;
+        let absent = |path: &&String| out.lines().any(|line| line == path.as_str());
+        Ok(Some(paths.iter().filter(absent).cloned().collect()))
+    }
+
+    /// Removes files that a command of this session made.
+    fn discard(&self, call: &Call, paths: &[String]) -> Result<(), FileError> {
+        let Some(shell) = self.shell().filter(|_| !paths.is_empty()) else {
+            return Ok(());
+        };
+        let quoted: Vec<String> = paths.iter().map(|path| quote(path)).collect();
+        let command = format!("rm -f -- {}", quoted.join(" "));
+        Self::run_shell(&**shell, call, &ShellRequest::new(command))
+            .map(drop)
+            .map_err(|mut problem| {
+                let paths = paths.join(" or ");
+                problem.message = format!(
+                    "{}; the artefact was made, but {paths} can still be on the device and needs a clean-up",
+                    problem.message
+                );
+                never(problem.target(paths))
+            })
     }
 
     /// Removes a partial or wrong file after a failed upload. If the removal

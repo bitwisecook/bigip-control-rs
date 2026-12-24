@@ -34,7 +34,7 @@ test("a view of the module becomes a view of the package", async () => {
   const { loadedView, objectKey } = await import("../browser.mjs");
   const key = { kind: "ltm/pool", name: "/Tenant/App/web" };
   const member = {
-    key: { kind: "ltm/pool/members", name: "a:80" }, source: "archive", presence: "present", revision: null,
+    key: { kind: "ltm/pool/members", name: "a:80", parent: key }, source: "archive", presence: "present", revision: null,
     fields: { ratio: { state: "known", value: { type: "integer", value: "9007199254740993" } } }, parts: [],
   };
   const pool = { key, source: "archive", presence: "present", revision: "7",
@@ -42,6 +42,7 @@ test("a view of the module becomes a view of the package", async () => {
   const view = loadedView({ document: () => JSON.stringify({ authority: "site", objects: [pool] }) });
   const found = view.get(objectKey(key));
   assert.equal(found.revision, 7n);
+  assert.equal(found.parts.get("a:80").key.equals(objectKey(key).part("ltm/pool/members", "a:80")), true);
   assert.equal(found.field("monitor").state, "unset");
   assert.equal(found.field("other").text, "text");
   assert.equal(found.parts.get("a:80").field("ratio").value.value, 9007199254740993n);

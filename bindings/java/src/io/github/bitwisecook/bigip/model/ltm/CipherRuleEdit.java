@@ -54,6 +54,20 @@ public final class CipherRuleEdit extends Edit {
     }
 
     /**
+     * Sets: Description.
+     *
+     * @param value the value. Null is refused: call <code>clearDescription</code>
+     */
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
+
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
+
+    /**
      * Sets: Key exchange groups. Default: <code>DEFAULT</code>.
      *
      * @param value the value. Null is refused: call <code>clearDhGroups</code>
@@ -82,21 +96,7 @@ public final class CipherRuleEdit extends Edit {
     }
 
     /**
-     * Sets: description.
-     *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
-     */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
-    }
-
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
-        clearField("description");
-    }
-
-    /**
-     * Sets: tm-partition. Default: <code>Common</code>.
+     * Sets: tm-partition.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */

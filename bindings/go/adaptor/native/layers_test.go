@@ -25,7 +25,7 @@ func TestBaselineDraftsKeepTheModuleAndOnlyTheReviewedDOScope(t *testing.T) {
 	defer provisioning.Close()
 	stored, err := provisioning.Stored()
 	if err != nil || provisioning.RequestID() != "provision" ||
-		!bytes.Contains(stored, []byte("minimum")) || !bytes.Contains(stored, []byte("/ltm")) {
+		!bytes.Contains(stored, []byte("minimum")) || !bytes.Contains(stored, []byte(`"kind":"sys/provision","name":"ltm"`)) {
 		t.Fatalf("provisioning draft: %s, %v", stored, err)
 	}
 

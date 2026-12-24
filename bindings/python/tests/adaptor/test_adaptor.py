@@ -21,6 +21,7 @@ from bigip_control import (
     ConflictError,
     FieldState,
     InDoubtError,
+    ObjectStatus,
     Observation,
     Place,
     ArchiveDriver,
@@ -48,6 +49,28 @@ def fixture() -> FixtureDevice:
     return FixtureDevice.with_pool(POOL, [(WEB1, 2), (WEB2, 1)])
 
 
+# What the device shows for a pool with no option set.
+POOL_OPTIONS = {
+    "allow-nat": "yes",
+    "allow-snat": "yes",
+    "ignore-persisted-weight": "disabled",
+    "ip-tos-to-client": "pass-through",
+    "ip-tos-to-server": "pass-through",
+    "link-qos-to-client": "pass-through",
+    "link-qos-to-server": "pass-through",
+    "min-active-members": 0,
+    "min-up-members": 0,
+    "min-up-members-action": "failover",
+    "min-up-members-checking": "disabled",
+    "queue-depth-limit": 0,
+    "queue-on-connection-limit": "disabled",
+    "queue-time-limit": 0,
+    "reselect-tries": 0,
+    "service-down-action": "none",
+    "slow-ramp-time": 10,
+}
+
+
 class Inventory:
     """A source of the customer. It gives the pool from the fixture as canonical observations."""
 
@@ -68,6 +91,10 @@ class Inventory:
             observation = Observation(key, source=self.name, revision=revision, complete=self.complete)
             if self.complete:
                 # The inventory keeps every field of the catalogue, as the device has it.
+                for name, value in POOL_OPTIONS.items():
+                    observation.set(name, FieldState.explicit(value))
+                observation.set("autoscale-group-id", FieldState.unset())
+                observation.set("gateway-failsafe-device", FieldState.unset())
                 observation.set("description", FieldState.unset())
                 observation.set("load-balancing-mode", FieldState.explicit("round-robin"))
                 # The member list is a fact: the names of the members.
@@ -78,8 +105,12 @@ class Inventory:
                         key.part("ltm/pool/members", name), source=self.name, revision=revision
                     )
                     node = name.rsplit(":", 1)[0]
+                    part.set("connection-limit", FieldState.explicit(0))
+                    part.set("rate-limit", FieldState.explicit("disabled"))
                     part.set("address", FieldState.opaque(node.rsplit("/", 1)[-1]))
                     part.set("description", FieldState.unset())
+                    part.set("fqdn", FieldState.explicit("none"))
+                    part.set("fqdn-autopopulate", FieldState.explicit("disabled"))
                     part.set("monitor", FieldState.explicit("default"))
                     part.set("node", FieldState.explicit(node))
                     part.set("priority-group", FieldState.explicit(0))
@@ -256,7 +287,7 @@ class AdaptorTest(unittest.TestCase):
                 self.assertEqual((await device.network_settings("dns"))["search"], ["old.example"])
                 tx = device.network_baseline(change)
                 await tx.load()
-                self.assertTrue(tx.preview().is_ready())
+                self.assertEqual(tx.preview().blockers, [])
 
         asyncio.run(check_async())
 
@@ -288,7 +319,7 @@ class AdaptorTest(unittest.TestCase):
             self.assertEqual(device.software_inventory()["images"][0]["name"], image)
             tx = device.software_install(image, digest, "HD1.2")
             tx.load()
-            self.assertTrue(tx.preview().is_ready())
+            self.assertEqual(tx.preview().blockers, [])
 
         async def check_async():
             async with AsyncAdaptor.open(drivers) as adaptor:
@@ -297,7 +328,7 @@ class AdaptorTest(unittest.TestCase):
                 self.assertIs(inventory["volumes"][1]["active"], False)
                 tx = device.software_install(image, digest, "HD1.2")
                 await tx.load()
-                self.assertTrue(tx.preview().is_ready())
+                self.assertEqual(tx.preview().blockers, [])
 
         asyncio.run(check_async())
 
@@ -354,6 +385,8 @@ class AdaptorTest(unittest.TestCase):
                     }}}}}).encode())
                 if route == ("GET", "/mgmt/tm/cm/device"):
                     return Response(200, (), b'{"items":[{"selfDevice":true,"machineId":"fixture"}]}')
+                if route == ("GET", "/mgmt/tm/sys/folder/~P"):
+                    return Response(200, (), b'{"fullPath":"/P"}')
                 if route == ("GET", collection):
                     names = [{"name": "shop", "partition": "P"}] if self.posts and not self.deletes else []
                     return Response(200, (), json.dumps(names).encode())
@@ -455,6 +488,68 @@ class AdaptorTest(unittest.TestCase):
                     self.assertEqual(exchange.deletes, 1)
                     run = await adaptor.run(outcome.run.id)
                     self.assertTrue((await run.outcome()).committed)
+
+        asyncio.run(check_async())
+
+    def test_a_workload_status_keeps_the_words_of_the_device(self) -> None:
+        replies = {
+            "/mgmt/tm/ltm/pool/~P~web": {
+                "fullPath": "/P/web", "generation": 7, "membersReference": {"items": [
+                    {"name": "node:80", "fullPath": "/P/node:80", "address": "192.0.2.1", "generation": 7},
+                ]},
+            },
+            "/mgmt/tm/ltm/pool/stats": {"entries": {"web": {"nestedStats": {"entries": {
+                "tmName": {"description": "/P/web"},
+                "status.availabilityState": {"description": "available"},
+                "status.enabledState": {"description": "disabled"},
+                "status.statusReason": {"description": "The pool is available"},
+            }}}}},
+            "/mgmt/tm/sys/folder/~P": {"fullPath": "/P"},
+        }
+
+        class StatusExchange(transport.Exchange):
+            def send(self, request: Request) -> Response:
+                assert request.method == "GET"
+                body = replies.get(request.target.split("?")[0])
+                return Response(200 if body else 404, (), json.dumps(body or {"code": 404}).encode())
+
+        document = """
+version: 1
+application: checkout
+owner: payments
+components:
+  service:
+    kind: ltm/pool
+    role: edge
+    name: /P/web
+    spec: {members: {"/P/node:80": {ratio: 1}, "/P/gone:80": {ratio: 1}}}
+"""
+        roles = {"edge": "east-a"}
+        drivers = {"east-a": RestDriver(Connection.exchange(StatusExchange()))}
+        device = Adaptor.open(drivers).device("east-a")
+        report = {status.key.name: status for status in device.workload_status(document, placement=roles)}
+        self.assertEqual(
+            {name: (status.state, status.no_status) for name, status in report.items()},
+            {
+                "/P/web": ("available", None),
+                "/P/node:80": ("unknown", "not-reported"),
+                "/P/gone:80": ("absent", None),
+            },
+        )
+        pool_status = report["/P/web"]
+        self.assertIsInstance(pool_status, ObjectStatus)
+        self.assertEqual(
+            (pool_status.state, pool_status.availability, pool_status.enabled, pool_status.reason),
+            ("available", "available", "disabled", "The pool is available"),
+        )
+        with self.assertRaises(BigipError) as wrong_device:
+            device.workload_status(document, placement={"edge": "other"})
+        self.assertEqual(wrong_device.exception.code, "bigip.preview.path")
+
+        async def check_async() -> None:
+            async with AsyncAdaptor.open(drivers) as adaptor:
+                found = await adaptor.device("east-a").workload_status(document, placement=roles)
+                self.assertEqual({s.key.name: s.state for s in found}, {n: s.state for n, s in report.items()})
 
         asyncio.run(check_async())
 
@@ -599,6 +694,20 @@ components:
 
         asyncio.run(check_async())
 
+    def test_private_authorities_need_a_certificate_and_verification(self) -> None:
+        for options in (
+            {"ca_pem": "no certificate"},
+            {"ca_pem": b""},
+            {"ca_file": Path("missing.pem")},
+            {"ca_file": "missing.pem", "ca_pem": "no certificate"},
+            {"ca_pem": "no certificate", "verify_tls": False},
+        ):
+            with self.subTest(options), self.assertRaises(ValueError) as raised:
+                Connection.https("bigip.example", "admin", **options)
+            self.assertEqual(raised.exception.code, "bigip.connection.ca")
+        with self.assertRaises(TypeError):
+            Connection.https("bigip.example", "admin", ca_pem=1)
+
     def test_a_load_names_a_kind_or_keys(self) -> None:
         device = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}).device("east-a")
         with self.assertRaises(ValueError):
@@ -630,7 +739,7 @@ components:
             tx.load()
             preview = tx.preview()
             self.assertEqual(preview.as_dict(), expected.preview().as_dict())
-            self.assertEqual(preview.units[0]["writes"], [f"{POOL}.members.{WEB1}", f"{POOL}.members.{WEB2}"])
+            self.assertEqual(preview.units[0]["writes"], [f"{POOL}.members.{WEB1}"])
             self.assertEqual(preview.changes[0]["path"], ["members", WEB1, "ratio"])
             outcome = tx.commit()
         self.assertTrue(outcome.committed)

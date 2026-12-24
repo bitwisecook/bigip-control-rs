@@ -129,7 +129,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -827,7 +827,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mask") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -4105,7 +4105,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "enabled") }
         }
 
-        /// fallback-ip. Default: `0.0.0.0`.
+        /// fallback-ip. Default: `any`.
         public var fallbackIp: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fallback-ip") }
         }
@@ -4177,7 +4177,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "monitor") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -4323,7 +4323,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "enabled") }
         }
 
-        /// fallback-ip. Default: `0.0.0.0`.
+        /// fallback-ip. Default: `any`.
         public var fallbackIp: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fallback-ip") }
         }
@@ -4395,7 +4395,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "monitor") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -4558,7 +4558,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "manual-resume") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -4766,7 +4766,7 @@ extension Gtm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -4936,7 +4936,7 @@ extension Gtm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -5106,7 +5106,7 @@ extension Gtm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -5913,7 +5913,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "minimal-response") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -6039,7 +6039,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "minimal-response") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -6165,7 +6165,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "minimal-response") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -6310,7 +6310,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "minimal-response") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -6436,7 +6436,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "minimal-response") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -6562,7 +6562,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "minimal-response") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }

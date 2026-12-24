@@ -40,6 +40,7 @@ mod read_error;
 pub use read_error::ReadError;
 pub mod secret;
 pub mod statistics;
+pub mod workload_status;
 
 #[cfg(not(target_family = "wasm"))]
 use adaptor::{native, operations};
@@ -245,7 +246,7 @@ impl From<bigip_control::Problem> for Failure {
             Kind::Internal => Code::InternalError,
             _ => Code::DriverError,
         };
-        let message = format!("{}: {}", problem.code, problem.message);
+        let message = format!("{}: {}", problem.code, problem.explained());
         Self::new(code, message).with_error(&problem.into())
     }
 }
@@ -393,13 +394,12 @@ fn reply(
             .map_err(Failure::from)
             .and_then(|request| dispatch(request, run))
     };
-    let catalogue = format!("sha256:{}", bigip_adaptor::catalogue().digest());
     match result {
         Ok(value) => serde_json::to_string(
-            &json!({"version": VERSION, "catalogue": catalogue, "result": value}),
+            &json!({"version": VERSION, "catalogue": bigip_adaptor::CATALOGUE_DIGEST, "result": value}),
         ),
         Err(error) => serde_json::to_string(
-            &json!({"version": VERSION, "catalogue": catalogue, "error": error}),
+            &json!({"version": VERSION, "catalogue": bigip_adaptor::CATALOGUE_DIGEST, "error": error}),
         ),
     }
 }

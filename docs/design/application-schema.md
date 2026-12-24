@@ -258,9 +258,144 @@ answers:
 
 `to` is an `ltm/virtual` component. `name` is the DNS server, and `entry` is the name of its entry. The default for `entry` is the native path of the target. The names can use the dimensions of both ends. Each aligned target has one bridge, and two targets cannot share one.
 
-The entry and the pool member must exist: the plan requires both on the authority of the pool, and writes neither. If one is missing or cannot be read, a stage stops before any participant takes a lock. `Workload::bridges` lists each bridge with its two ends. A stage must switch the authority of the target before the authority of the pool, and `authority_order` gives such an order. A stage without the target's authority is accepted, and the author must make sure that the target serves.
+`management` tells who makes the entry and the pool member:
 
-The concrete form has no other bridge kind, and does not create an entry or a member.
+- **`borrowed`**, the default. Both must exist. The plan requires both on the authority of the pool, and writes neither.
+- **`managed`**. The stage makes each one that is absent, and claims it for the owner of the workload. It never changes one that is present.
+
+```yaml
+bridges:
+  - to: entry
+    through: gtm/server/virtual-servers
+    name: '/Common/edge-{site}'
+    management: managed
+    spec: {destination: '192.0.2.10:443'}
+    member: {ratio: 2}
+```
+
+`spec` has the fields of the entry, and `member` has the fields of the pool member. The default for `destination` is the address in the `spec` of the target. Give it when the target is borrowed, or when the DNS server sees another address. Two pools can use one entry if they give it the same fields.
+
+These rules apply to a managed bridge:
+
+- The DNS server must exist. The workload does not make a server.
+- The entry goes before the pool that names it, in one transaction of the DNS authority. A new member goes after the last one, unless `member` gives `member-order`.
+- If the entry is present with the same fields, the stage writes nothing and claims nothing. If a field is different, the plan has a blocker.
+- A claim of another owner on the entry, or on its server, stops the stage. While the entry has a claim, another owner cannot delete or adopt the server.
+- The preview lists each new entry in `entries`, with its owner and its inverse. A revert removes only what the run made, and releases those claims.
+- No device has qualified these writes, so the stage stops at the capability check until a lab record exists.
+
+If an object of the bridge is missing and the stage cannot make it, or if it cannot be read, a stage stops before any participant takes a lock. `Workload::bridges` lists each bridge with its two ends. A stage must switch the authority of the target before the authority of the pool, and `authority_order` gives such an order. A stage without the target's authority is accepted, and the author must make sure that the target serves.
+
+A virtual server can require a WAF policy on the same device through a rule of an LTM policy:
+
+```yaml
+listener:
+  kind: ltm/virtual
+  role: edge
+  name: /P/listener
+  bridges:
+    - {to: protection, through: ltm/policy/rules, name: /P/routing, entry: waf}
+```
+
+`to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. This bridge can only be borrowed. No codec writes the rule yet. A tmsh or an archive read gives the rules only as text, so the plan reports the rule as not known and stops.
+
+A pool takes its health monitors through `uses`. A list means that all of them must pass, and their order has no meaning:
+
+```yaml
+backend:
+  kind: ltm/pool
+  role: edge
+  name: /P/backend
+  uses: {monitor: [web, port]}
+```
+
+A rule of at least N monitors is refused. The document has no form for it yet.
+
+One document describes a whole HTTPS application:
+
+```yaml
+tls:
+  kind: ltm/profile/client-ssl
+  role: edge
+  name: /P/shop-tls
+redirect:
+  kind: ltm/rule
+  role: edge
+  name: /P/shop-rule
+  spec:
+    code: |
+      when HTTP_REQUEST { HTTP::header insert X-Shop 1 }
+listener:
+  kind: ltm/virtual
+  role: edge
+  name: /P/shop
+  spec:
+    destination: 192.0.2.10:443
+    ip-protocol: tcp
+    snat: automap
+    profiles: {/Common/http: {}}
+  uses:
+    default-pool: backend
+    rules: redirect
+    profiles: tls
+```
+
+- `profiles` names a component in `uses`, or a full name in `spec`. An SSL profile of the document goes on its own side: `clientside` or `serverside`. For an SSL profile that is not in the document, give `context`.
+- BIG-IP adds a TCP profile when a new virtual server for TCP has none. It stays, and the preview lists it in `preserved`. A revert of the create also deletes that profile entry, and no create gives it back, so the revert needs `accept_irreversible`.
+- `snat` is `none`, `automap` or a component of the kind `ltm/snatpool`. It has the place of `source-address-translation`, which takes no plain word. A type that is not one of these, such as `lsn`, cannot be changed.
+- `vlans` in `uses` is a list of VLANs. **Without `vlans-enabled: true` in `spec`, the virtual server listens on every VLAN except these.** With `vlans-enabled: true` and no VLAN, it listens nowhere. The preview says so in `warnings`.
+- A reference in `spec`, such as `defaults-from`, needs its full name: `/Common/http`, and not `http`. The preview refuses a name without a folder, because the device completes it, and then a second preview and a revert see a different value. The members of a SNAT pool can be bare addresses. They go in the partition of the pool.
+- The source of an iRule goes in `code`, or in a content artefact through `document`, and not in both. BIG-IP takes only ASCII text in an iRule, also in a comment, so the preview refuses other text and gives its line.
+- Over REST, the application is one transaction. A workload cannot make an iRule over tmsh yet: tmsh takes no iRule in a transaction, so its write has no fence for the claim. The preview refuses the document before anything is sent. Use REST, or make the iRule first and declare it as `management: borrowed`.
+
+A component lists the entries of its object as a map from the full name to the fields:
+
+```yaml
+backend:
+  kind: ltm/pool
+  role: edge
+  name: /P/backend
+  spec:
+    members:
+      /P/app-1:443: {address: 192.0.2.11, ratio: 3}
+    unlisted: preserve
+```
+
+| Kind | Map | Name of an entry |
+|---|---|---|
+| `ltm/pool` | `members` | `/P/node:443` |
+| `ltm/virtual` | `profiles` | `/P/profile` |
+| `ltm/virtual` | `policies` | `/P/policy`. An entry has no fields. No lab record qualifies this write yet, so the preview refuses it |
+| `gtm/pool/*` | `members` | `/P/server:/P/virtual` |
+| `gtm/server` | `devices` | A name without a folder |
+| `gtm/server` | `virtual-servers` | `/P/virtual`, or a name without a folder |
+| `gtm/wideip/*` | `pools` | `/P/pool` |
+
+- Each entry has its own edit. A field that an entry does not state stays as it is, and a null entry states no fields.
+- `unlisted: preserve` is the default and the only value. The preview names each entry that the plan leaves alone in `preserved`.
+- A wide IP can take its pools through `uses: {pools: [first, second]}`. Then each pool is made before the wide IP, and new pools go last in the listed order. A pool that is there keeps its place. `spec.pools` can give the fields of the same pools, such as `order` or `ratio`.
+- A device of a DNS server has `addresses`: one IP address or a list, such as `edge-1: {addresses: [192.0.2.1]}`. Their order has no meaning. A list replaces all addresses of the device. If one of them has a translation, the field has no known value and a write of it is refused.
+- A new `gtm/server` must be in `/Common` and must have a device with an address. If not, the preview has the blocker `bigip.preview.path`.
+- The server of a DNS pool member, and the pool of a wide IP, go first when the document has them.
+- An entry that is in a map and in a managed bridge is refused.
+
+#### Status of a concrete workload
+
+`Device::workload_status` reads what the device reports for each object and entry that the workload writes. It is a report only: it changes no plan, no run and no outcome, and a commit does not wait for it.
+
+| State | When |
+|---|---|
+| `Available`, `Offline` | The device gives that word. |
+| `Absent` | A complete read did not find the object. |
+| `Unknown(Other)` | The device gives another word, such as `unknown` for a member that no monitor tests. |
+| `Unknown(NotReported)` | No single row of the device belongs to the object. |
+| `Unknown(Denied)` | The account cannot read the object or its status. |
+| `Unknown(Unsupported)` | The kind has no status, or no driver of the device reads it. |
+
+- The report gives the words of the device for the availability, the enabled state and the reason. A disabled object can be available.
+- REST and tmsh give the status of `ltm/virtual`, `ltm/pool` and `ltm/pool/members`. The other kinds are unknown.
+- The report leaves out a borrowed object, and an entry in `preserved`.
+- Any other failure of a read, such as a lost connection, is an error.
 
 ### Shapes
 
@@ -447,6 +582,20 @@ health:
   name: /P/health
   document: {artifact: "sha256:<digest>", format: irule}
 ```
+
+An internal data group takes its records in the component:
+
+```yaml
+hosts:
+  kind: ltm/data-group/internal
+  role: edge
+  name: /P/hosts
+  spec:
+    type: string
+    records: {api.example.net: v2, www.example.net: v1, plain.example.net: null}
+```
+
+Each record is an entry with its own edit, claim and inverse. The stage changes only the records that it lists, and a record with `null` gets no data. `unlisted: preserve` is the default and the only choice. REST writes the whole table under one fence, with the records of other writers as it read them. A record of an `ip` table needs its prefix length, because the device adds one. No device has qualified these writes.
 
 The concrete compiler has one content codec: the format `irule` for `ltm/rule` and `gtm/rule`. It refuses each other format and kind. It does not yet extract the references of an iRule, so declare them as components.
 

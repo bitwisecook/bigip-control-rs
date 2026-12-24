@@ -34,7 +34,7 @@ export class AdPolicy extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -68,7 +68,7 @@ export class Application extends $kinds.KindObject {
   get infoHeader(): string | null;
   /** multibox. Default: `disabled`. */
   get multibox(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** perf-monitor. */
   get perfMonitor(): string | null;
@@ -122,7 +122,7 @@ export class ObjectType extends $kinds.KindObject {
   get description(): string | null;
   /** group. */
   get group(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined. Default: `no`. */
   get predefined(): string | null;
@@ -148,7 +148,7 @@ export class Policy extends $kinds.KindObject {
   get description(): string | null;
   /** hints. Default: `0`. */
   get hints(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined. Default: `no`. */
   get predefined(): string | null;
@@ -416,7 +416,7 @@ export class ResourceConcatSet extends $kinds.KindObject {
   get appService(): string | null;
   /** members. */
   get members(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. */
   get type(): string | null;
@@ -438,7 +438,7 @@ export class ResourceDomainList extends $kinds.KindObject {
   get description(): string | null;
   /** domains. */
   get domains(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -452,7 +452,7 @@ export class ResourceUrl extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. */
   get type(): string | null;

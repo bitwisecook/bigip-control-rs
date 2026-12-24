@@ -49,16 +49,20 @@ static jlong connection_or_throw(JNIEnv *env, bigip_result result, bigip_connect
 }
 
 JNIEXPORT jlong CONNECTION(https)(JNIEnv *env, jclass type, jbyteArray authority, jbyteArray account,
-                                  jboolean verify) {
+                                  jboolean verify, jbyteArray ca_file, jbyteArray ca_pem) {
     (void)type;
     arena a = {0};
     const char *place = arena_text(env, &a, authority);
     const char *user = place == NULL ? NULL : arena_text(env, &a, account);
+    bigip_tls_options tls = {.insecure_skip_verify = verify != JNI_TRUE};
+    bool copied = user != NULL;
+    if (copied && ca_file != NULL) copied = (tls.ca_file = arena_text(env, &a, ca_file)) != NULL;
+    if (copied && ca_pem != NULL) copied = (tls.ca_pem = arena_text(env, &a, ca_pem)) != NULL;
     jlong output = 0;
-    if (user != NULL) {
+    if (copied) {
         bigip_connection *connection = NULL;
         bigip_error *error = NULL;
-        output = connection_or_throw(env, bigip_connection_https(place, user, verify == JNI_TRUE, &connection, &error),
+        output = connection_or_throw(env, bigip_connection_https(place, user, &tls, &connection, &error),
                                      &connection, &error);
     }
     arena_free(&a);

@@ -2176,6 +2176,151 @@ static inline bigip_got bigip_asm_policy_get_active(bigip_asm_policy object, boo
 static inline bigip_got bigip_asm_policy_get_is_modified(bigip_asm_policy object, bool *value) {
     return bigip_model_flag(object.observation, "is-modified", value);
 }
+/** Enforcement readiness period, in days. */
+static inline bigip_got bigip_asm_policy_get_enforcement_readiness_period(bigip_asm_policy object,
+                                                                          int64_t *value) {
+    return bigip_model_integer(object.observation, "enforcement-readiness-period", value);
+}
+/** Mask credit card numbers in the request log. */
+static inline bigip_got
+bigip_asm_policy_get_mask_credit_card_numbers_in_request(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "mask-credit-card-numbers-in-request", value);
+}
+/** Handling of path parameters. */
+static inline bigip_got bigip_asm_policy_get_path_parameter_handling(bigip_asm_policy object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "path-parameter-handling", value);
+}
+/** Trigger WAF iRule events. */
+static inline bigip_got bigip_asm_policy_get_trigger_asm_irule_event(bigip_asm_policy object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "trigger-asm-irule-event", value);
+}
+/** Trust the XFF header. */
+static inline bigip_got bigip_asm_policy_get_trust_xff(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "trust-xff", value);
+}
+/** Event correlation. */
+static inline bigip_got bigip_asm_policy_get_enable_event_correlation(bigip_asm_policy object,
+                                                                      bool *value) {
+    return bigip_model_flag(object.observation, "enable-event-correlation", value);
+}
+/** Behavioural enforcement. */
+static inline bigip_got bigip_asm_policy_get_enable_behavioral_enforcement(bigip_asm_policy object,
+                                                                           bool *value) {
+    return bigip_model_flag(object.observation, "enable-behavioral-enforcement", value);
+}
+/** Maximum cookie header length. */
+static inline bigip_got bigip_asm_policy_get_maximum_cookie_header_length(bigip_asm_policy object,
+                                                                          const char **value) {
+    return bigip_model_text(object.observation, "maximum-cookie-header-length", value);
+}
+/** Maximum HTTP header length. */
+static inline bigip_got bigip_asm_policy_get_maximum_http_header_length(bigip_asm_policy object,
+                                                                        const char **value) {
+    return bigip_model_text(object.observation, "maximum-http-header-length", value);
+}
+/** Database protection. */
+static inline bigip_got bigip_asm_policy_get_database_protection_enabled(bigip_asm_policy object,
+                                                                         bool *value) {
+    return bigip_model_flag(object.observation, "database-protection-enabled", value);
+}
+/** Source of the user for database protection. */
+static inline bigip_got
+bigip_asm_policy_get_database_protection_user_source(bigip_asm_policy object, const char **value) {
+    return bigip_model_text(object.observation, "database-protection-user-source", value);
+}
+/** Inspect file uploads for viruses. */
+static inline bigip_got bigip_asm_policy_get_inspect_http_uploads(bigip_asm_policy object,
+                                                                  bool *value) {
+    return bigip_model_flag(object.observation, "inspect-http-uploads", value);
+}
+/** Fully automatic policy building. */
+static inline bigip_got bigip_asm_policy_get_fully_automatic_learning(bigip_asm_policy object,
+                                                                      bool *value) {
+    return bigip_model_flag(object.observation, "fully-automatic-learning", value);
+}
+/** Learning mode. */
+static inline bigip_got bigip_asm_policy_get_learning_mode(bigip_asm_policy object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "learning-mode", value);
+}
+/** Minimum accuracy of signatures that are added automatically. */
+static inline bigip_got
+bigip_asm_policy_get_minimum_accuracy_for_auto_added_signatures(bigip_asm_policy object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "minimum-accuracy-for-auto-added-signatures",
+                            value);
+}
+/** Signature staging. */
+static inline bigip_got bigip_asm_policy_get_signature_staging(bigip_asm_policy object,
+                                                               bool *value) {
+    return bigip_model_flag(object.observation, "signature-staging", value);
+}
+/** Data guard. */
+static inline bigip_got bigip_asm_policy_get_data_guard_enabled(bigip_asm_policy object,
+                                                                bool *value) {
+    return bigip_model_flag(object.observation, "data-guard-enabled", value);
+}
+/** Data guard: credit card numbers. */
+static inline bigip_got bigip_asm_policy_get_data_guard_credit_card_numbers(bigip_asm_policy object,
+                                                                            bool *value) {
+    return bigip_model_flag(object.observation, "data-guard-credit-card-numbers", value);
+}
+/** Data guard: US social security numbers. */
+static inline bigip_got
+bigip_asm_policy_get_data_guard_us_social_security_numbers(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "data-guard-us-social-security-numbers", value);
+}
+/** Data guard: custom patterns. */
+static inline bigip_got bigip_asm_policy_get_data_guard_custom_patterns(bigip_asm_policy object,
+                                                                        bool *value) {
+    return bigip_model_flag(object.observation, "data-guard-custom-patterns", value);
+}
+/** Data guard: exception patterns. */
+static inline bigip_got bigip_asm_policy_get_data_guard_exception_patterns(bigip_asm_policy object,
+                                                                           bool *value) {
+    return bigip_model_flag(object.observation, "data-guard-exception-patterns", value);
+}
+/** Data guard: file content detection. */
+static inline bigip_got
+bigip_asm_policy_get_data_guard_file_content_detection(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "data-guard-file-content-detection", value);
+}
+/** Data guard: mask the data. */
+static inline bigip_got bigip_asm_policy_get_data_guard_mask_data(bigip_asm_policy object,
+                                                                  bool *value) {
+    return bigip_model_flag(object.observation, "data-guard-mask-data", value);
+}
+/** Data guard: URLs that it applies to. */
+static inline bigip_got bigip_asm_policy_get_data_guard_enforcement_mode(bigip_asm_policy object,
+                                                                         const char **value) {
+    return bigip_model_text(object.observation, "data-guard-enforcement-mode", value);
+}
+/** Data guard: last digits of a card number to show. */
+static inline bigip_got
+bigip_asm_policy_get_data_guard_last_ccn_digits_to_expose(bigip_asm_policy object, int64_t *value) {
+    return bigip_model_integer(object.observation, "data-guard-last-ccn-digits-to-expose", value);
+}
+/** Data guard: last digits of a social security number to show. */
+static inline bigip_got
+bigip_asm_policy_get_data_guard_last_ssn_digits_to_expose(bigip_asm_policy object, int64_t *value) {
+    return bigip_model_integer(object.observation, "data-guard-last-ssn-digits-to-expose", value);
+}
+/** CSRF protection. */
+static inline bigip_got bigip_asm_policy_get_csrf_protection_enabled(bigip_asm_policy object,
+                                                                     bool *value) {
+    return bigip_model_flag(object.observation, "csrf-protection-enabled", value);
+}
+/** CSRF token expiration, in seconds. */
+static inline bigip_got bigip_asm_policy_get_csrf_expiration_time(bigip_asm_policy object,
+                                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "csrf-expiration-time", value);
+}
+/** CSRF protection for HTTPS only. */
+static inline bigip_got bigip_asm_policy_get_csrf_ssl_only(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "csrf-ssl-only", value);
+}
 /** URLs. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_asm_policy_get_urls(bigip_asm_policy object, const char *name,
                                                   bigip_asm_policy_url *part) {
@@ -2352,6 +2497,338 @@ static inline bigip_result bigip_asm_policy_clear_type(bigip_asm_policy_edit edi
                                                        bigip_error **error) {
     return bigip_model_clear(&edit.edit, "type", error);
 }
+/** Sets `enforcement-readiness-period`. */
+static inline bigip_result
+bigip_asm_policy_set_enforcement_readiness_period(bigip_asm_policy_edit edit, int64_t value,
+                                                  bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "enforcement-readiness-period", value, error);
+}
+/** Gives `enforcement-readiness-period` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_enforcement_readiness_period(bigip_asm_policy_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "enforcement-readiness-period", error);
+}
+/** Sets `mask-credit-card-numbers-in-request`. */
+static inline bigip_result
+bigip_asm_policy_set_mask_credit_card_numbers_in_request(bigip_asm_policy_edit edit, bool value,
+                                                         bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "mask-credit-card-numbers-in-request", value, error);
+}
+/** Gives `mask-credit-card-numbers-in-request` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_mask_credit_card_numbers_in_request(bigip_asm_policy_edit edit,
+                                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mask-credit-card-numbers-in-request", error);
+}
+/** Sets `path-parameter-handling`. */
+static inline bigip_result bigip_asm_policy_set_path_parameter_handling(bigip_asm_policy_edit edit,
+                                                                        const char *value,
+                                                                        bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "path-parameter-handling", value, error);
+}
+/** Gives `path-parameter-handling` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_path_parameter_handling(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "path-parameter-handling", error);
+}
+/** Sets `trigger-asm-irule-event`. */
+static inline bigip_result bigip_asm_policy_set_trigger_asm_irule_event(bigip_asm_policy_edit edit,
+                                                                        const char *value,
+                                                                        bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "trigger-asm-irule-event", value, error);
+}
+/** Gives `trigger-asm-irule-event` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_trigger_asm_irule_event(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "trigger-asm-irule-event", error);
+}
+/** Sets `trust-xff`. */
+static inline bigip_result bigip_asm_policy_set_trust_xff(bigip_asm_policy_edit edit, bool value,
+                                                          bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "trust-xff", value, error);
+}
+/** Gives `trust-xff` back its default. */
+static inline bigip_result bigip_asm_policy_clear_trust_xff(bigip_asm_policy_edit edit,
+                                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "trust-xff", error);
+}
+/** Sets `enable-event-correlation`. */
+static inline bigip_result bigip_asm_policy_set_enable_event_correlation(bigip_asm_policy_edit edit,
+                                                                         bool value,
+                                                                         bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "enable-event-correlation", value, error);
+}
+/** Gives `enable-event-correlation` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_enable_event_correlation(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "enable-event-correlation", error);
+}
+/** Sets `enable-behavioral-enforcement`. */
+static inline bigip_result
+bigip_asm_policy_set_enable_behavioral_enforcement(bigip_asm_policy_edit edit, bool value,
+                                                   bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "enable-behavioral-enforcement", value, error);
+}
+/** Gives `enable-behavioral-enforcement` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_enable_behavioral_enforcement(bigip_asm_policy_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "enable-behavioral-enforcement", error);
+}
+/** Sets `maximum-cookie-header-length`. */
+static inline bigip_result
+bigip_asm_policy_set_maximum_cookie_header_length(bigip_asm_policy_edit edit, const char *value,
+                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "maximum-cookie-header-length", value, error);
+}
+/** Gives `maximum-cookie-header-length` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_maximum_cookie_header_length(bigip_asm_policy_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "maximum-cookie-header-length", error);
+}
+/** Sets `maximum-http-header-length`. */
+static inline bigip_result
+bigip_asm_policy_set_maximum_http_header_length(bigip_asm_policy_edit edit, const char *value,
+                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "maximum-http-header-length", value, error);
+}
+/** Gives `maximum-http-header-length` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_maximum_http_header_length(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "maximum-http-header-length", error);
+}
+/** Sets `database-protection-enabled`. */
+static inline bigip_result
+bigip_asm_policy_set_database_protection_enabled(bigip_asm_policy_edit edit, bool value,
+                                                 bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "database-protection-enabled", value, error);
+}
+/** Gives `database-protection-enabled` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_database_protection_enabled(bigip_asm_policy_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "database-protection-enabled", error);
+}
+/** Sets `database-protection-user-source`. */
+static inline bigip_result
+bigip_asm_policy_set_database_protection_user_source(bigip_asm_policy_edit edit, const char *value,
+                                                     bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "database-protection-user-source", value, error);
+}
+/** Gives `database-protection-user-source` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_database_protection_user_source(bigip_asm_policy_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "database-protection-user-source", error);
+}
+/** Sets `inspect-http-uploads`. */
+static inline bigip_result bigip_asm_policy_set_inspect_http_uploads(bigip_asm_policy_edit edit,
+                                                                     bool value,
+                                                                     bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "inspect-http-uploads", value, error);
+}
+/** Gives `inspect-http-uploads` back its default. */
+static inline bigip_result bigip_asm_policy_clear_inspect_http_uploads(bigip_asm_policy_edit edit,
+                                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "inspect-http-uploads", error);
+}
+/** Sets `fully-automatic-learning`. */
+static inline bigip_result bigip_asm_policy_set_fully_automatic_learning(bigip_asm_policy_edit edit,
+                                                                         bool value,
+                                                                         bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "fully-automatic-learning", value, error);
+}
+/** Gives `fully-automatic-learning` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_fully_automatic_learning(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fully-automatic-learning", error);
+}
+/** Sets `learning-mode`. */
+static inline bigip_result bigip_asm_policy_set_learning_mode(bigip_asm_policy_edit edit,
+                                                              const char *value,
+                                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "learning-mode", value, error);
+}
+/** Gives `learning-mode` back its default. */
+static inline bigip_result bigip_asm_policy_clear_learning_mode(bigip_asm_policy_edit edit,
+                                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "learning-mode", error);
+}
+/** Sets `minimum-accuracy-for-auto-added-signatures`. */
+static inline bigip_result bigip_asm_policy_set_minimum_accuracy_for_auto_added_signatures(
+    bigip_asm_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "minimum-accuracy-for-auto-added-signatures", value,
+                                error);
+}
+/** Gives `minimum-accuracy-for-auto-added-signatures` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_minimum_accuracy_for_auto_added_signatures(bigip_asm_policy_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "minimum-accuracy-for-auto-added-signatures", error);
+}
+/** Sets `signature-staging`. */
+static inline bigip_result bigip_asm_policy_set_signature_staging(bigip_asm_policy_edit edit,
+                                                                  bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "signature-staging", value, error);
+}
+/** Gives `signature-staging` back its default. */
+static inline bigip_result bigip_asm_policy_clear_signature_staging(bigip_asm_policy_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "signature-staging", error);
+}
+/** Sets `data-guard-enabled`. */
+static inline bigip_result bigip_asm_policy_set_data_guard_enabled(bigip_asm_policy_edit edit,
+                                                                   bool value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "data-guard-enabled", value, error);
+}
+/** Gives `data-guard-enabled` back its default. */
+static inline bigip_result bigip_asm_policy_clear_data_guard_enabled(bigip_asm_policy_edit edit,
+                                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "data-guard-enabled", error);
+}
+/** Sets `data-guard-credit-card-numbers`. */
+static inline bigip_result
+bigip_asm_policy_set_data_guard_credit_card_numbers(bigip_asm_policy_edit edit, bool value,
+                                                    bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "data-guard-credit-card-numbers", value, error);
+}
+/** Gives `data-guard-credit-card-numbers` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_data_guard_credit_card_numbers(bigip_asm_policy_edit edit,
+                                                      bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "data-guard-credit-card-numbers", error);
+}
+/** Sets `data-guard-us-social-security-numbers`. */
+static inline bigip_result
+bigip_asm_policy_set_data_guard_us_social_security_numbers(bigip_asm_policy_edit edit, bool value,
+                                                           bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "data-guard-us-social-security-numbers", value, error);
+}
+/** Gives `data-guard-us-social-security-numbers` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_data_guard_us_social_security_numbers(bigip_asm_policy_edit edit,
+                                                             bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "data-guard-us-social-security-numbers", error);
+}
+/** Sets `data-guard-custom-patterns`. */
+static inline bigip_result
+bigip_asm_policy_set_data_guard_custom_patterns(bigip_asm_policy_edit edit, bool value,
+                                                bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "data-guard-custom-patterns", value, error);
+}
+/** Gives `data-guard-custom-patterns` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_data_guard_custom_patterns(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "data-guard-custom-patterns", error);
+}
+/** Sets `data-guard-exception-patterns`. */
+static inline bigip_result
+bigip_asm_policy_set_data_guard_exception_patterns(bigip_asm_policy_edit edit, bool value,
+                                                   bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "data-guard-exception-patterns", value, error);
+}
+/** Gives `data-guard-exception-patterns` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_data_guard_exception_patterns(bigip_asm_policy_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "data-guard-exception-patterns", error);
+}
+/** Sets `data-guard-file-content-detection`. */
+static inline bigip_result
+bigip_asm_policy_set_data_guard_file_content_detection(bigip_asm_policy_edit edit, bool value,
+                                                       bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "data-guard-file-content-detection", value, error);
+}
+/** Gives `data-guard-file-content-detection` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_data_guard_file_content_detection(bigip_asm_policy_edit edit,
+                                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "data-guard-file-content-detection", error);
+}
+/** Sets `data-guard-mask-data`. */
+static inline bigip_result bigip_asm_policy_set_data_guard_mask_data(bigip_asm_policy_edit edit,
+                                                                     bool value,
+                                                                     bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "data-guard-mask-data", value, error);
+}
+/** Gives `data-guard-mask-data` back its default. */
+static inline bigip_result bigip_asm_policy_clear_data_guard_mask_data(bigip_asm_policy_edit edit,
+                                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "data-guard-mask-data", error);
+}
+/** Sets `data-guard-enforcement-mode`. */
+static inline bigip_result
+bigip_asm_policy_set_data_guard_enforcement_mode(bigip_asm_policy_edit edit, const char *value,
+                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "data-guard-enforcement-mode", value, error);
+}
+/** Gives `data-guard-enforcement-mode` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_data_guard_enforcement_mode(bigip_asm_policy_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "data-guard-enforcement-mode", error);
+}
+/** Sets `data-guard-last-ccn-digits-to-expose`. */
+static inline bigip_result
+bigip_asm_policy_set_data_guard_last_ccn_digits_to_expose(bigip_asm_policy_edit edit, int64_t value,
+                                                          bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "data-guard-last-ccn-digits-to-expose", value,
+                                   error);
+}
+/** Gives `data-guard-last-ccn-digits-to-expose` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_data_guard_last_ccn_digits_to_expose(bigip_asm_policy_edit edit,
+                                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "data-guard-last-ccn-digits-to-expose", error);
+}
+/** Sets `data-guard-last-ssn-digits-to-expose`. */
+static inline bigip_result
+bigip_asm_policy_set_data_guard_last_ssn_digits_to_expose(bigip_asm_policy_edit edit, int64_t value,
+                                                          bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "data-guard-last-ssn-digits-to-expose", value,
+                                   error);
+}
+/** Gives `data-guard-last-ssn-digits-to-expose` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_data_guard_last_ssn_digits_to_expose(bigip_asm_policy_edit edit,
+                                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "data-guard-last-ssn-digits-to-expose", error);
+}
+/** Sets `csrf-protection-enabled`. */
+static inline bigip_result bigip_asm_policy_set_csrf_protection_enabled(bigip_asm_policy_edit edit,
+                                                                        bool value,
+                                                                        bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "csrf-protection-enabled", value, error);
+}
+/** Gives `csrf-protection-enabled` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_csrf_protection_enabled(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "csrf-protection-enabled", error);
+}
+/** Sets `csrf-expiration-time`. */
+static inline bigip_result bigip_asm_policy_set_csrf_expiration_time(bigip_asm_policy_edit edit,
+                                                                     int64_t value,
+                                                                     bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "csrf-expiration-time", value, error);
+}
+/** Gives `csrf-expiration-time` back its default. */
+static inline bigip_result bigip_asm_policy_clear_csrf_expiration_time(bigip_asm_policy_edit edit,
+                                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "csrf-expiration-time", error);
+}
+/** Sets `csrf-ssl-only`. */
+static inline bigip_result bigip_asm_policy_set_csrf_ssl_only(bigip_asm_policy_edit edit,
+                                                              bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "csrf-ssl-only", value, error);
+}
+/** Gives `csrf-ssl-only` back its default. */
+static inline bigip_result bigip_asm_policy_clear_csrf_ssl_only(bigip_asm_policy_edit edit,
+                                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "csrf-ssl-only", error);
+}
 /** The edit of the part of a name in `urls`. The edit borrows the name. */
 static inline bigip_asm_policy_url_edit bigip_asm_policy_edit_urls(bigip_asm_policy_edit edit,
                                                                    const char *name) {
@@ -2513,6 +2990,17 @@ static inline bigip_got bigip_asm_policy_cookie_get_accessible_only_through_the_
     bigip_asm_policy_cookie object, bool *value) {
     return bigip_model_flag(object.observation, "accessible-only-through-the-http-protocol", value);
 }
+/** Base64 decoding of the value. */
+static inline bigip_got
+bigip_asm_policy_cookie_get_decode_value_as_base64(bigip_asm_policy_cookie object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "decode-value-as-base64", value);
+}
+/** Mask value in logs. */
+static inline bigip_got
+bigip_asm_policy_cookie_get_mask_value_in_logs(bigip_asm_policy_cookie object, bool *value) {
+    return bigip_model_flag(object.observation, "mask-value-in-logs", value);
+}
 
 /** True, and the edit, if the key has the kind `asm/policy/cookie`. The edit borrows the
  * transaction and the key. */
@@ -2613,6 +3101,30 @@ static inline bigip_result bigip_asm_policy_cookie_set_accessible_only_through_t
 static inline bigip_result bigip_asm_policy_cookie_clear_accessible_only_through_the_http_protocol(
     bigip_asm_policy_cookie_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "accessible-only-through-the-http-protocol", error);
+}
+/** Sets `decode-value-as-base64`. */
+static inline bigip_result
+bigip_asm_policy_cookie_set_decode_value_as_base64(bigip_asm_policy_cookie_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "decode-value-as-base64", value, error);
+}
+/** Gives `decode-value-as-base64` back its default. */
+static inline bigip_result
+bigip_asm_policy_cookie_clear_decode_value_as_base64(bigip_asm_policy_cookie_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "decode-value-as-base64", error);
+}
+/** Sets `mask-value-in-logs`. */
+static inline bigip_result
+bigip_asm_policy_cookie_set_mask_value_in_logs(bigip_asm_policy_cookie_edit edit, bool value,
+                                               bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "mask-value-in-logs", value, error);
+}
+/** Gives `mask-value-in-logs` back its default. */
+static inline bigip_result
+bigip_asm_policy_cookie_clear_mask_value_in_logs(bigip_asm_policy_cookie_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mask-value-in-logs", error);
 }
 
 // asm/policy/filetype
@@ -2898,6 +3410,37 @@ static inline bigip_got
 bigip_asm_policy_header_get_mask_value_in_logs(bigip_asm_policy_header object, bool *value) {
     return bigip_model_flag(object.observation, "mask-value-in-logs", value);
 }
+/** Detect a binary value. */
+static inline bigip_got
+bigip_asm_policy_header_get_auto_detect_binary_value(bigip_asm_policy_header object, bool *value) {
+    return bigip_model_flag(object.observation, "auto-detect-binary-value", value);
+}
+/** Base64 decoding of the value. */
+static inline bigip_got
+bigip_asm_policy_header_get_decode_value_as_base64(bigip_asm_policy_header object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "decode-value-as-base64", value);
+}
+/** HTML normalisation. */
+static inline bigip_got
+bigip_asm_policy_header_get_html_normalization(bigip_asm_policy_header object, bool *value) {
+    return bigip_model_flag(object.observation, "html-normalization", value);
+}
+/** Violations of normalisation. */
+static inline bigip_got
+bigip_asm_policy_header_get_normalization_violations(bigip_asm_policy_header object, bool *value) {
+    return bigip_model_flag(object.observation, "normalization-violations", value);
+}
+/** Percent decoding. */
+static inline bigip_got bigip_asm_policy_header_get_percent_decoding(bigip_asm_policy_header object,
+                                                                     bool *value) {
+    return bigip_model_flag(object.observation, "percent-decoding", value);
+}
+/** URL normalisation. */
+static inline bigip_got
+bigip_asm_policy_header_get_url_normalization(bigip_asm_policy_header object, bool *value) {
+    return bigip_model_flag(object.observation, "url-normalization", value);
+}
 
 /** True, and the edit, if the key has the kind `asm/policy/header`. The edit borrows the
  * transaction and the key. */
@@ -2973,6 +3516,78 @@ static inline bigip_result
 bigip_asm_policy_header_clear_mask_value_in_logs(bigip_asm_policy_header_edit edit,
                                                  bigip_error **error) {
     return bigip_model_clear(&edit.edit, "mask-value-in-logs", error);
+}
+/** Sets `auto-detect-binary-value`. */
+static inline bigip_result
+bigip_asm_policy_header_set_auto_detect_binary_value(bigip_asm_policy_header_edit edit, bool value,
+                                                     bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "auto-detect-binary-value", value, error);
+}
+/** Gives `auto-detect-binary-value` back its default. */
+static inline bigip_result
+bigip_asm_policy_header_clear_auto_detect_binary_value(bigip_asm_policy_header_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-detect-binary-value", error);
+}
+/** Sets `decode-value-as-base64`. */
+static inline bigip_result
+bigip_asm_policy_header_set_decode_value_as_base64(bigip_asm_policy_header_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "decode-value-as-base64", value, error);
+}
+/** Gives `decode-value-as-base64` back its default. */
+static inline bigip_result
+bigip_asm_policy_header_clear_decode_value_as_base64(bigip_asm_policy_header_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "decode-value-as-base64", error);
+}
+/** Sets `html-normalization`. */
+static inline bigip_result
+bigip_asm_policy_header_set_html_normalization(bigip_asm_policy_header_edit edit, bool value,
+                                               bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "html-normalization", value, error);
+}
+/** Gives `html-normalization` back its default. */
+static inline bigip_result
+bigip_asm_policy_header_clear_html_normalization(bigip_asm_policy_header_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "html-normalization", error);
+}
+/** Sets `normalization-violations`. */
+static inline bigip_result
+bigip_asm_policy_header_set_normalization_violations(bigip_asm_policy_header_edit edit, bool value,
+                                                     bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "normalization-violations", value, error);
+}
+/** Gives `normalization-violations` back its default. */
+static inline bigip_result
+bigip_asm_policy_header_clear_normalization_violations(bigip_asm_policy_header_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "normalization-violations", error);
+}
+/** Sets `percent-decoding`. */
+static inline bigip_result
+bigip_asm_policy_header_set_percent_decoding(bigip_asm_policy_header_edit edit, bool value,
+                                             bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "percent-decoding", value, error);
+}
+/** Gives `percent-decoding` back its default. */
+static inline bigip_result
+bigip_asm_policy_header_clear_percent_decoding(bigip_asm_policy_header_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "percent-decoding", error);
+}
+/** Sets `url-normalization`. */
+static inline bigip_result
+bigip_asm_policy_header_set_url_normalization(bigip_asm_policy_header_edit edit, bool value,
+                                              bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "url-normalization", value, error);
+}
+/** Gives `url-normalization` back its default. */
+static inline bigip_result
+bigip_asm_policy_header_clear_url_normalization(bigip_asm_policy_header_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "url-normalization", error);
 }
 
 // asm/policy/host-name

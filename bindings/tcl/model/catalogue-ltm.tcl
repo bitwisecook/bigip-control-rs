@@ -228,11 +228,11 @@
         kind ltm/cipher/group access manage
         fields {
             allow {allow links 1 clear_allow {} {}}
+            description {description text 1 clear_description {} {}}
+            ordering {ordering text 1 clear_ordering {} {}}
             require {require links 1 clear_require {} {}}
             exclude {exclude links 1 clear_exclude {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
-            description {description text 1 clear_description {} {}}
-            ordering {ordering text 1 clear_ordering {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
         }
     }
@@ -240,9 +240,9 @@
         kind ltm/cipher/rule access manage
         fields {
             cipher {cipher text 1 clear_cipher {} {}}
+            description {description text 1 clear_description {} {}}
             dh_groups {dh-groups text 1 clear_dh_groups {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
-            description {description text 1 clear_description {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
         }
     }
@@ -433,11 +433,11 @@
         }
     }
     DataGroupExternal {
-        kind ltm/data-group/external access read
+        kind ltm/data-group/external access manage
         fields {
+            external_file_name {external-file-name link 1 clear_external_file_name {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            external_file_name {external-file-name text 1 clear_external_file_name {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
         }
@@ -1901,18 +1901,19 @@
         kind ltm/node access manage
         fields {
             address {address address 1 clear_address {} {}}
-            description {description text 1 clear_description {} {}}
-            monitor {monitor monitors 1 clear_monitor {} {}}
-            ratio {ratio integer 1 clear_ratio {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
             connection_limit {connection-limit integer 1 clear_connection_limit {} {}}
-            dynamic_ratio {dynamic-ratio integer 1 clear_dynamic_ratio {} {}}
-            ephemeral {ephemeral text 0 clear_ephemeral {} {}}
-            logging {logging text 1 clear_logging {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            description {description text 1 clear_description {} {}}
             rate_limit {rate-limit text 1 clear_rate_limit {} {}}
+            dynamic_ratio {dynamic-ratio integer 1 clear_dynamic_ratio {} {}}
+            monitor {monitor monitors 1 clear_monitor {} {}}
+            delay_timeout {delay-timeout integer 1 clear_delay_timeout {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
+            logging {logging text 1 clear_logging {} {}}
             session {session text 1 clear_session {} {}}
-            state {state text 1 clear_state {} {}}
+            state {state text 0 clear_state {} {}}
+            ephemeral {ephemeral text 0 clear_ephemeral {} {}}
+            app_service {app-service text 1 clear_app_service {} {}}
+            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
         }
     }
     PersistenceCookie {
@@ -2460,31 +2461,31 @@
     Pool {
         kind ltm/pool access manage
         fields {
+            allow_nat {allow-nat text 1 clear_allow_nat {} {}}
             description {description text 1 clear_description {} {}}
             load_balancing_mode {load-balancing-mode text 1 clear_load_balancing_mode {} {}}
-            monitor {monitor monitors 1 clear_monitor {} {}}
-            members {members parts 1 clear_members ::bigip::model::ltm::PoolMembers ::bigip::model::ltm::PoolMembersEdit}
-            allow_nat {allow-nat text 1 clear_allow_nat {} {}}
+            min_active_members {min-active-members integer 1 clear_min_active_members {} {}}
             allow_snat {allow-snat text 1 clear_allow_snat {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            monitor {monitor monitors 1 clear_monitor {} {}}
             autoscale_group_id {autoscale-group-id text 1 clear_autoscale_group_id {} {}}
-            gateway_failsafe_device {gateway-failsafe-device text 1 clear_gateway_failsafe_device {} {}}
+            members {members parts 1 clear_members ::bigip::model::ltm::PoolMembers ::bigip::model::ltm::PoolMembersEdit}
+            gateway_failsafe_device {gateway-failsafe-device link 1 clear_gateway_failsafe_device {} {}}
             ignore_persisted_weight {ignore-persisted-weight text 1 clear_ignore_persisted_weight {} {}}
             ip_tos_to_client {ip-tos-to-client text 1 clear_ip_tos_to_client {} {}}
             ip_tos_to_server {ip-tos-to-server text 1 clear_ip_tos_to_server {} {}}
             link_qos_to_client {link-qos-to-client text 1 clear_link_qos_to_client {} {}}
             link_qos_to_server {link-qos-to-server text 1 clear_link_qos_to_server {} {}}
-            min_active_members {min-active-members integer 1 clear_min_active_members {} {}}
             min_up_members {min-up-members integer 1 clear_min_up_members {} {}}
             min_up_members_action {min-up-members-action text 1 clear_min_up_members_action {} {}}
             min_up_members_checking {min-up-members-checking text 1 clear_min_up_members_checking {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             queue_depth_limit {queue-depth-limit integer 1 clear_queue_depth_limit {} {}}
             queue_on_connection_limit {queue-on-connection-limit text 1 clear_queue_on_connection_limit {} {}}
             queue_time_limit {queue-time-limit integer 1 clear_queue_time_limit {} {}}
             reselect_tries {reselect-tries integer 1 clear_reselect_tries {} {}}
             service_down_action {service-down-action text 1 clear_service_down_action {} {}}
             slow_ramp_time {slow-ramp-time integer 1 clear_slow_ramp_time {} {}}
+            app_service {app-service text 1 clear_app_service {} {}}
+            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             traffic_acceleration_status {traffic-acceleration-status text 1 clear_traffic_acceleration_status {} {}}
             profiles {profiles links 1 clear_profiles {} {}}
         }
@@ -2494,18 +2495,18 @@
         fields {
             node {node link 1 clear_node {} {}}
             address {address address 1 clear_address {} {}}
+            connection_limit {connection-limit integer 1 clear_connection_limit {} {}}
             description {description text 1 clear_description {} {}}
+            rate_limit {rate-limit text 1 clear_rate_limit {} {}}
             priority_group {priority-group integer 1 clear_priority_group {} {}}
             ratio {ratio integer 1 clear_ratio {} {}}
             monitor {monitor monitors 1 clear_monitor {} {}}
             session {session text 1 clear_session {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
-            connection_limit {connection-limit integer 1 clear_connection_limit {} {}}
             dynamic_ratio {dynamic-ratio integer 1 clear_dynamic_ratio {} {}}
             ephemeral {ephemeral text 0 clear_ephemeral {} {}}
             inherit_profile {inherit-profile text 1 clear_inherit_profile {} {}}
             logging {logging text 1 clear_logging {} {}}
-            rate_limit {rate-limit text 1 clear_rate_limit {} {}}
             state {state text 1 clear_state {} {}}
             traffic_acceleration_status {traffic-acceleration-status text 1 clear_traffic_acceleration_status {} {}}
             profiles {profiles links 1 clear_profiles {} {}}
@@ -2610,39 +2611,38 @@
     ProfileClientSsl {
         kind ltm/profile/client-ssl access manage
         fields {
+            cert {cert link 1 clear_cert {} {}}
             defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             cipher_group {cipher-group link 1 clear_cipher_group {} {}}
+            key_value {key link 1 clear_key {} {}}
+            chain {chain link 1 clear_chain {} {}}
             ciphers {ciphers text 1 clear_ciphers {} {}}
-            options {options text 1 clear_options {} {}}
-            alert_timeout {alert-timeout text 1 clear_alert_timeout {} {}}
             allow_dynamic_record_sizing {allow-dynamic-record-sizing text 1 clear_allow_dynamic_record_sizing {} {}}
+            options {options text 1 clear_options {} {}}
             allow_expired_crl {allow-expired-crl text 1 clear_allow_expired_crl {} {}}
             allow_non_ssl {allow-non-ssl text 1 clear_allow_non_ssl {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
             authenticate {authenticate text 1 clear_authenticate {} {}}
             authenticate_depth {authenticate-depth integer 1 clear_authenticate_depth {} {}}
             bypass_on_client_cert_fail {bypass-on-client-cert-fail text 1 clear_bypass_on_client_cert_fail {} {}}
             bypass_on_handshake_alert {bypass-on-handshake-alert text 1 clear_bypass_on_handshake_alert {} {}}
-            ca_file {ca-file text 1 clear_ca_file {} {}}
+            c3d_drop_unknown_ocsp_status {c3d-drop-unknown-ocsp-status text 1 clear_c3d_drop_unknown_ocsp_status {} {}}
+            ca_file {ca-file link 1 clear_ca_file {} {}}
             cache_size {cache-size integer 1 clear_cache_size {} {}}
             cache_timeout {cache-timeout integer 1 clear_cache_timeout {} {}}
-            cert {cert text 1 clear_cert {} {}}
-            cert_extension_includes {cert-extension-includes text 1 clear_cert_extension_includes {} {}}
             cert_lifespan {cert-lifespan integer 1 clear_cert_lifespan {} {}}
             cert_lookup_by_ipaddr_port {cert-lookup-by-ipaddr-port text 1 clear_cert_lookup_by_ipaddr_port {} {}}
-            chain {chain text 1 clear_chain {} {}}
-            client_cert_ca {client-cert-ca text 1 clear_client_cert_ca {} {}}
-            crl_file {crl-file text 1 clear_crl_file {} {}}
-            description {description text 1 clear_description {} {}}
-            destination_ip_blacklist {destination-ip-blacklist text 1 clear_destination_ip_blacklist {} {}}
-            destination_ip_whitelist {destination-ip-whitelist text 1 clear_destination_ip_whitelist {} {}}
+            client_cert_ca {client-cert-ca link 1 clear_client_cert_ca {} {}}
+            data_0rtt {data-0rtt text 1 clear_data_0rtt {} {}}
             forward_proxy_bypass_default_action {forward-proxy-bypass-default-action text 1 clear_forward_proxy_bypass_default_action {} {}}
             generic_alert {generic-alert text 1 clear_generic_alert {} {}}
             handshake_timeout {handshake-timeout text 1 clear_handshake_timeout {} {}}
-            hostname_blacklist {hostname-blacklist text 1 clear_hostname_blacklist {} {}}
-            hostname_whitelist {hostname-whitelist text 1 clear_hostname_whitelist {} {}}
-            inherit_certkeychain {inherit-certkeychain text 1 clear_inherit_certkeychain {} {}}
-            key_value {key text 1 clear_key {} {}}
+            inherit_ca_certkeychain {inherit-ca-certkeychain text 0 clear_inherit_ca_certkeychain {} {}}
+            inherit_certkeychain {inherit-certkeychain text 0 clear_inherit_certkeychain {} {}}
+            log_publisher {log-publisher link 1 clear_log_publisher {} {}}
+            log_ssl_c3d_events {log-ssl-c3d-events text 1 clear_log_ssl_c3d_events {} {}}
+            log_ssl_client_authentication_events {log-ssl-client-authentication-events text 1 clear_log_ssl_client_authentication_events {} {}}
+            log_ssl_forward_proxy_events {log-ssl-forward-proxy-events text 1 clear_log_ssl_forward_proxy_events {} {}}
+            log_ssl_handshake_events {log-ssl-handshake-events text 1 clear_log_ssl_handshake_events {} {}}
             max_active_handshakes {max-active-handshakes text 1 clear_max_active_handshakes {} {}}
             max_aggregate_renegotiation_per_minute {max-aggregate-renegotiation-per-minute text 1 clear_max_aggregate_renegotiation_per_minute {} {}}
             max_renegotiations_per_minute {max-renegotiations-per-minute integer 1 clear_max_renegotiations_per_minute {} {}}
@@ -2651,13 +2651,8 @@
             mode {mode text 1 clear_mode {} {}}
             notify_cert_status_to_virtual_server {notify-cert-status-to-virtual-server text 1 clear_notify_cert_status_to_virtual_server {} {}}
             ocsp_stapling {ocsp-stapling text 1 clear_ocsp_stapling {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            passphrase {passphrase text 1 clear_passphrase {} {}}
             peer_cert_mode {peer-cert-mode text 1 clear_peer_cert_mode {} {}}
             peer_no_renegotiate_timeout {peer-no-renegotiate-timeout text 1 clear_peer_no_renegotiate_timeout {} {}}
-            proxy_ca_cert {proxy-ca-cert text 1 clear_proxy_ca_cert {} {}}
-            proxy_ca_key {proxy-ca-key text 1 clear_proxy_ca_key {} {}}
-            proxy_ca_passphrase {proxy-ca-passphrase text 1 clear_proxy_ca_passphrase {} {}}
             proxy_ssl {proxy-ssl text 1 clear_proxy_ssl {} {}}
             proxy_ssl_passthrough {proxy-ssl-passthrough text 1 clear_proxy_ssl_passthrough {} {}}
             renegotiate_max_record_delay {renegotiate-max-record-delay text 1 clear_renegotiate_max_record_delay {} {}}
@@ -2672,13 +2667,29 @@
             session_ticket_timeout {session-ticket-timeout integer 1 clear_session_ticket_timeout {} {}}
             sni_default {sni-default text 1 clear_sni_default {} {}}
             sni_require {sni-require text 1 clear_sni_require {} {}}
-            source_ip_blacklist {source-ip-blacklist text 1 clear_source_ip_blacklist {} {}}
-            source_ip_whitelist {source-ip-whitelist text 1 clear_source_ip_whitelist {} {}}
+            ssl_c3d {ssl-c3d text 1 clear_ssl_c3d {} {}}
             ssl_forward_proxy {ssl-forward-proxy text 1 clear_ssl_forward_proxy {} {}}
             ssl_forward_proxy_bypass {ssl-forward-proxy-bypass text 1 clear_ssl_forward_proxy_bypass {} {}}
+            ssl_forward_proxy_verified_handshake {ssl-forward-proxy-verified-handshake text 1 clear_ssl_forward_proxy_verified_handshake {} {}}
             ssl_sign_hash {ssl-sign-hash text 1 clear_ssl_sign_hash {} {}}
             strict_resume {strict-resume text 1 clear_strict_resume {} {}}
             unclean_shutdown {unclean-shutdown text 1 clear_unclean_shutdown {} {}}
+            alert_timeout {alert-timeout text 1 clear_alert_timeout {} {}}
+            app_service {app-service text 1 clear_app_service {} {}}
+            cert_extension_includes {cert-extension-includes text 1 clear_cert_extension_includes {} {}}
+            crl_file {crl-file text 1 clear_crl_file {} {}}
+            description {description text 1 clear_description {} {}}
+            destination_ip_blacklist {destination-ip-blacklist text 1 clear_destination_ip_blacklist {} {}}
+            destination_ip_whitelist {destination-ip-whitelist text 1 clear_destination_ip_whitelist {} {}}
+            hostname_blacklist {hostname-blacklist text 1 clear_hostname_blacklist {} {}}
+            hostname_whitelist {hostname-whitelist text 1 clear_hostname_whitelist {} {}}
+            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            passphrase {passphrase text 1 clear_passphrase {} {}}
+            proxy_ca_cert {proxy-ca-cert text 1 clear_proxy_ca_cert {} {}}
+            proxy_ca_key {proxy-ca-key text 1 clear_proxy_ca_key {} {}}
+            proxy_ca_passphrase {proxy-ca-passphrase text 1 clear_proxy_ca_passphrase {} {}}
+            source_ip_blacklist {source-ip-blacklist text 1 clear_source_ip_blacklist {} {}}
+            source_ip_whitelist {source-ip-whitelist text 1 clear_source_ip_whitelist {} {}}
         }
     }
     ProfileConnector {
@@ -3471,8 +3482,11 @@
     ProfileServerSsl {
         kind ltm/profile/server-ssl access manage
         fields {
+            cert {cert link 1 clear_cert {} {}}
             defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             cipher_group {cipher-group link 1 clear_cipher_group {} {}}
+            key_value {key link 1 clear_key {} {}}
+            chain {chain link 1 clear_chain {} {}}
             ciphers {ciphers text 1 clear_ciphers {} {}}
             options {options text 1 clear_options {} {}}
             alert_timeout {alert-timeout text 1 clear_alert_timeout {} {}}
@@ -3486,14 +3500,11 @@
             ca_file {ca-file text 1 clear_ca_file {} {}}
             cache_size {cache-size integer 1 clear_cache_size {} {}}
             cache_timeout {cache-timeout integer 1 clear_cache_timeout {} {}}
-            cert {cert text 1 clear_cert {} {}}
-            chain {chain text 1 clear_chain {} {}}
             crl_file {crl-file text 1 clear_crl_file {} {}}
             description {description text 1 clear_description {} {}}
             expire_cert_response_control {expire-cert-response-control text 1 clear_expire_cert_response_control {} {}}
             generic_alert {generic-alert text 1 clear_generic_alert {} {}}
             handshake_timeout {handshake-timeout text 1 clear_handshake_timeout {} {}}
-            key_value {key text 1 clear_key {} {}}
             max_active_handshakes {max-active-handshakes text 1 clear_max_active_handshakes {} {}}
             mod_ssl_methods {mod-ssl-methods text 1 clear_mod_ssl_methods {} {}}
             mode {mode text 1 clear_mode {} {}}
@@ -3894,12 +3905,12 @@
         kind ltm/rule access manage
         fields {
             definition {code code 1 clear_definition {} {}}
+            ignore_verification {ignore-verification text 1 clear_ignore_verification {} {}}
             action {action text 1 clear_action {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             definition_checksum {definition-checksum text 1 clear_definition_checksum {} {}}
             definition_signature {definition-signature text 1 clear_definition_signature {} {}}
             hidden {hidden flag 1 clear_hidden {} {}}
-            ignore_verification {ignore-verification text 1 clear_ignore_verification {} {}}
             nodelete {nodelete flag 1 clear_nodelete {} {}}
             nowrite {nowrite flag 1 clear_nowrite {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
@@ -4064,60 +4075,62 @@
     Virtual {
         kind ltm/virtual access manage
         fields {
+            address_status {address-status text 1 clear_address_status {} {}}
             description {description text 1 clear_description {} {}}
+            auto_lasthop {auto-lasthop text 1 clear_auto_lasthop {} {}}
             destination {destination endpoint 1 clear_destination {} {}}
+            cmp_enabled {cmp-enabled text 1 clear_cmp_enabled {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
+            connection_limit {connection-limit integer 1 clear_connection_limit {} {}}
             source {source network 1 clear_source {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
+            eviction_protected {eviction-protected text 1 clear_eviction_protected {} {}}
             default_pool {default-pool link 1 clear_default_pool {} {}}
+            fallback_persistence {fallback-persistence link 1 clear_fallback_persistence {} {}}
+            flow_eviction_policy {flow-eviction-policy link 1 clear_flow_eviction_policy {} {}}
             rules {rules links 1 clear_rules {} {}}
+            fw_enforced_policy {fw-enforced-policy link 1 clear_fw_enforced_policy {} {}}
             vlans {vlans links 1 clear_vlans {} {}}
+            fw_staged_policy {fw-staged-policy link 1 clear_fw_staged_policy {} {}}
             vlans_enabled {vlans-enabled flag 1 clear_vlans_enabled {} {}}
+            gtm_score {gtm-score integer 1 clear_gtm_score {} {}}
             traffic_matching_criteria {traffic-matching-criteria link 1 clear_traffic_matching_criteria {} {}}
             acmev2_challenge {acmev2-challenge text 1 clear_acmev2_challenge {} {}}
-            address_status {address-status text 1 clear_address_status {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            auto_lasthop {auto-lasthop text 1 clear_auto_lasthop {} {}}
-            bwc_policy {bwc-policy text 1 clear_bwc_policy {} {}}
-            cmp_enabled {cmp-enabled text 1 clear_cmp_enabled {} {}}
-            connection_limit {connection-limit integer 1 clear_connection_limit {} {}}
-            dhcp_relay {dhcp-relay flag 1 clear_dhcp_relay {} {}}
-            disabled {disabled flag 1 clear_disabled {} {}}
-            fallback_persistence {fallback-persistence text 1 clear_fallback_persistence {} {}}
-            null {null text 0 clear_null {} {}}
-            flow_eviction_policy {flow-eviction-policy text 1 clear_flow_eviction_policy {} {}}
-            fw_enforced_policy {fw-enforced-policy text 1 clear_fw_enforced_policy {} {}}
-            fw_staged_policy {fw-staged-policy text 1 clear_fw_staged_policy {} {}}
-            gtm_score {gtm-score integer 1 clear_gtm_score {} {}}
-            internal {internal flag 1 clear_internal {} {}}
-            ip_forward {ip-forward flag 1 clear_ip_forward {} {}}
-            ip_intelligence_policy {ip-intelligence-policy text 1 clear_ip_intelligence_policy {} {}}
-            l2_forward {l2-forward flag 1 clear_l2_forward {} {}}
-            last_hop_pool {last-hop-pool text 1 clear_last_hop_pool {} {}}
+            last_hop_pool {last-hop-pool link 1 clear_last_hop_pool {} {}}
             mask {mask text 1 clear_mask {} {}}
             mirror {mirror text 1 clear_mirror {} {}}
-            mobile_app_tunnel {mobile-app-tunnel text 1 clear_mobile_app_tunnel {} {}}
             nat64 {nat64 text 1 clear_nat64 {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            per_flow_request_access_policy {per-flow-request-access-policy text 1 clear_per_flow_request_access_policy {} {}}
-            rate_class {rate-class text 1 clear_rate_class {} {}}
+            per_flow_request_access_policy {per-flow-request-access-policy link 1 clear_per_flow_request_access_policy {} {}}
+            rate_class {rate-class link 1 clear_rate_class {} {}}
             rate_limit {rate-limit text 1 clear_rate_limit {} {}}
             rate_limit_dst_mask {rate-limit-dst-mask integer 1 clear_rate_limit_dst_mask {} {}}
             rate_limit_mode {rate-limit-mode text 1 clear_rate_limit_mode {} {}}
             rate_limit_src_mask {rate-limit-src-mask integer 1 clear_rate_limit_src_mask {} {}}
-            reject {reject flag 1 clear_reject {} {}}
+            serverssl_use_sni {serverssl-use-sni text 1 clear_serverssl_use_sni {} {}}
             service_down_immediate_action {service-down-immediate-action text 1 clear_service_down_immediate_action {} {}}
-            service_policy {service-policy text 1 clear_service_policy {} {}}
+            service_policy {service-policy link 1 clear_service_policy {} {}}
+            source_port {source-port text 1 clear_source_port {} {}}
+            translate_address {translate-address text 1 clear_translate_address {} {}}
+            translate_port {translate-port text 1 clear_translate_port {} {}}
+            transparent_nexthop {transparent-nexthop link 1 clear_transparent_nexthop {} {}}
+            dhcp_relay {dhcp-relay flag 1 clear_dhcp_relay {} {}}
+            internal {internal flag 1 clear_internal {} {}}
+            ip_forward {ip-forward flag 1 clear_ip_forward {} {}}
+            l2_forward {l2-forward flag 1 clear_l2_forward {} {}}
+            reject {reject flag 1 clear_reject {} {}}
+            app_service {app-service text 1 clear_app_service {} {}}
+            bwc_policy {bwc-policy text 1 clear_bwc_policy {} {}}
+            disabled {disabled flag 1 clear_disabled {} {}}
+            null {null text 0 clear_null {} {}}
+            ip_intelligence_policy {ip-intelligence-policy text 1 clear_ip_intelligence_policy {} {}}
+            mobile_app_tunnel {mobile-app-tunnel text 1 clear_mobile_app_tunnel {} {}}
+            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             snat {snat text 1 clear_snat {} {}}
             snatpool {snatpool text 1 clear_snatpool {} {}}
-            source_port {source-port text 1 clear_source_port {} {}}
             stateless {stateless flag 1 clear_stateless {} {}}
             syn_cookie_status {syn-cookie-status text 1 clear_syn_cookie_status {} {}}
             throughput_capacity {throughput-capacity integer 1 clear_throughput_capacity {} {}}
             traffic_acceleration_status {traffic-acceleration-status text 1 clear_traffic_acceleration_status {} {}}
-            translate_address {translate-address text 1 clear_translate_address {} {}}
-            translate_port {translate-port text 1 clear_translate_port {} {}}
-            transparent_nexthop {transparent-nexthop text 1 clear_transparent_nexthop {} {}}
             urldb_feed_policy {urldb-feed-policy text 1 clear_urldb_feed_policy {} {}}
             vlans_disabled {vlans-disabled flag 1 clear_vlans_disabled {} {}}
             vs_index {vs-index integer 1 clear_vs_index {} {}}

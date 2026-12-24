@@ -28,6 +28,24 @@ export interface ExchangeLike {
 export type ConnectionKind = "https" | "ssh" | "shellOverRest" | "asmShell" | "file" | "bytes" | "fixture" | "exchange";
 
 /**
+ * Whom an HTTPS connection trusts. `caFile` or `caPem` gives your own certificate authorities, such as that of your
+ * company, with one or more certificates. Then only those are trusted. The open of the adaptor fails with the code
+ * `bigip.connection.ca` if you give both, or one of them with `verifyTls: false`, or if there is no certificate.
+ *
+ * The first call fails with the code `bigip.transport.certificate` if the certificate of the device is not trusted, or
+ * does not have the name or the address that you connect to in its subject alternative name. The certificate that a new
+ * BIG-IP makes for itself normally does not have it, so it fails also as its own authority.
+ */
+export interface HttpsOptions {
+  /** False only for a lab. The connection then carries no secret. */
+  verifyTls?: boolean;
+  /** The path of a PEM file. */
+  caFile?: string | undefined;
+  /** PEM text. */
+  caPem?: string | undefined;
+}
+
+/**
  * The transport to one authority. It holds no password: at each login the driver asks the credentials function of
  * `Providers`. A driver takes a connection.
  *
@@ -41,8 +59,11 @@ export type ConnectionKind = "https" | "ssh" | "shellOverRest" | "asmShell" | "f
  */
 export class Connection {
   private constructor();
-  /** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
-  static https(authority: string, account: string, options?: { verifyTls?: boolean }): Connection;
+  /**
+   * HTTPS to a management authority, such as `bigip.example:443`, for one account. The certificate of the device must
+   * come from a public certificate authority, or from those in the options.
+   */
+  static https(authority: string, account: string, options?: HttpsOptions): Connection;
   /**
    * SSH to an authority, such as `bigip.example` or `bigip.example:2222`, for one account, with an OpenSSH
    * known-hosts file. The first connection to a new host records its key; a changed key fails.

@@ -10,7 +10,10 @@
 
 package io.github.bitwisecook.bigip.kotlin.model.security
 
+import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.PartsEdit
 import io.github.bitwisecook.bigip.model.security.AnalyticsSettings
 import io.github.bitwisecook.bigip.model.security.AntiFraudEngineUpdate
 import io.github.bitwisecook.bigip.model.security.AntiFraudProfile
@@ -53,7 +56,9 @@ import io.github.bitwisecook.bigip.model.security.FirewallMatchingRule
 import io.github.bitwisecook.bigip.model.security.FirewallOnDemandCompilation
 import io.github.bitwisecook.bigip.model.security.FirewallOnDemandRuleDeploy
 import io.github.bitwisecook.bigip.model.security.FirewallPolicy
+import io.github.bitwisecook.bigip.model.security.FirewallPolicyEdit
 import io.github.bitwisecook.bigip.model.security.FirewallPolicyRules
+import io.github.bitwisecook.bigip.model.security.FirewallPolicyRulesEdit
 import io.github.bitwisecook.bigip.model.security.FirewallPortList
 import io.github.bitwisecook.bigip.model.security.FirewallPortMisusePolicy
 import io.github.bitwisecook.bigip.model.security.FirewallRuleList
@@ -106,7 +111,7 @@ val AnalyticsSettings.collectedStatsInternalLogging: String?
 val AnalyticsSettings.tmName: String?
     get() = tmName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AnalyticsSettings.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -146,7 +151,7 @@ val AntiFraudEngineUpdate.message: String?
 val AntiFraudEngineUpdate.tmName: String?
     get() = tmName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AntiFraudEngineUpdate.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -238,7 +243,7 @@ val AntiFraudProfile.inspectedUsers: String?
 val AntiFraudProfile.javascriptLocation: String?
     get() = javascriptLocation().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AntiFraudProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -306,7 +311,7 @@ val AntiFraudSignaturesUpdate.message: String?
 val AntiFraudSignaturesUpdate.tmName: String?
     get() = tmName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AntiFraudSignaturesUpdate.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -338,7 +343,7 @@ val BlacklistPublisherBlacklistPublisherStats.profileName: String?
 val BlacklistPublisherCategory.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val BlacklistPublisherCategory.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -354,7 +359,7 @@ val BlacklistPublisherProfile.appService: String?
 val BlacklistPublisherProfile.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val BlacklistPublisherProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -382,7 +387,7 @@ val BotDefenseAsmProfile.flags: Long?
 val BotDefenseAsmProfile.injectJavascript: String?
     get() = injectJavascript().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val BotDefenseAsmProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -414,7 +419,7 @@ val DatasyncDeviceStats.appService: String?
 val DatasyncDeviceStats.device: String?
     get() = device().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DatasyncDeviceStats.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -482,7 +487,7 @@ val DatasyncGlobalProfile.modeOfOp: String?
 val DatasyncGlobalProfile.params: String?
     get() = params().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DatasyncGlobalProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -590,7 +595,7 @@ val DatasyncUpdateFile.originalCreateDevice: String?
 val DatasyncUpdateFile.originalCreateTime: String?
     get() = originalCreateTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DatasyncUpdateFile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -638,7 +643,7 @@ val DnsProfile.appService: String?
 val DnsProfile.headerOpcodeExclusion: String?
     get() = headerOpcodeExclusion().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DnsProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -662,7 +667,7 @@ val DosBotSignature.category: String?
 val DosBotSignature.domains: String?
     get() = domains().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DosBotSignature.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -686,7 +691,7 @@ val DosBotSignature.userDefined: String?
 val DosBotSignatureCategory.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DosBotSignatureCategory.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -706,7 +711,7 @@ val DosDeviceConfig.autoThresholdSensitivity: Long?
 val DosDeviceConfig.logPublisher: String?
     get() = logPublisher().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DosDeviceConfig.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -734,7 +739,7 @@ val DosProfile.description: String?
 val DosProfile.httpWhitelist: String?
     get() = httpWhitelist().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DosProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -842,7 +847,7 @@ val FirewallAddressList.appService: String?
 val FirewallAddressList.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FirewallAddressList.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -858,7 +863,7 @@ val FirewallConfigChangeLog.logPublisher: String?
 val FirewallFqdnEntity.id: Long?
     get() = id().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FirewallFqdnEntity.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1014,6 +1019,10 @@ val FirewallOnDemandCompilation.mode: String?
 val FirewallOnDemandRuleDeploy.mode: String?
     get() = mode().orElse(null)
 
+/** Rules. */
+val FirewallPolicy.rules: Map<String, FirewallPolicyRules>
+    get() = rules()
+
 /** app-service. */
 val FirewallPolicy.appService: String?
     get() = appService().orElse(null)
@@ -1026,13 +1035,41 @@ val FirewallPolicy.copyFrom: String?
 val FirewallPolicy.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FirewallPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
-/** rules. */
-val FirewallPolicy.rules: String?
-    get() = rules().orElse(null)
+/** Returns the edit of a `security/firewall/policy` in this transaction. No I/O. */
+fun Transaction.edit(target: FirewallPolicy): FirewallPolicyEdit =
+    edit(target.key(), ::FirewallPolicyEdit)
+
+/** Rules. */
+val FirewallPolicyEdit.rules: PartsEdit<FirewallPolicyRulesEdit>
+    get() = rules()
+
+/** app-service. */
+var FirewallPolicyEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** copy-from. */
+var FirewallPolicyEdit.copyFrom: String
+    get() = writeOnly("copy-from")
+    set(value) = setCopyFrom(value)
+
+/** description. */
+var FirewallPolicyEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** tm-partition. */
+var FirewallPolicyEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** Source address lists. */
+val FirewallPolicyRules.sourceAddressLists: List<String>?
+    get() = sourceAddressLists().orElse(null)
 
 /** action. Default: `none`. */
 val FirewallPolicyRules.action: String?
@@ -1090,6 +1127,81 @@ val FirewallPolicyRules.status: String?
 val FirewallPolicyRules.virtualServer: String?
     get() = virtualServer().orElse(null)
 
+/** Source address lists. */
+var FirewallPolicyRulesEdit.sourceAddressLists: List<String>
+    get() = writeOnly("source-address-lists")
+    set(value) = setSourceAddressLists(value)
+
+/** action. Default: `none`. */
+var FirewallPolicyRulesEdit.action: String
+    get() = writeOnly("action")
+    set(value) = setAction(value)
+
+/** app-service. */
+var FirewallPolicyRulesEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** description. */
+var FirewallPolicyRulesEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** ip-protocol. */
+var FirewallPolicyRulesEdit.ipProtocol: String
+    get() = writeOnly("ip-protocol")
+    set(value) = setIpProtocol(value)
+
+/** irule. */
+var FirewallPolicyRulesEdit.irule: String
+    get() = writeOnly("irule")
+    set(value) = setIrule(value)
+
+/** irule-sample-rate. Default: `1`. */
+var FirewallPolicyRulesEdit.iruleSampleRate: Long
+    get() = writeOnly("irule-sample-rate")
+    set(value) = setIruleSampleRate(value)
+
+/** log. Default: `no`. */
+var FirewallPolicyRulesEdit.log: String
+    get() = writeOnly("log")
+    set(value) = setLog(value)
+
+/** place-after. */
+var FirewallPolicyRulesEdit.placeAfter: String
+    get() = writeOnly("place-after")
+    set(value) = setPlaceAfter(value)
+
+/** place-before. */
+var FirewallPolicyRulesEdit.placeBefore: String
+    get() = writeOnly("place-before")
+    set(value) = setPlaceBefore(value)
+
+/** rule-list. */
+var FirewallPolicyRulesEdit.ruleList: String
+    get() = writeOnly("rule-list")
+    set(value) = setRuleList(value)
+
+/** schedule. */
+var FirewallPolicyRulesEdit.schedule: String
+    get() = writeOnly("schedule")
+    set(value) = setSchedule(value)
+
+/** service-policy. */
+var FirewallPolicyRulesEdit.servicePolicy: String
+    get() = writeOnly("service-policy")
+    set(value) = setServicePolicy(value)
+
+/** status. Default: `enabled`. */
+var FirewallPolicyRulesEdit.status: String
+    get() = writeOnly("status")
+    set(value) = setStatus(value)
+
+/** virtual-server. */
+var FirewallPolicyRulesEdit.virtualServer: String
+    get() = writeOnly("virtual-server")
+    set(value) = setVirtualServer(value)
+
 /** app-service. */
 val FirewallPortList.appService: String?
     get() = appService().orElse(null)
@@ -1098,7 +1210,7 @@ val FirewallPortList.appService: String?
 val FirewallPortList.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FirewallPortList.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1118,7 +1230,7 @@ val FirewallPortMisusePolicy.dropOnL7Mismatch: String?
 val FirewallPortMisusePolicy.logOnL7Mismatch: String?
     get() = logOnL7Mismatch().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FirewallPortMisusePolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1130,7 +1242,7 @@ val FirewallRuleList.appService: String?
 val FirewallRuleList.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FirewallRuleList.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1218,7 +1330,7 @@ val FirewallSchedule.daysOfWeek: String?
 val FirewallSchedule.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FirewallSchedule.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1234,7 +1346,7 @@ val FirewallUserDomain.description: String?
 val FirewallUserDomain.domain: String?
     get() = domain().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FirewallUserDomain.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1246,7 +1358,7 @@ val FirewallUserGroupEntity.appService: String?
 val FirewallUserGroupEntity.id: Long?
     get() = id().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FirewallUserGroupEntity.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1258,7 +1370,7 @@ val FirewallUserList.appService: String?
 val FirewallUserList.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FirewallUserList.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1290,7 +1402,7 @@ val HttpProfile.defaultsFrom: String?
 val HttpProfile.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val HttpProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1306,7 +1418,7 @@ val IpIntelligenceBlacklistCategory.blMatchDirection: String?
 val IpIntelligenceBlacklistCategory.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val IpIntelligenceBlacklistCategory.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1326,7 +1438,7 @@ val IpIntelligenceFeedList.appService: String?
 val IpIntelligenceFeedList.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val IpIntelligenceFeedList.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1342,7 +1454,7 @@ val IpIntelligenceGlobalPolicy.ipIntelligencePolicy: String?
 val IpIntelligenceGlobalPolicy.tmName: String?
     get() = tmName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val IpIntelligenceGlobalPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1378,7 +1490,7 @@ val IpIntelligencePolicy.defaultLogBlacklistWhitelistHit: String?
 val IpIntelligencePolicy.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val IpIntelligencePolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1406,7 +1518,7 @@ val LogProfile.description: String?
 val LogProfile.dosNetworkPublisher: String?
     get() = dosNetworkPublisher().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val LogProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1554,7 +1666,7 @@ val NatDestinationTranslation.appService: String?
 val NatDestinationTranslation.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val NatDestinationTranslation.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1570,7 +1682,7 @@ val NatPolicy.appService: String?
 val NatPolicy.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val NatPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1638,7 +1750,7 @@ val NatSourceTranslation.icmpEcho: String?
 val NatSourceTranslation.inboundMode: String?
     get() = inboundMode().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val NatSourceTranslation.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1666,7 +1778,7 @@ val SshProfile.appService: String?
 val SshProfile.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SshProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 

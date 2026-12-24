@@ -171,6 +171,7 @@ flowchart LR
 - A resolver or a broker that the host injects can do a protected operation without giving the value to the caller.
 - A shared login handle is a bearer credential. It is an opaque reference to a broker, with an expiry, revocation and the scope of a principal or authority, not a token in a document.
 - Login credentials and UCS passphrases get the same protection as secrets of the configuration: no format, serialisation, equality, hash, exception stack or nested inspection shows them.
+- The name of an `SnmpCommunity` of DO is the community string, which is a secret. A preview, a draft and a journal have only the number of communities, and names such as `hidden-1`. They have no hash, because a person can guess a short string and compare it.
 
 **Redaction before anything is public.** A problem, an audit, a cause, a trace, an exception of a callback and an answer of the bridge are redacted before they leave the layer. A redacted message can still show a request through a foreign exception or its state. Thus a foreign exception of a driver or a resolver is the native cause only in the same process, for the handler of the program. Its text never goes into `message`, a log, the journal, an audit or an answer of the bridge: these keep only its class and its redacted text. The raw material stays behind a reference to evidence with its own authorisation. The same rules apply to archives, policy documents, command output and before-images.
 
@@ -281,6 +282,8 @@ with Adaptor.open(drivers, providers=providers) as adaptor:
 ```
 
 **A secret is a field.** A program sets a secret field of a transaction to a token, never to the value, and retires a secret by a clear or a delete in a transaction. The value thus exists only in the driver, and the caller cannot print it by accident. The outcome gives `encrypted` or `not_shown` for each secret field.
+
+**Inputs of an iApp.** The inputs of a classic iApp or an iApps LX block are one secret document. The preview has only its token, and the template decides where each value goes. Thus the library cannot tell if a double quote or a backslash in an input reaches a field that BIG-IP stores wrongly, such as the password of an HTTP monitor. The preview says so in `warnings`, for each plan with such inputs. A warning blocks nothing. A program that has the value can check it before it gives the token.
 
 **Confirmation.** After each write, the adaptor reads the field again. A field that shows `$M$` text is `encrypted`, and clear text is an error. Some fields are not shown. For these, a later step uses `sys crypto encrypted-attributes`, which lists each encrypted field and says if the current master key can decrypt it. The adaptor will read this list on every member.
 

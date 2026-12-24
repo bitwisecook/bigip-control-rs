@@ -94,3 +94,25 @@ fn two_names_that_fold_to_one_are_a_conflict() {
     let conflict = names.add("ab", "ab".into()).unwrap_err();
     assert_eq!(conflict.items, ("a-b".into(), "ab".into()));
 }
+
+#[test]
+fn a_default_that_follows_the_destination_is_in_no_binding() {
+    let interface = built();
+    let default = |id: &str, name: &str| {
+        let field = interface
+            .kind(id)
+            .unwrap()
+            .fields
+            .iter()
+            .find(|field| &*field.id == name);
+        field.unwrap().default.clone()
+    };
+    for name in ["mask", "source", "translate-address", "translate-port"] {
+        assert_eq!(default("ltm/virtual", name), None, "{name}");
+    }
+    assert_eq!(default("ltm/virtual-address", "mask"), None);
+    assert_eq!(
+        default("ltm/virtual", "source-port").as_deref(),
+        Some("preserve")
+    );
+}

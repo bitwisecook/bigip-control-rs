@@ -7,6 +7,7 @@
 
 require "minitest/autorun"
 require "json"
+require "pathname"
 require "tmpdir"
 require "bigip"
 

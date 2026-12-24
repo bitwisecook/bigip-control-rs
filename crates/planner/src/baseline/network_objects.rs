@@ -267,6 +267,11 @@ impl NetworkObject {
                     ..
                 },
             ) => {
+                if interfaces.is_some() && now_interfaces.is_none() {
+                    return Err(incomplete(
+                        "the device did not report usable interfaces; an interface with a tag-mode other than none is not supported, because a change would lose the mode",
+                    ));
+                }
                 differ(
                     &mut out,
                     "interfaces",

@@ -9,6 +9,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"log"
 	"net"
 	"os"
 
@@ -20,7 +21,11 @@ func https() (*native.Connection, error) {
 	authority := net.JoinHostPort(host, cmp.Or(os.Getenv("BIGIP_REST_PORT"), "443"))
 	// Only the fixture of the tests has a certificate that nobody signed.
 	fixture := host == "127.0.0.1" && os.Getenv("BIGIP_REST_TEST_INSECURE") == "1"
-	return native.HTTPS(authority, os.Getenv("BIGIP_USERNAME"), native.TLSOptions{InsecureSkipVerify: fixture})
+	return native.HTTPS(authority, os.Getenv("BIGIP_USERNAME"), native.TLSOptions{
+		InsecureSkipVerify: fixture,
+		// The certificate authority of your company or lab, if it is not a public one.
+		CAFile: os.Getenv("BIGIP_CA_FILE"),
+	})
 }
 
 // REST returns the iControl REST driver.
@@ -50,6 +55,12 @@ func Providers() native.Providers {
 	return native.Providers{Credentials: func(context.Context, string, string) ([]byte, error) {
 		return []byte(os.Getenv("BIGIP_PASSWORD")), nil
 	}}
+}
+
+// Fatal ends an example with an error, and gives back the tokens of its logins.
+func Fatal(err error) {
+	native.LogOut()
+	log.Fatal(err)
 }
 
 // Load reads objects of one device.

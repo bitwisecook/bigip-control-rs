@@ -155,6 +155,8 @@ The source sets what the model can prove:
 | A text file | Nothing, unless the caller uses `whole` to state that the text is the full configuration. Text that the parser did not fully understand never counts. |
 | A live device | Only the kinds that were read, and only if the caller uses `whole` to state that the account sees every partition |
 
+Text can define one object more than once. BIG-IP merges the definitions in load order, and the reader does the same where a test on a device gave the rule: a later value wins, a field that it leaves out stays, the members of a pool and the `vlans` of a virtual server are joined, and the place of an iRule in `rules` is its priority. In every other case the object is ambiguous: its presence is unknown, and a plan cannot change it.
+
 **Only the catalogue decides which fields are links.** The model does not guess from the name of a field, because each wrong guess looks like a broken configuration. A name without a target is often not an error. It can be a built-in object, or an address that BIG-IP creates.
 
 **No single source shows every link.** A REST read shows only the kinds that it asks for. Configuration text shows the pool that an LTM policy selects, but the catalogue does not describe that field as a link. Thus the model finds the pool only as a name in text. Combine the sources, and take the link rules from the catalogue.
@@ -171,6 +173,7 @@ An empty list does not prove that the object is not in use. `used_by` also tells
 - **Read two times.** The loader compares the generation numbers of the two readings. If a number changed, it reads again. If the configuration continues to change, the load fails.
 - **Add the defaults.** REST always gives the load balancing mode of a pool and the ratio of a member. Text gives them only if they are not the default. The catalogue must hold each default, because the two sources do not agree without it.
 - **Remove the escapes from REST text.** REST returns a quotation mark, a question mark or a backslash with a backslash before it, as tmsh prints it. Add the escapes when you write. BIG-IP accepts a description with plain quotation marks, and then removes the marks without a message.
+- **Keep the backslashes of a monitor.** The text that a monitor sends and expects (`send`, `recv`, `recv-disable`) is stored as it was sent, so `\r` and `\\r` are different values. Give a quotation mark in it as `\"`. The value in the SDK is the stored text, and no carrier changes it.
 
 ## Changes to objects
 

@@ -3,15 +3,20 @@
 
 //! Declarative Onboarding over the authority's REST session.
 
+use std::collections::BTreeSet;
+
 use bigip_call::{Call, Class, Delivery, Native, Problem, secret::SecretToken};
+use bigip_driver_rest::routes::encode_object_name;
 use bigip_object::{Input, ObjectRef, Value};
 use bigip_planner::{Change, Edit, baseline::onboarding as plan};
 use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
+use sha2::{Digest as _, Sha256};
 
 use super::rest::RestCodec;
 use crate::baseline::onboarding::{
-    Entry, Extension, Footprint, History, OnboardingSource, Preview, Task, TaskId, TaskState,
+    Entry, Extension, Footprint, History, InspectionFailure, OnboardingSource, Preview, Task,
+    TaskId, TaskState,
 };
 
 use crate::port::{
@@ -25,6 +30,8 @@ const DEPLOY: &str = "/mgmt/shared/declarative-onboarding";
 const INFO: &str = "/mgmt/shared/declarative-onboarding/info";
 const LATEST: &str = "/mgmt/shared/declarative-onboarding?statusCodes=experimental";
 const INSPECT: &str = "/mgmt/shared/declarative-onboarding/inspect";
+const CONFIG: &str = "/mgmt/shared/declarative-onboarding/config";
+const PROVISION: &str = "/mgmt/tm/sys/provision";
 const TASK: &str = "/mgmt/shared/declarative-onboarding/task";
 
 impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
@@ -43,22 +50,37 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
     }
 
     fn preview(&self, call: &Call, desired: &Json) -> Result<Preview, Problem> {
-        let requested = footprint(desired).ok_or_else(|| {
+        let mut requested = named_footprint(desired).ok_or_else(|| {
             Problem::new(
                 Class::Invalid,
                 "bigip.preview.path",
                 "expected a local DO Device declaration with a schema version and an optional Common tenant",
             )
         })?;
-        let previous = match self.onboarding_get(call, LATEST) {
-            Ok(reply) => history(&reply),
+        let mut previous = match self.onboarding_get(call, LATEST) {
+            Ok(reply) => named_history(&reply),
             // An older or uninitialised service may not expose a last task.
             // Absence of the endpoint proves nothing about prior ownership.
             Err(problem) if problem.native.status == Some(404) => History::Unknown,
             Err(problem) => return Err(problem),
         };
-        let observed = self.inspect_onboarding(call)?;
-        Ok(Preview::new(requested, previous, observed))
+        let mut observed = self.inspect_onboarding(call)?;
+        let original = self.original_configuration(call, observed.as_ref().ok())?;
+        let unknown_variables = self.unknown_variables(call, &requested)?;
+        let old = match &mut previous {
+            History::Applied(old) => Some(old),
+            History::Empty | History::Unknown => None,
+        };
+        plan::hide_communities(
+            [&mut requested]
+                .into_iter()
+                .chain(old)
+                .chain(observed.as_mut().ok()),
+        );
+        Ok(Preview {
+            unknown_variables,
+            ..Preview::new(requested, previous, observed, &original)
+        })
     }
 
     fn task(&self, call: &Call, id: &TaskId) -> Result<Task, Problem> {
@@ -66,14 +88,14 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
         let reply = self
             .driver
             .get_accepting(call, &path, |reply| {
-                // DO can report a failed task with HTTP 500. Only a named
-                // task with a matching terminal result distinguishes it
-                // from an ordinary server error.
-                reply.status == 500
+                // DO reports a failed task with the HTTP status of its result.
+                // Only a named task with a matching terminal result
+                // distinguishes it from an ordinary error.
+                reply.status >= 400
                     && serde_json::from_slice::<Json>(&reply.body)
                         .ok()
                         .and_then(|body| matching_task(&body, id).map(result))
-                        == Some((TaskState::Failed, Some(500)))
+                        == Some((TaskState::Failed, Some(reply.status)))
             })
             .map_err(safe_error)?;
         let reply = matching_task(&reply, id)
@@ -83,6 +105,10 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
             id: id.clone(),
             state,
             result_code,
+            rolled_back: rolled_back(reply),
+            message_id: Native::message_id_in(
+                &json!([reply["result"], reply["errors"]]).to_string(),
+            ),
         })
     }
 }
@@ -92,25 +118,110 @@ impl<E: HttpExchange> RestCodec<E> {
         self.driver.get(call, path).map_err(safe_error)
     }
 
-    fn inspect_onboarding(&self, call: &Call) -> Result<Footprint, Problem> {
+    /// Inspects the device through DO. DO refuses to inspect some valid
+    /// configurations, with HTTP 200 and the refusal in the body. The caller
+    /// hides the communities before the result leaves this module.
+    fn inspect_onboarding(
+        &self,
+        call: &Call,
+    ) -> Result<Result<Footprint, InspectionFailure>, Problem> {
         let reply = self.onboarding_get(call, INSPECT)?;
+        if let Some(failure) = refused_inspection(&reply) {
+            return Ok(Err(failure));
+        }
         singleton(&reply)
             .filter(|reply| {
                 result(reply).0 == TaskState::Succeeded && reply["declaration"]["class"] == "DO"
             })
-            .and_then(|reply| footprint(&reply["declaration"]["declaration"]))
+            .and_then(|reply| named_footprint(&reply["declaration"]["declaration"]))
+            .map(Ok)
             .ok_or_else(|| bad_reply("DO inspection did not return a local Device declaration"))
     }
 
-    pub(super) fn onboarding_read(
+    /// The database variables of a document that the device does not have.
+    fn unknown_variables(
         &self,
         call: &Call,
-        key: &ObjectRef,
-        batch: &mut crate::Batch,
-    ) -> Result<(), Problem> {
-        if *key != plan::key() {
-            return Err(invalid_document("DO uses one local device key"));
+        requested: &Footprint,
+    ) -> Result<BTreeSet<String>, Problem> {
+        let mut unknown = BTreeSet::new();
+        for name in plan::variables(requested) {
+            let path = format!("/mgmt/tm/sys/db/{}", encode_object_name(name));
+            match self.onboarding_get(call, &path) {
+                Ok(_) => {}
+                Err(problem) if problem.native.status == Some(404) => {
+                    unknown.insert(name.to_owned());
+                }
+                Err(problem) => return Err(problem),
+            }
         }
+        Ok(unknown)
+    }
+
+    /// Refuses a reviewed scope with a variable that the device does not have.
+    fn check_variables(&self, call: &Call, scope: &Json) -> Result<(), Problem> {
+        let unknown = self.unknown_variables(call, &plan::requested(scope))?;
+        if unknown.is_empty() {
+            return Ok(());
+        }
+        let names = unknown.into_iter().collect::<Vec<_>>().join(", ");
+        Err(invalid_document(&format!(
+            "the device has no database variable {names}, and DO would try the document again for hours"
+        )))
+    }
+
+    /// The configuration that DO recorded, with the same objects of the device
+    /// now. The device is read without DO, which refuses to inspect some
+    /// valid configurations.
+    fn original_configuration(
+        &self,
+        call: &Call,
+        observed: Option<&Footprint>,
+    ) -> Result<plan::Original, Problem> {
+        let mut recorded = None;
+        let record = match self.onboarding_get(call, CONFIG) {
+            Ok(reply) if reply.as_array().is_some_and(Vec::is_empty) => plan::Record::Absent,
+            Ok(reply) => match singleton(&reply).and_then(recorded_inventory) {
+                Some((inventory, communities)) => {
+                    recorded = Some(communities);
+                    plan::Record::Known(inventory)
+                }
+                None => plan::Record::Unknown,
+            },
+            Err(problem) if problem.native.status == Some(404) => plan::Record::Unknown,
+            Err(problem) => return Err(problem),
+        };
+        let mut current = plan::Inventory::default();
+        for (class, path) in plan::COMPARED {
+            let names = items(&self.onboarding_get(call, path)?)?
+                .iter()
+                .filter(|item| item["partition"] == "Common" && item.get("subPath").is_none())
+                .map(|item| item["name"].as_str().map(str::to_owned))
+                .collect::<Option<_>>()
+                .ok_or_else(|| bad_reply("a network object has no name"))?;
+            current.objects.insert(class.into(), names);
+        }
+        current.modules = items(&self.onboarding_get(call, PROVISION)?)?
+            .iter()
+            .map(|item| {
+                Some((
+                    item["name"].as_str()?.into(),
+                    item["level"].as_str()?.into(),
+                ))
+            })
+            .collect::<Option<_>>()
+            .ok_or_else(|| bad_reply("a module has no name or level"))?;
+        let communities = observed
+            .map(|observed| plan::Communities::new(&communities(observed), recorded.as_ref()));
+        Ok(plan::Original {
+            record,
+            current,
+            communities,
+        })
+    }
+
+    /// The task history, and what DO and the device have now.
+    fn onboarding_state(&self, call: &Call) -> Result<Json, Problem> {
         let device = self.driver.appliance_identity(call).map_err(safe_error)?;
         let extension = self.extension(call)?;
         let latest = match self.onboarding_get(call, LATEST) {
@@ -118,10 +229,19 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) if problem.native.status == Some(404) => Json::Null,
             Err(problem) => return Err(problem),
         };
+        let marker = || {
+            let id = singleton(&latest).and_then(task_id)?;
+            Some(Json::String(id.as_str().to_owned()))
+        };
+        let failed = singleton(&latest).filter(|task| result(task).0 == TaskState::Failed);
         let prior = match history(&latest) {
-            History::Applied(scope) => singleton(&latest)
-                .and_then(task_id)
-                .map(|id| (Json::String(id.as_str().to_owned()), scope)),
+            History::Applied(scope) => marker().map(|id| (id, scope)),
+            // The failed document gives the classes that it possibly changed.
+            // The state of the device comes from the reads below.
+            _ if failed.is_some() => marker().map(|id| {
+                let scope = failed.and_then(|task| footprint(&task["declaration"]));
+                (id, scope.unwrap_or_default())
+            }),
             History::Empty | History::Unknown
                 if latest.is_null() || latest.as_array().is_some_and(Vec::is_empty) =>
             {
@@ -136,22 +256,51 @@ impl<E: HttpExchange> RestCodec<E> {
             Problem::new(
                 Class::Stale,
                 "bigip.preview.incomplete-baseline",
-                "DO has no attributable previous success or explicit empty task list",
+                if singleton(&latest).is_some_and(|task| result(task).0 == TaskState::Running) {
+                    "a DO task is still running; try again when it ends"
+                } else {
+                    "DO has no attributable previous result or explicit empty task list"
+                },
             )
         })?;
-        let observed = self.inspect_onboarding(call)?;
+        let mut observed = self.inspect_onboarding(call)?;
+        let original = self.original_configuration(call, observed.as_ref().ok())?;
+        plan::hide_communities(observed.as_mut().ok());
         self.driver
             .verify_appliance(call, &device, DEPLOY)
             .map_err(safe_error)?;
-        let state = json!({
+        let mut state = json!({
             "device": device,
             "version": extension.version,
             "schema_minimum": extension.schema_minimum,
             "schema_current": extension.schema_current,
             "previous_task": marker,
             "previous": scope_json(&prior),
-            "observed": scope_json(&observed),
+            "observed": observed.as_ref().ok().map(scope_json),
+            plan::ORIGINAL: original,
         });
+        if let Err(failure) = observed {
+            state[plan::INSPECTION] = json!(failure);
+        }
+        if let Some(task) = failed {
+            state[plan::FAILED] = json!({
+                "code": result(task).1,
+                "rolled_back": rolled_back(task),
+            });
+        }
+        Ok(state)
+    }
+
+    pub(super) fn onboarding_read(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        batch: &mut crate::Batch,
+    ) -> Result<(), Problem> {
+        if *key != plan::key() {
+            return Err(invalid_document("DO uses one local device key"));
+        }
+        let state = self.onboarding_state(call)?;
         let mut input = Input::new(plan::KIND, "/declarative-onboarding");
         input
             .words
@@ -210,23 +359,22 @@ impl<E: HttpExchange> RestCodec<E> {
         let Some(device) = read_appliance_identity(&state["device"]) else {
             return not_sent(invalid_document("DO has no verified appliance identity"));
         };
-        let schema = version_tuple(&scope["schema"]);
-        if !matches!((version_tuple(&state["schema_minimum"]), schema, version_tuple(&state["schema_current"])),
-            (Some(minimum), Some(schema), Some(current)) if minimum <= schema && schema <= current)
-        {
-            return not_sent(invalid_document(
-                "the installed DO extension does not support the reviewed schema version",
-            ));
+        if let Err(cause) = check_schema(&state, &scope) {
+            return not_sent(cause);
         }
-
+        if let Err(cause) = self.check_variables(call, &scope) {
+            return not_sent(cause);
+        }
         let mut receipt = Receipt::Onboarding {
             task: None,
             device: Some(device.clone()),
+            before: Some(device_digest(&state)),
             sent: true,
         };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
             return not_sent(cause);
         }
+        let mut changed = None;
         let posted = self
             .driver
             .post_secret_document(call, DEPLOY, token, |document| {
@@ -235,6 +383,8 @@ impl<E: HttpExchange> RestCodec<E> {
                         "the protected DO document differs from the reviewed scope",
                     ));
                 }
+                super::exact::onboarding(document)
+                    .inspect_err(|problem| changed = Some(problem.clone()))?;
                 self.driver
                     .verify_appliance(call, &device, DEPLOY)
                     .map_err(|error| error.delivered(Delivery::NotSent))
@@ -242,7 +392,7 @@ impl<E: HttpExchange> RestCodec<E> {
         let reply = match posted {
             Ok(reply) => reply,
             Err(error) if error.delivery == Delivery::NotSent => {
-                return not_sent(safe_error(error));
+                return not_sent(changed.unwrap_or_else(|| safe_error(error)));
             }
             Err(error) => return in_doubt(Some(receipt), safe_error(error)),
         };
@@ -259,12 +409,40 @@ impl<E: HttpExchange> RestCodec<E> {
         receipt = Receipt::Onboarding {
             task: Some(task),
             device: Some(device),
+            before: Some(device_digest(&state)),
             sent: true,
         };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
             return in_doubt(None, cause);
         }
         self.onboarding_resolve(call, unit, attempt, Some(&receipt))
+    }
+
+    /// Whether DO rolled a failed task back, and the device is as it was before.
+    fn unchanged(&self, call: &Call, task: &Task, before: Option<&str>) -> Result<(), Problem> {
+        let Some(before) = before.filter(|_| task.rolled_back) else {
+            return Err(uncertain(
+                "the DO task failed and may have changed the device",
+            ));
+        };
+        if device_digest(&self.onboarding_state(call)?) == before {
+            return Ok(());
+        }
+        Err(uncertain(
+            "the DO task failed and DO rolled it back, but the device is not as it was before",
+        ))
+    }
+
+    /// The task of a later deployment that succeeded. DO then set each class
+    /// from the later document or from its record, so nothing of a failed task
+    /// is open.
+    fn superseded(&self, call: &Call, failed: &TaskId) -> Option<String> {
+        let latest = self.onboarding_get(call, LATEST).ok()?;
+        let History::Applied(_) = history(&latest) else {
+            return None;
+        };
+        let id = singleton(&latest).and_then(task_id)?;
+        (!id.as_str().eq_ignore_ascii_case(failed.as_str())).then(|| id.as_str().to_owned())
     }
 
     pub(super) fn onboarding_resolve(
@@ -274,10 +452,10 @@ impl<E: HttpExchange> RestCodec<E> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
-        let uncertain = |message| Problem::new(Class::Unavailable, "bigip.commit.unknown", message);
         let Some(Receipt::Onboarding {
             task: Some(id),
             device: Some(device),
+            before,
             sent: true,
         }) = receipt
         else {
@@ -289,7 +467,13 @@ impl<E: HttpExchange> RestCodec<E> {
         if let Err(cause) = self.driver.verify_appliance(call, device, DEPLOY) {
             return in_doubt(receipt.cloned(), safe_error(cause));
         }
-        let task = match self.task(call, id) {
+        let task = crate::task::wait(
+            call,
+            crate::task::LIMIT,
+            |task: &Task| task.state == TaskState::Running,
+            || self.task(call, id),
+        );
+        let task = match task {
             Ok(task) => task,
             Err(cause) => return in_doubt(receipt.cloned(), cause),
         };
@@ -299,10 +483,16 @@ impl<E: HttpExchange> RestCodec<E> {
                 if let Err(cause) = self.driver.verify_appliance(call, device, DEPLOY) {
                     return in_doubt(receipt.cloned(), safe_error(cause));
                 }
-                return in_doubt(
-                    receipt.cloned(),
-                    uncertain("the DO task failed and may have changed the device"),
-                );
+                return match self.unchanged(call, &task, before.as_deref()) {
+                    Ok(()) => Outcome::Refused {
+                        step: None,
+                        problem: refusal(&task),
+                    },
+                    Err(cause) => match self.superseded(call, id) {
+                        Some(winner) => Outcome::LostRace { winner },
+                        None => in_doubt(receipt.cloned(), cause),
+                    },
+                };
             }
             TaskState::Running | TaskState::Unknown => {
                 return in_doubt(
@@ -311,10 +501,11 @@ impl<E: HttpExchange> RestCodec<E> {
                 );
             }
         }
-        let observed = match self.inspect_onboarding(call) {
+        let mut observed = match self.inspect_onboarding(call) {
             Ok(observed) => observed,
             Err(cause) => return in_doubt(receipt.cloned(), cause),
         };
+        plan::hide_communities(observed.as_mut().ok());
         if let Err(cause) = self.driver.verify_appliance(call, device, DEPLOY) {
             return in_doubt(receipt.cloned(), safe_error(cause));
         }
@@ -324,6 +515,9 @@ impl<E: HttpExchange> RestCodec<E> {
                 invalid_document("the journal has no reviewed DO scope"),
             );
         };
+        // The journal of an older version has the names.
+        let mut reviewed = plan::requested(&scope);
+        plan::hide_communities([&mut reviewed]);
         let audit = crate::audit::Audit {
             key: unit.key.clone(),
             attempt: attempt.into(),
@@ -334,8 +528,11 @@ impl<E: HttpExchange> RestCodec<E> {
             fields: vec![crate::audit::FieldAudit {
                 path: "scope".into(),
                 baseline: "unknown".into(),
-                after: scope["entries"].to_string(),
-                current: scope_json(&observed).to_string(),
+                after: scope_json(&reviewed).to_string(),
+                current: observed.as_ref().map_or_else(
+                    |failure| format!("unknown: {failure}"),
+                    |observed| scope_json(observed).to_string(),
+                ),
                 standing: crate::audit::Standing::Other,
             }],
         };
@@ -371,6 +568,42 @@ fn safe_error(error: Problem) -> Problem {
         ..Native::default()
     });
     problem.source("codec:onboarding")
+}
+
+fn uncertain(message: &str) -> Problem {
+    Problem::new(Class::Unavailable, "bigip.commit.unknown", message)
+}
+
+/// The refusal of DO, without its text, which can hold values of the document.
+fn refusal(task: &Task) -> Problem {
+    let id = task.message_id.as_deref();
+    let id = id.map_or_else(String::new, |id| format!(" (BIG-IP message {id})"));
+    let mut problem = Problem::new(
+        Class::Refused,
+        "bigip.commit.failed",
+        format!(
+            "DO refused the document{id} and rolled it back, which can interrupt traffic; the task of DO gives the reason"
+        ),
+    )
+    .delivered(Delivery::Answered)
+    .source("codec:onboarding");
+    problem.retry = bigip_call::Advice::Never;
+    problem.native.status = task.result_code;
+    problem.native.message_id.clone_from(&task.message_id);
+    problem
+}
+
+/// The digest of what DO and the device have, without the history of tasks.
+fn device_digest(state: &Json) -> String {
+    let parts = [
+        "device",
+        "version",
+        "observed",
+        plan::INSPECTION,
+        plan::ORIGINAL,
+    ];
+    let parts: Vec<&Json> = parts.iter().map(|part| &state[part]).collect();
+    hex::encode(Sha256::digest(json!(parts).to_string()))
 }
 
 fn in_doubt(receipt: Option<Receipt>, cause: Problem) -> Outcome {
@@ -411,6 +644,21 @@ fn version_tuple(value: &Json) -> Option<(u32, u32, u32)> {
         parts.next()?.parse().ok()?,
         parts.next()?.parse().ok()?,
     ))
+}
+
+fn check_schema(state: &Json, scope: &Json) -> Result<(), Problem> {
+    match (
+        version_tuple(&state["schema_minimum"]),
+        version_tuple(&scope["schema"]),
+        version_tuple(&state["schema_current"]),
+    ) {
+        (Some(minimum), Some(schema), Some(current)) if (minimum..=current).contains(&schema) => {
+            Ok(())
+        }
+        _ => Err(invalid_document(
+            "the installed DO extension does not support the reviewed schema version",
+        )),
+    }
 }
 
 fn scope_json(scope: &Footprint) -> Json {
@@ -528,7 +776,7 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Option<Unit>, Problem> {
         operations: change.operations.clone(),
     };
     let (scope, _) = deployment(&unit)?;
-    let classes: std::collections::BTreeSet<_> = [&scope["entries"], &state["previous"]]
+    let classes: BTreeSet<_> = [&scope["entries"], &state["previous"]]
         .into_iter()
         .filter_map(Json::as_array)
         .flatten()
@@ -562,7 +810,9 @@ fn result(reply: &Json) -> (TaskState, Option<u16>) {
         .as_u64()
         .and_then(|code| code.try_into().ok());
     let state = match (status, code) {
-        (Some("RUNNING"), Some(202)) => TaskState::Running,
+        // DO has more words than RUNNING, such as for a rollback. Code 202
+        // is for each task that did not end.
+        (Some(status), Some(202)) if status != "OK" => TaskState::Running,
         (Some("OK"), Some(200)) => TaskState::Succeeded,
         (Some("ERROR" | "FAILED"), Some(400..=599)) => TaskState::Failed,
         _ => TaskState::Unknown,
@@ -570,7 +820,66 @@ fn result(reply: &Json) -> (TaskState, Option<u16>) {
     (state, code)
 }
 
+/// Whether a failed task says that DO put the configuration back. DO has other
+/// text for a rollback that failed.
+fn rolled_back(task: &Json) -> bool {
+    result(task).0 == TaskState::Failed
+        && task["result"]["message"]
+            .as_str()
+            .is_some_and(|message| message.trim_end().ends_with("rolled back"))
+}
+
+/// The refusal of DO to inspect the device. A refusal of the account or a busy
+/// service says nothing about the configuration.
+fn refused_inspection(reply: &Json) -> Option<InspectionFailure> {
+    let reply = singleton(reply)?;
+    let (TaskState::Failed, Some(code)) = result(reply) else {
+        return None;
+    };
+    if matches!(code, 401 | 403 | 404 | 429 | 503) {
+        return None;
+    }
+    let mut reasons: Vec<_> = [&reply["result"]["errors"], &reply["errors"]]
+        .into_iter()
+        .filter_map(Json::as_array)
+        .flatten()
+        .filter_map(schema_reason)
+        .collect();
+    reasons.sort_unstable();
+    reasons.dedup();
+    Some(InspectionFailure { code, reasons })
+}
+
+/// The property and the rule of one schema error. The path of the error also
+/// has names of objects, and these are left out.
+fn schema_reason(error: &Json) -> Option<String> {
+    let rule = error["message"].as_str().filter(|_| {
+        // `if` only repeats that a rule below it failed.
+        error["keyword"].is_string() && error["keyword"] != "if"
+    })?;
+    let path = error["dataPath"].as_str()?;
+    let property = match path.rsplit_once("']") {
+        Some((_, property)) => property.strip_prefix('.')?,
+        None => {
+            path.strip_prefix(".declaration.Common.")?
+                .split_once('.')?
+                .1
+        }
+    };
+    let plain = |c: char| c.is_ascii_alphanumeric() || "._[]".contains(c);
+    (!property.is_empty() && property.chars().all(plain)).then(|| format!("{property} {rule}"))
+}
+
 fn history(reply: &Json) -> History {
+    let mut history = named_history(reply);
+    if let History::Applied(scope) = &mut history {
+        plan::hide_communities([scope]);
+    }
+    history
+}
+
+/// As [`history`], with the names of the communities, which are secrets.
+fn named_history(reply: &Json) -> History {
     if reply.as_array().is_some_and(Vec::is_empty) {
         return History::Empty;
     }
@@ -584,11 +893,18 @@ fn history(reply: &Json) -> History {
                 .and_then(|controls| controls.get("dryRun"))
                 .is_none_or(|dry_run| dry_run == false)
         })
-        .and_then(footprint)
+        .and_then(named_footprint)
         .map_or(History::Unknown, History::Applied)
 }
 
 fn footprint(declaration: &Json) -> Option<Footprint> {
+    let mut footprint = named_footprint(declaration)?;
+    plan::hide_communities([&mut footprint]);
+    Some(footprint)
+}
+
+/// As [`footprint`], with the names of the communities, which are secrets.
+fn named_footprint(declaration: &Json) -> Option<Footprint> {
     let device = declaration.as_object()?;
     if declaration["class"] != "Device"
         || version(&declaration["schemaVersion"]).is_none()
@@ -621,6 +937,56 @@ fn footprint(declaration: &Json) -> Option<Footprint> {
         }
     }
     Some(footprint)
+}
+
+/// The items of a native collection. An empty collection has none.
+fn items(reply: &Json) -> Result<&[Json], Problem> {
+    match reply.get("items") {
+        Some(items) => items.as_array().map(Vec::as_slice),
+        None => reply["kind"].is_string().then_some(&[][..]),
+    }
+    .ok_or_else(|| bad_reply("the device returned no collection"))
+}
+
+/// The names of the communities.
+fn communities(footprint: &Footprint) -> BTreeSet<String> {
+    let name = |entry: &Entry| match entry {
+        Entry::Object { name, class } if class == plan::COMMUNITIES => Some(in_common(name)),
+        _ => None,
+    };
+    footprint.keys().filter_map(name).collect()
+}
+
+fn in_common(name: &str) -> String {
+    name.strip_prefix("/Common/").unwrap_or(name).to_owned()
+}
+
+/// The names and the modules of a configuration that DO recorded, and apart
+/// from them the names of the communities, which are secrets. A class without
+/// an object is empty or absent.
+fn recorded_inventory(reply: &Json) -> Option<(plan::Inventory, BTreeSet<String>)> {
+    let common = reply["Common"].as_object()?;
+    let mut inventory = plan::Inventory::default();
+    let compared = plan::COMPARED.map(|(class, _)| (class, class));
+    let compared = compared
+        .into_iter()
+        .chain([(plan::COMMUNITIES, plan::COMMUNITIES)]);
+    for (class, recorded) in compared.chain(plan::UNTESTED) {
+        let names = match common.get(recorded) {
+            None => continue,
+            Some(Json::Array(none)) if none.is_empty() => continue,
+            Some(objects) => objects.as_object()?.keys(),
+        };
+        let names = names.map(|name| in_common(name)).collect();
+        inventory.objects.insert(class.into(), names);
+    }
+    // Without its modules, the record is not one that this code knows.
+    let modules = common.get("Provision")?.as_object()?.iter();
+    inventory.modules = modules
+        .map(|(module, level)| Some((module.clone(), level.as_str()?.into())))
+        .collect::<Option<_>>()?;
+    let communities = inventory.objects.remove(plan::COMMUNITIES);
+    Some((inventory, communities.unwrap_or_default()))
 }
 
 fn bad_reply(message: &str) -> Problem {

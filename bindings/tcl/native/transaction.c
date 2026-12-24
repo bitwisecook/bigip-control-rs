@@ -17,8 +17,7 @@ preview_out(State *state, const bigip_preview *preview)
     for (size_t i = 0; i < count; ++i) {
         const bigip_change *change = bigip_preview_change_at(preview, i);
         Tcl_Obj *item = Tcl_NewDictObj();
-        Tcl_Obj *key[] = {new_text(state, change->kind), new_text(state, change->name)};
-        put(item, "key", Tcl_NewListObj(2, key));
+        put(item, "key", key_out(state, change->key));
         Tcl_Obj *path = Tcl_NewListObj(0, NULL);
         for (size_t j = 0; j < change->path_count; ++j) {
             Tcl_ListObjAppendElement(NULL, path, new_text(state, change->path[j]));
@@ -64,6 +63,18 @@ preview_out(State *state, const bigip_preview *preview)
         Tcl_ListObjAppendElement(NULL, in_place, item);
     }
     put(value, "in_place", in_place);
+    /* What the plan cannot check: its code, target and reason. */
+    Tcl_Obj *warnings = Tcl_NewListObj(0, NULL);
+    count = bigip_preview_warning_count(preview);
+    for (size_t i = 0; i < count; ++i) {
+        const bigip_error *warning = bigip_preview_warning_at(preview, i);
+        Tcl_Obj *item = Tcl_NewDictObj();
+        put(item, "code", new_text(state, bigip_error_code(warning)));
+        put(item, "target", new_text(state, bigip_error_target(warning)));
+        put(item, "reason", new_text(state, bigip_error_message(warning)));
+        Tcl_ListObjAppendElement(NULL, warnings, item);
+    }
+    put(value, "warnings", warnings);
     /* The ordered groups, each with its driver and its keys: none when one driver carries the
      * whole change as one switch. */
     Tcl_Obj *groups = Tcl_NewListObj(0, NULL);

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { Statistics } from "./adaptor/device.mjs";
-import type { Key } from "./adaptor/key.mjs";
+import type { Key, KeyRecord } from "./adaptor/key.mjs";
 import type { View } from "./adaptor/view.mjs";
 
 export { planRelease } from "./application/index.mjs";
@@ -13,7 +13,7 @@ export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/index.mjs";
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/index.mjs";
 export { SecretError, SecretMap, SecretToken } from "./secret/index.mjs";
 export type { Statistics, StatisticObject, StatisticSample, StatisticValue } from "./adaptor/device.mjs";
-export type { Key } from "./adaptor/key.mjs";
+export type { Key, KeyRecord } from "./adaptor/key.mjs";
 export type { Field, ObservedObject, Value, View } from "./adaptor/view.mjs";
 
 /** Management drivers that the browser package has. */
@@ -30,7 +30,9 @@ export const driverCapabilities: {
 export function useModule(invoke: (request: string) => string): void;
 
 /** The key of a `NativeKey`, for a loaded view. */
-export function objectKey(key: { readonly kind: string; readonly name?: string | null }): Key;
+export function objectKey(
+  key: { readonly kind: string; readonly name?: string | null; readonly parent?: KeyRecord | null },
+): Key;
 
 /** Copies a `NativeView` into a view that never changes. The view stays usable after `free()` of the native view. */
 export function loadedView(view: { document(): string }): View;

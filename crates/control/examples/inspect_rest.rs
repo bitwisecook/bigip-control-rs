@@ -4,6 +4,7 @@ use std::{
     env,
     error::Error,
     io::{self, Write},
+    path::PathBuf,
 };
 
 use bigip_control::{
@@ -13,7 +14,7 @@ use bigip_control::{
         routes::{InspectMethod, RouteCatalogue},
     },
     http::StatusCode,
-    transport::https::{Https, Options},
+    transport::https::{CaCertificates, Https, Options},
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -52,10 +53,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     } else {
         format!("{host}:{port}")
     };
+    // The certificate authority of your company or lab, if it is not a public one.
+    let ca_file = env::var_os("BIGIP_CA_FILE").map(PathBuf::from);
     let https = Https::new(
         &authority,
         &Options {
             verify_tls,
+            ca: CaCertificates::from_options(ca_file.as_deref(), None)?,
             ..Options::default()
         },
     )?;

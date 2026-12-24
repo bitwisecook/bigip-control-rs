@@ -25,7 +25,8 @@
 # attempt, the winner, the operation, the device, the source, the step that the device refused,
 # retry_after in seconds, the HTTP status, and errno, the POSIX name of the class, such as
 # ECONNREFUSED. An error in doubt and a partial error have no errno. cause is the fields and the
-# message of the error of the layer below.
+# message of the error of the layer below. outcomes of a partial error is a list with the name and
+# the error of each item, in the form of a cause. The error is empty if the item succeeded.
 #
 # A wait takes -timeout ms, and 0 has no limit. The limit ends the wait, never the run: the error
 # then has the code bigip.wait.timeout, the type CANCELLED, and the run in its fields. interp

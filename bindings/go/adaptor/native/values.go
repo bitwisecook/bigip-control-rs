@@ -136,10 +136,27 @@ func (value Value) Equal(other Value) bool {
 }
 
 // Key is the key of an object: its catalogue kind, such as ltm/pool, and its
-// full name. Get one from [Device.Key], which checks the kind.
+// full name. Get one from [Device.Key], which checks the kind. [Key.Part]
+// gives the key of a part. Compare keys with ==: two keys of parts are equal
+// only if the same object has them.
 type Key struct {
 	Kind string
 	Name string
+
+	// owner is the Key of the object that has a part, or nil.
+	owner any
+}
+
+// Part returns the key of a part of the object, such as a member of a pool:
+// ltm/pool/members and /Common/web1:80. [Transaction.Add] and
+// [Transaction.Delete] take it.
+func (key Key) Part(kind, name string) Key { return Key{Kind: kind, Name: name, owner: key} }
+
+// Parent returns the key of the object that has a part. It is false for a key
+// of no part.
+func (key Key) Parent() (Key, bool) {
+	owner, ok := key.owner.(Key)
+	return owner, ok
 }
 
 // String returns the kind and the name.
@@ -455,8 +472,8 @@ type Change struct {
 }
 
 // Preview is the changes, the units, the blockers, the steps without an
-// inverse and the owners that change in place of a transaction. It never
-// changes.
+// inverse, the owners that change in place and the warnings of a transaction.
+// It never changes.
 type Preview struct {
 	digest       string
 	ready        bool
@@ -465,6 +482,7 @@ type Preview struct {
 	blockers     []error
 	irreversible []error
 	inPlace      []error
+	warnings     []error
 	groups       []Group
 }
 
@@ -503,6 +521,11 @@ func (preview *Preview) Irreversible() []error { return slices.Clone(preview.irr
 // the code bigip.activation.in-place, the owner as the target and the effect
 // as the message.
 func (preview *Preview) InPlace() []error { return slices.Clone(preview.inPlace) }
+
+// Warnings returns what the plan cannot check and the program should, each with
+// the object as the target and the advice as the message. A warning blocks
+// nothing.
+func (preview *Preview) Warnings() []error { return slices.Clone(preview.warnings) }
 
 // Groups returns the ordered groups of a plan for a device with more than one
 // driver. It is empty when one driver carries the whole change as one switch. A commit

@@ -146,6 +146,10 @@ impl Source for OpenedArchive {
 }
 
 /// Managed projections from one opened archive, with the original archive digest.
+///
+/// It reads the archive one time, and answers each [`observe`](Self::observe)
+/// from its view. The revision is the digest of the archive. An archive proves
+/// nothing about a live device.
 #[derive(Debug)]
 pub struct ManagedArchive {
     view: View,
@@ -208,10 +212,10 @@ impl ManagedArchive {
     }
 }
 
-fn read_set(set: &ConfigSet, plan: &ReadPlan) -> Batch {
+fn read_set(set: &ConfigSet, asked: &ReadPlan) -> Batch {
     // The text holds every object of the configuration, so a read of kinds
     // gives all of them, and the links between them.
-    let mut plan = plan.clone();
+    let mut plan = asked.clone();
     if !plan.kinds.is_empty() {
         plan.kinds = crate::schema()
             .kinds()
@@ -240,9 +244,17 @@ fn read_set(set: &ConfigSet, plan: &ReadPlan) -> Batch {
     #[cfg(feature = "certificates")]
     let certificates = bigip_driver_archive::certificates::files(set);
     for native in &mut batch.inputs {
+        if set.format != Format::Qkview {
+            crate::codec::listener::fill_saved(&mut native.input);
+        }
         not_given(&mut native.input, set.format);
         #[cfg(feature = "certificates")]
         certificate::fill(&mut native.input, &certificates);
+    }
+    for kind in &asked.kinds {
+        if let Some(problem) = crate::codec::not_in_text(kind) {
+            batch.joined.unread.kinds.insert(kind.clone(), problem);
+        }
     }
     batch.reach = match set.format {
         _ if plan.kinds.is_empty() => Reach::Kinds,

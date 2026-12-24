@@ -18,6 +18,7 @@ that you use.
 
 | Rust name | Role | Available through other bindings |
 | --- | --- | --- |
+| [allocation](../crates/execution/src/allocation.rs) | Reservations of an external allocator, such as an address, with a commit and a release | Rust and Python. |
 | [application](../crates/orchestrator/src/application.rs) | Blue/green and canary stages, and the state of a rollout | All bindings can plan stages. |
 | [driver::archive](../crates/drivers/archive/src/lib.rs) | Read-only SCF, UCS and QKView | All bindings give observations from an archive. |
 | [baseline](../crates/control/src/lib.rs) | Device readiness, onboarding, package inventory and baseline plans | Rust, C, Go and Python expose checked operations. Ansible and Terraform expose onboarding entry points. |
@@ -28,9 +29,11 @@ that you use.
 | [files](../crates/adaptor/src/files.rs) | Catalogue file areas and typed artefact operations | Native Rust devices expose the file transfer facet. |
 | [application::declared](../crates/application/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
 | [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. |
-| [Estate transaction](../crates/control/src/blocking/estate.rs) | Durable stage prepare, decision, switch and recovery | Rust and the [C ABI](c/docs/index.md#coordinate-an-estate-stage) expose stage transactions with optional DNS traffic paths. |
+| [Estate transaction](../crates/control/src/blocking/estate.rs) | Durable stage prepare, decision, switch and recovery | Rust and the [C ABI](c/docs/index.md#coordinate-an-estate-stage) expose stage transactions with optional DNS traffic paths. Python has them too, and Go runs the stage of a native workload. In these four, a person can end a stage that no recovery can finish. The other bindings run no stage. |
 | [journal](../crates/journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
 | [estate::lifecycle](../crates/planner/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. |
+| [logout](../crates/drivers/rest/src/logout.rs) | A wait at the end of a program, until each closed REST session gave its login token back | Python does it at exit. Go has `native.LogOut`, and C has `bigip_logout_wait` and `bigip_logout_all`. In the other native bindings, the close of a connection gives the token back. |
+| [managed](../crates/control/src/lib.rs) | Reads of the managed fields of one object, with a revision | Only in Rust. |
 | [model](../crates/control/src/model/mod.rs) | Typed keys and fields for BIG-IP objects | Native bindings use these types to read views and stage edits. |
 | [LTM endpoint projection](../crates/adaptor/src/projection.rs) | Resolves pool member destinations from their address or linked node and their port | Shared by protocol views and drafts and the Rust object example. |
 | [projection](../crates/adaptor/src/projection.rs) | Observations that do not depend on a driver, monitor policies and connection reads | All bindings can parse a monitor policy. All native bindings give observations, and you select the driver. |
@@ -43,6 +46,7 @@ that you use.
 | [driver::rest::routes](../crates/drivers/rest/src/routes.rs) | v21 endpoint catalogue, route binding and inspection | All native bindings can inspect the routes in the catalogue with GET, HEAD and OPTIONS. |
 | [secret](../crates/secrets/src/lib.rs) | Tokens, resolvers and agent maps | All native bindings have the same resolvers in their own language, and a driver and an adaptor that use them. A browser has the tokens and the map. |
 | [stats](../crates/adaptor/src/stats.rs) | Statistics joined to objects in a configuration view, with diagnostics for rows that could not be joined or decoded | Rust, C, C++, Go, Java, Node.js JavaScript and TypeScript, Kotlin, Python, Ruby, Swift and Tcl expose the device statistics facet. WebAssembly joins saved tmstat segments to an offline view. |
+| [status](../crates/adaptor/src/status.rs) | The state that a device gives for each object of a workload | Rust, C, Go and Python. |
 | [transport::ssh](../crates/transports/ssh/src/lib.rs) | SSH and SFTP carrier | All native bindings can select the SSH carrier for reads. |
 | [tls](../crates/adaptor/src/tls.rs) | Findings on certificates, SSL profiles and ciphers, from the view of a device or an archive | Only in Rust. |
 | [transport](../crates/transports/core/src/lib.rs) | HTTPS transport, credentials and delivery status | The REST connection options of each native binding select the HTTPS transport. Each native binding also accepts a REST driver that you write. |

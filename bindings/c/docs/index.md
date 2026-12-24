@@ -54,6 +54,14 @@ header in the folder [bigip](../bigip): `model.h`, `secret.h`, `transport.h`,
 one layer header if your program uses only that layer. The examples and the
 tests are in folders with the same names as the layers.
 
+## Check the version of the library
+
+The headers and the library must come from the same release. Call
+`bigip_abi_check(BIGIP_ABI_VERSION, &error)` first. If the library is older or
+newer, the call fails with the code `bigip.abi.version`. C++, Go and Swift do
+this check before the first connection. The other bindings do it when they load
+their native module.
+
 ## Open an adaptor and change a pool
 
 [`control.h`](../bigip/control.h) is the front door. Make a connection to each
@@ -100,6 +108,14 @@ bigip_call_free(call);
   `bigip_connection_ssh` ask the function of `bigip_providers_set_credentials`
   at each login, with the authority and the account. More than one
   `bigip_drivers_add` for one authority gives the drivers in that order.
+- The certificate of a device must come from a public certificate authority.
+  The `ca_file` or `ca_pem` of `bigip_tls_options` gives your own authorities,
+  such as that of your company, as a PEM file or PEM text. Then only those are
+  trusted. The first call fails with the code `bigip.transport.certificate` if
+  the certificate is not from them, or does not have the name or the address
+  that you connect to in its subject alternative name. The certificate that a
+  new BIG-IP makes for itself normally does not have it, so give the device its
+  own certificate first.
 
 The [test](../tests/adaptor/adaptor_test.c) uses each function with the fixture
 device.
@@ -124,6 +140,12 @@ Call `bigip_device_license_status` through a protected live REST or tmsh
 carrier to read the licensed version, platform, end date and service-check
 date reported by the running device. Missing fields are JSON null. Free the
 result with `bigip_text_free`.
+
+Call `bigip_device_workload_status` with a native workload document and its
+placement to read the state of each object and entry that the workload writes.
+The JSON gives `available`, `offline`, `absent` or `unknown`, next to the words
+of the device. `no_status` tells why a state is unknown. The read changes no
+run. Free the result with `bigip_text_free`.
 
 Call `bigip_device_network_settings` with `dns` or `ntp` to read the device's
 management lists. `bigip_device_network_baseline` drafts their replacement from
@@ -175,6 +197,14 @@ coordinator, reopen the adaptor with the same journal and call
 `bigip_estate_recover`. Use `bigip_estate_status` to inspect the decision,
 epoch and phase of each participant. Commit results name the participant
 runs in switch order. Free the JSON outputs with `bigip_text_free`.
+
+A revert stops when another writer changed the device after the switch. The
+stage then stays `decided` and keeps its devices reserved. Call
+`bigip_estate_recover` once more, read each device and decide which value is
+right. Then `bigip_estate_close` ends the stage as `partial`, with the name of
+the person and the reason. It changes no value on a device. The status gives
+the person, the reason and the time in `closed`. The call fails with
+`bigip.lock.held` while a run or a push of the stage has no known result.
 
 ## Adopt objects for an owner
 
@@ -233,6 +263,8 @@ bigip_ltm_pool_members_set_ratio(bigip_ltm_pool_edit_members(edit, "/Common/web1
 bigip_ltm_pool_clear_description(edit, &error);
 ```
 
+- `bigip_key_part` gives the key of a part, such as a member of a pool, for
+  `bigip_transaction_add` and `bigip_transaction_delete`.
 - `bigip_<kind>_of` refuses an observation of another kind, and
   `bigip_<kind>_edit_of` a key of another kind.
 - A getter returns `BIGIP_GOT_VALUE`, `BIGIP_GOT_EMPTY` for a field that is not

@@ -11,6 +11,7 @@ Every verb for one device is on the device, and ``device.transaction()`` is the 
 
 import json
 
+from bigip_control import _abi as _abi
 from bigip_control.secret import _encode
 from bigip_control._native import (
     Endpoint,
@@ -18,6 +19,7 @@ from bigip_control._native import (
 )
 from bigip_control._native import (
     Adaptor,
+    Allocations,
     ArchiveDriver,
     AsyncAdaptor,
     AsyncDevice,
@@ -27,12 +29,15 @@ from bigip_control._native import (
     AsyncTransaction,
     BaselineReadiness,
     LicenseStatus,
+    ObjectStatus,
     Claim,
     CommitOutcome,
     Cohort,
     Connection,
     Device,
     Estate,
+    EstateDefinition,
+    EstateSnapshot,
     EstateStatus,
     EstateTransaction,
     FieldState,
@@ -60,6 +65,7 @@ from bigip_control._native import (
     TmuiDriver,
     TrafficPlan,
     View,
+    names_for_placement,
     pool,
 )
 from bigip_control.errors import (
@@ -88,6 +94,7 @@ def invoke(operation: str, input_data: object) -> dict[str, object]:
 
 __all__ = [
     "Adaptor",
+    "Allocations",
     "ArchiveDriver",
     "AsyncAdaptor",
     "AsyncDevice",
@@ -97,6 +104,7 @@ __all__ = [
     "AsyncTransaction",
     "BaselineReadiness",
     "LicenseStatus",
+    "ObjectStatus",
     "Claim",
     "CommitOutcome",
     "Cohort",
@@ -105,6 +113,8 @@ __all__ = [
     "ConflictError",
     "Device",
     "Estate",
+    "EstateDefinition",
+    "EstateSnapshot",
     "EstateStatus",
     "EstateTransaction",
     "FieldState",
@@ -141,6 +151,7 @@ __all__ = [
     "UnavailableError",
     "UnsupportedError",
     "View",
+    "names_for_placement",
     "pool",
     "Endpoint",
     "invoke",

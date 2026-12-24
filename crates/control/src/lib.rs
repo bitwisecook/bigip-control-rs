@@ -52,15 +52,24 @@ pub mod baseline {
     /// Declarative Onboarding evidence for the device baseline.
     pub mod onboarding {
         pub use bigip_adaptor::baseline::onboarding::{
-            Entry, Extension, Footprint, History, Preview, Task, TaskId, TaskState,
+            Entry, Extension, Footprint, History, InspectionFailure, Preview, SideEffect, Task,
+            TaskId, TaskState,
         };
     }
-    pub use bigip_adaptor::baseline::{first_contact, ha, license, services};
+    pub use bigip_adaptor::baseline::{file_objects, first_contact, ha, license, services};
     pub use bigip_planner::baseline::ProvisionLevel;
-    pub use bigip_planner::baseline::{device_groups, failover, network, network_objects, trust};
+    pub use bigip_planner::baseline::{
+        counters, device_groups, failover, network, network_objects, trust,
+    };
     pub use bigip_planner::baseline::{software, software_boot};
 }
 pub use bigip_call::clock;
+pub use bigip_driver_rest::logout;
+/// Allocations from an allocator outside the journal, such as an IPAM.
+pub mod allocation {
+    #[doc(inline)]
+    pub use bigip_execution::allocation::*;
+}
 /// The password of an account at each login: the function of the program, and
 /// the slot of each connection that holds it.
 pub mod credential {
@@ -68,7 +77,8 @@ pub mod credential {
     pub use bigip_call::credential::{CredentialProvider, CredentialSlot, Password};
 }
 pub use adaptor::{
-    Adaptor, Device, Estate, EstateTransaction, Prepared, PreparedEstate, Run, Transaction,
+    Adaptor, Allocations, Device, Estate, EstateTransaction, Prepared, PreparedEstate, Run,
+    Transaction,
 };
 pub use bigip_call::{
     Advice, Call, Class, Delivery, DeviceIdentity, Error, InDoubt, Problem, Report, Result,
@@ -83,8 +93,8 @@ pub use bigip_planner::{
     Activation, Change, Desired, Edit, FieldPath, Operation, Proposed, Requirement,
 };
 pub use blocking::{
-    Adoption, Cohort, EstateGuarantee, EstateState, EstateStatus, Phase, ReleasePolicy, Rule,
-    ServingPath, Stage, TrafficPlan,
+    Adoption, Closure, Cohort, EstateGuarantee, EstateState, EstateStatus, Phase, ReleasePolicy,
+    Rule, ServingPath, Stage, TrafficPlan,
 };
 
 /// The key of a pool, such as `/Payments/checkout`.
@@ -189,8 +199,50 @@ pub use bigip_adaptor::files;
 /// Observations projected from native BIG-IP values.
 #[doc(inline)]
 pub use bigip_adaptor::projection;
+/// Reads of the managed fields of one object, each with a revision.
+///
+/// `ManagedReads` reads over REST, `managed_read` over tmsh, and
+/// `ManagedArchive` from an archive. Each gives a [`projection::Projected`].
+/// The projection has a few fields of rules, virtual servers, pools,
+/// monitors and DNS pools and names. For all fields of a kind, use
+/// [`Device::load`].
+///
+/// ```
+/// use bigip_control::managed::managed_read;
+/// use bigip_control::projection::Projected;
+/// use bigip_control::transport::{TmshReadCarrier, TmshReply};
+/// use bigip_control::{Call, ObjectId, Problem};
+///
+/// struct Recorded;
+///
+/// impl TmshReadCarrier for Recorded {
+///     fn read_tmsh(&self, _: &Call, _: &str, _: &str) -> Result<TmshReply, Problem> {
+///         Ok(TmshReply {
+///             stdout: "ltm monitor http /Common/probe {\n    interval 5\n}\n".into(),
+///             stderr: String::new(),
+///             exit: Some(0),
+///         })
+///     }
+/// }
+///
+/// let probe = ObjectId::new("east-a", "ltm/monitor/http", "/Common/probe");
+/// let fields = serde_json::json!({"interval": null});
+/// let read = managed_read(&Call::new(), &Recorded, &probe, &fields)?;
+/// let Projected::Present { value, .. } = read else {
+///     panic!("the monitor is there");
+/// };
+/// assert_eq!(value["interval"], 5);
+/// # Ok::<(), Problem>(())
+/// ```
+pub mod managed {
+    pub use bigip_adaptor::codec::archive::{ArchiveCodec, ManagedArchive};
+    pub use bigip_adaptor::codec::rest::ManagedReads;
+    pub use bigip_adaptor::codec::tmsh::managed_read;
+}
 /// Statistics facets, typed samples and catalogue identities.
 pub use bigip_adaptor::stats;
+/// The state that a device reports for each object of a workload.
+pub use bigip_adaptor::status;
 pub use bigip_adaptor::tls;
 #[cfg(not(target_family = "wasm"))]
 pub use http;
@@ -202,7 +254,8 @@ pub mod journal {
     /// [`Providers::store`](crate::blocking::Providers::store).
     #[doc(inline)]
     pub use bigip_execution::{
-        AttemptRecord, Claim, FileStore, Gate, MemoryStore, PARALLEL, RunRecord, RunState, Store,
+        AttemptRecord, Claim, FileStore, Gate, LastWriter, MemoryStore, PARALLEL, RunRecord,
+        RunState, Store, Unproven,
     };
     #[doc(inline)]
     pub use bigip_journal::*;
@@ -215,9 +268,13 @@ pub mod application {
     /// Native workload documents and their checked device placement.
     pub mod native {
         pub use crate::workload_content::Artefacts;
-        pub use crate::workload_placement::{PlacementAuthorities, compile_for_placement};
+        pub use crate::workload_placement::{
+            PlacementAuthorities, compile_for_placement, names_for_placement,
+        };
         pub use bigip_application::native::{
-            Bridge, Document, Origin, Pack, Packs, Placement, Resource, Workload, authority_order,
+            Bridge, Document, NameBinding, NameFacts, NameMatch, NameRequest, NameSource, Names,
+            NamingPolicy, Origin, Pack, Packs, Placement, ProposedName, Resource, Workload,
+            authority_order,
         };
 
         /// Compiles a native workload for one device using the built-in catalogue.
@@ -254,9 +311,11 @@ pub mod application {
         pub use bigip_application::declared::*;
     }
 
+    pub use crate::blocking::{TrafficControl, TrafficScopes};
     pub use bigip_application::{iapps, iapps_lx};
     pub use bigip_orchestrator::application::{
-        Error, GateDecision, Ingress, Progress, Release, Rollout, Stage, Strategy,
+        Error, GateDecision, Ingress, Progress, Release, ReleaseStrategy, ReleaseView, Rollout,
+        Scope, Share, Stage, StageIntent, Strategy, TrafficStage,
     };
 }
 #[doc(inline)]

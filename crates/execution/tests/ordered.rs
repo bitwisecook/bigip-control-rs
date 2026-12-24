@@ -22,7 +22,7 @@ use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Problem};
 use bigip_execution::{Executor, MemoryStore, RunState};
 use bigip_object::{Kind, ObjectRef, Observation, Value};
-use bigip_planner::{Activation, Edit, FieldPath};
+use bigip_planner::{Edit, FieldPath};
 use bigip_transport_fixture::Device;
 
 const POOL: &str = "/P/checkout";
@@ -62,10 +62,10 @@ impl Transactions for NoPools {
         &self,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        activations: &BTreeMap<ObjectRef, Activation>,
+        choices: &bigip_adaptor::cycle::Choices,
     ) -> Result<Vec<Unit>, Problem> {
         self.units(change)?;
-        self.0.arrange(baselines, change, activations)
+        self.0.arrange(baselines, change, choices)
     }
 
     fn owns(&self, unit: &Unit) -> bool {
@@ -312,7 +312,11 @@ fn a_refused_switch_preserves_the_prior_group_and_does_not_replay_either_write()
     let tmsh_writes: Vec<_> = log
         .iter()
         .enumerate()
-        .filter(|(_, (method, command))| method == "TMSH" && command.contains("modify ltm pool"))
+        .filter(|(_, (method, command))| {
+            method == "TMSH"
+                && command.contains("modify ltm pool")
+                && command.contains("submit cli transaction")
+        })
         .map(|(index, _)| index)
         .collect();
     let rest_writes: Vec<_> = log
@@ -379,4 +383,49 @@ fn a_change_that_one_driver_carries_has_no_groups() {
             .iter()
             .all(|u| u.route != "route:tmsh-transaction:1")
     );
+}
+
+/// tmsh takes no iRule in a transaction, so a change with one runs in steps.
+#[test]
+fn a_rule_over_tmsh_is_a_group_of_its_own() {
+    const CODE: &str = "when HTTP_REQUEST {\n  set a 1\n}";
+    let device = device();
+    let codec = Arc::new(TmshCodec::new(device.clone()));
+    let writes = Writes {
+        transactions: codec.clone(),
+        source: codec.clone(),
+    };
+    let appliance = Appliance::new("east-a", Bound::Codec(codec), Some(writes));
+    let call = Call::new();
+    let rule = ObjectRef::new("ltm/rule", "/P/redirect");
+    let edits = [
+        Edit::Add {
+            key: rule.clone(),
+            fields: [("code".into(), CODE.into())].into(),
+        },
+        edits()[0].clone(),
+    ];
+    let view = appliance.load(&call, &[pool(POOL), rule.clone()]).unwrap();
+    let preview = appliance.preview(&view, &edits);
+    let groups: Vec<_> = preview
+        .groups
+        .iter()
+        .map(|group| (group.driver.as_str(), group.keys.clone()))
+        .collect();
+    assert_eq!(
+        groups,
+        [("tmsh", vec![rule.clone()]), ("tmsh", vec![pool(POOL)])]
+    );
+    let refused = preview.admit_ordered(false).unwrap_err();
+    assert!(refused.message.contains("/P/redirect"), "{refused}");
+
+    let store = MemoryStore::default();
+    let executor = Executor::new(&store, &appliance);
+    let run = executor.admit("rule", &preview, &edits).unwrap();
+    let record = executor.drive(&call, &run).unwrap();
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    assert_eq!((record.done, record.switch), (1, Some(1)));
+    let state = device.state();
+    assert_eq!(state.gtm["ltm/rule"]["/P/redirect"]["apiAnonymous"], CODE);
+    assert_eq!(state.pools[POOL].members[WEB1].ratio, 7);
 }

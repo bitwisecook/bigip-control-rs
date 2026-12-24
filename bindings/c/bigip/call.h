@@ -44,6 +44,20 @@ typedef struct bigip_drivers bigip_drivers;
 /** Providers of an adaptor: the journal, the resolver of secrets and the credentials function. */
 typedef struct bigip_providers bigip_providers;
 
+/**
+ * Version of the ABI of these headers and of the native module of each binding. A release raises it
+ * by one if any function, struct, constant or rule of ownership is not the same as in the release
+ * before it. A new function counts, because an older library does not have it.
+ */
+#define BIGIP_ABI_VERSION 1
+/** Version of the ABI of the linked library. */
+uint32_t bigip_abi_version(void);
+/**
+ * Call it first, with BIGIP_ABI_VERSION. It fails with the code `bigip.abi.version` if the library is
+ * not from the release of the headers. Then call no other function than those of bigip_error.
+ */
+bigip_result bigip_abi_check(uint32_t version, bigip_error **error);
+
 /** Frees a message from an `error` output. NULL is safe. */
 void bigip_parse_error_free(char *error);
 

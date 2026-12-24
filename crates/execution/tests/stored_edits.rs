@@ -33,6 +33,15 @@ fn each_edit_comes_back_from_its_stored_form() {
             key: pool.clone(),
             fields: BTreeMap::new(),
         },
+        Edit::RequireLink {
+            key: ObjectRef::new("ltm/virtual", "/P/v"),
+            field: "policies".into(),
+            name: "/P/lp".into(),
+        },
+        Edit::Ensure {
+            key: ObjectRef::new("gtm/server", "/P/edge").part("gtm/server/virtual-servers", "/P/a"),
+            fields: BTreeMap::from([("destination".into(), "192.0.2.1:443".into())]),
+        },
         Edit::Delete { key: pool.clone() },
         Edit::Converge {
             key: pool,
@@ -44,8 +53,12 @@ fn each_edit_comes_back_from_its_stored_form() {
             mode: Activation::InPlace,
         },
         Edit::Activation {
-            key: waf,
+            key: waf.clone(),
             mode: Activation::Copy,
+        },
+        Edit::SwitchBack {
+            copy: ObjectRef::new("asm/policy", "/P/copy"),
+            key: waf,
         },
     ];
     for edit in edits {

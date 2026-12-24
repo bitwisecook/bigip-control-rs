@@ -54,6 +54,8 @@ pub enum Cut {
     Connection,
     /// The channel closes without an exit status.
     Channel,
+    /// As `Channel`, and also for the probe of the login shell.
+    Probe,
 }
 
 /// Starts a server that cuts each request except the probe of the login
@@ -117,6 +119,16 @@ fn start(case: Arc<Case>, login: Login, log: Log, cut: Option<Cut>) -> (SshConne
         port,
     };
     (connection, KnownHosts(path))
+}
+
+/// What tmsh writes for the lines of a transaction.
+fn taken(input: &str) -> String {
+    let lines = input.lines();
+    let lines = lines.skip_while(|line| *line != "create cli transaction");
+    let lines = lines
+        .skip(1)
+        .filter(|line| !line.starts_with("submit cli transaction"));
+    "Command added to the current transaction\n".repeat(lines.count())
 }
 
 struct Server {
@@ -190,9 +202,12 @@ impl Connection {
         command: Option<&str>,
         session: &mut Session,
     ) -> Result<(), russh::Error> {
-        match self.cut.filter(|_| command != Some("true")) {
+        match self
+            .cut
+            .filter(|cut| *cut == Cut::Probe || command != Some("true"))
+        {
             Some(Cut::Connection) => return Err(russh::Error::Disconnect),
-            Some(Cut::Channel) => return session.close(channel),
+            Some(Cut::Channel | Cut::Probe) => return session.close(channel),
             None => {}
         }
         let (status, output, errors) = self.run(command);
@@ -292,7 +307,16 @@ impl server::Handler for Connection {
         match self.waiting.remove(&channel) {
             Some((command, input)) => {
                 let input = String::from_utf8(input).unwrap();
-                self.log.lock().unwrap().push((command.clone(), input));
+                self.log
+                    .lock()
+                    .unwrap()
+                    .push((command.clone(), input.clone()));
+                let taken = taken(&input);
+                session.data(channel, taken.into_bytes())?;
+                if input.contains("create cli") && !input.contains("submit cli") {
+                    session.exit_status_request(channel, 0)?;
+                    return session.close(channel);
+                }
                 self.answer(channel, command.as_deref(), session)
             }
             None => Ok(()),

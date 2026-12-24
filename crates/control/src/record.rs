@@ -54,7 +54,7 @@ fn problem_json(kind: &str, problem: &Problem, retryable: bool) -> Json {
         "kind": kind,
         "class": problem.class.as_str(),
         "code": problem.code,
-        "message": problem.message,
+        "message": problem.explained(),
         "retry": advice(problem.retry),
         "delivery": problem.delivery.as_str(),
         "retryable": retryable,
@@ -174,6 +174,11 @@ fn problem_of(value: &Json) -> Problem {
         device: text(&value["device"]["authority"]),
         source: text(&value["source"]),
     });
+    // The record has the text of the device in its message too.
+    let shown = format!(": {}", problem.device_text());
+    if let Some(start) = problem.message.strip_suffix(&shown).map(str::len) {
+        problem.message.truncate(start);
+    }
     if value["cause"].is_object() {
         problem.cause = Some(Box::new(problem_of(&value["cause"])));
     }

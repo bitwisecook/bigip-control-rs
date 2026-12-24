@@ -10,7 +10,7 @@ mod ssh;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::{Appliance, Bound, Writes};
@@ -33,7 +33,8 @@ struct Silent {
 
 impl TmshCarrier for Silent {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-        if request.input.is_none() {
+        let submits = |input: &String| input.contains("submit cli transaction");
+        if !request.input.as_ref().is_some_and(submits) {
             return self.device.run(call, request);
         }
         if self.applies {
@@ -134,7 +135,8 @@ impl Kind {
 
 /// Cuts one change. After a closed channel, the reads end without an exit
 /// status too, so only the recovery from the journal can settle the run.
-fn cut(login: Login, point: Point, close: Close, kind: Kind) {
+/// Gives the number of logins of the first commit.
+fn cut(login: Login, point: Point, close: Close, kind: Kind) -> usize {
     let case = format!("{login:?} {point:?} {close:?} {kind:?}");
     let cut_reads = close == Close::Channel;
     let device = Device::with_pool("/P/checkout", &[]);
@@ -167,25 +169,28 @@ fn cut(login: Login, point: Point, close: Close, kind: Kind) {
     let journal = std::env::temp_dir().join(format!(
         "bigip-execution-cut-{}-{}",
         std::process::id(),
-        ssh.port
+        ssh.authority().replace(':', "-")
     ));
     let settled = if point.applies() {
         RunState::Committed
     } else {
         RunState::InDoubt
     };
-    let run = {
+    let logins = || control.logins.load(Ordering::SeqCst);
+    let (run, used) = {
         let store = FileStore::open(&journal).unwrap();
         let executor = Executor::new(&store, &appliance);
         let run = executor.admit("req-1", &preview, &edits).unwrap();
+        let before = logins();
         let first = executor.drive(&call, &run).unwrap();
+        let used = logins() - before;
         let expected = if cut_reads {
             RunState::InDoubt
         } else {
             settled
         };
         assert_eq!(first.state, expected, "{case}: {first:#?}");
-        run
+        (run, used)
     };
     control.cut_reads.store(false, Ordering::SeqCst);
     let store = FileStore::open(&journal).unwrap();
@@ -199,6 +204,7 @@ fn cut(login: Login, point: Point, close: Close, kind: Kind) {
     let expected = if point.applies() { after } else { before };
     assert_eq!(shown, expected, "{case}");
     std::fs::remove_dir_all(journal).unwrap();
+    used
 }
 
 fn cut_each(login: Login, close: Close) {
@@ -233,4 +239,31 @@ fn a_closed_channel_with_a_bash_login_settles_by_the_fence() {
 #[test]
 fn a_closed_channel_with_a_tmsh_login_settles_by_the_fence() {
     cut_each(Login::Tmsh, Close::Channel);
+}
+
+/// Each tmsh command had a login of its own, and one commit had 24 (LAB-86).
+#[test]
+fn a_commit_logs_in_for_its_change_and_for_its_readback() {
+    for login in [Login::Bash, Login::Tmsh] {
+        for kind in [Kind::Create, Kind::Change, Kind::Delete] {
+            let logins = cut(login, Point::Never, Close::Connection, kind);
+            assert!(logins <= 2, "{login:?} {kind:?}: {logins}");
+        }
+    }
+}
+
+#[test]
+fn a_silent_peer_ends_the_exchange_before_its_limit() {
+    std::thread::scope(|scope| {
+        for login in [Login::Bash, Login::Tmsh] {
+            for point in [Point::AfterRequest, Point::AfterEffect] {
+                scope.spawn(move || {
+                    let start = Instant::now();
+                    cut(login, point, Close::Silence, Kind::Change);
+                    let limit = bigip_transport_ssh::DEFAULT_TIMEOUT;
+                    assert!(start.elapsed() < limit, "{login:?} {point:?}");
+                });
+            }
+        }
+    });
 }

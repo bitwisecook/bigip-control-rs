@@ -38,14 +38,12 @@ type registration struct {
 // function that settled. A test reads it.
 var settlements atomic.Uint64
 
-// liveCall is the request and the answer of the library during one call of an
-// exchange. They are valid only while live is true.
+// liveCall is the request of the library during one call of an exchange. It is
+// valid only while live is true.
 type liveCall struct {
-	lock     sync.Mutex
-	live     bool
-	answered bool
-	message  unsafe.Pointer
-	answer   unsafe.Pointer
+	lock    sync.Mutex
+	live    bool
+	message unsafe.Pointer
 }
 
 // calls holds the live call of each request that an exchange has now, so
@@ -122,7 +120,7 @@ func bigipGoHandleRelease(held C.uintptr_t) { cgo.Handle(held).Delete() }
 //export bigipGoExchangeSend
 func bigipGoExchangeSend(held C.uintptr_t, message *C.bigip_rest_message, answer *C.bigip_rest_answer) C.bool {
 	registered := cgo.Handle(held).Value().(*registration)
-	call := &liveCall{live: true, message: unsafe.Pointer(message), answer: unsafe.Pointer(answer)}
+	call := &liveCall{live: true, message: unsafe.Pointer(message)}
 	body := bytesOf(message.body)
 	// The body can hold the value of a secret.
 	defer clear(body)
@@ -146,12 +144,6 @@ func bigipGoExchangeSend(held C.uintptr_t, message *C.bigip_rest_message, answer
 	})
 	if !ok || err != nil || response == nil {
 		return false
-	}
-	call.lock.Lock()
-	answered := call.answered
-	call.lock.Unlock()
-	if answered {
-		return true
 	}
 	return C.bool(answerWith(answer, response))
 }

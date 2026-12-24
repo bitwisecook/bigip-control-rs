@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
@@ -208,7 +210,7 @@ fn draft_unit(fixture: &Arc<Fixture>, object: &NetworkObject) -> Unit {
     let mut tx = device(fixture).ensure_network_object(object, None).unwrap();
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     preview.units_for_execution()[0].clone()
 }
 
@@ -216,7 +218,7 @@ fn native(fixture: &Arc<Fixture>, object: &NetworkObject) -> String {
     let mut tx = device(fixture).ensure_network_object(object, None).unwrap();
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     preview.units[0].native.clone()
 }
 
@@ -239,7 +241,7 @@ fn the_preview_shows_one_command_and_its_effect_and_stays_refused() {
     assert_eq!(tx.preview().requirements.len(), 1);
     tx.load(&call).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     assert_eq!(preview.units[0].native, CREATE_VLAN);
     assert_eq!(
         preview.units[0].writes,
@@ -353,6 +355,21 @@ fn unusable_evidence_and_replacements_block_the_preview() {
         )
         .code,
         incomplete
+    );
+    // A change of the interfaces would lose the mode, and another change does not.
+    let mode = vlan_text(200).replacen("tag-mode none", "tag-mode double", 1);
+    let problem = blocked(&at(READ_VLAN, &mode), &vlan());
+    assert_eq!(problem.code, incomplete);
+    assert!(problem.message.contains("tag-mode"), "{problem:?}");
+    let mtu = NetworkObject::Vlan {
+        name: "/Common/client".into(),
+        tag: None,
+        interfaces: None,
+        mtu: Some(1400),
+    };
+    assert_eq!(
+        native(&at(READ_VLAN, &mode), &mtu),
+        "modify /net vlan /Common/client mtu 1400"
     );
     let moved = self_text("none").replace("192.0.2.10", "192.0.2.11");
     let problem = blocked(&at(READ_SELF, &moved), &self_ip(AllowService::None));
@@ -589,6 +606,7 @@ fn a_receipt_without_its_appliance_stays_in_doubt() {
         Receipt::DeviceStep {
             device: None,
             acknowledged: true,
+            witness: None,
         },
         Receipt::Single {
             step: 1,
@@ -682,5 +700,69 @@ fn an_absence_needs_a_folder_that_the_account_can_read() {
     for folder in [None, Some(""), Some("sys folder Other {\n}\n")] {
         let problem = read(folder).unwrap_err();
         assert_eq!(problem.code, "bigip.preview.incomplete-baseline");
+    }
+}
+
+/// The three types in one partition.
+fn objects_in(partition: &str) -> [NetworkObject; 3] {
+    let name = |name: &str| format!("/{partition}/{name}");
+    let mut all = [vlan(), self_ip(AllowService::None), route("192.0.2.1")];
+    for object in &mut all {
+        match object {
+            NetworkObject::Vlan { name: path, .. } => *path = name("client"),
+            NetworkObject::SelfIp { name: path, .. } => *path = name("client-self"),
+            NetworkObject::Route { name: path, .. } => *path = name("default"),
+        }
+    }
+    all
+}
+
+/// The operation of a step has the type before the name of the object, such as
+/// `/self/Common/client-self`.
+#[test]
+fn a_role_applies_to_the_partition_of_the_object_and_not_to_its_type() {
+    use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
+    use bigip_planner::baseline::step::DeviceStep as _;
+
+    let unit = |object: &NetworkObject| {
+        let mut unit = draft_unit(
+            &Fixture::new(READ_VLAN, None, "", Reply::Acknowledge),
+            &vlan(),
+        );
+        unit.key = object.key();
+        unit.operations[0].target = object.key();
+        unit
+    };
+    let check = |role: &str, scope: &str, object: &NetworkObject| {
+        let account = AccountRef {
+            name: "operator".into(),
+            authority: "edge".into(),
+        };
+        let roles = BTreeMap::from([(Partition::named(scope), role.into())]);
+        let access = Access::new(account, LoginShell::Tmsh, roles);
+        access.grants.check_unit(&unit(object))
+    };
+    for partition in ["Common", "tenant-a"] {
+        for object in &objects_in(partition) {
+            assert_eq!(unit(object).partition(), partition);
+            assert_eq!(check("admin", "all-partitions", object), Ok(()));
+            assert_eq!(check("resource-admin", "all-partitions", object), Ok(()));
+            assert_eq!(check("admin", partition, object), Ok(()));
+            let other = check("admin", "tenant-b", object).unwrap_err();
+            assert_eq!(other.class, Class::Denied);
+            assert!(
+                other.message.contains(&format!("partition {partition}")),
+                "{}",
+                other.message
+            );
+            let manager = check("manager", partition, object).unwrap_err();
+            assert_eq!(manager.code, "bigip.access.not-in-role");
+            assert!(manager.message.contains(partition), "{}", manager.message);
+
+            let unknown = check("web-application-security-editor", "all-partitions", object);
+            let unknown = unknown.unwrap_err();
+            assert_eq!(unknown.code, "bigip.access.not-in-role");
+            assert!(unknown.message.contains("web-application-security-editor"));
+        }
     }
 }

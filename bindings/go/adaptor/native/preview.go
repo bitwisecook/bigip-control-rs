@@ -30,7 +30,7 @@ func preview(made *C.bigip_preview) *Preview {
 			}
 		}
 		copied.changes = append(copied.changes, Change{
-			Key:            Key{Kind: goText(change.kind), Name: goText(change.name)},
+			Key:            goKey(change.key),
 			Path:           path,
 			Classification: goText(change.classification),
 			Before:         value(&change.before),
@@ -47,11 +47,14 @@ func preview(made *C.bigip_preview) *Preview {
 	for index := range C.bigip_preview_in_place_count(made) {
 		copied.inPlace = append(copied.inPlace, lent(C.bigip_preview_in_place_at(made, index)))
 	}
+	for index := range C.bigip_preview_warning_count(made) {
+		copied.warnings = append(copied.warnings, lent(C.bigip_preview_warning_at(made, index)))
+	}
 	for index := range C.bigip_preview_group_count(made) {
 		group := Group{Driver: goText(C.bigip_preview_group_driver(made, index))}
 		for at := range C.bigip_preview_group_key_count(made, index) {
 			key := C.bigip_preview_group_key_at(made, index, at)
-			group.Keys = append(group.Keys, Key{Kind: goText(C.bigip_key_kind(key)), Name: goText(C.bigip_key_name(key))})
+			group.Keys = append(group.Keys, goKey(key))
 		}
 		copied.groups = append(copied.groups, group)
 	}

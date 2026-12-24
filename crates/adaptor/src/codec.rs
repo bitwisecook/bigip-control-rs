@@ -5,22 +5,33 @@
 pub mod archive;
 pub mod asm;
 pub mod declared;
+pub(crate) mod dns;
+mod exact;
 pub(crate) mod extensions;
+pub mod firewall;
 pub(crate) mod iapps;
 pub(crate) mod iapps_lx;
+pub(crate) mod listener;
+pub(crate) mod node;
 pub(crate) mod onboarding;
 pub mod rest;
+pub(crate) mod script;
+pub(crate) mod ssl;
 pub mod tmsh;
 pub mod tmui;
 pub mod zonerunner;
 
-use bigip_object::{Field, Form, Input, Kind};
+use std::borrow::Cow;
+use std::collections::BTreeSet;
+use std::sync::OnceLock;
+
+use bigip_object::catalogue::Part;
+use bigip_object::{Field, Form, Input, Kind, Value};
 
 /// The kinds whose objects are in no partition. A bare name of one, such as
 /// `1.1`, is its full name. LAB-55 and LAB-59 show each one except the
-/// signature sets. `sys/provision` is also bare on a device, but its key here
-/// is `/MODULE`, which a journal keeps.
-const NO_FOLDER: [&str; 11] = [
+/// signature sets.
+const NO_FOLDER: [&str; 12] = [
     "asm/signature-sets",
     "auth/partition",
     "auth/user",
@@ -29,10 +40,97 @@ const NO_FOLDER: [&str; 11] = [
     "sys/db",
     "sys/disk/logical-disk",
     "sys/management-ip",
+    bigip_planner::baseline::PROVISION,
     "sys/service",
     "sys/software/image",
     "sys/software/volume",
 ];
+
+/// True for a kind that only a service of the REST interface has.
+pub(crate) fn is_service_kind(kind: &bigip_object::Kind) -> bool {
+    [
+        declared::KIND,
+        bigip_planner::iapps_lx::KIND,
+        bigip_planner::baseline::extensions::KIND,
+        bigip_planner::baseline::onboarding::KIND,
+    ]
+    .contains(&kind.path().as_str())
+}
+
+/// The problem of a kind that no configuration text has, so a text without
+/// it proves nothing. `None` for a kind that a text can have.
+pub(crate) fn not_in_text(kind: &bigip_object::Kind) -> Option<bigip_call::Problem> {
+    let steps = [
+        bigip_planner::baseline::network::KIND,
+        bigip_planner::baseline::software::KIND,
+        bigip_planner::baseline::software_boot::KIND,
+    ];
+    let path = kind.path();
+    if zonerunner::is_zonerunner(kind) {
+        return Some(zonerunner::unreached(kind));
+    }
+    let source = if is_service_kind(kind) {
+        "REST"
+    } else if bigip_planner::baseline::step::is_step(kind) || steps.contains(&path.as_str()) {
+        "tmsh"
+    } else {
+        return None;
+    };
+    Some(bigip_call::Problem::new(
+        bigip_call::Class::Unsupported,
+        "bigip.connection.carrier",
+        format!("only a {source} driver of the device gives {path}"),
+    ))
+}
+
+/// The partition whose rights decide if the account sees the object. `None`
+/// for a name in no partition, and for `/Common`, which each role reads.
+pub(crate) fn hidden_by(key: &bigip_object::ObjectRef) -> Option<&str> {
+    let (partition, _) = in_folder(key)?.strip_prefix('/')?.split_once('/')?;
+    (partition != "Common").then_some(partition)
+}
+
+/// Each folder in the partition that holds the object, the nearest first. The
+/// folder of an engine's own instance is not evidence of another owner.
+pub(crate) fn folders_of(key: &bigip_object::ObjectRef) -> impl Iterator<Item = &str> {
+    let engine = [bigip_planner::iapps::SERVICE, declared::KIND];
+    in_folder(key)
+        .filter(|_| !engine.contains(&&*bigip_planner::root(key).kind.path()))
+        .into_iter()
+        .flat_map(|name| std::iter::successors(parent_folder(name), |name| parent_folder(name)))
+}
+
+/// The folder of a full name, below the partition.
+fn parent_folder(name: &str) -> Option<&str> {
+    let (folder, _) = name.rsplit_once('/')?;
+    folder.strip_prefix('/')?.contains('/').then_some(folder)
+}
+
+/// The name of an object of a kind that is in a folder.
+fn in_folder(key: &bigip_object::ObjectRef) -> Option<&str> {
+    let root = bigip_planner::root(key);
+    if bigip_planner::baseline::step::is_step(&root.kind)
+        || zonerunner::is_zonerunner(&root.kind)
+        || root.kind.path() == bigip_planner::iapps_lx::KIND
+        || in_no_folder(std::slice::from_ref(&root.kind))
+    {
+        return None;
+    }
+    root.name.as_deref()
+}
+
+/// Whether a kind has only records of the running system, such as the entries
+/// of a cache. A read of the configuration leaves it out.
+pub(crate) fn is_runtime(kind: &Kind) -> bool {
+    static RUNTIME: OnceLock<BTreeSet<Kind>> = OnceLock::new();
+    let kinds = RUNTIME.get_or_init(|| {
+        crate::catalogue()
+            .records_of(Part::Model, "runtime")
+            .map(|record| Kind::new(&record.id))
+            .collect()
+    });
+    kinds.contains(kind)
+}
 
 fn in_no_folder(kinds: &[Kind]) -> bool {
     !kinds.is_empty() && kinds.iter().all(|kind| NO_FOLDER.contains(&&*kind.path()))
@@ -53,6 +151,20 @@ pub(crate) fn is_short(field: &Field, text: &str) -> bool {
             .any(|word| short(word) && !word.bytes().all(|byte| byte.is_ascii_digit())),
         Form::Link(kinds) | Form::Links(kinds) => !in_no_folder(kinds) && short(text),
         _ => false,
+    }
+}
+
+/// Marks each field that the source of an object did not give.
+pub(crate) fn leave_ungiven(input: &mut Input) {
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let name = &*field.name;
+        let given = input.words.contains_key(name)
+            || input.lists.contains_key(name)
+            || input.collections.contains_key(name);
+        if !given {
+            input.not_given.insert(name.into());
+        }
     }
 }
 
@@ -81,15 +193,54 @@ pub(crate) fn bare_names(input: &mut Input, folder: &str) {
     }
 }
 
-/// The entries of a DNS object that the catalogue has only as text: the native
+/// Whether the device clears a text field that has no default with the word
+/// `none`. The lab showed it for a description, for the fallback host of an HTTP
+/// profile and for the text that a TCP monitor expects (WB-059).
+pub(crate) fn clears_with_none(kind: &Kind, field: &str) -> bool {
+    match field {
+        "description" => true,
+        "fallback-host" => kind.path() == "ltm/profile/http",
+        "recv" => kind.path() == "ltm/monitor/tcp",
+        _ => bigip_planner::rule_text::takes_none(kind, field),
+    }
+}
+
+/// The value that a write can give a field. The device reports the session of an
+/// enabled member with a monitor as `monitor-enabled`, and refuses that value in
+/// a write (LAB-86).
+pub(crate) fn writable<'a>(kind: &Kind, field: &str, value: &'a Value) -> Cow<'a, Value> {
+    let user = Value::Text("user-enabled".into());
+    if *value != user && bigip_planner::rule_text::same(kind, field, value, &user) {
+        return Cow::Owned(user);
+    }
+    Cow::Borrowed(value)
+}
+
+/// The kind that the capability record of an operation names: the object that
+/// the device stores. The records for the entries of a virtual server came from
+/// its profiles, so an LTM policy there needs a record of its own.
+pub(crate) fn recorded_kind(op: &bigip_planner::Operation) -> String {
+    let entry = &op.target.kind;
+    if entry.path() == listener::POLICIES {
+        return entry.path();
+    }
+    op.owner().kind.path()
+}
+
+/// The entries of an object that the catalogue has only as text: the native
 /// field and the kind of each entry. Each codec reads them as parts.
-pub(crate) fn dns_entries(kind: &Kind) -> Option<(&'static str, Kind)> {
+pub fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> + use<> {
     let path = kind.path();
-    let field = match path.split('/').collect::<Vec<_>>()[..] {
-        ["gtm", "server"] => "virtual-servers",
-        ["gtm", "pool", _] => "members",
-        ["gtm", "wideip", _] => "pools",
-        _ => return None,
+    let fields: &[&str] = match path.split('/').collect::<Vec<_>>()[..] {
+        ["ltm", "data-group", "internal"] => &["records"],
+        ["ltm", "virtual"] => &["policies", "profiles"],
+        ["ltm", "profile", "client-ssl"] => &[ssl::ENTRIES],
+        ["gtm", "server"] => &["devices", "virtual-servers"],
+        ["gtm", "pool", _] => &["members"],
+        ["gtm", "wideip", _] => &["pools"],
+        _ => &[],
     };
-    Some((field, Kind::new(&format!("{path}/{field}"))))
+    fields
+        .iter()
+        .map(move |field| (*field, Kind::new(&format!("{path}/{field}"))))
 }

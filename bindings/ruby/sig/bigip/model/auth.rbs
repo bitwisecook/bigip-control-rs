@@ -31,7 +31,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # profile-access.
@@ -90,7 +90,7 @@ module BigIP
         # login-name.
         def login_name: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # port. Default: <tt>389</tt>.
@@ -194,7 +194,7 @@ module BigIP
         # login-attribute.
         def login_attribute: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # port. Default: <tt>389</tt>.
@@ -247,7 +247,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -272,7 +272,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -342,7 +342,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # retries. Default: <tt>3</tt>.
@@ -368,7 +368,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # port. Default: <tt>1812</tt>.
@@ -489,7 +489,7 @@ module BigIP
         # encryption. Default: <tt>enabled</tt>.
         def encryption: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # protocol.

@@ -64,6 +64,14 @@ and the later traffic switch waits for peer convergence and serving
 readiness. Use `Estate.recover()` after an interrupted release and inspect
 `Estate.status(id).config_sync` for the group's recorded evidence.
 
+A revert stops when another writer changed the device after the switch. The
+stage then stays `decided` and keeps its devices reserved. Call
+`Estate.recover()` once more, read each device and decide which value is
+right. Then `Estate.close(id, actor="dana", reason="keep the new ratio")` ends
+the stage as `partial`. It changes no value on a device, and
+`Estate.status(id).closed` gives the actor, the reason and the time. It raises
+`ConflictError` while a run or a push of the stage has no known result.
+
 `device.software_inventory()` reads staged ISO images and boot volume status
 through tmsh. Await it on an `AsyncDevice`.
 `device.software_install(image, sha256, volume, request_id)` drafts an install
@@ -90,6 +98,12 @@ sent.
 YAML or JSON workload for the device. The document supplies the owner and the
 resources to manage or read. Placement maps roles to authorities.
 
+`device.workload_status(document, placement=roles)` reads the state of each
+object and entry that the workload writes. An `ObjectStatus` has a `key` and a
+`state`: `available`, `offline`, `absent` or `unknown`. `no_status` tells why a
+state is unknown. `availability`, `enabled` and `reason` have the words of the
+device. The read changes no run. `AsyncDevice` has the same method, awaited.
+
 `device.declared_workload(document, owner=owner, request_id=...)` drafts
 a Declarative API workload from JSON. Its application path comes from the
 declaration and the baseline determines whether to create or replace it. Open
@@ -105,7 +119,9 @@ method returns an async transaction on `AsyncDevice`.
 
 `device.iapp_creation(name, template=(path, generation), parameters=token,
 owner=owner)` drafts creation of a classic iApp from a reviewed template and
-a versioned parameter reference.
+a versioned parameter reference. `tx.preview().warnings` lists what the plan
+cannot check and the program should, each with `code`, `target` and `reason`.
+A warning blocks nothing.
 
 `device.iapp_reconfiguration(name, template=(path, generation), parameters=token,
 owner=owner)` reruns the reviewed template of an existing service. Readback

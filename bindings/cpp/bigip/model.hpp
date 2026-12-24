@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <functional>
 #include <initializer_list>
 #include <memory>
 #include <optional>
@@ -36,6 +37,9 @@ using IPv6Address = std::array<std::uint8_t, 16>; /**< IPv6 address in network o
 struct Port {
     std::uint16_t number; /**< Zero matches all ports. */
     std::string spelling; /**< Port as the source has it. */
+    /** Compares the number. The spelling does not count. */
+    friend bool operator==(const Port &one, const Port &other) noexcept { return one.number == other.number; }
+    friend bool operator!=(const Port &one, const Port &other) noexcept { return !(one == other); }
 };
 
 /** Parsed BIG-IP address and port. */
@@ -44,6 +48,12 @@ struct Endpoint {
     std::optional<std::string> folder; /**< Path of the folder, with its partition. */
     std::optional<std::uint32_t> route_domain; /**< Route domain. Zero is a valid one. */
     std::optional<Port> port; /**< Port, if the source has one. */
+    /** Compares each part. No route domain is not route domain 0. std::hash agrees with it. */
+    friend bool operator==(const Endpoint &one, const Endpoint &other) {
+        return one.address == other.address && one.folder == other.folder
+            && one.route_domain == other.route_domain && one.port == other.port;
+    }
+    friend bool operator!=(const Endpoint &one, const Endpoint &other) { return !(one == other); }
 };
 
 namespace detail {
@@ -153,4 +163,23 @@ inline PlanObject release_object(const bigip_plan_object &object) {
 }
 
 }
+/** Hash of an endpoint, for std::unordered_map and std::unordered_set. */
+template <> struct std::hash<bigip::Endpoint> {
+    std::size_t operator()(const bigip::Endpoint &endpoint) const {
+        std::size_t seed = endpoint.address.index();
+        const auto mix = [&seed](std::size_t value) { seed ^= value + 0x9e3779b9U + (seed << 6) + (seed >> 2); };
+        if (const auto *name = std::get_if<std::string>(&endpoint.address)) {
+            mix(std::hash<std::string>{}(*name));
+        } else if (const auto *ipv4 = std::get_if<bigip::IPv4Address>(&endpoint.address)) {
+            for (const auto octet : *ipv4) mix(octet);
+        } else {
+            for (const auto octet : std::get<bigip::IPv6Address>(endpoint.address)) mix(octet);
+        }
+        mix(std::hash<std::optional<std::string>>{}(endpoint.folder));
+        mix(std::hash<std::optional<std::uint32_t>>{}(endpoint.route_domain));
+        mix(endpoint.port ? endpoint.port->number + std::size_t{1} : 0);
+        return seed;
+    }
+};
+
 #endif

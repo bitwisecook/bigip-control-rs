@@ -10,7 +10,7 @@
   {"action": "create", "object": {"kind": "ltm pool", "name": "/Shop/green-live", "parent": null}, "copy_of": {"kind": "ltm pool", "name": "/Shop/green", "parent": null}, "settings": {}},
   {"action": "delete", "object": {"kind": "ltm pool", "name": "/Shop/green", "parent": null}},
   {"action": "create", "object": {"kind": "ltm pool", "name": "/Shop/canary", "parent": null}, "copy_of": null, "settings": {}},
-  {"action": "create", "object": {"kind": "ltm pool members", "name": "/Shop/v6:8443", "parent": {"kind": "ltm pool", "name": "/Shop/canary", "parent": null}}, "copy_of": null, "settings": {"node": {"links": [{"kind": "ltm node", "name": "/Shop/v6", "parent": null}]}}},
+  {"action": "create", "object": {"kind": "ltm pool members", "name": "/Shop/v6:8443", "parent": {"kind": "ltm pool", "name": "/Shop/canary", "parent": null}}, "copy_of": null, "settings": {"node": {"links": [{"kind": "ltm node", "name": "/Shop/v6", "parent": null}]}, "ratio": {"value": 1}}},
   {"action": "change", "object": {"kind": "ltm pool", "name": "/Shop/blue-old", "parent": null}, "settings": {"description": {}}},
   {"action": "change", "object": {"kind": "ltm pool members", "name": "/Common/web2:8443", "parent": {"kind": "ltm pool", "name": "/Shop/blue-old", "parent": null}}, "settings": {"ratio": {"value": 5}}},
   {"action": "change", "object": {"kind": "ltm virtual", "name": "/Shop/checkout", "parent": null}, "settings": {"default-pool": {"links": [{"kind": "ltm pool", "name": "/Shop/green-live", "parent": null}]}, "description": {"value": "Moved to green"}}},

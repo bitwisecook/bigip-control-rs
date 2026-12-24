@@ -28,8 +28,18 @@ impl ChangeTransport for &Recorder {
             change.tmsh_input().map(Into::into),
             change.limit(),
         ));
-        Ok("done".into())
+        let transaction = change
+            .input()
+            .filter(|input| input.starts_with("create cli transaction"));
+        Ok(transaction.map_or_else(|| "done".into(), taken))
     }
+}
+
+/// What tmsh writes for the lines of a transaction.
+fn taken(input: &str) -> String {
+    let lines = input.lines().skip(1);
+    let lines = lines.filter(|line| !line.starts_with("submit"));
+    "Command added to the current transaction\n".repeat(lines.count())
 }
 
 fn pool(verb: Verb) -> Command {
@@ -86,12 +96,18 @@ fn a_transaction_is_one_input() {
     let sent = recorder.0.take();
     let expected = |submit: &str| {
         Some(format!(
-            "create cli transaction\ncreate ltm pool /Tenant/web\ndelete ltm pool /Tenant/web\n{submit}\n"
+            "create cli transaction\ncreate ltm pool /Tenant/web\ndelete ltm pool /Tenant/web\n{submit}"
         ))
     };
-    assert_eq!(sent[0].1, expected("submit cli transaction validate-only"));
-    assert_eq!(sent[1].1, expected("submit cli transaction"));
-    assert_eq!(sent[1].1, sent[1].2);
+    assert_eq!(
+        sent[0].1,
+        expected("submit cli transaction validate-only\n")
+    );
+    // The first session has no `submit`, so tmsh drops what it took.
+    assert_eq!(sent[1].1, expected(""));
+    assert_eq!(sent[2].1, expected("submit cli transaction\n"));
+    assert_eq!(sent[2].1, sent[2].2);
+    assert_eq!(sent.len(), 3);
 
     // The switch publishes a draft that exists, and points the virtual server at it.
     let publish =
@@ -103,7 +119,7 @@ fn a_transaction_is_one_input() {
         .argument(Argument::block(["/Tenant/route"]));
     writer.transaction(&[publish, switch], Mode::Apply).unwrap();
     assert_eq!(
-        recorder.0.take()[0].1.as_deref(),
+        recorder.0.take()[1].1.as_deref(),
         Some(
             "create cli transaction\npublish ltm policy /Tenant/Drafts/route\nmodify ltm virtual /Tenant/vs policies replace-all-with { /Tenant/route }\nsubmit cli transaction\n"
         )
@@ -136,7 +152,71 @@ fn a_transaction_is_one_input() {
     // In two transactions, the draft exists before the publish.
     writer.transaction(&[draft()], Mode::Apply).unwrap();
     writer.transaction(&[publish()], Mode::Apply).unwrap();
-    assert_eq!(recorder.0.take().len(), 2);
+    assert_eq!(recorder.0.take().len(), 4);
+}
+
+/// Gives the replies in turn, and keeps the inputs.
+struct Script(RefCell<Vec<&'static str>>, RefCell<Vec<String>>);
+
+impl ChangeTransport for &Script {
+    fn apply(&self, change: &Change) -> Result<String, ChangeError> {
+        self.1.borrow_mut().push(change.input().unwrap().to_owned());
+        let reply = self.0.borrow_mut().remove(0);
+        if reply.contains("Error") {
+            return Err(change.refused(reply));
+        }
+        Ok(reply.into())
+    }
+}
+
+/// On 21.1.0.4 tmsh goes on after a line that it does not take, and a `submit`
+/// commits the others.
+#[test]
+fn a_line_that_tmsh_does_not_take_stops_the_transaction_before_the_submit() {
+    const ONE: &str = "Command added to the current transaction\n";
+    const TWO: &str =
+        "Command added to the current transaction\nCommand added to the current transaction\n";
+    const SYNTAX: &str = "Syntax Error: \"no-such-option\" unknown property\n";
+    const FAILED: &str = "Command added to the current transaction\nCommand added to the current transaction\ntransaction failed: 01020066:3: exists\n";
+    for (replies, sent, delivery) in [
+        (vec![SYNTAX], 1, Delivery::Answered),
+        (vec![ONE], 1, Delivery::Answered),
+        (vec![TWO, SYNTAX], 2, Delivery::MaybeDelivered),
+        (vec![TWO, FAILED], 2, Delivery::Answered),
+    ] {
+        let script = Script(RefCell::new(replies.clone()), RefCell::default());
+        let error = Writer::new(&script)
+            .transaction(&[pool(Verb::Create), pool(Verb::Delete)], Mode::Apply)
+            .unwrap_err();
+        assert_eq!(error.delivery(), delivery, "{replies:?}");
+        let inputs = script.1.take();
+        assert_eq!(inputs.len(), sent, "{replies:?}");
+        assert!(!inputs[0].contains("submit"));
+    }
+}
+
+#[test]
+fn a_monitor_gets_its_text_with_the_backslashes_as_given() {
+    let recorder = Recorder::default();
+    let writer = Writer::new(&recorder);
+    let monitor = |text: &str| {
+        Command::new(Verb::Modify, "ltm monitor http".parse().unwrap())
+            .named("/Tenant/m")
+            .argument("send")
+            .argument(text)
+    };
+    writer
+        .run(&monitor(r#"GET / HTTP/1.1\r\nHost: \"a\"\r\n"#))
+        .unwrap();
+    let sent = recorder.0.take();
+    assert_eq!(
+        sent[0].2.as_deref(),
+        Some(
+            "modify ltm monitor http /Tenant/m send \"GET / HTTP/1.1\\r\\nHost: \\\"a\\\"\\r\\n\"\n"
+        )
+    );
+    let error = writer.run(&monitor("a\"b")).unwrap_err();
+    assert_eq!(error.delivery(), Delivery::NotSent);
 }
 
 /// Refuses each change, as the device refuses a unit.

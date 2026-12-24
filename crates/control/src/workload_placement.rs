@@ -3,7 +3,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_application::native::{Document, SiteTarget, Workload};
+use bigip_application::native::{
+    Document, NameFacts, Names, NamingPolicy, SitePlacement, SiteTarget, Workload,
+};
 
 use crate::{Class, Problem, estate::Placement};
 
@@ -15,6 +17,8 @@ pub type PlacementAuthorities = BTreeMap<String, BTreeMap<String, String>>;
 /// A derived dimension uses the selected units' inventory labels. Each role
 /// selects a named writable authority for its unit, and the authority must
 /// match the unit's membership.
+/// A role that no plan can change, such as a static egress, selects one device
+/// of its unit. Only a borrowed component can use it.
 ///
 /// # Errors
 /// Returns an error for mismatched applications, missing or ambiguous placement,
@@ -24,6 +28,33 @@ pub fn compile_for_placement(
     placement: &Placement,
     bindings: &PlacementAuthorities,
 ) -> Result<BTreeMap<String, Workload>, Problem> {
+    let resolved = targets(document, placement, bindings)?;
+    document.compile_sites(bigip_adaptor::schema(), &resolved)
+}
+
+/// Names the components of a document on the selected units of an estate
+/// placement. Give the result to [`Document::with_names`] before
+/// [`compile_for_placement`], and keep it as `bound` for the next release.
+///
+/// # Errors
+/// As [`Document::names`], or as [`compile_for_placement`] for the placement.
+pub fn names_for_placement(
+    document: &Document,
+    placement: &Placement,
+    bindings: &PlacementAuthorities,
+    policy: &dyn NamingPolicy,
+    facts: &NameFacts,
+    bound: &Names,
+) -> Result<Names, Problem> {
+    let resolved = targets(document, placement, bindings)?;
+    document.names(bigip_adaptor::schema(), &resolved, policy, facts, bound)
+}
+
+fn targets(
+    document: &Document,
+    placement: &Placement,
+    bindings: &PlacementAuthorities,
+) -> Result<SitePlacement, Problem> {
     if document.application() != placement.application {
         return Err(invalid(
             "the workload and estate placement name different applications",
@@ -52,6 +83,21 @@ pub fn compile_for_placement(
                             unit.name
                         ))
                     })?;
+                if !unit.management.is_writable() {
+                    // The placement gives no writer, so the name is a device to read.
+                    if !unit.devices.contains(name) {
+                        return Err(invalid(format!(
+                            "{name} is not a device of unit {} for role {role}",
+                            unit.name
+                        )));
+                    }
+                    return Ok(SiteTarget {
+                        authority: name.clone(),
+                        labels: unit.labels.clone(),
+                        folder: unit.folder.clone(),
+                        read_only: Some(unit.management.to_string()),
+                    });
+                }
                 let authority = placement.authorities.get(name).ok_or_else(|| {
                     invalid(format!(
                         "selected authority {name} for role {role} is absent from the placement"
@@ -70,12 +116,14 @@ pub fn compile_for_placement(
                 Ok(SiteTarget {
                     authority: name.clone(),
                     labels: unit.labels.clone(),
+                    folder: unit.folder.clone(),
+                    read_only: None,
                 })
             })
             .collect::<Result<Vec<_>, _>>()?;
         resolved.insert(role.to_owned(), targets);
     }
-    document.compile_sites(bigip_adaptor::schema(), &resolved)
+    Ok(resolved)
 }
 
 fn invalid(message: impl Into<String>) -> Problem {

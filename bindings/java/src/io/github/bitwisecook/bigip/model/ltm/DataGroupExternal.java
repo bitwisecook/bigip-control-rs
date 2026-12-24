@@ -16,14 +16,14 @@ import java.util.Optional;
 /**
  * ltm/data-group/external.
  *
- * <p>Kind <code>ltm/data-group/external</code>. Access: read.
+ * <p>Kind <code>ltm/data-group/external</code>. Access: manage.
  */
 public final class DataGroupExternal extends TypedObject {
     /** The kind. */
     public static final String KIND = "ltm/data-group/external";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind.
@@ -43,6 +43,16 @@ public final class DataGroupExternal extends TypedObject {
      */
     public static Map<String, DataGroupExternal> allIn(View view) {
         return all(view, KIND, DataGroupExternal::new);
+    }
+
+    /**
+     * File. Only a replacement of the object changes it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> externalFileName() {
+        return readText("external-file-name");
     }
 
     /**
@@ -66,17 +76,7 @@ public final class DataGroupExternal extends TypedObject {
     }
 
     /**
-     * external-file-name.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> externalFileName() {
-        return readText("external-file-name");
-    }
-
-    /**
-     * tm-partition. Default: <code>Common</code>.
+     * tm-partition.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it

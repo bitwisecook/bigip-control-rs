@@ -9,7 +9,7 @@ import unittest
 
 from bigip_control import Adaptor, BigipError, InDoubtError, Pending, Connection, RestDriver, Providers, StaleError, pool
 from bigip_control.secret import SecretLookup, SecretToken, SecretValue
-from bigip_control.transport import Request, Response
+from bigip_control.transport import Exchange, Request, Response
 from bigip_control.transport.fixture import FixtureDevice
 
 POOL = "/P/checkout"
@@ -38,6 +38,43 @@ class Store:
 
 
 class EditsTest(unittest.TestCase):
+    def test_a_preview_names_the_entries_that_stay(self) -> None:
+        device = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}).device("east-a")
+        document = f"""
+version: 1
+application: checkout
+owner: payments
+components:
+  service:
+    kind: ltm/pool
+    role: edge
+    name: {POOL}
+    spec: {{members: {{"{WEB1}": {{ratio: 3}}}}}}
+"""
+        tx = device.workload(document, placement={"edge": "east-a"}, request_id="checkout")
+        tx.load(timeout=10)
+        self.assertEqual([entry["name"] for entry in tx.preview().preserved], [WEB2])
+        self.assertEqual(device.transaction().preview().preserved, [])
+
+    def test_the_inputs_of_an_iapp_give_a_warning(self) -> None:
+        class Iapp(Exchange):
+            """A device with no iApp service, and a folder for it."""
+
+            def send(self, request: Request) -> Response:
+                status = 404 if "/application/service/" in request.target else 200
+                return Response(status, (), b'{"fullPath":"/P"}')
+
+        device = Adaptor.open({"east-a": RestDriver(Connection.exchange(Iapp()))}).device("east-a")
+        inputs = SecretToken("inputs", version="v1")
+        tx = device.iapp_creation("/P/shop", template=("/P/web", 5), parameters=inputs, owner="payments")
+        self.assertEqual(tx.preview().warnings, [])
+        tx.load(timeout=10)
+        preview = tx.preview()
+        self.assertEqual(preview.blockers, [])
+        [warning] = preview.warnings
+        self.assertEqual(warning["target"], "sys application service /P/shop.app/shop")
+        self.assertIn("a double quote or a backslash", warning["reason"])
+
     def test_an_owner_that_traffic_uses_changes_in_place_on_request(self) -> None:
         lab = fixture()
         lab.add_portal("/P/portal")
@@ -87,6 +124,34 @@ class EditsTest(unittest.TestCase):
         with self.assertRaises(BigipError) as raised:
             tx.qualify()
         self.assertEqual(raised.exception.code, "bigip.preview.pending")
+
+    def test_a_named_entry_is_added_or_deleted(self) -> None:
+        lab = fixture()
+        device = Adaptor.open({"east-a": RestDriver(Connection.exchange(lab))}).device("east-a")
+        key = pool(POOL)
+        members = "ltm/pool/members"
+        web3 = key.part(members, "/P/web3:8443")
+        self.assertEqual(web3.parent, key)
+        self.assertIsNone(key.parent)
+        self.assertNotEqual(web3, pool("/P/other").part(members, web3.name))
+
+        # The key of a part from a view names the same member.
+        web1 = device.load(keys=[key]).get(key).parts[WEB1].key
+        self.assertEqual(web1, key.part(members, WEB1))
+        tx = device.transaction(request_id="members-1")
+        tx.add(web3, {"ratio": 5})
+        tx.delete(web1)
+        tx.load(timeout=10)
+        preview = tx.preview()
+        self.assertTrue(preview.is_ready())
+        owner = {"kind": "ltm/pool", "name": POOL, "parent": None}
+        self.assertEqual(
+            [change["key"] for change in preview.changes],
+            [{"kind": members, "name": name, "parent": owner} for name in (web3.name, WEB1)],
+        )
+        self.assertTrue(tx.commit(timeout=10).committed)
+        self.assertEqual((lab.ratio(POOL, web3.name), lab.ratio(POOL, WEB2)), (5, 1))
+        self.assertEqual(set(device.load(keys=[key]).get(key).parts), {WEB2, web3.name})
 
     def test_converge_changes_only_the_managed_fields(self) -> None:
         device = fixture()

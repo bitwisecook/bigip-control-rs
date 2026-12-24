@@ -169,6 +169,7 @@ These signatures specify responsibilities and outcomes. They do not depend on an
 | `Deployer` | `predict / submit / inspect / verify / restore` | Change the declared footprint of one [bundle](planning.md#bundles) through an external tool. Return the task ID of the tool as the receipt. |
 | `ActionProvider` | `run / inspect / undo` | Do an external action one time for each attempt ID. Declare if `undo` is supported. |
 | `OwnershipProvider` | `read / claim / relinquish` | Return [ownership evidence](naming.md#ownership), or a claim to commit with the related transition. |
+| [`AllocationProvider`](api/intent.md#allocations-outside-the-journal) | `candidates / reserve / inspect / renew / commit / release` | Do one change for each operation ID and expected epoch. Return the status, the epoch and the expiry. `unknown` holds the dependent work. |
 | `EvidenceProvider` | `sample(query, window, scope) → Evidence` | Report the subject, scope, source, value and units, sample window, freshness, completeness and provenance. Missing mandatory data holds the gate. |
 | [`CredentialProvider`](api/operations.md#secrets-and-sessions) | `resolve(target, purpose, deadline) → ScopedSession or CredentialGrant` | Resolve credentials that are local to the worker, for the admitted target and operation. Limit their life to the authorised exchange or session. |
 
@@ -422,6 +423,31 @@ create releases the reservation. An inverse that deletes the object releases
 only the automatic claim attributed to the original run. Existing objects
 can acquire a claim through explicit adoption.
 
+**Engine instances.** A classic iApp service and an iApps LX block have no
+device fence, so a run reserves no name before it sends a create. The claim is
+recorded when the create settles as committed, also in a recovery, and it goes
+when the owner removes the instance. An iApps LX block is claimed under the UUID
+that the device gave it.
+
+`last_writer` tells which run made the generation that an instance shows, and
+which version of the inputs it still has. Only a committed run that acknowledged
+that generation is proof. A later generation is reported as outside the journal,
+with no name, because the device does not record one. Other cases stay unknown.
+The report covers the service or the block, not the objects that it made.
+
+**Objects of an engine.** BIG-IP marks an object of an iApp or of a declaration
+with `appService`. A direct edit of such an object, or of its parts, is refused
+with `bigip.ownership.other`. For an absent object, the read looks at the marker
+of each folder between it and the partition, so a create in the folder of an
+application is refused too. A folder that the account cannot read leaves the
+object unknown. An object of a user in that folder has no marker, and it can
+change. A plan can still require an object of an engine.
+
+**The profile of a WAF policy.** When an LTM policy of a virtual server names a
+WAF policy, the device itself adds the profile `ASM_<policy>`. The comparison of
+a declaration does not report it. A native edit cannot write the list of
+profiles, so it cannot remove it.
+
 **Cooperative fences.** The conflict identity is the canonical physical scope of the write, its state, and its authoritative revision or absence epoch. A write of a part and a write of the whole object have the same scope. Owners that compete and use the same baseline must derive the same fence. A changed baseline gives a new fence, so a new attempt with it first revokes each older attempt of the scope: the native transaction is deleted or proved closed, and the store records the revocation. The backend proves that the fence and the protected change commit atomically, in the necessary order. An equivalent native conditional operation must have its own qualification.
 
 Stable work IDs support deduplication. The design does not assume that a queue delivers exactly one time.
@@ -434,6 +460,15 @@ Stable work IDs support deduplication. The design does not assume that a queue d
 - Remove a fence only when its baseline revision cannot be used again, no attempt is unresolved, and no attempt that could submit with it remains unrevoked.
 
 In BIG-IP 21.1, one REST transaction can change a pool, a virtual server and a wide IP, and also create a fence. If a second transaction tries to create the same fence, BIG-IP refuses the transaction and changes nothing. A fence cannot protect a change to Advanced WAF, because that change [does not join the transaction](application-schema.md#policy-apply). Stage the change as a copy of the policy, and attach the copy in a transaction with the fence, as a [virtual transaction](layers.md#virtual-transactions) does. Use the exclusive footprint policy for a change in place.
+
+**Writers without the fence.** A person at a tmsh prompt makes no fence, so the fence does not stop them. Two reads find their changes:
+
+- A revert, a compensation and a retry compare the device with the state that the earlier run left, field by field. This also holds for a run that another process admitted, because the request ID names the earlier run. A difference ends the run as `stale`, with nothing sent.
+- For the first unit of a run in a native transaction, the SDK reads the object one more time when everything else is ready: over REST after the last queued step, and over tmsh before the input goes out. A difference from the baseline ends the run as `stale`, and a REST transaction is discarded.
+
+BIG-IP has no conditional commit, over REST or tmsh. Thus a change that arrives after that last read and before the device commits is still overwritten. Over REST this is the time of one request. Over tmsh it is the start of one tmsh process and its transaction. The readback cannot show such a change, because it is gone. Only the audit log of the device has it. A later unit of the same run has no second read, because the units before it changed the device.
+
+A group revert reads the object again before it pushes. If another writer changed it after the inverse, the group stays in doubt, is not `reverted`, and the change is not pushed.
 
 **Exclusive footprint policy.** Some deployers and module interfaces have no fence and no conditional write. An administrator can permit them for a named footprint. To do this, the administrator declares that nothing else writes there.
 

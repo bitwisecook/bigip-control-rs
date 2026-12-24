@@ -27,9 +27,9 @@ pub fn rest_from_env() -> Result<
 > {
     use bigip_control::{
         driver::rest::{Credentials, Session},
-        transport::https::{Https, Options},
+        transport::https::{CaCertificates, Https, Options},
     };
-    use std::env;
+    use std::{env, path::PathBuf};
 
     let host = env::var("BIGIP_HOST")?;
     let port = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse::<u16>())?;
@@ -40,10 +40,13 @@ pub fn rest_from_env() -> Result<
     } else {
         format!("{host}:{port}")
     };
+    // The certificate authority of your company or lab, if it is not a public one.
+    let ca_file = env::var_os("BIGIP_CA_FILE").map(PathBuf::from);
     let exchange = Https::new(
         &authority,
         &Options {
             verify_tls,
+            ca: CaCertificates::from_options(ca_file.as_deref(), None)?,
             response_limit: 256 * 1024 * 1024,
             ..Options::default()
         },
@@ -218,6 +221,12 @@ impl CurlExchange {
     /// Breaks the next exchange that matches.
     pub fn fault(&self, method: &str, path: &str, drop: Drop) {
         self.fault_after(method, path, 0, drop);
+    }
+
+    /// Forgets each fault that did not fire, so that it does not break the
+    /// next case.
+    pub fn clear_faults(&self) {
+        self.faults.lock().unwrap().clear();
     }
 
     /// Breaks the exchange that matches after `skip` others matched.

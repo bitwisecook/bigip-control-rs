@@ -41,6 +41,7 @@ The adaptor classifies a failure by the transport event, the HTTP status, and th
 | Event | Class | Second try |
 |---|---|---|
 | Connection refused, reset or closed; TLS or SSH failure; no reply before the exchange limit | `unavailable` | By the retry class and the delivery |
+| A TLS certificate or an SSH host key that is not trusted | `integrity` | No second try. The request was not sent. |
 | HTTP 502, 503 or 504; the REST service restarts; the configuration database is not in the running phase | `unavailable` | By the retry class. The driver waits for the running phase. |
 | HTTP 401 with an expired token | `unauthenticated` | One login, then again as `NotSent`, because the device did not act on the request |
 | HTTP 429, a limit of tokens or sessions, a task already in progress | `exhausted` | After the delay that the device gives, or a backoff |
@@ -48,9 +49,11 @@ The adaptor classifies a failure by the transport event, the HTTP status, and th
 
 A REST transaction that the device no longer knows is a special case: "not found" after a commit is not proof that nothing changed. The driver gives the reply as it is. The adaptor gives `InDoubt` and reads the fence.
 
-An HTTP 500 in reply to a commit is the same: the adaptor gives `InDoubt`, and the state of the transaction, the fence or the mark of the WAF task settles it. A declaration and a merge have no fence, so a readback settles them. For a read, and for a step before the commit, a 500 is an answer.
+An HTTP 500 in reply to a commit is the same: the adaptor gives `InDoubt`, and the state of the transaction, the fence or the mark of the WAF task settles it. A declaration and a merge have no fence, so a readback settles them. A 500 from the Declarative API with `write: broken pipe` means that its service lost the connection to mcpd: the message of the run in doubt says so, and that `declared` may need a restart. The library does not restart it. For a read, and for a step before the commit, a 500 is an answer.
 
 A tmsh or shell exchange that ends without an exit status is a lost reply, also when all its output arrived. For a change, the delivery is `MaybeDelivered`. For a read, the output is not complete, so it never shows that an object is absent. A carrier that a program supplies follows the same rule: a reply with no exit status is never a success. tmsh gives exit status 0 for each input, so a merge with status 0 commits only when the readback shows its content. An object that is absent or has other content gives `InDoubt`.
+
+BIG-IP also gives "not found" for an object in a partition that the account cannot see. For each such reply outside `/Common`, the adaptor reads the folder of the partition. If the account does not see the folder, the presence is unknown and not absent. A preview then refuses each edit of the object and of its parts with `bigip.preview.incomplete-baseline`, and a delete whose reply was lost stays `InDoubt`. A partition that does not exist gives the same result.
 
 ### Runs of an older journal
 
@@ -65,6 +68,19 @@ To check such a run, read the device, and do not send the change again before th
 1. Read the data group, or the record of the shared data group, that `fence` of the unit names. If it names an attempt of the run, the change committed.
 2. If there is no fence and `released` is false, the change did not commit.
 3. If `released` is true, a recovery possibly removed the fence, so its absence proves nothing. A merge never has a fence. In both cases, compare the object with the edits of the run. The object can also show a later change of another writer.
+
+### Pool members that an older build changed over REST
+
+Up to main `449e3626`, a change of a pool member over REST sent the whole member list
+(`route:ltm-pool-replace:1`). BIG-IP then set the description, the priority group, the
+connection limit and the own monitor of every member in the pool back to the default.
+The run says `committed`, and its inverse does not bring these values back.
+
+- **To find such a run:** look in its stored preview for a step with a `members` list
+  in `units[].steps[].rest.body`.
+- **To repair the pool:** compare its members with an archive from before the run. The
+  journal does not have the lost values.
+- A build after that revision does not send a stored unit with this route.
 
 ### Limits
 
@@ -100,7 +116,7 @@ Every layer has its own Rust error type, and each converts to one public error. 
 | `CancelledError` | `cancelled` | The caller cancelled. Before admission, nothing was sent. After admission, only the wait stopped: the run continues, and the field `run` has its handle. A language with a native cancellation gives that in place of this type. | Nothing before admission. After it, wait for the run, or stop it. |
 | `InDoubtError` | any | An effect was possibly applied. It carries the run. | Keep the run ID; `run.outcome()` later. Never send again. |
 | `PartialError` | any | Some items or participants failed and others succeeded. It carries each outcome. | Handle each item |
-| `IntegrityError` | `integrity` | A digest, a readback, an audit or an invariant does not agree | Stop, and report |
+| `IntegrityError` | `integrity` | A digest, a readback, an audit or an invariant does not agree, or the device does not prove its identity | Stop, and report |
 | `InternalError` | `internal` | A fault in the library | Report it |
 
 `InDoubtError` and `PartialError` are not classes. They wrap the problem of the last cause, with its class. In each language they are separate types, because a program must handle them in a different way.
@@ -164,9 +180,32 @@ An error about a secret has a [reason](../../bindings/protocol/docs/secrets.md#r
 | `resolver_failed` | `UnavailableError`. The error of the resolver is the native cause only in the same process. |
 
 Resolver codes use the reason with hyphens, such as `bigip.secret.not-allowed`.
+A checked write of the password of an `ltm/monitor/http` or `ltm/monitor/https` refuses a value with a
+double quote or a backslash as `bigip.secret.invalid-value`, and sends no value.
+BIG-IP 21.1.0.4 adds a backslash before each one, through REST and tmsh, and no
+readback shows it. The raw calls of a driver do not have this check.
+Each secret of a declaration, and each secret in a document for Declarative
+Onboarding, has the same check. The Declarative API answers 200 and changes such
+a password. Declarative Onboarding accepts the request and can then roll it back.
 Checked writes report device refusal, uncertain delivery and verification failure
 through the transaction's error or outcome. A cleartext readback is an integrity
 failure with code `bigip.secret.not-encrypted`.
+
+A Declarative Onboarding task that failed settles a deployment as `refused`, code
+`bigip.commit.failed`, if both of these are true:
+
+- The message of the task ends in `rolled back`.
+- The version, the identity, the objects of the DO inspection, and the VLANs, self
+  IPs, routes, tunnels and modules are the same as before the send.
+
+Otherwise the deployment stays in doubt, because a rollback of DO can leave objects
+behind. Its run then stops each other deployment in the same journal with
+`bigip.lock.held`. A later deployment by another tool or journal settles it: when the
+latest DO task is another one that succeeded, the run ends as `lost-race`. This is also
+how a run of an older version ends, which has no record of the device before the send. The check compares names and module levels, not each value. The error has the
+result code and the message ID of BIG-IP. It does not have the text, which can hold
+values of the document. A failed task does not stop the next preview, which then has a
+note about it. A task that still runs does.
 
 ### Native form in each language
 
@@ -309,7 +348,7 @@ try {
 }
 ```
 
-- `-errorcode` is `{BIGIP <TYPE> <code> <fields>}`. `<TYPE>` is the class in capitals, or `IN-DOUBT` or `PARTIAL`. `<fields>` is a dictionary, with the class in it, in a native object type that keeps its typed values behind its string form.
+- `-errorcode` is `{BIGIP <TYPE> <code> <fields>}`. `<TYPE>` is the class in capitals, or `IN-DOUBT` or `PARTIAL`. `<fields>` is a dictionary, with the class in it, in a native object type that keeps its typed values behind its string form. `outcomes` has the name and the error of each item of a partial error.
 - `trap` matches on a prefix, so a program can match a class or one code.
 - `-errorinfo` shows the stack of each layer. `interp cancel` stops the wait of a blocking call at its next check, with the error of Tcl itself, `TCL CANCEL`. `$tx run` has the handle. The run continues. A test proves this for Tcl, the JVM and Python before the bindings claim it.
 - `bigip::retryable $options` gives the answer of the [rule](#one-taxonomy).
@@ -334,7 +373,7 @@ if (bigip_tx_commit(tx, &err) != BIGIP_OK) {
 ```
 
 - A function returns a `bigip_status`, and an error object through an out parameter. There is no global state, so the library is safe in threads. C has no error types to extend; `bigip_error_errno` gives the nearest `errno` value for code that wants one.
-- Accessor functions give each field. `bigip_error_cause` gives the next error in the chain. The caller frees the error.
+- Accessor functions give each field. `bigip_error_cause` gives the next error in the chain, and `bigip_error_outcome_name` and `bigip_error_outcome_error` each item of a partial error. The caller frees the error.
 - `bigip_error_retryable` gives the answer of the [rule](#one-taxonomy). `bigip_error_errno` gives no `errno` of a network failure or a timeout for an error in doubt.
 
 #### C++

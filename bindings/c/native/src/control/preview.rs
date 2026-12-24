@@ -5,7 +5,7 @@
 
 use std::ffi::{CString, c_char};
 
-use bigip_control::Error as CoreError;
+use bigip_control::{Error as CoreError, ObjectRef};
 use serde_json::Value as Json;
 
 use super::error::{ErrorHandle, borrowed, text};
@@ -14,8 +14,7 @@ use super::value::{CValue, OwnedValue};
 /// One change of a preview, as C reads it.
 #[repr(C)]
 pub struct CChange {
-    kind: *const c_char,
-    name: *const c_char,
+    key: *const KeyHandle,
     path: *const *const c_char,
     path_count: usize,
     classification: *const c_char,
@@ -26,6 +25,7 @@ pub struct CChange {
 
 struct ChangeHandle {
     view: CChange,
+    _key: Box<KeyHandle>,
     _texts: Vec<CString>,
     _path: Vec<*const c_char>,
     _values: [OwnedValue; 2],
@@ -43,10 +43,9 @@ pub(super) fn copy(value: &CValue) -> CValue {
 }
 
 impl ChangeHandle {
-    pub(super) fn new(change: &Json) -> Self {
+    pub(super) fn new(key: &ObjectRef, change: &Json) -> Self {
+        let key = Box::new(KeyHandle::new(key.clone()));
         let field = |name: &str| text(change[name].as_str().unwrap_or_default());
-        let kind = text(change["key"]["kind"].as_str().unwrap_or_default());
-        let name = text(change["key"]["name"].as_str().unwrap_or_default());
         let classification = field("classification");
         let operation = text(change["edit"]["op"].as_str().unwrap_or_default());
         let path_texts: Vec<CString> = change["path"].as_array().map_or_else(Vec::new, |p| {
@@ -58,8 +57,7 @@ impl ChangeHandle {
         let before = OwnedValue::of_json(&change["before"]);
         let value = OwnedValue::of_json(&change["edit"]["value"]);
         let view = CChange {
-            kind: kind.as_ptr(),
-            name: name.as_ptr(),
+            key: &raw const *key,
             path: path.as_ptr(),
             path_count: path.len(),
             classification: classification.as_ptr(),
@@ -67,10 +65,11 @@ impl ChangeHandle {
             operation: operation.as_ptr(),
             value: copy(&value.view),
         };
-        let mut texts = vec![kind, name, classification, operation];
+        let mut texts = vec![classification, operation];
         texts.extend(path_texts);
         Self {
             view,
+            _key: key,
             _texts: texts,
             _path: path,
             _values: [before, value],
@@ -87,6 +86,7 @@ pub struct PreviewHandle {
     blockers: Vec<ErrorHandle>,
     irreversible: Vec<ErrorHandle>,
     in_place: Vec<ErrorHandle>,
+    warnings: Vec<ErrorHandle>,
     groups: Vec<(CString, Vec<KeyHandle>)>,
 }
 
@@ -96,9 +96,12 @@ impl PreviewHandle {
         Self {
             digest: text(&preview.digest()),
             ready: preview.is_ready(),
-            changes: json["differences"]
-                .as_array()
-                .map_or_else(Vec::new, |c| c.iter().map(ChangeHandle::new).collect()),
+            changes: preview
+                .differences
+                .iter()
+                .zip(json["differences"].as_array().into_iter().flatten())
+                .map(|(difference, change)| ChangeHandle::new(&difference.key, change))
+                .collect(),
             blockers: preview
                 .blockers
                 .iter()
@@ -111,6 +114,11 @@ impl PreviewHandle {
                 .collect(),
             in_place: preview
                 .in_place
+                .iter()
+                .map(|p| ErrorHandle::from(&CoreError::from(p.clone())))
+                .collect(),
+            warnings: preview
+                .warnings
                 .iter()
                 .map(|p| ErrorHandle::from(&CoreError::from(p.clone())))
                 .collect(),
@@ -248,4 +256,20 @@ pub extern "C" fn bigip_preview_in_place_at(
     index: usize,
 ) -> Option<&ErrorHandle> {
     preview.and_then(|p| p.in_place.get(index))
+}
+
+/// The number of warnings. A warning blocks nothing.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_warning_count(preview: Option<&PreviewHandle>) -> usize {
+    preview.map_or(0, |p| p.warnings.len())
+}
+
+/// What the plan cannot check, by index, with the object as the target and
+/// the advice as the message; lent until the preview is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_warning_at(
+    preview: Option<&PreviewHandle>,
+    index: usize,
+) -> Option<&ErrorHandle> {
+    preview.and_then(|p| p.warnings.get(index))
 }

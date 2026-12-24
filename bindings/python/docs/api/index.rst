@@ -218,6 +218,41 @@ partition. If the authority supplied a qualified name, the path is a
 .. literalinclude:: examples/estate.py
    :language: python
 
+Extend an estate
+~~~~~~~~~~~~~~~~
+
+A program can add a kind of object, a placement rule, an allocator and names to an
+estate. The example uses a simulated device, so it needs no BIG-IP system.
+
+.. literalinclude:: examples/extension.py
+   :language: python
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.EstateDefinition
+   bigip_control.EstateSnapshot
+   bigip_control.Allocations
+   bigip_control.names_for_placement
+   bigip_control.extension.Allocator
+   bigip_control.extension.NamingPolicy
+   bigip_control.extension.ExtensionError
+   bigip_control.extension.adopted
+   bigip_control.extension.Query
+   bigip_control.extension.Candidates
+   bigip_control.extension.Candidate
+   bigip_control.extension.Proposal
+   bigip_control.extension.Allocation
+   bigip_control.extension.Object
+   bigip_control.extension.Binding
+   bigip_control.extension.Proof
+   bigip_control.extension.Reservation
+   bigip_control.extension.Identity
+   bigip_control.extension.NameRequest
+   bigip_control.extension.ProposedName
+   bigip_control.extension.NameBinding
+
 Application rollouts
 ~~~~~~~~~~~~~~~~~~~~
 
@@ -248,6 +283,28 @@ The example prints each stage, with its allocations before and after the change.
 
 .. literalinclude:: examples/estate.py
    :language: python
+
+Move traffic with your own strategy
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A program can replace the strategy of a release, and the control that moves the traffic
+on a device. The example uses two simulated peers.
+
+.. literalinclude:: examples/traffic.py
+   :language: python
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.release.traffic_stages
+   bigip_control.release.TrafficControl
+   bigip_control.release.ReleaseView
+   bigip_control.release.Scope
+   bigip_control.release.StageIntent
+   bigip_control.release.TrafficStage
+   bigip_control.release.Share
+   bigip_control.release.ReleaseRecord
 
 iRule profiling
 ~~~~~~~~~~~~~~~

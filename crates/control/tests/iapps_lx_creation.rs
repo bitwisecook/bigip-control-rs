@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
+mod settled;
+
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::codec::rest::RestCodec;
@@ -20,6 +24,7 @@ const PROCESSOR: &str = "https://localhost/mgmt/shared/iapp/processors/shop";
 const INPUT: &str = "fixture-private-parameter";
 
 struct State {
+    build: &'static str,
     created: bool,
     visible: bool,
     lose_reply: bool,
@@ -32,6 +37,7 @@ struct Exchange(Mutex<State>);
 
 fn fixture(lose_reply: bool) -> (Device, Arc<Exchange>) {
     let exchange = Arc::new(Exchange(Mutex::new(State {
+        build: "0.0.3",
         created: false,
         visible: false,
         lose_reply,
@@ -67,7 +73,7 @@ impl HttpExchange for Exchange {
             ("GET", "/mgmt/tm/sys/version") => Ok(reply(
                 200,
                 json!({"entries":{"version":{"nestedStats":{"entries":{
-                    "Version":{"description":"21.1.0.4"},"Build":{"description":"0.0.3"}
+                    "Version":{"description":"21.1.0.4"},"Build":{"description":state.build}
                 }}}}}),
             )),
             ("GET", COLLECTION) => {
@@ -169,9 +175,17 @@ fn resolver(values: Json) -> Arc<dyn SecretResolver> {
 #[test]
 fn the_checked_transaction_refuses_creation_before_resolving_inputs() {
     let (device, exchange) = fixture(false);
+    exchange.0.lock().unwrap().build = "0.0.9";
     let call = Call::new();
     let mut tx = draft(&device);
     tx.load(&call).unwrap();
+    let preview = tx.preview();
+    let [warning] = preview.warnings.as_slice() else {
+        panic!("one warning: {:?}", preview.warnings)
+    };
+    assert!(warning.message.contains("a double quote or a backslash"));
+    assert!(warning.message.contains("iApps LX template"));
+    assert_eq!(preview.to_json()["warnings"][0]["reason"], warning.message);
     tx.accept_irreversible();
     let problem = tx.submit(&call).unwrap_err();
     assert_eq!(problem.problem().code, "bigip.qualify.capability");
@@ -186,7 +200,7 @@ fn creation_records_the_allocated_uuid_and_recovers_only_acknowledged_instances(
         let mut tx = draft(&device);
         tx.load(&call).unwrap();
         let preview = tx.preview();
-        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        unproven::check(&preview);
         assert_eq!(preview.units[0].writes, [COLLECTION]);
         assert!(!tx.stored().to_string().contains(INPUT));
 
@@ -262,4 +276,24 @@ fn changed_template_invalid_inputs_and_nonlocal_processor_send_nothing() {
         );
         assert_eq!(exchange.0.lock().unwrap().posts, 0);
     }
+}
+
+#[test]
+fn a_created_block_has_an_owner_under_its_allocated_uuid() {
+    use bigip_control::journal::{FileStore, RunState, Store};
+
+    let path = std::env::temp_dir().join(format!("bigip-lx-owner-{}", std::process::id()));
+    let (device, exchange) = fixture(false);
+    let store = FileStore::open(&path).unwrap();
+    let mut tx = draft(&device);
+    tx.load(&Call::new()).unwrap();
+    exchange.0.lock().unwrap().visible = true;
+    let codec = RestCodec::with_secrets(Arc::clone(&exchange), resolver(json!({"token": INPUT})));
+    let run = settled::settle(&store, codec, &tx, "payments", "create-shop");
+    assert_eq!(run.state, RunState::Committed);
+    let [claim] = store.claims().unwrap().try_into().unwrap();
+    assert_eq!(claim.owner, "payments");
+    let key = claim.object().unwrap();
+    assert_eq!(key.name.as_deref(), Some(format!("/{ID}").as_str()));
+    std::fs::remove_dir_all(path).unwrap();
 }

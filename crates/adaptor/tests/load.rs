@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use bigip_adaptor::codec::archive::ArchiveCodec;
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::codec::tmsh::TmshCodec;
-use bigip_adaptor::{Bound, Read, Source, View, kinds};
+use bigip_adaptor::{Bound, Read, ReadPlan, Source, View, kinds};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Endpoint, Kind, Object, ObjectRef, Reason, Value, Via, name};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
@@ -188,7 +188,7 @@ fn an_archive_and_rest_give_the_same_objects_and_links() {
         // return the VLAN, because the read does not follow that link; an
         // archive gives every object. REST gives the session of a member with
         // a monitor as `monitor-enabled`, and the saved text leaves it out,
-        // so the default applies.
+        // so the default applies. The state of a node is only in REST.
         let (text, rest) = (lines(&text), lines(&rest));
         let stated = |line: &&String| {
             let skipped = [
@@ -197,6 +197,7 @@ fn an_archive_and_rest_give_the_same_objects_and_links() {
                 " vlans -> ",
                 " vlans !> ",
                 " session = ",
+                " state = ",
             ];
             !skipped.iter().any(|link| line.contains(link))
         };
@@ -610,4 +611,526 @@ fn an_object_in_no_partition_keeps_its_bare_name() {
         assert_eq!(batch.absent, [] as [ObjectRef; 0], "{folder}");
         assert_eq!(batch.inputs.len(), plan.names.len());
     }
+}
+
+#[test]
+fn a_provisioned_module_has_one_name_in_an_archive() {
+    use bigip_driver_archive::Format;
+    use bigip_object::{FieldState, Presence};
+
+    let base = "sys provision ltm {\n    level nominal\n}\nsys provision asm { }\n";
+    let bytes = tar_gzip(&[("config/bigip_base.conf", base)]);
+    let codec = || {
+        let source = Arc::new(Bytes::new("archive", bytes.clone()));
+        Bound::Codec(Arc::new(ArchiveCodec::new(source).format(Format::Ucs)))
+    };
+    let key = |name: &str| ObjectRef::new("sys/provision", name);
+    let load = |read: &Read| bigip_adaptor::load(&Call::new(), "edge", &codec(), read);
+
+    let view = load(&Read::kind("sys/provision")).unwrap();
+    let names: Vec<_> = view.observations().keys().cloned().collect();
+    assert_eq!(names, [key("asm"), key("ltm")]);
+
+    // The old form gives the same module, under the name of the request.
+    for names in [vec!["ltm"], vec!["/ltm"], vec!["/ltm", "ltm"]] {
+        let view = load(&Read::keys(names.iter().map(|name| key(name)))).unwrap();
+        assert_eq!(view.observations().len(), names.len());
+        for name in names {
+            let module = view.observation(&key(name)).unwrap();
+            assert_eq!(module.presence, Presence::Present, "{name}");
+            assert_eq!(
+                module.fields["level"],
+                FieldState::explicit(Value::Text("nominal".into()))
+            );
+        }
+    }
+    let view = load(&Read::key(key("/gtm"))).unwrap();
+    assert_eq!(
+        view.observation(&key("/gtm")).unwrap().presence,
+        Presence::Absent
+    );
+    for name in ["/Common/ltm", "Common/ltm", "//ltm", "/", ""] {
+        let refused = load(&Read::key(key(name))).unwrap_err();
+        assert_eq!(refused.code, "bigip.key.invalid", "{name}");
+    }
+}
+
+/// The text of `list security firewall policy ... all-properties` on
+/// 21.1.0.4 (LAB-84).
+const FIREWALL_POLICY: &str = "\
+security firewall policy /P/x {
+    app-service none
+    description none
+    partition P
+    rules {
+        r1 {
+            action accept
+            app-service none
+            classification-policy none
+            description none
+            ip-protocol tcp
+            irule none
+            irule-sample-rate 1
+            log no
+            protocol-inspection-profile none
+            rule-list none
+            rule-number none
+            schedule none
+            service-policy none
+            status enabled
+            uuid none
+            virtual-server none
+            destination {
+                address-lists none
+                addresses none
+                fqdns none
+                geo none
+                ipi-category none
+                port-lists none
+                ports {
+                    https {
+                        app-service none
+                        description none
+                    }
+                }
+                zones none
+            }
+            icmp none
+            source {
+                address-lists {
+                    /P/al
+                }
+                addresses {
+                    192.0.2.1 {
+                        app-service none
+                        description none
+                    }
+                    198.51.100.0/24 {
+                        app-service none
+                        description none
+                    }
+                }
+                fqdns none
+                geo none
+                identity {
+                    subscriber-groups none
+                    subscribers none
+                    user-groups none
+                    user-lists none
+                    users none
+                }
+                ipi-category none
+                port-lists none
+                ports {
+                    1024-2048 {
+                        app-service none
+                        description none
+                    }
+                }
+                vlans {
+                    external
+                }
+                zones none
+            }
+        }
+        r2 {
+            action drop
+            app-service none
+            classification-policy none
+            description none
+            ip-protocol any
+            irule none
+            irule-sample-rate 1
+            log no
+            protocol-inspection-profile none
+            rule-list none
+            rule-number none
+            schedule none
+            service-policy none
+            status enabled
+            uuid none
+            virtual-server none
+            destination {
+                address-lists none
+                addresses none
+                fqdns none
+                geo none
+                ipi-category none
+                port-lists none
+                ports none
+                zones none
+            }
+            icmp none
+            source {
+                address-lists none
+                addresses none
+                fqdns none
+                geo none
+                identity {
+                    subscriber-groups none
+                    subscribers none
+                    user-groups none
+                    user-lists none
+                    users none
+                }
+                ipi-category none
+                port-lists none
+                ports none
+                vlans none
+                zones none
+            }
+        }
+    }
+}
+";
+
+#[test]
+fn a_firewall_rule_from_text_has_the_address_lists_of_its_source() {
+    use bigip_adaptor::ReadPlan;
+    use bigip_adaptor::codec::tmsh::read_text;
+
+    let plan = ReadPlan {
+        names: vec![ObjectRef::new("security/firewall/policy", "/P/x")],
+        ..ReadPlan::default()
+    };
+    let batch = read_text(FIREWALL_POLICY, "/", &plan, "tmsh");
+    let rules: Vec<_> = batch.inputs[0]
+        .input
+        .parts
+        .iter()
+        .map(|rule| (rule.name.as_deref(), &*rule.lists["source-address-lists"]))
+        .collect();
+    let list: Box<str> = "/P/al".into();
+    assert_eq!(rules, [(Some("r1"), &[list][..]), (Some("r2"), &[][..])]);
+}
+
+/// Answers with the one object of `sys dns`, over both carriers.
+struct Single(Json);
+
+impl HttpExchange for Single {
+    fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let (path, _) = request.path.split_once('?').unwrap();
+        assert_eq!(path, "/mgmt/tm/sys/dns");
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: self.0.to_string().into_bytes(),
+        })
+    }
+}
+
+impl TmshCarrier for Single {
+    fn run(&self, _call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let command = request.command.as_deref().unwrap_or_default();
+        let list = [
+            "cd / ; list sys dns all-properties",
+            "cd / ; list sys dns recursive all-properties",
+        ];
+        let stdout = if list.contains(&command) {
+            "sys dns {\n    description none\n    include none\n    name-servers { 192.0.2.53 }\n    number-of-dots 2\n}\n"
+        } else {
+            ""
+        };
+        Ok(TmshReply {
+            stdout: stdout.into(),
+            stderr: String::new(),
+            exit: Some(0),
+        })
+    }
+}
+
+#[test]
+fn a_kind_without_a_name_loads_by_its_kind_and_by_its_key() {
+    let reply = json!({"kind": "tm:sys:dns:dnsstate",
+        "selfLink": "https://localhost/mgmt/tm/sys/dns?ver=21.1.0",
+        "nameServers": ["192.0.2.53"], "numberOfDots": 2});
+    let key = ObjectRef::new("sys/dns", "");
+    let both = Read {
+        kind: Some(Kind::new("sys/dns")),
+        ..Read::key(key.clone())
+    };
+    let sources = [
+        (
+            "rest",
+            Bound::Codec(Arc::new(RestCodec::new(Single(reply.clone())))),
+        ),
+        (
+            "tmsh",
+            Bound::Codec(Arc::new(TmshCodec::new(Single(reply)))),
+        ),
+    ];
+    for (driver, source) in &sources {
+        for read in [Read::kind("sys/dns"), Read::key(key.clone()), both.clone()] {
+            let view = bigip_adaptor::load(&Call::new(), "east-a", source, &read).unwrap();
+            assert_eq!(view.observations().len(), 1, "{driver}");
+            let dns = view.observation(&key).expect(driver);
+            assert_eq!(
+                dns.field("number-of-dots").value(),
+                Some(&Value::Integer(2)),
+                "{driver} {dns:#?}"
+            );
+            let servers = format!("{:?}", dns.field("name-servers"));
+            assert!(servers.contains("192.0.2.53"), "{driver}: {servers}");
+        }
+    }
+    // A named object without its name is still refused.
+    let broken = Single(json!({"kind": "tm:sys:dns:dnscollectionstate", "items": [{"a": 1}]}));
+    let source = Bound::Codec(Arc::new(RestCodec::new(broken)));
+    let failed = bigip_adaptor::load(&Call::new(), "east-a", &source, &Read::kind("sys/dns"));
+    assert_eq!(failed.unwrap_err().class, Class::Invalid);
+}
+
+/// The reply of a device to the list of one kind.
+struct List(&'static str, Json);
+
+impl HttpExchange for List {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let (path, _) = request.path.split_once('?').unwrap();
+        assert_eq!(path, format!("/mgmt/tm/{}", self.0));
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: self.1.to_string().into_bytes(),
+        })
+    }
+}
+
+/// WB-083: the services beside tmsh give a list another type than its path.
+#[test]
+fn a_list_loads_when_its_type_does_not_follow_from_its_path() {
+    let names = |kind: &'static str, native: &str, more: Json| -> Result<Vec<String>, Problem> {
+        let link = format!("https://localhost/mgmt/tm/{kind}?ver=21.1.0");
+        let mut reply = json!({"kind": native, "selfLink": link});
+        let fields = reply.as_object_mut().unwrap();
+        fields.extend(more.as_object().unwrap().clone());
+        fields.retain(|_, value| !value.is_null());
+        let source = Bound::Codec(Arc::new(RestCodec::new(List(kind, reply))));
+        let view = bigip_adaptor::load(&Call::new(), "east", &source, &Read::kind(kind))?;
+        let keys = view.observations().keys();
+        Ok(keys
+            .map(|key| key.name.as_deref().unwrap_or_default().to_owned())
+            .collect())
+    };
+    let empty = || json!({"items": [], "totalItems": 0});
+    let discover = "access/addressspace/discover";
+    let of_discover = "tm:access:addressspace:discover:addressspacediscovercollectionstate";
+    let tasks = "task/cli/script";
+    let of_tasks = "tm:taskcollectionstate";
+    let types = "asm/attack-types";
+    let of_types = "tm:asm:attack-types:attack-typecollectionstate";
+    let item = |name: Json| json!({"id": "x1", "name": name, "selfLink": "https://localhost/x"});
+
+    assert_eq!(names(discover, of_discover, empty()), Ok(vec![]));
+    assert_eq!(names(discover, of_discover, json!({})), Ok(vec![]));
+    assert_eq!(
+        names(tasks, of_tasks, json!({"items": [], "allowedTasks": []})),
+        Ok(vec![])
+    );
+    let untyped = json!({"kind": null, "selfLink": null, "items": [], "generation": 0});
+    assert_eq!(names("cloud/services/iapp", "", untyped), Ok(vec![]));
+    let two = json!({"items": [item("one".into()), item("two".into())]});
+    assert_eq!(
+        names(types, of_types, two),
+        Ok(vec!["one".into(), "two".into()])
+    );
+
+    let refusal = |kind, native, more| {
+        let problem = names(kind, native, more).unwrap_err();
+        (problem.code.clone(), problem.class)
+    };
+    let no_list = ("bigip.load.no-list".to_owned(), Class::Unsupported);
+    let runtime = ("bigip.load.runtime".to_owned(), Class::Unsupported);
+    let broken = ("bigip.rest.reply".to_owned(), Class::Invalid);
+    // Two objects with one name, or an object with none.
+    let same = json!({"items": [item("one".into()), item("one".into())]});
+    assert_eq!(refusal(types, of_types, same), no_list);
+    assert_eq!(
+        refusal(types, of_types, json!({"items": [item(Json::Null)]})),
+        no_list
+    );
+    let group = json!({"items": [{"reference": {"link": "https://localhost/mgmt/tm/ltm/pool"}}]});
+    assert_eq!(refusal("ltm", "tm:ltm:ltmcollectionstate", group), no_list);
+
+    assert_eq!(
+        refusal("sys/cpu", "tm:sys:cpu:cpucollectionstats", json!({})),
+        runtime
+    );
+    let entries = json!({"entries": {"https://localhost/mgmt/tm/cli/version/0": {}}});
+    assert_eq!(
+        refusal("cli/version", "tm:cli:version:versionstats", entries),
+        runtime
+    );
+
+    // The list of another kind, and a reply that only links to other lists.
+    let other = json!({"selfLink": "https://localhost/mgmt/tm/asm/sections", "items": []});
+    assert_eq!(refusal(types, of_types, other), broken);
+    let links = json!({"violationReference": {"link": "https://localhost/x"}});
+    assert_eq!(refusal(types, of_types, links), broken);
+}
+
+/// It only links to its lists, and each of those is a kind.
+#[test]
+fn the_blocking_settings_of_a_waf_policy_are_no_kind() {
+    let refused = kinds(&Read::kind("asm/policies/blocking-settings")).unwrap_err();
+    assert_eq!(refused.code, "bigip.load.unknown");
+}
+
+/// A device where some kinds take `recursive` as the name of an object.
+struct NoRecursion;
+
+impl TmshCarrier for NoRecursion {
+    fn run(&self, _call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let command = request.command.as_deref().unwrap_or_default();
+        let answer = match command {
+            "cd /; list sys folder recursive one-line" => {
+                "sys folder / { }\nsys folder T/App { }\n"
+            }
+            "cd /; list ltm data-group internal */* all-properties" => {
+                "ltm data-group internal Common/hosts {\n    records {\n        a { data 1 }\n    }\n    type string\n}\n"
+            }
+            "cd /; list ltm data-group internal */*/* all-properties" => {
+                "ltm data-group internal T/App/ports {\n    records none\n    type integer\n}\n"
+            }
+            "cd /; list sys provision all-properties" => {
+                "sys provision asm {\n    level none\n}\nsys provision ltm {\n    level nominal\n}\n"
+            }
+            "cd /Common; list net stp all-properties" => "net stp cist {\n    priority 61440\n}\n",
+            _ if command.contains('*') || command.contains(" recursive ") => {
+                return Ok(TmshReply {
+                    stderr: "01020036:3: The requested object (/recursive) was not found.".into(),
+                    exit: Some(1),
+                    ..TmshReply::default()
+                });
+            }
+            _ => "",
+        };
+        Ok(TmshReply {
+            stdout: answer.into(),
+            exit: Some(0),
+            ..TmshReply::default()
+        })
+    }
+}
+
+#[test]
+fn a_kind_that_refuses_recursive_loads_with_the_names_of_its_objects() {
+    let source = Bound::Codec(Arc::new(TmshCodec::new(NoRecursion)));
+    for (kind, names) in [
+        (
+            "ltm/data-group/internal",
+            &["/Common/hosts", "/T/App/ports"][..],
+        ),
+        ("sys/provision", &["asm", "ltm"]),
+        ("net/stp", &["/Common/cist"]),
+        ("cm/cert", &[]),
+    ] {
+        let view = bigip_adaptor::load(&Call::new(), "east", &source, &Read::kind(kind)).unwrap();
+        let mut found: Vec<_> = view
+            .observations()
+            .keys()
+            .map(|key| key.name.as_deref().unwrap().to_owned())
+            .collect();
+        found.sort();
+        assert_eq!(found, names, "{kind}");
+    }
+}
+
+#[test]
+fn a_refusal_tells_a_wrong_field_name_from_a_field_that_was_not_read() {
+    use bigip_planner::{Edit, FieldPath};
+
+    let sources = [
+        load(RestCodec::new(Device::new(0)), &["default-pool"], false).unwrap(),
+        load(TmshCodec::new(Shell), &["default-pool"], false).unwrap(),
+    ];
+    for view in &sources {
+        let baselines = view.observations();
+        let key = |kind: &str| baselines.keys().find(|key| key.kind.is(&Kind::new(kind)));
+        let refusal = |kind: &str, field: &str| {
+            let edit = Edit::Set {
+                key: key(kind).unwrap().clone(),
+                path: FieldPath::new([field]),
+                value: "/P/other".into(),
+            };
+            let preview = bigip_adaptor::appliance::preview(baselines, &[edit], None);
+            let blocker = preview.blockers.into_iter().next();
+            blocker.map(|problem| (problem.code, problem.message))
+        };
+        assert_eq!(refusal(VIRTUAL, "default-pool"), None);
+        for (kind, given, right) in [
+            (VIRTUAL, "pool", "default-pool"),
+            (POOL, "loadBalancingMode", "load-balancing-mode"),
+        ] {
+            let (code, message) = refusal(kind, given).unwrap();
+            assert_eq!(code, "bigip.preview.path", "{message}");
+            assert!(message.ends_with(&format!(" {right}")), "{message}");
+        }
+        let (code, message) = refusal(VIRTUAL, "defualt-pool").unwrap();
+        assert_eq!(code, "bigip.preview.incomplete-baseline");
+        assert!(
+            message.contains("the catalogue has no field defualt-pool of ltm/virtual"),
+            "{message}"
+        );
+    }
+}
+
+/// A device whose profiles are one HTTP profile and two caches. A list of the
+/// objects in a cache needs the name of the cache.
+struct Caches;
+
+impl HttpExchange for Caches {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let path = request.path.split('?').next().unwrap();
+        let link = |kind| {
+            let link = format!("https://localhost/mgmt/tm/ltm/profile/{kind}?ver=21.1.0");
+            json!({"reference": {"link": link}})
+        };
+        let (status, body) = match path {
+            "/mgmt/tm/ltm/profile" => (
+                200,
+                json!({"items": (["http", "ramcache", "wa-cache"].map(link))}),
+            ),
+            "/mgmt/tm/ltm/profile/http" => (
+                200,
+                json!({
+                    "kind": "tm:ltm:profile:http:httpcollectionstate",
+                    "totalItems": 1,
+                    "items": [{"name": "web", "partition": "P", "fullPath": "/P/web"}],
+                }),
+            ),
+            _ => (
+                400,
+                json!({"code": 400, "message": "enter ramcache identifier"}),
+            ),
+        };
+        Ok(HttpReply {
+            status,
+            headers: vec![],
+            body: body.to_string().into_bytes(),
+        })
+    }
+}
+
+#[test]
+fn a_kind_with_records_of_the_running_system_is_not_configuration() {
+    for kind in [
+        "ltm/persistence/persist-records",
+        "ltm/profile/ramcache",
+        "ltm/profile/wa-cache",
+    ] {
+        let refused = kinds(&Read::kind(kind)).unwrap_err();
+        assert_eq!(refused.code, "bigip.load.runtime", "{kind}");
+        assert_eq!(refused.class, Class::Unsupported);
+    }
+    let plan = ReadPlan {
+        kinds: [Kind::new("ltm profile *")].into(),
+        ..ReadPlan::default()
+    };
+    let batch = RestCodec::new(Caches).read(&Call::new(), &plan).unwrap();
+    let names: Vec<_> = batch
+        .inputs
+        .iter()
+        .map(|native| native.input.name.as_deref())
+        .collect();
+    assert_eq!(names, [Some("/P/web")]);
 }

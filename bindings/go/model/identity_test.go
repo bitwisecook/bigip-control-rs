@@ -55,4 +55,19 @@ func TestTypedOperationsWithBridge(t *testing.T) {
 	if err != nil || len(endpoints) != 2 || endpoints[1].Hostname() != "web.example" || endpoints[1].PortSpelling() != "8080" {
 		t.Fatalf("endpoints = %+v, %v", endpoints, err)
 	}
+	same, err := model.ParseEndpoints(ctx, client, []string{
+		"/Common/10.0.0.1%5:any", "/Common/10.0.0.1%5:0", "[2001:db8:0::1]:443", "2001:db8::1.443"})
+	if err != nil || !same[0].Equal(same[1]) || !same[2].Equal(same[3]) || same[0].Equal(same[2]) {
+		t.Fatalf("endpoints with another spelling are not equal: %+v, %v", same, err)
+	}
+	different, err := model.ParseEndpoints(ctx, client, []string{
+		"10.0.0.1:443", "10.0.0.1%0:443", "10.0.0.1%5:443", "10.0.0.1:80", "10.0.0.1", "10.0.0.2:443",
+		"/Common/10.0.0.1:443", "/Common/App/10.0.0.1:443", "web.example.test:443"})
+	keys := map[model.EndpointKey]bool{}
+	for _, endpoint := range different {
+		keys[endpoint.Key()] = true
+	}
+	if err != nil || len(keys) != len(different) {
+		t.Fatalf("%d of %d different endpoints have their own key, %v", len(keys), len(different), err)
+	}
 }

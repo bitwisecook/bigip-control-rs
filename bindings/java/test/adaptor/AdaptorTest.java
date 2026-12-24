@@ -24,6 +24,7 @@ import io.github.bitwisecook.bigip.adaptor.Adoption;
 import io.github.bitwisecook.bigip.adaptor.AsyncAdaptor;
 import io.github.bitwisecook.bigip.adaptor.AsyncOutcome;
 import io.github.bitwisecook.bigip.adaptor.AsyncRun;
+import io.github.bitwisecook.bigip.adaptor.Change;
 import io.github.bitwisecook.bigip.adaptor.Desired;
 import io.github.bitwisecook.bigip.adaptor.Device;
 import io.github.bitwisecook.bigip.adaptor.FieldState;
@@ -50,6 +51,7 @@ import io.github.bitwisecook.bigip.errors.StaleException;
 import io.github.bitwisecook.bigip.errors.InvalidException;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 import io.github.bitwisecook.bigip.secret.SecretValue;
+import io.github.bitwisecook.bigip.transport.CaCertificates;
 import io.github.bitwisecook.bigip.transport.Connection;
 import io.github.bitwisecook.bigip.transport.Exchange;
 import io.github.bitwisecook.bigip.transport.FixtureDevice;
@@ -61,12 +63,53 @@ public class AdaptorTest {
     static final String WEB1 = "/P/web1:8443";
     static final String WEB2 = "/P/web2:8443";
 
+    /** An exchange that runs {@link #hook} one time, before the next request. */
+    static final class Again implements Exchange {
+        final FixtureDevice lab;
+        final AtomicReference<Runnable> hook = new AtomicReference<>();
+
+        Again(FixtureDevice lab) { this.lab = lab; }
+
+        @Override
+        public RestResponse send(RestRequest request) throws Exception {
+            var now = hook.getAndSet(null);
+            if (now != null) now.run();
+            return lab.answer(request);
+        }
+    }
+
+    static void anExchangeCanLoadFromTheDeviceThatCallsIt() {
+        var nested = new AtomicInteger();
+        try (var lab = fixture()) {
+            var driver = new Again(lab);
+            try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(driver))))) {
+                Device device = adaptor.device("east-a");
+                Key pool = device.key("ltm/pool", POOL);
+                driver.hook.set(() -> nested.set(device.load(pool).size()));
+                assert device.load(pool).size() == 1 && nested.get() == 1;
+            }
+        }
+    }
+
+    static void aCallEndsAfterTheProgramClosesTheAdaptor() throws Exception {
+        try (var lab = fixture()) {
+            var driver = new Again(lab);
+            var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(driver))));
+            Device device = adaptor.device("east-a");
+            Key pool = device.key("ltm/pool", POOL);
+            driver.hook.set(adaptor::close);
+            assert device.load(pool).size() == 1;
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         assertionsOn();
         aLoadGivesATypedView();
         aTransactionCommitsAndReverts();
+        aNamedEntryIsAddedOrDeleted();
         editsConvergePendingAndAStoredPreview();
         aDriverOfTheProgramCarriesASecret();
+        theInputsOfAnIappGiveAWarning();
         aFailingDriverGivesNoAnswer();
         anInterruptEndsTheWaitAndNotTheRun();
         anInterruptBeforeTheAdmissionEndsTheRequest();
@@ -82,6 +125,8 @@ public class AdaptorTest {
         anAdoptionIsAClaimInTheJournalAndWritesNothing();
         aClaimBlocksAnotherOwnerUntilItIsRelinquished();
         anAdoptionNeedsTheObjectAsReviewed();
+        anExchangeCanLoadFromTheDeviceThatCallsIt();
+        aCallEndsAfterTheProgramClosesTheAdaptor();
         System.out.println("adaptor: ok");
     }
 
@@ -269,7 +314,7 @@ public class AdaptorTest {
                 assert preview.ready() && preview.changes().size() == 1;
                 var change = preview.changes().get(0);
                 assert change.classification().equals("managed_change");
-                assert change.kind().equals("ltm/pool") && change.name().equals(POOL);
+                assert change.key().equals(new Key("ltm/pool", POOL));
                 assert change.path().equals(ratioPath(WEB1));
                 assert change.before().orElseThrow().equals(new Value.Number(2));
                 assert change.operation().equals("set") && change.value().orElseThrow().equals(new Value.Number(5));
@@ -289,6 +334,31 @@ public class AdaptorTest {
 
                 var reverted = outcome.revert();
                 assert reverted.committed() && ratio(lab, WEB1) == 2;
+            }
+        }
+    }
+
+    static void aNamedEntryIsAddedOrDeleted() {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
+            var device = adaptor.device("east-a");
+            var pool = device.key("ltm/pool", POOL);
+            var web3 = pool.part("ltm/pool/members", "/P/web3:8443");
+            assert web3.parent().equals(Optional.of(pool)) && pool.parent().isEmpty();
+            assert !web3.equals(new Key("ltm/pool", "/P/other").part("ltm/pool/members", web3.name()));
+
+            // The key of a part from a view names the same member.
+            var web1 = device.load(pool).get(pool).orElseThrow().part(WEB1).orElseThrow().key();
+            assert web1.equals(pool.part("ltm/pool/members", WEB1));
+            try (var tx = device.transaction("members-1")) {
+                tx.add(web3, Map.of("ratio", new Value.Number(5)));
+                tx.delete(web1);
+                tx.load();
+                var preview = tx.preview();
+                assert preview.ready();
+                assert preview.changes().stream().map(Change::key).toList().equals(List.of(web3, web1));
+                assert tx.commit().committed();
+                assert ratio(lab, web3.name()) == 5 && ratio(lab, WEB2) == 1;
+                assert device.load(pool).get(pool).orElseThrow().part(WEB1).isEmpty();
             }
         }
     }
@@ -361,6 +431,26 @@ public class AdaptorTest {
                     assert driver.lastThread.get().isVirtual() : "the driver runs on a virtual thread";
                     expectCode("bigip.revert.irreversible", outcome::revert);
                 }
+            }
+        }
+    }
+
+    static void theInputsOfAnIappGiveAWarning() {
+        // A device with no iApp service, and a folder for it.
+        Exchange exchange = request -> RestResponse.of(request.target().contains("/application/service/") ? 404 : 200,
+            Map.of("Content-Type", List.of("application/json")), "{\"fullPath\":\"/P\"}".getBytes(StandardCharsets.UTF_8));
+        try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(exchange))))) {
+            var device = adaptor.device("east-a");
+            var service = device.key("sys/application/service", "/P/shop.app/shop");
+            try (var tx = device.transaction()) {
+                tx.set(service, List.of("review"), "{\"path\":\"/P/web\",\"generation\":5}");
+                tx.secret(service, List.of("parameters"), new SecretToken("inputs", Optional.empty(), Optional.of("v1")));
+                tx.load();
+                var preview = tx.preview();
+                assert preview.blockerCodes().isEmpty() : preview.blockerCodes();
+                assert preview.warnings().size() == 1 : preview.warnings();
+                var warning = preview.warnings().get(0);
+                assert warning.getMessage().contains("a double quote or a backslash") : warning.getMessage();
             }
         }
     }
@@ -717,6 +807,9 @@ public class AdaptorTest {
             var tmsh = new TmshDriver(fixture).withShell(fixture);
             assert tmsh.shell().isPresent() && tmsh.asm().isEmpty() && tmsh.tmui().isEmpty();
             expectCode("bigip.connection.authority", () -> Connection.https("not a host:xx", "admin"));
+            for (var ca : List.of(CaCertificates.ofPem("no certificate"), CaCertificates.ofFile(Path.of("missing.pem")))) {
+                expectCode("bigip.connection.ca", () -> Connection.https("bigip.example", "admin", ca));
+            }
             expectCode("bigip.connection.carrier", () -> Connection.asmShell(fixture));
             var archive = Connection.bytes("a.scf", new byte[0]);
             expectCode("bigip.connection.carrier", () -> Adaptor.open(Map.of("east-a", new RestDriver(archive))));

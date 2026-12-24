@@ -56,6 +56,9 @@ module BigIP
     def self.parse_all: (Array[String] sources) -> Array[Endpoint]
     def address: () -> (IPAddr | String)
     def partition: () -> String?
+    def ==: (untyped other) -> bool
+    def eql?: (untyped other) -> bool
+    def hash: () -> Integer
   end
 
   class DeviceIdentity

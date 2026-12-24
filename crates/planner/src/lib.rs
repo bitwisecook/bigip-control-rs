@@ -10,7 +10,9 @@ use std::fmt;
 
 use bigip_call::secret::{SecretToken, is_secret_field};
 use bigip_call::{Class, Problem};
-use bigip_object::{FieldState, ObjectRef, Observation, Origin, Presence, UnreadReason, Value};
+use bigip_object::{
+    FieldState, Kind, ObjectRef, Observation, Origin, Presence, Schema, UnreadReason, Value,
+};
 
 pub mod baseline;
 pub mod iapps;
@@ -18,6 +20,7 @@ pub mod iapps_lx;
 pub mod lifecycle;
 pub mod order;
 pub mod parts;
+pub mod rule_text;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -85,6 +88,15 @@ pub enum Edit {
         /// The fields that the program sets.
         fields: BTreeMap<Box<str>, Value>,
     },
+    /// Make an object that a delete of this library removed, for its revert. A
+    /// field that the catalogue does not describe has the name and the text that
+    /// the source gave before the delete.
+    Restore {
+        /// The object.
+        key: ObjectRef,
+        /// The fields that it had.
+        fields: BTreeMap<Box<str>, Value>,
+    },
     /// Delete an object.
     Delete {
         /// The object.
@@ -116,10 +128,29 @@ pub enum Edit {
         /// The fields that the host manages.
         managed: BTreeSet<Box<str>>,
     },
+    /// Make an object or an entry that is absent. One that is present must
+    /// have these values, and it never changes: a different value is a
+    /// blocker. So an entry in an object that others share is made one time.
+    Ensure {
+        /// The object or the entry.
+        key: ObjectRef,
+        /// Its fields.
+        fields: BTreeMap<Box<str>, Value>,
+    },
     /// Verify that a dependency is present without claiming or changing it.
     RequirePresent {
         /// The borrowed object.
         key: ObjectRef,
+    },
+    /// Verify that a field of an object, or of an entry in it, names another
+    /// object, without claiming or changing either.
+    RequireLink {
+        /// The object or the entry that has the field.
+        key: ObjectRef,
+        /// The field.
+        field: Box<str>,
+        /// The full name that the field must contain.
+        name: Box<str>,
     },
     /// Put the change of the owner of an apply cycle into effect this way,
     /// in place of the setting of the catalogue. It changes no field.
@@ -128,6 +159,14 @@ pub enum Edit {
         key: ObjectRef,
         /// The activation.
         mode: Activation,
+    },
+    /// Give traffic back to an object that a switch replaced with a copy. It
+    /// changes no field.
+    SwitchBack {
+        /// The object that traffic used before the switch.
+        key: ObjectRef,
+        /// The copy that traffic must use now.
+        copy: ObjectRef,
     },
 }
 
@@ -171,12 +210,22 @@ impl Edit {
             | Self::Pending { key, .. }
             | Self::Clear { key, .. }
             | Self::Add { key, .. }
+            | Self::Restore { key, .. }
             | Self::Delete { key }
             | Self::Secret { key, .. }
             | Self::Converge { key, .. }
             | Self::Activation { key, .. }
+            | Self::SwitchBack { key, .. }
+            | Self::Ensure { key, .. }
+            | Self::RequireLink { key, .. }
             | Self::RequirePresent { key } => key,
         }
+    }
+
+    /// Whether the edit only checks a dependency, and changes nothing.
+    #[must_use]
+    pub fn is_requirement(&self) -> bool {
+        matches!(self, Self::RequirePresent { .. } | Self::RequireLink { .. })
     }
 
     /// The object to read for the edit. A device gives a part only in the
@@ -196,6 +245,9 @@ pub fn root(mut key: &ObjectRef) -> &ObjectRef {
     }
     key
 }
+
+/// The name under which an observation keeps the code of a kind with code.
+const CODE: &str = "code";
 
 /// The field of an observed Declarative API application that names the
 /// protected inputs which its readback does not give. It is absent when there
@@ -325,6 +377,9 @@ pub struct Plan {
     /// The steps that have no inverse, each with its reason. The plan
     /// declares them, and a revert of the run refuses them.
     pub irreversible: Vec<Problem>,
+    /// The entries that the plan leaves alone, next to the ones that a table
+    /// of the edits lists: the members of a pool or the records of a group.
+    pub preserved: Vec<ObjectRef>,
 }
 
 impl Plan {
@@ -340,6 +395,17 @@ impl Plan {
 /// Plans the edits against the baselines. No I/O.
 #[must_use]
 pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Plan {
+    plan_with(baselines, edits, None)
+}
+
+/// As [`plan`], with the catalogue, so that a blocker can tell a field that was
+/// not read from a name that is not in the catalogue.
+#[must_use]
+pub fn plan_with(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    edits: &[Edit],
+    schema: Option<&Schema>,
+) -> Plan {
     if edits
         .iter()
         .any(|edit| baseline::step::is_step(&edit.key().kind))
@@ -389,7 +455,7 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
         return baseline::plan_provisioning(baselines, edits, edit);
     }
     if let Some(edit) = edits.iter().find(|edit| {
-        !matches!(edit, Edit::RequirePresent { .. })
+        !edit.is_requirement()
             && matches!(
                 edit.key().kind.path().as_str(),
                 iapps::SERVICE | iapps::TEMPLATE
@@ -397,20 +463,26 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
     }) {
         return iapps::plan(baselines, edits, edit);
     }
-    if let Some(edit) = edits.iter().find(|edit| {
-        !matches!(edit, Edit::RequirePresent { .. }) && edit.key().kind.path() == iapps_lx::KIND
-    }) {
+    if let Some(edit) = edits
+        .iter()
+        .find(|edit| !edit.is_requirement() && edit.key().kind.path() == iapps_lx::KIND)
+    {
         return iapps_lx::plan(baselines, edits, edit.key());
     }
     let mut planner = Planner {
         baselines,
+        schema,
         plan: Plan::default(),
     };
     let made = parts::made(edits);
-    for edit in edits {
+    // The secret of a new object comes after its create.
+    let (later, first): (Vec<&Edit>, Vec<&Edit>) = edits
+        .iter()
+        .partition(|edit| parts::made_owner(baselines, &made, edit).is_some());
+    for edit in first.into_iter().chain(later) {
         let key = edit.key();
         if key.parent.is_some()
-            && matches!(edit, Edit::Add { .. } | Edit::Converge { .. })
+            && parts::makes(edit)
             && baselines
                 .get(root(key))
                 .is_some_and(|owner| owner.presence == Presence::Absent)
@@ -419,15 +491,24 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
             planner.plan.blockers.push(parts::no_owner(key));
             continue;
         }
+        if let (Edit::Secret { path, token, .. }, Some(target)) =
+            (edit, parts::made_owner(baselines, &made, edit))
+        {
+            planner.new_secret(target, path, token);
+            continue;
+        }
         planner.edit(edit);
     }
     parts::check_places(baselines, &mut planner.plan);
+    parts::check_servers(&mut planner.plan);
+    planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan
 }
 
 /// The part of an object that a field path names: by the field and the name
 /// where the object has more than one collection of parts, else by the name.
-fn part_of<'b>(owner: &'b Observation, parts: &str, part: &str) -> Option<&'b Observation> {
+#[must_use]
+pub fn part_of<'b>(owner: &'b Observation, parts: &str, part: &str) -> Option<&'b Observation> {
     owner
         .parts
         .get(format!("{parts}/{part}").as_str())
@@ -462,8 +543,19 @@ fn absent_part(owner: &Observation, key: &ObjectRef) -> Observation {
     absent
 }
 
+/// The blocker for an object that the read gave neither as present nor as
+/// absent, such as one in a partition that the account does not see.
+fn unproved(key: &ObjectRef, presence: &Presence) -> Problem {
+    let mut text = format!("the read did not prove if {key} is present or absent");
+    if let Presence::Unknown(UnreadReason::Failed(reason)) = presence {
+        text = format!("{text}: {reason}");
+    }
+    blocker(Class::Stale, "bigip.preview.incomplete-baseline", text, key)
+}
+
 struct Planner<'a> {
     baselines: &'a BTreeMap<ObjectRef, Observation>,
+    schema: Option<&'a Schema>,
     plan: Plan,
 }
 
@@ -487,6 +579,26 @@ impl Planner<'_> {
                 (key.parent.is_some() && owner.presence == Presence::Absent)
                     .then(|| absent_part(owner, key))
             };
+            if let Some(field) = parts::hidden(self.baselines, key) {
+                self.plan.blockers.push(blocker(
+                    Class::Unsupported,
+                    "bigip.preview.opaque",
+                    format!(
+                        "this read gives {} {field} only as text, so {key} is not known",
+                        root(key)
+                    ),
+                    key,
+                ));
+                return;
+            }
+            if let Some(owner) = self.baselines.get(root(key))
+                && matches!(owner.presence, Presence::Unknown(_))
+            {
+                self.plan
+                    .blockers
+                    .push(unproved(&owner.key, &owner.presence));
+                return;
+            }
             let Some(part) = part_baseline(self.baselines, key).or_else(with_owner) else {
                 self.plan.requirements.push(Requirement::Read(key.clone()));
                 return;
@@ -494,7 +606,13 @@ impl Planner<'_> {
             derived = part;
             &derived
         };
-        if !matches!(edit, Edit::RequirePresent { .. })
+        if matches!(baseline.presence, Presence::Unknown(_))
+            && !matches!(edit, Edit::Activation { .. })
+        {
+            self.plan.blockers.push(unproved(key, &baseline.presence));
+            return;
+        }
+        if !edit.is_requirement()
             && let Some(owner) = iapps::owner(self.baselines, baseline)
         {
             self.plan.blockers.push(blocker(
@@ -512,6 +630,7 @@ impl Planner<'_> {
             }
             Edit::Clear { path, .. } => self.field(baseline, path, &FieldEdit::Clear),
             Edit::Add { fields, .. } => self.add(baseline, fields),
+            Edit::Restore { fields, .. } => self.make(baseline, fields, true),
             Edit::Delete { .. } => self.delete(baseline),
             Edit::Secret {
                 path,
@@ -522,11 +641,100 @@ impl Planner<'_> {
             Edit::Converge {
                 desired, managed, ..
             } => self.converge(baseline, desired, managed),
-            Edit::RequirePresent { .. } => {
+            Edit::Ensure { fields, .. } => self.ensure(baseline, fields),
+            // The adaptor plans the switch back.
+            Edit::RequirePresent { .. } | Edit::SwitchBack { .. } => {
                 self.present(baseline);
             }
+            Edit::RequireLink { field, name, .. } => self.link(baseline, field, name),
             // The adaptor reads it when it arranges the units.
             Edit::Activation { .. } => {}
+        }
+    }
+
+    /// Checks that a field names an object. REST gives a collection that the
+    /// catalogue does not describe under the name of its reference.
+    fn link(&mut self, baseline: &Observation, field: &str, name: &str) {
+        if !self.present(baseline) {
+            return;
+        }
+        let key = &baseline.key;
+        let native = format!("{field}Reference");
+        let mut read = false;
+        let mut objects = vec![baseline];
+        while let Some(object) = objects.pop() {
+            let mut state = object.field(field);
+            if matches!(state, FieldState::Unread(_)) {
+                state = object.field(&native);
+            }
+            read |= !matches!(state, FieldState::Unread(_));
+            let found = match state {
+                FieldState::Known { value, .. } => match value {
+                    Value::Text(text) => *text == *name,
+                    Value::List(names) => names.contains(&Value::from(name)),
+                    _ => false,
+                },
+                FieldState::Opaque(text) => names_object(&text, name),
+                _ => false,
+            };
+            if found {
+                return;
+            }
+            objects.extend(object.parts.values());
+        }
+        self.plan.blockers.push(if read {
+            blocker(
+                Class::NotFound,
+                "bigip.preview.absent",
+                format!("{key} has no {field} {name}"),
+                key,
+            )
+        } else {
+            blocker(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                format!("{key} {field} was not read"),
+                key,
+            )
+        });
+    }
+
+    fn ensure(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>) {
+        if baseline.presence == Presence::Absent {
+            self.add(baseline, fields);
+            return;
+        }
+        let key = &baseline.key;
+        for (field, value) in fields {
+            let before = baseline.field(field);
+            let same = rule_text::shows(&key.kind, field, &before, value);
+            if !same {
+                let blocker = if matches!(before, FieldState::Unread(_)) {
+                    self.unread(key, &FieldPath::new([field.as_ref()]), key, field)
+                } else {
+                    blocker(
+                        Class::Conflict,
+                        "bigip.preview.exists",
+                        format!(
+                            "{key} is present with another {field}, and this plan only makes it when it is absent"
+                        ),
+                        key,
+                    )
+                };
+                self.plan.blockers.push(blocker);
+            }
+            self.plan.differences.push(Difference {
+                key: key.clone(),
+                path: FieldPath::new([field.as_ref()]),
+                before,
+                proposed: Proposed::Value(value.clone()),
+                classification: if same {
+                    Classification::NoChange
+                } else {
+                    Classification::ManagedChange
+                },
+                baseline: baseline.provenance.revision,
+            });
         }
     }
 
@@ -630,6 +838,58 @@ impl Planner<'_> {
         }
     }
 
+    /// Whether a kind of the catalogue has neither this field nor entries with
+    /// its name. A later plan could not read back what a create gives it.
+    fn unreadable(&self, kind: &Kind, field: &str) -> bool {
+        self.schema.is_some_and(|schema| {
+            schema.get(kind).is_some_and(|known| {
+                known.get(field).is_none() && (field != CODE || known.code.is_none())
+            }) && schema
+                .get(&Kind::new(&format!("{}/{field}", kind.path())))
+                .is_none()
+        })
+    }
+
+    /// The blocker for a field with no value in the baseline. `object` is the
+    /// object or the part that has the field.
+    fn unread(
+        &self,
+        key: &ObjectRef,
+        path: &FieldPath,
+        object: &ObjectRef,
+        field: &str,
+    ) -> Problem {
+        let known = self.schema.and_then(|schema| schema.get(&object.kind));
+        let known = known.filter(|known| known.get(field).is_none());
+        let kind = object.kind.path();
+        let native = known.and_then(|known| {
+            let mut fields = known.fields.iter();
+            fields.find(|one| [&*one.tmsh, &*one.rest].contains(&field))
+        });
+        if let Some(native) = native {
+            return blocker(
+                Class::Invalid,
+                "bigip.preview.path",
+                format!(
+                    "{key} {path}: {field} is the name on the device, and the catalogue calls this field of {kind} {}",
+                    native.name
+                ),
+                key,
+            );
+        }
+        let reason = if known.is_some() {
+            format!(", and the catalogue has no field {field} of {kind}")
+        } else {
+            String::new()
+        };
+        blocker(
+            Class::Stale,
+            "bigip.preview.incomplete-baseline",
+            format!("{key} {path} was not read{reason}"),
+            key,
+        )
+    }
+
     fn pending(&mut self, baseline: &Observation, path: &FieldPath, source: &str) {
         self.plan.differences.push(Difference {
             key: baseline.key.clone(),
@@ -639,6 +899,38 @@ impl Planner<'_> {
             classification: Classification::Pending,
             baseline: baseline.provenance.revision,
         });
+    }
+
+    /// Why no edit can change the field: the read did not give a value to compare.
+    fn without_value(
+        &self,
+        baseline: &Observation,
+        path: &FieldPath,
+        object: &Observation,
+        field: &str,
+        before: &FieldState,
+    ) -> Option<Problem> {
+        let key = &baseline.key;
+        let opaque = |message: String| {
+            let code = "bigip.preview.opaque";
+            Some(blocker(Class::Unsupported, code, message, key))
+        };
+        if !matches!(before, FieldState::Unread(_) | FieldState::Opaque(_)) {
+            return None;
+        }
+        let entry = bigip_object::Kind::new(&format!("{}/{field}", object.key.kind.path()));
+        if object.parts.values().any(|part| part.key.kind == entry) {
+            return opaque(format!(
+                "{key} {path} is a collection that no edit replaces: add or delete each entry, of the kind {}",
+                entry.path()
+            ));
+        }
+        if matches!(before, FieldState::Unread(_)) {
+            return Some(self.unread(key, path, &object.key, field));
+        }
+        opaque(format!(
+            "{key} {path} has a value that the catalogue does not understand"
+        ))
     }
 
     fn field(&mut self, baseline: &Observation, path: &FieldPath, edit: &FieldEdit<'_>) {
@@ -671,38 +963,25 @@ impl Planner<'_> {
             return;
         }
         let before = object.field(&field);
-        match &before {
-            FieldState::Unread(_) => {
-                self.plan.blockers.push(blocker(
-                    Class::Stale,
-                    "bigip.preview.incomplete-baseline",
-                    format!("{key} {path} was not read"),
-                    key,
-                ));
-                return;
-            }
-            FieldState::Opaque(_) => {
-                self.plan.blockers.push(blocker(
-                    Class::Unsupported,
-                    "bigip.preview.opaque",
-                    format!("{key} {path} has a value that the catalogue does not understand"),
-                    key,
-                ));
-                return;
-            }
-            _ => {}
+        if let Some(blocker) = self.without_value(baseline, path, object, &field, &before) {
+            self.plan.blockers.push(blocker);
+            return;
         }
         let same = match &change {
-            Change::Set(value) => before.value() == Some(value),
+            Change::Set(value) => rule_text::shows(&object.key.kind, &field, &before, value),
             Change::Null => before == FieldState::ExplicitNull,
-            _ => matches!(
-                before,
+            _ => match &before {
                 FieldState::Unset
-                    | FieldState::Known {
-                        origin: Origin::Default { .. },
-                        ..
-                    }
-            ),
+                | FieldState::Known {
+                    origin: Origin::Default { .. },
+                    ..
+                } => true,
+                // A device can show a default as it shows a value.
+                FieldState::Known { value, .. } => {
+                    self.default_of(&object.key.kind, &field).as_ref() == Some(value)
+                }
+                _ => false,
+            },
         };
         if !same {
             let inverse = if object.fields.contains_key(DECLARED_PROTECTED) {
@@ -739,6 +1018,45 @@ impl Planner<'_> {
         });
     }
 
+    fn default_of(&self, kind: &bigip_object::Kind, field: &str) -> Option<Value> {
+        let field = self.schema?.get(kind)?.get(field)?;
+        Some(field.form.read(field.omitted.as_deref()?))
+    }
+
+    /// A secret field of an object that this plan creates. The delete of the
+    /// object is its inverse too.
+    fn new_secret(&mut self, target: &ObjectRef, path: &FieldPath, token: &SecretToken) {
+        let created =
+            |op: &Operation| op.target == *target && matches!(op.change, Change::Create(_));
+        let Some(field) = path.0.last() else { return };
+        // A create that did not come into the plan has its own problem there.
+        if !self.plan.operations.iter().any(created) {
+            return;
+        }
+        if !is_secret_field(field) {
+            self.plan.blockers.push(no_secret_field(target, path));
+            return;
+        }
+        if self.unreadable(&target.kind, field) {
+            let problem = self.unread(target, path, target, field);
+            self.plan.blockers.push(problem);
+        }
+        self.plan.operations.push(Operation {
+            target: target.clone(),
+            field: Some(field.clone()),
+            change: Change::Secret(token.clone()),
+            inverse: Change::Delete,
+        });
+        self.plan.differences.push(Difference {
+            key: target.clone(),
+            path: FieldPath::new([field.as_ref()]),
+            before: FieldState::Unset,
+            proposed: Proposed::Secret(token.clone(), SecretEvidence::Unknown),
+            classification: Classification::ManagedChange,
+            baseline: None,
+        });
+    }
+
     /// A secret field: written again unless the journal records this token
     /// and the object did not change after.
     fn secret(
@@ -756,12 +1074,7 @@ impl Planner<'_> {
             return;
         };
         if !is_secret_field(&field) {
-            self.plan.blockers.push(blocker(
-                Class::Invalid,
-                "bigip.preview.secret-field",
-                format!("{key} {path} is not a field for a secret, so it takes no token"),
-                key,
-            ));
+            self.plan.blockers.push(no_secret_field(key, path));
             return;
         }
         let current = recorded;
@@ -806,18 +1119,35 @@ impl Planner<'_> {
     }
 
     fn add(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>) {
+        self.make(baseline, fields, false);
+    }
+
+    /// `again` is for an object that a revert gives back: the read before its
+    /// delete gave each of its fields.
+    fn make(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>, again: bool) {
         let key = &baseline.key;
         if let Some(name) = fields.keys().find(|name| is_secret_field(name)) {
             self.plan.blockers.push(blocker(
                 Class::Invalid,
                 "bigip.preview.secret-value",
-                format!("{key} {name} is a field for a secret: add the object, then give a token"),
+                format!(
+                    "{key} {name} is a field for a secret: give a token for it, and not a value"
+                ),
                 key,
             ));
             return;
         }
         match baseline.presence {
             Presence::Absent => {
+                // The operation stays in the plan, so that the checks of the
+                // adaptor report their problems too.
+                let unknown = fields
+                    .keys()
+                    .filter(|f| !again && self.unreadable(&key.kind, f));
+                let unknown: Vec<_> = unknown
+                    .map(|f| self.unread(key, &FieldPath::new([f.as_ref()]), key, f))
+                    .collect();
+                self.plan.blockers.extend(unknown);
                 let mut fields = fields.clone();
                 if let Err(problem) =
                     parts::append(self.baselines, &self.plan.operations, key, &mut fields)
@@ -839,12 +1169,7 @@ impl Planner<'_> {
                 format!("{key} exists already"),
                 key,
             )),
-            Presence::Unknown(_) => self.plan.blockers.push(blocker(
-                Class::Stale,
-                "bigip.preview.incomplete-baseline",
-                format!("the read did not prove that {key} is absent"),
-                key,
-            )),
+            Presence::Unknown(_) => self.plan.blockers.push(unproved(key, &baseline.presence)),
         }
     }
 
@@ -867,14 +1192,16 @@ impl Planner<'_> {
                     Err("the observed declaration cannot prove complete restoration".into())
                 } else {
                     // The draft removes each entry too, so its own inverse
-                    // gives the entry back.
+                    // gives the entry back. The device makes its own again.
                     let covered = baseline.parts.values().all(|part| {
-                        self.plan
-                            .operations
-                            .iter()
-                            .any(|op| op.target == part.key && op.change == Change::Delete)
+                        parts::is_made(part)
+                            || self
+                                .plan
+                                .operations
+                                .iter()
+                                .any(|op| op.target == part.key && op.change == Change::Delete)
                     });
-                    sealed.map_or_else(|| restorable(baseline, covered), Err)
+                    sealed.map_or_else(|| restorable(baseline, covered, self.schema), Err)
                 };
                 let inverse = match inverse {
                     Ok(fields) => Change::Create(fields),
@@ -899,12 +1226,7 @@ impl Planner<'_> {
                 self.object_difference(baseline, Proposed::Absent, true);
             }
             Presence::Absent => self.object_difference(baseline, Proposed::Absent, false),
-            Presence::Unknown(_) => self.plan.blockers.push(blocker(
-                Class::Stale,
-                "bigip.preview.incomplete-baseline",
-                format!("the read did not prove that {key} is present"),
-                key,
-            )),
+            Presence::Unknown(_) => self.plan.blockers.push(unproved(key, &baseline.presence)),
         }
     }
 
@@ -929,8 +1251,12 @@ impl Planner<'_> {
 fn restorable(
     baseline: &Observation,
     parts_covered: bool,
+    schema: Option<&Schema>,
 ) -> Result<BTreeMap<Box<str>, Value>, String> {
     let key = &baseline.key;
+    let known = schema.and_then(|schema| schema.get(&key.kind));
+    let set_by_device =
+        |name: &str| known.is_some_and(|known| known.get(name).is_some_and(|field| field.device));
     if !parts_covered {
         return Err(format!(
             "{key} has parts that a create does not restore yet"
@@ -945,7 +1271,20 @@ fn restorable(
     for (name, state) in &baseline.fields {
         // The entries of a covered collection come back with their own
         // creates.
-        if is_secret_field(name) || collections.contains(&**name) {
+        if is_secret_field(name)
+            || collections.contains(&**name)
+            || parts::is_subcollection(&collections, name, state)
+            || parts::is_reported(&key.kind, name, state)
+        {
+            continue;
+        }
+        if set_by_device(name) {
+            // An operator can force a node down, but a create gives no state.
+            if matches!(state.value(), Some(Value::Text(text)) if &**text == "user-down") {
+                return Err(format!(
+                    "{name} is user-down, which a create does not give back"
+                ));
+            }
             continue;
         }
         match state {
@@ -992,8 +1331,29 @@ fn restore(before: &FieldState) -> Change {
     }
 }
 
+fn no_secret_field(key: &ObjectRef, path: &FieldPath) -> Problem {
+    blocker(
+        Class::Invalid,
+        "bigip.preview.secret-field",
+        format!("{key} {path} is not a field for a secret, so it takes no token"),
+        key,
+    )
+}
+
 fn blocker(class: Class, code: &str, message: String, key: &ObjectRef) -> Problem {
     Problem::new(class, code, message).target(key.to_string())
+}
+
+/// Whether text that the catalogue does not describe has a name as one of its
+/// words. tmsh shows an object of `/Common` with its short name, and the JSON of
+/// a REST reply does not.
+fn names_object(text: &str, name: &str) -> bool {
+    let short = name.strip_prefix("/Common/").filter(|_| {
+        let text = text.trim_start();
+        text.starts_with('{') && !text.starts_with("{\"")
+    });
+    text.split(|c: char| c.is_whitespace() || matches!(c, '{' | '}' | '"'))
+        .any(|word| word == name || Some(word) == short)
 }
 
 #[cfg(test)]

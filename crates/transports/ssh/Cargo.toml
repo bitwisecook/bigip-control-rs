@@ -23,5 +23,8 @@ serde.workspace = true
 thiserror.workspace = true
 tokio = { version = "1", features = ["rt", "net", "io-util", "time"] }
 
+[dev-dependencies]
+tokio = { version = "1", features = ["sync"] }
+
 [lints]
 workspace = true

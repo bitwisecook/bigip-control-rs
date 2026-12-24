@@ -3,6 +3,9 @@
 
 //! The estate: one transaction across the devices of a stage.
 
+pub(crate) mod extension;
+mod release;
+
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -304,6 +307,41 @@ impl PyEstate {
     fn status(&self, py: Python<'_>, id: &str) -> PyResult<PyEstateStatus> {
         core(py, self.0.status(id)).map(PyEstateStatus)
     }
+
+    /// Ends a decided stage that no recovery can finish, such as one whose
+    /// revert stopped because another writer changed the device. The state
+    /// becomes `partial`, and other work can change the devices again. It
+    /// changes no value on a device. Call `recover` first, read each device and
+    /// decide on its values. The journal keeps the actor and the reason. A
+    /// stage that is final stays as it is.
+    ///
+    /// Raises `ConflictError` while a run or a push of the stage has no known
+    /// result.
+    #[pyo3(signature = (id, *, actor, reason, timeout = None))]
+    fn close(
+        &self,
+        py: Python<'_>,
+        id: String,
+        actor: String,
+        reason: String,
+        timeout: Option<f64>,
+    ) -> PyResult<PyEstateStatus> {
+        let estate = self.0.clone();
+        wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| estate.close(call, &id, &actor, &reason),
+        )
+        .map(PyEstateStatus)
+    }
+
+    /// The estate with a limit for the devices that a stage prepares at one
+    /// time. The default is 10, and a limit of 0 is 1.
+    fn parallel(&self, limit: usize) -> Self {
+        release::parallel(self, limit)
+    }
 }
 
 fn sync_input<T: serde::de::DeserializeOwned>(
@@ -380,8 +418,25 @@ impl PyEstateStatus {
         self.0.first_failure.clone()
     }
 
+    /// The person who ended the stage with `Estate.close`: `actor`, `reason`
+    /// and `at`, in seconds since 1970.
+    #[getter]
+    fn closed<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        let closed = self.0.closed.as_ref();
+        closed
+            .map(|closed| crate::value::py_json(py, &serde_json::json!(closed)))
+            .transpose()
+    }
+
     fn __repr__(&self) -> String {
         format!("EstateStatus({}, {})", self.0.id, self.0.state.as_str())
+    }
+
+    /// The number and the shares of a release stage, with the version of its
+    /// control. A share is before and after the stage, in basis points.
+    #[getter]
+    fn release_stage<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        release::release_stage(self, py)
     }
 }
 
@@ -717,6 +772,56 @@ impl PyEstateTransaction {
         }
         Ok(out)
     }
+
+    /// Compiles a native workload for the units of an estate placement. No
+    /// I/O. `authorities` maps each role and unit to its reviewed authority.
+    /// `names` has the names from `names_for_placement`, and `values` has the
+    /// deferred inputs.
+    #[pyo3(signature = (document, placement, authorities, *, names = None, values = None, request_scope = None, accept_irreversible = false))]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each is a keyword argument in Python"
+    )]
+    fn use_placement(
+        &self,
+        document: &str,
+        placement: &Bound<'_, PyAny>,
+        authorities: &Bound<'_, PyAny>,
+        names: Option<&Bound<'_, PyAny>>,
+        values: Option<&Bound<'_, PyAny>>,
+        request_scope: Option<String>,
+        accept_irreversible: bool,
+    ) -> PyResult<()> {
+        extension::use_placement(
+            self,
+            document,
+            placement,
+            authorities,
+            names,
+            values,
+            request_scope,
+            accept_irreversible,
+        )
+    }
+
+    /// Uses a reservation in this stage, for the objects that get its
+    /// address. The stage commits the reservation just before its decision.
+    fn use_allocation(&self, id: &str, binding: &Bound<'_, PyAny>) -> PyResult<()> {
+        extension::use_allocation(self, id, binding)
+    }
+
+    /// Drafts one stage of a release with a traffic control of the program.
+    /// `scopes` maps each scope to the devices that move its traffic. Each
+    /// device must have the share from before the stage, or the share that the
+    /// stage gives. No I/O.
+    fn use_traffic_stage(
+        &self,
+        stage: &Bound<'_, PyAny>,
+        scopes: &Bound<'_, PyAny>,
+        control: &Bound<'_, PyAny>,
+    ) -> PyResult<()> {
+        release::use_traffic_stage(self, stage, scopes, control)
+    }
 }
 
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -728,5 +833,6 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyEstateTransaction>()?;
     module.add_class::<PyPreparedEstate>()?;
     module.add_class::<PyEstateStatus>()?;
-    Ok(())
+    extension::register(module)?;
+    release::register(module)
 }

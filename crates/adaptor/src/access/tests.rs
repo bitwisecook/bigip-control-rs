@@ -295,6 +295,117 @@ fn qualify_checks_each_operation_of_a_unit() {
     assert!(refused.message.contains("Operator"), "{}", refused.message);
 }
 
+/// A setting of the device is in no partition, and its key has one word, such
+/// as `/ntp`.
+#[test]
+fn a_device_setting_needs_a_role_for_the_whole_device() {
+    use bigip_planner::baseline::*;
+    for (kind, name) in [
+        (PROVISION, "ltm"),
+        (PROVISION, "/ltm"),
+        (network::KIND, "/ntp"),
+        (network::KIND, "/dns"),
+        (license::KIND, "/device"),
+        (trust::KIND, "/device"),
+        (device_groups::KIND, "/device"),
+        (failover::KIND, "/device"),
+        (software::KIND, "/device"),
+        (software_boot::KIND, "/device"),
+        (extensions::KIND, "/extension-packages"),
+        (onboarding::KIND, "/declarative-onboarding"),
+        (first_contact::KIND, "/admin"),
+        (bigip_planner::iapps_lx::KIND, "/name/web"),
+    ] {
+        let mut op = member_op("/P/web", "level");
+        op.target = ObjectRef::new(kind, name);
+        let unit = unit(op);
+        let check = |role: &str, scope: &str| access(role, scope).grants.check_unit(&unit);
+        assert_eq!(check("admin", "all-partitions"), Ok(()), "{kind}");
+        // The lab shows only these changes for this role.
+        let shown = [
+            network::KIND,
+            device_groups::KIND,
+            failover::KIND,
+            trust::KIND,
+            PROVISION,
+        ];
+        let limited = check("resource-admin", "all-partitions").map_err(|problem| problem.code);
+        if shown.contains(&kind) {
+            assert_eq!(limited, Ok(()), "{kind}");
+        } else {
+            assert_eq!(limited.unwrap_err(), "bigip.access.not-in-role", "{kind}");
+        }
+        for scope in ["Common", "tenant-a"] {
+            let refused = check("admin", scope).unwrap_err();
+            assert_eq!(refused.code, "bigip.access.partition");
+            assert_eq!(
+                refused.message,
+                "the account has no role for the whole device"
+            );
+        }
+        let manager = check("manager", "all-partitions").unwrap_err();
+        assert_eq!(manager.code, "bigip.access.not-in-role");
+    }
+}
+
+#[test]
+fn a_reset_of_counters_needs_a_manager_of_the_partition_of_the_object() {
+    use bigip_planner::baseline::counters::{Counted, CounterReset};
+    use bigip_planner::baseline::step::DeviceStep;
+    for kind in [Counted::Virtual, Counted::Pool, Counted::Rule] {
+        let check = |role: &str, scope: &str, name: &str| {
+            let mut op = member_op("/P/web", "ensure");
+            op.target = CounterReset {
+                kind,
+                name: name.into(),
+            }
+            .key();
+            let result = access(role, scope).grants.check_unit(&unit(op));
+            result.map_err(|problem| problem.code)
+        };
+        let own = "/tenant-a/app/web";
+        assert_eq!(check("admin", "all-partitions", own), Ok(()));
+        assert_eq!(check("manager", "tenant-a", own), Ok(()));
+        for (role, name, code) in [
+            ("manager", "/tenant-b/web", "bigip.access.partition"),
+            ("manager", "/Common/web", "bigip.access.not-in-role"),
+            ("guest", own, "bigip.access.not-in-role"),
+            ("operator", own, "bigip.access.not-in-role"),
+        ] {
+            assert_eq!(check(role, "tenant-a", name).unwrap_err(), code, "{role}");
+        }
+    }
+}
+
+/// The install needs the shell of the device, so the grants of a certificate
+/// manager on the files themselves are not enough.
+#[test]
+fn a_file_object_needs_an_administrator_of_its_partition() {
+    let mut op = member_op("/P/web", "ensure");
+    op.target = ObjectRef::new(
+        bigip_planner::baseline::file_objects::KIND,
+        "/ssl-key/tenant-a/web-2.key",
+    );
+    let unit = unit(op);
+    assert_eq!(unit.partition(), "tenant-a");
+    let check = |role: &str, scope: &str| {
+        let refused = access(role, scope).grants.check_unit(&unit);
+        refused.map_err(|problem| problem.code)
+    };
+    assert_eq!(check("admin", "all-partitions"), Ok(()));
+    for role in ["certificate-manager", "manager", "resource-admin"] {
+        assert_eq!(
+            check(role, "all-partitions").unwrap_err(),
+            "bigip.access.not-in-role",
+            "{role}"
+        );
+    }
+    assert_eq!(
+        check("certificate-manager", "tenant-b").unwrap_err(),
+        "bigip.access.partition"
+    );
+}
+
 #[test]
 fn a_device_refusal_of_an_operation_out_of_the_role_is_by_role() {
     let editor = access("application-editor", "tenant-a");
@@ -315,6 +426,16 @@ fn a_device_refusal_of_an_operation_out_of_the_role_is_by_role() {
     // An operation that the role permits keeps the problem of the device.
     let member = member_op("/tenant-a/web", "session");
     assert_eq!(editor.grants.classify(native.clone(), &member), native);
+
+    // BIG-IP 21.1.0.4 gives a REST change out of the role as a 400.
+    let body = br#"{"code":400,"message":"\"virtual\" unexpected argument"}"#;
+    let native = bigip_driver_rest::native_error(400, body, bigip_call::RetryClass::Once);
+    let classified = editor.grants.classify(native.clone(), &op);
+    assert_eq!(native.class, Class::Refused);
+    assert_eq!(classified.class, Class::Denied);
+    assert_eq!(classified.delivery, native.delivery);
+    assert_eq!(classified.native.status, Some(400));
+    assert_eq!(editor.grants.classify(native.clone(), &member), native);
 }
 
 #[test]
@@ -325,20 +446,23 @@ fn a_tenant_saves_only_its_partitions() {
         manager.grants.save_command(&partitions).as_deref(),
         Some("save sys config partitions { tenant-a }")
     );
-    assert!(!manager.grants.rest_save(&partitions));
+    let scoped = Some(json!({"command": "save", "options": [{"partitions": "{ tenant-a }"}]}));
+    assert_eq!(manager.grants.rest_save(&partitions), scoped);
     let admin = access("admin", "all-partitions");
     assert_eq!(
         admin.grants.save_command(&partitions).as_deref(),
         Some("save sys config partitions { tenant-a }")
     );
+    assert_eq!(admin.grants.rest_save(&partitions), scoped);
     let with_common = BTreeSet::from(["Common".into(), "tenant-a".into()]);
     assert_eq!(
         admin.grants.save_command(&with_common).as_deref(),
         Some("save sys config")
     );
-    assert!(admin.grants.rest_save(&with_common));
+    let full = Some(json!({"command": "save"}));
+    assert_eq!(admin.grants.rest_save(&with_common), full);
     assert_eq!(admin.grants.save_command(&BTreeSet::new()), None);
-    assert!(!admin.grants.rest_save(&BTreeSet::new()));
+    assert_eq!(admin.grants.rest_save(&BTreeSet::new()), None);
 }
 
 #[test]
@@ -356,14 +480,17 @@ fn a_save_requires_a_grant_for_each_named_partition() {
         manager.grants.save_command(&allowed).as_deref(),
         Some("save sys config partitions { tenant-a tenant-b }")
     );
-    assert!(!manager.grants.rest_save(&allowed));
+    assert_eq!(
+        manager.grants.rest_save(&allowed),
+        Some(json!({"command": "save", "options": [{"partitions": "{ tenant-a tenant-b }"}]}))
+    );
     for denied in [
         BTreeSet::from(["tenant-c".into()]),
         BTreeSet::from(["tenant-a".into(), "tenant-c".into()]),
         BTreeSet::from(["tenant-a".into(), "Common".into()]),
     ] {
         assert_eq!(manager.grants.save_command(&denied), None);
-        assert!(!manager.grants.rest_save(&denied));
+        assert_eq!(manager.grants.rest_save(&denied), None);
     }
 }
 
@@ -375,13 +502,16 @@ fn only_an_all_partition_grant_can_make_a_full_save() {
         scoped.grants.save_command(&common).as_deref(),
         Some("save sys config partitions { Common }")
     );
-    assert!(!scoped.grants.rest_save(&common));
+    assert_eq!(
+        scoped.grants.rest_save(&common),
+        Some(json!({"command": "save", "options": [{"partitions": "{ Common }"}]}))
+    );
 
     let admin = access("admin", "all-partitions");
     for invalid in ["", "all", "all-partitions"] {
         let scope = BTreeSet::from(["Common".into(), invalid.into()]);
         assert_eq!(admin.grants.save_command(&scope), None);
-        assert!(!admin.grants.rest_save(&scope));
+        assert_eq!(admin.grants.rest_save(&scope), None);
     }
 }
 

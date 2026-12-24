@@ -44,7 +44,7 @@ export class AliasPrivate extends $kinds.KindObject {
   get tmCommand(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** user. */
   get user(): string | null;
@@ -62,7 +62,7 @@ export class AliasShared extends $kinds.KindObject {
   get tmCommand(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -124,7 +124,7 @@ export class Preference extends $kinds.KindObject {
   get listAllProperties(): string | null;
   /** pager. Default: `enabled`. */
   get pager(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** prompt. */
   get prompt(): string | null;
@@ -158,13 +158,17 @@ export class Script extends $kinds.KindObject {
   static readonly ACCESS: "manage";
   /** Definition. */
   get definition(): string | null;
+  /** Description. */
+  get description(): string | null;
+  /** Signature is not checked. Default: `false`. */
+  get ignoreVerification(): string | null;
+  /** Signing status. Default: `init`. The device sets it. */
+  get totalSigningStatus(): string | null;
+  /** Result of the signature check. Default: `none`. The device sets it. */
+  get verificationStatus(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** description. */
-  get description(): string | null;
-  /** ignore-verification. Default: `false`. */
-  get ignoreVerification(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proc. */
   get proc(): string | null;
@@ -178,10 +182,6 @@ export class Script extends $kinds.KindObject {
   get signingAction(): string | null;
   /** signing-key. */
   get signingKey(): string | null;
-  /** total-signing-status. Default: `init`. The device sets it. */
-  get totalSigningStatus(): string | null;
-  /** verification-status. Default: `none`. The device sets it. */
-  get verificationStatus(): string | null;
 }
 
 /**
@@ -195,22 +195,22 @@ export class ScriptEdit extends $kinds.KindEdit {
   set definition(value: string);
   /** Clears `definition`. */
   clearDefinition(): void;
+  /** Description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** Signature is not checked. Default: `false`. */
+  get ignoreVerification(): never;
+  set ignoreVerification(value: string);
+  /** Clears `ignore-verification`. */
+  clearIgnoreVerification(): void;
   /** app-service. */
   get appService(): never;
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
-  /** ignore-verification. Default: `false`. */
-  get ignoreVerification(): never;
-  set ignoreVerification(value: string);
-  /** Clears `ignore-verification`. */
-  clearIgnoreVerification(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */

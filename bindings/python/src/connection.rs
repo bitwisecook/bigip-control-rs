@@ -18,6 +18,7 @@ use pyo3::types::{PyList, PyTuple};
 use crate::adaptor::value_error;
 use crate::call::{call_program, is_async};
 use crate::error::core;
+use crate::estate::extension;
 use crate::exchange::PyExchange;
 use crate::fixture::PyFixture;
 use crate::secret::{PyResolver, token_of};
@@ -37,11 +38,35 @@ pub(crate) struct PyConnection(pub(crate) Connection, pub(crate) bool);
 impl PyConnection {
     /// HTTPS to a management authority, such as `bigip.example:443`, for
     /// one account.
+    ///
+    /// The certificate of the device must come from a public certificate
+    /// authority. `ca_file` or `ca_pem` gives your own authorities, such as
+    /// that of your company, as a PEM file or PEM text. Then only those are
+    /// trusted. The certificate must have the name or the address that you
+    /// connect to in its subject alternative name.
     #[staticmethod]
-    #[pyo3(signature = (authority, account, *, verify_tls = true))]
-    fn https(py: Python<'_>, authority: &str, account: &str, verify_tls: bool) -> PyResult<Self> {
+    #[pyo3(signature = (authority, account, *, verify_tls = true, ca_file = None, ca_pem = None))]
+    #[expect(clippy::needless_pass_by_value, reason = "PyO3 gives an owned path")]
+    fn https(
+        py: Python<'_>,
+        authority: &str,
+        account: &str,
+        verify_tls: bool,
+        ca_file: Option<PathBuf>,
+        ca_pem: Option<&Bound<'_, PyAny>>,
+    ) -> PyResult<Self> {
+        let pem = match ca_pem {
+            None => None,
+            Some(text) => Some(match text.extract::<String>() {
+                Ok(text) => text.into_bytes(),
+                Err(_) => text.extract::<Vec<u8>>()?,
+            }),
+        };
+        let ca = https::CaCertificates::from_options(ca_file.as_deref(), pem.as_deref());
+        let ca = core(py, ca.map_err(|error| error.problem().into()))?;
         let options = https::Options {
             verify_tls,
+            ca,
             ..Default::default()
         };
         core(py, Connection::https(authority, account, &options)).map(|c| Self(c, false))
@@ -516,5 +541,11 @@ impl PyProviders {
     /// adaptor opens, each connection without one gets it.
     fn credentials(&self, function: &Bound<'_, PyAny>) -> PyResult<Self> {
         self.with_credentials(function)
+    }
+
+    /// The providers with an allocator of the program: an object with the
+    /// methods of `bigip_control.extension.Allocator`. Each method is sync.
+    fn allocator(&self, allocator: &Bound<'_, PyAny>) -> PyResult<Self> {
+        extension::allocator(self, allocator)
     }
 }

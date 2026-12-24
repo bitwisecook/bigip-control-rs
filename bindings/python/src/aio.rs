@@ -18,6 +18,7 @@ use std::thread;
 use bigip_control::Call;
 use bigip_control::Error as CoreError;
 use bigip_control::blocking;
+use bigip_control::logout;
 use pyo3::prelude::*;
 
 use crate::connection::{PyProviders, drivers_of};
@@ -190,7 +191,7 @@ impl AsyncAdaptor {
         ready(py, slf.into_any())
     }
 
-    #[expect(clippy::unused_self, reason = "the protocol of a context manager")]
+    /// Gives back the tokens of the logins.
     fn __aexit__<'py>(
         &self,
         py: Python<'py>,
@@ -198,7 +199,16 @@ impl AsyncAdaptor {
         _value: Option<&Bound<'py, PyAny>>,
         _trace: Option<&Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        ready(py, false.into_pyobject(py)?.to_owned().into_any().unbind())
+        let adaptor = self.0.clone();
+        spawn(
+            py,
+            move |_| {
+                adaptor.close();
+                logout::wait();
+                Ok(false)
+            },
+            |py, answer| Ok(answer.into_pyobject(py)?.to_owned().into_any().unbind()),
+        )
     }
 }
 
@@ -614,6 +624,29 @@ impl AsyncDevice {
     ) -> PyResult<AsyncTransaction> {
         crate::device::workload(py, &self.0, document, placement, request_id)
             .map(|tx| AsyncTransaction(shared(tx)))
+    }
+
+    /// Reads the state of each object of a native workload, as
+    /// `Device.workload_status` does.
+    #[pyo3(signature = (document, *, placement = None))]
+    fn workload_status<'py>(
+        &self,
+        py: Python<'py>,
+        document: &str,
+        placement: Option<bigip_control::application::native::Placement>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        use crate::device::{compiled, status_list};
+        let workload = compiled(py, &self.0, document, placement)?;
+        let device = self.0.clone();
+        if device.place() == blocking::Place::Caller {
+            let report = core(py, device.workload_status(&Call::new(), &workload))?;
+            return ready(py, status_list(py, report)?);
+        }
+        spawn(
+            py,
+            move |call| device.workload_status(call, &workload),
+            status_list,
+        )
     }
 
     /// Records ownership claims of existing objects, as `Device.adopt` does.

@@ -20,8 +20,9 @@ use bigip_driver_tmsh::{
 };
 use bigip_object::catalogue::{Catalogue, Part, Record};
 use bigip_planner::Operation;
+use bigip_planner::baseline::WHOLE_DEVICE;
 use bigip_transport::{HttpExchange, TmshCarrier, TmshRequest};
-use serde_json::Value as Json;
+use serde_json::{Value as Json, json};
 
 use crate::port::{Unit, operation_name};
 
@@ -305,6 +306,8 @@ pub struct Evidence {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Grants {
     by_partition: BTreeMap<Partition, Role>,
+    /// The roles that the catalogue does not give. They grant nothing.
+    unknown: BTreeMap<Partition, Box<str>>,
 }
 
 /// The coverage of a kind for one session.
@@ -317,7 +320,11 @@ pub struct Coverage {
 }
 
 fn partition_of(op: &Operation) -> &str {
-    op.owner()
+    let owner = op.owner();
+    if let Some(partition) = bigip_planner::baseline::partition(owner) {
+        return partition;
+    }
+    owner
         .name
         .as_deref()
         .and_then(|name| name.strip_prefix('/'))
@@ -343,7 +350,15 @@ impl Grants {
                 Some((partition.clone(), self::roles().role(role)?.clone()))
             })
             .collect();
-        Self { by_partition }
+        let unknown = roles
+            .iter()
+            .filter(|(_, role)| self::roles().role(role).is_none())
+            .map(|(partition, role)| (partition.clone(), role.clone()))
+            .collect();
+        Self {
+            by_partition,
+            unknown,
+        }
     }
 
     /// The role of the account in a partition.
@@ -443,6 +458,16 @@ impl Grants {
         partition: &str,
     ) -> Result<(), Problem> {
         let Some(role) = self.role_in(partition) else {
+            let unknown = self
+                .unknown
+                .get(&Partition::Named(partition.into()))
+                .or_else(|| self.unknown.get(&Partition::All));
+            if let Some(role) = unknown {
+                return Err(denied(
+                    "bigip.access.not-in-role",
+                    format!("the catalogue does not say what the role {role} can change"),
+                ));
+            }
             // Every partition role reads /Common, and none changes it.
             if partition == "Common"
                 && let Some(role) = self.by_partition.values().next()
@@ -457,7 +482,11 @@ impl Grants {
             }
             return Err(denied(
                 "bigip.access.partition",
-                format!("the account has no role in the partition {partition}"),
+                if partition == WHOLE_DEVICE {
+                    "the account has no role for the whole device".into()
+                } else {
+                    format!("the account has no role in the partition {partition}")
+                },
             ));
         };
         // A partition role reads /Common, and never changes it.
@@ -504,12 +533,13 @@ impl Grants {
     /// Classifies a refusal of the device for an operation. When the grants
     /// do not permit the operation, the refusal is by role, whatever the text
     /// of the device: `denied`, code `bigip.access.not-in-role`, with the
-    /// native problem as its cause. Otherwise the problem stays as it is.
+    /// native problem as its cause. REST gives such a refusal as a 400, not
+    /// a 403. Otherwise the problem stays as it is.
     #[must_use]
     pub fn classify(&self, problem: Problem, op: &Operation) -> Problem {
         let refusal = matches!(
             problem.class,
-            Class::Invalid | Class::Denied | Class::NotFound
+            Class::Invalid | Class::Denied | Class::NotFound | Class::Refused
         );
         if !refusal {
             return problem;
@@ -522,6 +552,7 @@ impl Grants {
         ) {
             Ok(()) => problem,
             Err(mut by_role) => {
+                by_role.delivery = problem.delivery;
                 by_role.native.clone_from(&problem.native);
                 by_role.operation.clone_from(&problem.operation);
                 by_role.target.clone_from(&problem.target);
@@ -545,10 +576,13 @@ impl Grants {
         input_line(&names)
     }
 
-    fn can_save_all(&self, partitions: &BTreeSet<Box<str>>) -> bool {
-        self.by_partition
-            .get(&Partition::All)
-            .is_some_and(|role| role.save == Save::All)
+    /// Whether a save of these partitions is a full save.
+    fn saves_all(&self, partitions: &BTreeSet<Box<str>>) -> bool {
+        partitions.contains("Common")
+            && self
+                .by_partition
+                .get(&Partition::All)
+                .is_some_and(|role| role.save == Save::All)
             && partitions.iter().all(|partition| {
                 self.role_in(partition)
                     .is_some_and(|role| role.save == Save::All)
@@ -560,19 +594,23 @@ impl Grants {
     #[must_use]
     pub fn save_command(&self, partitions: &BTreeSet<Box<str>>) -> Option<String> {
         let names = self.save_partition_names(partitions)?;
-        if partitions.contains("Common") && self.can_save_all(partitions) {
+        if self.saves_all(partitions) {
             Some("save sys config".into())
         } else {
             Some(format!("save sys config partitions {{ {names} }}"))
         }
     }
 
-    /// Whether a REST session can save the changes of a plan in these
-    /// partitions. REST has no save of one partition, so only a role that
-    /// saves the full configuration can.
+    /// The body of `POST /mgmt/tm/sys/config` that saves the scope of
+    /// [`Self::save_command`] over REST.
     #[must_use]
-    pub fn rest_save(&self, partitions: &BTreeSet<Box<str>>) -> bool {
-        self.can_save_all(partitions) && self.save_partition_names(partitions).is_some()
+    pub fn rest_save(&self, partitions: &BTreeSet<Box<str>>) -> Option<Json> {
+        let names = self.save_partition_names(partitions)?;
+        let mut body = json!({"command": "save"});
+        if !self.saves_all(partitions) {
+            body["options"] = json!([{"partitions": format!("{{ {names} }}")}]);
+        }
+        Some(body)
     }
 }
 

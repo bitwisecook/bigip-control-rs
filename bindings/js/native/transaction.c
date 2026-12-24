@@ -28,7 +28,7 @@ static napi_value tx_set_owner(napi_env env, napi_callback_info info) {
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, NULL) : failed(env, error);
 }
 
-/* The parts of an edit: the transaction, the device, the kind and the name of the key. */
+/* The parts of an edit: the transaction, the device and the key. */
 typedef struct {
     arena texts;
     handle *tx;
@@ -40,7 +40,7 @@ static bool edit_begin(napi_env env, napi_value *args, edit *self) {
     memset(self, 0, sizeof *self);
     self->tx = handle_of(env, args[0], H_TX);
     handle *device = self->tx != NULL ? handle_of(env, args[1], H_DEVICE) : NULL;
-    return device != NULL && key_arg(env, device, args[2], args[3], &self->texts, &self->key, &self->error);
+    return device != NULL && key_arg(env, device, args[2], &self->texts, &self->key, &self->error);
 }
 
 static napi_value edit_end(napi_env env, edit *self, bigip_result result, bool started) {
@@ -53,41 +53,44 @@ static napi_value edit_end(napi_env env, edit *self, bigip_result result, bool s
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, NULL) : failed(env, self->error);
 }
 
-/* txSet(tx, device, kind, name, path, value) */
+/* txSet(tx, device, key, path, value) */
 static napi_value tx_set(napi_env env, napi_callback_info info) {
-    ARGS(6)
+    ARGS(5)
     edit self;
     const char **path;
     size_t length;
     bigip_data value;
     if (!edit_begin(env, args, &self) || self.key == NULL ||
-        !texts_arg(env, args[4], &self.texts, &path, &length) || !data_arg(env, args[5], &self.texts, &value, false)) {
+        !texts_arg(env, args[3], &self.texts, &path, &length) ||
+        !data_arg(env, args[4], &self.texts, &value, false)) {
         return edit_end(env, &self, BIGIP_FAILED, false);
     }
     return edit_end(env, &self, bigip_transaction_set(self.tx->ptr, self.key, path, length, &value, &self.error), true);
 }
 
-/* txClear(tx, device, kind, name, path) */
+/* txClear(tx, device, key, path) */
 static napi_value tx_clear(napi_env env, napi_callback_info info) {
-    ARGS(5)
+    ARGS(4)
     edit self;
     const char **path;
     size_t length;
-    if (!edit_begin(env, args, &self) || self.key == NULL || !texts_arg(env, args[4], &self.texts, &path, &length)) {
+    if (!edit_begin(env, args, &self) || self.key == NULL ||
+        !texts_arg(env, args[3], &self.texts, &path, &length)) {
         return edit_end(env, &self, BIGIP_FAILED, false);
     }
     return edit_end(env, &self, bigip_transaction_clear(self.tx->ptr, self.key, path, length, &self.error), true);
 }
 
-/* txPending(tx, device, kind, name, path, source) */
+/* txPending(tx, device, key, path, source) */
 static napi_value tx_pending(napi_env env, napi_callback_info info) {
-    ARGS(6)
+    ARGS(5)
     edit self;
     const char **path;
     size_t length;
     char *source;
-    if (!edit_begin(env, args, &self) || self.key == NULL || !texts_arg(env, args[4], &self.texts, &path, &length) ||
-        (source = text_arg(env, args[5], &self.texts)) == NULL) {
+    if (!edit_begin(env, args, &self) || self.key == NULL ||
+        !texts_arg(env, args[3], &self.texts, &path, &length) ||
+        (source = text_arg(env, args[4], &self.texts)) == NULL) {
         return edit_end(env, &self, BIGIP_FAILED, false);
     }
     return edit_end(env, &self,
@@ -120,46 +123,50 @@ static bool fields_arg(napi_env env, napi_value value, arena *texts, bigip_field
     return true;
 }
 
-/* txAdd(tx, device, kind, name, fields) */
+/* txAdd(tx, device, key, fields) */
 static napi_value tx_add(napi_env env, napi_callback_info info) {
-    ARGS(5)
+    ARGS(4)
     edit self;
     bigip_field_value *fields;
     size_t length;
-    if (!edit_begin(env, args, &self) || self.key == NULL || !fields_arg(env, args[4], &self.texts, &fields, &length)) {
+    if (!edit_begin(env, args, &self) || self.key == NULL ||
+        !fields_arg(env, args[3], &self.texts, &fields, &length)) {
         return edit_end(env, &self, BIGIP_FAILED, false);
     }
     return edit_end(env, &self, bigip_transaction_add(self.tx->ptr, self.key, fields, length, &self.error), true);
 }
 
-/* txDelete(tx, device, kind, name) */
+/* txDelete(tx, device, key) */
 static napi_value tx_delete(napi_env env, napi_callback_info info) {
-    ARGS(4)
+    ARGS(3)
     edit self;
     if (!edit_begin(env, args, &self) || self.key == NULL) return edit_end(env, &self, BIGIP_FAILED, false);
     return edit_end(env, &self, bigip_transaction_delete(self.tx->ptr, self.key, &self.error), true);
 }
 
-/* txActivation(tx, device, kind, name, mode) */
+/* txActivation(tx, device, key, mode) */
 static napi_value tx_activation(napi_env env, napi_callback_info info) {
-    ARGS(5)
+    ARGS(4)
     edit self;
     char *mode;
-    if (!edit_begin(env, args, &self) || self.key == NULL || (mode = text_arg(env, args[4], &self.texts)) == NULL) {
+    if (!edit_begin(env, args, &self) || self.key == NULL ||
+        (mode = text_arg(env, args[3], &self.texts)) == NULL) {
         return edit_end(env, &self, BIGIP_FAILED, false);
     }
     return edit_end(env, &self, bigip_transaction_activation(self.tx->ptr, self.key, mode, &self.error), true);
 }
 
-/* txConverge(tx, device, kind, name, fields, managed|null) */
+/* txConverge(tx, device, key, fields, managed|null) */
 static napi_value tx_converge(napi_env env, napi_callback_info info) {
-    ARGS(6)
+    ARGS(5)
     edit self;
     bigip_field_value *fields;
     size_t length, managed_count = 0;
     const char **managed = NULL;
-    if (!edit_begin(env, args, &self) || self.key == NULL || !fields_arg(env, args[4], &self.texts, &fields, &length) ||
-        (!is_nullish(env, args[5]) && !texts_arg(env, args[5], &self.texts, &managed, &managed_count))) {
+    if (!edit_begin(env, args, &self) || self.key == NULL ||
+        !fields_arg(env, args[3], &self.texts, &fields, &length) ||
+        (!is_nullish(env, args[4]) &&
+         !texts_arg(env, args[4], &self.texts, &managed, &managed_count))) {
         return edit_end(env, &self, BIGIP_FAILED, false);
     }
     return edit_end(env, &self,
@@ -168,20 +175,21 @@ static napi_value tx_converge(napi_env env, napi_callback_info info) {
                     true);
 }
 
-/* txSecret(tx, device, kind, name, path, secret, source|null, version|null) */
+/* txSecret(tx, device, key, path, secret, source|null, version|null) */
 static napi_value tx_secret(napi_env env, napi_callback_info info) {
-    ARGS(8)
+    ARGS(7)
     edit self;
     const char **path;
     size_t length;
     bool source_ok = false, version_ok = false;
     bigip_secret_token token = {0};
-    if (!edit_begin(env, args, &self) || self.key == NULL || !texts_arg(env, args[4], &self.texts, &path, &length) ||
-        (token.secret = text_arg(env, args[5], &self.texts)) == NULL) {
+    if (!edit_begin(env, args, &self) || self.key == NULL ||
+        !texts_arg(env, args[3], &self.texts, &path, &length) ||
+        (token.secret = text_arg(env, args[4], &self.texts)) == NULL) {
         return edit_end(env, &self, BIGIP_FAILED, false);
     }
-    token.source = optional_text(env, args[6], &self.texts, &source_ok);
-    token.version = source_ok ? optional_text(env, args[7], &self.texts, &version_ok) : NULL;
+    token.source = optional_text(env, args[5], &self.texts, &source_ok);
+    token.version = source_ok ? optional_text(env, args[6], &self.texts, &version_ok) : NULL;
     if (!version_ok) return edit_end(env, &self, BIGIP_FAILED, false);
     return edit_end(env, &self,
                     bigip_transaction_secret(self.tx->ptr, self.key, path, length, &token, &self.error), true);

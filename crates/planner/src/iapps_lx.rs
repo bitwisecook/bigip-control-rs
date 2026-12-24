@@ -74,6 +74,8 @@ pub enum State {
     Bound,
     /// A workload being deactivated.
     Unbinding,
+    /// The processor failed to bind or to unbind the workload.
+    Error,
     /// A state the codec cannot interpret.
     Unknown,
 }
@@ -103,7 +105,7 @@ impl Retirement {
         self.lifecycle().operation()
     }
 
-    /// The only starting state this operation accepts.
+    /// The usual starting state of this operation.
     #[must_use]
     pub const fn before(self) -> State {
         self.lifecycle().before()
@@ -149,7 +151,14 @@ impl Lifecycle {
         }
     }
 
-    /// The starting state this operation accepts.
+    /// Whether a block in this state accepts the operation. The device takes
+    /// each of them after a failed bind.
+    #[must_use]
+    pub fn accepts(self, state: State) -> bool {
+        state == self.before() || state == State::Error
+    }
+
+    /// The usual starting state of this operation.
     #[must_use]
     pub const fn before(self) -> State {
         match self {
@@ -321,7 +330,7 @@ pub(crate) fn plan(
     if state.is_some() && state == action.after() {
         return Plan::default();
     }
-    if state != Some(action.before()) {
+    if !state.is_some_and(|state| action.accepts(state)) {
         return blocked(
             Class::Conflict,
             "bigip.preview.changed",

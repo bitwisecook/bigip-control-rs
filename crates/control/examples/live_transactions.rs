@@ -275,6 +275,7 @@ fn ltm(shell: &Shell, journal: &str) {
     ];
     for (index, (name, method, path, drop, times)) in points.into_iter().enumerate() {
         let unit = ratio_unit(&adaptor, "lab", &call, 10 + i64::try_from(index).unwrap());
+        exchange.clear_faults();
         for _ in 0..times {
             exchange.fault(method, path, drop);
         }
@@ -297,6 +298,7 @@ fn ltm(shell: &Shell, journal: &str) {
 
     // REST: the transaction is gone after a restart before the resolve.
     let unit = ratio_unit(&adaptor, "lab", &call, 20);
+    exchange.clear_faults();
     exchange.fault("PATCH", "/mgmt/tm/transaction/", Drop::AfterApply);
     let restart = || {
         let _ = shell.run("bigstart restart restjavad\n");
@@ -349,6 +351,7 @@ fn ltm(shell: &Shell, journal: &str) {
         &nothing,
     );
 
+    exchange.clear_faults();
     // Two attempts of different runs at the same time, each on its own
     // connection: one commits, the other loses the race.
     for (name, first_tmsh) in [
@@ -469,6 +472,7 @@ fn cycle(shell: &Shell) {
         &urls,
         &nothing,
     );
+    exchange.clear_faults();
     exchange.fault("POST", "/mgmt/tm/asm/tasks/bulk", Drop::AfterApply);
     case(
         "waf-bulk-lost-reply",
@@ -480,6 +484,7 @@ fn cycle(shell: &Shell) {
         &urls,
         &nothing,
     );
+    exchange.clear_faults();
     exchange.fault("POST", "/mgmt/tm/asm/tasks/bulk", Drop::BeforeSend);
     case(
         "waf-bulk-not-sent",
@@ -491,6 +496,7 @@ fn cycle(shell: &Shell) {
         &urls,
         &nothing,
     );
+    exchange.clear_faults();
     exchange.fault("POST", "/mgmt/tm/asm/tasks/bulk", Drop::AfterApply);
     let restart = || {
         let _ = shell.run("bigstart restart restjavad\n");
@@ -537,6 +543,7 @@ fn cycle(shell: &Shell) {
         &generation,
         &nothing,
     );
+    exchange.clear_faults();
     exchange.fault("PATCH", "/mgmt/tm/transaction/", Drop::AfterApply);
     let operator = || {
         tmsh(
@@ -554,6 +561,7 @@ fn cycle(shell: &Shell) {
         &generation,
         &operator,
     );
+    exchange.clear_faults();
     exchange.fault("PATCH", "/mgmt/tm/transaction/", Drop::AfterApply);
     case(
         "access-apply-lost-reply-then-restart",
@@ -565,6 +573,7 @@ fn cycle(shell: &Shell) {
         &generation,
         &restart,
     );
+    exchange.clear_faults();
     let unit = access_apply_unit(profile.clone(), active());
     let other = RestCodec::new(Arc::new(CurlExchange::new(shell.clone())));
     let before = active();

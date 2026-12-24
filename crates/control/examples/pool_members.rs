@@ -2,34 +2,20 @@
 
 use std::{env, error::Error, process::ExitCode};
 
-use bigip_adaptor::{codec::rest::ManagedReads, projection::Projected};
-use bigip_conf_tree::value::{Destination, ObjectPath};
-use bigip_control::{Call, ObjectId};
-use serde::Deserialize;
-use serde_json::json;
+use bigip_adaptor::projection::MonitorPolicy;
+use bigip_object::{Address, FieldState, ObjectRef, Observation, Value};
 
-mod support;
+#[path = "support/https.rs"]
+mod https;
 
-/// A pool member as the view reader gives it.
-#[derive(Deserialize)]
-struct Member {
-    name: String,
-    endpoint: Option<String>,
-}
-
-/// A monitor policy as the view reader gives it.
-#[derive(Deserialize)]
-#[serde(tag = "mode", rename_all = "snake_case")]
-enum Policy {
-    Inherit,
-    Disabled,
-    AllOf {
-        monitors: Vec<String>,
-    },
-    AtLeast {
-        minimum: usize,
-        monitors: Vec<String>,
-    },
+/// The address of a member. The node has it in its name if the device does not
+/// give the address.
+fn address(member: &Observation) -> Option<Address> {
+    if let Some(Value::Address(address)) = member.field("address").value() {
+        return Some(*address);
+    }
+    let node = member.field("node").value()?.to_string();
+    node.rsplit('/').next()?.parse().ok()
 }
 
 fn run() -> Result<(), Box<dyn Error>> {
@@ -40,55 +26,40 @@ fn run() -> Result<(), Box<dyn Error>> {
         Some("--with-monitor") if args.next().is_none() => true,
         _ => return Err("usage: pool_members QUALIFIED_POOL [--with-monitor]".into()),
     };
-    let path = ObjectPath::parse_qualified(&path)?;
-    let call = Call::new();
-    let reader = ManagedReads::connect(&call, support::rest_from_env()?)?;
-    let id = ObjectId::new("site", "ltm/pool", &path.to_string());
-    let fields = if with_monitor {
-        json!({"member_endpoints": null, "monitor_policy": null})
-    } else {
-        json!({"member_endpoints": null})
-    };
-    let Projected::Present {
-        mut value,
-        revision,
-    } = reader.observe(&call, None, &id, &fields)?
-    else {
-        return Err(if with_monitor {
-            "pool configuration could not be established".into()
-        } else {
-            "pool membership could not be established".into()
-        });
-    };
-    let members: Vec<Member> = serde_json::from_value(value["member_endpoints"].take())?;
-    for member in members {
-        if let Some(endpoint) = member.endpoint {
-            let endpoint = Destination::parse(&endpoint)?;
-            let domain = endpoint
-                .route_domain
-                .map_or_else(|| "-".into(), |domain| domain.id.to_string());
-            let port = if endpoint.port.spelling.is_empty() {
-                "-".into()
-            } else {
-                endpoint.port.port.to_string()
-            };
-            println!("{} {} {domain} {port}", member.name, endpoint.address);
-        } else {
-            println!("{} -", member.name);
-        }
+    // One load reads the pool with its members.
+    let key = ObjectRef::new("ltm/pool", &path);
+    let view = https::load(&key)?;
+    let pool = view.observation(&key).ok_or("the pool was not read")?;
+    if !matches!(pool.field("members"), FieldState::Known { .. }) {
+        return Err(format!("the member list of {path} is not known").into());
+    }
+    for member in pool.parts.values() {
+        let name = member.key.name.as_deref().unwrap_or_default();
+        let Some(address) = address(member) else {
+            println!("{name} -");
+            continue;
+        };
+        let domain = address.route_domain;
+        let domain = domain.map_or_else(|| "-".into(), |id| id.to_string());
+        let port = name.rsplit([':', '.']).next().unwrap_or_default();
+        println!("{name} {} {domain} {port}", address.ip);
     }
     if with_monitor {
-        let policy: Policy = serde_json::from_value(value["monitor_policy"].take())?;
-        let (label, names) = match policy {
-            Policy::Inherit => ("inherit".into(), Vec::new()),
-            Policy::Disabled => ("disabled".into(), Vec::new()),
-            Policy::AllOf { monitors } => ("all_of".into(), monitors),
-            Policy::AtLeast { minimum, monitors } => (format!("at_least:{minimum}"), monitors),
+        let expression = pool.field("monitor").value().map(ToString::to_string);
+        let policy: MonitorPolicy = expression.as_deref().unwrap_or("default").parse()?;
+        let (label, monitors) = match policy {
+            MonitorPolicy::Inherit => ("inherit".into(), Vec::new()),
+            MonitorPolicy::Disabled => ("disabled".into(), Vec::new()),
+            MonitorPolicy::AllOf(monitors) => ("all_of".into(), monitors),
+            MonitorPolicy::AtLeast { minimum, monitors } => {
+                (format!("at_least:{minimum}"), monitors)
+            }
         };
         println!("policy {label}");
-        println!("revision {revision}");
-        for name in names {
-            println!("monitor {}", path.qualify_reference(&name)?);
+        let revision = pool.provenance.revision;
+        println!("revision {}", revision.ok_or("the pool has no generation")?);
+        for monitor in monitors {
+            println!("monitor {monitor}");
         }
     }
     Ok(())

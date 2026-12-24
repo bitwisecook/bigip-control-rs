@@ -10,6 +10,7 @@ use std::collections::BTreeSet;
 
 use bigip_application::iapps_lx::{self as model, Block, BlockId, Lifecycle, State};
 use bigip_call::{Call, Class, Delivery, Native as NativeProblem, Problem, RetryClass};
+use bigip_driver_rest::is_no_kind;
 use bigip_object::{Input, ObjectRef};
 use bigip_planner::iapps_lx::{creation_name, observed_state, of_operation, update_inputs};
 use bigip_transport::{HttpExchange, HttpRequest};
@@ -101,7 +102,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 }
                 Ok(Some((block, reply)))
             }
-            Err(problem) if problem.class == Class::NotFound => Ok(None),
+            Err(problem) if problem.class == Class::NotFound && !is_no_kind(&problem) => Ok(None),
             Err(problem) => Err(safe_error(problem)),
         }
     }
@@ -132,7 +133,7 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) => return not_sent(problem),
         };
         if observed.observation(&unit.key).is_none_or(|object| {
-            observed_state(object) != Some(action.before())
+            !observed_state(object).is_some_and(|state| action.accepts(state))
                 || object.provenance.revision != unit.baseline
                 || baseline_digest(object) != unit.baseline_digest
         }) {
@@ -154,7 +155,9 @@ impl<E: HttpExchange> RestCodec<E> {
         }
         match self.driver.send_raw(call, &request, RetryClass::Once) {
             Ok(reply) => {
-                let identified = reply.status == 200
+                // 202: the device accepted the change and its processor still
+                // runs. The readback shows when the block is steady.
+                let identified = matches!(reply.status, 200 | 202)
                     && serde_json::from_slice::<Json>(&reply.body)
                         .ok()
                         .and_then(|value| {
@@ -172,7 +175,7 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) if problem.delivery == Delivery::NotSent => {
                 return not_sent(safe_error(problem));
             }
-            Err(problem) => return uncertain(Some(&pending), safe_error(problem)),
+            Err(problem) => return self.lx_failure(call, unit, &pending, problem),
         }
         let receipt = Receipt::LxBlock {
             sent: true,
@@ -181,7 +184,45 @@ impl<E: HttpExchange> RestCodec<E> {
         if let Err(problem) = recorder.receipt(attempt, &receipt) {
             return uncertain(Some(&pending), problem);
         }
+        self.await_steady_block(call, &id, unit.baseline);
         self.lx_resolve(call, unit, attempt, Some(&receipt))
+    }
+
+    /// Waits while the processor of a block works on an accepted change. The
+    /// readback that follows decides the outcome.
+    fn await_steady_block(&self, call: &Call, id: &BlockId, baseline: Option<u64>) {
+        let working = |block: &Option<Block>| {
+            block.as_ref().is_some_and(|block| {
+                matches!(block.state, State::Binding | State::Unbinding)
+                    || block.generation <= baseline
+            })
+        };
+        let _ = crate::task::wait(call, crate::task::LIMIT, working, || {
+            self.read_lx_block(call, id)
+        });
+    }
+
+    /// The outcome of a request that the block service answered with an error,
+    /// or did not answer. A 4xx reply is a refusal, unless the readback shows
+    /// that the block changed.
+    fn lx_failure(&self, call: &Call, unit: &Unit, sent: &Receipt, cause: Problem) -> Outcome {
+        let refused =
+            cause.delivery == Delivery::Answered && matches!(cause.native.status, Some(400..=499));
+        let changed = || {
+            crate::read_codec(call, "iapps-lx", self, &Read::key(unit.key.clone())).is_ok_and(
+                |view| {
+                    view.observation(&unit.key)
+                        .is_none_or(|object| baseline_digest(object) != unit.baseline_digest)
+                },
+            )
+        };
+        if !refused || changed() {
+            return uncertain(Some(sent), safe_error(cause));
+        }
+        Outcome::Refused {
+            step: None,
+            problem: safe_error(cause),
+        }
     }
 
     pub(super) fn lx_resolve(
@@ -223,6 +264,7 @@ impl<E: HttpExchange> RestCodec<E> {
             {
                 block.generation
             }
+            Some(block) if failed(&block, unit.baseline) => return processor_failed(unit),
             _ => {
                 return pending(
                     receipt,
@@ -230,10 +272,12 @@ impl<E: HttpExchange> RestCodec<E> {
                 );
             }
         };
+        // A block after a failed bind takes the same steps, so the state before
+        // is the usual one only.
         let (before, after) = match action {
-            Lifecycle::Activate => ("unbound", "bound"),
-            Lifecycle::Deactivate => ("bound", "unbound"),
-            Lifecycle::Delete => ("unbound", "absent"),
+            Lifecycle::Activate => ("unbound or error", "bound"),
+            Lifecycle::Deactivate => ("bound or error", "unbound"),
+            Lifecycle::Delete => ("unbound or error", "absent"),
         };
         Outcome::Committed {
             attempt: attempt.into(),
@@ -355,6 +399,27 @@ fn invalid() -> Problem {
     )
 }
 
+/// Whether the processor failed after the change of this unit.
+fn failed(block: &Block, baseline: Option<u64>) -> bool {
+    block.state == State::Error && block.generation > baseline
+}
+
+/// The device took the change, and its processor could not finish it. The
+/// block is steady, so the run ends and a later change can repair it.
+fn processor_failed(unit: &Unit) -> Outcome {
+    Outcome::Refused {
+        step: None,
+        problem: Problem::new(
+            Class::Refused,
+            "bigip.commit.failed",
+            "the iApps LX processor failed, and the block is in the state ERROR",
+        )
+        .delivered(Delivery::Answered)
+        .target(unit.key.to_string())
+        .source("codec:iapps-lx"),
+    }
+}
+
 fn stale() -> Outcome {
     Outcome::NotCommitted {
         proof: Proof::Stale,
@@ -397,6 +462,9 @@ fn decode(reply: &Json) -> Result<Block, Problem> {
         Some("BINDING") => State::Binding,
         Some("BOUND") => State::Bound,
         Some("UNBINDING") => State::Unbinding,
+        // The block then has an error text that can repeat the input values,
+        // so nothing reads it.
+        Some("ERROR") => State::Error,
         _ => State::Unknown,
     };
     // Keep a local base ID for lineage. Never follow a reference in a reply.
@@ -451,7 +519,13 @@ fn bad_reply(message: &str) -> Problem {
 }
 
 fn safe_error(error: Problem) -> Problem {
-    let mut problem = Problem::new(error.class, &error.code, "iApps LX block request failed");
+    // The native text stays out, so the code keeps what it shows.
+    let code = if is_no_kind(&error) {
+        "bigip.rest.no-kind"
+    } else {
+        &error.code
+    };
+    let mut problem = Problem::new(error.class, code, "iApps LX block request failed");
     problem.delivery = error.delivery;
     problem.retry = error.retry;
     problem.retry_class = error.retry_class;

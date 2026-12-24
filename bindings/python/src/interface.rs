@@ -34,8 +34,9 @@ pub(crate) fn interface_digest() -> PyResult<String> {
 }
 
 /// The kinds of one module: for each, `(class, kind, access, doc, fields)`.
-/// A field is `(name, id, form, part, part_edit, editable, clear, doc)`, where
-/// `part` and `part_edit` are the full names of the classes of a part kind.
+/// A field is `(name, id, form, part, part_edit, editable, clear, doc, to)`,
+/// where `part` and `part_edit` are the full names of the classes of a part
+/// kind, and `to` has the kinds that a link can name.
 #[pyfunction]
 pub(crate) fn interface_module<'py>(py: Python<'py>, module: &str) -> PyResult<Bound<'py, PyList>> {
     let interface = interface()?;
@@ -66,6 +67,7 @@ pub(crate) fn interface_module<'py>(py: Python<'py>, module: &str) -> PyResult<B
                 field.editable(),
                 field.clear_name(PY),
                 field.doc(),
+                field.to.iter().map(|kind| &**kind).collect::<Vec<_>>(),
             ))?;
         }
         kinds.append((

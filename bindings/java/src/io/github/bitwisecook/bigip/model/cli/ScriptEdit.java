@@ -54,6 +54,34 @@ public final class ScriptEdit extends Edit {
     }
 
     /**
+     * Sets: Description.
+     *
+     * @param value the value. Null is refused: call <code>clearDescription</code>
+     */
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
+
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
+
+    /**
+     * Sets: Signature is not checked. Default: <code>false</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearIgnoreVerification</code>
+     */
+    public void setIgnoreVerification(String value) {
+        change("ignore-verification", value, "clearIgnoreVerification");
+    }
+
+    /** Clears <code>ignore-verification</code>: the field takes its default. */
+    public void clearIgnoreVerification() {
+        clearField("ignore-verification");
+    }
+
+    /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
@@ -68,35 +96,7 @@ public final class ScriptEdit extends Edit {
     }
 
     /**
-     * Sets: description.
-     *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
-     */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
-    }
-
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
-        clearField("description");
-    }
-
-    /**
-     * Sets: ignore-verification. Default: <code>false</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearIgnoreVerification</code>
-     */
-    public void setIgnoreVerification(String value) {
-        change("ignore-verification", value, "clearIgnoreVerification");
-    }
-
-    /** Clears <code>ignore-verification</code>: the field takes its default. */
-    public void clearIgnoreVerification() {
-        clearField("ignore-verification");
-    }
-
-    /**
-     * Sets: tm-partition. Default: <code>Common</code>.
+     * Sets: tm-partition.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */

@@ -80,7 +80,7 @@ class AliasPrivate : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_command() const { return text_("tm-command"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** user. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> user() const { return text_("user"); }
@@ -103,7 +103,7 @@ class AliasShared : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_command() const { return text_("tm-command"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -181,7 +181,7 @@ class Preference : public ::bigip::model::Object {
     ::std::optional<::std::string> list_all_properties() const { return text_("list-all-properties"); }
     /** pager. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> pager() const { return text_("pager"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** prompt. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> prompt() const { return text_("prompt"); }
@@ -220,13 +220,19 @@ class Script : public ::bigip::model::Object {
     explicit Script(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Script") {}
     /** Definition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> definition() const { return text_("code"); }
+    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** Signature is not checked. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ignore_verification() const { return text_("ignore-verification"); }
+    /** Signing status. Default: `init`. The device sets it. @throws bigip::not_loaded_error If the load did not read
+     * it. */
+    ::std::optional<::std::string> total_signing_status() const { return text_("total-signing-status"); }
+    /** Result of the signature check. Default: `none`. The device sets it. @throws bigip::not_loaded_error If the load
+     * did not read it. */
+    ::std::optional<::std::string> verification_status() const { return text_("verification-status"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** ignore-verification. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_verification() const { return text_("ignore-verification"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** proc. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> proc() const { return text_("proc"); }
@@ -240,12 +246,6 @@ class Script : public ::bigip::model::Object {
     ::std::optional<::std::string> signing_action() const { return text_("signing-action"); }
     /** signing-key. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> signing_key() const { return text_("signing-key"); }
-    /** total-signing-status. Default: `init`. The device sets it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> total_signing_status() const { return text_("total-signing-status"); }
-    /** verification-status. Default: `none`. The device sets it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> verification_status() const { return text_("verification-status"); }
 };
 
 /**
@@ -266,10 +266,6 @@ class ScriptEdit : public ::bigip::model::Edit {
     void definition(::std::string_view value) { assign_("code", ::bigip::Value(value)); }
     /** Gives `definition` back its default. */
     void clear_definition() { unset_("code"); }
-    /** Sets `app-service`. */
-    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
-    /** Gives `app-service` back its default. */
-    void clear_app_service() { unset_("app-service"); }
     /** Sets `description`. */
     void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
     /** Gives `description` back its default. */
@@ -278,6 +274,10 @@ class ScriptEdit : public ::bigip::model::Edit {
     void ignore_verification(::std::string_view value) { assign_("ignore-verification", ::bigip::Value(value)); }
     /** Gives `ignore-verification` back its default. */
     void clear_ignore_verification() { unset_("ignore-verification"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
     /** Sets `tm-partition`. */
     void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
     /** Gives `tm-partition` back its default. */

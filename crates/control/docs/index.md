@@ -56,12 +56,30 @@ A driver over a connection with an account reads the login shell and the role
 in each partition of that user at the first `qualify`. An operation that the
 role does not permit gives `denied`, code `bigip.access.not-in-role`, before
 anything is sent. `Connection::https` and `Connection::ssh` log in as their
-account, and ask the credentials provider for its password at each login.
+account, and ask the credentials provider for its password at each login. Over
+SSH, the reads of tmsh share one login. The library ends it at each change,
+after 10 seconds with no request, and 60 seconds after the login. So for 60
+seconds at most, requests can go on with a password that you withdrew.
 
 ```rust,ignore
 let https = Connection::https("bigip.example:443", "tenant-op", &https::Options::default())?;
 let providers = Providers::in_memory().credentials(vault);
 let adaptor = blocking::Adaptor::open([("east-a", RestDriver::new(https))], providers)?;
+```
+
+The certificate of a device must come from a public certificate authority. The
+`ca` of the options takes a `CaCertificates` with your own authorities, such as
+that of your company. Then only those are trusted. The first call fails with
+the code `bigip.transport.certificate` if the certificate is not from them, or
+does not have the name or the address that you connect to in its subject
+alternative name. The certificate that a new BIG-IP makes for itself normally
+does not have it, so give the device its own certificate first.
+
+```rust,ignore
+let options = https::Options {
+    ca: Some(https::CaCertificates::from_file("company-ca.pem")?),
+    ..Default::default()
+};
 ```
 
 A list of drivers for one authority, such as

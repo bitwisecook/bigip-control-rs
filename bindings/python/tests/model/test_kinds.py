@@ -42,9 +42,9 @@ class GeneratedClassesTest(unittest.TestCase):
     def test_a_field_that_the_load_did_not_read_is_an_error_not_none(self) -> None:
         _, device = opened()
         checkout = ltm.Pool(device.load(keys=[pool(POOL)]).get(pool(POOL)))
-        self.assertEqual(checkout.field_state("allow-nat").state, "unread")
+        self.assertEqual(checkout.field_state("traffic-acceleration-status").state, "unread")
         with self.assertRaises(NotLoadedError) as raised:
-            checkout.allow_nat
+            checkout.traffic_acceleration_status
         self.assertEqual(raised.exception.code, "bigip.view.not-loaded")
 
     def test_classes_have_slots_and_no_dynamic_attributes(self) -> None:
@@ -63,6 +63,25 @@ class GeneratedClassesTest(unittest.TestCase):
         view = device.load(keys=[pool(POOL)])
         with self.assertRaises(TypeError):
             ltm.Virtual(view.get(pool(POOL)))
+
+    def test_a_link_refuses_an_object_of_another_kind(self) -> None:
+        fixture, device = opened()
+        fixture.add_listener("/P/web", "192.0.2.10:443")
+        web = device.key("ltm/virtual", "/P/web")
+        view = device.load(keys=[pool(POOL), web])
+        tx = device.transaction()
+        edit = ltm.VirtualEdit(tx, web)
+        for wrong in (ltm.Virtual(view.get(web)), web):
+            with self.assertRaisesRegex(TypeError, "default-pool takes ltm/pool, not ltm/virtual"):
+                edit.default_pool = wrong  # type: ignore[assignment]
+        tx.load()
+        self.assertEqual(tx.preview().changes, [])
+        for right in (ltm.Pool(view.get(pool(POOL))), pool(POOL), POOL):
+            tx = device.transaction()
+            ltm.VirtualEdit(tx, web).default_pool = right  # type: ignore[assignment]
+            tx.load()
+            [change] = tx.preview().changes
+            self.assertEqual(change["edit"]["value"], POOL)
 
     def test_an_edit_class_sets_and_clears_through_the_transaction(self) -> None:
         fixture, device = opened()

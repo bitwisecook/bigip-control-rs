@@ -176,28 +176,24 @@ fn allowed_volumes(text: &str, volumes: &[Volume]) -> Result<BTreeSet<String>, P
 
 fn virtual_edition(text: &str) -> bool {
     let hardware = field_fmt(text);
-    let mut platforms = hardware
-        .sections
-        .iter()
-        .filter(|section| section.header == "sys hardware platform");
-    let Some(platform) = platforms.next().filter(|_| platforms.next().is_none()) else {
-        return false;
+    let only = |header: &str, key: &str, value: &str| {
+        let mut sections = hardware
+            .sections
+            .iter()
+            .filter(|section| section.header == header);
+        let Some(section) = sections.next().filter(|_| sections.next().is_none()) else {
+            return false;
+        };
+        let mut fields = section.fields.iter().filter(|field| field.path == key);
+        fields.next().is_some_and(|field| field.value == value) && fields.next().is_none()
     };
     hardware.complete
-        && platform
-            .fields
-            .iter()
-            .filter(|field| field.path == "marketing-name")
-            .count()
-            == 1
-        && platform.field("marketing-name") == Some("BIG-IP Virtual Edition")
-        && platform
-            .fields
-            .iter()
-            .filter(|field| field.path == "platform")
-            .count()
-            == 1
-        && platform.field("platform") == Some("Z100")
+        && only(
+            "sys hardware platform",
+            "marketing-name",
+            "BIG-IP Virtual Edition",
+        )
+        && only("sys hardware system-info", "platform", "Z100")
 }
 
 impl<C: TmshCarrier> TmshCodec<C> {
@@ -551,6 +547,25 @@ mod tests {
             }
         }
     }";
+
+    #[test]
+    fn a_virtual_edition_needs_its_name_and_its_platform() {
+        const VE: &str = "sys hardware platform {
+            marketing-name \"BIG-IP Virtual Edition\"
+        }
+        sys hardware system-info {
+            platform Z100
+        }";
+        assert!(virtual_edition(VE));
+        for (old, new) in [
+            ("Z100", "C117"),
+            ("Virtual Edition", "i4800"),
+            ("system-info", "platform"),
+            ("platform Z100", "platform Z100\n platform C117"),
+        ] {
+            assert!(!virtual_edition(&VE.replace(old, new)), "{new}");
+        }
+    }
 
     #[test]
     fn native_boot_markers_and_explicit_license_flags() {

@@ -114,7 +114,7 @@ module BigIP
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # revision. Default: <tt>0</tt>.
@@ -238,7 +238,7 @@ module BigIP
         # optional-modules.
         def optional_modules: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # platform-id.
@@ -294,7 +294,7 @@ module BigIP
         # network-failover. Default: <tt>enabled</tt>.
         def network_failover: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # save-on-auto-sync. Default: <tt>false</tt>.
@@ -366,7 +366,7 @@ module BigIP
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # revision. Default: <tt>0</tt>.
@@ -466,7 +466,7 @@ module BigIP
         # mac.
         def mac: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # unit-id.
@@ -513,7 +513,7 @@ module BigIP
         # non-ca-devices.
         def non_ca_devices: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # password.

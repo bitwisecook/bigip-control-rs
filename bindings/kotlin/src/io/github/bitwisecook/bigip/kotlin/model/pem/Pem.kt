@@ -54,7 +54,7 @@ val ForwardingEndpoint.description: String?
 val ForwardingEndpoint.endpointType: String?
     get() = endpointType().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ForwardingEndpoint.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -126,7 +126,7 @@ val GlobalSettingsSubscriberActivityLog.staticSubscriberIds: List<String>?
 val InterceptionEndpoint.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val InterceptionEndpoint.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -162,7 +162,7 @@ val Listener.appService: String?
 val Listener.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Listener.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -186,7 +186,7 @@ val Policy.appService: String?
 val Policy.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Policy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -342,7 +342,7 @@ val ProfileDiameterEndpoint.originHost: String?
 val ProfileDiameterEndpoint.originRealm: String?
     get() = originRealm().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileDiameterEndpoint.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -374,7 +374,7 @@ val ProfileRadiusAaa.defaultsFrom: String?
 val ProfileRadiusAaa.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileRadiusAaa.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -414,7 +414,7 @@ val ProfileSpm.fastPem: String?
 val ProfileSpm.fastVsName: String?
     get() = fastVsName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileSpm.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -446,7 +446,7 @@ val ProfileSubscriberMgmt.description: String?
 val ProfileSubscriberMgmt.dropUnknownTrafficFromServerSide: String?
     get() = dropUnknownTrafficFromServerSide().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileSubscriberMgmt.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -478,7 +478,7 @@ val ProtocolDiameterAvp.length: Long?
 val ProtocolDiameterAvp.parentAvp: String?
     get() = parentAvp().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProtocolDiameterAvp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -494,7 +494,7 @@ val ProtocolProfileGx.appService: String?
 val ProtocolProfileGx.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProtocolProfileGx.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -506,7 +506,7 @@ val ProtocolProfileRadius.appService: String?
 val ProtocolProfileRadius.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProtocolProfileRadius.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -534,7 +534,7 @@ val ProtocolRadiusAvp.maxLength: Long?
 val ProtocolRadiusAvp.minLength: Long?
     get() = minLength().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProtocolRadiusAvp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -578,7 +578,7 @@ val QuotaMgmtRatingGroup.defaultValidityTime: Long?
 val QuotaMgmtRatingGroup.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val QuotaMgmtRatingGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -602,7 +602,7 @@ val ReportingFormatScript.definition: String?
 val ReportingFormatScript.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ReportingFormatScript.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -610,7 +610,7 @@ val ReportingFormatScript.tmPartition: String?
 val ServiceChainEndpoint.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ServiceChainEndpoint.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -728,7 +728,7 @@ val Subscriber.appService: String?
 val Subscriber.ipAddressList: String?
     get() = ipAddressList().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Subscriber.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -756,7 +756,7 @@ val SubscriberAttribute.export: String?
 val SubscriberAttribute.tmImport: String?
     get() = tmImport().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SubscriberAttribute.tmPartition: String?
     get() = tmPartition().orElse(null)
 

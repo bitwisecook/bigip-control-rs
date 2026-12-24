@@ -10,9 +10,11 @@ use bigip_object::{FieldState, ObjectRef, Observation, Origin, Presence, Value};
 
 use crate::{Change, Edit, FieldPath, Operation, Plan, Planner, blocker};
 
+pub mod counters;
 pub mod device_groups;
 pub mod extensions;
 pub mod failover;
+pub mod file_objects;
 pub mod first_contact;
 pub mod license;
 pub mod network;
@@ -91,20 +93,58 @@ pub fn provision(module: &str, level: ProvisionLevel) -> Result<Edit, Problem> {
         ));
     }
     Ok(Edit::Set {
-        key: ObjectRef::new(PROVISION, &format!("/{module}")),
+        key: ObjectRef::new(PROVISION, module),
         path: FieldPath::new(["level"]),
         value: Value::from(level.as_str()),
     })
 }
 
-fn module(key: &ObjectRef) -> Option<&str> {
+/// The module that a provisioning key names. A module is in no partition, so
+/// its name is bare, such as `ltm`. The old form `/ltm` names the same module,
+/// because a stored run can hold it.
+#[must_use]
+pub fn module(key: &ObjectRef) -> Option<&str> {
     if !key.kind.is(&bigip_object::Kind::new(PROVISION)) || key.parent.is_some() {
         return None;
     }
-    key.name
-        .as_deref()?
-        .strip_prefix('/')
-        .filter(|name| module_name(name))
+    let name = key.name.as_deref()?;
+    Some(name.strip_prefix('/').unwrap_or(name)).filter(|name| module_name(name))
+}
+
+/// The partition of the state of a whole device. The device uses this name for
+/// a role in every partition.
+pub const WHOLE_DEVICE: &str = "all-partitions";
+
+/// The partition that a key of a device step is in. Its name is not a path of
+/// the device: a network object or a file has its type first, such as
+/// `/self/Common/web`, a reset of counters has the kind of its object first,
+/// and a setting of the device has one word, such as
+/// `/ntp`. A setting is in no partition, so it needs a role for the whole
+/// device. The value is `None` for a key of another kind.
+#[must_use]
+pub fn partition(key: &ObjectRef) -> Option<&str> {
+    let kind = key.kind.path();
+    if kind == network_objects::KIND || kind == file_objects::KIND {
+        let name = key.name.as_deref()?.strip_prefix('/')?;
+        return name.split('/').nth(1);
+    }
+    if kind == counters::KIND {
+        let name = key.name.as_deref()?.strip_prefix('/')?;
+        return name.split('/').nth(2);
+    }
+    let device = step::is_step(&key.kind)
+        || [
+            PROVISION,
+            extensions::KIND,
+            first_contact::KIND,
+            network::KIND,
+            onboarding::KIND,
+            software::KIND,
+            software_boot::KIND,
+            crate::iapps_lx::KIND,
+        ]
+        .contains(&kind.as_str());
+    device.then_some(WHOLE_DEVICE)
 }
 
 fn check_provisioning(edit: &Edit) -> bool {
@@ -161,6 +201,7 @@ pub(crate) fn plan_provisioning(
     }
     let mut planner = Planner {
         baselines,
+        schema: None,
         plan: Plan::default(),
     };
     planner.edit(edit);

@@ -9,6 +9,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyTuple};
 
 use crate::error::raise;
+use crate::estate::extension;
 
 /// A simulated device for tests and examples. It answers iControl REST and
 /// tmsh `list`, and keeps a log of each request.
@@ -183,5 +184,21 @@ impl PyFixture {
                 PyTuple::new(py, reply.headers)?,
                 PyBytes::new(py, &reply.body),
             ))
+    }
+
+    /// Adds a virtual server without a pool.
+    fn add_listener(&self, name: &str, destination: &str) {
+        extension::add_listener(self, name, destination);
+    }
+
+    /// Sets the state of a virtual server, with the connections of each row
+    /// of its statistics.
+    fn set_listener(&self, name: &str, enabled: bool, connections: Vec<u64>) -> PyResult<()> {
+        extension::set_listener(self, name, enabled, connections)
+    }
+
+    /// The address and the port of a virtual server.
+    fn destination(&self, name: &str) -> Option<String> {
+        extension::destination(self, name)
     }
 }

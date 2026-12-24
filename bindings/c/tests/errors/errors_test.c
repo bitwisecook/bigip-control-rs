@@ -44,6 +44,14 @@ int main(void) {
         text("operation", bigip_error_operation(error));
         const bigip_error *cause = bigip_error_cause(error);
         text("cause", cause == NULL ? NULL : bigip_error_code(cause));
+        fputs(",\"outcomes\":[", stdout);
+        for (size_t i = 0; i < bigip_error_outcome_count(error); i++) {
+            const bigip_error *item = bigip_error_outcome_error(error, i);
+            printf("%s[\"%s\",", i == 0 ? "" : ",", bigip_error_outcome_name(error, i));
+            printf(item == NULL ? "null" : "\"%s\"", bigip_error_code(item));
+            printf(",%s]", bigip_error_retryable(item) ? "true" : "false");
+        }
+        putchar(']');
         unsigned long long after = bigip_error_retry_after(error);
         printf(",\"retryable\":%s,\"in_doubt\":%s,\"attempts\":%zu",
                bigip_error_retryable(error) ? "true" : "false",

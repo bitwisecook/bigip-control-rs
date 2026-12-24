@@ -68,6 +68,8 @@ naming:
       labels: {application: "app.lowerAscii()", port: "port"}
 ```
 
+**State.** The Rust `NamingPolicy` trait is there, with the `render` and `recognise` operations of this section. `names_for_placement` names a native document after placement, and `Document::with_names` uses the names. The reader of the YAML rules, temporary names and the comparison with other deployments are open. The transaction itself refuses to change an object of another owner.
+
 Placeholders use the [expression language](planning.md#how-to-write-an-extension) of the planner. They can read the logical ID, dimensions, labels and normalised fields. If the convention of an organisation is in an IPAM, a CMDB or a naming service, register a `NamingPolicy` extension instead.
 
 - A missing value is an error. A name that is too long or contains an invalid character is also an error. Only an explicit rule can make a name shorter, such as a fixed-length prefix with a digest.
@@ -161,6 +163,8 @@ These rules apply to the scope of a claim:
 - To replace a complete collection, you must have its full scope. To change the order of entries, you must own the field or the sequence that sets the order.
 - An import or a borrowed reference gives read access only.
 
+The journal has these claims for a full object and for an entry that a workload made, such as a virtual server of a DNS server. It checks both before a write. It has no claim on a single field yet.
+
 Keep the grant separate from the temporary **write footprint** of the run. An adaptor declares the smallest unit that it can update conditionally and compare after the write. The unit includes all coupled fields. Use one entry as the footprint only if that entry has independent protection. Otherwise, let one writer at a time use the full native key, and use a fenced merge that loses nothing. If neither is possible, send the changes through the designated owner or block them.
 
 For a shared table, save the presence, the value and the verified after-image of each claimed entry. Under the necessary footprint, do these steps:
@@ -198,6 +202,10 @@ Adoption lets the planner manage an existing resource and does not change the co
 
 - Discovery and review work offline, and write access is not necessary. An archive can support a review. A claim must have a live observation of the same object.
 - An adopted object keeps its name, its unmanaged fields and its place in shared structures.
+- The list of managed fields is a limit. The preview refuses a change of another field by the same owner, with the names of the fields (`bigip.ownership.unmanaged`), and nothing is sent. A change of an entry is a change of the field that has it, so `members` includes each member of a pool. A delete of the object needs the full object.
+- An empty list is the full object, with no limit. This is also the meaning of an old record with an empty list, and of a record for an object that the library created.
+- To add fields, review the object and adopt it again with the new list and the view of the review. The adoption is refused without that view, if the view did not read an added field, or if the object changed after it. A shorter list needs no review.
+- If another program deletes the object, the owner can make it again with the fields in its list. For other fields, it must first `relinquish` the claim. The claim keeps the ID of the run that made the object. Only the revert or the compensation of that run can delete the object, and the adoption stays. A new adoption removes the ID, because it takes the object as it is.
 - Adoption proves ownership only. The first change must still have a complete before-image and a qualified inverse.
 - The designated owner adopts a shared object once. First list all consumers, also those that are outside the selected scope.
 - When you retire an application, its adopted objects stay by default. A separate approval is necessary to delete them.

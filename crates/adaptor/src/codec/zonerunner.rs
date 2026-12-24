@@ -58,6 +58,15 @@ pub fn is_zonerunner(kind: &Kind) -> bool {
     kind.as_str().starts_with("zonerunner ")
 }
 
+/// The problem of a source that has nothing of `ZoneRunner`.
+pub(crate) fn unreached(kind: &Kind) -> Problem {
+    Problem::new(
+        Class::Unsupported,
+        "bigip.zonerunner.driver",
+        format!("only a tmsh driver of the device gives {}", kind.path()),
+    )
+}
+
 /// True for a unit of `ZoneRunner`.
 #[must_use]
 pub fn owns(unit: &Unit) -> bool {
@@ -1217,6 +1226,14 @@ fn pending(unit: &Unit) -> String {
     }
 }
 
+/// A zone file that an edit wrote.
+struct ZoneFile {
+    name: String,
+    digest: String,
+    /// No file had this name before the edit.
+    new: bool,
+}
+
 impl ZoneRunner<'_> {
     /// Sends the unit one time. It records the receipt before the step that
     /// changes the device.
@@ -1373,8 +1390,48 @@ impl ZoneRunner<'_> {
         recorder: &dyn Recorder,
     ) -> Result<(), Box<Outcome>> {
         let conf = self.fence(call, unit)?;
-        let removed = self.stage(call, unit, attempt, &conf)?;
-        self.replace(call, unit, attempt, recorder, &conf, &removed)
+        let mut written = Vec::new();
+        self.stage(call, unit, attempt, &conf, &mut written)
+            .and_then(|removed| self.replace(call, unit, attempt, recorder, &conf, &removed))
+            .map_err(|outcome| Box::new(self.without_files(call, *outcome, &written)))
+    }
+
+    /// Removes the zone files of an edit that the device refused. A file goes
+    /// only if this edit made it, it still has the content of this edit, and the
+    /// configuration does not name it. The error names each other file.
+    fn without_files(&self, call: &Call, mut outcome: Outcome, written: &[ZoneFile]) -> Outcome {
+        let (cause, answered) = match &mut outcome {
+            Outcome::Refused { problem, .. } => (problem, true),
+            Outcome::NotCommitted { proof, cause } => (cause, *proof == Proof::Stale),
+            _ => return outcome,
+        };
+        for file in written {
+            let path = quote(&format!("{ZONES}/{}", file.name));
+            let remove = format!(
+                "[ \"$(sha256sum < {path} | cut -c1-64)\" = {} ] && rm -f {path}; ",
+                file.digest
+            );
+            let command = format!(
+                "grep -qF {name} {CONF} || {{ {remove}test ! -e {path} || echo __bigip_left__; }}",
+                name = quote(&format!("\"{}\"", file.name)),
+                remove = if file.new { &*remove } else { "" },
+            );
+            let gone = answered
+                && self
+                    .shell
+                    .sh(call, &command, None, RetryClass::Idempotent)
+                    .is_ok_and(|reply| {
+                        reply.exit == Some(0) && !text(&reply.stdout).contains("__bigip_left__")
+                    });
+            if !gone {
+                let _ = write!(
+                    cause.message,
+                    "; the zone file {ZONES}/{} can still be on the device: remove it if no zone uses it",
+                    file.name
+                );
+            }
+        }
+        outcome
     }
 
     /// Reads the file, and checks that each object still has the facts
@@ -1434,6 +1491,7 @@ impl ZoneRunner<'_> {
         unit: &Unit,
         attempt: &str,
         conf: &Conf,
+        written: &mut Vec<ZoneFile>,
     ) -> Result<Vec<String>, Box<Outcome>> {
         let refused = |cause| Box::new(not_sent(cause));
         let mut next = conf.clone();
@@ -1445,11 +1503,20 @@ impl ZoneRunner<'_> {
         let new_text = format!("{MARK}{}\n{}", safe(attempt), render(&next.stmts));
         for (name, content) in &files {
             let path = format!("{ZONES}/{name}");
-            let command = format!("cat > {p} && chown named:named {p}", p = quote(&path));
-            match self
+            let command = format!(
+                "test ! -e {p} || echo __bigip_there__; cat > {p} && chown named:named {p}",
+                p = quote(&path)
+            );
+            let reply = self
                 .shell
-                .sh(call, &command, Some(content), RetryClass::Idempotent)
-            {
+                .sh(call, &command, Some(content), RetryClass::Idempotent);
+            let there = |reply: &ShellReply| text(&reply.stdout).contains("__bigip_there__");
+            written.push(ZoneFile {
+                name: name.clone(),
+                digest: digest(content),
+                new: reply.as_ref().is_ok_and(|reply| !there(reply)),
+            });
+            match reply {
                 Ok(reply) if reply.exit == Some(0) => {}
                 Ok(reply) => {
                     return Err(refused(failed(

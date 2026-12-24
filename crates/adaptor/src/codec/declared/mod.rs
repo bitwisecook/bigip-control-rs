@@ -55,11 +55,12 @@ pub use requests::application_paths;
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
+use std::time::Duration;
 
 use bigip_application::declared::{
     ApplicationPath, Declaration, Member, Resource, is_read_only_property,
 };
-use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
+use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem, RetryClass, Retrying};
 use bigip_object::{Input, Kind, ObjectRef, Observation, Value};
 use bigip_planner::Operation;
 use bigip_transport::HttpExchange;
@@ -153,11 +154,9 @@ impl<E: HttpExchange> DeclaredCodec<E> {
         batch: &mut Batch,
     ) -> Result<(), Problem> {
         let name = key.name.as_deref().unwrap_or_default();
-        if let Some(reply) = self.requests.read(call, name)? {
-            batch.inputs.push(native(key, &reply)?);
-        } else {
-            self.confirm_absence(call, name)?;
-            batch.absent.push(key.clone());
+        match self.read_or_absent(call, name)? {
+            Some(reply) => batch.inputs.push(native(key, &reply)?),
+            None => batch.absent.push(key.clone()),
         }
         Ok(())
     }
@@ -270,18 +269,29 @@ impl<E: HttpExchange> DeclaredCodec<E> {
         })
     }
 
-    fn confirm_absence(&self, call: &Call, name: &str) -> Result<(), Problem> {
-        if self
-            .requests
-            .applications(call)?
-            .iter()
-            .any(|entry| entry == name)
-        {
-            return Err(invalid_reply(format!(
-                "the device lists {name} but does not find it"
-            )));
+    /// Reads one application, or `None` when the list does not have it either.
+    /// For some seconds after a restart, the service lists an application and
+    /// does not find it, so that is not an answer: the read goes again.
+    fn read_or_absent(&self, call: &Call, name: &str) -> Result<Option<Json>, Problem> {
+        const WAIT: Duration = Duration::from_secs(1);
+        let mut tries = Retrying::new(call, RetryClass::Read);
+        loop {
+            if let Some(reply) = self.requests.read(call, name)? {
+                return Ok(Some(reply));
+            }
+            if !self.requests.applications(call)?.iter().any(|n| n == name) {
+                return Ok(None);
+            }
+            let problem = Problem::new(
+                Class::Unavailable,
+                "bigip.rest.reply",
+                format!("the device lists {name} but does not find it"),
+            )
+            .delivered(Delivery::Answered);
+            if !tries.again_not_acted(&problem, Some(WAIT)) {
+                return Err(tries.fail(problem));
+            }
         }
-        Ok(())
     }
 
     /// Compares a declaration with the application. The Declarative API omits
@@ -328,7 +338,12 @@ impl<E: HttpExchange> DeclaredCodec<E> {
             Err(cause) => Outcome::InDoubt {
                 next_check: next_check(),
                 receipt: Some(receipt.clone()),
-                cause,
+                // The lost connection also explains a readback that fails.
+                cause: if sent.message == requests::LOST_MCPD {
+                    sent.caused_by(cause)
+                } else {
+                    cause
+                },
             },
         }
     }
@@ -699,7 +714,12 @@ impl<E: HttpExchange> DeclaredCodec<E> {
             Err(cause) => {
                 // A refusal can echo the values that the request held.
                 let cause = if is_protected(unit) {
-                    redact_diagnostic(cause, "the protected declaration was not accepted")
+                    let message = if cause.message == requests::LOST_MCPD {
+                        requests::LOST_MCPD
+                    } else {
+                        "the protected declaration was not accepted"
+                    };
+                    redact_diagnostic(cause, message)
                 } else {
                     cause
                 };

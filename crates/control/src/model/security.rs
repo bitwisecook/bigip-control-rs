@@ -64,7 +64,7 @@ impl<'v> AnalyticsSettings<'v> {
         self.0.text("tm-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -153,7 +153,7 @@ impl<'v> AntiFraudEngineUpdate<'v> {
         self.0.text("tm-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -346,7 +346,7 @@ impl<'v> AntiFraudProfile<'v> {
         self.0.text("javascript-location")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -523,7 +523,7 @@ impl<'v> AntiFraudSignaturesUpdate<'v> {
         self.0.text("tm-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -626,7 +626,7 @@ impl<'v> BlacklistPublisherCategory<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -667,7 +667,7 @@ impl<'v> BlacklistPublisherProfile<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -746,7 +746,7 @@ impl<'v> BotDefenseAsmProfile<'v> {
         self.0.text("inject-javascript")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1029,7 +1029,7 @@ impl<'v> DatasyncDeviceStats<'v> {
         self.0.text("device")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1174,7 +1174,7 @@ impl<'v> DatasyncGlobalProfile<'v> {
         self.0.text("params")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1408,7 +1408,7 @@ impl<'v> DatasyncUpdateFile<'v> {
         self.0.text("original-create-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1559,7 +1559,7 @@ impl<'v> DnsProfile<'v> {
         self.0.text("header-opcode-exclusion")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1679,7 +1679,7 @@ impl<'v> DosBotSignature<'v> {
         self.0.text("domains")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1736,7 +1736,7 @@ impl<'v> DosBotSignatureCategory<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1785,7 +1785,7 @@ impl<'v> DosDeviceConfig<'v> {
         self.0.text("log-publisher")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1901,7 +1901,7 @@ impl<'v> DosProfile<'v> {
         self.0.text("http-whitelist")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2199,7 +2199,7 @@ impl<'v> FirewallAddressList<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2277,7 +2277,7 @@ impl<'v> FirewallFqdnEntity<'v> {
         self.0.integer("id")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2699,11 +2699,17 @@ impl<'v> FirewallOnDemandRuleDeploy<'v> {
 read_kind! {
     /// security/firewall/policy.
     ///
-    /// Kind `security/firewall/policy`. Access: read.
-    FirewallPolicy, "security/firewall/policy", Read
+    /// Kind `security/firewall/policy`. Access: manage.
+    FirewallPolicy, "security/firewall/policy", Manage
 }
 
 impl<'v> FirewallPolicy<'v> {
+    /// Rules.
+    #[must_use]
+    pub fn rules(&self) -> BTreeMap<&'v str, FirewallPolicyRules<'v>> {
+        self.0.parts()
+    }
+
     /// app-service.
     ///
     /// # Errors
@@ -2728,31 +2734,100 @@ impl<'v> FirewallPolicy<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
+}
 
-    /// rules.
+edit_kind! {
+    /// The changes to one `security/firewall/policy` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    FirewallPolicyEdit, "security/firewall/policy"
+}
+
+impl FirewallPolicyEdit<'_> {
+    /// Rules.
+    pub fn rules(&mut self) -> PartsEdit<'_, FirewallPolicyRulesEdit<'_>> {
+        self.0.parts("rules")
+    }
+
+    /// Sets `app-service`.
     ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rules")
+    /// app-service.
+    pub fn set_app_service(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("app-service", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `app-service`.
+    pub fn clear_app_service(&mut self) -> &mut Self {
+        self.0.clear("app-service");
+        self
+    }
+
+    /// Sets `copy-from`.
+    ///
+    /// copy-from.
+    pub fn set_copy_from(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("copy-from", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `copy-from`.
+    pub fn clear_copy_from(&mut self) -> &mut Self {
+        self.0.clear("copy-from");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `tm-partition`.
+    ///
+    /// tm-partition.
+    pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("tm-partition", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `tm-partition`.
+    pub fn clear_tm_partition(&mut self) -> &mut Self {
+        self.0.clear("tm-partition");
+        self
     }
 }
 
 read_kind! {
     /// security/firewall/policy/rules.
     ///
-    /// Kind `security/firewall/policy/rules`. Access: read.
-    FirewallPolicyRules, "security/firewall/policy/rules", Read
+    /// Kind `security/firewall/policy/rules`. Access: manage.
+    FirewallPolicyRules, "security/firewall/policy/rules", Manage
 }
 
 impl<'v> FirewallPolicyRules<'v> {
+    /// Source address lists.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn source_address_lists(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.names("source-address-lists")
+    }
+
     /// action. Default: `none`.
     ///
     /// # Errors
@@ -2866,6 +2941,227 @@ impl<'v> FirewallPolicyRules<'v> {
     }
 }
 
+edit_kind! {
+    /// The changes to one `security/firewall/policy/rules` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    FirewallPolicyRulesEdit, "security/firewall/policy/rules"
+}
+
+impl FirewallPolicyRulesEdit<'_> {
+    /// Sets `source-address-lists`.
+    ///
+    /// Source address lists.
+    pub fn set_source_address_lists(
+        &mut self,
+        paths: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("source-address-lists", links(paths));
+        self
+    }
+
+    /// Clears `source-address-lists`.
+    pub fn clear_source_address_lists(&mut self) -> &mut Self {
+        self.0.clear("source-address-lists");
+        self
+    }
+
+    /// Sets `action`.
+    ///
+    /// action. Default: `none`.
+    pub fn set_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("action", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `action`.
+    pub fn clear_action(&mut self) -> &mut Self {
+        self.0.clear("action");
+        self
+    }
+
+    /// Sets `app-service`.
+    ///
+    /// app-service.
+    pub fn set_app_service(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("app-service", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `app-service`.
+    pub fn clear_app_service(&mut self) -> &mut Self {
+        self.0.clear("app-service");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `ip-protocol`.
+    ///
+    /// ip-protocol.
+    pub fn set_ip_protocol(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ip-protocol", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ip-protocol`.
+    pub fn clear_ip_protocol(&mut self) -> &mut Self {
+        self.0.clear("ip-protocol");
+        self
+    }
+
+    /// Sets `irule`.
+    ///
+    /// irule.
+    pub fn set_irule(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("irule", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `irule`.
+    pub fn clear_irule(&mut self) -> &mut Self {
+        self.0.clear("irule");
+        self
+    }
+
+    /// Sets `irule-sample-rate`.
+    ///
+    /// irule-sample-rate. Default: `1`.
+    pub fn set_irule_sample_rate(&mut self, value: i64) -> &mut Self {
+        self.0.set("irule-sample-rate", Value::Integer(value));
+        self
+    }
+
+    /// Clears `irule-sample-rate`.
+    pub fn clear_irule_sample_rate(&mut self) -> &mut Self {
+        self.0.clear("irule-sample-rate");
+        self
+    }
+
+    /// Sets `log`.
+    ///
+    /// log. Default: `no`.
+    pub fn set_log(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("log", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `log`.
+    pub fn clear_log(&mut self) -> &mut Self {
+        self.0.clear("log");
+        self
+    }
+
+    /// Sets `place-after`.
+    ///
+    /// place-after.
+    pub fn set_place_after(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("place-after", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `place-after`.
+    pub fn clear_place_after(&mut self) -> &mut Self {
+        self.0.clear("place-after");
+        self
+    }
+
+    /// Sets `place-before`.
+    ///
+    /// place-before.
+    pub fn set_place_before(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("place-before", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `place-before`.
+    pub fn clear_place_before(&mut self) -> &mut Self {
+        self.0.clear("place-before");
+        self
+    }
+
+    /// Sets `rule-list`.
+    ///
+    /// rule-list.
+    pub fn set_rule_list(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("rule-list", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `rule-list`.
+    pub fn clear_rule_list(&mut self) -> &mut Self {
+        self.0.clear("rule-list");
+        self
+    }
+
+    /// Sets `schedule`.
+    ///
+    /// schedule.
+    pub fn set_schedule(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("schedule", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `schedule`.
+    pub fn clear_schedule(&mut self) -> &mut Self {
+        self.0.clear("schedule");
+        self
+    }
+
+    /// Sets `service-policy`.
+    ///
+    /// service-policy.
+    pub fn set_service_policy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("service-policy", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `service-policy`.
+    pub fn clear_service_policy(&mut self) -> &mut Self {
+        self.0.clear("service-policy");
+        self
+    }
+
+    /// Sets `status`.
+    ///
+    /// status. Default: `enabled`.
+    pub fn set_status(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("status", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `status`.
+    pub fn clear_status(&mut self) -> &mut Self {
+        self.0.clear("status");
+        self
+    }
+
+    /// Sets `virtual-server`.
+    ///
+    /// virtual-server.
+    pub fn set_virtual_server(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("virtual-server", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `virtual-server`.
+    pub fn clear_virtual_server(&mut self) -> &mut Self {
+        self.0.clear("virtual-server");
+        self
+    }
+}
+
 read_kind! {
     /// security/firewall/port-list.
     ///
@@ -2890,7 +3186,7 @@ impl<'v> FirewallPortList<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2939,7 +3235,7 @@ impl<'v> FirewallPortMisusePolicy<'v> {
         self.0.text("log-on-l7-mismatch")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2972,7 +3268,7 @@ impl<'v> FirewallRuleList<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3173,7 +3469,7 @@ impl<'v> FirewallSchedule<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3214,7 +3510,7 @@ impl<'v> FirewallUserDomain<'v> {
         self.0.text("domain")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3247,7 +3543,7 @@ impl<'v> FirewallUserGroupEntity<'v> {
         self.0.integer("id")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3280,7 +3576,7 @@ impl<'v> FirewallUserList<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3406,7 +3702,7 @@ impl<'v> HttpProfile<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3447,7 +3743,7 @@ impl<'v> IpIntelligenceBlacklistCategory<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3505,7 +3801,7 @@ impl<'v> IpIntelligenceFeedList<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3553,7 +3849,7 @@ impl<'v> IpIntelligenceGlobalPolicy<'v> {
         self.0.text("tm-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3643,7 +3939,7 @@ impl<'v> IpIntelligencePolicy<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3766,7 +4062,7 @@ impl<'v> LogProfile<'v> {
         self.0.text("dos-network-publisher")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4171,7 +4467,7 @@ impl<'v> NatDestinationTranslation<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4219,7 +4515,7 @@ impl<'v> NatPolicy<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4373,7 +4669,7 @@ impl<'v> NatSourceTranslation<'v> {
         self.0.text("inbound-mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4809,7 +5105,7 @@ impl<'v> SshProfile<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

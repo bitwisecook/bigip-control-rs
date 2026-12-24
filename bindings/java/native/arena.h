@@ -63,18 +63,28 @@ static inline const char **arena_texts(JNIEnv *env, arena *a, jobjectArray sourc
     return texts;
 }
 
-static inline bigip_key *key_of(JNIEnv *env, jlong device, jbyteArray kind, jbyteArray name) {
-    char *kind_text = jni_copy_text(env, kind);
-    char *name_text = kind_text == NULL ? NULL : jni_copy_text(env, name);
+/* The key of its texts: the kind and the name of the object, then those of a part of it, and so on.
+ * Returns NULL if Java has an exception. */
+static inline bigip_key *key_of(JNIEnv *env, jlong device, jobjectArray texts) {
+    arena a = {0};
+    size_t count = 0;
+    const char **parts = arena_texts(env, &a, texts, &count);
     bigip_key *key = NULL;
     bigip_error *error = NULL;
-    if (name_text != NULL &&
-        bigip_device_key(POINTER(bigip_device, device), kind_text, name_text, &key, &error) != BIGIP_SUCCEEDED) {
-        throw_error(env, error);
+    for (size_t i = 0; parts != NULL && i + 1 < count; i += 2) {
+        bigip_key *owner = key;
         key = NULL;
+        const bigip_result result =
+            owner == NULL ? bigip_device_key(POINTER(bigip_device, device), parts[i], parts[i + 1],
+                                             &key, &error)
+                          : bigip_key_part(owner, parts[i], parts[i + 1], &key, &error);
+        bigip_key_free(owner);
+        if (result != BIGIP_SUCCEEDED) {
+            throw_error(env, error);
+            break;
+        }
     }
-    free(kind_text);
-    free(name_text);
+    arena_free(&a);
     return key;
 }
 

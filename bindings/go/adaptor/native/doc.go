@@ -49,10 +49,12 @@
 //
 // [Connection], [Adaptor], [Device], [Transaction], [Prepared], [Run], [Outcome]
 // and [FixtureDevice] hold memory of the library. Call Close when you no longer
-// need one. A finaliser frees a handle that you forgot, and does no I/O. A
-// handle that another handle gave stays usable after Close of its parent. A
-// [View] and a [Preview] are Go values: they never change, and access does no
-// I/O.
+// need one. A program that ends without the Close of its [Adaptor], or of the
+// [Connection] of a driver that it used alone, leaves the token of its login on the
+// device: [LogOut] gives back what is left. A finaliser frees a handle that you forgot,
+// and does not wait for I/O. A handle that another handle gave stays usable after
+// Close of its parent. A [View] and a [Preview] are Go values: they never change,
+// and access does no I/O.
 //
 // # Callbacks
 //

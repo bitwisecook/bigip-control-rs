@@ -70,6 +70,9 @@ type Adaptor struct{ h *handle }
 
 // Open opens an adaptor for the drivers of each authority.
 func Open(ctx context.Context, drivers Drivers, providers Providers) (*Adaptor, error) {
+	if err := checkABI(); err != nil {
+		return nil, err
+	}
 	table, err := drivers.table()
 	if err != nil {
 		return nil, err
@@ -101,14 +104,16 @@ func Open(ctx context.Context, drivers Drivers, providers Providers) (*Adaptor, 
 		return nil, err
 	}
 	opened := &Adaptor{newHandle(found, func(p unsafe.Pointer) { C.bigip_adaptor_free((*C.bigip_adaptor)(p)) })}
-	runtime.SetFinalizer(opened, (*Adaptor).Close)
+	runtime.SetFinalizer(opened, func(forgotten *Adaptor) { forgotten.h.close() })
 	return opened, nil
 }
 
-// Close frees the adaptor. A device, a transaction or a run that it gave
-// stays usable.
+// Close frees the adaptor, and gives the tokens of its iControl REST logins
+// back to the devices. It waits for them for about 2 seconds at most. A device,
+// a transaction or a run that it gave stays usable, and logs in again.
 func (adaptor *Adaptor) Close() error {
 	adaptor.h.close()
+	C.bigip_logout_wait()
 	return nil
 }
 

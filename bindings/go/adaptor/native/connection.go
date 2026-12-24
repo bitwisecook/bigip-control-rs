@@ -25,12 +25,27 @@ import (
 // [Exchange]. A driver keeps a copy, so you can close yours after [Open].
 type Connection struct{ h *handle }
 
-// TLSOptions are the TLS settings of an HTTPS connection. The zero value
-// verifies the certificate of the appliance.
+// TLSOptions are the TLS settings of an HTTPS connection. With the zero value,
+// the certificate of the appliance must come from a public certificate
+// authority.
+//
+// CAFile or CAPEM gives your own certificate authorities, such as that of your
+// company. Then only those are trusted. The first call fails with the code
+// bigip.transport.certificate if the certificate of the appliance is not from
+// them, or does not have the name or the address that you connect to in its
+// subject alternative name. The certificate that a new BIG-IP makes for itself
+// normally does not have it, so it fails also as its own authority.
+//
+// [HTTPS] fails with the code bigip.connection.ca if both are set, or one of
+// them with InsecureSkipVerify, or if there is no certificate.
 type TLSOptions struct {
 	// InsecureSkipVerify accepts each certificate. Then the library sends no
 	// secret through the connection, because another host could read it.
 	InsecureSkipVerify bool
+	// CAFile is the path of a PEM file, if it is not empty.
+	CAFile string
+	// CAPEM is PEM text, if it is not nil.
+	CAPEM []byte
 }
 
 type connectionMaker func(**C.bigip_connection, **C.bigip_error) C.bigip_result
@@ -38,6 +53,9 @@ type connectionMaker func(**C.bigip_connection, **C.bigip_error) C.bigip_result
 func newConnection(args *memory, make connectionMaker) (*Connection, error) {
 	if args.err != nil {
 		return nil, args.err
+	}
+	if err := checkABI(); err != nil {
+		return nil, err
 	}
 	var made *C.bigip_connection
 	var problem *C.bigip_error
@@ -47,7 +65,7 @@ func newConnection(args *memory, make connectionMaker) (*Connection, error) {
 	connection := &Connection{newHandle(unsafe.Pointer(made), func(p unsafe.Pointer) {
 		C.bigip_connection_free((*C.bigip_connection)(p))
 	})}
-	runtime.SetFinalizer(connection, (*Connection).Close)
+	runtime.SetFinalizer(connection, func(forgotten *Connection) { forgotten.h.close() })
 	return connection, nil
 }
 
@@ -72,8 +90,15 @@ func HTTPS(authority, account string, options TLSOptions) (*Connection, error) {
 	var args memory
 	defer args.release()
 	server, user := args.text(authority, "authority"), args.text(account, "account")
+	tls := C.bigip_tls_options{insecure_skip_verify: C.bool(options.InsecureSkipVerify)}
+	if options.CAFile != "" {
+		tls.ca_file = args.text(options.CAFile, "certificate authority file")
+	}
+	if options.CAPEM != nil {
+		tls.ca_pem = args.text(string(options.CAPEM), "PEM text")
+	}
 	return newConnection(&args, func(out **C.bigip_connection, problem **C.bigip_error) C.bigip_result {
-		return C.bigip_connection_https(server, user, C.bool(!options.InsecureSkipVerify), out, problem)
+		return C.bigip_connection_https(server, user, &tls, out, problem)
 	})
 }
 
@@ -186,11 +211,20 @@ func (connection *Connection) WithAccount(account string) (*Connection, error) {
 	})
 }
 
-// Close frees the connection. A driver that an adaptor has keeps its copy.
+// Close frees the connection. A driver that an adaptor has keeps its copy. The
+// close of the last user gives the token of an iControl REST login back to the
+// device, and waits for it for about 2 seconds at most.
 func (connection *Connection) Close() error {
 	connection.h.close()
+	C.bigip_logout_wait()
 	return nil
 }
+
+// LogOut gives back the token of each iControl REST login that is left, as the
+// Close of each handle does. Call it before a program ends that does not close
+// each handle, also before os.Exit or log.Fatal. It waits for the devices for
+// about 2 seconds at most.
+func LogOut() { C.bigip_logout_all() }
 
 // Driver is a driver for an adaptor: a [RestDriver], a [TmshDriver], a [TmctlDriver] or an
 // [ArchiveDriver].

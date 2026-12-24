@@ -46,7 +46,7 @@ class AliasPrivate(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def user(self) -> str | None:
         """user."""
@@ -67,7 +67,7 @@ class AliasShared(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class GlobalSettings(Object):
     """cli/global-settings.
@@ -142,7 +142,7 @@ class Preference(Object):
         """pager. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def prompt(self) -> str | None:
         """prompt."""
@@ -186,17 +186,23 @@ class Script(Object):
     def definition(self) -> str | None:
         """Definition."""
     @property
+    def description(self) -> str | None:
+        """Description."""
+    @property
+    def ignore_verification(self) -> str | None:
+        """Signature is not checked. Default: ``false``."""
+    @property
+    def total_signing_status(self) -> str | None:
+        """Signing status. Default: ``init``. The device sets it."""
+    @property
+    def verification_status(self) -> str | None:
+        """Result of the signature check. Default: ``none``. The device sets it."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def description(self) -> str | None:
-        """description."""
-    @property
-    def ignore_verification(self) -> str | None:
-        """ignore-verification. Default: ``false``."""
-    @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proc(self) -> str | None:
         """proc."""
@@ -215,12 +221,6 @@ class Script(Object):
     @property
     def signing_key(self) -> str | None:
         """signing-key."""
-    @property
-    def total_signing_status(self) -> str | None:
-        """total-signing-status. Default: ``init``. The device sets it."""
-    @property
-    def verification_status(self) -> str | None:
-        """verification-status. Default: ``none``. The device sets it."""
 
 class ScriptEdit(Edit):
     """The changes to one ``cli/script`` in a transaction. Assign a field to set it, and call
@@ -236,6 +236,20 @@ class ScriptEdit(Edit):
     def clear_definition(self) -> None:
         """Clears ``definition``."""
     @property
+    def description(self) -> str | None: ...
+    @description.setter
+    def description(self, value: str) -> None:
+        """Description."""
+    def clear_description(self) -> None:
+        """Clears ``description``."""
+    @property
+    def ignore_verification(self) -> str | None: ...
+    @ignore_verification.setter
+    def ignore_verification(self, value: str) -> None:
+        """Signature is not checked. Default: ``false``."""
+    def clear_ignore_verification(self) -> None:
+        """Clears ``ignore-verification``."""
+    @property
     def app_service(self) -> str | None: ...
     @app_service.setter
     def app_service(self, value: str) -> None:
@@ -243,24 +257,10 @@ class ScriptEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def description(self) -> str | None: ...
-    @description.setter
-    def description(self, value: str) -> None:
-        """description."""
-    def clear_description(self) -> None:
-        """Clears ``description``."""
-    @property
-    def ignore_verification(self) -> str | None: ...
-    @ignore_verification.setter
-    def ignore_verification(self, value: str) -> None:
-        """ignore-verification. Default: ``false``."""
-    def clear_ignore_verification(self) -> None:
-        """Clears ``ignore-verification``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property

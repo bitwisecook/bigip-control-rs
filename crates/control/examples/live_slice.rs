@@ -20,7 +20,7 @@ mod support;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use bigip_adaptor::codec::rest::{ROUTE, RestCodec};
+use bigip_adaptor::codec::rest::{MEMBER_ROUTE, RestCodec};
 use bigip_adaptor::port::{Outcome, Receipt, Recorder};
 use bigip_control::blocking::{Adaptor, Drivers, Providers};
 use bigip_control::driver::rest::RestDriver;
@@ -58,7 +58,7 @@ fn teardown(shell: &Shell) {
         ))
         .expect("shell");
     let (left, _, _) = shell
-        .run(&format!("tmsh -q list auth partition {PARTITION} 2>&1; tmsh -q -c 'cd /; list ltm data-group internal recursive one-line' 2>&1 | grep -c bigip_fence_ || true\n"))
+        .run(&format!("tmsh -q list auth partition {PARTITION} 2>&1; tmsh -q -c 'cd /; list ltm data-group internal /*/* one-line' 2>&1 | grep -c bigip_fence_ || true\n"))
         .expect("shell");
     record(
         "teardown",
@@ -226,7 +226,7 @@ fn main() {
         };
         record(
             "race",
-            json!({"route": ROUTE, "first": name(&first), "second": name(&second)}),
+            json!({"route": MEMBER_ROUTE, "first": name(&first), "second": name(&second)}),
         );
         let _ = codec.release(&call, unit);
     }

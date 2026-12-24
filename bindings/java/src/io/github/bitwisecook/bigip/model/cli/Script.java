@@ -56,6 +56,46 @@ public final class Script extends TypedObject {
     }
 
     /**
+     * Description.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * Signature is not checked. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> ignoreVerification() {
+        return readText("ignore-verification");
+    }
+
+    /**
+     * Signing status. Default: <code>init</code>. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> totalSigningStatus() {
+        return readText("total-signing-status");
+    }
+
+    /**
+     * Result of the signature check. Default: <code>none</code>. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> verificationStatus() {
+        return readText("verification-status");
+    }
+
+    /**
      * app-service.
      *
      * @return the value, or empty when it is not set or is null
@@ -66,27 +106,7 @@ public final class Script extends TypedObject {
     }
 
     /**
-     * description.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> description() {
-        return readText("description");
-    }
-
-    /**
-     * ignore-verification. Default: <code>false</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> ignoreVerification() {
-        return readText("ignore-verification");
-    }
-
-    /**
-     * tm-partition. Default: <code>Common</code>.
+     * tm-partition.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -153,25 +173,5 @@ public final class Script extends TypedObject {
      */
     public Optional<String> signingKey() {
         return readText("signing-key");
-    }
-
-    /**
-     * total-signing-status. Default: <code>init</code>. The device sets it.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> totalSigningStatus() {
-        return readText("total-signing-status");
-    }
-
-    /**
-     * verification-status. Default: <code>none</code>. The device sets it.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> verificationStatus() {
-        return readText("verification-status");
     }
 }

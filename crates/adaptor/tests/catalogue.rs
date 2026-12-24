@@ -17,6 +17,67 @@ use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
 
+#[path = "../examples/managed_fields.rs"]
+mod managed_fields;
+
+#[test]
+fn the_list_of_managed_fields_tells_what_a_change_can_do() {
+    let list = managed_fields::list();
+    let field = |kind: &str, field: &str| &list["kinds"][kind]["fields"][field];
+    for (kind, name, write) in [
+        ("ltm/pool", "description", "change"),
+        ("ltm/rule", "code", "change"),
+        ("ltm/node", "address", "create"),
+        ("ltm/node", "fqdn", "create"),
+        ("ltm/node", "fqdn-interval", "change"),
+        ("ltm/profile/client-ssl/cert-key-chain", "cert", "change"),
+        ("sys/file/ssl-cert", "subject", "none"),
+    ] {
+        assert_eq!(field(kind, name)["write"], write, "{kind} {name}");
+    }
+    assert_eq!(field("ltm/pool", "no-such-option"), &Json::Null);
+    assert_eq!(field("ltm/node", "monitor")["default"], "default");
+    assert_eq!(list["kinds"]["ltm/pool"]["reviewed"], true);
+
+    // REST can only show a report, and can only make and delete a certificate request.
+    let kinds = list["kinds"].as_object().unwrap();
+    for kind in [
+        "analytics/asm-cpu/report",
+        "ltm/persistence/persist-records",
+    ] {
+        assert!(!kinds.contains_key(kind), "{kind}");
+    }
+    assert!(kinds.contains_key("analytics/asm-cpu/scheduled-report"));
+    assert_eq!(field("sys/crypto/csr", "common-name")["write"], "create");
+    for capability in bigip_adaptor::appliance::capabilities() {
+        let kind = capability.kind;
+        let fields = schema()
+            .kinds()
+            .any(|k| k.kind.path() == kind && !k.fields.is_empty());
+        // An engine writes these, and not a plan of fields.
+        let by_engine = [
+            "sys/application/service",
+            "sys/extension-packages",
+            "sys/iapps-lx-block",
+            "sys/management-network",
+            "sys/provision",
+            "sys/software-install",
+        ];
+        let fields = fields && !by_engine.contains(&&*kind);
+        assert!(!fields || kinds.contains_key(&kind), "{kind}");
+    }
+
+    // Each field of the list is one that a plan knows, and the reverse.
+    for kind in schema().kinds() {
+        let path = kind.kind.path();
+        let Some(listed) = list["kinds"][&path]["fields"].as_object() else {
+            continue;
+        };
+        let known = kind.fields.len() + usize::from(kind.code.is_some());
+        assert_eq!(listed.len(), known, "{path}");
+    }
+}
+
 #[test]
 fn every_input_is_in_one_file_with_its_origin_and_scope() {
     let compiled = catalogue();
@@ -87,7 +148,7 @@ fn the_approved_writes_are_capability_records() {
     }
     let routes = bigip_adaptor::appliance::capabilities();
     // Each operation of a pool has a record for each route that a lab run
-    // proved: the whole-pool member write and the object write of REST, and
+    // proved: the member write, the part write and the object write of REST, and
     // the cli transaction of tmsh.
     let has = |operation: &str, route: &str| {
         routes
@@ -95,10 +156,14 @@ fn the_approved_writes_are_capability_records() {
             .any(|c| c.kind == "ltm/pool" && c.operation == operation && c.route == route)
     };
     for operation in ["set-member-field", "clear-member-field"] {
-        assert!(has(operation, bigip_adaptor::codec::rest::ROUTE));
-        assert!(has(operation, bigip_adaptor::codec::tmsh::ROUTE));
-        // The member write of a role that cannot write the whole pool.
         assert!(has(operation, bigip_adaptor::codec::rest::MEMBER_ROUTE));
+        assert!(has(operation, bigip_adaptor::codec::tmsh::ROUTE));
+        // It resets the fields that it leaves out.
+        assert!(!has(operation, bigip_adaptor::codec::rest::ROUTE));
+    }
+    for operation in ["add-part", "remove-part"] {
+        assert!(has(operation, bigip_adaptor::codec::rest::PART_ROUTE));
+        assert!(has(operation, bigip_adaptor::codec::tmsh::ROUTE));
     }
     for operation in ["create", "delete", "set-field", "clear-field"] {
         assert!(has(operation, bigip_adaptor::codec::rest::OBJECT_ROUTE));
@@ -160,13 +225,124 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 68);
+    assert_eq!(routes.len(), 154);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
         && e.on.as_deref() == Some("ltm/virtual")
         && e.adds.as_deref() == Some("security/bot-defense/asm-profile")));
     assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
+}
+
+#[test]
+fn the_objects_of_a_native_application_come_and_go_over_both_drivers() {
+    let routes = bigip_adaptor::appliance::capabilities();
+    for kind in [
+        "ltm/virtual",
+        "ltm/monitor/http",
+        "ltm/monitor/tcp",
+        "ltm/node",
+        "ltm/rule",
+        "ltm/profile/http",
+        "ltm/profile/client-ssl",
+    ] {
+        for operation in ["create", "delete"] {
+            let mut found: Vec<_> = routes
+                .iter()
+                .filter(|c| c.kind == kind && c.operation == operation)
+                .map(|c| &*c.route)
+                .collect();
+            found.sort_unstable();
+            let tmsh = match (kind, operation) {
+                ("ltm/rule", "create") => bigip_adaptor::codec::tmsh::MERGE_ROUTE,
+                _ => bigip_adaptor::codec::tmsh::ROUTE,
+            };
+            assert_eq!(
+                found,
+                [bigip_adaptor::codec::rest::OBJECT_ROUTE, tmsh],
+                "{operation} of {kind}"
+            );
+        }
+    }
+}
+
+/// The operations of a kind that have a record for a route, in order.
+fn recorded(kind: &str, route: &str) -> Vec<String> {
+    let routes = bigip_adaptor::appliance::capabilities();
+    let mut found: Vec<_> = routes
+        .into_iter()
+        .filter(|c| c.kind == kind && c.route == route)
+        .map(|c| c.operation.clone())
+        .collect();
+    found.sort_unstable();
+    found
+}
+
+#[test]
+fn a_kind_has_only_the_operations_that_a_run_of_the_hosts_showed() {
+    let route = bigip_adaptor::codec::rest::OBJECT_ROUTE;
+    for kind in [
+        "ltm/profile/server-ssl",
+        "net/tunnels/tunnel",
+        "ltm/cipher/rule",
+        "gtm/rule",
+    ] {
+        assert_eq!(
+            recorded(kind, route),
+            ["create", "delete", "set-field"],
+            "{kind}"
+        );
+    }
+    assert_eq!(recorded("apm/policy/access-policy", route), ["set-field"]);
+}
+
+#[test]
+fn an_onboarding_engine_is_recorded_for_one_build() {
+    let entries = ["add-part", "remove-part", "set-member-field"];
+    let states = [
+        "activate",
+        "create",
+        "deactivate",
+        "delete",
+        "update-inputs",
+    ];
+    let expected: [(&str, &str, &[&str]); 10] = [
+        (
+            "sys/management-network",
+            "route:tmsh-management-network:1",
+            &["configure-dns", "configure-ntp"],
+        ),
+        ("sys/provision", "route:tmsh-provision:1", &["set-field"]),
+        (
+            "sys/extension-packages",
+            "route:rest-extension-package:1",
+            &["install", "uninstall", "upgrade"],
+        ),
+        (
+            "sys/application/service",
+            "route:rest-iapp-service:1",
+            &["create", "delete", "reconfigure"],
+        ),
+        ("sys/iapps-lx-block", "route:rest-iapps-lx-block:1", &states),
+        ("gtm/server", "route:rest-part:1", &entries),
+        ("gtm/pool/a", "route:rest-part:1", &entries),
+        ("gtm/wideip/a", "route:rest-part:1", &entries),
+        ("cm/device-group", "route:tmsh-config-sync:1", &["sync"]),
+        (
+            "sys/software-install",
+            "route:tmsh-software-install:1",
+            &["install"],
+        ),
+    ];
+    let routes = bigip_adaptor::appliance::capabilities();
+    for (kind, route, operations) in expected {
+        assert_eq!(recorded(kind, route), operations, "{kind}");
+        let mut of_kind = routes.iter().filter(|c| c.kind == kind && c.route == route);
+        assert!(
+            of_kind.all(|c| c.build.as_deref() == Some("0.0.3")),
+            "{kind}"
+        );
+    }
 }
 
 #[test]
@@ -316,7 +492,7 @@ fn the_codecs_of_the_five_kinds_take_their_names_from_the_maps() {
         Some("apiAnonymous")
     );
     // A reviewed kind has only its reviewed fields.
-    assert!(server.get("connection-limit").is_none());
+    assert!(server.get("throughput-capacity").is_none());
 }
 
 /// A device that answers GET from a table of replies.

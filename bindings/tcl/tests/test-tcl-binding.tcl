@@ -183,6 +183,18 @@ if {[$scoped family] != 6 || [$scoped ip] ne "2001:db8::21" ||
     [[$scoped folder] segments] ne {App nested}} {
     error "endpoint lost a route domain, wildcard or folder"
 }
+foreach {one other equal} {
+    /Common/10.0.0.1%5:any /Common/10.0.0.1%5:0 1
+    {[2001:db8:0::1]:443} 2001:db8::1.443 1
+    10.0.0.1:443 10.0.0.1%0:443 0
+    10.0.0.1:443 10.0.0.1:80 0
+    10.0.0.1:443 10.0.0.1 0
+    10.0.0.1:443 /Common/10.0.0.1:443 0
+} {
+    if {[[::bigip::Endpoint new $one] equals [::bigip::Endpoint new $other]] != $equal} {
+        error "the comparison of $one and $other is not $equal"
+    }
+}
 set fqdn [::bigip::Endpoint new backend.example.net]
 if {[$fqdn address] ne "backend.example.net" || [$fqdn port] ne {} ||
     [$fqdn route_domain] ne {} || [$fqdn ip] ne {}} {

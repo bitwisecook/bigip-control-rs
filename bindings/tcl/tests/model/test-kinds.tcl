@@ -78,9 +78,9 @@ proc ::kinds_test::a_command_reads_typed_fields_of_an_observation {} {
 proc ::kinds_test::a_field_that_the_load_did_not_read_is_an_error_not_empty {} {
     with_fixture {
         set observation [dict get [$device load -keys [list $key]] objects $key]
-        same [::bigip::model::ltm::Pool field_state $observation allow-nat] unread "allow-nat state"
+        same [::bigip::model::ltm::Pool field_state $observation traffic-acceleration-status] unread "traffic-acceleration-status state"
         set options [refused {BIGIP INVALID bigip.view.not-loaded} {
-            ::bigip::model::ltm::Pool allow_nat $observation
+            ::bigip::model::ltm::Pool traffic_acceleration_status $observation
         }]
         same [dict get [lindex [dict get $options -errorcode] 3] retry] refresh retry
     }

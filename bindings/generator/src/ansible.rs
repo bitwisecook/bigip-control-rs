@@ -18,23 +18,22 @@
 //! - An option has no `default`. A task manages only the options that it
 //!   gives, and Ansible would give a default to each task. The description
 //!   tells the value that the device uses.
-//! - A parts field is a list of dicts, with the key `name` and a suboption for
-//!   each field of the part kind.
+//! - A parts field is a list of dicts, with the key `name`, `state`, which
+//!   adds or deletes the part, and a suboption for each field of the part kind.
+//!   A field with one of these names gets the suffix `_value`.
 
 use std::fmt::Write as _;
 
+use bigip_call::secret::is_secret_field;
 use bigip_control_generator::{Access, Field, Form, Interface, Kind};
 use serde_yaml_ng::{Mapping, Value};
 
 use crate::hosts::{self, Scope};
 
-/// The names that a module keeps: `name`, which identifies the object, and
-/// `state`.
-const RESERVED: &[&str] = &["name", "state"];
-
-/// The names that the suboptions of a part keep: `name`, the key of the
-/// part.
-const PART_RESERVED: &[&str] = &["name"];
+/// The names that a module and each of its parts keep: `name`, which
+/// identifies the object or the part, `state`, the acceptance of a change that
+/// cannot be undone, and the version of the secrets.
+const RESERVED: &[&str] = &["name", "state", "accept_irreversible", "secret_version"];
 
 /// The options of the modules.
 #[derive(Debug)]
@@ -108,6 +107,8 @@ pub(crate) struct Opt {
     pub(crate) device_default: Option<Box<str>>,
     /// Only a replacement of the object changes it.
     pub(crate) replace_only: bool,
+    /// The module hides it, and gives the library a token for it.
+    pub(crate) secret: bool,
     /// The description.
     pub(crate) description: Vec<String>,
     /// The suboptions of a list of dicts.
@@ -142,7 +143,6 @@ pub(crate) fn options(interface: &Interface) -> Result<Options, String> {
 }
 
 fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>, String> {
-    let reserved = if part { PART_RESERVED } else { RESERVED };
     let mut names = Scope::new(&kind.id);
     let mut out = Vec::new();
     if part {
@@ -154,13 +154,14 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             required: true,
             device_default: None,
             replace_only: false,
+            secret: false,
             description: vec!["The name of the part.".into()],
             options: Vec::new(),
             part: None,
         });
     }
-    for field in kind.fields.iter().filter(|f| f.editable()) {
-        let name = names.add(&field.id, hosts::field(&field.label, reserved))?;
+    for field in hosts::fields(kind).iter().filter(|f| f.editable()) {
+        let name = names.add(&field.id, hosts::field(&field.label, RESERVED))?;
         let (ty, elements, options, part_kind) = match field.form {
             Form::Parts => {
                 let part = hosts::part(interface, field)?;
@@ -170,7 +171,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
                 (
                     Type::List,
                     Some(Type::Dict),
-                    options_of(interface, part, true)?,
+                    options_of(interface, &part, true)?,
                     Some(part.id.clone()),
                 )
             }
@@ -194,7 +195,8 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             required: false,
             device_default: field.default.clone(),
             replace_only: field.replace_only,
-            description: description(field),
+            secret: is_secret_field(&field.id),
+            description: description(field, part),
             options,
             part: part_kind,
         });
@@ -203,7 +205,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
 }
 
 /// The paragraphs of the description of an option, in Ansible markup.
-fn description(field: &Field) -> Vec<String> {
+fn description(field: &Field, part: bool) -> Vec<String> {
     let mut text = vec![hosts::field_text(field)];
     if let Some(default) = &field.default {
         text.push(format!(
@@ -212,7 +214,18 @@ fn description(field: &Field) -> Vec<String> {
         ));
     }
     if field.replace_only {
-        text.push("Only a replacement of the object changes it.".into());
+        text.push(if part {
+            hosts::NEW_PART_ONLY.into()
+        } else {
+            "Only a replacement of the object changes it.".into()
+        });
+    }
+    if is_secret_field(&field.id) {
+        text.push(
+            "The library sends it only through a connection that verifies the device, and the journal does not have it. \
+             Give O(secret_version) with it."
+                .into(),
+        );
     }
     text
 }
@@ -295,6 +308,12 @@ fn texts<'t>(items: impl IntoIterator<Item = &'t str>) -> Value {
     Value::Sequence(items.into_iter().map(Value::from).collect())
 }
 
+fn has_secret(options: &[Opt]) -> bool {
+    options
+        .iter()
+        .any(|opt| opt.secret || has_secret(&opt.options))
+}
+
 /// The `DOCUMENTATION` of one module, as YAML.
 fn documentation(module: &Module) -> Result<String, String> {
     let mut options = Mapping::new();
@@ -311,19 +330,40 @@ fn documentation(module: &Module) -> Result<String, String> {
     );
     options.insert(
         "state".into(),
+        doc_state(&[
+            "V(present) makes the object have the options that the task gives. \
+             V(absent) deletes it.",
+        ]),
+    );
+    options.insert(
+        "accept_irreversible".into(),
         mapping([
             (
                 "description",
                 texts([
-                    "V(present) makes the object have the options that the task gives. \
-                     V(absent) deletes it.",
+                    "Accept a change that the library cannot undo, such as the delete of a pool with members. \
+                     Without it, the library refuses that change.",
                 ]),
             ),
-            ("type", "str".into()),
-            ("choices", texts(["present", "absent"])),
-            ("default", "present".into()),
+            ("type", "bool".into()),
+            ("default", false.into()),
         ]),
     );
+    if has_secret(&module.options) {
+        options.insert(
+            "secret_version".into(),
+            mapping([
+                (
+                    "description",
+                    texts([
+                        "The version of the secrets that the task gives, such as C(2026-07). The task needs it with a secret.",
+                        "The device never shows a secret, so the module cannot compare it. It sends a secret again when the version changes, or when the journal does not show that the device got this version.",
+                    ]),
+                ),
+                ("type", "str".into()),
+            ]),
+        );
+    }
     for opt in &module.options {
         options.insert(opt.name.as_str().into(), doc_option(opt));
     }
@@ -419,6 +459,17 @@ fn render(module: &Module) -> Result<String, String> {
     ))
 }
 
+/// The option `state` in `DOCUMENTATION`. The runtime of the collection adds it
+/// to the `argument_spec` of the module and of each part.
+fn doc_state(description: &[&str]) -> Value {
+    mapping([
+        ("description", texts(description.iter().copied())),
+        ("type", "str".into()),
+        ("choices", texts(["present", "absent"])),
+        ("default", "present".into()),
+    ])
+}
+
 /// One option in `DOCUMENTATION`.
 fn doc_option(opt: &Opt) -> Value {
     let mut out = Mapping::new();
@@ -434,11 +485,21 @@ fn doc_option(opt: &Opt) -> Value {
         out.insert("required".into(), true.into());
     }
     if !opt.options.is_empty() {
-        let suboptions = opt
+        let mut suboptions: Mapping = opt
             .options
             .iter()
             .map(|sub| (Value::from(sub.name.as_str()), doc_option(sub)))
             .collect();
+        if opt.part.is_some() {
+            suboptions.insert(
+                "state".into(),
+                doc_state(&[
+                    "V(present) adds the part, or gives it the options of the task. \
+                     V(absent) deletes it.",
+                    "A part that the task does not list does not change.",
+                ]),
+            );
+        }
         out.insert("suboptions".into(), Value::Mapping(suboptions));
     }
     Value::Mapping(out)
@@ -468,6 +529,9 @@ fn spec_option(out: &mut String, opt: &Opt) {
     if opt.replace_only {
         out.push_str(", \"replace_only\": True");
     }
+    if opt.secret {
+        out.push_str(", \"secret\": True");
+    }
     if let Some(part) = &opt.part {
         let _ = write!(out, ", \"part\": {}", quote(part));
     }
@@ -496,6 +560,24 @@ mod tests {
     }
 
     #[test]
+    fn a_secret_is_marked_and_a_virtual_server_has_a_list_of_profiles() {
+        let interface = Interface::built().unwrap();
+        let find = |id: &str| {
+            let kind = interface.kind(id).unwrap();
+            options_of(&interface, kind, false).unwrap()
+        };
+        let client = find("ltm/profile/client-ssl");
+        assert!(option(&client, "passphrase").unwrap().secret);
+        assert!(!option(&client, "ciphers").unwrap().secret);
+        let virtual_server = find("ltm/virtual");
+        let rules = option(&virtual_server, "rules").unwrap();
+        assert_eq!((rules.ty, rules.elements), (Type::List, Some(Type::Str)));
+        let profiles = option(&virtual_server, "profiles").unwrap();
+        assert_eq!(profiles.elements, Some(Type::Dict));
+        assert!(option(&profiles.options, "context").is_some());
+    }
+
+    #[test]
     fn the_pool_has_its_members_suboptions_and_no_default_or_device_field() {
         let options = built();
         assert!(options.digest.starts_with("sha256:"));
@@ -516,11 +598,8 @@ mod tests {
         );
         let slow = option(&pool.options, "slow_ramp_time").unwrap();
         assert_eq!(slow.ty, Type::Int);
-        let profiles = option(&pool.options, "profiles").unwrap();
-        assert_eq!(
-            (profiles.ty, profiles.elements),
-            (Type::List, Some(Type::Str))
-        );
+        // The planner cannot read this field back, so no option offers it.
+        assert!(option(&pool.options, "profiles").is_none());
 
         let members = option(&pool.options, "members").unwrap();
         assert_eq!(
@@ -535,10 +614,11 @@ mod tests {
         assert!(address.replace_only);
         assert_eq!(
             address.description.last().map(String::as_str),
-            Some("Only a replacement of the object changes it.")
+            Some(hosts::NEW_PART_ONLY)
         );
-        // A part keeps only `name`, so its field `state` is an option.
-        assert!(option(&members.options, "state").is_some());
+        // The option `state` adds or deletes the member. The planner cannot
+        // read the field of that name.
+        assert!(option(&members.options, "state_value").is_none());
     }
 
     #[test]
@@ -549,6 +629,8 @@ mod tests {
         assert!(pool.contains("module: ltm_pool\n"));
         assert!(pool.contains("KIND = \"ltm/pool\"\n"));
         assert!(pool.contains("\"part\": \"ltm/pool/members\""));
+        assert_eq!(pool.matches("default: present\n").count(), 2);
+        assert_eq!(pool.matches("  accept_irreversible:\n").count(), 1);
         assert!(pool.contains("\"load_balancing_mode\": {\"field\": \"load-balancing-mode\""));
         assert!(files.contains_key(std::path::Path::new("plugins/action/ltm_pool.py")));
         let catalogue = &files[std::path::Path::new("plugins/module_utils/_catalogue.py")];

@@ -145,6 +145,67 @@ writer.transaction(&[change], Mode::Validate)?;
 - `Command::to_file` writes the output of a `show` to a file in `/shared` on the
   device. tmsh accepts it only for some components, such as `sys connection`.
 
+## Find a run that an earlier build reported as refused
+
+Builds before `bigip-control-v1` could report a tmsh transaction as `refused`
+when the device had committed a part of it. This needs a line that tmsh did not
+accept. A run that this affected left its marker, a data group with a name that
+starts with `bigip_fence_`, on the device. A run that the device really refused
+has no marker. Committed runs have markers too, so compare them with the journal:
+
+```bash
+# The markers of the refused runs, from the journal directory
+jq -r 'select(.state == "refused") | . as $run | .units[] | (., .joined[]?)
+    | select(.fence != "") | [(.fence | split("/")[-1]), $run.id, $run.authority]
+    | @tsv' JOURNAL/*.json | sort > refused.tsv
+
+# The markers on the device, in bash on the BIG-IP
+tmsh -q -c 'cd /; list ltm data-group internal recursive one-line' |
+    grep -o 'bigip_fence_[0-9a-f_]*' | sort -u > markers.txt
+
+# Each line is a run that changed the device
+join -t $'\t' refused.tsv markers.txt
+```
+
+The record in the marker holds the ID of its run, in hexadecimal if the marker is
+a record of `bigip_fences`. If it names another run, that run changed the device.
+
+For each such run, read its objects again and compare them with the plan. The
+journal does not change. Plan the missing part as a new change, or delete what
+the run made. Then delete the marker. Without a journal, look in `/var/log/audit`
+for a `Syntax Error` and a later `submit cli transaction` from the same `pid`.
+
+## Find and repair a monitor with doubled backslashes
+
+Builds before `bigip-control-v1` doubled each backslash when they wrote `send`,
+`recv` or `recv-disable` of a monitor over tmsh, also in a revert. `\r\n` became
+`\\r\\n`, and the run ended as committed. REST wrote the right text. The monitor
+then sends a wrong request or looks for a wrong answer, so its members can go
+down.
+
+```bash
+# In bash on the BIG-IP: each monitor with two backslashes together
+for kind in {ltm,gtm}\ monitor\ {http,https,tcp,udp,dns,wap,mssql,mysql,oracle,postgresql}
+do
+    tmsh -q -c "cd /; list $kind recursive one-line" 2>/dev/null
+done | grep -E ' (send|recv|recv-disable) ("([^"\\]|\\[^\\])*|[^" \\]([^ \\]|\\[^\\])*|)\\\\'
+```
+
+Two backslashes can also be intended: in a `recv` pattern, `\\` finds one
+backslash. So compare each result with the text that you want, for example from
+the plan, from an archive before the change, or from the preview of the run. Two
+writes over tmsh by an earlier build can give four.
+
+To repair one, set the right text again with this build, over tmsh or REST. It
+reads the text as it is, so the preview shows the difference, and a program that
+sets the same text on each run repairs the monitor by itself. Do not use the
+revert of the run that did the damage: its journal can hold the wrong text.
+Then check the monitor on the device:
+
+```bash
+tmsh list ltm monitor http /P/web send recv recv-disable
+```
+
 ## Commands, artefacts and qualification
 
 The appliance layer owns job intent, deadlines, readback and artefact

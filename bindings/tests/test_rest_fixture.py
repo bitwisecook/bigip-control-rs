@@ -48,6 +48,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "application/json")
         if status != HTTPStatus.NO_CONTENT:
             self.send_header("Content-Length", str(len(payload)))
+        if self.protocol_version == "HTTP/1.0":
+            # Java keeps a connection without this, and its next POST can fail.
+            self.send_header("Connection", "close")
         for key, value in headers:
             self.send_header(key, value)
         self.end_headers()
@@ -126,6 +129,7 @@ class TokenHandler(Handler):
         if self.path != "/mgmt/shared/authn/login":
             return False
         if payload == {"username": "reader", "password": "fixture", "loginProviderName": "tmos"}:
+            count(self.server, 1)
             self.send(HTTPStatus.OK, {"token": {
                 "token": "tmsh-fixture", "timeout": 1200, "kind": "shared:authz:tokens:authtokenitemstate",
             }})
@@ -137,6 +141,25 @@ class TokenHandler(Handler):
         payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if not self.login(payload):
             self.send(HTTPStatus.BAD_REQUEST)
+
+    def do_DELETE(self):
+        if self.path == "/mgmt/shared/authz/tokens/tmsh-fixture" and self.headers.get("X-F5-Auth-Token") == "tmsh-fixture":
+            count(self.server, -1)
+            self.send(HTTPStatus.OK, {"token": "tmsh-fixture", "kind": "shared:authz:tokens:authtokenitemstate"})
+        else:
+            self.send(HTTPStatus.BAD_REQUEST)
+
+
+def count(server, change):
+    """Count the login tokens that the client still has."""
+    server.tokens = getattr(server, "tokens", 0) + change
+
+
+def check_logouts(server):
+    """Each login token is back on the device when the client ends."""
+    tokens = getattr(server, "tokens", 0)
+    if tokens:
+        raise SystemExit(f"the client left {tokens} login tokens")
 
 
 def only(requests, target):
@@ -166,6 +189,7 @@ def serve_https(handler, *, with_cert=False):
             finally:
                 server.shutdown()
                 thread.join()
+        check_logouts(server)
 
 
 def main():

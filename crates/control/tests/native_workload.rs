@@ -1,14 +1,17 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 use bigip_control::application::native::{
     Artefacts, Document, Origin, Pack, Packs, Placement, PlacementAuthorities, Workload,
     authority_order, compile, compile_estate, compile_for_placement,
 };
 use bigip_control::blocking::{Adaptor, Device, Estate, Providers, Stage};
 use bigip_control::driver::rest::RestDriver;
+use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
-use bigip_control::{Adoption, Call, Change, Class, Edit, pool};
+use bigip_control::{Adoption, Call, Change, Class, Edit, ObjectRef, Value, pool};
 use bigip_transport_fixture::Device as Fixture;
 
 const PLACED: &str = r"
@@ -900,6 +903,30 @@ fn checked_transaction_commits_and_reverts_without_writing_borrowed_pool() {
 }
 
 #[test]
+fn the_revert_of_a_workload_keeps_an_adoption_with_a_list() {
+    let (device, fixture) = fixture();
+    let call = Call::new();
+    let backend = [pool("/P/backend")];
+    let mut make = device.transaction(None);
+    make.add(&backend[0], []);
+    assert!(make.commit(&call).unwrap().is_committed());
+    let mut list = claim("payments");
+    list.managed = vec!["load-balancing-mode".into()];
+    device.adopt(&call, &backend, &list, None).unwrap();
+    let adopted = device.claims(&backend).unwrap();
+    fixture.state().pools.remove("/P/backend");
+
+    let mut tx = device
+        .workload(&workload(POOL_WORKLOAD), Some("made-again"))
+        .unwrap();
+    let outcome = tx.commit(&call).unwrap();
+    assert!(outcome.is_committed());
+    assert!(outcome.revert(&call).unwrap().is_committed());
+    assert!(!fixture.state().pools.contains_key("/P/backend"));
+    assert_eq!(device.claims(&backend).unwrap(), adopted);
+}
+
+#[test]
 fn dependency_that_disappeared_after_admission_refuses_to_apply() {
     let (device, fixture) = fixture();
     let call = Call::new();
@@ -1650,7 +1677,7 @@ fn a_content_artefact_replaces_a_rule_by_its_digest_and_reverts() {
 }
 
 #[test]
-fn a_new_rule_previews_its_artefact_and_waits_for_a_create_capability() {
+fn a_new_rule_previews_its_artefact_commits_and_reverts() {
     let mut artefacts = Artefacts::default();
     let digest = artefacts.add(RULE);
     let (device, fixture) = fixture();
@@ -1660,13 +1687,62 @@ fn a_new_rule_previews_its_artefact_and_waits_for_a_create_capability() {
         .unwrap();
     tx.load(&call).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    assert_eq!(preview.blockers, []);
     let native = &preview.units[0].native;
     assert!(native.contains("/mgmt/tm/ltm/rule"), "{native}");
-    let problem = tx.commit(&call).unwrap_err();
-    assert_eq!(problem.problem().code, "bigip.qualify.capability");
+    let applied = tx.commit(&call).unwrap();
+    assert!(fixture.state().gtm.contains_key("ltm/rule"));
+    applied.revert(&call).unwrap();
+    assert!(fixture.state().gtm["ltm/rule"].is_empty());
+}
+
+const NATIVE_APPLICATION: &str = r"
+version: 1
+application: shop
+owner: web-team
+components:
+  health:
+    kind: ltm/monitor/http
+    role: edge
+    name: /P/shop-health
+    spec: {interval: 5, timeout: 16}
+  backend:
+    kind: ltm/pool
+    role: edge
+    name: /P/shop-pool
+    uses: {monitor: health}
+  listener:
+    kind: ltm/virtual
+    role: edge
+    name: /P/shop
+    spec:
+      destination: 192.0.2.10:80
+      ip-protocol: tcp
+      default-pool: {ref: backend}
+";
+
+#[test]
+fn a_preview_is_ready_only_when_each_create_has_a_record() {
+    let (device, fixture) = fixture();
+    let blockers = |text: &str| {
+        let mut tx = device.workload(&workload(text), Some("shop")).unwrap();
+        tx.load(&Call::new()).unwrap();
+        let preview = tx.preview();
+        assert_eq!(preview.is_ready(), preview.blockers.is_empty());
+        let messages = preview.blockers.iter().map(|one| one.message.clone());
+        messages.collect::<Vec<_>>()
+    };
+    assert_eq!(blockers(NATIVE_APPLICATION), <[String; 0]>::default());
+    let other = format!(
+        "{NATIVE_APPLICATION}  answers:\n    kind: ltm/cipher/group\n    role: edge\n    name: /P/answers\n"
+    );
+    let found = blockers(&other);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].contains("no capability record for create of ltm/cipher/group"),
+        "{found:?}"
+    );
     assert_eq!(fixture.state().commits, 0);
-    assert!(!fixture.state().gtm.contains_key("ltm/rule"));
 }
 
 #[test]
@@ -1850,7 +1926,14 @@ fn dns_fixture() -> Fixture {
     let items = |kind: &str, names: &[String]| {
         serde_json::json!({"isSubcollection": true, "items": names
             .iter()
-            .map(|name| serde_json::json!({"kind": kind, "name": name, "fullPath": name}))
+            .enumerate()
+            .map(|(order, name)| {
+                let mut item = serde_json::json!({"kind": kind, "name": name, "fullPath": name});
+                if kind.contains(":members:") {
+                    item["memberOrder"] = order.into();
+                }
+                item
+            })
             .collect::<Vec<_>>()})
     };
     {
@@ -2092,4 +2175,1414 @@ fn a_bridge_refuses_other_kinds_shared_entries_and_unknown_targets() {
             compile_estate(&Document::parse(&text).unwrap(), &estate_placement()).unwrap_err();
         assert!(problem.message.contains(expected), "{expected}: {problem}");
     }
+}
+
+/// The managed form of the bridges of `BRIDGED`, to one virtual server of the
+/// workload.
+const MANAGED_BRIDGE: &str = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  answers:
+    kind: gtm/pool/a
+    role: west
+    name: /P/answers
+    spec: {ttl: 30}
+    bridges:
+      - to: entry
+        through: gtm/server/virtual-servers
+        name: /P/edge-blue
+        management: managed
+        member: {ratio: 2}
+  entry:
+    kind: ltm/virtual
+    role: east
+    name: /P/listener-new
+    spec: {destination: '/P/192.0.2.10:443'}
+";
+
+fn managed_bridge() -> Workload {
+    let document = Document::parse(MANAGED_BRIDGE).unwrap();
+    compile_estate(&document, &estate_placement()).unwrap()["west-a"].clone()
+}
+
+fn dns_device(west: &Fixture, providers: Providers) -> Device {
+    estate_adaptor(&Fixture::with_pool("/P/shared", &[]), west, providers)
+        .device("west-a")
+        .unwrap()
+}
+
+/// The entries of the server and the members of the DNS pool.
+fn dns_names(west: &Fixture) -> [Vec<String>; 2] {
+    let state = west.state();
+    let names = |kind: &str, name: &str, field: &str| {
+        let items = state.gtm[kind][name][field]["items"].as_array().unwrap();
+        let names = items.iter().map(|item| item["name"].as_str().unwrap());
+        names.map(str::to_owned).collect()
+    };
+    [
+        names("gtm/server", "/P/edge-blue", "virtualServersReference"),
+        names("gtm/pool/a", "/P/answers", "membersReference"),
+    ]
+}
+
+#[test]
+fn a_managed_bridge_takes_the_destination_of_its_target_and_keeps_the_order() {
+    let plan = managed_bridge();
+    let [bridge] = plan.bridges() else {
+        panic!("one bridge")
+    };
+    let [entry, member] = bridge.creates.as_ref().unwrap();
+    assert_eq!(entry["destination"], "192.0.2.10:443".into());
+    assert_eq!(member["ratio"], 2.into());
+    let edits: Vec<_> = plan.edits().iter().map(|edit| edit.key().clone()).collect();
+    let pool = bigip_control::ObjectRef::new("gtm/pool/a", "/P/answers");
+    assert_eq!(edits, [bridge.through.clone(), pool, bridge.member.clone()]);
+}
+
+#[test]
+fn a_bridge_refuses_fields_that_it_cannot_write() {
+    let literal = "spec: {destination: '/P/192.0.2.10:443'}";
+    for (before, after, expected) in [
+        (
+            "management: managed",
+            "management: borrowed",
+            "writes no fields",
+        ),
+        (
+            "management: managed",
+            "management: observe-only",
+            "managed or borrowed",
+        ),
+        (
+            "member: {ratio: 2}",
+            "member: {weight: 2}",
+            "no writable field weight",
+        ),
+        (
+            "member: {ratio: 2}",
+            "member: {ratio: heavy}",
+            "needs a literal value",
+        ),
+        (literal, "spec: {description: none}", "needs a destination"),
+        (
+            literal,
+            "spec: {destination: '/P/192.0.2.10%2:443'}",
+            "needs a destination",
+        ),
+    ] {
+        let text = MANAGED_BRIDGE.replace(before, after);
+        assert_ne!(text, MANAGED_BRIDGE);
+        let problem =
+            compile_estate(&Document::parse(&text).unwrap(), &estate_placement()).unwrap_err();
+        assert!(problem.message.contains(expected), "{expected}: {problem}");
+    }
+    let shared = MANAGED_BRIDGE.to_owned()
+        + r"
+  more-answers:
+    kind: gtm/pool/a
+    role: west
+    name: /P/more
+    bridges:
+      - {to: entry, through: gtm/server/virtual-servers, name: /P/edge-blue, management: managed}
+";
+    let compile = |text: &str| compile_estate(&Document::parse(text).unwrap(), &estate_placement());
+    let edits = compile(&shared).unwrap()["west-a"].edits().len();
+    assert_eq!(edits, 5, "the two pools use one entry");
+    let other = shared.replace(
+        "name: /P/edge-blue, management: managed}",
+        "name: /P/edge-blue, management: managed, spec: {destination: '192.0.2.11:443'}}",
+    );
+    let problem = compile(&other).unwrap_err();
+    assert!(problem.message.contains("different fields"), "{problem}");
+}
+
+#[test]
+fn a_managed_bridge_shows_each_entry_and_needs_a_qualified_device() {
+    let west = dns_fixture();
+    west.state().replies.insert(
+        "/mgmt/tm/sys/version".into(),
+        serde_json::json!({"entries": {"0": {"nestedStats": {"entries": {
+            "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.9"}
+        }}}}}),
+    );
+    let device = dns_device(&west, Providers::in_memory());
+    let mut tx = device.workload(&managed_bridge(), Some("bridge")).unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    unproven::check(&preview);
+    let stored = preview.to_json();
+    let shown: Vec<_> = stored["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| {
+            assert_eq!(entry["owner"], "payments");
+            assert_eq!(entry["inverse"], "delete");
+            entry["key"]["name"].as_str().unwrap()
+        })
+        .collect();
+    assert_eq!(shown, ["/P/listener-new", "/P/edge-blue:/P/listener-new"]);
+    let refused = tx.commit(&Call::new()).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.qualify.capability");
+    assert_only_reads(&[&west]);
+}
+
+#[test]
+fn a_managed_bridge_is_made_one_time_recovered_and_reverted() {
+    let journal = std::env::temp_dir().join(format!("bigip-bridge-make-{}", std::process::id()));
+    std::fs::create_dir(&journal).unwrap();
+    let call = Call::new();
+    let plan = managed_bridge();
+    let west = dns_fixture();
+    let before = dns_names(&west);
+    let device = dns_device(&west, Providers::journal(&journal).unwrap());
+
+    // The reply of the commit is lost, and the run settles by its fence.
+    west.fault_at(
+        "PATCH",
+        "/mgmt/tm/transaction/",
+        bigip_transport_fixture::Point::AfterApply,
+    );
+    let mut tx = device.workload(&plan, Some("bridge")).unwrap();
+    assert!(matches!(
+        tx.commit(&call),
+        Err(bigip_control::Error::InDoubt(_))
+    ));
+    let run = tx.run().unwrap().id().to_owned();
+    drop((tx, device));
+    let shared = Fixture::with_pool("/P/shared", &[]);
+    let reopened = estate_adaptor(&shared, &west, Providers::journal(&journal).unwrap());
+    let device = reopened.device("west-a").unwrap();
+    let mut competing = device.workload(&plan, Some("bridge-competing")).unwrap();
+    let blocked = competing.commit(&call).unwrap_err();
+    assert_eq!(blocked.problem().code, "bigip.ownership.active");
+    let outcome = reopened.run(&run).unwrap().outcome(&call).unwrap();
+    assert!(outcome.is_committed());
+    let sent = |west: &Fixture| {
+        let state = west.state();
+        let posts = state.log.iter().filter(|(method, path)| {
+            method == "POST" && (path.ends_with("/members") || path.ends_with("/virtual-servers"))
+        });
+        posts.count()
+    };
+    assert_eq!(sent(&west), 2);
+    let entry = plan.bridges()[0].through.clone();
+    let member = plan.bridges()[0].member.clone();
+    let claims = device.claims(&[entry.clone(), member.clone()]).unwrap();
+    for claim in claims {
+        let claim = claim.unwrap();
+        assert_eq!(claim.owner, "payments");
+        assert_eq!(claim.creation.unwrap().run, outcome.run().id());
+    }
+
+    let repeat = device
+        .workload(&plan, Some("bridge-again"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(!repeat.is_committed());
+    assert_eq!(sent(&west), 2);
+
+    // The same entry for another owner stops before a write.
+    let text = MANAGED_BRIDGE.replace("owner: payments", "owner: search");
+    let document = Document::parse(&text).unwrap();
+    let other = compile_estate(&document, &estate_placement()).unwrap()["west-a"].clone();
+    let refused = device
+        .workload(&other, Some("bridge-other"))
+        .unwrap()
+        .commit(&call)
+        .unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.ownership.other", "{refused}");
+
+    assert!(outcome.revert(&call).unwrap().is_committed());
+    assert_eq!(dns_names(&west), before);
+    assert_eq!(west.state().gtm["gtm/pool/a"]["/P/answers"]["ttl"], 60);
+    assert_eq!(device.claims(&[entry, member]).unwrap(), [None, None]);
+    std::fs::remove_dir_all(&journal).unwrap();
+}
+
+/// The entry of the server and the member of the pool are in one transaction,
+/// so a member that the device refuses leaves no entry and no claim.
+#[test]
+fn a_refused_member_leaves_no_entry_and_a_repeat_makes_both() {
+    use bigip_transport_fixture::Point;
+    let call = Call::new();
+    let plan = managed_bridge();
+    let keys = [
+        plan.bridges()[0].through.clone(),
+        plan.bridges()[0].member.clone(),
+    ];
+    for (method, path) in [
+        ("POST", "/gtm/pool/a/~P~answers/members"),
+        ("PATCH", "/mgmt/tm/transaction/"),
+    ] {
+        let west = dns_fixture();
+        let before = dns_names(&west);
+        let device = dns_device(&west, Providers::in_memory());
+        west.fault_at(method, path, Point::Reply(400, "01070734:3: refused"));
+        let mut tx = device.workload(&plan, Some("bridge")).unwrap();
+        tx.load(&call).unwrap();
+        let refused = tx.commit(&call).unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.rest.400", "{refused:?}");
+        assert_eq!(dns_names(&west), before);
+        assert_eq!(device.claims(&keys).unwrap(), [None, None]);
+
+        let repeat = device.workload(&plan, Some("bridge-again")).unwrap();
+        assert!({ repeat }.commit(&call).unwrap().is_committed());
+        let [entries, members] = dns_names(&west);
+        assert!(entries.contains(&"/P/listener-new".to_owned()));
+        assert!(members.contains(&"/P/edge-blue:/P/listener-new".to_owned()));
+    }
+}
+
+const TABLE: &str = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  hosts:
+    kind: ltm/data-group/internal
+    role: edge
+    name: /P/hosts
+    spec:
+      records: {api.example.net: v2, www.example.net: v1, plain.example.net: null}
+      unlisted: preserve
+";
+
+#[test]
+fn a_table_edits_only_the_records_that_it_lists() {
+    let (device, fixture) = fixture();
+    let records = [
+        ("blocked.example.net", "operator"),
+        ("www.example.net", "v0"),
+    ];
+    let records = records.map(|(name, data)| (name.to_owned(), data.to_owned()));
+    fixture
+        .state()
+        .data_groups
+        .insert("/P/hosts".into(), (records.into(), 100));
+    let mut tx = device.workload(&workload(TABLE), Some("table")).unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    unproven::check(&preview);
+    let made: Vec<_> = preview
+        .new_entries()
+        .iter()
+        .map(|e| e.key.name.clone())
+        .collect();
+    assert_eq!(
+        made,
+        [
+            Some("api.example.net".into()),
+            Some("plain.example.net".into())
+        ]
+    );
+    // The fenced write has the whole table, with the record of the operator.
+    let native = &preview.units[0].native;
+    for text in ["blocked.example.net", "operator", "v2", "v1"] {
+        assert!(native.contains(text), "{native}");
+    }
+    assert!(!native.contains("v0"), "{native}");
+    let refused = tx.commit(&Call::new()).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.qualify.capability");
+    assert_only_reads(&[&fixture]);
+
+    let same = TABLE.replace(
+        "api.example.net: v2, www.example.net: v1, plain.example.net: null",
+        "www.example.net: v0",
+    );
+    let mut tx = device
+        .workload(&workload(&same), Some("table-same"))
+        .unwrap();
+    tx.load(&Call::new()).unwrap();
+    assert_eq!(tx.preview().units, []);
+}
+
+#[test]
+fn a_table_refuses_records_that_it_cannot_keep_exactly() {
+    for (before, after, expected) in [
+        ("unlisted: preserve", "unlisted: remove", "only preserve"),
+        (
+            "plain.example.net: null",
+            "plain.example.net: [a]",
+            "one line of text",
+        ),
+        ("unlisted: preserve", "type: ip", "needs its prefix length"),
+        (
+            "records: {api.example.net: v2, www.example.net: v1, plain.example.net: null}",
+            "",
+            "states no table",
+        ),
+        (
+            "kind: ltm/data-group/internal",
+            "kind: ltm/data-group/external",
+            "no writable catalogue field records",
+        ),
+    ] {
+        let text = TABLE.replace(before, after);
+        assert_ne!(text, TABLE);
+        let document = Document::parse(&text).unwrap();
+        let problem = compile(&document, "east-a", &placement()).unwrap_err();
+        assert!(problem.message.contains(expected), "{expected}: {problem}");
+    }
+}
+
+const WAF_BRIDGE: &str = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  listener:
+    kind: ltm/virtual
+    role: edge
+    name: /P/listener
+    spec: {description: protected}
+    bridges:
+      - {to: protection, through: ltm/policy/rules, name: /P/routing, entry: waf}
+  protection:
+    kind: asm/policy
+    management: borrowed
+    name: /P/protection
+";
+
+/// A virtual server with these policies and profiles, and an LTM policy with
+/// one rule that enables this WAF policy.
+fn protected(policies: &[&str], profiles: &[&str], waf: &str) -> (Device, Fixture) {
+    let (device, fixture) = fixture();
+    fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
+    fixture.add_ltm_policy("/P/routing", &[("waf", "0", waf)]);
+    let items = |names: &[&str]| {
+        let items: Vec<_> = names
+            .iter()
+            .map(|name| serde_json::json!({"name": name, "fullPath": name}))
+            .collect();
+        serde_json::json!({"link": "https://localhost/x", "isSubcollection": true, "items": items})
+    };
+    fixture.state().replies.insert(
+        "/mgmt/tm/ltm/virtual/~P~listener".into(),
+        serde_json::json!({
+            "kind": "tm:ltm:virtual:virtualstate", "name": "listener", "partition": "P",
+            "fullPath": "/P/listener", "generation": 7, "destination": "/P/192.0.2.10:443",
+            "policiesReference": items(policies), "profilesReference": items(profiles),
+        }),
+    );
+    (device, fixture)
+}
+
+#[test]
+fn a_waf_policy_needs_its_rule_the_policy_and_the_web_security_profile() {
+    let web = "/Common/websecurity";
+    let ready: (&[&str], &[&str], &str) =
+        (&["/P/routing"], &["/Common/http", web], "/P/protection");
+    for ((policies, profiles, waf), missing) in [
+        (ready, None),
+        (
+            (&["/P/routing-2"], ready.1, ready.2),
+            Some("no policies /P/routing"),
+        ),
+        (
+            (ready.0, &["/Common/http"], ready.2),
+            Some("no profiles /Common/websecurity"),
+        ),
+        (
+            (ready.0, ready.1, "/P/other"),
+            Some("no policy /P/protection"),
+        ),
+    ] {
+        let (device, fixture) = protected(policies, profiles, waf);
+        let mut tx = device.workload(&workload(WAF_BRIDGE), Some("waf")).unwrap();
+        tx.load(&Call::new()).unwrap();
+        let blockers = tx.preview().blockers;
+        match missing {
+            None => assert_eq!(blockers, []),
+            Some(text) => {
+                assert_eq!(blockers.len(), 1, "{blockers:#?}");
+                assert_eq!(blockers[0].code, "bigip.preview.absent");
+                assert!(blockers[0].message.contains(text), "{}", blockers[0]);
+            }
+        }
+        assert_only_reads(&[&fixture]);
+    }
+    let bridge = workload(WAF_BRIDGE).bridges()[0].clone();
+    assert_eq!(bridge.target.name.as_deref(), Some("/P/protection"));
+    assert_eq!(bridge.creates, None);
+}
+
+#[test]
+fn a_waf_bridge_refuses_what_no_codec_can_write() {
+    for (before, after, expected) in [
+        (
+            "entry: waf}",
+            "entry: waf, management: managed}",
+            "can only be borrowed",
+        ),
+        (", entry: waf}", "}", "needs the rule"),
+        ("kind: asm/policy", "kind: ltm/pool", "is not a WAF policy"),
+        (
+            "name: /P/routing",
+            "name: routing",
+            "explicit native partition paths",
+        ),
+    ] {
+        let text = WAF_BRIDGE.replace(before, after);
+        assert_ne!(text, WAF_BRIDGE);
+        let document = Document::parse(&text).unwrap();
+        let problem = compile(&document, "east-a", &placement()).unwrap_err();
+        assert!(problem.message.contains(expected), "{expected}: {problem}");
+    }
+}
+
+const MONITORED: &str = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  backend:
+    kind: ltm/pool
+    role: edge
+    name: /P/backend
+    uses: {monitor: [web, port]}
+  web:
+    kind: ltm/monitor/http
+    role: edge
+    name: /P/web
+    spec: {interval: 5}
+  port:
+    kind: ltm/monitor/tcp
+    management: borrowed
+    name: /Common/tcp
+";
+
+#[test]
+fn a_pool_needs_all_the_monitors_that_it_uses() {
+    let monitor = |text: &str| {
+        let plan = workload(text);
+        let pool = plan.edits().iter().position(
+            |edit| matches!(edit, Edit::Converge { key, .. } if key.kind.path() == "ltm/pool"),
+        );
+        let web = plan.edits().iter().position(|edit| {
+            matches!(edit, Edit::Converge { key, .. } if key.kind.path() == "ltm/monitor/http")
+        });
+        assert!(web < pool, "a monitor goes before its pool");
+        let Edit::Converge { desired, .. } = &plan.edits()[pool.unwrap()] else {
+            unreachable!()
+        };
+        desired["monitor"].clone()
+    };
+    let is = |text: &str| bigip_planner::Desired::Value(text.into());
+    assert_eq!(monitor(MONITORED), is("/P/web and /Common/tcp"));
+    let one = MONITORED.replace("[web, port]", "web");
+    assert_eq!(monitor(&one), is("/P/web"));
+    let spec = MONITORED.replace(
+        "uses: {monitor: [web, port]}",
+        "spec: {monitor: [{ref: web}, {ref: port}]}",
+    );
+    assert_eq!(monitor(&spec), is("/P/web and /Common/tcp"));
+}
+
+#[test]
+fn a_pool_with_the_same_monitors_in_another_order_does_not_change() {
+    let (device, fixture) = fixture();
+    fixture.add_monitor("/P/web", 5);
+    let reply = |monitor: &str| {
+        serde_json::json!({
+            "kind": "tm:ltm:pool:poolstate", "name": "backend", "partition": "P",
+            "fullPath": "/P/backend", "generation": 7, "monitor": monitor,
+            "membersReference": {"isSubcollection": true, "items": []},
+        })
+    };
+    fixture.state().replies.insert(
+        "/mgmt/tm/ltm/monitor/tcp/~Common~tcp".into(),
+        serde_json::json!({
+            "kind": "tm:ltm:monitor:tcp:tcpstate", "name": "tcp", "partition": "Common",
+            "fullPath": "/Common/tcp", "generation": 1,
+        }),
+    );
+    for (now, changes) in [
+        ("/Common/tcp and /P/web", 0),
+        ("/P/web", 1),
+        ("min 1 of { /P/web /Common/tcp }", 1),
+    ] {
+        fixture
+            .state()
+            .replies
+            .insert("/mgmt/tm/ltm/pool/~P~backend".into(), reply(now));
+        let mut tx = device.workload(&workload(MONITORED), Some("pool")).unwrap();
+        tx.load(&Call::new()).unwrap();
+        let preview = tx.preview();
+        assert_eq!(preview.blockers, []);
+        assert_eq!(preview.units.len(), changes, "{now}");
+    }
+}
+
+#[test]
+fn a_rule_of_some_monitors_is_refused() {
+    let uses = "uses: {monitor: [web, port]}";
+    for (after, expected) in [
+        ("spec: {monitor: 1}", "at least N monitors"),
+        (
+            "spec: {monitor: 'min 1 of { /P/web /Common/tcp }'}",
+            "at least N monitors",
+        ),
+        (
+            "spec: {monitor: {at-least: 1, of: [web, port]}}",
+            "at least N monitors",
+        ),
+        (
+            "uses: {monitor: {at-least: 1, of: [web, port]}}",
+            "a list means all of them",
+        ),
+        ("uses: {monitor: backend}", "wrong kind"),
+        ("spec: {monitor: {deferred: health}}", "deferred"),
+    ] {
+        let text = MONITORED.replace(uses, after);
+        assert_ne!(text, MONITORED);
+        let problem = Document::parse(&text)
+            .and_then(|document| compile(&document, "east-a", &placement()))
+            .unwrap_err();
+        assert!(problem.message.contains(expected), "{expected}: {problem}");
+    }
+}
+
+const MEMBERS: &str = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  backend:
+    kind: ltm/pool
+    role: edge
+    name: /P/backend
+    spec:
+      members:
+        /P/app-1:443: {ratio: 3}
+        /P/app-3:443: {address: 192.0.2.13, ratio: 2}
+";
+
+#[test]
+fn a_pool_edits_only_the_members_that_it_lists_and_shows_the_others() {
+    let (device, fixture) = fixture();
+    let member = |name: &str, address: &str| {
+        serde_json::json!({
+            "kind": "tm:ltm:pool:members:membersstate", "name": format!("{name}:443"),
+            "partition": "P", "fullPath": format!("/P/{name}:443"), "generation": 7,
+            "address": address, "ratio": 1,
+        })
+    };
+    fixture.state().replies.insert(
+        "/mgmt/tm/ltm/pool/~P~backend".into(),
+        serde_json::json!({
+            "kind": "tm:ltm:pool:poolstate", "name": "backend", "partition": "P",
+            "fullPath": "/P/backend", "generation": 7,
+            "membersReference": {"isSubcollection": true, "items": [
+                member("app-1", "192.0.2.11"), member("app-2", "192.0.2.12"),
+            ]},
+        }),
+    );
+    let mut tx = device.workload(&workload(MEMBERS), Some("pool")).unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    unproven::check(&preview);
+    let names = |keys: Vec<&bigip_control::ObjectRef>| -> Vec<String> {
+        let names = keys.into_iter().map(|key| key.name.as_deref().unwrap());
+        names.map(str::to_owned).collect()
+    };
+    let made = preview
+        .new_entries()
+        .iter()
+        .map(|entry| entry.key)
+        .collect();
+    assert_eq!(names(made), ["/P/app-3:443"]);
+    assert_eq!(names(preview.preserved.iter().collect()), ["/P/app-2:443"]);
+    assert_eq!(preview.to_json()["preserved"][0]["name"], "/P/app-2:443");
+    let changed = preview
+        .differences
+        .iter()
+        .any(|one| one.key.name.as_deref() == Some("/P/app-1:443"));
+    assert!(changed, "{:?}", preview.differences);
+    assert!(!preview.units[0].native.contains("app-2"));
+    let refused = tx.commit(&Call::new()).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.qualify.capability");
+    assert_only_reads(&[&fixture]);
+}
+
+const DNS_ENTRIES: &str = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  a-name:
+    kind: gtm/wideip/a
+    role: west
+    name: /P/www.example.net
+    uses: {pools: [z-answers, more]}
+    spec:
+      pools:
+        /P/answers-new: {ratio: 4}
+  more:
+    kind: gtm/pool/a
+    role: west
+    name: /P/more
+    spec: {ttl: 30}
+  z-answers:
+    kind: gtm/pool/a
+    role: west
+    name: /P/answers-new
+    spec:
+      members:
+        /Common/edge-new:/P/listener: {ratio: 2}
+        /Common/edge-new:spare: null
+  z-edge:
+    kind: gtm/server
+    role: west
+    name: /Common/edge-new
+    spec:
+      devices:
+        edge-1: {addresses: [192.0.2.1, '2001:DB8:0::1']}
+        edge-2: {addresses: 192.0.2.2, description: spare}
+      virtual-servers:
+        /P/listener: {destination: '192.0.2.10:443'}
+        spare: {destination: '192.0.2.11:443'}
+";
+
+fn on_west(text: &str) -> Result<Workload, bigip_control::Problem> {
+    let placement = [("west".into(), "west-a".into())].into();
+    compile(&Document::parse(text)?, "west-a", &placement)
+}
+
+#[test]
+fn a_document_makes_dns_objects_with_their_entries_in_order() {
+    let plan = on_west(DNS_ENTRIES).unwrap();
+    let keys: Vec<_> = plan
+        .edits()
+        .iter()
+        .map(|edit| (edit.key().kind.path(), edit.key().name.as_deref().unwrap()))
+        .collect();
+    let place = |kind: &str, name: &str| {
+        let found = keys.iter().position(|key| *key == (kind.to_owned(), name));
+        found.unwrap_or_else(|| panic!("{kind} {name} in {keys:?}"))
+    };
+    let server = place("gtm/server/virtual-servers", "spare");
+    let member = place("gtm/pool/a/members", "/Common/edge-new:/P/listener");
+    let first = place("gtm/wideip/a/pools", "/P/answers-new");
+    let second = place("gtm/wideip/a/pools", "/P/more");
+    let edge = place("gtm/server/devices", "edge-1");
+    assert!(
+        edge < server && server < member && member < first && first < second,
+        "{keys:?}"
+    );
+    assert!(place("gtm/pool/a", "/P/more") < first);
+    let Edit::Converge { desired, .. } = &plan.edits()[first] else {
+        panic!("a pool of the wide IP")
+    };
+    assert_eq!(desired["ratio"], bigip_planner::Desired::Value(4.into()));
+
+    let Edit::Converge { desired, .. } = &plan.edits()[edge] else {
+        panic!("a device of the server")
+    };
+    let addresses = bigip_planner::Desired::Value("192.0.2.1 2001:db8::1".into());
+    assert_eq!(desired["addresses"], addresses);
+
+    let west = dns_fixture();
+    let device = dns_device(&west, Providers::in_memory());
+    let mut tx = device.workload(&plan, Some("dns")).unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    unproven::check(&preview);
+    assert_eq!(preview.preserved, []);
+    assert_only_reads(&[&west]);
+}
+
+#[test]
+fn a_new_dns_server_needs_common_and_a_device_with_an_address() {
+    let blockers = |before: &str, after: &str| -> Vec<String> {
+        let text = DNS_ENTRIES.replace(before, after);
+        assert_ne!(text, DNS_ENTRIES);
+        let west = dns_fixture();
+        let device = dns_device(&west, Providers::in_memory());
+        let mut tx = device
+            .workload(&on_west(&text).unwrap(), Some("dns"))
+            .unwrap();
+        tx.load(&Call::new()).unwrap();
+        let preview = tx.preview();
+        let found = preview.blockers.iter();
+        let found = found.filter(|one| one.code != "bigip.qualify.capability");
+        let found = found.map(|one| format!("{} {}", one.code, one.message));
+        let found = found.collect();
+        assert_only_reads(&[&west]);
+        found
+    };
+    let found = blockers("/Common/edge-new", "/P/edge-new");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].starts_with("bigip.preview.path"), "{found:?}");
+    assert!(found[0].contains("is not in /Common"), "{found:?}");
+    let devices = &DNS_ENTRIES[DNS_ENTRIES.find("      devices:").unwrap()..];
+    let devices = &devices[..devices.find("      virtual-servers:").unwrap()];
+    for without in ["", "      devices: {edge-1: null}\n"] {
+        let found = blockers(devices, without);
+        assert!(
+            found
+                .iter()
+                .any(|one| one.contains("needs an entry in devices")),
+            "{found:?}"
+        );
+    }
+}
+
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with create and delete on route:rest-object:1, and add-part, remove-part and set-member-field on route:rest-part:1, of gtm/server, gtm/pool/a and gtm/wideip/a"]
+fn a_new_dns_server_commits_and_a_revert_needs_no_acceptance() {
+    let call = Call::new();
+    let west = dns_fixture();
+    let device = dns_device(&west, Providers::in_memory());
+    let plan = on_west(DNS_ENTRIES).unwrap();
+    let made = device
+        .workload(&plan, Some("dns"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(made.is_committed());
+    let server = west.state().gtm["gtm/server"]["/Common/edge-new"].clone();
+    let devices = &server["devicesReference"]["items"];
+    assert_eq!(devices[0]["name"], "edge-1");
+    assert_eq!(
+        devices[0]["addresses"],
+        serde_json::json!([{"name": "192.0.2.1"}, {"name": "2001:db8::1"}])
+    );
+    let mut again = device.workload(&plan, Some("dns-again")).unwrap();
+    again.load(&call).unwrap();
+    assert_eq!(again.preview().blockers, []);
+    assert_eq!(again.preview().units, []);
+
+    let moved = on_west(&DNS_ENTRIES.replace("addresses: 192.0.2.2", "addresses: 192.0.2.3"));
+    let moved = device
+        .workload(&moved.unwrap(), Some("dns-move"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(moved.is_committed());
+    let address = |west: &Fixture| {
+        let server = &west.state().gtm["gtm/server"]["/Common/edge-new"];
+        server["devicesReference"]["items"][1]["addresses"][0]["name"].clone()
+    };
+    assert_eq!(address(&west), "192.0.2.3");
+    assert!(moved.revert(&call).unwrap().is_committed());
+    assert_eq!(address(&west), "192.0.2.2");
+
+    assert!(made.revert(&call).unwrap().is_committed());
+    let state = west.state();
+    assert!(!state.gtm["gtm/server"].contains_key("/Common/edge-new"));
+    assert!(!state.gtm["gtm/pool/a"].contains_key("/P/answers-new"));
+}
+
+#[test]
+fn a_table_and_a_managed_bridge_cannot_name_the_same_entry() {
+    let table = "    spec: {ttl: 30}";
+    let member = MANAGED_BRIDGE.replace(
+        table,
+        "    spec: {ttl: 30, members: {'/P/edge-blue:/P/listener-new': {ratio: 3}}}",
+    );
+    let server = MANAGED_BRIDGE.to_owned()
+        + r"
+  edge:
+    kind: gtm/server
+    role: west
+    name: /P/edge-blue
+    spec: {virtual-servers: {/P/listener-new: {destination: '192.0.2.10:443'}}}
+";
+    let apart = MANAGED_BRIDGE.replace(
+        table,
+        "    spec: {ttl: 30, members: {'/P/edge-blue:/P/listener-blue': {ratio: 3}}}",
+    );
+    let compile = |text: &str| compile_estate(&Document::parse(text).unwrap(), &estate_placement());
+    for text in [member, server] {
+        assert_ne!(text, MANAGED_BRIDGE);
+        let problem = compile(&text).unwrap_err();
+        assert!(problem.message.contains("in a managed bridge"), "{problem}");
+    }
+    assert!(compile(&apart).is_ok());
+}
+
+#[test]
+fn a_table_of_entries_refuses_what_it_cannot_name_or_write() {
+    for (before, after, expected) in [
+        ("/P/app-1:443: {", "/P/app-1: {", "such as /P/node:443"),
+        ("/P/app-1:443: {", "app-1:443: {", "such as /P/node:443"),
+        ("{ratio: 3}", "{weight: 3}", "no writable field weight"),
+        ("{ratio: 3}", "{node: /P/x}", "no writable field node"),
+        ("{ratio: 3}", "{ratio: heavy}", "needs a literal value"),
+        ("{ratio: 3}", "{monitor: 1}", "needs a literal value"),
+        ("{ratio: 3}", "3", "needs a map of fields"),
+        (
+            "      members:",
+            "      unlisted: remove\n      members:",
+            "only preserve",
+        ),
+    ] {
+        let text = MEMBERS.replace(before, after);
+        assert_ne!(text, MEMBERS);
+        let problem = compile(&Document::parse(&text).unwrap(), "east-a", &placement());
+        let problem = problem.unwrap_err();
+        assert!(problem.message.contains(expected), "{expected}: {problem}");
+    }
+    for (before, after, expected) in [
+        ("[z-answers, more]", "[z-edge]", "wrong kind"),
+        (
+            "/Common/edge-new:spare: null",
+            "/Common/edge-new: null",
+            "such as /P/server:/P/virtual",
+        ),
+        (
+            "addresses: 192.0.2.2",
+            "addresses: edge.example.net",
+            "needs an IP address",
+        ),
+        (
+            "addresses: 192.0.2.2",
+            "addresses: []",
+            "needs an IP address",
+        ),
+        ("edge-2: {", "/P/edge-2: {", "such as edge-1"),
+        (
+            "/P/answers-new: {ratio: 4}",
+            "answers: {ratio: 4}",
+            "/P/pool",
+        ),
+    ] {
+        let text = DNS_ENTRIES.replace(before, after);
+        assert_ne!(text, DNS_ENTRIES);
+        let problem = on_west(&text).unwrap_err();
+        assert!(problem.message.contains(expected), "{expected}: {problem}");
+    }
+}
+
+#[test]
+fn a_listed_member_is_made_one_time_and_a_revert_keeps_the_others() {
+    let call = Call::new();
+    let west = dns_fixture();
+    let before = dns_names(&west);
+    let device = dns_device(&west, Providers::in_memory());
+    let plan = on_west(
+        r"
+version: 1
+application: checkout
+owner: payments
+components:
+  answers:
+    kind: gtm/pool/a
+    role: west
+    name: /P/answers
+    spec: {members: {/P/edge-blue:spare: null}}
+  edge:
+    kind: gtm/server
+    role: west
+    name: /P/edge-blue
+    spec: {virtual-servers: {spare: {destination: '192.0.2.11:443'}}}
+",
+    )
+    .unwrap();
+    let made = device
+        .workload(&plan, Some("table"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(made.is_committed());
+    let [entries, members] = dns_names(&west);
+    assert_eq!(entries, ["/P/listener-blue", "spare"]);
+    assert_eq!(members.last().unwrap(), "/P/edge-blue:spare");
+    assert_eq!(members.len(), before[1].len() + 1);
+    let mut again = device.workload(&plan, Some("table-again")).unwrap();
+    again.load(&call).unwrap();
+    assert_eq!(again.preview().units, []);
+    assert_eq!(again.preview().preserved.len(), before[1].len() + 1);
+    assert!(made.revert(&call).unwrap().is_committed());
+    assert_eq!(dns_names(&west), before);
+}
+
+const HTTPS_APPLICATION: &str = r"
+version: 1
+application: shop
+owner: web-team
+components:
+  health:
+    kind: ltm/monitor/tcp
+    role: edge
+    name: /P/shop-health
+    spec: {interval: 5, timeout: 16}
+  backend:
+    kind: ltm/pool
+    role: edge
+    name: /P/shop-pool
+    uses: {monitor: health}
+  web:
+    kind: ltm/profile/http
+    role: edge
+    name: /P/shop-http
+    spec: {insert-xforwarded-for: enabled}
+  tls:
+    kind: ltm/profile/client-ssl
+    role: edge
+    name: /P/shop-tls
+  redirect:
+    kind: ltm/rule
+    role: edge
+    name: /P/shop-rule
+    spec:
+      code: |
+        when HTTP_REQUEST {
+          HTTP::header insert X-Shop 1
+        }
+  listener:
+    kind: ltm/virtual
+    role: edge
+    name: /P/shop
+    spec:
+      destination: /P/192.0.2.10:443
+      ip-protocol: tcp
+      snat: automap
+      profiles: {/Common/websocket: {context: all}}
+    uses:
+      default-pool: backend
+      rules: redirect
+      profiles: [web, tls]
+";
+
+#[test]
+fn a_document_describes_a_whole_https_application() {
+    let (device, _) = fixture();
+    let plan = workload(HTTPS_APPLICATION);
+    let mut tx = device.workload(&plan, Some("https")).unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    assert_eq!(preview.blockers, []);
+    assert!(preview.is_ready());
+    let native = |name: &str| {
+        let found = preview
+            .units
+            .iter()
+            .position(|u| u.footprint.contains(name));
+        let at = found.unwrap_or_else(|| panic!("no unit for {name}"));
+        (at, preview.units[at].native.clone())
+    };
+    let (last, listener) = native("ltm virtual /P/shop");
+    for expected in [
+        r#"{"context":"clientside","name":"/P/shop-tls"}"#,
+        r#"{"name":"/P/shop-http"}"#,
+        r#"{"context":"all","name":"/Common/websocket"}"#,
+        r#""sourceAddressTranslation":{"type":"automap"}"#,
+        r#""rules":["/P/shop-rule"]"#,
+    ] {
+        assert!(listener.contains(expected), "{expected}: {listener}");
+    }
+    assert_eq!(last, preview.units.len() - 1);
+    assert!(
+        native("ltm rule")
+            .1
+            .contains("HTTP::header insert X-Shop 1")
+    );
+}
+
+/// The LTM policies of a virtual server are entries, from `uses` and from `spec`.
+#[test]
+fn a_document_attaches_ltm_policies_and_waits_for_a_record() {
+    let (device, fixture) = fixture();
+    for name in ["/P/routing", "/P/headers"] {
+        fixture.add_ltm_policy(name, &[]);
+    }
+    let text = HTTPS_APPLICATION
+        .replace(
+            "  listener:\n",
+            "  routing: {kind: ltm/policy, role: edge, name: /P/routing, management: borrowed}\n  listener:\n",
+        )
+        .replace(
+            "      snat: automap\n",
+            "      snat: automap\n      policies: {/P/headers: null}\n",
+        )
+        .replace(
+            "      rules: redirect\n",
+            "      rules: redirect\n      policies: routing\n",
+        );
+    let mut tx = device.workload(&workload(&text), Some("https")).unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    let listener = &preview.units.last().unwrap().native;
+    assert!(
+        listener.contains(r#""policies":[{"name":"/P/routing"},{"name":"/P/headers"}]"#),
+        "{listener}"
+    );
+    let [problem] = &preview.blockers[..] else {
+        panic!("{:?}", preview.blockers);
+    };
+    assert!(problem.message.contains("add-part of ltm/virtual/policies"));
+}
+
+#[test]
+fn an_https_application_is_made_changed_and_reverted() {
+    let call = Call::new();
+    let (device, fixture) = fixture();
+    let run = |text: &str, id: &str| {
+        let mut tx = device.workload(&workload(text), Some(id)).unwrap();
+        tx.load(&call).unwrap();
+        tx
+    };
+    let mut made = run(HTTPS_APPLICATION, "https").commit(&call).unwrap();
+    assert!(made.is_committed());
+    assert_eq!(
+        fixture.virtual_profiles("/P/shop"),
+        [
+            "/P/shop-http",
+            "/P/shop-tls",
+            "/Common/websocket",
+            "/Common/tcp"
+        ]
+    );
+    let again = run(HTTPS_APPLICATION, "https-again");
+    assert_eq!(again.preview().units, []);
+    // The profile that the device added stays, and the preview names it.
+    let preserved = &again.preview().preserved;
+    assert_eq!(preserved.len(), 1, "{preserved:?}");
+    assert_eq!(preserved[0].name.as_deref(), Some("/Common/tcp"));
+
+    let text = HTTPS_APPLICATION
+        .replace("snat: automap", "snat: none")
+        .replace(
+            "{context: all}",
+            "{}, /Common/tcp: {context: serverside}, /Common/tcp-lan: {context: clientside}",
+        );
+    let mut changed = run(&text, "https-change");
+    assert_eq!(changed.preview().units.len(), 1);
+    let changed = changed.commit(&call).unwrap();
+    assert!(changed.is_committed());
+    let side = |profile: &str| {
+        let key = ("/P/shop".to_owned(), profile.to_owned());
+        fixture.state().contexts.get(&key).cloned()
+    };
+    assert_eq!(side("/Common/tcp").as_deref(), Some("serverside"));
+    assert!(
+        fixture
+            .virtual_profiles("/P/shop")
+            .contains(&"/Common/tcp-lan".to_owned())
+    );
+    assert!(changed.revert(&call).unwrap().is_committed());
+    assert_eq!(side("/Common/tcp").as_deref(), Some("all"));
+    assert_eq!(run(HTTPS_APPLICATION, "https-reverted").preview().units, []);
+
+    // The delete also removes the profile that the device added, and no create
+    // gives that back, so the revert needs the word of the program.
+    let refused = made.revert(&call).unwrap_err().to_string();
+    assert!(refused.contains("cannot be undone"), "{refused}");
+    made.accept_irreversible();
+    assert!(made.revert(&call).unwrap().is_committed());
+    let state = fixture.state();
+    assert!(
+        state.virtuals.is_empty() && state.gtm.values().all(std::collections::BTreeMap::is_empty)
+    );
+}
+
+#[test]
+fn a_document_has_the_code_of_a_rule_in_one_place() {
+    let error =
+        |text: &str| compile(&Document::parse(text).unwrap(), "east-a", &placement()).unwrap_err();
+    let digest = format!("sha256:{}", "0".repeat(64));
+    let both = HTTPS_APPLICATION.replace(
+        "    name: /P/shop-rule\n",
+        &format!("    name: /P/shop-rule\n    document: {{format: irule, artifact: '{digest}'}}\n"),
+    );
+    assert!(error(&both).message.contains("both spec and document"));
+    let empty = HTTPS_APPLICATION.replace(
+        "      code: |\n        when HTTP_REQUEST {\n          HTTP::header insert X-Shop 1\n        }\n",
+        "      code: ''\n",
+    );
+    assert!(error(&empty).message.contains("needs the text of an iRule"));
+}
+
+#[test]
+fn a_program_adds_a_profile_as_an_entry_and_not_as_a_field() {
+    let (device, fixture) = fixture();
+    fixture.add_virtual("/P/listener", &["/Common/http", "/P/ASM_shop"]);
+    let key = ObjectRef::new("ltm/virtual", "/P/listener");
+    let mut change = device.transaction(None);
+    change.set(&key, &["profiles"], "/Common/http".into());
+    change.load(&Call::new()).unwrap();
+    assert!(!change.preview().is_ready());
+    assert_eq!(change.preview().units_for_execution().len(), 0);
+
+    for (snat, refused) in [("automap", false), ("/P/addresses", false), ("yes", true)] {
+        let mut change = device.transaction(None);
+        change.set(&key, &["snat"], snat.into());
+        change.load(&Call::new()).unwrap();
+        assert_eq!(!change.preview().is_ready(), refused, "{snat}");
+    }
+}
+
+#[test]
+fn a_translation_in_its_native_form_is_refused_before_the_device_sees_it() {
+    let (device, _) = fixture();
+    let key = ObjectRef::new("ltm/virtual", "/P/new");
+    for (field, ready) in [("snat", true), ("source-address-translation", false)] {
+        let mut change = device.transaction(None);
+        let fields: [(String, Value); 2] = [
+            ("destination".into(), "/P/192.0.2.9:80".into()),
+            (field.into(), "automap".into()),
+        ];
+        change.add(&key, fields);
+        change.load(&Call::new()).unwrap();
+        let blockers = &change.preview().blockers;
+        assert_eq!(blockers.is_empty(), ready, "{blockers:?}");
+        if !ready {
+            let says = |text: &str| blockers.iter().any(|b| b.message.contains(text));
+            assert!(says("set snat to none"), "{blockers:?}");
+            assert!(
+                says("has no field source-address-translation"),
+                "{blockers:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_same_address_as_text_is_no_change() {
+    let call = Call::new();
+    let (device, fixture) = fixture();
+    fixture.add_listener("/P/listener", "192.0.2.10:443");
+    let node = ObjectRef::new("ltm/node", "/P/web1");
+    let mut tx = device.transaction(None);
+    tx.add(&node, [("address".into(), "192.0.2.11".into())]);
+    tx.load(&call).unwrap();
+    assert!(tx.commit(&call).unwrap().is_committed());
+
+    let mut tx = device.transaction(None);
+    let listener = ObjectRef::new("ltm/virtual", "/P/listener");
+    tx.set(&listener, &["destination"], "/P/192.0.2.10:443".into());
+    tx.set(&node, &["address"], "192.0.2.11".into());
+    tx.load(&call).unwrap();
+    assert_eq!(tx.preview().blockers, []);
+    assert_eq!(tx.preview().units, []);
+    let mut tx = device.transaction(None);
+    tx.set(&node, &["address"], "192.0.2.12".into());
+    tx.load(&call).unwrap();
+    assert!(!tx.preview().is_ready());
+}
+
+#[test]
+fn a_change_that_no_revert_can_undo_says_so_before_the_commit() {
+    let call = Call::new();
+    let (device, _) = fixture();
+    let node = ObjectRef::new("ltm/node", "/P/web1");
+    let monitor = ObjectRef::new("ltm/monitor/tcp", "/P/tcp");
+    let tls = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+    let mut tx = device.transaction(None);
+    tx.add(&node, [("address".into(), "192.0.2.11".into())]);
+    tx.add(&monitor, []);
+    tx.add(&tls, []);
+    tx.load(&call).unwrap();
+    assert!(tx.commit(&call).unwrap().is_committed());
+
+    // A description that was empty is empty again after the revert.
+    let mut tx = device.transaction(None);
+    tx.set(&node, &["description"], "one".into());
+    tx.load(&call).unwrap();
+    assert_eq!(tx.preview().irreversible, []);
+    assert_eq!(tx.preview().warnings, []);
+    let changed = tx.commit(&call).unwrap();
+    assert!(changed.revert(&call).unwrap().is_committed());
+
+    // The catalogue has no default for the interval, which this read lacks.
+    let mut tx = device.transaction(None);
+    tx.set(&monitor, &["interval"], 7.into());
+    tx.load(&call).unwrap();
+    let preview = tx.preview();
+    assert_eq!(preview.irreversible.len(), 1);
+    assert!(
+        preview.irreversible[0]
+            .message
+            .contains("interval cannot be undone")
+    );
+
+    // No record shows that this device clears a field of an SSL profile.
+    let mut tx = device.transaction(None);
+    tx.set(&tls, &["description"], "one".into());
+    tx.load(&call).unwrap();
+    let preview = tx.preview();
+    assert_eq!(preview.irreversible, []);
+    assert_eq!(preview.warnings.len(), 1);
+    assert!(
+        preview.warnings[0]
+            .message
+            .contains("the revert would be refused")
+    );
+}
+
+#[test]
+fn the_translation_leaves_a_pool_and_comes_back_to_it() {
+    let call = Call::new();
+    let (device, fixture) = fixture();
+    fixture.add_virtual("/P/listener", &["/Common/tcp"]);
+    let key = ObjectRef::new("ltm/virtual", "/P/listener");
+    let set = |snat: &str| {
+        let mut tx = device.transaction(None);
+        tx.set(&key, &["snat"], snat.into());
+        tx.load(&call).unwrap();
+        tx.commit(&call).unwrap()
+    };
+    let native =
+        || fixture.state().virtual_fields["/P/listener"]["sourceAddressTranslation"].clone();
+    let to_pool = set("/P/addresses");
+    assert_eq!(native()["pool"], "/P/addresses");
+    to_pool.revert(&call).unwrap();
+    assert_eq!(native(), serde_json::json!({"type": "none"}));
+    set("/P/addresses");
+    let away = set("automap");
+    assert_eq!(native(), serde_json::json!({"type": "automap"}));
+    away.revert(&call).unwrap();
+    assert_eq!(native()["pool"], "/P/addresses");
+}
+
+#[test]
+fn a_workload_with_a_new_rule_over_tmsh_is_refused_before_it_sends_anything() {
+    let fixture = Fixture::with_pool("/P/shared", &[]);
+    let driver = TmshDriver::new(Connection::tmsh(fixture.clone()));
+    let adaptor = Adaptor::open([("east-a", driver)], Providers::in_memory()).unwrap();
+    let device = adaptor.device("east-a").unwrap();
+    let text = r"
+version: 1
+application: shop
+owner: web-team
+components:
+  redirect:
+    kind: ltm/rule
+    role: edge
+    name: /P/shop-rule
+    spec: {code: 'when HTTP_REQUEST { set a 1 }'}
+";
+    let call = Call::new();
+    let mut tx = device.workload(&workload(text), Some("shop")).unwrap();
+    tx.load(&call).unwrap();
+    let preview = tx.preview();
+    let claim = preview
+        .blockers
+        .iter()
+        .find(|b| b.message.contains("no fence for a claim"));
+    assert!(
+        claim.is_some_and(|b| b.message.contains("use REST")),
+        "{:?}",
+        preview.blockers
+    );
+    assert!(tx.commit(&call).is_err());
+    assert_eq!(fixture.state().commits, 0);
+}
+
+/// The catalogue does not describe each option of a member that a device gives.
+#[test]
+fn a_removed_member_comes_back_with_the_options_that_the_catalogue_lacks() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shared", &[("/P/a:80", 1), ("/P/b:80", 2)]);
+        let members = || fixture.state().pools["/P/shared"].members.clone();
+        {
+            let mut state = fixture.state();
+            let pool = state.pools.get_mut("/P/shared").unwrap();
+            for member in pool.members.values_mut() {
+                member.other.insert("delayTimeout".into(), 5.into());
+            }
+        }
+        let adaptor = if driver == "rest" {
+            let rest = RestDriver::new(Connection::exchange(fixture.clone()));
+            Adaptor::open([("east-a", rest)], Providers::in_memory())
+        } else {
+            let tmsh = TmshDriver::new(Connection::tmsh(fixture.clone()));
+            Adaptor::open([("east-a", tmsh)], Providers::in_memory())
+        };
+        let device = adaptor.unwrap().device("east-a").unwrap();
+        let pool = ObjectRef::new("ltm/pool", "/P/shared");
+        let mut tx = device.transaction(None);
+        tx.delete(&pool.part("ltm/pool/members", "/P/b:80"));
+        let removed = tx.commit(&call).unwrap();
+        assert!(removed.is_committed());
+        assert_eq!(members().len(), 1, "{driver}");
+        assert!(removed.revert(&call).unwrap().is_committed(), "{driver}");
+        assert_eq!(members()["/P/b:80"].ratio, 2, "{driver}");
+        let delay = &members()["/P/b:80"].other["delayTimeout"];
+        assert_eq!(delay.to_string().trim_matches('"'), "5", "{driver}");
+    }
+
+    let west = dns_fixture();
+    let members = || west.state().gtm["gtm/pool/a"]["/P/answers"]["membersReference"].clone();
+    {
+        let mut state = west.state();
+        let pools = state.gtm.get_mut("gtm/pool/a").unwrap();
+        let reference = &mut pools.get_mut("/P/answers").unwrap()["membersReference"];
+        for item in reference["items"].as_array_mut().unwrap() {
+            item["limitMaxBps"] = 7.into();
+        }
+    }
+    let device = dns_device(&west, Providers::in_memory());
+    let pool = bigip_control::ObjectRef::new("gtm/pool/a", "/P/answers");
+    let mut tx = device.transaction(None);
+    tx.delete(&pool.part("gtm/pool/a/members", "/P/edge-green:/P/listener-green"));
+    let removed = tx.commit(&call).unwrap();
+    assert_eq!(members()["items"].as_array().unwrap().len(), 1);
+    assert!(removed.revert(&call).unwrap().is_committed());
+    let limit = &members()["items"][1]["limitMaxBps"];
+    assert_eq!(limit.to_string().trim_matches('"'), "7");
+}
+
+#[test]
+fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
+    let call = Call::new();
+    let west = dns_fixture();
+    let pool = bigip_control::ObjectRef::new("gtm/pool/a", "/P/answers");
+    let member = |name: &str| pool.clone().part("gtm/pool/a/members", name);
+    let items = |west: &Fixture, kind: &str, name: &str, list: &str| {
+        west.state().gtm[kind][name][list]["items"].clone()
+    };
+    {
+        let mut state = west.state();
+        let server = state.gtm.get_mut("gtm/server").unwrap();
+        let entries = &mut server.get_mut("/P/edge-blue").unwrap()["virtualServersReference"];
+        let spare = serde_json::json!({"name": "spare", "fullPath": "spare"});
+        entries["items"].as_array_mut().unwrap().push(spare);
+    }
+    let members = || items(&west, "gtm/pool/a", "/P/answers", "membersReference");
+    let before = members();
+    let device = dns_device(&west, Providers::in_memory());
+    let commit = |request: &str, gone: &str| {
+        let mut tx = device.transaction(Some(request));
+        tx.add(&member("/P/edge-blue:spare"), []);
+        tx.delete(&member(gone));
+        let made = tx.commit(&call).unwrap();
+        assert!(made.is_committed());
+        // The run sent the place 2, and the device closed the gap.
+        assert_eq!(members()[1]["name"], "/P/edge-blue:spare");
+        assert_eq!(members()[1]["memberOrder"], 1);
+        made
+    };
+    let named = |all: &serde_json::Value| -> Vec<_> {
+        let all = all.as_array().unwrap().iter();
+        all.map(|one| (one["name"].clone(), one["memberOrder"].clone()))
+            .collect()
+    };
+    // The place of the first member goes to the second one, and the last place is free.
+    for member in before.as_array().unwrap() {
+        let gone = member["name"].as_str().unwrap();
+        let made = commit(gone, gone);
+        assert!(made.revert(&call).unwrap().is_committed(), "{gone}");
+        assert_eq!(named(&members()), named(&before), "{gone}");
+    }
+
+    // Another writer moves the new member after the commit.
+    let made = commit("swap-again", "/P/edge-green:/P/listener-green");
+    {
+        let mut state = west.state();
+        state.generation += 1;
+        let generation = state.generation;
+        let answers = state.gtm.get_mut("gtm/pool/a").unwrap();
+        let answers = answers.get_mut("/P/answers").unwrap();
+        answers["generation"] = generation.into();
+        answers["membersReference"]["items"][1]["memberOrder"] = 5.into();
+    }
+    let refused = made.revert(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.preview.changed");
 }

@@ -23,6 +23,7 @@ def https():
     return Connection.https(
         authority(environ.get("BIGIP_REST_PORT", "443")), environ["BIGIP_USERNAME"],
         verify_tls=not (environ["BIGIP_HOST"] == "127.0.0.1" and environ.get("BIGIP_REST_TEST_INSECURE") == "1"),
+        ca_file=environ.get("BIGIP_CA_FILE"),
     )
 
 

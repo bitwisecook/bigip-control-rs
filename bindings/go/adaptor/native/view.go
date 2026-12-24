@@ -66,7 +66,7 @@ func field(source *C.bigip_field) Field {
 func observation(source *C.bigip_observation) *Observation {
 	key := C.bigip_observation_key(source)
 	made := &Observation{
-		key:    Key{Kind: goText(C.bigip_key_kind(key)), Name: goText(C.bigip_key_name(key))},
+		key:    goKey(key),
 		source: goText(C.bigip_observation_source(source)),
 	}
 	switch C.bigip_observation_presence(source) {

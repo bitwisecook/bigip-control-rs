@@ -159,3 +159,29 @@ test("a Worker closes while a run waits for its driver", { skip }, async () => {
     await worker.terminate();
   }
 });
+
+test("an exchange can load from the device that calls it, and close the adaptor", { skip }, async () => {
+  const lab = fixture();
+  let hook = null;
+  const driver = {
+    async send(request) {
+      const now = hook;
+      hook = null;
+      await now?.();
+      return lab.send(request);
+    },
+  };
+  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(driver)) });
+  const device = adaptor.device("east-a");
+  const keys = [device.key("ltm/pool", POOL)];
+  let nested = 0;
+  hook = async () => { nested = (await device.load({ keys })).size; };
+  assert.equal((await device.load({ keys })).size, 1);
+  assert.equal(nested, 1);
+
+  let closed;
+  hook = () => { closed = adaptor.close(); };
+  assert.equal((await device.load({ keys })).size, 1);
+  await closed;
+  assert.throws(() => adaptor.device("east-a"), { code: "bigip.adaptor.closed" });
+});

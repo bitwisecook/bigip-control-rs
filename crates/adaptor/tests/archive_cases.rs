@@ -4,13 +4,18 @@
 use std::fs;
 
 use bigip_adaptor::{
-    codec::archive::ManagedArchive,
+    Read, ReadPlan, assemble,
+    codec::{
+        archive::ManagedArchive,
+        tmsh::{TextFile, read_files, read_text},
+    },
+    kinds,
     projection::{MonitorPolicy, Projected},
 };
 use bigip_archive::open::{Limits, Options, Scope, open};
 use bigip_call::Call;
 use bigip_driver_archive::{ArchiveDriver, Format, Open};
-use bigip_object::ObjectId;
+use bigip_object::{ObjectId, ObjectRef, Presence, Value};
 use bigip_transport::ByteSource;
 use bigip_transport_file::{Bytes, File};
 use flate2::{Compression, write::GzEncoder};
@@ -333,4 +338,139 @@ gtm wideip aaaa /Common/www.example.net {
     for fields in [json!({"pools": null}), json!({"record_type": "MX"})] {
         assert!(matches!(driver.native(&name, &fields), Projected::Unknown));
     }
+}
+
+const REPEATED: &str = "\
+ltm pool /Common/blue {
+    description first
+    members {
+        /Common/one:80 {
+            address 192.0.2.1
+        }
+    }
+}
+ltm pool /Common/green {
+    members { }
+}
+ltm pool /Common/blue {
+    load-balancing-mode least-connections-member
+    members {
+        /Common/two:80 {
+            address 192.0.2.2
+        }
+    }
+}
+";
+
+/// `REPEATED`, with one member that has two settings: no rule of BIG-IP is
+/// known for it.
+fn unclear() -> String {
+    REPEATED.replace("/Common/two:80", "/Common/one:80")
+}
+
+#[test]
+fn two_definitions_of_one_object_are_merged_in_load_order() {
+    let blue = ObjectRef::new("ltm/pool", "/Common/blue");
+    let read = Read::key(blue.clone());
+    let plan = ReadPlan {
+        names: read.names.clone(),
+        ..ReadPlan::default()
+    };
+    let later = "ltm pool /Common/blue {\n    description later\n}\n";
+    let file = |text, path| TextFile {
+        text,
+        folder: "/Common",
+        path: Some(path),
+    };
+    let base = file(REPEATED, "config/bigip_base.conf");
+    let main = file(later, "config/bigip.conf");
+    for (files, description) in [
+        (vec![base], "first"),
+        (vec![base, main], "later"),
+        (vec![main, base], "first"),
+    ] {
+        let view = assemble("text", read_files(&files, &plan, "text"), &read).unwrap();
+        let seen = view.observation(&blue).unwrap();
+        assert_eq!(seen.presence, Presence::Present);
+        let field = |name| seen.fields[name].value().unwrap().to_string();
+        assert_eq!(field("description"), description);
+        assert_eq!(field("load-balancing-mode"), "least-connections-member");
+        assert_eq!(seen.parts.len(), 2);
+    }
+    let text = REPEATED
+        .replace("/Common/one:", "/Common/192.0.2.1:")
+        .replace("/Common/two:", "/Common/192.0.2.2:");
+    let archive = memory_archive(text.as_bytes(), Format::Scf);
+    let pool = id("ltm/pool", "Common", "blue");
+    let read = archive.native(&pool, &json!({"member_endpoints": []}));
+    let Projected::Present { value, .. } = read else {
+        panic!("{read:?}");
+    };
+    assert_eq!(value["member_endpoints"].as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn two_definitions_without_a_known_rule_are_ambiguous() {
+    let unclear = unclear();
+    let blue = ObjectRef::new("ltm/pool", "/Common/blue");
+    let by_kind = Read::kind("ltm pool");
+    let by_key = Read::key(blue.clone());
+    for read in [by_kind, by_key] {
+        let plan = ReadPlan {
+            kinds: kinds(&read).unwrap(),
+            names: read.names.clone(),
+            ..ReadPlan::default()
+        };
+        let batch = read_text(&unclear, "/Common", &plan, "text");
+        let view = assemble("text", batch, &read).unwrap();
+        let seen = view.observation(&blue).unwrap();
+        assert!(
+            matches!(&seen.presence, Presence::Unknown(reason)
+                if reason.to_string().contains("2 times")),
+            "{:?}",
+            seen.presence
+        );
+        // The first definition stays whole, in the fields and in the parts.
+        assert_eq!(
+            seen.fields["description"].value(),
+            Some(&Value::Text("first".into()))
+        );
+        let mode = seen.fields["load-balancing-mode"].value();
+        assert_ne!(mode, Some(&Value::Text("least-connections-member".into())));
+        assert_eq!(seen.parts.len(), 1);
+        let object = view.get(&blue).unwrap();
+        assert_eq!(object.parts().count(), 1);
+    }
+    let archive = memory_archive(unclear.as_bytes(), Format::Scf);
+    let fields = json!({"members": []});
+    let read = |name| archive.native(&id("ltm/pool", "Common", name), &fields);
+    assert!(matches!(read("blue"), Projected::Unknown));
+    assert!(matches!(read("green"), Projected::Present { .. }));
+}
+
+#[test]
+fn equal_definitions_of_one_object_are_one_definition() {
+    let once = "ltm pool /Common/blue {\n    description first\n}\n";
+    let archive = memory_archive(once.repeat(2).as_bytes(), Format::Scf);
+    let blue = ObjectRef::new("ltm/pool", "/Common/blue");
+    let seen = archive.view().observation(&blue).unwrap();
+    assert_eq!(seen.presence, Presence::Present);
+}
+
+#[test]
+fn an_object_that_only_the_second_definition_names_can_be_in_use() {
+    let source = "\
+ltm pool /Common/blue { }
+ltm virtual /Common/web {
+    destination /Common/192.0.2.1:80
+}
+ltm virtual /Common/web {
+    destination /Common/192.0.2.1:80
+    pool /Common/blue
+}
+";
+    let archive = memory_archive(source.as_bytes(), Format::Scf);
+    let blue = ObjectRef::new("ltm/pool", "/Common/blue");
+    let blue = archive.view().get(&blue).unwrap();
+    assert!(blue.used_by().next().is_some());
 }

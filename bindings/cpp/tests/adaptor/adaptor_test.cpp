@@ -144,7 +144,7 @@ static void a_transaction_commits_and_reverts() {
     const auto changes = preview.changes();
     assert(changes.size() == 1);
     const auto &change = changes[0];
-    assert(change.classification == "managed_change" && change.kind == "ltm/pool" && change.name == POOL);
+    assert(change.classification == "managed_change" && change.key == pool && !change.key.parent());
     assert(change.path.size() == 3 && change.path[1] == WEB1);
     assert(change.before == bigip::Value(2) && change.operation == "set" && change.value == bigip::Value(5));
     assert(preview.digest().size() == 64);
@@ -165,6 +165,35 @@ static void a_transaction_commits_and_reverts() {
     const auto reverted = outcome.revert();
     assert(reverted.committed() && ratio(lab, WEB1) == 2);
     for (const auto &recovered : adaptor.recover()) assert(recovered.state != "admitted");
+}
+
+static void a_named_entry_is_added_or_deleted() {
+    const std::string WEB3 = "/P/web3:8443";
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+    const auto web3 = pool.part("ltm/pool/members", WEB3);
+    assert(web3.kind() == "ltm/pool/members" && web3.name() == WEB3);
+    assert(web3.parent() == bigip::KeyView(pool) && !pool.parent());
+    const auto twin = device.key("ltm/pool", "/P/other").part("ltm/pool/members", WEB3);
+    assert(bigip::KeyView(twin) != web3 && bigip::KeyView(web3) == pool.part("ltm/pool/members", WEB3));
+
+    // The key of a part from a view names the same member.
+    const auto view = device.load(pool);
+    const auto web1 = view.at(pool).part(WEB1)->key();
+    assert(web1 == pool.part("ltm/pool/members", WEB1));
+    auto tx = device.transaction("members-1");
+    tx.add(web3, {{"ratio", 5}});
+    tx.remove(web1);
+    tx.load();
+    const auto preview = tx.preview();
+    const auto changes = preview.changes();
+    assert(preview.ready() && changes.size() == 2);
+    assert(changes[0].key == web3 && changes[1].key == web1);
+    assert(tx.commit().committed());
+    assert(ratio(lab, WEB3) == 5 && ratio(lab, WEB2) == 1);
+    assert(!device.load(pool).at(pool).part(WEB1));
 }
 
 static void edits_converge_pending_and_a_stored_preview() {
@@ -230,7 +259,7 @@ static void a_driver_of_the_program_carries_a_secret() {
         return std::string("dummy-one");
     });
     bigip::Drivers drivers;
-    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(driver)));
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::exchange(driver)));
     const auto adaptor = bigip::Adaptor::open(drivers, providers);
     const auto device = device_of(adaptor);
     const auto probe = device.key("ltm/monitor/http", "/P/probe");
@@ -266,10 +295,39 @@ static void a_driver_of_the_program_carries_a_secret() {
     assert(!error.retryable());
 }
 
+// A device with no iApp service, and a folder for it.
+class IappDevice : public bigip::Exchange {
+  public:
+    bigip::RestAnswer send(const bigip::RestMessage &request) override {
+        const bool service = std::string_view(request.target).find("/application/service/") != std::string_view::npos;
+        return {static_cast<std::uint16_t>(service ? 404 : 200),
+                {{"Content-Type", "application/json"}},
+                R"({"fullPath":"/P"})"};
+    }
+};
+
+static void the_inputs_of_an_iapp_give_a_warning() {
+    bigip::Drivers drivers;
+    const auto connection = bigip::transport::Connection::exchange(std::make_shared<IappDevice>());
+    drivers.add("east-a", bigip::Driver::rest(connection));
+    const auto adaptor = bigip::Adaptor::open(drivers, bigip::Providers::in_memory());
+    const auto device = device_of(adaptor);
+    const auto service = device.key("sys/application/service", "/P/shop.app/shop");
+    auto tx = device.transaction();
+    tx.set(service, {"review"}, R"({"path":"/P/web","generation":5})");
+    tx.secret(service, {"parameters"}, bigip::SecretToken{"inputs", std::nullopt, "v1"});
+    tx.load();
+    const auto preview = tx.preview();
+    const auto warnings = preview.warnings();
+    assert(preview.blockers().empty() && warnings.size() == 1);
+    assert(warnings[0].message().find("a double quote or a backslash") != std::string::npos);
+    assert(warnings[0].record().find("/P/shop.app/shop") != std::string::npos);
+}
+
 static void a_driver_function_that_throws_gives_no_answer() {
     const auto lab = fixture();
     bigip::Drivers drivers;
-    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::exchange(
                               [](const bigip::RestMessage &) -> bigip::RestAnswer {
                                   throw std::runtime_error("the client has no route");
                               })));
@@ -294,7 +352,7 @@ static void a_driver_function_that_throws_gives_no_answer() {
 static void a_limit_ends_the_wait_and_not_the_run() {
     const auto lab = fixture();
     bigip::Drivers drivers;
-    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::exchange(
                               std::make_shared<ForwardDriver>(lab, 150ms, false))));
     const auto adaptor = bigip::Adaptor::open(drivers);
     const auto device = device_of(adaptor);
@@ -302,7 +360,9 @@ static void a_limit_ends_the_wait_and_not_the_run() {
     auto tx = device.transaction("late");
     set_ratio(tx, pool, WEB1, 6);
 
-    const auto error = expect<bigip::timeout_error>([&] { tx.commit(bigip::Call(50ms)); }, "bigip.wait.timeout");
+    // The limit passes after the admission, while the driver holds the write.
+    tx.load();
+    const auto error = expect<bigip::timeout_error>([&] { tx.commit(bigip::Call(300ms)); }, "bigip.wait.timeout");
     assert(error.code() == std::errc::timed_out && error.class_name() == "cancelled");
     assert(error.error_code() == bigip::error_class::cancelled);
     try {
@@ -314,7 +374,7 @@ static void a_limit_ends_the_wait_and_not_the_run() {
     }
 
     std::optional<bigip::Run> run;
-    for (int i = 0; i < 100 && !(run = tx.run()); ++i) std::this_thread::sleep_for(10ms);
+    for (int i = 0; i < 500 && !(run = tx.run()); ++i) std::this_thread::sleep_for(10ms);
     assert(run);
     assert(error.run_id() && *error.run_id() == run->id());
     const auto outcome = run->outcome();
@@ -325,7 +385,7 @@ static void a_limit_ends_the_wait_and_not_the_run() {
 static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run() {
     const auto lab = fixture();
     bigip::Drivers drivers;
-    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::exchange(
                               std::make_shared<ForwardDriver>(lab, 200ms, false))));
     const auto adaptor = bigip::Adaptor::open(drivers);
     const auto device = device_of(adaptor);
@@ -345,11 +405,12 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run() {
     // A cancel from another thread ends a wait in progress. The run continues.
     auto tx = device.transaction("cancelled");
     set_ratio(tx, pool, WEB1, 8);
+    tx.load();
     std::optional<bigip::cancelled_error> error;
     {
         const bigip::Call call;
         std::thread canceller([&call] {
-            std::this_thread::sleep_for(50ms);
+            std::this_thread::sleep_for(300ms);
             call.cancel();
         });
         try {
@@ -364,7 +425,7 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run() {
     assert(!dynamic_cast<const bigip::timeout_error *>(&*error));
 
     std::optional<bigip::Run> run;
-    for (int i = 0; i < 100 && !(run = tx.run()); ++i) std::this_thread::sleep_for(10ms);
+    for (int i = 0; i < 500 && !(run = tx.run()); ++i) std::this_thread::sleep_for(10ms);
     assert(run);
     assert(error->run_id() && *error->run_id() == run->id());
     const auto outcome = run->outcome();
@@ -447,7 +508,7 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver() {
     const auto lab = fixture();
     const auto rest = std::make_shared<ForwardDriver>(lab, 0ms, false);
     const std::vector<bigip::Driver> ordered{bigip::Driver::tmsh(Connection::fixture(lab)),
-                                            bigip::Driver::rest(Connection::driver(rest))};
+                                            bigip::Driver::rest(Connection::exchange(rest))};
     bigip::Drivers drivers;
     drivers.add("east-a", ordered).add("east-b", bigip::Driver::rest(Connection::fixture(lab)));
     const auto adaptor = bigip::Adaptor::open(drivers);
@@ -487,6 +548,10 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver() {
     mixed.add("east-a", {bigip::Driver::rest(Connection::fixture(lab)),
                          bigip::Driver::archive(Connection::bytes("east-a.scf", "x"))});
     expect<bigip::invalid_error>([&] { bigip::Adaptor::open(mixed); }, "bigip.adaptor.drivers");
+    using bigip::transport::CaCertificates;
+    for (const auto &ca : {CaCertificates::pem("no certificate"), CaCertificates::file("missing.pem")}) {
+        expect<bigip::invalid_error>([&] { Connection::https("bigip.example", "admin", ca); }, "bigip.connection.ca");
+    }
     expect<bigip::invalid_error>(
         [&] { bigip::Drivers().add("east-a", bigip::Driver::tmui(Connection::fixture(lab))); }, "bigip.c.argument");
 }
@@ -494,7 +559,7 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver() {
 static void statistics_use_the_retained_view_and_the_configured_tmctl_driver() {
     using bigip::transport::Connection;
     int shell_calls = 0;
-    const auto rest = Connection::driver([&](const bigip::RestMessage &request) -> bigip::RestAnswer {
+    const auto rest = Connection::exchange([&](const bigip::RestMessage &request) -> bigip::RestAnswer {
         if (request.target == "/mgmt/tm/ltm/virtual/~P~service?expandSubcollections=true") {
             assert(request.method == "GET");
             return {200, {}, R"({"fullPath":"/P/service","generation":9})"};
@@ -637,11 +702,37 @@ static void an_archive_resolves_its_passphrase_only_for_an_encrypted_read() {
     expect<bigip::invalid_error>([&] { (void)bigip::Driver::archive(plain, {"zip"}); }, "bigip.archive.format");
 }
 
+static void an_exchange_can_load_from_the_device_that_calls_it() {
+    const auto lab = fixture();
+    const auto alive = std::make_shared<int>(0);
+    const bigip::Device *caller = nullptr;
+    std::size_t nested = 0;
+    {
+        bigip::Drivers drivers;
+        drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::exchange(
+                                  [&, alive](const bigip::RestMessage &request) {
+                                      if (const auto *device = std::exchange(caller, nullptr)) {
+                                          nested = device->load(device->key("ltm/pool", POOL)).size();
+                                      }
+                                      return lab.answer(request);
+                                  })));
+        const auto adaptor = bigip::Adaptor::open(drivers);
+        const auto device = device_of(adaptor);
+        caller = &device;
+        assert(device.load(device.key("ltm/pool", POOL)).size() == 1 && nested == 1);
+        assert(alive.use_count() > 1);
+    }
+    // The function is gone with the last object that can call it.
+    assert(alive.use_count() == 1);
+}
+
 int main() {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
+    a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();
     a_driver_of_the_program_carries_a_secret();
+    the_inputs_of_an_iapp_give_a_warning();
     a_driver_function_that_throws_gives_no_answer();
     an_archive_resolves_its_passphrase_only_for_an_encrypted_read();
     a_limit_ends_the_wait_and_not_the_run();
@@ -651,6 +742,7 @@ int main() {
     an_ordered_list_reads_and_writes_through_its_first_driver();
     statistics_use_the_retained_view_and_the_configured_tmctl_driver();
     an_adoption_is_a_claim_that_blocks_another_owner();
+    an_exchange_can_load_from_the_device_that_calls_it();
     std::cout << "adaptor: ok\n";
     return 0;
 }

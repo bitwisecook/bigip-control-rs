@@ -13,7 +13,40 @@ This matrix started with the Rust coordinator and checked execution paths at `9f
 | Deferred writer and competing managed clients | Refuse overlapping writers through the same durable journal while the reservation is active, including an alternate logical label with ambiguous matching native group evidence | `independent_adaptors_cannot_write_either_peer_of_a_deferred_group` in [traffic.rs](../../crates/control/tests/traffic.rs). Scope excludes unmanaged writers and separate journals. |
 | Independent participant satisfied an empty admitted plan before a later refusal | Verify that it owned no effects, record the completed compensation check without creating an inverse, and freshly recheck it before any earlier inverse | `grouped_revert_rechecks_a_satisfied_independent_participant_before_restoring_the_group` exercises the fixture acceptance below. |
 | Multiple independent switches before a later refusal | Recover their inverses in reverse switch order. Recheck each restored successor before an earlier inverse, hold if it drifts, and leave group and DNS unchanged until the prerequisites are verified | `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` in [traffic.rs](../../crates/control/tests/traffic.rs). Covers two independent switches and one later refusal. Reopen after a lost inverse reply and verify one dispatch per inverse. Compare the reverse revision on both peers, wait for the serving peer's configuration readiness, and keep DNS on the original cohort. |
+| Separate participants without a group, and a later refusal | Stop the unstarted tail, then switch back in reverse switch order. Recheck each restored participant before an earlier inverse. Stop at the first one that does not go back or that another writer changed: the ones before it keep their new state, the stage ends as `partial`, and the outcome of each says why. The message of the error names each device that keeps its new state. After an inverse in doubt, the stage stays `decided`, and recovery goes on from that inverse without a second send | [estate_revert.rs](../../crates/control/tests/estate_revert.rs). LAB-05 showed the old order, first to last, on three devices |
 | One independent inverse with multiple native units, joined units, or a staged apply cycle | Require reviewed intermediate effects, restart boundaries and exact readback for the whole inverse before releasing group compensation | **Outside the qualified shape.** The independent direct admission and readback checks require the single-unit fenced form. |
+
+## A stage that no recovery can finish
+
+A group revert stops when another writer changed the device after the switch. It sends no inverse, so the value of the other writer stays. The stage then stays `decided`. This is intended: the SDK cannot know which value is right, and the writer and its peers can hold different values. Until the stage ends, it keeps the devices of the group reserved, and a change of one of them through the same journal gets `bigip.lock.held`.
+
+A person ends it:
+
+1. Call `recover()` once more. It finishes each stage that lacks only a reply or a push. A stage that has no failure yet goes on to its next switch.
+2. Read the changed objects on each device of the group, and the ConfigSync state. The `participants` of the status show which device switched and which was reverted.
+3. Decide which value is right.
+4. Call `close(id, actor, reason)`. It sets the stage to `partial`, and the journal keeps the actor and the reason. It changes no value and switches nothing: it only stops the runs that sent no change, which removes their locks and copies. It refuses with `bigip.lock.held` while a run or a push of the stage has no known result, because a late change can still arrive. A push that lost its reply stays in that state if another writer then changes the revision of the group. No operation ends that push yet.
+5. Set the right value with a new change on one device, and push it to the group.
+
+`a_person_ends_a_stage_whose_revert_stopped_for_another_writer` in [traffic.rs](../../crates/control/tests/traffic.rs) covers this. LAB-92 showed the state on a pair.
+
+## A stage that ended with devices not switched back
+
+A stage of separate devices ends as `partial` when one device refuses and the policy leaves the others, or when a switch back fails. The stage is final: it holds no device, and `recover()` does nothing more with it. The error of `commit()` names the devices, for example:
+
+```text
+lab3 refused after the decision; policy revert; not switched back: lab1, lab2; lab2 did not go back: <code>: <reason>
+```
+
+After a restart, `status(id)` gives the same devices: a participant with the phase `switched` in a stage that is `partial` was not switched back. A device that was already in the desired state has that phase too, but the stage changed nothing on it.
+
+To finish:
+
+1. Read the changed objects on each device in the list. A device whose switch back failed can have neither the old nor the new value, for example when another writer deleted the object.
+2. Decide which value is right. An earlier device can depend on a later one, so correct the later devices first.
+3. Set the value with a new change on each device, or with a new stage for them.
+
+`a_device_that_does_not_go_back_stops_the_devices_before_it` in [estate_revert.rs](../../crates/control/tests/estate_revert.rs) covers the message and the state.
 
 ## Empty-plan recovery acceptance
 
@@ -23,15 +56,10 @@ A recovery may record compensation for the independent participant after a fresh
 
 ## Verification command
 
-The audited group fixtures require their opt-in private fixture capabilities. Use an exact fixture overlay containing the manual push, deferred writer, deferred group inverse, and independent inverse entries for the representative switch. Run the existing traffic suite with:
+The audited group fixtures need private capabilities, which the overlays in [fixtures/overlays](../../fixtures/overlays) give. Run them with:
 
 ```sh
-BIGIP_PRIVATE_CATALOGUE=/path/to/fixture-overlay \
-BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY=1 \
-BIGIP_DEFERRED_SWITCH_FIXTURE_CAPABILITY=1 \
-BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY=1 \
-BIGIP_INDEPENDENT_INVERSE_FIXTURE_CAPABILITY=1 \
-cargo test --locked --offline -p bigip-control --test traffic
+tools/test-overlay-fixtures.sh
 ```
 
-Also run the hold fixture with an overlay lacking the independent inverse entry and omit `BIGIP_INDEPENDENT_INVERSE_FIXTURE_CAPABILITY`. An unset fixture flag can skip the associated case. This matrix was verified by inspecting the audited fixture sources. The empty-plan follow-up passed the 24-case traffic suite with the opt-in overlay. The multiple-independent-inverse follow-up passed the 25-case traffic suite with the opt-in overlay. Multi-unit independent inverses remain open. Live multiple-independent-inverse qualification requires two independent writable authorities and an eligible following participant that can produce a definitive native refusal. A combined live DNS trial also needs an eligible independent GTM writer and scratch delegation.
+The `hold` mode has no independent inverse, and the `full` mode has all the entries. Cargo shows a test without its capability as ignored. This matrix was verified by inspecting the audited fixture sources. The empty-plan follow-up passed the 24-case traffic suite with the opt-in overlay. The multiple-independent-inverse follow-up passed the 25-case traffic suite with the opt-in overlay. Multi-unit independent inverses remain open. Live multiple-independent-inverse qualification requires two independent writable authorities and an eligible following participant that can produce a definitive native refusal. A combined live DNS trial also needs an eligible independent GTM writer and scratch delegation.

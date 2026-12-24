@@ -18,9 +18,10 @@ use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 use bigip_call::Call;
+use bigip_call::credential::{CredentialSlot, Password};
 use bigip_transport::{TmshCarrier, TmshRequest};
 use bigip_transport_fixture::Device;
-use bigip_transport_ssh::SshConnection;
+use bigip_transport_ssh::Ssh;
 use russh::keys::{PrivateKey, ssh_key::private::Ed25519Keypair};
 use russh::server::{self, Auth, ChannelOpenHandle, Msg, Server as _, Session};
 use russh::{Channel, ChannelId, Disconnect};
@@ -49,6 +50,8 @@ pub enum Point {
     PartOfOutput,
     /// After all the output, with no exit status.
     BeforeStatus,
+    /// Nothing stops it.
+    Never,
 }
 
 impl Point {
@@ -63,6 +66,8 @@ impl Point {
 pub enum Close {
     Connection,
     Channel,
+    /// The connection stays open, and the server sends nothing more.
+    Silence,
 }
 
 /// The part of the server that a test controls.
@@ -70,6 +75,10 @@ pub enum Close {
 pub struct Control {
     /// The changes that arrived.
     pub changes: AtomicUsize,
+    /// Whether a transaction arrived without its `submit`.
+    pub rehearsed: AtomicBool,
+    /// The logins.
+    pub logins: AtomicUsize,
     /// Each read gives its output with no exit status.
     pub cut_reads: AtomicBool,
 }
@@ -95,7 +104,7 @@ impl Drop for KnownHosts {
 }
 
 impl Server {
-    pub fn start(mut self) -> (SshConnection, KnownHosts) {
+    pub fn start(mut self) -> (Ssh, KnownHosts) {
         let (send, port) = mpsc::channel();
         std::thread::spawn(move || {
             let key = PrivateKey::from(Ed25519Keypair::from_seed(&[7; 32]));
@@ -120,14 +129,14 @@ impl Server {
         let path =
             std::env::temp_dir().join(format!("bigip-execution-ssh-{}-{port}", std::process::id()));
         std::fs::create_dir_all(&path).unwrap();
-        let connection = SshConnection {
-            host: "127.0.0.1".into(),
-            username: "admin".into(),
-            password: "fixture".into(),
-            known_hosts: path.join("known_hosts"),
-            port,
-        };
-        (connection, KnownHosts(path))
+        let password = |_: &Call, _: &str, _: &str| Ok(Password::new("fixture"));
+        let ssh = Ssh::new(
+            &format!("127.0.0.1:{port}"),
+            "admin",
+            path.join("known_hosts"),
+            CredentialSlot::with(Arc::new(password)),
+        );
+        (ssh.unwrap(), KnownHosts(path))
     }
 }
 
@@ -161,40 +170,50 @@ impl Connection {
         (status, reply.stdout, reply.stderr)
     }
 
-    fn cut(&self, channel: ChannelId, session: &mut Session) -> Result<(), russh::Error> {
+    async fn cut(&self, channel: ChannelId, session: &mut Session) -> Result<(), russh::Error> {
         let cut_reads = &self.server.control.cut_reads;
         cut_reads.store(self.server.then_cut_reads, Ordering::SeqCst);
         match self.server.close {
             Close::Connection => session.disconnect(Disconnect::ByApplication, "cut", "en"),
             Close::Channel => session.close(channel),
+            Close::Silence => std::future::pending().await,
         }
     }
 
     /// A change arrives as input, which no read does.
-    fn open_input(
+    async fn open_input(
         &mut self,
         channel: ChannelId,
         session: &mut Session,
     ) -> Result<(), russh::Error> {
         session.channel_success(channel)?;
-        if self.server.point == Point::BeforeRequest {
+        let rehearsed = &self.server.control.rehearsed;
+        if self.server.point == Point::BeforeRequest && rehearsed.load(Ordering::SeqCst) {
             self.server.control.changes.fetch_add(1, Ordering::SeqCst);
-            return self.cut(channel, session);
+            return self.cut(channel, session).await;
         }
         self.inputs.insert(channel, Vec::new());
         Ok(())
     }
 
-    fn change(
+    async fn change(
         &self,
         channel: ChannelId,
         input: &str,
         session: &mut Session,
     ) -> Result<(), russh::Error> {
+        if !input.contains("submit cli transaction") {
+            self.server.control.rehearsed.store(true, Ordering::SeqCst);
+            let (status, output, _) = self.tmsh(None, Some(input));
+            session.data(channel, output.into_bytes())?;
+            session.exit_status_request(channel, status)?;
+            return session.close(channel);
+        }
         self.server.control.changes.fetch_add(1, Ordering::SeqCst);
         if self.server.point.applies() {
-            let reply = self.tmsh(None, Some(input));
-            assert_eq!(reply, (0, String::new(), String::new()), "{input}");
+            let (status, output, errors) = self.tmsh(None, Some(input));
+            assert_eq!((status, errors.as_str()), (0, ""), "{input}");
+            assert!(!output.contains("failed"), "{input}: {output}");
         }
         let shown = match self.server.point {
             Point::PartOfOutput => &NOTE[..NOTE.len() / 2],
@@ -204,7 +223,11 @@ impl Connection {
         if !shown.is_empty() {
             session.data(channel, shown.as_bytes().to_vec())?;
         }
-        self.cut(channel, session)
+        if self.server.point == Point::Never {
+            session.exit_status_request(channel, 0)?;
+            return session.close(channel);
+        }
+        self.cut(channel, session).await
     }
 }
 
@@ -217,6 +240,7 @@ impl server::Handler for Connection {
     type Error = russh::Error;
 
     async fn auth_password(&mut self, _: &str, _: &str) -> Result<Auth, russh::Error> {
+        self.server.control.logins.fetch_add(1, Ordering::SeqCst);
         Ok(Auth::Accept)
     }
 
@@ -238,7 +262,7 @@ impl server::Handler for Connection {
     ) -> Result<(), russh::Error> {
         let command = std::str::from_utf8(command).unwrap();
         if command == "tmsh -q" {
-            return self.open_input(channel, session);
+            return self.open_input(channel, session).await;
         }
         session.channel_success(channel)?;
         // The client asks the login shell with `true`.
@@ -268,7 +292,7 @@ impl server::Handler for Connection {
         channel: ChannelId,
         session: &mut Session,
     ) -> Result<(), russh::Error> {
-        self.open_input(channel, session)
+        self.open_input(channel, session).await
     }
 
     async fn data(
@@ -289,7 +313,10 @@ impl server::Handler for Connection {
         session: &mut Session,
     ) -> Result<(), russh::Error> {
         match self.inputs.remove(&channel) {
-            Some(input) => self.change(channel, &String::from_utf8(input).unwrap(), session),
+            Some(input) => {
+                self.change(channel, &String::from_utf8(input).unwrap(), session)
+                    .await
+            }
             None => Ok(()),
         }
     }

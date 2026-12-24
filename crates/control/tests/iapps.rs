@@ -1,6 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
+mod settled;
+
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::codec::rest::RestCodec;
@@ -12,6 +16,7 @@ use bigip_control::transport::Connection;
 use bigip_control::{Call, Change, Class, Problem, pool};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::{Value as Json, json};
+use settled::settle;
 
 const SERVICE: &str = "/mgmt/tm/sys/application/service/~P~shop.app~shop";
 const TEMPLATE: &str = "/mgmt/tm/sys/application/template/~P~web";
@@ -26,9 +31,12 @@ enum WriteFault {
     TemplateChanged,
     TemplateModified,
     PrerequisitesFailed,
+    Refused,
+    NoMessageId,
 }
 
 struct State {
+    build: &'static str,
     exists: bool,
     lost_reply: bool,
     deletes: u32,
@@ -82,6 +90,9 @@ impl State {
             })
         );
         self.patches += 1;
+        if let Some(refused) = refusal(self.patch_fault) {
+            return Ok(refused);
+        }
         self.revision += 1;
         self.input = "fixture-input";
         if self.patch_fault == WriteFault::LostReply {
@@ -106,6 +117,7 @@ fn fixture(lost_reply: bool) -> (Device, Arc<Exchange>) {
 
 fn fixture_with(exists: bool, lost_reply: bool) -> (Device, Arc<Exchange>) {
     let exchange = Arc::new(Exchange(Mutex::new(State {
+        build: "0.0.3",
         exists,
         lost_reply,
         deletes: 0,
@@ -132,6 +144,21 @@ fn reply(status: u16, body: &Json) -> HttpReply {
     }
 }
 
+/// A refusal that repeats an input, as a worst case.
+fn refusal(fault: WriteFault) -> Option<HttpReply> {
+    let message = match fault {
+        WriteFault::Refused => {
+            "01070734:3: Configuration error: the service (fixture-input) is not in the partition of its template\n    while executing fixture-script"
+        }
+        WriteFault::NoMessageId => "Found invalid content-type",
+        _ => return None,
+    };
+    Some(reply(
+        400,
+        &json!({"code": 400, "message": message, "errorStack": []}),
+    ))
+}
+
 impl HttpExchange for Exchange {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let mut state = self.0.lock().unwrap();
@@ -152,7 +179,7 @@ impl HttpExchange for Exchange {
                 200,
                 &json!({
                     "entries": {"version": {"nestedStats": {"entries": {
-                        "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"}
+                        "Version": {"description": "21.1.0.4"}, "Build": {"description": state.build}
                     }}}}
                 }),
             ),
@@ -164,8 +191,11 @@ impl HttpExchange for Exchange {
                 assert_eq!(body["template"], "/P/web");
                 assert_eq!(body["strictUpdates"], "enabled");
                 assert_eq!(body["variables"][0]["value"], "fixture-input");
-                state.exists = true;
                 state.creates += 1;
+                if let Some(refused) = refusal(state.create_fault) {
+                    return Ok(refused);
+                }
+                state.exists = true;
                 state.input = "fixture-input";
                 if state.lost_reply {
                     return Err(bigip_transport::lost_reply(
@@ -204,6 +234,7 @@ impl HttpExchange for Exchange {
                     "membersReference": {"items": []}
                 }),
             ),
+            ("GET", "/mgmt/tm/sys/folder/~P") => reply(200, &json!({"fullPath": "/P"})),
             other => panic!("unexpected iApps request: {other:?}"),
         };
         Ok(response)
@@ -255,13 +286,15 @@ fn ordinary_native_edits_respect_the_engine_ownership_marker() {
 #[test]
 fn retirement_preview_names_the_folder_and_declines_live_qualification_without_evidence() {
     let (device, exchange) = fixture(false);
+    exchange.0.lock().unwrap().build = "0.0.9";
     let call = Call::new();
     let mut transaction = device
         .iapp_retirement(&Name::parse("/P/shop").unwrap(), "payments", Some("retire"))
         .unwrap();
     transaction.load(&call).unwrap();
     let preview = transaction.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    assert_eq!(preview.warnings, [], "a retirement has no inputs");
+    unproven::check(&preview);
     assert_eq!(preview.units[0].writes, ["/P/shop.app", "/P/shop.app/shop"]);
     assert_eq!(preview.inverse()[0].change, Change::Irreversible);
     assert_protected_inputs_redacted(&transaction.stored().to_string());
@@ -340,6 +373,14 @@ fn parameter_resolver() -> Arc<dyn bigip_control::secret::SecretResolver> {
 }
 
 fn create(device: &Device, template_generation: u64) -> bigip_control::blocking::Transaction {
+    create_from(device, "/P/web", template_generation)
+}
+
+fn create_from(
+    device: &Device,
+    template: &str,
+    template_generation: u64,
+) -> bigip_control::blocking::Transaction {
     let parameters = bigip_control::secret::SecretToken::new("iapp-input")
         .unwrap()
         .with_version("v1")
@@ -348,7 +389,7 @@ fn create(device: &Device, template_generation: u64) -> bigip_control::blocking:
         .iapp_creation(
             &Name::parse("/P/shop").unwrap(),
             &ReviewedTemplate {
-                path: "/P/web".into(),
+                path: template.into(),
                 generation: template_generation,
             },
             parameters,
@@ -377,8 +418,14 @@ fn protected_creation_checks_the_reviewed_template_and_persists_acknowledgement(
         let mut transaction = create(&device, generation);
         transaction.load(&call).unwrap();
         let preview = transaction.preview();
-        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        unproven::check(&preview);
         assert_eq!(preview.units[0].writes, ["/P/shop.app", "/P/shop.app/shop"]);
+        assert_eq!(preview.warnings.len(), 1);
+        assert!(
+            preview.warnings[0]
+                .message
+                .contains("a double quote or a backslash")
+        );
         assert_protected_inputs_redacted(&transaction.stored().to_string());
         let unit = &preview.units_for_execution()[0];
         let receipts = Receipts::default();
@@ -420,6 +467,67 @@ fn protected_creation_checks_the_reviewed_template_and_persists_acknowledgement(
         second.load(&call).unwrap();
         assert_eq!(second.preview().blockers[0].code, "bigip.preview.exists");
     }
+}
+
+#[test]
+fn a_change_that_big_ip_refuses_is_not_applied_and_shows_why() {
+    let call = Call::new();
+    for (is_new, fault) in [
+        (true, WriteFault::Refused),
+        (true, WriteFault::NoMessageId),
+        (false, WriteFault::Refused),
+        (false, WriteFault::NoMessageId),
+    ] {
+        let (device, exchange) = fixture_with(!is_new, false);
+        let mut transaction = if is_new {
+            exchange.0.lock().unwrap().create_fault = fault;
+            create(&device, 5)
+        } else {
+            exchange.0.lock().unwrap().patch_fault = fault;
+            reconfigure(&device, 5)
+        };
+        transaction.load(&call).unwrap();
+        let preview = transaction.preview();
+        let unit = &preview.units_for_execution()[0];
+        let codec = RestCodec::with_secrets(Arc::clone(&exchange), parameter_resolver());
+        let outcome = codec.submit(&call, unit, "run", "attempt", &Receipts::default());
+        assert_protected_inputs_redacted(&format!("{outcome:?}"));
+        if fault == WriteFault::NoMessageId {
+            assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
+            continue;
+        }
+        let Outcome::Refused { problem, .. } = outcome else {
+            panic!("unexpected outcome {outcome:?}");
+        };
+        assert_eq!(problem.native.message_id.as_deref(), Some("01070734"));
+        let shown = problem.to_string();
+        assert!(
+            shown.contains("the service (<secret>) is not in the partition of its template"),
+            "{shown}"
+        );
+        assert!(!shown.contains("fixture-script"), "{shown}");
+    }
+}
+
+#[test]
+fn a_service_outside_the_partition_of_its_template_stops_in_the_preview() {
+    let (device, exchange) = fixture_with(false, false);
+    for (template, is_refused) in [
+        ("/Other/web", true),
+        ("/Common/web", false),
+        ("/P/web", false),
+    ] {
+        let mut transaction = create_from(&device, template, 5);
+        transaction.load(&Call::new()).unwrap();
+        let blockers = transaction.preview().blockers;
+        let codes: Vec<_> = blockers.iter().map(|blocker| &*blocker.code).collect();
+        assert_eq!(
+            codes.contains(&"bigip.preview.path"),
+            is_refused,
+            "{template} {blockers:?}"
+        );
+    }
+    assert_eq!(exchange.0.lock().unwrap().creates, 0);
 }
 
 fn reconfigure(device: &Device, template_generation: u64) -> bigip_control::blocking::Transaction {
@@ -537,7 +645,7 @@ fn tmsh_ownership_markers_also_block_native_changes() {
     let key = pool("/P/shop.app/pool");
     let read = ReadPlan {
         names: vec![key.clone()],
-        kinds: std::collections::BTreeSet::new(),
+        ..ReadPlan::default()
     };
     let batch = read_text(
         "ltm pool /P/shop.app/pool {\n app-service /P/shop.app/shop\n load-balancing-mode round-robin\n}\n",
@@ -562,4 +670,126 @@ fn tmsh_ownership_markers_also_block_native_changes() {
         plan(&observations, &[Edit::RequirePresent { key }]).blockers,
         []
     );
+}
+
+fn codec(exchange: &Arc<Exchange>) -> RestCodec<Arc<Exchange>> {
+    RestCodec::with_secrets(Arc::clone(exchange), parameter_resolver())
+}
+
+#[test]
+fn a_created_service_has_an_owner_until_it_is_retired() {
+    use bigip_control::journal::{FileStore, LastWriter, RunState, Unproven};
+
+    let call = Call::new();
+    let name = Name::parse("/P/shop").unwrap();
+    let key = bigip_control::ObjectRef::new("sys/application/service", &name.service());
+    let path = std::env::temp_dir().join(format!("bigip-iapp-owner-{}", std::process::id()));
+    let (_, exchange) = fixture_with(false, false);
+    let store = FileStore::open(&path).unwrap();
+    let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
+    let device = Adaptor::open(
+        [("edge", Drivers::from(driver))],
+        Providers::journal(&path).unwrap(),
+    )
+    .unwrap()
+    .device("edge")
+    .unwrap();
+    let writer = || device.iapp_last_writer(&call, &name).unwrap();
+    assert_eq!(writer(), None);
+
+    let mut tx = create(&device, 5);
+    tx.load(&call).unwrap();
+    assert_eq!(device.claims(std::slice::from_ref(&key)).unwrap(), [None]);
+    let made = settle(&store, codec(&exchange), &tx, "payments", "create-iapp");
+    assert_eq!(made.state, RunState::Committed);
+    let claim = device.claims(std::slice::from_ref(&key)).unwrap()[0]
+        .clone()
+        .unwrap();
+    assert_eq!(
+        (claim.owner.as_str(), claim.revision),
+        ("payments", Some(7))
+    );
+    assert_eq!(claim.creation.unwrap().run, made.id);
+    let Some(LastWriter::Run { run, owner, inputs }) = writer() else {
+        panic!("{:?}", writer())
+    };
+    assert_eq!((run, owner.as_deref()), (made.id.clone(), Some("payments")));
+    assert_eq!(inputs.unwrap().version(), Some("v1"));
+
+    // Another owner is refused before a send.
+    let mut other = device
+        .iapp_retirement(&name, "search", Some("retire-other"))
+        .unwrap();
+    other.load(&call).unwrap();
+    other.accept_irreversible();
+    let edits: Vec<_> = other.edits().cloned().collect();
+    let refused =
+        bigip_execution::claims_against(&store, "edge", &edits, Some("search"), None).unwrap();
+    assert_eq!(refused[0].code, "bigip.ownership.other");
+
+    exchange.0.lock().unwrap().revision += 1;
+    assert_eq!(
+        writer(),
+        Some(LastWriter::Outside {
+            after: made.id.clone()
+        })
+    );
+    exchange.0.lock().unwrap().revision = 3;
+    let earlier = Unproven::Earlier(made.id);
+    assert_eq!(writer(), Some(LastWriter::Unknown(earlier)));
+
+    let mut retire = device
+        .iapp_retirement(&name, "payments", Some("retire-iapp"))
+        .unwrap();
+    retire.load(&call).unwrap();
+    let gone = settle(&store, codec(&exchange), &retire, "payments", "retire-iapp");
+    assert_eq!(gone.state, RunState::Committed);
+    assert_eq!(device.claims(&[key]).unwrap(), [None]);
+    std::fs::remove_dir_all(path).unwrap();
+}
+
+#[test]
+fn a_service_made_under_a_list_keeps_the_list() {
+    use bigip_control::journal::{FileStore, RunState, Store};
+
+    let path = std::env::temp_dir().join(format!("bigip-iapp-list-{}", std::process::id()));
+    let (device, exchange) = fixture_with(false, false);
+    let store = FileStore::open(&path).unwrap();
+    let mut tx = create(&device, 5);
+    tx.load(&Call::new()).unwrap();
+    let key = tx.edits().next().unwrap().key();
+    let adopted = bigip_execution::Claim {
+        authority: "edge".into(),
+        key: bigip_adaptor::port::key_json(key),
+        owner: "payments".into(),
+        managed: vec!["parameters".into(), "review".into()],
+        revision: None,
+        digest: String::new(),
+        actor: "engineer".into(),
+        approval: "fixture".into(),
+        at: 1,
+        creation: None,
+    };
+    store.put_claim(&adopted, None).unwrap();
+    let made = settle(&store, codec(&exchange), &tx, "payments", "create-iapp");
+    assert_eq!(made.state, RunState::Committed);
+    assert_eq!(store.claims().unwrap(), [adopted]);
+    std::fs::remove_dir_all(path).unwrap();
+}
+
+#[test]
+fn a_create_in_doubt_records_no_owner() {
+    use bigip_control::journal::{FileStore, RunState, Store};
+
+    let path = std::env::temp_dir().join(format!("bigip-iapp-doubt-{}", std::process::id()));
+    let (device, exchange) = fixture_with(false, true);
+    exchange.0.lock().unwrap().create_fault = WriteFault::LostReply;
+    let store = FileStore::open(&path).unwrap();
+    let mut tx = create(&device, 5);
+    tx.load(&Call::new()).unwrap();
+    let run = settle(&store, codec(&exchange), &tx, "payments", "create-iapp");
+    assert_eq!(run.state, RunState::InDoubt);
+    assert!(exchange.0.lock().unwrap().exists);
+    assert_eq!(store.claims().unwrap(), []);
+    std::fs::remove_dir_all(path).unwrap();
 }

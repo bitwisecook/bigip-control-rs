@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.LongUnaryOperator;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.adaptor.RawRequest;
 import io.github.bitwisecook.bigip.transport.Connection;
@@ -116,7 +117,7 @@ public abstract sealed class Driver implements Iterable<Driver> permits RestDriv
     }
 
     static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         /** An option of a driver that a connection gives. */
         @FunctionalInterface

@@ -56,7 +56,7 @@ int main() {
     const auto device = std::make_shared<Device>();
     using bigip::transport::Connection;
     const auto driver = bigip::Driver::tmsh(
-        Connection::shell_over_rest(Connection::driver(std::shared_ptr<bigip::Exchange>(device))));
+        Connection::shell_over_rest(Connection::exchange(std::shared_ptr<bigip::Exchange>(device))));
     auto providers = bigip::Providers::in_memory();
     providers.secrets(bigip::SecretSource([](const bigip::SecretLookup &) {
         return std::optional<bigip::SecretValue>("sentinel-hunter2");

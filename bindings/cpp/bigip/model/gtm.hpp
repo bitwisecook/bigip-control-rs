@@ -170,7 +170,7 @@ class DistributedApp : public ::bigip::model::Object {
     ::std::optional<::std::string> dependency_level() const { return text_("dependency-level"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
@@ -490,7 +490,7 @@ class Listener : public ::bigip::model::Object {
     /** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. @throws bigip::not_loaded_error If the load did not
      * read it. */
     ::std::optional<::std::string> mask() const { return text_("mask"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** pool. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
@@ -2079,7 +2079,7 @@ class PoolA : public ::bigip::model::Object {
     ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
     /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** fallback-ip. Default: `0.0.0.0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fallback-ip. Default: `any`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fallback_ip() const { return text_("fallback-ip"); }
     /** fallback-mode. Default: `return-to-dns`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fallback_mode() const { return text_("fallback-mode"); }
@@ -2106,7 +2106,7 @@ class PoolA : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
     /** monitor. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> monitor() const { return text_("monitor"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
@@ -2177,7 +2177,7 @@ class PoolAaaa : public ::bigip::model::Object {
     ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
     /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** fallback-ip. Default: `0.0.0.0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fallback-ip. Default: `any`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fallback_ip() const { return text_("fallback-ip"); }
     /** fallback-mode. Default: `return-to-dns`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fallback_mode() const { return text_("fallback-mode"); }
@@ -2204,7 +2204,7 @@ class PoolAaaa : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
     /** monitor. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> monitor() const { return text_("monitor"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
@@ -2281,7 +2281,7 @@ class PoolCname : public ::bigip::model::Object {
     ::std::optional<::std::string> load_balancing_mode() const { return text_("load-balancing-mode"); }
     /** manual-resume. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
@@ -2391,7 +2391,7 @@ class PoolMx : public ::bigip::model::Object {
     ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
     /** max-answers-returned. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
@@ -2470,7 +2470,7 @@ class PoolNaptr : public ::bigip::model::Object {
     ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
     /** max-answers-returned. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
@@ -2549,7 +2549,7 @@ class PoolSrv : public ::bigip::model::Object {
     ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
     /** max-answers-returned. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
@@ -2977,7 +2977,7 @@ class WideipA : public ::bigip::model::Object {
     }
     /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
@@ -3033,7 +3033,7 @@ class WideipAaaa : public ::bigip::model::Object {
     }
     /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
@@ -3089,7 +3089,7 @@ class WideipCname : public ::bigip::model::Object {
     }
     /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
@@ -3160,7 +3160,7 @@ class WideipMx : public ::bigip::model::Object {
     }
     /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
@@ -3216,7 +3216,7 @@ class WideipNaptr : public ::bigip::model::Object {
     }
     /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
@@ -3272,7 +3272,7 @@ class WideipSrv : public ::bigip::model::Object {
     }
     /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }

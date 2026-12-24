@@ -9,7 +9,7 @@ use std::{
 use ipnet::IpNet;
 use serde::{Deserialize, Serialize};
 
-use crate::{Amounts, Labels, Tls};
+use crate::{Amounts, Custom, Labels, Management, Tls};
 
 /// What one application asks for.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
@@ -160,13 +160,24 @@ pub struct Unit {
     /// Where the objects of the application go on this unit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub folder: Option<String>,
+    /// Who can change the configuration for this role.
+    #[serde(default, skip_serializing_if = "is_managed")]
+    pub management: Management,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub space: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub route_domain: Option<u32>,
+    /// The things of the user that are on this unit.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub customs: Vec<Custom>,
     /// The selected units that this unit sends traffic to, by role.
     #[serde(default)]
     pub reaches: BTreeMap<String, Vec<String>>,
+}
+
+#[expect(clippy::trivially_copy_pass_by_ref, reason = "serde gives a reference")]
+fn is_managed(management: &Management) -> bool {
+    *management == Management::Managed
 }
 
 impl Unit {

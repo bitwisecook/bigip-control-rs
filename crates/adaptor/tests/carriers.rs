@@ -15,7 +15,7 @@ use bigip_adaptor::{
 use bigip_call::{Call, Delivery};
 use bigip_driver_rest::RestDriver;
 use bigip_driver_tmsh::TmshDriver;
-use bigip_object::Presence;
+use bigip_object::{Observation, Presence};
 use bigip_transport::{ShellCarrier, ShellRequest};
 use bigip_transport_file::Bytes;
 use bigip_transport_shell_over_rest::ShellOverRest;
@@ -24,6 +24,16 @@ use support::{Case, Device, cases};
 
 fn view(case: &Case, bound: &Bound) -> View {
     load(&Call::new(), "east-a", bound, &Read::from(&case.keys)).unwrap()
+}
+
+/// The object without the fields that only the device sets. The saved text, which
+/// each carrier but REST gives here, does not have them.
+fn configured(object: &Observation) -> Observation {
+    let mut object = object.clone();
+    let known = bigip_adaptor::schema().get(&object.key.kind).unwrap();
+    let is_set_by_device = |name: &str| known.get(name).is_some_and(|field| field.device);
+    object.fields.retain(|name, _| !is_set_by_device(name));
+    object
 }
 
 #[test]
@@ -59,13 +69,15 @@ fn every_carrier_gives_the_same_view_for_every_fixture() {
                     rest.observation(key).unwrap(),
                     other.observation(key).unwrap(),
                 );
+                let same = configured(r).same_facts(&configured(o));
                 assert!(
-                    r.same_facts(o),
+                    same,
                     "{}: {carrier}: {key}\nrest {r:#?}\n{carrier} {o:#?}",
                     case.name
                 );
             }
-            assert!(other.same_facts(&rest), "{}: {carrier}", case.name);
+            let (all, others) = (rest.observations().keys(), other.observations().keys());
+            assert!(all.eq(others), "{}: {carrier}", case.name);
         }
     }
 }
@@ -92,8 +104,9 @@ fn a_secret_reaches_tmsh_only_as_input_over_ssh() {
             .map(|(_, input)| input.as_str())
             .filter(|input| input.contains("dummy-one"))
             .collect();
-        let expected = format!("cd /P\ncreate cli transaction\n{line}\nsubmit cli transaction\n");
-        assert_eq!(inputs, [expected], "{login:?}");
+        let rehearsal = format!("cd /P\ncreate cli transaction\n{line}\n");
+        let submit = format!("{rehearsal}submit cli transaction\n");
+        assert_eq!(inputs, [rehearsal, submit], "{login:?}");
     }
 
     let shell = ShellOverRest::new(RestDriver::new(Device(case)));
@@ -136,7 +149,67 @@ fn a_cut_ssh_connection_is_a_lost_reply_and_not_a_success() {
             drop(seen);
             // An empty output is not an empty configuration.
             let soon = Call::within(std::time::Duration::from_millis(500));
-            assert!(driver.list(&soon, "ltm pool", None).is_err());
+            assert!(driver.list_all(&soon, "ltm pool").is_err());
+        }
+    }
+}
+
+#[test]
+fn a_cut_during_the_probe_of_the_login_shell_is_a_lost_connection() {
+    let log = Log::default();
+    let (ssh, _hosts) = serve_cut(Login::Bash, Cut::Probe, log);
+    let request = ShellRequest::new("touch /tmp/x");
+    let problem = ShellCarrier::run(&ssh, &Call::new(), &request).unwrap_err();
+    assert!(
+        problem.message.contains("connection was lost"),
+        "{problem:?}"
+    );
+    assert_eq!(problem.delivery, Delivery::NotSent);
+}
+
+#[test]
+fn a_member_with_an_address_can_come_back_after_its_removal() {
+    use bigip_object::ObjectRef;
+    use bigip_planner::{Change, Edit, plan};
+
+    let pool = ObjectRef::new("ltm/pool", "/P/web");
+    let case = Arc::new(support::five_kinds());
+    let device = Device(case.clone());
+    let shell = ShellOverRest::new(RestDriver::new(device.clone()));
+    for bound in [
+        Bound::Codec(Arc::new(RestCodec::new(device))),
+        Bound::Codec(Arc::new(TmshCodec::new(shell))),
+    ] {
+        let baseline: bigip_object::Observation =
+            view(&case, &bound).observation(&pool).unwrap().clone();
+        let entry = baseline.parts.values().next().unwrap().key.clone();
+        let plan = plan(
+            &[(pool.clone(), baseline.clone())].into(),
+            &[Edit::Delete { key: entry.clone() }],
+        );
+        assert!(plan.irreversible.is_empty(), "{:?}", plan.irreversible);
+        let Change::Create(fields) = &plan.operations[0].inverse else {
+            panic!("a create")
+        };
+        for name in ["address", "monitor", "priority-group", "ratio"] {
+            assert!(fields.contains_key(name), "{name}");
+        }
+        for name in ["app-service", "metadata", "profiles", "session"] {
+            assert!(!fields.contains_key(name), "{name}");
+        }
+
+        let mut gone = baseline.clone();
+        gone.parts.retain(|_, part| part.key != entry);
+        let undo = Edit::Add {
+            key: entry,
+            fields: fields.clone(),
+        };
+        let undo = bigip_planner::plan(&[(pool.clone(), gone)].into(), &[undo]);
+        assert_eq!(undo.blockers, []);
+        for op in &undo.operations {
+            bigip_adaptor::content::content()
+                .check_operation(op)
+                .unwrap();
         }
     }
 }

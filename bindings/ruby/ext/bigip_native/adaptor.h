@@ -71,9 +71,7 @@ struct call_context {
 };
 
 typedef struct exchange {
-    const bigip_rest_message *request;
-    bigip_rest_answer *answer;
-    bool answered;
+    const bigip_rest_message *request; /* NULL after the call */
 } exchange;
 
 enum {
@@ -188,13 +186,14 @@ group *adaptor_group(VALUE adaptor);
 /* key.c */
 const bigip_key *key_of(VALUE object);
 VALUE key_value(const bigip_key *key, bool owned, VALUE owner);
+void define_key_methods(void);
 
 /* view.c */
 VALUE observation_value(const bigip_observation *observation, const bigip_view *view, VALUE owner);
 VALUE view_differences(const bigip_view *view, VALUE owner);
 
 /* claim.c */
-VALUE claims_value(bigip_claims *claims, const bigip_device *device, VALUE adaptor);
+VALUE claims_value(bigip_claims *claims);
 
 /* preview.c */
 VALUE convert_preview(VALUE data);

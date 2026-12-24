@@ -160,14 +160,10 @@ driver_body(VALUE data)
     VALUE holder = TypedData_Make_Struct(cExchange, exchange, &exchange_type, place);
     rb_ary_push(self->keep, holder);
     place->request = request;
-    place->answer = self->answer;
     self->exchange = place;
     rb_ivar_set(message, id_exchange, holder);
 
     VALUE found = rb_funcall(self->entry->target, id_call, 1, message);
-    if (place->answered) {
-        return Qtrue;
-    }
     VALUE answer = rb_funcall(mAdaptorNative, id_drive_answer, 1, found);
     const int status = NUM2INT(rb_ary_entry(answer, 0));
     if (status < 0 || status > UINT16_MAX || !bigip_rest_answer_set_status(self->answer, (uint16_t) status)) {
@@ -196,7 +192,6 @@ driver_cleanup(VALUE data)
     overwrite(self->body);
     if (self->exchange != NULL) {
         self->exchange->request = NULL;
-        self->exchange->answer = NULL;
     }
     return Qnil;
 }

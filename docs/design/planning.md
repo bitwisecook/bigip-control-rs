@@ -423,6 +423,7 @@ These rules apply to weighted controls:
 
 - Use integer basis points that have a total of 10,000 for each split. A scope that you omit keeps its previous allocation.
 - A custom strategy can add more targets, pauses, a sequence of regions and reversals.
+- In Rust, `ReleaseStrategy` gives the stages and `TrafficControl` gives the edits for a share. `ReleaseView::stages` checks the stages: each scope is known and not excluded, each share changes and is a multiple of the granularity of the control. `EstateTransaction::use_traffic_stage` checks the control: it changes only the objects that it declared, on all the devices of the scope. The preview and the prepare compare the share on each device with the plan. The journal keeps the shares and the version of the control. A pause is a decision of the host between two stages.
 - Each split that you specify must include every cohort, also a cohort with a share of zero.
 - The compiler examines every intermediate distribution and records the values that the device supports.
 - By default, the settings must be exact. Rounding is possible only with an explicit tolerance and a deterministic rounding rule.

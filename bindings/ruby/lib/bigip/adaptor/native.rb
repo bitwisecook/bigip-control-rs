@@ -12,6 +12,8 @@ module BigIP
   # for each exchange, resolver, credentials function and error.
   module AdaptorNative # :nodoc:
     MAXIMUM_MS = 0xFFFF_FFFF
+    # The version of the ABI in bindings/c/bigip/call.h.
+    ABI_VERSION = 1
     @loaded = false
 
     # Loads the native module. Its folder has the version of the Ruby interface for extensions.
@@ -25,9 +27,18 @@ module BigIP
         raise LoadError, "bigip-control has no native module for Ruby #{RUBY_VERSION} on #{RUBY_PLATFORM}. " \
                          "See docs/build-bindings.md (#{error.message})"
       end
+      check_abi(Native.const_defined?(:ABI_VERSION) ? Native::ABI_VERSION : "none")
       Native.init_adaptor
       @loaded = true
     end
+
+    def self.check_abi(version)
+      return if version == ABI_VERSION
+
+      raise LoadError, "bigip.abi.version: the native module of bigip-control has version #{version} of the ABI, " \
+                       "and the gem needs version #{ABI_VERSION}: install both from the same release"
+    end
+    private_class_method :check_abi
 
     # Seconds to the milliseconds of the limit of a call, rounded up. nil has no limit.
     def self.milliseconds(timeout)

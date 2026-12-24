@@ -64,6 +64,40 @@ proc ::adaptor_test::a_transaction_commits_and_reverts {} {
     }
 }
 
+proc ::adaptor_test::a_named_entry_is_added_or_deleted {} {
+    variable pool
+    variable web1
+    variable web2
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    try {
+        set device [$adaptor device east-a]
+        set key [$device key ltm/pool $pool]
+        set web3 [::bigip::part $key ltm/pool/members /P/web3:8443]
+        same $web3 [list ltm/pool/members /P/web3:8443 $key] "key of a part"
+
+        # The key of a part from a view names the same member.
+        set view [$device load -keys [list $key]]
+        set member [dict get $view objects $key parts $web1 key]
+        same $member [::bigip::part $key ltm/pool/members $web1] "key from a view"
+        set tx [$device transaction -request-id members-1]
+        $tx add $web3 {ratio 5}
+        $tx delete $member
+        refused {BIGIP INVALID bigip.tcl.argument} {$tx delete [list ltm/pool/members $web1 $key more]}
+        $tx load
+        set preview [$tx preview]
+        same [dict get $preview ready] 1 ready
+        same [lmap change [dict get $preview changes] {dict get $change key}] [list $web3 $member] "changed keys"
+        same [[$tx commit] committed] 1 committed
+        same [list [$lab ratio $pool /P/web3:8443] [$lab ratio $pool $web2]] {5 1} "ratios after the commit"
+        set view [$device load -keys [list $key]]
+        same [lsort [dict keys [dict get $view objects $key parts]]] [list $web2 /P/web3:8443] "members after the commit"
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
 proc ::adaptor_test::edits_converge_pending_and_a_stored_preview {} {
     variable pool
     variable web1

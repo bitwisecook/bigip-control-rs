@@ -69,6 +69,16 @@ public final class PoolMembers extends TypedObject {
     }
 
     /**
+     * Connection limit. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong connectionLimit() {
+        return readInteger("connection-limit");
+    }
+
+    /**
      * Description.
      *
      * @return the value, or empty when it is not set or is null
@@ -76,6 +86,16 @@ public final class PoolMembers extends TypedObject {
      */
     public Optional<String> description() {
         return readText("description");
+    }
+
+    /**
+     * Connection rate limit. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> rateLimit() {
+        return readText("rate-limit");
     }
 
     /**
@@ -129,16 +149,6 @@ public final class PoolMembers extends TypedObject {
     }
 
     /**
-     * connection-limit. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong connectionLimit() {
-        return readInteger("connection-limit");
-    }
-
-    /**
      * dynamic-ratio. Default: <code>1</code>.
      *
      * @return the value, or empty when it is not set or is null
@@ -176,16 +186,6 @@ public final class PoolMembers extends TypedObject {
      */
     public Optional<String> logging() {
         return readText("logging");
-    }
-
-    /**
-     * rate-limit. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> rateLimit() {
-        return readText("rate-limit");
     }
 
     /**

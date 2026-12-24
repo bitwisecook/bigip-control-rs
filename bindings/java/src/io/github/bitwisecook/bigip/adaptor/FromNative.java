@@ -38,6 +38,12 @@ final class FromNative {
         };
     }
 
+    /** Reads a key: {kind, name, the key of its object or null}. */
+    static Key key(Object tree) {
+        var parts = (Object[]) tree;
+        return new Key(text(parts[0]), text(parts[1]), Optional.ofNullable(parts[2]).map(FromNative::key));
+    }
+
     static Field field(Object tree) {
         var field = (Object[]) tree;
         return new Field(text(field[0]), FieldState.values()[(int) number(field[1])],
@@ -50,26 +56,26 @@ final class FromNative {
      */
     static Observation observation(Object tree, Map<Key, Map<String, List<SourceDifference.Other>>> others) {
         var parts = (Object[]) tree;
-        var key = new Key(text(parts[0]), text(parts[1]));
+        var key = key(parts[0]);
         var fields = new LinkedHashMap<String, Field>();
-        for (var item : (Object[]) parts[5]) {
+        for (var item : (Object[]) parts[4]) {
             var field = field(item);
             fields.put(field.name(), field);
         }
         var pieces = new LinkedHashMap<String, Observation>();
-        for (var item : (Object[]) parts[6]) {
+        for (var item : (Object[]) parts[5]) {
             var part = (Object[]) item;
             pieces.put(text(part[0]), observation(part[1], others));
         }
         var sources = new LinkedHashMap<String, String>();
-        for (var item : (Object[]) parts[7]) {
+        for (var item : (Object[]) parts[6]) {
             var pair = (Object[]) item;
             sources.put(text(pair[0]), text(pair[1]));
         }
-        int presence = (int) number(parts[3]);
-        return new Observation(key, text(parts[2]),
+        int presence = (int) number(parts[2]);
+        return new Observation(key, text(parts[1]),
             presence > 0 ? Presence.PRESENT : presence == 0 ? Presence.ABSENT : Presence.UNKNOWN,
-            parts[4] == null ? OptionalLong.empty() : OptionalLong.of(number(parts[4])), fields, pieces,
+            parts[3] == null ? OptionalLong.empty() : OptionalLong.of(number(parts[3])), fields, pieces,
             sources, others.getOrDefault(key, Map.of()));
     }
 
@@ -85,17 +91,17 @@ final class FromNative {
         String keptSource = null;
         for (var item : (Object[]) parts[2]) {
             var entry = (Object[]) item;
-            var key = new Key(text(entry[0]), text(entry[1]));
-            var name = text(entry[2]);
+            var key = key(entry[0]);
+            var name = text(entry[1]);
             if (!key.equals(lastKey) || !name.equals(lastField)) {
                 if (group != null) differences.add(new SourceDifference(lastKey, lastField, kept, keptSource, group));
                 lastKey = key;
                 lastField = name;
-                keptSource = text(entry[3]);
-                kept = entry[4] == null ? Optional.empty() : Optional.of(field(entry[4]));
+                keptSource = text(entry[2]);
+                kept = entry[3] == null ? Optional.empty() : Optional.of(field(entry[3]));
                 group = new ArrayList<>();
             }
-            var other = new SourceDifference.Other(text(entry[5]), field(entry[6]));
+            var other = new SourceDifference.Other(text(entry[4]), field(entry[5]));
             group.add(other);
             others.computeIfAbsent(key, k -> new LinkedHashMap<>()).computeIfAbsent(name, k -> new ArrayList<>())
                 .add(other);
@@ -123,15 +129,15 @@ final class FromNative {
         }
     }
 
-    /** Reads a claim: {kind, name, authority, owner, managed, revision or null, digest, actor, approval, at}. */
+    /** Reads a claim: {key, authority, owner, managed, revision or null, digest, actor, approval, at}. */
     static Claim claim(Object tree) {
         if (tree == null) return null;
         var parts = (Object[]) tree;
         var managed = new ArrayList<String>();
-        for (var name : (Object[]) parts[4]) managed.add(text(name));
-        return new Claim(text(parts[2]), new Key(text(parts[0]), text(parts[1])), text(parts[3]), managed,
-            parts[5] == null ? OptionalLong.empty() : OptionalLong.of(number(parts[5])), text(parts[6]),
-            text(parts[7]), text(parts[8]), number(parts[9]));
+        for (var name : (Object[]) parts[3]) managed.add(text(name));
+        return new Claim(text(parts[1]), key(parts[0]), text(parts[2]), managed,
+            parts[4] == null ? OptionalLong.empty() : OptionalLong.of(number(parts[4])), text(parts[5]),
+            text(parts[6]), text(parts[7]), number(parts[8]));
     }
 
     /** Reads the claims of a call that gives one claim for each key. */
@@ -163,22 +169,20 @@ final class FromNative {
         for (var item : (Object[]) parts[3]) {
             var change = (Object[]) item;
             var path = new ArrayList<String>();
-            for (var name : (Object[]) change[2]) path.add(text(name));
-            changes.add(new Change(text(change[0]), text(change[1]), path, text(change[3]),
-                Optional.ofNullable(value(change[4])), text(change[5]), Optional.ofNullable(value(change[6]))));
+            for (var name : (Object[]) change[1]) path.add(text(name));
+            changes.add(new Change(key(change[0]), path, text(change[2]),
+                Optional.ofNullable(value(change[3])), text(change[4]), Optional.ofNullable(value(change[5]))));
         }
         var groups = new ArrayList<Preview.Group>();
         for (var item : (Object[]) parts[7]) {
             var group = (Object[]) item;
             var keys = new ArrayList<Key>();
-            for (var pair : (Object[]) group[1]) {
-                var key = (Object[]) pair;
-                keys.add(new Key(text(key[0]), text(key[1])));
-            }
+            for (var key : (Object[]) group[1]) keys.add(key(key));
             groups.add(new Preview.Group(text(group[0]), keys));
         }
         return new Preview(text(parts[0]), number(parts[1]) != 0, text(parts[2]), changes,
-            problems((Object[]) parts[4]), problems((Object[]) parts[5]), problems((Object[]) parts[6]), groups);
+            problems((Object[]) parts[4]), problems((Object[]) parts[5]), problems((Object[]) parts[6]),
+            problems((Object[]) parts[8]), groups);
     }
 
     static RunStatus status(Object tree) {

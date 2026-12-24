@@ -40,6 +40,14 @@ impl Estate {
         self
     }
 
+    /// The largest number of devices of a stage that prepare at the same time.
+    /// See [`blocking::Estate::parallel`].
+    #[must_use]
+    pub fn parallel(mut self, limit: usize) -> Self {
+        self.inner = self.inner.parallel(limit);
+        self
+    }
+
     /// The serving paths of the estate.
     #[must_use]
     pub fn paths(&self) -> &[ServingPath] {
@@ -153,6 +161,25 @@ impl Estate {
         let (estate, call) = (self.inner.clone(), call.clone());
         pool::run(move || estate.recover(&call)).await
     }
+
+    /// Ends a decided stage that no recovery can finish.
+    ///
+    /// # Errors
+    /// As [`blocking::Estate::close`].
+    pub async fn close(
+        &self,
+        call: &Call,
+        id: &str,
+        actor: &str,
+        reason: &str,
+    ) -> Result<EstateStatus, Error> {
+        if self.adaptor.0.has_caller_sources() {
+            return self.inner.close(call, id, actor, reason);
+        }
+        let (estate, call) = (self.inner.clone(), call.clone());
+        let (id, actor, reason) = (id.to_owned(), actor.to_owned(), reason.to_owned());
+        pool::run(move || estate.close(&call, &id, &actor, &reason)).await
+    }
 }
 
 /// The draft of one estate stage.
@@ -210,6 +237,37 @@ impl EstateTransaction {
             traffic_group,
             accept_receiving_save,
         )
+    }
+
+    /// Drafts one stage of a release.
+    ///
+    /// # Errors
+    /// As [`blocking::EstateTransaction::use_traffic_stage`].
+    pub fn use_traffic_stage(
+        &mut self,
+        stage: &crate::application::TrafficStage,
+        scopes: &blocking::TrafficScopes,
+        control: Arc<dyn blocking::TrafficControl>,
+    ) -> Result<(), Error> {
+        self.inner
+            .lock()
+            .map_err(poisoned)?
+            .use_traffic_stage(stage, scopes, control)
+    }
+
+    /// Uses a reservation in this stage, for the objects that get its address.
+    ///
+    /// # Errors
+    /// As [`blocking::EstateTransaction::use_allocation`].
+    pub fn use_allocation(
+        &mut self,
+        id: &str,
+        binding: crate::allocation::Binding,
+    ) -> Result<(), Error> {
+        self.inner
+            .lock()
+            .map_err(poisoned)?
+            .use_allocation(id, binding)
     }
 
     /// Reads the prior revision of every group in the stage.

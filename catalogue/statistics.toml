@@ -237,6 +237,86 @@ rest = "serverside.totConns"
 tmsh = "serverside.tot-conns"
 column = "serverside.tot_conns"
 
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#status.availability"
+
+[record.facts]
+sort = "text"
+unit = "none"
+rest = "status.availabilityState"
+tmsh = "status.availability-state"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#status.enabled"
+
+[record.facts]
+sort = "text"
+unit = "none"
+rest = "status.enabledState"
+tmsh = "status.enabled-state"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#status.reason"
+
+[record.facts]
+sort = "text"
+unit = "none"
+rest = "status.statusReason"
+tmsh = "status.status-reason"
+
+# Pools. Only the status: tmctl and tmstat have no public column for it.
+
+[[record]]
+part = "tmstat"
+record = "rows"
+id = "ltm/pool"
+
+[record.facts]
+"rest.route" = "/mgmt/tm/ltm/pool/stats"
+"rest.keys" = "tmName=name"
+"tmsh.command" = "show ltm pool raw field-fmt recursive"
+"tmsh.header" = "ltm pool"
+"tmsh.keys" = "tm-name|@name=name"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool#status.availability"
+
+[record.facts]
+sort = "text"
+unit = "none"
+rest = "status.availabilityState"
+tmsh = "status.availability-state"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool#status.enabled"
+
+[record.facts]
+sort = "text"
+unit = "none"
+rest = "status.enabledState"
+tmsh = "status.enabled-state"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool#status.reason"
+
+[record.facts]
+sort = "text"
+unit = "none"
+rest = "status.statusReason"
+tmsh = "status.status-reason"
+
 # Pool members. A row names the pool, the address and the port; the view
 # joins it to the member through the address of the member or of its node.
 
@@ -350,6 +430,39 @@ merge = "sum"
 rest = "serverside.totConns"
 tmsh = "serverside.tot-conns"
 column = "serverside.tot_conns"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool/members#status.availability"
+
+[record.facts]
+sort = "text"
+unit = "none"
+rest = "status.availabilityState"
+tmsh = "status.availability-state"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool/members#status.enabled"
+
+[record.facts]
+sort = "text"
+unit = "none"
+rest = "status.enabledState"
+tmsh = "status.enabled-state"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool/members#status.reason"
+
+[record.facts]
+sort = "text"
+unit = "none"
+rest = "status.statusReason"
+tmsh = "status.status-reason"
 
 # iRule timing. A row is one event and priority of one rule. The event and
 # the priority are keys of the sample, not of the object.

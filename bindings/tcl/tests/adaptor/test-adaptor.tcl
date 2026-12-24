@@ -101,6 +101,7 @@ unset part
 set ::adaptor_test::root [file normalize [file join [file dirname [info script]] .. .. .. ..]]
 ::adaptor_test::a_load_gives_a_typed_view
 ::adaptor_test::a_transaction_commits_and_reverts
+::adaptor_test::a_named_entry_is_added_or_deleted
 ::adaptor_test::edits_converge_pending_and_a_stored_preview
 ::adaptor_test::each_edit_and_each_wait
 ::adaptor_test::a_prepared_transaction_switches_on_commit_or_stops
@@ -112,6 +113,7 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_read [file dirname [file dirname [file dirname [file dirname [file dirname [file normalize [info script]]]]]]]
 ::adaptor_test::a_deleted_interpreter_frees_its_handles
 ::adaptor_test::an_exchange_in_tcl_carries_a_secret
+::adaptor_test::the_inputs_of_an_iapp_give_a_warning
 ::adaptor_test::a_secret_write_example_uses_the_native_transaction $::adaptor_test::root
 ::adaptor_test::a_limit_ends_a_held_wait_and_not_the_run
 ::adaptor_test::an_interp_cancel_ends_a_wait

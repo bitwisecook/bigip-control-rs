@@ -130,6 +130,12 @@ oo::class create ::bigip::Endpoint {
         if {$folder eq {}} {return {}}
         return [$folder partition]
     }
+    # One value for all endpoints that are equal, for the key of a dictionary: the folder, the
+    # address, the route domain and the port number, where an empty item is absent.
+    method id {} {
+        return [list [my optional folder] [my address] [my route_domain] [my port]]
+    }
+    method equals {other} {return [expr {[my id] eq [$other id]}]}
     method optional {field} {
         set value [dict get $values $field]
         return [expr {$value eq "null" ? {} : $value}]

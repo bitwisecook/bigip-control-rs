@@ -8,7 +8,7 @@
 use std::sync::Arc;
 
 use bigip_application::declared::{ApplicationPath, Member};
-use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
+use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem, RetryClass};
 use bigip_driver_rest::{RestDriver, routes::encode_object_name};
 use bigip_secrets::SecretResolver;
 use bigip_transport::{HttpExchange, HttpRequest};
@@ -56,6 +56,27 @@ pub fn application_paths(reply: &Value) -> Result<Vec<String>, serde_json::Error
         .collect())
 }
 
+/// The message for a write that the service could not pass to mcpd. On
+/// 21.1.0.4 the service then answers 500 to each update and delete until it
+/// restarts, and a refusal of a declaration is a 400 or a 422.
+pub(super) const LOST_MCPD: &str = "the Declarative API service lost its connection to mcpd, \
+     and the declared service on the device may need a restart";
+
+/// Names a lost connection to mcpd. The driver calls this before it removes
+/// the native text of an exchange with a secret.
+fn diagnose(problem: &mut Problem) {
+    if problem.native.status == Some(500)
+        && problem.retry_class != Some(RetryClass::Read)
+        && problem
+            .native
+            .text
+            .as_deref()
+            .is_some_and(|text| text.contains("write: broken pipe"))
+    {
+        LOST_MCPD.clone_into(&mut problem.message);
+    }
+}
+
 /// The Declarative API over one REST session.
 #[derive(Debug)]
 pub(super) struct Requests<E> {
@@ -66,7 +87,7 @@ impl<E: HttpExchange> Requests<E> {
     /// The exchange of the REST session.
     pub fn new(exchange: E) -> Self {
         Self {
-            rest: RestDriver::new(exchange),
+            rest: RestDriver::new(exchange).with_classifier(diagnose),
         }
     }
 
@@ -121,7 +142,11 @@ impl<E: HttpExchange> Requests<E> {
     pub fn read(&self, call: &Call, application: &str) -> Result<Option<Value>, Problem> {
         match self.rest.get(call, &application_path(application)) {
             Ok(reply) => Ok(Some(reply)),
-            Err(problem) if problem.class == Class::NotFound => Ok(None),
+            Err(problem)
+                if problem.class == Class::NotFound && !bigip_driver_rest::is_no_kind(&problem) =>
+            {
+                Ok(None)
+            }
             Err(problem) => Err(problem),
         }
     }
@@ -143,8 +168,13 @@ impl<E: HttpExchange> Requests<E> {
         if body.is_null() {
             return self.rest.send(call, &request, steps::DEPLOY.class);
         }
-        self.rest
-            .send_filled(call, request, body, steps::DEPLOY.class)
+        self.rest.send_filled(
+            call,
+            request,
+            body,
+            steps::DEPLOY.class,
+            &crate::codec::exact::declared,
+        )
     }
 
     /// Reads one object that an application made, by its REST collection and

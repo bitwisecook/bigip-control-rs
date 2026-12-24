@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
-use bigip_object::{Kind, ObjectRef, Observation, Presence, Value};
+use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
 
 use crate::{Change, Edit, Operation, Plan, blocker, root};
 
@@ -22,13 +22,50 @@ pub fn order_field(kind: &Kind) -> Option<&'static str> {
     }
 }
 
+/// Whether an edit makes its object when it is absent.
+pub(crate) fn makes(edit: &Edit) -> bool {
+    matches!(
+        edit,
+        Edit::Add { .. } | Edit::Restore { .. } | Edit::Converge { .. } | Edit::Ensure { .. }
+    )
+}
+
 /// The objects that the edits can make.
 pub(crate) fn made(edits: &[Edit]) -> BTreeSet<&ObjectRef> {
     edits
         .iter()
-        .filter(|edit| matches!(edit, Edit::Add { .. } | Edit::Converge { .. }))
+        .filter(|edit| makes(edit))
         .map(Edit::key)
         .collect()
+}
+
+/// The new object that gets the secret of an edit, if the edits make it.
+pub(crate) fn made_owner<'e>(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    made: &BTreeSet<&'e ObjectRef>,
+    edit: &Edit,
+) -> Option<&'e ObjectRef> {
+    let Edit::Secret { key, path, .. } = edit else {
+        return None;
+    };
+    let target = match path.0.as_slice() {
+        [_] => made.get(key),
+        [parts, part, _] => made.iter().find(|one| {
+            one.parent.as_deref() == Some(key)
+                && one.name.as_ref() == Some(part)
+                && one.kind.path().rsplit('/').next() == Some(&**parts)
+        }),
+        _ => None,
+    }?;
+    let owner = baselines
+        .get(*target)
+        .or_else(|| baselines.get(root(target)))?;
+    let exists = if owner.key == **target {
+        owner.presence != Presence::Absent
+    } else {
+        owner.presence != Presence::Absent && owner.parts.values().any(|part| part.key == **target)
+    };
+    (!exists).then_some(*target)
 }
 
 /// The entries of `owner` of one kind with their places, after the
@@ -100,8 +137,25 @@ pub(crate) fn append(
     Ok(())
 }
 
-/// A blocker for each entry that the plan puts in the place of another one.
-/// The device does not say which of the two comes first.
+/// The operations with the new entries of an ordered list from the first place to
+/// the last. Each new entry moves the ones after it, so another order gives other
+/// places.
+#[must_use]
+pub fn by_place<'o>(operations: &[&'o Operation]) -> Vec<&'o Operation> {
+    let place = |op: &Operation| match (&op.change, order_field(&op.target.kind)) {
+        (Change::Create(fields), Some(field)) => match fields.get(field) {
+            Some(Value::Integer(place)) => *place,
+            _ => i64::MAX,
+        },
+        _ => i64::MIN,
+    };
+    let mut all = operations.to_vec();
+    all.sort_by_key(|op| place(op));
+    all
+}
+
+/// A blocker for each entry that the plan puts in the place of another one, if
+/// the device does not say which of the two comes first.
 pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &mut Plan) {
     let mut checked = BTreeSet::new();
     let mut blockers = Vec::new();
@@ -128,11 +182,17 @@ pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &
                         || op.field.as_deref() == Some(field))
             })
         };
+        // A new entry gets a taken place, and the others move up (LAB-96).
+        let new = |key: &ObjectRef| {
+            let mut own = plan.operations.iter().filter(|op| op.target == *key);
+            own.any(|op| matches!(op.change, Change::Create(_)))
+        };
         let mut taken: BTreeMap<i64, &ObjectRef> = BTreeMap::new();
         for (key, place) in &entries {
             let Some(place) = place else { continue };
             if let Some(other) = taken.insert(*place, key)
-                && (moved(key) || moved(other))
+                && (moved(key) && moved(other)
+                    || (moved(key) || moved(other)) && !(new(key) || new(other)))
             {
                 blockers.push(blocker(
                     Class::Conflict,
@@ -146,6 +206,45 @@ pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &
     plan.blockers.extend(blockers);
 }
 
+/// The entries of each listed collection that no edit names.
+pub(crate) fn preserved(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    edits: &[Edit],
+) -> Vec<ObjectRef> {
+    let edited: BTreeSet<&ObjectRef> = edits.iter().map(Edit::key).collect();
+    let tables: BTreeSet<(&ObjectRef, &Kind)> = edits
+        .iter()
+        .filter(|edit| matches!(edit, Edit::Converge { .. }))
+        .filter_map(|edit| Some((edit.key().parent.as_deref()?, &edit.key().kind)))
+        .collect();
+    tables
+        .into_iter()
+        .filter_map(|(owner, kind)| Some((baselines.get(owner)?, kind)))
+        .flat_map(|(owner, kind)| {
+            owner
+                .parts
+                .values()
+                .filter(move |part| part.key.kind == *kind)
+        })
+        .filter(|part| !edited.contains(&part.key) && !is_made(part))
+        .map(|part| part.key.clone())
+        .collect()
+}
+
+/// The field that has the entries of this kind only as tmsh text, when the read
+/// gave none of them as a part. Then a missing part does not prove an absent entry.
+pub(crate) fn hidden<'k>(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    key: &'k ObjectRef,
+) -> Option<&'k str> {
+    let owner = baselines.get(key.parent.as_deref()?)?;
+    let field = key.kind.as_str().rsplit([' ', '/']).next()?;
+    let text = matches!(owner.field(field), FieldState::Opaque(text)
+        if text.trim_start().starts_with('{') && text.contains(|c: char| c.is_alphanumeric()));
+    let shown = owner.parts.values().any(|part| part.key.kind == key.kind);
+    (text && !shown).then_some(field)
+}
+
 /// The blocker for an entry of an object that is absent and that no edit
 /// makes.
 pub(crate) fn no_owner(key: &ObjectRef) -> Problem {
@@ -155,6 +254,118 @@ pub(crate) fn no_owner(key: &ObjectRef) -> Problem {
         "bigip.preview.absent",
         format!("{owner} is not present, so {key} has no place"),
         owner,
+    )
+}
+
+/// Whether a field is the native REST name of a subcollection. Its entries come
+/// back with their own creates, and an empty one gives only its marker.
+pub(crate) fn is_subcollection(
+    collections: &BTreeSet<String>,
+    name: &str,
+    state: &FieldState,
+) -> bool {
+    let Some(word) = name.strip_suffix("Reference") else {
+        return false;
+    };
+    let word: String = word
+        .chars()
+        .flat_map(|c| {
+            let dash = c.is_ascii_uppercase().then_some('-');
+            dash.into_iter().chain([c.to_ascii_lowercase()])
+        })
+        .collect();
+    collections.contains(&word) || matches!(state, FieldState::Opaque(text) if **text == *"true")
+}
+
+/// A blocker for each new DNS server that the device cannot take.
+pub(crate) fn check_servers(plan: &mut Plan) {
+    let mut blockers = Vec::new();
+    for op in &plan.operations {
+        let key = &op.target;
+        if key.kind.path() != "gtm/server" || !matches!(op.change, Change::Create(_)) {
+            continue;
+        }
+        let mut refuse = |code: &str, text: String| {
+            blockers.push(blocker(Class::Invalid, code, text, key));
+        };
+        if !key
+            .name
+            .as_deref()
+            .unwrap_or_default()
+            .starts_with("/Common/")
+        {
+            refuse(
+                "bigip.preview.path",
+                format!("{key} is not in /Common, and BIG-IP keeps a DNS server only there"),
+            );
+        }
+        let has_address = plan.operations.iter().any(|part| {
+            part.target.parent.as_deref() == Some(key)
+                && part.target.kind.path() == "gtm/server/devices"
+                && matches!(&part.change, Change::Create(fields) if fields.contains_key("addresses"))
+        });
+        if !has_address {
+            refuse(
+                "bigip.preview.path",
+                format!("{key} is new, so it needs an entry in devices with its addresses"),
+            );
+        }
+    }
+    plan.blockers.extend(blockers);
+}
+
+/// Whether a field says what the device reports, and a create cannot set it: an
+/// owner marker with no owner (LAB-86), the session of a member that is enabled
+/// and has a monitor, another form of the translation of a virtual server, or a
+/// property that is read only in tmsh (WB-085). A create gives each again.
+#[must_use]
+pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
+    let text = match state {
+        FieldState::Opaque(text)
+        | FieldState::Known {
+            value: Value::Text(text),
+            ..
+        } => &**text,
+        _ => return false,
+    };
+    match name {
+        crate::iapps::OWNER => text == "none",
+        // The name of the object has it.
+        "partition" | "tm-partition" => true,
+        "creation-time"
+        | "creationTime"
+        | "last-modified-time"
+        | "lastModifiedTime"
+        | "syn-cookie-status"
+        | "synCookieStatus"
+        | "traffic-acceleration-status"
+        | "vs-index"
+        | "vsIndex" => kind.path() == "ltm/virtual",
+        "inherit-ca-certkeychain" | "inherit-certkeychain" => {
+            kind.path() == "ltm/profile/client-ssl"
+        }
+        "app-project" | "appProject" => kind.path() == "ltm/rule",
+        "session" => kind.path() == "ltm/pool/members" && text == "monitor-enabled",
+        // The field `snat` has the whole translation.
+        "snatpool" | "source-address-translation" | "sourceAddressTranslation" => {
+            kind.path() == "ltm/virtual"
+        }
+        _ => false,
+    }
+}
+
+/// Whether BIG-IP made the node or the pool member from the answer of DNS for a
+/// domain name. It belongs to the device, and no write can change, delete or
+/// create it.
+#[must_use]
+pub fn is_made(object: &Observation) -> bool {
+    matches!(
+        object.key.kind.path().as_str(),
+        "ltm/node" | "ltm/pool/members"
+    ) && matches!(
+        object.fields.get("ephemeral"),
+        Some(FieldState::Opaque(text) | FieldState::Known { value: Value::Text(text), .. })
+            if &**text == "true"
     )
 }
 
@@ -173,10 +384,146 @@ pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
         "connectionlimit" => text == "0",
         "dynamicratio" => text == "1",
         "ephemeral" => text == "false",
-        "fqdn" | "logging" | "ratelimit" => text == "disabled",
+        "logging" | "ratelimit" => text == "disabled",
+        "metadata" | "profiles" => text == "none",
+        "fqdn" => no_domain_name(text),
         "inheritprofile" => text == "enabled",
         // A status that the monitor gives, and not a setting.
-        "state" => matches!(text, "up" | "down" | "unchecked" | "checking"),
+        "state" => {
+            matches!(text, "up" | "down" | "unchecked" | "checking") || text.starts_with("fqdn-")
+        }
         _ => false,
+    }
+}
+
+/// Whether the `fqdn` of a member says that a domain name does not make the
+/// member. tmsh gives a block, and REST gives one value or an object.
+fn no_domain_name(text: &str) -> bool {
+    let words: Vec<_> = text
+        .split(|c: char| c.is_whitespace() || "{}\",:".contains(c))
+        .filter(|word| !word.is_empty())
+        .collect();
+    words == ["disabled"]
+        || words.contains(&"autopopulate")
+            && words.chunks(2).all(|pair| {
+                matches!(
+                    pair,
+                    ["autopopulate", "disabled"]
+                        | ["name", "none"]
+                        | ["address-family" | "addressFamily", _]
+                )
+            })
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_object::Provenance;
+
+    use super::*;
+    use crate::plan;
+
+    #[test]
+    fn a_member_with_an_address_has_an_fqdn_that_a_create_gives_again() {
+        let member = Kind::new("ltm/pool/members");
+        for text in [
+            "disabled",
+            "{ autopopulate disabled }",
+            "{\n address-family ipv4\n autopopulate disabled\n name none\n}",
+            r#"{"autopopulate":"disabled"}"#,
+        ] {
+            assert!(implied(&member, "fqdn", text), "{text}");
+        }
+        for text in [
+            "",
+            "{ autopopulate enabled }",
+            "{ autopopulate disabled name web.example.net }",
+            "{ name none }",
+            "{ autopopulate disabled interval 60 }",
+        ] {
+            assert!(!implied(&member, "fqdn", text), "{text}");
+        }
+    }
+
+    fn server(entries: &[(&str, &str)]) -> BTreeMap<ObjectRef, Observation> {
+        let provenance = Provenance {
+            source: "fixture".into(),
+            revision: Some(1),
+            complete: true,
+        };
+        let key = ObjectRef::new("gtm/server", "/P/edge");
+        let mut owner = Observation::present("dns", key.clone(), provenance.clone());
+        for (name, destination) in entries {
+            let mut part = Observation::present("dns", entry(name), provenance.clone());
+            let value = FieldState::explicit(*destination);
+            part.fields.insert("destination".into(), value);
+            owner.parts.insert((*name).into(), part);
+        }
+        BTreeMap::from([(key, owner)])
+    }
+
+    fn entry(name: &str) -> ObjectRef {
+        ObjectRef::new("gtm/server", "/P/edge").part("gtm/server/virtual-servers", name)
+    }
+
+    fn ensure(name: &str, destination: &str) -> Edit {
+        Edit::Ensure {
+            key: entry(name),
+            fields: BTreeMap::from([("destination".into(), destination.into())]),
+        }
+    }
+
+    #[test]
+    fn an_ensured_entry_is_made_one_time_and_never_changed() {
+        let baselines = server(&[("/P/a", "192.0.2.1:80")]);
+        let made = plan(&baselines, &[ensure("/P/b", "192.0.2.2:80")]);
+        assert_eq!(made.blockers, []);
+        assert_eq!(made.operations.len(), 1);
+        assert_eq!(made.operations[0].inverse, Change::Delete);
+
+        let same = plan(&baselines, &[ensure("/P/a", "192.0.2.1:80")]);
+        assert_eq!((same.blockers.len(), same.operations.len()), (0, 0));
+
+        let other = plan(&baselines, &[ensure("/P/a", "192.0.2.9:80")]);
+        assert_eq!(other.operations, []);
+        assert_eq!(other.blockers[0].code, "bigip.preview.exists");
+        assert!(other.blockers[0].message.contains("destination"));
+    }
+
+    #[test]
+    fn an_ensured_entry_needs_its_object() {
+        let mut baselines = server(&[]);
+        for owner in baselines.values_mut() {
+            owner.presence = Presence::Absent;
+        }
+        let plan = plan(&baselines, &[ensure("/P/a", "192.0.2.1:80")]);
+        assert_eq!(plan.operations, []);
+        assert_eq!(plan.blockers[0].code, "bigip.preview.absent");
+    }
+
+    #[test]
+    fn entries_that_a_read_gives_only_as_text_are_not_known() {
+        let provenance = Provenance {
+            source: "tmsh".into(),
+            revision: None,
+            complete: true,
+        };
+        let key = ObjectRef::new("ltm/policy", "/P/routing");
+        let rule = key.clone().part("ltm/policy/rules", "waf");
+        let edit = Edit::RequireLink {
+            key: rule,
+            field: "policy".into(),
+            name: "/P/protection".into(),
+        };
+        let mut policy = Observation::present("east", key.clone(), provenance);
+        let mut code = |text: &str| {
+            let text = FieldState::Opaque(text.into());
+            policy.fields.insert("rules".into(), text);
+            let baselines = BTreeMap::from([(key.clone(), policy.clone())]);
+            plan(&baselines, std::slice::from_ref(&edit)).blockers[0]
+                .code
+                .clone()
+        };
+        assert_eq!(code("{ waf { ordinal 1 } }"), "bigip.preview.opaque");
+        assert_eq!(code("{ }"), "bigip.preview.absent");
     }
 }

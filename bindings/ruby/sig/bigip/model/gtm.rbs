@@ -66,7 +66,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
@@ -394,7 +394,7 @@ module BigIP
         # mask. Default: <tt>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</tt>.
         def mask: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # pool.
@@ -2166,7 +2166,7 @@ module BigIP
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
 
-        # fallback-ip. Default: <tt>0.0.0.0</tt>.
+        # fallback-ip. Default: <tt>any</tt>.
         def fallback_ip: () -> String?
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
@@ -2202,7 +2202,7 @@ module BigIP
         # monitor.
         def monitor: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
@@ -2278,7 +2278,7 @@ module BigIP
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
 
-        # fallback-ip. Default: <tt>0.0.0.0</tt>.
+        # fallback-ip. Default: <tt>any</tt>.
         def fallback_ip: () -> String?
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
@@ -2314,7 +2314,7 @@ module BigIP
         # monitor.
         def monitor: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
@@ -2399,7 +2399,7 @@ module BigIP
         # manual-resume. Default: <tt>disabled</tt>.
         def manual_resume: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
@@ -2503,7 +2503,7 @@ module BigIP
         # max-answers-returned. Default: <tt>1</tt>.
         def max_answers_returned: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
@@ -2591,7 +2591,7 @@ module BigIP
         # max-answers-returned. Default: <tt>1</tt>.
         def max_answers_returned: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
@@ -2679,7 +2679,7 @@ module BigIP
         # max-answers-returned. Default: <tt>1</tt>.
         def max_answers_returned: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # qos-hit-ratio. Default: <tt>5</tt>.
@@ -3087,7 +3087,7 @@ module BigIP
         # minimal-response. Default: <tt>enabled</tt>.
         def minimal_response: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
@@ -3152,7 +3152,7 @@ module BigIP
         # minimal-response. Default: <tt>enabled</tt>.
         def minimal_response: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
@@ -3217,7 +3217,7 @@ module BigIP
         # minimal-response. Default: <tt>enabled</tt>.
         def minimal_response: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
@@ -3290,7 +3290,7 @@ module BigIP
         # minimal-response. Default: <tt>enabled</tt>.
         def minimal_response: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
@@ -3355,7 +3355,7 @@ module BigIP
         # minimal-response. Default: <tt>enabled</tt>.
         def minimal_response: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.
@@ -3420,7 +3420,7 @@ module BigIP
         # minimal-response. Default: <tt>enabled</tt>.
         def minimal_response: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # persist-cidr-ipv4. Default: <tt>32</tt>.

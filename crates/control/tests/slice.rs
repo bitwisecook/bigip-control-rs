@@ -728,6 +728,25 @@ impl bigip_control::ObservationSource for Inventory {
                 let names = found.map(|p| &p.members).into_iter().flatten();
                 let names = names.map(|(name, _)| Value::Text(name.as_str().into()));
                 pool.fields.extend([
+                    ("allow-nat".into(), text("yes")),
+                    ("allow-snat".into(), text("yes")),
+                    ("autoscale-group-id".into(), FieldState::Unset),
+                    ("gateway-failsafe-device".into(), FieldState::Unset),
+                    ("ignore-persisted-weight".into(), text("disabled")),
+                    ("ip-tos-to-client".into(), text("pass-through")),
+                    ("ip-tos-to-server".into(), text("pass-through")),
+                    ("link-qos-to-client".into(), text("pass-through")),
+                    ("link-qos-to-server".into(), text("pass-through")),
+                    ("min-active-members".into(), FieldState::explicit(0)),
+                    ("min-up-members".into(), FieldState::explicit(0)),
+                    ("min-up-members-action".into(), text("failover")),
+                    ("min-up-members-checking".into(), text("disabled")),
+                    ("queue-depth-limit".into(), FieldState::explicit(0)),
+                    ("queue-on-connection-limit".into(), text("disabled")),
+                    ("queue-time-limit".into(), FieldState::explicit(0)),
+                    ("reselect-tries".into(), FieldState::explicit(0)),
+                    ("service-down-action".into(), text("none")),
+                    ("slow-ramp-time".into(), FieldState::explicit(10)),
                     ("description".into(), FieldState::Unset),
                     ("load-balancing-mode".into(), text("round-robin")),
                     (
@@ -745,8 +764,12 @@ impl bigip_control::ObservationSource for Inventory {
                     let (node, _) = name.rsplit_once(':').unwrap_or_default();
                     let address = node.rsplit('/').next().unwrap_or_default();
                     part.fields.extend([
+                        ("connection-limit".into(), FieldState::explicit(0)),
+                        ("rate-limit".into(), text("disabled")),
                         ("address".into(), FieldState::Opaque(address.into())),
                         ("description".into(), FieldState::Unset),
+                        ("fqdn".into(), text("none")),
+                        ("fqdn-autopopulate".into(), text("disabled")),
                         ("monitor".into(), text("default")),
                         ("node".into(), text(node)),
                         ("priority-group".into(), FieldState::explicit(0)),
@@ -1273,6 +1296,66 @@ fn a_secret_goes_from_its_token_to_the_device_and_the_journal_records_it() -> Re
 }
 
 #[test]
+fn the_journal_records_the_secret_of_an_entry() -> Result<(), Error> {
+    use bigip_adaptor::port::Unit;
+    use bigip_control::journal::Store as _;
+    use bigip_planner::{Change, Operation};
+    const PROFILE: &str = "ltm/profile/client-ssl";
+    let device = fixture().verified();
+    let fields = serde_json::json!({"certKeyChain": [
+        {"name": "web", "cert": "/P/web.crt", "key": "/P/web.key"}]});
+    device
+        .state()
+        .gtm
+        .entry(PROFILE.into())
+        .or_default()
+        .insert(
+            "/P/tls".into(),
+            bigip_transport_fixture::gtm::object(PROFILE, "/P/tls", 100, &fields),
+        );
+    let store = Arc::new(bigip_control::journal::MemoryStore::default());
+    let adaptor = blocking::Adaptor::open(
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
+        Providers::store(store.clone()).secrets(resolver()),
+    )?;
+    let profile = bigip_control::ObjectRef::new(PROFILE, "/P/tls");
+    let path = ["cert-key-chain", "web", "passphrase"];
+    let call = Call::new();
+    let mut tx = adaptor.device("east-a")?.transaction(None);
+    tx.set(&profile, &["description"], "one".into());
+    assert!(tx.commit(&call)?.is_committed());
+
+    let evidence = |name: &str| -> Result<String, Error> {
+        let mut tx = adaptor.device("east-a")?.transaction(None);
+        tx.secret(&profile, &path, token(name));
+        tx.load(&call)?;
+        Ok(tx.preview().to_json().to_string())
+    };
+    assert!(evidence("probe-v1")?.contains("\"evidence\":\"unknown\""));
+
+    // No public record permits this secret, so the test adds it to the run.
+    let mut run = store.all()?.remove(0);
+    let attempt = &mut run.attempts[0];
+    let mut unit = Unit::from_json(&attempt.unit)?;
+    unit.operations.push(Operation {
+        target: profile
+            .clone()
+            .part("ltm/profile/client-ssl/cert-key-chain", "web"),
+        field: Some("passphrase".into()),
+        change: Change::Secret(token("probe-v1")),
+        inverse: Change::Irreversible,
+    });
+    attempt.unit = unit.to_json();
+    store.put(&run)?;
+    assert!(evidence("probe-v1")?.contains("\"evidence\":\"recorded\""));
+    assert!(evidence("probe-v2")?.contains("\"evidence\":\"unknown\""));
+    Ok(())
+}
+
+#[test]
 fn a_secret_is_not_sent_without_a_verified_transport_or_a_resolver() -> Result<(), Error> {
     let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
     let call = Call::new();
@@ -1319,6 +1402,68 @@ fn a_secret_is_not_sent_without_a_verified_transport_or_a_resolver() -> Result<(
                 state.log
             );
         }
+    }
+    Ok(())
+}
+
+/// The answer of 21.1.0.4 build 0.0.3 to a value that no codec checks: the
+/// monitored service gets one more backslash before each of them.
+#[test]
+fn the_device_adds_a_backslash_to_a_quote_and_a_backslash_of_a_password() {
+    let sent = r#"a"b\c"#;
+    let kept = r#"a\"b\\c"#;
+    let call = Call::new();
+
+    let device = monitor_device();
+    let driver = bigip_driver_rest::RestDriver::new(device.clone()).with_secrets(Arc::new(
+        move |_: &bigip_control::secret::SecretLookup| Ok(Some(sent.to_owned().into())),
+    ));
+    let transaction = driver.begin(&call).unwrap();
+    let path = "/mgmt/tm/ltm/monitor/http/~P~probe";
+    let body = serde_json::json!({"password": {"secret": "probe-v1"}});
+    driver
+        .queue(&call, transaction, "PATCH", path, &body)
+        .unwrap();
+    driver.commit(&call, transaction).unwrap();
+    assert_eq!(password(&device).as_deref(), Some(kept));
+
+    let device = monitor_device();
+    let driver = bigip_driver_tmsh::TmshDriver::new(device.clone());
+    let value = bigip_conf_tree::tmsh::quote(sent);
+    let line = format!("modify ltm monitor http {PROBE} {{ password {value} }}");
+    driver.secret_transaction(&call, "/P", &[line]).unwrap();
+    assert_eq!(password(&device).as_deref(), Some(kept));
+}
+
+#[test]
+fn a_secret_that_the_device_would_change_is_not_sent() -> Result<(), Error> {
+    let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
+    for value in [r#"dummy"one"#, r"dummy\one"] {
+        let device = monitor_device();
+        let adaptor = blocking::Adaptor::open(
+            [(
+                "east-a",
+                RestDriver::new(Connection::exchange(device.clone())),
+            )],
+            Providers::in_memory().secrets(Arc::new(
+                move |_: &bigip_control::secret::SecretLookup| Ok(Some(value.to_owned().into())),
+            )),
+        )?;
+        let mut tx = adaptor.device("east-a")?.transaction(None);
+        tx.secret(&probe, &["password"], token("probe-v1"));
+        tx.accept_irreversible();
+        let error = tx.commit(&Call::new()).expect_err("a refusal");
+        let problem = error.problem();
+        assert_eq!(problem.code, "bigip.secret.invalid-value");
+        assert_eq!(problem.class, Class::Invalid);
+        assert_eq!(problem.delivery, bigip_control::Delivery::NotSent);
+        assert!(problem.message.contains("double quote or a backslash"));
+        let shown = format!("{error} {error:?}");
+        assert!(!shown.contains(value) && !shown.contains(&value.escape_debug().to_string()));
+        assert_eq!(password(&device), None);
+        let state = device.state();
+        assert_eq!(state.commits, 0);
+        assert!(!format!("{:?}", state.log).contains("dummy"));
     }
     Ok(())
 }

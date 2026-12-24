@@ -76,6 +76,13 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
   or `exchange`. It holds no password: at each login, a driver asks the
   `credentials` function of the `Providers`, so a rotation needs no new connection.
   `withAccount(account)` gives a copy for another account.
+- **Certificates.** The certificate of a device must come from a public certificate
+  authority. Give `Connection.https` a `CaCertificates.ofFile` or `CaCertificates.ofPem`
+  with your own authorities, such as that of your company. Then only those are trusted.
+  The first call fails with the code `bigip.transport.certificate` if the certificate is
+  not from them, or does not have the name or the address that you connect to in its
+  subject alternative name. The certificate that a new BIG-IP makes for itself normally
+  does not have it, so give the device its own certificate first.
 - **Drivers.** `RestDriver` and `TmshDriver` read and write. `ArchiveDriver` reads a
   UCS, SCF or QKView. Its `withFormat(ArchiveFormat)` refuses another format, and
   `withPassphrase(SecretToken)` names the passphrase of an encrypted UCS, which the resolver of
@@ -122,6 +129,8 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
   switches to it, and `in-place` runs the store and the apply before the switch.
   `preview().inPlace()` lists each owner that changes in place. Another mode throws
   `InvalidException`, and another kind is the blocker `bigip.activation.kind`.
+- **Warnings.** `preview().warnings()` lists what the plan cannot check and the
+  program should. A warning blocks nothing.
 - **Blocking calls.** The native call runs on a platform thread of the binding, with
   a `bigip_call` of the C ABI. Your thread waits with `get`, so a virtual thread
   parks. An interrupt cancels the call, keeps the interrupt flag and throws
@@ -183,6 +192,8 @@ try (var tx = device.transaction()) {
 }
 ```
 
+- **Keys.** `key.part("ltm/pool/members", "/Common/web1:80")` gives the key of a
+  part, for `tx.add` and `tx.delete`, and `parent()` the key of its object.
 - **Read.** A getter gives an empty `Optional` when the field is not set or is
   null. A field that the load did not read throws `NotLoadedException`, with the
   code `bigip.view.not-loaded`, so an absent value never looks empty. Parts, such

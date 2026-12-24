@@ -2,25 +2,28 @@
 
 use std::{env, error::Error};
 
-use bigip_adaptor::{codec::rest::ManagedReads, projection::Projected};
-use bigip_conf_tree::value::ObjectPath;
-use bigip_control::{Call, ObjectId};
-use serde_json::json;
+use bigip_object::{ObjectRef, Value};
 
-mod support;
+#[path = "support/https.rs"]
+mod https;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let path = env::args()
         .nth(1)
         .ok_or("supply the qualified TCP monitor path")?;
-    let path = ObjectPath::parse_qualified(&path)?;
-    let call = Call::new();
-    let reader = ManagedReads::connect(&call, support::rest_from_env()?)?;
-    let id = ObjectId::new("site", "ltm/monitor/tcp", &path.to_string());
-    let fields = json!({"interval": null, "timeout": null});
-    let Projected::Present { value, revision } = reader.observe(&call, None, &id, &fields)? else {
-        return Err("monitor timing could not be established".into());
+    let key = ObjectRef::new("ltm/monitor/tcp", &path);
+    let view = https::load(&key)?;
+    let monitor = view.get(&key).ok_or("the monitor was not read")?;
+    let seconds = |field| match monitor.value(field) {
+        Some(Value::Integer(seconds)) => Ok(*seconds),
+        _ => Err(format!("{path} has no {field}")),
     };
-    println!("{} {} {revision}", value["interval"], value["timeout"]);
+    let revision = view.observation(&key).and_then(|m| m.provenance.revision);
+    let revision = revision.ok_or("the monitor has no generation")?;
+    println!(
+        "{} {} {revision}",
+        seconds("interval")?,
+        seconds("timeout")?
+    );
     Ok(())
 }

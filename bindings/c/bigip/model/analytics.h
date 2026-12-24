@@ -1121,7 +1121,7 @@ static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_next_ti
     bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_tm_partition(
     bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -1321,7 +1321,7 @@ bigip_analytics_application_security_anomalies_scheduled_report_get_next_time(
     bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_application_security_anomalies_scheduled_report_get_tm_partition(
     bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
@@ -1593,7 +1593,7 @@ static inline bigip_got bigip_analytics_application_security_network_scheduled_r
     bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_application_security_network_scheduled_report_get_tm_partition(
     bigip_analytics_application_security_network_scheduled_report object, const char **value) {
@@ -1767,7 +1767,7 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
     bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_tm_partition(
     bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -1948,7 +1948,7 @@ static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_next_tim
     bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_tm_partition(
     bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -2125,7 +2125,7 @@ static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_next_time(
     bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_tm_partition(
     bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -2474,7 +2474,7 @@ static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_next_tim
     bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_tm_partition(
     bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -2787,7 +2787,7 @@ bigip_analytics_cpu_scheduled_report_get_next_time(bigip_analytics_cpu_scheduled
                                                    const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_cpu_scheduled_report_get_tm_partition(bigip_analytics_cpu_scheduled_report object,
                                                       const char **value) {
@@ -2997,7 +2997,7 @@ static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_next_time
     bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_tm_partition(
     bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -3567,7 +3567,7 @@ bigip_analytics_dns_scheduled_report_get_next_time(bigip_analytics_dns_scheduled
                                                    const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_dns_scheduled_report_get_tm_partition(bigip_analytics_dns_scheduled_report object,
                                                       const char **value) {
@@ -3743,7 +3743,7 @@ static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_next_time(
     bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_tm_partition(
     bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -4207,7 +4207,7 @@ bigip_analytics_global_settings_get_tm_name(bigip_analytics_global_settings obje
                                             const char **value) {
     return bigip_model_text(object.observation, "tm-name", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_global_settings_get_tm_partition(bigip_analytics_global_settings object,
                                                  const char **value) {
@@ -4574,7 +4574,7 @@ bigip_analytics_http_scheduled_report_get_next_time(bigip_analytics_http_schedul
                                                     const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_http_scheduled_report_get_tm_partition(bigip_analytics_http_scheduled_report object,
                                                        const char **value) {
@@ -4754,7 +4754,7 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_nex
     bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_tm_partition(
     bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -4932,7 +4932,7 @@ static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_next_time(
     bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_tm_partition(
     bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5110,7 +5110,7 @@ static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_next_time(
     bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_tm_partition(
     bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5297,7 +5297,7 @@ static inline bigip_got bigip_analytics_memory_scheduled_report_get_next_time(
     bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_tm_partition(
     bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5474,7 +5474,7 @@ static inline bigip_got bigip_analytics_network_scheduled_report_get_next_time(
     bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_tm_partition(
     bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5691,7 +5691,7 @@ bigip_analytics_pem_scheduled_report_get_next_time(bigip_analytics_pem_scheduled
                                                    const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_pem_scheduled_report_get_tm_partition(bigip_analytics_pem_scheduled_report object,
                                                       const char **value) {
@@ -5872,7 +5872,7 @@ static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_next_t
     bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_tm_partition(
     bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5975,7 +5975,7 @@ bigip_analytics_predefined_report_get_order_by(bigip_analytics_predefined_report
                                                const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_predefined_report_get_tm_partition(bigip_analytics_predefined_report object,
                                                    const char **value) {
@@ -6162,7 +6162,7 @@ static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_next_time(
     bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_tm_partition(
     bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -6348,7 +6348,7 @@ static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_
     bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_tm_partition(
     bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -6524,7 +6524,7 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_n
     bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_tm_partition(
     bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -6784,7 +6784,7 @@ static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_next_time(
     bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_tm_partition(
     bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -6959,7 +6959,7 @@ bigip_analytics_sip_scheduled_report_get_next_time(bigip_analytics_sip_scheduled
                                                    const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_sip_scheduled_report_get_tm_partition(bigip_analytics_sip_scheduled_report object,
                                                       const char **value) {
@@ -7172,7 +7172,7 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_ne
     bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_tm_partition(
     bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -7353,7 +7353,7 @@ static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_next_ti
     bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_tm_partition(
     bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -7528,7 +7528,7 @@ bigip_analytics_swg_scheduled_report_get_next_time(bigip_analytics_swg_scheduled
                                                    const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_swg_scheduled_report_get_tm_partition(bigip_analytics_swg_scheduled_report object,
                                                       const char **value) {
@@ -7803,7 +7803,7 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_next_
     bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_tm_partition(
     bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -7978,7 +7978,7 @@ bigip_analytics_tcp_scheduled_report_get_next_time(bigip_analytics_tcp_scheduled
                                                    const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_tcp_scheduled_report_get_tm_partition(bigip_analytics_tcp_scheduled_report object,
                                                       const char **value) {
@@ -8247,7 +8247,7 @@ static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_
     bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_tm_partition(
     bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -8423,7 +8423,7 @@ bigip_analytics_udp_scheduled_report_get_next_time(bigip_analytics_udp_scheduled
                                                    const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_udp_scheduled_report_get_tm_partition(bigip_analytics_udp_scheduled_report object,
                                                       const char **value) {
@@ -8612,7 +8612,7 @@ bigip_analytics_vcmp_scheduled_report_get_next_time(bigip_analytics_vcmp_schedul
                                                     const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_analytics_vcmp_scheduled_report_get_tm_partition(bigip_analytics_vcmp_scheduled_report object,
                                                        const char **value) {
@@ -8791,7 +8791,7 @@ static inline bigip_got bigip_analytics_virtual_scheduled_report_get_next_time(
     bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_tm_partition(
     bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);

@@ -370,7 +370,7 @@ class AppiqConfig : public ::bigip::model::Object {
     explicit AppiqConfig(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AppiqConfig") {}
     /** host-ip. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> host_ip() const { return text_("host-ip"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -396,7 +396,7 @@ class ApplicationAplScript : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** ignore-verification. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> ignore_verification() const { return text_("ignore-verification"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** public-cert. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> public_cert() const { return text_("public-cert"); }
@@ -462,7 +462,7 @@ class ApplicationService : public ::bigip::model::Object {
     ::std::optional<::std::string> inherited_devicegroup() const { return text_("inherited-devicegroup"); }
     /** inherited-traffic-group. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> inherited_traffic_group() const { return text_("inherited-traffic-group"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** strict-updates. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> strict_updates() const { return text_("strict-updates"); }
@@ -496,7 +496,7 @@ class ApplicationTemplate : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** ignore-verification. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> ignore_verification() const { return text_("ignore-verification"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** prerequisite-errors. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> prerequisite_errors() const { return text_("prerequisite-errors"); }
@@ -824,7 +824,7 @@ class CryptoCaBundleManager : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** managed-bundle. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> managed_bundle() const { return text_("managed-bundle"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** proxy-port. Default: `3128`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> proxy_port() const { return integer_("proxy-port"); }
@@ -975,7 +975,7 @@ class CryptoCertValidatorOcsp : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dns-resolver. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> dns_resolver() const { return text_("dns-resolver"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** proxy-server-pool. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> proxy_server_pool() const { return text_("proxy-server-pool"); }
@@ -1067,7 +1067,7 @@ class CryptoClient : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> heartbeat() const { return integer_("heartbeat"); }
     /** max-retries. Default: `65535`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> max_retries() const { return text_("max-retries"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** port. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
@@ -1388,7 +1388,7 @@ class CryptoServer : public ::bigip::model::Object {
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
     /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** port. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
@@ -1942,7 +1942,7 @@ class EcmCloudProvider : public ::bigip::model::Object {
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -1983,7 +1983,7 @@ class EcmConfig : public ::bigip::model::Object {
     ::std::optional<::std::string> last_command() const { return text_("last-command"); }
     /** max-num-nodes. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> max_num_nodes() const { return integer_("max-num-nodes"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** password. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> password() const { return text_("password"); }
@@ -2115,7 +2115,7 @@ class FileApacheSslCert : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -2185,7 +2185,7 @@ class FileBrowserCapabilitiesDb : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -2229,7 +2229,7 @@ class FileDashboardViewset : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -2273,7 +2273,7 @@ class FileDataGroup : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -2321,7 +2321,7 @@ class FileDeviceCapabilitiesDb : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -2365,7 +2365,7 @@ class FileExternalMonitor : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -2408,7 +2408,7 @@ class FileIfile : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -2452,7 +2452,7 @@ class FileLwtunneltbl : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -2541,7 +2541,7 @@ class FileSslCert : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -2763,7 +2763,7 @@ class FileSslCrl : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -2818,7 +2818,7 @@ class FileSslCsr : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -2873,7 +2873,7 @@ class FileSslKey : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** passphrase. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> passphrase() const { return text_("passphrase"); }
@@ -2971,7 +2971,7 @@ class FileSystemSslCert : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -3047,7 +3047,7 @@ class FileSystemSslKey : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** passphrase. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> passphrase() const { return text_("passphrase"); }
@@ -5035,7 +5035,7 @@ class SflowDataSourceHttp : public ::bigip::model::Object {
         : ::bigip::model::Object(observation, kind, "SflowDataSourceHttp") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -5055,7 +5055,7 @@ class SflowDataSourceInterface : public ::bigip::model::Object {
         : ::bigip::model::Object(observation, kind, "SflowDataSourceInterface") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -5091,7 +5091,7 @@ class SflowDataSourceVlan : public ::bigip::model::Object {
         : ::bigip::model::Object(observation, kind, "SflowDataSourceVlan") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -5201,7 +5201,7 @@ class SflowReceiver : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** max-datagram-size. Default: `1400`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> max_datagram_size() const { return integer_("max-datagram-size"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** port. Default: `6343`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
@@ -5234,7 +5234,7 @@ class SmtpServer : public ::bigip::model::Object {
     ::std::optional<::std::string> from_address() const { return text_("from-address"); }
     /** local-host-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> local_host_name() const { return text_("local-host-name"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** password. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> password() const { return text_("password"); }
@@ -6017,7 +6017,7 @@ class UrlDbDownloadResult : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> db_version() const { return integer_("db-version"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** ret-code. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> ret_code() const { return integer_("ret-code"); }
@@ -6045,7 +6045,7 @@ class UrlDbDownloadSchedule : public ::bigip::model::Object {
     ::std::optional<::std::string> download_now() const { return text_("download-now"); }
     /** end-time. Default: `10800`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** start-time. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
@@ -6093,7 +6093,7 @@ class UrlDbUrlCategory : public ::bigip::model::Object {
     ::std::optional<::std::string> is_security_category() const { return text_("is-security-category"); }
     /** parent-cat-number. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> parent_cat_number() const { return integer_("parent-cat-number"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** severity-level. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> severity_level() const { return integer_("severity-level"); }

@@ -108,6 +108,14 @@ proc ::errors_test::run {name record} {
         check {[dict exists $fields cause message]} $name "the cause has no message"
     }
 
+    set outcomes {}
+    if {[dict exists $fields outcomes]} {
+        foreach {item failure} [dict get $fields outcomes] {
+            lappend outcomes "\[[text $item],[field $failure code],[expr {
+                [dict exists $failure retryable] && [dict get $failure retryable] ? "true" : "false"}]\]"
+        }
+    }
+
     set out [list \
         "\"name\":[text $name]" \
         "\"type\":[text $type]" \
@@ -122,7 +130,8 @@ proc ::errors_test::run {name record} {
         "\"source\":[field $fields source]" \
         "\"operation\":[field $fields operation]" \
         "\"attempts\":[field $fields attempts number]" \
-        "\"cause\":$cause"]
+        "\"cause\":$cause" \
+        "\"outcomes\":\[[join $outcomes ,]\]"]
     # An error in doubt and a partial error have no errno: they are never a network failure.
     if {$in_doubt || [dict get $fields kind] eq "partial"} {
         check {![dict exists $fields errno]} $name "an error in doubt or a partial error has an errno"

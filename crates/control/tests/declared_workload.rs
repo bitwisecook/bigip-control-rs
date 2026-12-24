@@ -78,7 +78,11 @@ enum FixtureIdentity {
 struct Failure {
     status: u16,
     applied: bool,
+    message: &'static str,
 }
+
+/// The text of a service that lost its socket to mcpd, on 21.1.0.4.
+const BROKEN_PIPE: &str = "write: broken pipe";
 
 #[derive(Default)]
 struct Appliance {
@@ -109,7 +113,7 @@ impl HttpExchange for Exchange {
             let mut appliance = self.0.lock().unwrap();
             appliance.methods.push(request.method.clone());
         }
-        let body = json!({"code": failure.status, "message": DIAGNOSTIC_SENTINEL});
+        let body = json!({"code": failure.status, "message": failure.message});
         Ok(HttpReply {
             status: failure.status,
             headers: vec![],
@@ -213,6 +217,7 @@ impl Exchange {
                 }
                 Ok(reply(200, json!({})))
             }
+            ("GET", "/mgmt/tm/sys/folder/~P") => Ok(reply(200, json!({"fullPath": "/P"}))),
             other => panic!("unexpected Declarative API request: {other:?}"),
         }
     }
@@ -389,7 +394,7 @@ fn deployment_creates_and_converges_through_the_checked_journal() {
 
 /// Sends one write that the device answers with an error status, and gives
 /// the state of the run after the commit and after a recovery.
-fn failed_write(method: &str, failure: Failure) -> (String, String) {
+fn failed_write(method: &str, failure: Failure, fault: ReadbackFault) -> (String, String) {
     let appliance = Arc::new(Mutex::new(Appliance::default()));
     let rest = RestDriver::new(Connection::exchange(Exchange(Arc::clone(&appliance))));
     let adaptor = Adaptor::open([("edge", rest)], Providers::in_memory()).unwrap();
@@ -406,6 +411,7 @@ fn failed_write(method: &str, failure: Failure) -> (String, String) {
         let mut state = appliance.lock().unwrap();
         state.methods.clear();
         state.failure = Some(failure);
+        state.readback_fault = fault;
     }
     let mut tx = if method == "DELETE" {
         let path = ApplicationPath::new("P", "shop").unwrap();
@@ -426,6 +432,11 @@ fn failed_write(method: &str, failure: Failure) -> (String, String) {
             assert!(!error.retryable(), "{method}: {error:?}");
             let code = format!("bigip.rest.{}", failure.status);
             assert_eq!(error.problem().code, code, "{method}");
+            let diagnosed = error
+                .problem()
+                .message
+                .contains("lost its connection to mcpd");
+            assert_eq!(diagnosed, failure.message == BROKEN_PIPE, "{error}");
         }
     }
     let _ = run.outcome(&call);
@@ -445,11 +456,37 @@ fn a_server_error_in_reply_to_a_declaration_is_settled_by_the_readback() {
             (400, false, "refused"),
             (422, false, "refused"),
         ] {
-            let states = failed_write(method, Failure { status, applied });
+            let states = failed_write(
+                method,
+                Failure {
+                    status,
+                    applied,
+                    message: DIAGNOSTIC_SENTINEL,
+                },
+                ReadbackFault::None,
+            );
             let expected = (state.to_owned(), state.to_owned());
             assert_eq!(states, expected, "{method} {status} applied: {applied}");
         }
     }
+}
+
+#[test]
+fn a_service_that_lost_mcpd_is_diagnosed_and_gets_no_second_send() {
+    let failure = |applied| Failure {
+        status: 500,
+        applied,
+        message: BROKEN_PIPE,
+    };
+    for method in ["POST", "PUT", "DELETE"] {
+        for (applied, state) in [(true, "satisfied"), (false, "in-doubt")] {
+            let states = failed_write(method, failure(applied), ReadbackFault::None);
+            assert_eq!(states, (state.to_owned(), state.to_owned()), "{method}");
+        }
+    }
+    // The diagnosis stays when the readback fails too.
+    let states = failed_write("PUT", failure(false), ReadbackFault::Application);
+    assert_eq!(states, ("in-doubt".to_owned(), "in-doubt".to_owned()));
 }
 
 #[test]
@@ -753,6 +790,7 @@ struct ProtectedAppliance {
     /// Drops the reply of the next write, and applies the write or not.
     lose_reply: Option<bool>,
     refuse: bool,
+    lost_mcpd: bool,
     clear_text: bool,
 }
 
@@ -820,6 +858,12 @@ impl HttpExchange for ProtectedExchange {
                 if appliance.refuse {
                     return reply(400, json!({"code": 400, "message": format!("bad {sent}")}));
                 }
+                if appliance.lost_mcpd {
+                    return reply(
+                        500,
+                        json!({"code": 500, "message": format!("{BROKEN_PIPE} {sent}")}),
+                    );
+                }
                 let lost = appliance.lose_reply.take();
                 if lost != Some(false) {
                     appliance.applied = Some(sent);
@@ -829,6 +873,7 @@ impl HttpExchange for ProtectedExchange {
                 }
                 reply(200, json!({}))
             }
+            ("GET", "/mgmt/tm/sys/folder/~P") => reply(200, json!({"fullPath": "/P"})),
             other => panic!("unexpected Declarative API request: {other:?}"),
         }
     }
@@ -1067,6 +1112,80 @@ fn a_protected_declaration_needs_a_version_a_resolver_and_a_verified_transport()
     assert_eq!(error.problem().class, Class::Invalid);
     assert_eq!(error.problem().code, "bigip.secret.version");
     assert_eq!(appliance.lock().unwrap().writes, [] as [String; 0]);
+}
+
+#[test]
+fn a_protected_value_that_the_device_changes_is_never_sent() {
+    let appliance = Arc::new(Mutex::new(ProtectedAppliance::default()));
+    let resolver = |lookup: &bigip_control::secret::SecretLookup| {
+        let value = match lookup.version.as_deref() {
+            Some("quote") => "hunter\"2",
+            Some("backslash") => "hunter\\2",
+            _ => PROTECTED_VALUES[0],
+        };
+        Ok(Some(value.to_owned().into()))
+    };
+    let directory = std::env::temp_dir().join(format!("bigip-exact-{}", std::process::id()));
+    let providers = Providers::journal(&directory)
+        .unwrap()
+        .secrets(Arc::new(resolver));
+    let adaptor = protected_adaptor(&appliance, providers, true);
+    let device = adaptor.device("edge").unwrap();
+    let call = Call::new();
+    let commit = |version: &str| {
+        let mut tx = device
+            .declared_workload(&probe_version(version), "payments", Some(version))
+            .unwrap();
+        tx.load(&call).unwrap();
+        tx.accept_irreversible();
+        tx.commit(&call)
+    };
+    let refused = |version: &str| {
+        let error = commit(version).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.secret.invalid-value");
+        assert_eq!(error.problem().delivery, bigip_call::Delivery::NotSent);
+        assert!(!format!("{error:?} {error}").contains("hunter"));
+        let run = adaptor.run_for_request(version).unwrap();
+        assert_ne!(run.status().unwrap().state, "committed");
+    };
+    refused("quote");
+    assert_eq!(appliance.lock().unwrap().writes, [] as [String; 0]);
+    commit("1").unwrap();
+    // A replacement has the same check as a create.
+    refused("backslash");
+    assert_eq!(appliance.lock().unwrap().writes.len(), 1);
+    assert!(!journal_text(&directory).contains("hunter"));
+    drop(adaptor);
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn a_protected_declaration_keeps_the_diagnosis_and_not_its_value() {
+    let appliance = Arc::new(Mutex::new(ProtectedAppliance {
+        lost_mcpd: true,
+        ..ProtectedAppliance::default()
+    }));
+    let lookups = Arc::new(Mutex::new(0));
+    let providers = Providers::in_memory().secrets(probe_resolver(&lookups));
+    let adaptor = protected_adaptor(&appliance, providers, true);
+    let call = Call::new();
+    let mut create = adaptor
+        .device("edge")
+        .unwrap()
+        .declared_workload(&probe_version("1"), "payments", Some("lost-mcpd"))
+        .unwrap();
+    create.load(&call).unwrap();
+    let error = create.commit(&call).unwrap_err();
+    assert!(
+        error
+            .problem()
+            .message
+            .contains("lost its connection to mcpd")
+    );
+    assert_no_protected_text(&format!("{error:?} {error}"));
+    let run = adaptor.run_for_request("lost-mcpd").unwrap();
+    assert_eq!(run.status().unwrap().state, "in-doubt");
+    assert_eq!(appliance.lock().unwrap().writes.len(), 1);
 }
 
 #[test]

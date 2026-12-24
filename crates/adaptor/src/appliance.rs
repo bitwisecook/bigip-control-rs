@@ -3,19 +3,19 @@
 
 //! One device: its sources, its routes for writes and its capability records.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
 
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Kind, ObjectRef, Observation};
-use bigip_planner::{Edit, plan};
+use bigip_planner::{Edit, plan_with};
 
 use crate::access::Access;
 use crate::files::{
     FileSession, Transfer,
     artefact::{Artefact, ArtefactRef},
 };
-use crate::port::{ChangeSet, Transactions, Unit};
+use crate::port::{ChangeSet, Need, Transactions, Unit};
 use crate::{Bound, Preview, Read, Source, View, load};
 
 /// Evidence that a route can carry an operation on a build.
@@ -31,6 +31,13 @@ pub struct Capability {
     pub version: String,
     /// The build, where the evidence holds only for one build.
     pub build: Option<String>,
+}
+
+impl Capability {
+    /// True when the record is for the need, on some version of the device.
+    pub(crate) fn covers(&self, need: &Need) -> bool {
+        self.route == need.route && self.operation == need.operation && self.kind == need.kind
+    }
 }
 
 /// The capability records of the routes of the adaptor, from the capability
@@ -669,13 +676,92 @@ impl Appliance {
     }
 
     /// The pure preview of edits against the baselines in a view. No I/O.
+    ///
+    /// An operation without a capability record for any software version is a
+    /// blocker. A view does not have the version of the device, so only
+    /// [`Self::qualify`] finds a record that is for another version.
     #[must_use]
     pub fn preview(&self, baseline: &View, edits: &[Edit]) -> Preview {
-        preview(
+        let mut preview = preview(
             baseline.observations(),
             edits,
             self.writes.as_ref().map(|w| w.transactions.as_ref()),
-        )
+        );
+        if self.writes.is_some() {
+            let unproven = self.unproven(&preview);
+            preview.blockers.extend(unproven);
+            let one_way = self.unproven_reverts(&preview);
+            preview.warnings.extend(one_way);
+        }
+        preview
+    }
+
+    /// One problem for each operation, kind and route without a record.
+    fn unproven(&self, preview: &Preview) -> Vec<Problem> {
+        let needs: BTreeSet<_> = preview
+            .units_for_execution()
+            .iter()
+            // The build of a factory device proves this route.
+            .filter(|unit| unit.route != bigip_planner::baseline::first_contact::ROUTE)
+            .flat_map(|unit| &unit.needs)
+            .filter(|need| !self.capabilities.iter().any(|record| record.covers(need)))
+            .collect();
+        needs
+            .into_iter()
+            .map(|need| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.capability",
+                    format!(
+                        "no capability record for {} of {} through {}, so a commit would be refused",
+                        need.operation, need.kind, need.route
+                    ),
+                )
+                .operation("adaptor.preview")
+            })
+            .collect()
+    }
+
+    /// One warning for each operation that a revert needs and that has no
+    /// record: the commit goes on, and its revert would be refused.
+    fn unproven_reverts(&self, preview: &Preview) -> Vec<Problem> {
+        use bigip_planner::Change;
+        let needs: BTreeSet<_> = preview
+            .units_for_execution()
+            .iter()
+            .flat_map(crate::port::Unit::each)
+            .flat_map(|unit| {
+                let clears = unit
+                    .operations
+                    .iter()
+                    .any(|op| op.target.parent.is_none() && op.inverse == Change::Clear);
+                let mut needs = unit.needs.clone();
+                needs.retain(|need| {
+                    let proven = self.capabilities.iter().any(|record| record.covers(need));
+                    clears && proven && need.operation == "set-field"
+                });
+                needs
+            })
+            .map(|need| crate::port::Need {
+                operation: "clear-field".into(),
+                ..need
+            })
+            .filter(|need| !self.capabilities.iter().any(|record| record.covers(need)))
+            .collect();
+        needs
+            .into_iter()
+            .map(|need| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.capability",
+                    format!(
+                        "a revert gives a field of {} its default again, and there is no capability record for {} through {}, so the revert would be refused",
+                        need.kind, need.operation, need.route
+                    ),
+                )
+                .operation("adaptor.preview")
+            })
+            .collect()
     }
 
     /// Reads the footprint again through the route of the write, and checks
@@ -777,11 +863,9 @@ impl Appliance {
         for unit in preview.units_for_execution() {
             for need in &unit.needs {
                 let known = self.capabilities.iter().any(|c| {
-                    c.route == need.route
-                        && c.operation == need.operation
+                    c.covers(need)
                         && c.version == identity.version
                         && c.build.as_ref().is_none_or(|b| *b == identity.build)
-                        && c.kind == need.kind
                 });
                 if !known {
                     return Err(Problem::new(
@@ -827,20 +911,8 @@ impl Appliance {
     fn role_fences(&self, call: &Call, access: &Access, units: &mut [Unit]) -> Result<(), Problem> {
         const GROUP: &str = "ltm/data-group/internal";
         const RECORDS: &str = "ltm/data-group/internal/records";
-        let transactions = self.writes.as_ref().map(|w| Arc::clone(&w.transactions));
         for unit in units {
             let partition = unit.partition().to_owned();
-            // A narrower route where the role does not permit each write of
-            // the unit.
-            let permits = |kind: &str, operation: &str, field: Option<&str>| {
-                access
-                    .grants
-                    .check(kind, operation, field, &partition)
-                    .is_ok()
-            };
-            if let Some(narrow) = transactions.as_ref().and_then(|t| t.narrow(unit, &permits)) {
-                *unit = narrow;
-            }
             if unit.guarantee != crate::port::Guarantee::AtomicFenced || unit.fence.is_empty() {
                 continue;
             }
@@ -928,7 +1000,10 @@ impl Appliance {
         let mut keys: Vec<ObjectRef> = preview
             .units_for_execution()
             .iter()
-            .flat_map(|u| u.each().map(|one| one.key.clone()))
+            .flat_map(super::port::Unit::each)
+            // The apply of the firewall acts on a state, which is no object.
+            .filter(|one| one.route != crate::codec::firewall::ROUTE)
+            .map(|one| one.key.clone())
             .chain(
                 preview
                     .differences
@@ -1017,8 +1092,7 @@ pub fn preview(
     if let Some(codec) = codec {
         preview_with(baselines, edits, codec)
     } else {
-        let mut plan = plan(baselines, edits);
-        let activations = activations(edits, &mut plan);
+        let (mut plan, warnings, choices) = planned(baselines, edits);
         let change = change(baselines, &plan);
         let units = if change
             .operations
@@ -1030,12 +1104,147 @@ pub fn preview(
             crate::codec::rest::units(&change)
         }
         .unwrap_or_default();
-        let units = crate::cycle::arrange_with(baselines, units, false, &activations)
-            .unwrap_or_else(|problem| {
+        let units = crate::cycle::arrange_with(baselines, units, false, &choices).unwrap_or_else(
+            |problem| {
                 plan.blockers.push(problem);
                 vec![]
-            });
-        in_place(Preview::new(plan, units), baselines, &activations)
+            },
+        );
+        let mut preview = in_place(Preview::new(plan, units), baselines, &choices.activations);
+        preview.warnings.extend(warnings);
+        preview
+    }
+}
+
+/// The plan with the rules of BIG-IP on top of those of the planner, its
+/// warnings, and the choices of the program.
+fn planned(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    edits: &[Edit],
+) -> (bigip_planner::Plan, Vec<Problem>, crate::cycle::Choices) {
+    let edits = crate::full_names::complete(edits);
+    let edits = crate::codec::listener::one_translation(&edits, baselines);
+    let edits = crate::codec::node::without_made(&edits, baselines);
+    let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
+    crate::codec::listener::leave_out(&mut plan);
+    refuse_fixed(&mut plan);
+    refuse_device_set(&mut plan);
+    let switch_back = crate::copy::successor::settle(&mut plan, baselines, &edits);
+    let choices = crate::cycle::Choices {
+        activations: activations(&edits, &mut plan),
+        switch_back,
+    };
+    crate::full_names::refuse_short(&mut plan);
+    refuse_script_text(&mut plan);
+    declare_one_way(&mut plan);
+    plan.blockers
+        .extend(crate::codec::node::refuse_made(&edits, baselines));
+    crate::codec::ssl::check(&edits, baselines, &mut plan);
+    crate::new_secrets::refuse_missing(&mut plan, baselines);
+    let warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
+    (plan, warnings, choices)
+}
+
+/// Refuses a change of a field that the device takes only at creation. REST
+/// can answer 200 to such a change and keep the old value (LAB-94).
+fn refuse_fixed(plan: &mut bigip_planner::Plan) {
+    let fixed = plan.operations.iter().filter_map(|op| {
+        let field = crate::schema().get(&op.target.kind)?.get(op.field.as_deref()?)?;
+        field.fixed.then(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.units.field",
+                format!(
+                    "{} {} can be set only at creation: make a new object with this value, then change what names the old one",
+                    op.target, field.name
+                ),
+            )
+            .target(op.target.to_string())
+        })
+    });
+    plan.blockers.extend(fixed);
+}
+
+/// Refuses a write of a field that only the device sets, in a change and in a
+/// create.
+fn refuse_device_set(plan: &mut bigip_planner::Plan) {
+    let mut refused = Vec::new();
+    for op in &plan.operations {
+        let Some(known) = crate::schema().get(&op.target.kind) else {
+            continue;
+        };
+        let created = match &op.change {
+            bigip_planner::Change::Create(fields) => Some(fields.keys().map(AsRef::as_ref)),
+            _ => None,
+        };
+        let names = op.field.as_deref().into_iter();
+        for name in names.chain(created.into_iter().flatten()) {
+            if known.get(name).is_some_and(|field| field.device) {
+                refused.push(
+                    Problem::new(
+                        Class::Unsupported,
+                        "bigip.units.field",
+                        format!("{} {name} is read only: the device sets it", op.target),
+                    )
+                    .target(op.target.to_string()),
+                );
+            }
+        }
+    }
+    plan.blockers.extend(refused);
+}
+
+/// Refuses the text of an iRule that no BIG-IP takes.
+fn refuse_script_text(plan: &mut bigip_planner::Plan) {
+    use bigip_planner::Change;
+    let mut refused = Vec::new();
+    for op in &plan.operations {
+        let kind = op.target.kind.path();
+        let mut check = |field: &str, value| {
+            let problem = crate::content::not_ascii(&kind, field, value);
+            refused.extend(problem.map(|problem| problem.target(op.target.to_string())));
+        };
+        match (&op.change, op.field.as_deref()) {
+            (Change::Set(value), Some(field)) => check(field, value),
+            (Change::Create(fields), _) => {
+                for (name, value) in fields {
+                    check(name, value);
+                }
+            }
+            _ => {}
+        }
+    }
+    plan.blockers.extend(refused);
+}
+
+/// Declares each change of a field that has no value now and that has no
+/// default: no write takes the value away again, so a revert would be refused.
+fn declare_one_way(plan: &mut bigip_planner::Plan) {
+    use bigip_planner::Change;
+    let native = |kind: &str| ["ltm/", "gtm/", "net/"].iter().any(|m| kind.starts_with(m));
+    for op in &mut plan.operations {
+        let Some(field) = op.field.as_deref() else {
+            continue;
+        };
+        let kind = &op.target.kind;
+        if op.inverse != Change::Clear
+            || !native(&kind.path())
+            || crate::codec::rest::rest_field(kind, &op.target, field, &op.inverse).is_ok()
+        {
+            continue;
+        }
+        plan.irreversible.push(
+            Problem::new(
+                Class::Unsupported,
+                "bigip.preview.irreversible",
+                format!(
+                    "the change of {} {field} cannot be undone: it has no value now, and the catalogue has no default to give back",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string()),
+        );
+        op.inverse = Change::Irreversible;
     }
 }
 
@@ -1044,9 +1253,8 @@ fn preview_with(
     edits: &[Edit],
     codec: &dyn Transactions,
 ) -> Preview {
-    let mut plan = plan(baselines, edits);
-    let activations = activations(edits, &mut plan);
-    let units = codec.arrange(baselines, &change(baselines, &plan), &activations);
+    let (mut plan, warnings, choices) = planned(baselines, edits);
+    let units = codec.arrange(baselines, &change(baselines, &plan), &choices);
     let units: Vec<Unit> = match units {
         Ok(units) => units,
         Err(problem) => {
@@ -1055,8 +1263,9 @@ fn preview_with(
         }
     };
     let groups = groups(&units, codec);
-    let mut preview = in_place(Preview::new(plan, units), baselines, &activations);
+    let mut preview = in_place(Preview::new(plan, units), baselines, &choices.activations);
     preview.groups = groups;
+    preview.warnings.extend(warnings);
     preview
 }
 
@@ -1066,15 +1275,15 @@ fn preview_with(
 /// is a group of its own.
 fn groups(units: &[Unit], codec: &dyn Transactions) -> Vec<crate::preview::Group> {
     let mut out: Vec<crate::preview::Group> = Vec::new();
-    let mut last_shell = false;
+    let mut last_alone = false;
     for unit in units.iter().filter(|u| crate::port::in_switch(u)) {
-        let Some(driver) = codec.driver_name(unit) else {
-            return Vec::new();
-        };
-        let shell = unit.family().alone();
+        let driver = codec
+            .driver_name(unit)
+            .unwrap_or_else(|| unit.family().as_str().to_owned());
+        let alone = unit.is_alone();
         let keys = unit.each().map(|one| one.key.clone());
         match out.last_mut() {
-            Some(group) if group.driver == driver && !shell && !last_shell => {
+            Some(group) if group.driver == driver && !alone && !last_alone => {
                 group.keys.extend(keys);
             }
             _ => out.push(crate::preview::Group {
@@ -1082,7 +1291,7 @@ fn groups(units: &[Unit], codec: &dyn Transactions) -> Vec<crate::preview::Group
                 keys: keys.collect(),
             }),
         }
-        last_shell = shell;
+        last_alone = alone;
     }
     if out.len() > 1 { out } else { Vec::new() }
 }
@@ -1130,10 +1339,16 @@ fn in_place(
     baselines: &BTreeMap<ObjectRef, Observation>,
     activations: &BTreeMap<ObjectRef, bigip_planner::Activation>,
 ) -> Preview {
-    for (owner, mode) in activations {
-        if *mode != bigip_planner::Activation::InPlace {
-            continue;
-        }
+    // The setting of the catalogue counts for an owner without a choice.
+    let by_default = baselines.keys().filter(|key| {
+        !activations.contains_key(key)
+            && crate::cycle::owned_by(&key.kind)
+                .is_some_and(|cycle| cycle.activation == bigip_planner::Activation::InPlace)
+    });
+    let chosen = activations
+        .iter()
+        .filter(|(_, mode)| **mode == bigip_planner::Activation::InPlace);
+    for owner in chosen.map(|(owner, _)| owner).chain(by_default) {
         let name = owner.name.as_deref().unwrap_or_default();
         let used = baselines.get(owner).is_some_and(crate::copy::attached)
             || !crate::copy::access::access_users(baselines, name).is_empty();

@@ -259,6 +259,54 @@ fn a_comparison_completes_names_and_finds_lost_properties() {
 }
 
 #[test]
+fn the_profile_that_the_device_adds_for_a_waf_policy_is_not_a_difference() {
+    let compare = |profiles: Value, added: Value, policies: Value| {
+        let declared = declaration(&json!([{"kind": "tm:ltm:virtual", "properties": {
+            "name": "https", "profiles": profiles,
+        }}]))
+        .unwrap();
+        let mut items = vec![
+            json!({"name": "http", "fullPath": "/Common/http"}),
+            json!({"name": "websecurity", "fullPath": "/Common/websecurity"}),
+        ];
+        items.push(added);
+        let server = json!({
+            "profilesReference": {"items": items}, "policiesReference": {"items": policies},
+        });
+        observed(&json!([reported(
+            "tm:ltm:virtual",
+            "/Store/shop/https",
+            server
+        )]))
+        .compare(&declared)
+        .unconfirmed
+        .into_iter()
+        .map(|unconfirmed| unconfirmed.doubt)
+        .collect::<Vec<_>>()
+    };
+    let listed = || json!(["/Common/http", "/Common/websecurity"]);
+    let added = || json!({"name": "ASM_shop", "partition": "Store", "fullPath": "/Store/ASM_shop"});
+    let policy = || json!([{"name": "shop", "fullPath": "/Store/shop/shop"}]);
+    assert_eq!(compare(listed(), added(), policy()), []);
+    let complete = json!(["/Common/http", "/Common/websecurity", "/Store/ASM_shop"]);
+    assert_eq!(compare(complete, added(), policy()), []);
+
+    assert_eq!(
+        compare(listed(), added(), json!([])),
+        [Doubt::Additional],
+        "no policy explains it"
+    );
+    let other = json!({"name": "tcp", "fullPath": "/Common/tcp"});
+    assert_eq!(compare(listed(), other, policy()), [Doubt::Additional]);
+    let mut from_user = added();
+    from_user["nameReference"] =
+        json!({"link": "https://localhost/mgmt/tm/ltm/profile/http/~Store~ASM_shop"});
+    assert_eq!(compare(listed(), from_user, policy()), [Doubt::Additional]);
+    let missing = json!(["/Common/http", "/Common/tcp"]);
+    assert_eq!(compare(missing, added(), policy()), [Doubt::Different]);
+}
+
+#[test]
 fn an_object_can_have_the_name_of_its_application() {
     let declared = declaration(&json!([pool("shop", "one")])).unwrap();
     let found = observed(&json!([reported(
@@ -720,17 +768,45 @@ mod inventory {
     }
 
     #[test]
+    fn an_application_that_is_only_in_the_list_is_read_again() {
+        let path = "/Store/shop?preview#fragment".parse().unwrap();
+        let listed = || {
+            let entry = json!([{"name": "shop?preview#fragment", "partition": "Store"}]);
+            [(ITEM, 404, json!({"code": 404})), (LIST, 200, entry)]
+        };
+        let found = json!({
+            "name": "shop?preview#fragment", "partition": "Store", "resources": [],
+        });
+        let mut replies = VecDeque::from(identity("local"));
+        replies.extend(listed());
+        replies.push_back((ITEM, 200, found));
+        replies.extend(identity("local"));
+        let source = Replies(Mutex::new(replies));
+        let (_, application) = DeclaredCodec::new(&source)
+            .application(&Call::new(), &path)
+            .unwrap();
+        assert!(application.is_some());
+        assert!(source.0.lock().unwrap().is_empty());
+
+        let mut replies = VecDeque::from(identity("local"));
+        replies.extend([listed(), listed()].into_iter().flatten());
+        let source = Replies(Mutex::new(replies));
+        let call = Call::new().retry(bigip_call::RetryPolicy::default().attempts(2));
+        let error = DeclaredCodec::new(&source)
+            .application(&call, &path)
+            .unwrap_err();
+        assert_eq!(error.class, Class::Unavailable);
+        assert!(error.retryable(), "{error:?}");
+        assert_eq!(error.native.attempts.len(), 2);
+    }
+
+    #[test]
     fn item_absence_needs_a_matching_list_and_the_same_appliance() {
         let path = "/Store/shop?preview#fragment".parse().unwrap();
         let missing = || (ITEM, 404, json!({"code": 404}));
         let collection = |paths: Json| (LIST, 200, paths);
 
         let scripts = [
-            (
-                json!([{"name": "shop?preview#fragment", "partition": "Store"}]),
-                "local",
-                Some("bigip.rest.reply"),
-            ),
             (
                 json!([]),
                 "other-peer",
@@ -741,9 +817,7 @@ mod inventory {
         for (paths, peer, error) in scripts {
             let mut replies = VecDeque::from(identity("local"));
             replies.extend([missing(), collection(paths)]);
-            if error != Some("bigip.rest.reply") {
-                replies.extend(identity(peer));
-            }
+            replies.extend(identity(peer));
             let source = Replies(Mutex::new(replies));
             let codec = DeclaredCodec::new(&source);
             let result = codec.application(&Call::new(), &path);

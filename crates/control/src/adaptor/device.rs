@@ -22,6 +22,23 @@ use super::Transaction;
 pub struct Device(pub(super) blocking::Device);
 
 impl Device {
+    /// Reads the state that this device reports for each object and entry that
+    /// the workload writes.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::workload_status`].
+    pub async fn workload_status(
+        &self,
+        call: &Call,
+        workload: &crate::application::native::Workload,
+    ) -> Result<Vec<bigip_adaptor::status::ObjectStatus>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.workload_status(call, workload);
+        }
+        let (device, call, workload) = (self.0.clone(), call.clone(), workload.clone());
+        pool::run(move || device.workload_status(&call, &workload)).await
+    }
+
     /// Reads a statistics facet for one kind in this device's loaded view.
     ///
     /// # Errors
@@ -353,6 +370,37 @@ impl Device {
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 
+    /// Reads one certificate, key or data group file: its checksum, and never
+    /// its content.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::file_object`].
+    pub async fn file_object(
+        &self,
+        call: &Call,
+        object: &crate::baseline::file_objects::FileObject,
+    ) -> Result<crate::baseline::file_objects::Observed, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.file_object(call, object);
+        }
+        let (device, call, object) = (self.0.clone(), call.clone(), object.clone());
+        pool::run(move || device.file_object(&call, &object)).await
+    }
+
+    /// Drafts the install or the removal of one file.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::ensure_file_object`].
+    pub fn ensure_file_object(
+        &self,
+        step: &crate::baseline::file_objects::FileStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .ensure_file_object(step, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
     /// Reads the licence evidence that a licence step compares.
     ///
     /// # Errors
@@ -480,6 +528,20 @@ impl Device {
     ) -> Result<Transaction, Error> {
         self.0
             .change_failover(step, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Drafts a reset of the counters of one object.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::reset_counters`].
+    pub fn reset_counters(
+        &self,
+        reset: &crate::baseline::counters::CounterReset,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .reset_counters(reset, request_id)
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 
@@ -695,6 +757,38 @@ impl Device {
         }
         let (device, call, name) = (self.0.clone(), call.clone(), name.clone());
         pool::run(move || device.iapp_service(&call, &name)).await
+    }
+
+    /// Who last wrote the iApp service, when the journal proves it.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapp_last_writer`].
+    pub async fn iapp_last_writer(
+        &self,
+        call: &Call,
+        name: &crate::application::iapps::Name,
+    ) -> Result<Option<bigip_execution::LastWriter>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.iapp_last_writer(call, name);
+        }
+        let (device, call, name) = (self.0.clone(), call.clone(), name.clone());
+        pool::run(move || device.iapp_last_writer(&call, &name)).await
+    }
+
+    /// Who last wrote the iApps LX block, when the journal proves it.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapps_lx_last_writer`].
+    pub async fn iapps_lx_last_writer(
+        &self,
+        call: &Call,
+        id: &crate::application::iapps_lx::BlockId,
+    ) -> Result<Option<bigip_execution::LastWriter>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.iapps_lx_last_writer(call, id);
+        }
+        let (device, call, id) = (self.0.clone(), call.clone(), id.clone());
+        pool::run(move || device.iapps_lx_last_writer(&call, &id)).await
     }
 
     /// Reads the generation and prerequisites of an installed iApp template.

@@ -243,6 +243,12 @@ record = "retry"
 id = "adaptor:waf-copy-delete"
 facts = { class = "idempotent" }
 
+[[record]]
+part = "errors"
+record = "retry"
+id = "adaptor:firewall-run"
+facts = { class = "once" }
+
 # A gateway error comes from the web front of the device: the request may
 # have reached the service behind it, so it is possibly delivered.
 
@@ -309,6 +315,12 @@ facts = { class = "refused", delivery = "answered" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.abi.version"
+facts = { class = "unsupported", advice = "never", template = "the native library has another version of the ABI than the binding needs" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.access.no-mechanism"
 facts = { class = "denied", advice = "never", template = "" }
 
@@ -369,6 +381,54 @@ facts = { class = "invalid", advice = "never", template = "{authority} has drive
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.allocation.absent"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.changed"
+facts = { class = "stale", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.held"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.in-use"
+facts = { class = "conflict", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.lost"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.provider"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.refused"
+facts = { class = "refused", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.unknown"
+facts = { class = "unavailable", advice = "inspect-attempt", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.archive.decrypt"
 facts = { class = "any", advice = "never", template = "" }
 
@@ -423,6 +483,12 @@ facts = { class = "any", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.artefact.exists"
+facts = { class = "conflict", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.artefact.filter"
 facts = { class = "invalid", advice = "never", template = "a capture filter has only letters, digits, spaces and . : / - _" }
 
@@ -437,6 +503,12 @@ part = "errors"
 record = "code"
 id = "bigip.artefact.name"
 facts = { class = "invalid", advice = "never", template = "the name of a UCS ends in .ucs" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.artefact.passphrase"
+facts = { class = "denied", advice = "never", template = "the device does not permit the export of a UCS or an SCF without a passphrase; give a passphrase" }
 
 [[record]]
 part = "errors"
@@ -561,8 +633,20 @@ facts = { class = "invalid", advice = "never", template = "{authority} is not a 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.connection.ca"
+facts = { class = "invalid", advice = "never", template = "the certificate authorities are not valid: {reason}" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.connection.carrier"
 facts = { class = "unsupported", advice = "never", template = "a {kind} connection does not carry {carrier}" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.content.ascii"
+facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -623,6 +707,12 @@ part = "errors"
 record = "code"
 id = "bigip.copy.shared"
 facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.superseded"
+facts = { class = "invalid", advice = "never", template = "traffic uses {copy} and not the original, so a change of {owner} has no effect on traffic: change the copy" }
 
 [[record]]
 part = "errors"
@@ -885,6 +975,12 @@ facts = { class = "internal", advice = "operator-action", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.journal.allocations"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.journal.estate"
 facts = { class = "unsupported", advice = "never", template = "" }
 
@@ -911,6 +1007,18 @@ part = "errors"
 record = "code"
 id = "bigip.load.observations"
 facts = { class = "unsupported", advice = "never", template = "a source of the customer observes keys, not whole kinds" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.load.no-list"
+facts = { class = "unsupported", advice = "never", template = "{kind} has no list of objects with names" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.load.runtime"
+facts = { class = "unsupported", advice = "never", template = "{kind} has records of the running system, and no configuration" }
 
 [[record]]
 part = "errors"
@@ -947,6 +1055,24 @@ part = "errors"
 record = "code"
 id = "bigip.lock.unsupported"
 facts = { class = "unsupported", advice = "never", template = "this route has no locks" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.naming.conflict"
+facts = { class = "conflict", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.naming.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.naming.missing"
+facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1065,6 +1191,12 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.vlans"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.protocol.denied"
 facts = { class = "denied", advice = "never", template = "the role of the account does not permit the request", protocol = "denied" }
 
@@ -1143,6 +1275,12 @@ facts = { class = "any", advice = "never", template = "the connection or the rea
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.release.changed"
+facts = { class = "stale", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.request.reused"
 facts = { class = "conflict", advice = "refresh", template = "the request ID was used for a different preview" }
 
@@ -1155,6 +1293,12 @@ facts = { class = "any", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.rest.no-kind"
+facts = { class = "unsupported", advice = "never", template = "the device does not have this kind of object, because of its version or its modules" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.rest.reply"
 facts = { class = "any", advice = "never", template = "the transaction has no ID" }
 
@@ -1163,6 +1307,12 @@ part = "errors"
 record = "code"
 id = "bigip.rest.pages"
 facts = { class = "integrity", advice = "never", template = "the pages of a collection do not add up" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.revert.copy"
+facts = { class = "stale", advice = "never", template = "traffic no longer uses {copy}, so {key} cannot take its place again" }
 
 [[record]]
 part = "errors"
@@ -1397,6 +1547,12 @@ part = "errors"
 record = "code"
 id = "bigip.transaction.switch"
 facts = { class = "any", advice = "never", template = "a switch needs a unit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.certificate"
+facts = { class = "integrity", advice = "never", template = "the certificate of {authority} is not trusted: {reason}" }
 
 [[record]]
 part = "errors"
@@ -1933,6 +2089,12 @@ part = "errors"
 record = "code"
 id = "bigip.ownership.other"
 facts = { class = "conflict", advice = "operator-action", template = "{key} is owned by {owner}, so {by} cannot change it" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.ownership.unmanaged"
+facts = { class = "conflict", advice = "operator-action", template = "the adoption of {key} by {owner} does not include {what}; adopt it again with the full list and the view of a review, or relinquish it if the object is gone" }
 
 [[record]]
 part = "errors"

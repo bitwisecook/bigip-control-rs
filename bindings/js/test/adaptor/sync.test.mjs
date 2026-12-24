@@ -202,9 +202,14 @@ test("a sync list of drivers reads and writes through its first driver", { skip 
 
 test("a sync limit ends the wait and not the run", { skip }, () => {
   const lab = fixture();
+  let slow = true;
   const driver = {
     send(request) {
-      if (request.method !== "GET") pause(150);
+      // The first write comes after the admission of the run.
+      if (slow && request.method !== "GET") {
+        slow = false;
+        pause(600);
+      }
       return lab.send(request);
     },
   };
@@ -212,8 +217,9 @@ test("a sync limit ends the wait and not the run", { skip }, () => {
   const device = adaptor.device("east-a");
   const tx = device.transaction({ requestId: "late" });
   tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 6);
+  tx.load();
   let waited;
-  assert.throws(() => tx.commit({ timeout: 50 }), error => {
+  assert.throws(() => tx.commit({ timeout: 300 }), error => {
     waited = error;
     assert.ok(error instanceof WaitTimeoutError);
     assert.equal(error.name, "TimeoutError");
@@ -290,4 +296,31 @@ test("a sync adoption claims, blocks another owner and relinquishes", { skip }, 
   const [gone] = device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" });
   assert.equal(gone.owner, "shop");
   assert.deepEqual(device.claims([pool]), [null]);
+});
+
+test("the inputs of an iApp give a warning", { skip }, () => {
+  // A device with no iApp service, and a folder for it.
+  const exchange = {
+    send: ({ target }) => ({
+      status: target.includes("/application/service/") ? 404 : 200,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullPath: "/P" }),
+    }),
+  };
+  const adaptor = Adaptor.open({ "east-a": new RestDriver(Connection.exchange(exchange)) });
+  const device = adaptor.device("east-a");
+  const service = device.key("sys/application/service", "/P/shop.app/shop");
+  const tx = device.transaction();
+  tx.set(service, ["review"], JSON.stringify({ path: "/P/web", generation: 5 }));
+  tx.secret(service, ["parameters"], new SecretToken("inputs", { version: "v1" }));
+  tx.load();
+  const preview = tx.preview();
+  assert.deepEqual(preview.blockers, []);
+  const [warning, ...others] = preview.warnings;
+  assert.deepEqual(others, []);
+  assert.equal(warning.target, "sys application service /P/shop.app/shop");
+  assert.ok(warning.reason.includes("a double quote or a backslash"), warning.reason);
+  assert.ok(Object.isFrozen(warning));
+  tx.close();
+  adaptor.close();
 });

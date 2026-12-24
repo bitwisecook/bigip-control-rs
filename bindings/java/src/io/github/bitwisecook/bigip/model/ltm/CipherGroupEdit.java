@@ -56,6 +56,34 @@ public final class CipherGroupEdit extends Edit {
     }
 
     /**
+     * Sets: Description.
+     *
+     * @param value the value. Null is refused: call <code>clearDescription</code>
+     */
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
+
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
+
+    /**
+     * Sets: Order of the ciphers. Default: <code>default</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearOrdering</code>
+     */
+    public void setOrdering(String value) {
+        change("ordering", value, "clearOrdering");
+    }
+
+    /** Clears <code>ordering</code>: the field takes its default. */
+    public void clearOrdering() {
+        clearField("ordering");
+    }
+
+    /**
      * Sets: Require.
      *
      * @param value the value. Null is refused: call <code>clearRequire</code>
@@ -98,35 +126,7 @@ public final class CipherGroupEdit extends Edit {
     }
 
     /**
-     * Sets: description.
-     *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
-     */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
-    }
-
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
-        clearField("description");
-    }
-
-    /**
-     * Sets: ordering. Default: <code>default</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearOrdering</code>
-     */
-    public void setOrdering(String value) {
-        change("ordering", value, "clearOrdering");
-    }
-
-    /** Clears <code>ordering</code>: the field takes its default. */
-    public void clearOrdering() {
-        clearField("ordering");
-    }
-
-    /**
-     * Sets: tm-partition. Default: <code>Common</code>.
+     * Sets: tm-partition.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */

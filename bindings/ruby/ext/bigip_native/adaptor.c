@@ -15,11 +15,12 @@ ID id_new, id_call, id_drive_answer, id_resolve, id_credentials, id_error, id_ra
 
 /* lib/bigip/transport/connection.rb gives a connection as [kind, a, b, c, account]:
  *
- *   :https [authority, account, verify_tls]      :ssh [authority, account, known_hosts]
+ *   :https [authority, account, tls]             :ssh [authority, account, known_hosts]
  *   :shell_over_rest [connection]                :asm_shell [connection]
  *   :file [path]                                 :bytes [name, content]
  *   :fixture [FixtureDevice]                     :exchange [callable, verifies_tls]
  *
+ * The tls is [verify_tls, ca_file, ca_pem], with nil for no authorities of the caller.
  * The account, if not nil, is the account of bigip_connection_with_account(). A driver is
  * [kind, connection, tmui, asm, shell]: :rest, :tmsh, :archive or :tmui, with a tmui driver and
  * two connections, or nil. */
@@ -28,6 +29,12 @@ static bool
 is(VALUE value, const char *name)
 {
     return value == ID2SYM(rb_intern(name));
+}
+
+static const char *
+optional_text(arena *memory, VALUE value, const char *what)
+{
+    return NIL_P(value) ? NULL : arena_text(memory, value, what);
 }
 
 /* Checks a connection and copies each text, before any allocation of the library. */
@@ -40,6 +47,9 @@ check_connection(arena *memory, VALUE spec)
     if (is(kind, "https")) {
         arena_text(memory, a, "the authority");
         arena_text(memory, b, "the account");
+        Check_Type(c, T_ARRAY);
+        optional_text(memory, rb_ary_entry(c, 1), "the certificate authority file");
+        optional_text(memory, rb_ary_entry(c, 2), "the PEM text");
     } else if (is(kind, "ssh")) {
         arena_text(memory, a, "the authority");
         arena_text(memory, b, "the account");
@@ -118,8 +128,13 @@ make_connection(arena *memory, VALUE spec, group *owner, bigip_error **error, VA
     VALUE a = rb_ary_entry(spec, 1), b = rb_ary_entry(spec, 2), c = rb_ary_entry(spec, 3);
     bigip_connection *made = NULL;
     if (is(kind, "https")) {
+        bigip_tls_options tls = {
+            .insecure_skip_verify = !RTEST(rb_ary_entry(c, 0)),
+            .ca_file = optional_text(memory, rb_ary_entry(c, 1), "the certificate authority file"),
+            .ca_pem = optional_text(memory, rb_ary_entry(c, 2), "the PEM text"),
+        };
         bigip_connection_https(arena_text(memory, a, "the authority"), arena_text(memory, b, "the account"),
-                               RTEST(c), &made, error);
+                               &tls, &made, error);
     } else if (is(kind, "ssh")) {
         bigip_connection_ssh(arena_text(memory, a, "the authority"), arena_text(memory, b, "the account"),
                              arena_text(memory, c, "the known-hosts file"), &made, error);
@@ -577,6 +592,7 @@ bigip_adaptor_init(void)
     rb_define_private_method(cAdaptor, "native_run", adaptor_run, 1);
     rb_define_private_method(cAdaptor, "native_recover", adaptor_recover, 0);
 
+    define_key_methods();
     define_device_methods();
     define_transaction_methods();
     define_run_methods();

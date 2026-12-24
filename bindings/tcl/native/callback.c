@@ -175,18 +175,11 @@ drive_here(Callback *callback, const bigip_rest_message *request, bigip_rest_ans
     }
     Tcl_Interp *interp = callback->interp;
     Tcl_InterpState saved = Tcl_SaveInterpState(interp, TCL_OK);
-    Pending previous = state->pending;
-    state->pending = (Pending) {answer, false, false};
     Tcl_Obj *argument = request_value(state, request);
     int status = call_back(interp, state, callback->command, 1, &argument);
-    bool answered;
-    if (state->pending.used) {
-        answered = status == TCL_OK && state->pending.ok;
-    } else {
-        answered = status == TCL_OK && answer_from(interp, state, Tcl_GetObjResult(interp), answer);
-    }
+    bool answered =
+        status == TCL_OK && answer_from(interp, state, Tcl_GetObjResult(interp), answer);
     keep_cancel(interp, status);
-    state->pending = previous;
     Tcl_RestoreInterpState(interp, saved);
     return answered;
 }

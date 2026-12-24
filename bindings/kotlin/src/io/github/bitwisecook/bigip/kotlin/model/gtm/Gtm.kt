@@ -124,7 +124,7 @@ val DistributedApp.dependencyLevel: String?
 val DistributedApp.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DistributedApp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -476,7 +476,7 @@ val Listener.lastHopPool: String?
 val Listener.mask: String?
     get() = mask().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Listener.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2412,7 +2412,7 @@ val PoolA.dynamicRatio: String?
 val PoolA.enabled: Boolean?
     get() = enabled().orElse(null)
 
-/** fallback-ip. Default: `0.0.0.0`. */
+/** fallback-ip. Default: `any`. */
 val PoolA.fallbackIp: String?
     get() = fallbackIp().orElse(null)
 
@@ -2460,7 +2460,7 @@ val PoolA.maxAnswersReturned: Long?
 val PoolA.monitor: String?
     get() = monitor().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PoolA.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2540,7 +2540,7 @@ val PoolAaaa.dynamicRatio: String?
 val PoolAaaa.enabled: Boolean?
     get() = enabled().orElse(null)
 
-/** fallback-ip. Default: `0.0.0.0`. */
+/** fallback-ip. Default: `any`. */
 val PoolAaaa.fallbackIp: String?
     get() = fallbackIp().orElse(null)
 
@@ -2588,7 +2588,7 @@ val PoolAaaa.maxAnswersReturned: Long?
 val PoolAaaa.monitor: String?
     get() = monitor().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PoolAaaa.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2680,7 +2680,7 @@ val PoolCname.loadBalancingMode: String?
 val PoolCname.manualResume: String?
     get() = manualResume().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PoolCname.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2776,7 +2776,7 @@ val PoolMx.manualResume: String?
 val PoolMx.maxAnswersReturned: Long?
     get() = maxAnswersReturned().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PoolMx.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2872,7 +2872,7 @@ val PoolNaptr.manualResume: String?
 val PoolNaptr.maxAnswersReturned: Long?
     get() = maxAnswersReturned().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PoolNaptr.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2968,7 +2968,7 @@ val PoolSrv.manualResume: String?
 val PoolSrv.maxAnswersReturned: Long?
     get() = maxAnswersReturned().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PoolSrv.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3360,7 +3360,7 @@ val WideipA.loadBalancingDecisionLogVerbosity: String?
 val WideipA.minimalResponse: String?
     get() = minimalResponse().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val WideipA.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3436,7 +3436,7 @@ val WideipAaaa.loadBalancingDecisionLogVerbosity: String?
 val WideipAaaa.minimalResponse: String?
     get() = minimalResponse().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val WideipAaaa.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3512,7 +3512,7 @@ val WideipCname.loadBalancingDecisionLogVerbosity: String?
 val WideipCname.minimalResponse: String?
     get() = minimalResponse().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val WideipCname.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3588,7 +3588,7 @@ val WideipMx.loadBalancingDecisionLogVerbosity: String?
 val WideipMx.minimalResponse: String?
     get() = minimalResponse().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val WideipMx.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3664,7 +3664,7 @@ val WideipNaptr.loadBalancingDecisionLogVerbosity: String?
 val WideipNaptr.minimalResponse: String?
     get() = minimalResponse().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val WideipNaptr.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3740,7 +3740,7 @@ val WideipSrv.loadBalancingDecisionLogVerbosity: String?
 val WideipSrv.minimalResponse: String?
     get() = minimalResponse().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val WideipSrv.tmPartition: String?
     get() = tmPartition().orElse(null)
 

@@ -49,7 +49,7 @@ change them through a transaction. A transaction gives a durable run and its
 outcome.
 
 ```cpp
-const auto connection = bigip::transport::Connection::driver(std::make_shared<CurlDriver>());
+const auto connection = bigip::transport::Connection::exchange(std::make_shared<CurlDriver>());
 bigip::Drivers drivers;
 drivers.add("east-a", bigip::Driver::rest(connection));
 const auto adaptor = bigip::Adaptor::open(drivers);
@@ -92,6 +92,14 @@ try {
 - `bigip::transport::Connection` holds no password. `https()` and `ssh()` ask
   the function of `Providers::credentials` at each login, with the authority
   and the account.
+- The certificate of a device must come from a public certificate authority.
+  Give `https()` a `CaCertificates::file` or `CaCertificates::pem` with your
+  own authorities, such as that of your company. Then only those are trusted.
+  The first call fails with the code `bigip.transport.certificate` if the
+  certificate is not from them, or does not have the name or the address that
+  you connect to in its subject alternative name. The certificate that a new
+  BIG-IP makes for itself normally does not have it, so give the device its own
+  certificate first.
 - A driver is a subclass of `bigip::Exchange` or a function. A resolver goes
   to `Providers::secrets`. If your function throws, the library gets no answer,
   and the exception does not go into the C library. A wait with no call nests
@@ -106,6 +114,8 @@ try {
   profile that traffic uses before the switch, with no copy, and
   `Preview::in_place()` lists it. `"copy"` stages a copy and switches to it.
   Another mode throws `invalid_error`.
+- `Preview::warnings()` gives what the plan cannot check and the program should,
+  as a `bigip::error`. A warning blocks nothing.
 - `Drivers::add("east-a", {Driver::rest(https), Driver::tmsh(ssh)})` reaches
   one device through more than one driver, in this order. A read uses
   the next driver only when the driver before it did not send. A write goes
@@ -166,6 +176,8 @@ edit.members()["/Common/web1:80"].ratio(5);
 edit.clear_description();
 ```
 
+- `key.part("ltm/pool/members", "/Common/web1:80")` gives the key of a part, for
+  `tx.add` and `tx.remove`.
 - A constructor throws `bigip::invalid_error` for an observation or a key of
   another kind.
 - A field gives a `std::optional`, which is empty when the field is not set or

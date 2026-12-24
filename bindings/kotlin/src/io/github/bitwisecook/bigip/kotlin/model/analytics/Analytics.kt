@@ -198,7 +198,7 @@ val AfmSweeperScheduledReport.moduleName: String?
 val AfmSweeperScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AfmSweeperScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -310,7 +310,7 @@ val ApplicationSecurityAnomaliesScheduledReport.moduleName: String?
 val ApplicationSecurityAnomaliesScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ApplicationSecurityAnomaliesScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -478,7 +478,7 @@ val ApplicationSecurityNetworkScheduledReport.moduleName: String?
 val ApplicationSecurityNetworkScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ApplicationSecurityNetworkScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -590,7 +590,7 @@ val ApplicationSecurityScheduledReport.moduleName: String?
 val ApplicationSecurityScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ApplicationSecurityScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -702,7 +702,7 @@ val AsmBypassScheduledReport.moduleName: String?
 val AsmBypassScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AsmBypassScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -814,7 +814,7 @@ val AsmCpuScheduledReport.moduleName: String?
 val AsmCpuScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AsmCpuScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1038,7 +1038,7 @@ val AsmMemoryScheduledReport.moduleName: String?
 val AsmMemoryScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AsmMemoryScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1206,7 +1206,7 @@ val CpuScheduledReport.moduleName: String?
 val CpuScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val CpuScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1318,7 +1318,7 @@ val DiskInfoScheduledReport.moduleName: String?
 val DiskInfoScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DiskInfoScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1654,7 +1654,7 @@ val DnsScheduledReport.moduleName: String?
 val DnsScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DnsScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1766,7 +1766,7 @@ val DosL3ScheduledReport.moduleName: String?
 val DosL3ScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DosL3ScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2030,7 +2030,7 @@ val GlobalSettings.externalLoggingPublisher: String?
 val GlobalSettings.tmName: String?
     get() = tmName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val GlobalSettings.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2258,7 +2258,7 @@ val HttpScheduledReport.moduleName: String?
 val HttpScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val HttpScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2370,7 +2370,7 @@ val IpIntelligenceScheduledReport.moduleName: String?
 val IpIntelligenceScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val IpIntelligenceScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2482,7 +2482,7 @@ val IpLayerScheduledReport.moduleName: String?
 val IpLayerScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val IpLayerScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2594,7 +2594,7 @@ val LsnPoolScheduledReport.moduleName: String?
 val LsnPoolScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val LsnPoolScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2706,7 +2706,7 @@ val MemoryScheduledReport.moduleName: String?
 val MemoryScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val MemoryScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2818,7 +2818,7 @@ val NetworkScheduledReport.moduleName: String?
 val NetworkScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val NetworkScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2950,7 +2950,7 @@ val PemScheduledReport.moduleName: String?
 val PemScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PemScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3062,7 +3062,7 @@ val PoolTrafficScheduledReport.moduleName: String?
 val PoolTrafficScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PoolTrafficScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3126,7 +3126,7 @@ val PredefinedReport.moduleName: String?
 val PredefinedReport.orderBy: String?
     get() = orderBy().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PredefinedReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3242,7 +3242,7 @@ val ProcCpuScheduledReport.moduleName: String?
 val ProcCpuScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProcCpuScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3354,7 +3354,7 @@ val ProtocolSecurityHttpScheduledReport.moduleName: String?
 val ProtocolSecurityHttpScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProtocolSecurityHttpScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3466,7 +3466,7 @@ val ProtocolSecurityScheduledReport.moduleName: String?
 val ProtocolSecurityScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProtocolSecurityScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3634,7 +3634,7 @@ val SipDosScheduledReport.moduleName: String?
 val SipDosScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SipDosScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3746,7 +3746,7 @@ val SipScheduledReport.moduleName: String?
 val SipScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SipScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3858,7 +3858,7 @@ val SslOrchestratorScheduledReport.moduleName: String?
 val SslOrchestratorScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SslOrchestratorScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3970,7 +3970,7 @@ val SwgBlockedScheduledReport.moduleName: String?
 val SwgBlockedScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SwgBlockedScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4082,7 +4082,7 @@ val SwgScheduledReport.moduleName: String?
 val SwgScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SwgScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4250,7 +4250,7 @@ val TcpAnalyticsScheduledReport.moduleName: String?
 val TcpAnalyticsScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TcpAnalyticsScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4362,7 +4362,7 @@ val TcpScheduledReport.moduleName: String?
 val TcpScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TcpScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4530,7 +4530,7 @@ val TrafficClassificationScheduledReport.moduleName: String?
 val TrafficClassificationScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TrafficClassificationScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4642,7 +4642,7 @@ val UdpScheduledReport.moduleName: String?
 val UdpScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val UdpScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4754,7 +4754,7 @@ val VcmpScheduledReport.moduleName: String?
 val VcmpScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val VcmpScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4866,7 +4866,7 @@ val VirtualScheduledReport.moduleName: String?
 val VirtualScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val VirtualScheduledReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 

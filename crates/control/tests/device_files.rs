@@ -40,6 +40,7 @@ struct Disk {
     saves: u32,
     bytes: Vec<u8>,
     fail_digest: bool,
+    forbids_export: bool,
     ucs_reply: UcsReply,
     verified: bool,
 }
@@ -159,6 +160,25 @@ impl Disk {
             self.bytes = SCF.to_vec();
             return (String::new(), 0);
         }
+        if script.contains("security.configexport") {
+            let value = if self.forbids_export { "false" } else { "true" };
+            return (
+                format!("sys db security.configexport {{\n    value \"{value}\"\n}}"),
+                0,
+            );
+        }
+        if script.contains("[ -e ") {
+            let paths = script
+                .lines()
+                .flat_map(|line| line.split("|| echo ").skip(1));
+            let path = |rest: &str| rest.split('\'').nth(1).unwrap().to_owned() + "\n";
+            return (paths.map(path).collect(), 0);
+        }
+        if script
+            .contains("rm -f -- '/var/local/scf/checkout.tar' '/var/local/scf/checkout.scf.tar'")
+        {
+            return (String::new(), 0);
+        }
         let path = if script.contains("'/var/config/rest/downloads/review.txt'") {
             "/var/config/rest/downloads/review.txt"
         } else if script.contains("'/var/local/ucs/checkout.ucs'") {
@@ -208,6 +228,7 @@ fn fixture_with(
         saves: 0,
         bytes: vec![],
         fail_digest: false,
+        forbids_export: false,
         ucs_reply,
         verified,
     })));
@@ -339,6 +360,12 @@ fn device_refuses_unqualified_artefacts_and_does_not_retry_an_unverified_save() 
         "bigip.access.utility"
     );
     assert_eq!(disk.0.lock().unwrap().commands, 0);
+
+    let (device, disk) = fixture("admin");
+    disk.0.lock().unwrap().forbids_export = true;
+    let error = device.make_artefact(&call, &snapshot(), false).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.artefact.passphrase");
+    assert_eq!(disk.0.lock().unwrap().saves, 0);
 
     let (device, disk) = fixture("admin");
     disk.0.lock().unwrap().fail_digest = true;

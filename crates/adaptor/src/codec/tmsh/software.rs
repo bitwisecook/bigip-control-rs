@@ -3,6 +3,8 @@
 
 //! The one-send software installation path for an inactive boot volume.
 
+use std::time::Duration;
+
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
 use bigip_conf_tree::tmsh::show::{Section, field_fmt};
 use bigip_object::{Input, ObjectRef, Value};
@@ -12,7 +14,7 @@ use bigip_planner::baseline::software::{
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 use serde::{Deserialize, Serialize};
 
-use super::{TmshCodec, ViaTmsh};
+use super::{SameDevice, TmshCodec, ViaTmsh};
 use crate::audit::{Audit, FieldAudit, Standing, Verdict};
 use crate::codec::zonerunner::Shell;
 use crate::files::Digest;
@@ -24,8 +26,27 @@ use crate::{Batch, Native, Read};
 
 const IMAGES: &str = "list /sys software image";
 const MEMBERS: &str = "list /cm device recursive self-device base-mac";
+const REST_MEMBERS: &str = "/mgmt/tm/cm/device?$select=selfDevice,baseMac";
 pub(super) const VOLUMES: &str = "show /sys software status field-fmt";
 const AFTER: &str = "install-readback";
+/// The longest wait for an install, if the call has no deadline.
+const INSTALL_LIMIT: Duration = Duration::from_hours(1);
+
+/// What the target volume shows after the install command.
+enum Progress {
+    Done(Box<Evidence>),
+    /// The device still has work to do. The status of the volume, if it has one.
+    Running(Option<String>),
+    /// The status of an install that failed. It is always that of this install,
+    /// because the preview needs `complete` on each volume.
+    Failed(String),
+}
+
+/// Whether a status reports a failure, such as `failed (Software compatibility
+/// tests failed.)`. Each other text can come before `complete`.
+fn is_failure(status: &str) -> bool {
+    status.trim_start().starts_with("failed")
+}
 
 fn incomplete(message: &str) -> Problem {
     Problem::new(Class::Stale, "bigip.preview.incomplete-baseline", message)
@@ -123,17 +144,18 @@ impl From<Reviewed<'_>> for After {
     fn from(reviewed: Reviewed<'_>) -> Self {
         Self {
             running: reviewed.running.clone(),
-            previous: reviewed.target.clone(),
+            previous: reviewed.target.into_owned(),
             release: reviewed.release.clone(),
         }
     }
 }
 
 fn install_step(install: &Install, after: &After) -> Step {
-    let create = if after.previous.empty {
-        " create-volume"
-    } else {
+    // The device refuses `create-volume` for a volume that exists.
+    let create = if after.previous.exists() {
         ""
+    } else {
+        " create-volume"
     };
     Step::Tmsh {
         command: format!(
@@ -226,7 +248,10 @@ fn local_member(text: &str) -> Option<String> {
             _ => return None,
         }
     }
-    let mac = local?;
+    member(local?)
+}
+
+fn member(mac: &str) -> Option<String> {
     let octets = mac.split(':').collect::<Vec<_>>();
     if octets.len() != 6
         || !octets
@@ -248,6 +273,42 @@ fn in_doubt(receipt: &Receipt, cause: Problem) -> Outcome {
         next_check: next_check(),
         receipt: Some(receipt.clone()),
         cause: cause.delivered(Delivery::MaybeDelivered),
+    }
+}
+
+fn still_runs(status: Option<&str>) -> Problem {
+    let shown = status.map_or_else(String::new, |status| {
+        format!(", and the volume shows `{status}`")
+    });
+    pending(&format!(
+        "the wait for the install ended before the install did{shown}: the install still runs on the device, so check this run again and do not send it again"
+    ))
+}
+
+/// The outcome of what the volume shows in one reading.
+fn settled(progress: Progress, unit: &Unit, attempt: &str, receipt: &Receipt) -> Outcome {
+    match progress {
+        Progress::Done(readback) => Outcome::Committed {
+            attempt: attempt.into(),
+            readback: *readback,
+        },
+        Progress::Running(status) => in_doubt(receipt, still_runs(status.as_deref())),
+        Progress::Failed(status) => match decode(unit) {
+            Err(cause) => in_doubt(receipt, cause),
+            Ok((install, _)) => Outcome::Refused {
+                step: Some(0),
+                problem: Problem::new(
+                    Class::Refused,
+                    "bigip.commit.failed",
+                    format!(
+                        "the install on {} did not succeed: {status}. The volume can be without its earlier release",
+                        install.volume()
+                    ),
+                )
+                .delivered(Delivery::Answered)
+                .target(unit.key.to_string()),
+            },
+        },
     }
 }
 
@@ -325,8 +386,29 @@ impl<C: TmshCarrier> TmshCodec<C> {
 
     pub(super) fn local_device(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.software_read(call, MEMBERS)?;
-        let member = local_member(&reply.stdout)
-            .ok_or_else(|| incomplete("the listing does not identify one local device"))?;
+        self.device_of(call, local_member(&reply.stdout))
+    }
+
+    /// As [`Self::local_device`], also for an account of one partition. tmsh
+    /// gives it an empty list without an error, and REST gives the device.
+    pub(super) fn local_device_of_step(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        let reply = self.software_read(call, MEMBERS)?;
+        if !reply.stdout.trim().is_empty() {
+            return self.device_of(call, local_member(&reply.stdout));
+        }
+        let SameDevice(rest) = self.rest.as_ref().ok_or_else(|| {
+            incomplete(
+                "tmsh shows no device to this account, so the local device is not known; add a REST driver of the same device, or use an account that can read /cm device",
+            )
+        })?;
+        let local = bigip_driver_rest::local_member(&rest.get(call, REST_MEMBERS)?);
+        let mac = local.as_deref().and_then(|id| id.strip_prefix("baseMac:"));
+        self.device_of(call, mac.and_then(member))
+    }
+
+    fn device_of(&self, call: &Call, member: Option<String>) -> Result<DeviceIdentity, Problem> {
+        let member =
+            member.ok_or_else(|| incomplete("the listing does not identify one local device"))?;
         let running = crate::Source::identity(self, call)?;
         if running.version.is_empty() || running.build.is_empty() {
             return Err(incomplete("the device did not report its running build"));
@@ -439,7 +521,43 @@ impl<C: TmshCarrier> TmshCodec<C> {
         if let Err(cause) = recorder.receipt(attempt, &acknowledged) {
             return in_doubt(&receipt, cause);
         }
-        self.resolve_software(call, unit, attempt, Some(&acknowledged))
+        self.wait_for_install(call, unit, attempt, &acknowledged)
+    }
+
+    /// Reads the volume until the install ends, or until the call ends.
+    fn wait_for_install(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: &Receipt,
+    ) -> Outcome {
+        let Receipt::SoftwareInstall {
+            device: Some(device),
+            ..
+        } = receipt
+        else {
+            return in_doubt(receipt, pending("the install names no device"));
+        };
+        let mut last = None;
+        let limit = call.remaining().unwrap_or(INSTALL_LIMIT);
+        let found = crate::task::wait(
+            call,
+            limit,
+            |progress| matches!(progress, Progress::Running(_)),
+            || {
+                let progress = self.software_result(call, unit, attempt, device)?;
+                if let Progress::Running(status) = &progress {
+                    last.clone_from(status);
+                }
+                Ok(progress)
+            },
+        );
+        match found {
+            Err(cause) if !cause.class.is_transient() => in_doubt(receipt, cause),
+            Ok(Progress::Running(_)) | Err(_) => in_doubt(receipt, still_runs(last.as_deref())),
+            Ok(progress) => settled(progress, unit, attempt, receipt),
+        }
     }
 
     pub(super) fn resolve_software(
@@ -470,10 +588,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
             );
         };
         match self.software_result(call, unit, attempt, device) {
-            Ok(readback) => Outcome::Committed {
-                attempt: attempt.into(),
-                readback,
-            },
+            Ok(progress) => settled(progress, unit, attempt, receipt),
             Err(cause) => in_doubt(receipt, cause),
         }
     }
@@ -484,7 +599,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         unit: &Unit,
         attempt: &str,
         device: &DeviceIdentity,
-    ) -> Result<Evidence, Problem> {
+    ) -> Result<Progress, Problem> {
         self.require_software_connection()?;
         let (install, after) = decode(unit)?;
         self.verify_install_device(call, device)?;
@@ -492,25 +607,28 @@ impl<C: TmshCarrier> TmshCodec<C> {
         self.verify_install_device(call, device)?;
         let mut running = current.iter().filter(|volume| volume.active == Some(true));
         if running.next() != Some(&after.running) || running.next().is_some() {
-            return Err(pending(
+            return Err(incomplete(
                 "the running boot volume changed after the install command",
             ));
         }
         let mut target = current
             .iter()
             .filter(|volume| volume.name == install.volume());
-        if target.next().is_none_or(|volume| {
-            volume.active != Some(false)
-                || volume.status.as_deref() != Some("complete")
-                || volume.release.as_ref() != Some(&after.release)
-        }) || target.next().is_some()
-        {
-            return Err(pending(
-                "the inactive target has not reported completion of the reviewed release",
-            ));
+        // A new volume shows only after the install made it.
+        let Some(volume) = target.next() else {
+            return Ok(Progress::Running(None));
+        };
+        if volume.active != Some(false) || target.next().is_some() {
+            return Err(incomplete("the target is not one inactive boot volume"));
+        }
+        match volume.status.as_deref() {
+            Some(status) if is_failure(status) => return Ok(Progress::Failed(status.into())),
+            // The old release shows `complete` until the install starts.
+            Some("complete") if volume.release.as_ref() == Some(&after.release) => {}
+            status => return Ok(Progress::Running(status.map(str::to_owned))),
         }
         let release = serde_json::json!(after.release).to_string();
-        Ok(Evidence {
+        Ok(Progress::Done(Box::new(Evidence {
             revision: None,
             digest: None,
             drift: vec![],
@@ -530,7 +648,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                     standing: Standing::After,
                 }],
             }),
-        })
+        })))
     }
 
     fn require_software_connection(&self) -> Result<(), Problem> {

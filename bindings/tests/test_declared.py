@@ -70,7 +70,13 @@ class DeclaredHandler(TokenHandler):
         else:
             self.refuse()
 
-    do_PUT = do_PATCH = do_DELETE = refuse
+    def do_DELETE(self):
+        if self.path.startswith("/mgmt/shared/authz/tokens/"):
+            super().do_DELETE()
+        else:
+            self.refuse()
+
+    do_PUT = do_PATCH = refuse
 
 
 def run(command, mode):

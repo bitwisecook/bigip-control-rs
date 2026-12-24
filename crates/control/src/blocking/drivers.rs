@@ -250,6 +250,7 @@ impl Driver {
         &self,
         authority: &str,
         providers: &Providers,
+        rest: Option<&Connection>,
     ) -> Result<(Bound, Option<Writes>), Error> {
         let name = self.route.name();
         if !matches!(self.route, Route::Tmsh(_)) && (self.asm.is_some() || self.shell.is_some()) {
@@ -291,6 +292,10 @@ impl Driver {
                 };
                 let codec = match tmui {
                     Some(tmui) => codec.with_tmui(tmui),
+                    None => codec,
+                };
+                let codec = match rest {
+                    Some(rest) => codec.with_rest(rest.http("the identity of the device")?),
                     None => codec,
                 };
                 let codec = Arc::new(match &self.asm {
@@ -399,6 +404,14 @@ impl Drivers {
         }
     }
 
+    pub(super) fn connections(&self) -> Vec<Connection> {
+        self.0
+            .iter()
+            .flat_map(Driver::connections)
+            .cloned()
+            .collect()
+    }
+
     /// The reader of the access of the first account.
     pub(super) fn reader(&self, authority: &str) -> Option<AccessReader> {
         self.access_driver()
@@ -447,8 +460,12 @@ impl Drivers {
     ) -> Result<(Bound, Option<Writes>), Error> {
         match self.0.as_slice() {
             [] => Err(invalid(format!("no driver for {authority}"))),
-            [one] => one.bind(authority, providers),
+            [one] => one.bind(authority, providers, None),
             many => {
+                let rest = many.iter().find_map(|driver| match &driver.route {
+                    Route::Rest(connection) => Some(connection),
+                    _ => None,
+                });
                 let mut drivers = Vec::new();
                 let mut statistics = Vec::new();
                 for driver in many {
@@ -464,7 +481,7 @@ impl Drivers {
                         }
                         route => route.name(),
                     };
-                    let (_, writes) = driver.bind(authority, providers)?;
+                    let (_, writes) = driver.bind(authority, providers, rest)?;
                     let writes = writes.expect("a REST or tmsh driver writes");
                     statistics.push(stats::Route::Codec(writes.source.clone()));
                     drivers.push(ordered::Driver {

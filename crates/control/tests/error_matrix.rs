@@ -116,7 +116,7 @@ const ROUTES: [Route; 5] = [
 ];
 
 /// The failures of one exchange.
-const FAILURES: [(&str, Point); 13] = [
+const FAILURES: [(&str, Point); 14] = [
     ("not-sent", Point::BeforeSend),
     ("lost-before-apply", Point::AfterSend),
     ("lost-after-apply", Point::AfterApply),
@@ -134,6 +134,11 @@ const FAILURES: [(&str, Point); 13] = [
     (
         "status-500-after-apply",
         Point::ReplyAfterApply(500, "internal error"),
+    ),
+    (
+        // A stop of the REST service during the commit (LAB-46).
+        "status-502-after-apply",
+        Point::ReplyAfterApply(502, "Proxy Error"),
     ),
     ("status-503", Point::Reply(503, "the service is not ready")),
 ];

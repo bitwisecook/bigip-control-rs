@@ -18,6 +18,7 @@ use bigip_object::{
     Coverage, Field, FieldState, Form, Input, Kind, KindSchema, ObjectRef, Observation, Origin,
     Presence, Provenance, Schema, UnreadReason, Value,
 };
+use bigip_planner::baseline::{PROVISION, module};
 
 /// The call and the problem of each function here.
 pub use bigip_call::{Call, Class as ProblemClass, Delivery as ProblemDelivery, Problem};
@@ -49,6 +50,9 @@ pub mod steps {
     /// The delete of a staged copy of a WAF policy.
     pub const WAF_COPY_DELETE: Step = Step::new("adaptor:waf-copy-delete", RetryClass::Idempotent);
 
+    /// The start of the compile or the deploy of the firewall.
+    pub const FIREWALL_RUN: Step = Step::new("adaptor:firewall-run", RetryClass::Once);
+
     /// Every step.
     pub const ALL: &[Step] = &[
         ACCESS_READ,
@@ -60,6 +64,7 @@ pub mod steps {
         WAF_TASK,
         WAF_TASK_DELETE,
         WAF_COPY_DELETE,
+        FIREWALL_RUN,
     ];
 }
 
@@ -72,13 +77,18 @@ pub mod content;
 pub mod copy;
 pub mod cycle;
 pub mod files;
+mod full_names;
 pub mod lock;
+mod new_secrets;
 pub mod ordered;
 pub mod port;
 pub mod preview;
 #[doc(hidden)]
 pub mod projection;
+mod repeats;
 pub mod stats;
+pub mod status;
+mod task;
 pub mod tls;
 
 /// The native message ID of a refusal because an object exists.
@@ -87,7 +97,9 @@ pub(crate) const EXISTS_ID: &str = "01020066";
 pub(crate) const MISSING_ID: &str = "01020036";
 
 pub use appliance::{Appliance, Capability, Writes};
-pub use preview::{CreationClaims, Preview, UnitPreview, stored_digest};
+pub use codec::dns::corrected_default;
+pub use codec::listener::has_no_fixed_default;
+pub use preview::{CreationClaims, NewEntry, Preview, UnitPreview, stored_digest};
 
 /// The kind of a pool, in catalogue form.
 pub const POOL: &str = "ltm/pool";
@@ -113,6 +125,10 @@ pub struct ReadPlan {
     /// The kinds to read in full. A family, such as `ltm monitor *`, is every
     /// kind in it.
     pub kinds: BTreeSet<Kind>,
+    /// True for the last read before a commit. A source leaves out what
+    /// needs a request of its own and is not the object, such as the fences
+    /// that give the epoch.
+    pub last: bool,
 }
 
 /// One native object that a codec read, before normalisation.
@@ -160,6 +176,23 @@ pub struct Joined {
     pub fields: std::collections::BTreeMap<ObjectRef, std::collections::BTreeMap<Box<str>, String>>,
     /// The batch of each other driver that the read asked, in order.
     pub others: Vec<Batch>,
+    /// Why the last driver did not give the fields that are still unread.
+    pub failed: std::collections::BTreeMap<ObjectRef, String>,
+    /// The objects that another driver gave whole, present or absent, because
+    /// this one cannot reach their kind: the name of that driver.
+    pub objects: std::collections::BTreeMap<ObjectRef, String>,
+    /// What no driver gave.
+    pub unread: Unread,
+}
+
+/// The part of a plan that a read could not answer, with the reason. It says
+/// nothing about whether an object exists.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Unread {
+    /// The keys, which are unknown in the view.
+    pub names: BTreeMap<ObjectRef, Problem>,
+    /// The kinds. A load of a whole kind fails with the problem.
+    pub kinds: BTreeMap<Kind, Problem>,
 }
 
 /// How much of the configuration one read gives.
@@ -260,6 +293,24 @@ pub trait Source: Send + Sync {
         Ok(None)
     }
 
+    /// Whether the account sees the objects of a partition. BIG-IP answers a
+    /// read in another partition as it does for an object that is absent.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn sees_partition(&self, _call: &Call, _partition: &str) -> Result<bool, Problem> {
+        Ok(true)
+    }
+
+    /// The application service that owns a folder, from the marker that BIG-IP
+    /// keeps on the folder. `None` for a folder with no marker or no folder.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn folder_owner(&self, _call: &Call, _folder: &str) -> Result<Option<Box<str>>, Problem> {
+        Ok(None)
+    }
+
     /// Reads the plan.
     ///
     /// # Errors
@@ -279,6 +330,9 @@ pub trait ObservationSource: Send + Sync {
     /// A problem with its class. An unknown class is never retryable.
     fn observe(&self, call: &Call, keys: &[ObjectRef]) -> Result<Vec<Observation>, Problem>;
 }
+
+/// The digest of [`catalogue`], with its algorithm. It does not parse the catalogue.
+pub const CATALOGUE_DIGEST: &str = env!("BIGIP_CATALOGUE_DIGEST");
 
 /// The compiled catalogue: every part, from the packs of bigip-catalogue and
 /// the inputs in `catalogue/` of this repository.
@@ -320,6 +374,17 @@ pub fn classify(problem: &mut Problem) {
     }
 }
 
+/// The kinds whose one field is the state of a device step.
+const STEPS: [&str; 7] = [
+    bigip_planner::baseline::network_objects::KIND,
+    bigip_planner::baseline::license::KIND,
+    bigip_planner::baseline::trust::KIND,
+    bigip_planner::baseline::device_groups::KIND,
+    bigip_planner::baseline::failover::KIND,
+    bigip_planner::baseline::counters::KIND,
+    bigip_planner::baseline::file_objects::KIND,
+];
+
 /// The schema of the adaptor, with the catalogue and the internal DO
 /// and iApps evidence used to qualify engine transactions.
 #[must_use]
@@ -359,51 +424,12 @@ pub fn schema() -> &'static Schema {
             .fold(KindSchema::new(network::KIND), |schema, field| {
                 schema.field(Field::new(field, Form::Text))
             });
-        let steps = [
-            bigip_planner::baseline::network_objects::KIND,
-            bigip_planner::baseline::license::KIND,
-            bigip_planner::baseline::trust::KIND,
-            bigip_planner::baseline::device_groups::KIND,
-            bigip_planner::baseline::failover::KIND,
-        ]
-        .map(|kind| {
+        let steps = STEPS.map(|kind| {
             KindSchema::new(kind)
                 .field(Field::new(bigip_planner::baseline::step::STATE, Form::Text))
         });
-        // The catalogue has no kind for an entry of a wide IP.
-        let wide_ip_pools: Vec<_> = catalogue
-            .kinds()
-            .filter(|known| known.kind.path().starts_with("gtm/wideip/"))
-            .filter_map(|known| codec::dns_entries(&known.kind))
-            .map(|(_, kind)| {
-                ["order", "ratio"]
-                    .into_iter()
-                    .fold(KindSchema::new(kind.as_str()), |schema, field| {
-                        schema.field(Field::new(field, Form::Integer))
-                    })
-            })
-            .collect();
-        // The catalogue has this kind with no fields.
-        let dns_members: Vec<_> = catalogue
-            .kinds()
-            .filter(|known| known.kind.path().starts_with("gtm/pool/"))
-            .filter_map(|known| codec::dns_entries(&known.kind))
-            .map(|(_, kind)| {
-                KindSchema::new(kind.as_str())
-                    .field(
-                        Field::new("member-order", Form::Integer)
-                            .named("member-order", "memberOrder"),
-                    )
-                    .field(Field::new("ratio", Form::Integer).omitted("1"))
-                    .field(
-                        Field::new("enabled", Form::Flag)
-                            .opposite("disabled", "disabled")
-                            .omitted("true"),
-                    )
-                    .field(Field::new("description", Form::Text).keywords(&["none"]))
-                    .field(Field::new("monitor", Form::Text))
-            })
-            .collect();
+        let records = KindSchema::new("ltm/data-group/internal/records")
+            .field(Field::new("data", Form::Text));
         let mut schema = Schema::new(
             catalogue
                 .kinds()
@@ -415,11 +441,26 @@ pub fn schema() -> &'static Schema {
                     software,
                     software_boot,
                     network,
+                    records,
                 ])
                 .chain(steps)
                 .chain(iapps)
-                .chain(wide_ip_pools)
-                .chain(dns_members),
+                .chain(codec::dns::kinds(&catalogue))
+                .chain(codec::listener::kinds(&catalogue))
+                .chain(codec::node::kinds(&catalogue))
+                .chain([codec::ssl::kind()])
+                .map(|mut known| {
+                    let kind = known.kind.path();
+                    for field in &mut known.fields {
+                        if has_no_fixed_default(&kind, &field.name) {
+                            field.omitted = None;
+                        }
+                        if let Some(default) = corrected_default(&kind, &field.name) {
+                            field.omitted = Some(default.into());
+                        }
+                    }
+                    known
+                }),
         );
         schema.supplied = catalogue.supplied;
         schema.digest = catalogue.digest;
@@ -435,8 +476,14 @@ pub const CODE: &str = "code";
 #[must_use]
 pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
     let schema = schema();
-    let provenance = |revision| Provenance {
-        source: batch.source.as_str().into(),
+    let provenance = |key: &ObjectRef, revision| Provenance {
+        source: batch
+            .joined
+            .objects
+            .get(key)
+            .unwrap_or(&batch.source)
+            .as_str()
+            .into(),
         revision,
         complete: batch.complete,
     };
@@ -447,18 +494,37 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
             input.kind.clone(),
             input.name.as_deref().unwrap_or_default(),
         );
-        let mut observation = observe(authority, &key, input, schema, &provenance(native.revision));
+        let mut observation = observe(
+            authority,
+            &key,
+            input,
+            schema,
+            &provenance(&key, native.revision),
+        );
         observation.activation = batch.activations.get(&key).cloned();
         out.push(observation);
+    }
+    for places in repeats::differing(&batch.inputs).into_values() {
+        let reason = format!(
+            "the text defines it {} times, with different settings",
+            places.len()
+        );
+        for place in places {
+            out[place].presence = Presence::Unknown(UnreadReason::Failed(reason.as_str().into()));
+        }
     }
     for key in &batch.absent {
         let mut absent = Observation::present(
             authority,
             key.clone(),
-            provenance(batch.epochs.get(key).copied()),
+            provenance(key, batch.epochs.get(key).copied()),
         );
         absent.presence = Presence::Absent;
         out.push(absent);
+    }
+    for (key, problem) in &batch.joined.unread.names {
+        let reason = UnreadReason::Failed(problem.to_string().into());
+        out.push(unknown(authority, key.clone(), &batch.source, reason));
     }
     out
 }
@@ -499,6 +565,16 @@ fn undeclared_parts(
 /// field that another driver gives with a different value. The first driver
 /// keeps its value.
 fn annotate(authority: &str, observations: &mut [Observation], joined: &Joined) {
+    for mine in observations.iter_mut() {
+        let Some(why) = joined.failed.get(&mine.key) else {
+            continue;
+        };
+        for state in mine.fields.values_mut() {
+            if *state == FieldState::Unread(UnreadReason::Unsupported) {
+                *state = FieldState::Unread(UnreadReason::Failed(why.as_str().into()));
+            }
+        }
+    }
     for other in &joined.others {
         let theirs: BTreeMap<ObjectRef, Observation> = normalise(authority, other)
             .into_iter()
@@ -536,6 +612,9 @@ fn compare(
             && !opaque(kept)
             && !opaque(state)
             && !kept.same_value(state)
+            && !kept.value().zip(state.value()).is_some_and(|(one, other)| {
+                bigip_planner::rule_text::same(&theirs.key.kind, name, one, other)
+            })
         {
             mine.differences
                 .entry(name.clone())
@@ -575,6 +654,19 @@ fn retain_application_service(input: &Input, observation: &mut Observation) {
     }
 }
 
+/// The partition in the full name of an object. It counts as a default, so no create
+/// writes it again.
+fn partition(input: &Input) -> FieldState {
+    let path = input
+        .name
+        .as_deref()
+        .and_then(|name| name.strip_prefix('/'));
+    match path.and_then(|path| path.split_once('/')) {
+        Some((partition, _)) => FieldState::default_value(partition, PACK),
+        None => FieldState::Unset,
+    }
+}
+
 /// The observation of one native record and its parts.
 fn observe(
     authority: &str,
@@ -593,7 +685,9 @@ fn observe(
         let given = input.words.contains_key(name)
             || input.lists.contains_key(name)
             || input.collections.contains_key(name);
+        let unfit = codec::rest::unfit(input, name);
         let state = match &field.form {
+            _ if let Some(text) = unfit => FieldState::Opaque(text.into()),
             // A part that a source gives without its whole collection, such
             // as a minimal policy document, is kept; the collection is
             // unread.
@@ -632,6 +726,8 @@ fn observe(
                 Some(text) => state_of(field, text),
                 // A part such as a pool member is named after its node.
                 None if known.named_after.as_deref() == Some(name) => named(field, input),
+                // No source gives it: the name of the object has it.
+                None if name == codec::listener::PARTITION => partition(input),
                 None => match &field.omitted {
                     Some(default) => FieldState::default_value(field.form.read(default), PACK),
                     None => FieldState::Unset,
@@ -903,9 +999,10 @@ pub fn view(
     coverage: Coverage,
 ) -> Result<View, Problem> {
     // Two keys of one object, such as a pool and one of its members, read it
-    // two times. A load removes the duplicates by key. A part that a source
-    // states twice keeps its first statement, and the observation of its
-    // collection is opaque.
+    // two times, and a text can define it two times. The first one stays, in
+    // the links and in the observation. A part that a source states twice
+    // keeps its first statement, and the observation of its collection is
+    // opaque.
     let mut seen = BTreeSet::new();
     let inputs = inputs
         .into_iter()
@@ -914,7 +1011,11 @@ pub fn view(
         .collect();
     let view = View::build(authority, schema(), coverage, inputs)
         .map_err(|error| Problem::new(Class::Invalid, "bigip.view.build", error.to_string()))?;
-    Ok(view.observed(observations))
+    let mut seen = BTreeSet::new();
+    let first = observations
+        .into_iter()
+        .filter(|observation| seen.insert(observation.key.clone()));
+    Ok(view.observed(first.collect::<Vec<_>>()))
 }
 
 fn without_repeated_parts(mut input: Input) -> Input {
@@ -1006,7 +1107,17 @@ impl std::fmt::Debug for Bound {
 /// kinds from a source of the customer, which observes keys only.
 pub fn load(call: &Call, authority: &str, bound: &Bound, read: &Read) -> Result<View, Problem> {
     match bound {
-        Bound::Codec(source) => read_codec(call, authority, source.as_ref(), read),
+        Bound::Codec(source) => {
+            let view = read_codec(call, authority, source.as_ref(), read)?;
+            // The copies that traffic uses in the place of a named object.
+            let copies = copy::successor::to_read(view.observations(), &read.names);
+            if copies.is_empty() {
+                return Ok(view);
+            }
+            let mut read = read.clone();
+            read.names.extend(copies);
+            read_codec(call, authority, source.as_ref(), &read)
+        }
         Bound::Observations(source) => {
             if !kinds(read)?.is_empty() {
                 return Err(Problem::new(
@@ -1108,7 +1219,9 @@ impl From<&Vec<ObjectRef>> for Read {
 /// The kinds that a read reads in full.
 ///
 /// # Errors
-/// `invalid` for a kind or a link that the catalogue does not know.
+/// `invalid` for a kind or a link that the catalogue does not know, or for a
+/// provisioning key that names no module; `unsupported` for a kind that has
+/// only records of the running system.
 pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     let schema = schema();
     let unknown = |what: String| {
@@ -1118,12 +1231,24 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
             format!("{what} is not known"),
         )
     };
+    for key in &read.names {
+        if key.kind.path() == PROVISION && module(key).is_none() {
+            return Err(no_module(key));
+        }
+    }
     let mut from: BTreeSet<Kind> = read.names.iter().map(|key| key.kind.clone()).collect();
     from.extend(read.kind.clone());
     let mut kinds: BTreeSet<Kind> = read.kind.iter().cloned().collect();
     for start in &from {
         if schema.get(start).is_none() {
             return Err(unknown(start.to_string()));
+        }
+        if codec::is_runtime(start) {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.load.runtime",
+                format!("{start} has records of the running system, and no configuration"),
+            ));
         }
         for path in &read.follow {
             let mut at = start.clone();
@@ -1159,6 +1284,53 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     Ok(kinds)
 }
 
+/// The problem of a provisioning key that names no module.
+#[must_use]
+pub fn no_module(key: &ObjectRef) -> Problem {
+    Problem::new(
+        Class::Invalid,
+        "bigip.key.invalid",
+        format!("{key} names no module: a module is in no partition, so use a name such as ltm"),
+    )
+}
+
+/// The key that a source gives for a requested key.
+fn source_key(key: &ObjectRef) -> ObjectRef {
+    match module(key) {
+        Some(name) => ObjectRef::new(key.kind.clone(), name),
+        None => key.clone(),
+    }
+}
+
+/// Answers each request in the old form `/ltm` under that name, because the
+/// digests of a stored run include it.
+fn answer_old_names(batch: &mut Batch, plan: &ReadPlan, asked: &[ObjectRef]) {
+    for old in asked {
+        let new = source_key(old);
+        if new == *old {
+            continue;
+        }
+        let keep = asked.contains(&new) || in_kinds(&plan.kinds, &new.kind);
+        let found = |native: &Native| key_of(native).as_ref() == Some(&new);
+        if let Some(native) = batch.inputs.iter().find(|native| found(native)) {
+            let mut native = native.clone();
+            native.input.name.clone_from(&old.name);
+            batch.inputs.retain(|native| keep || !found(native));
+            batch.inputs.push(native);
+        }
+        if batch.absent.contains(&new) {
+            batch.absent.retain(|key| keep || *key != new);
+            batch.absent.push(old.clone());
+        }
+    }
+}
+
+/// The key of a native record.
+fn key_of(native: &Native) -> Option<ObjectRef> {
+    let name = native.input.name.as_deref()?;
+    Some(ObjectRef::new(native.input.kind.clone(), name))
+}
+
 /// The limit of reads for a device that changes during each read.
 const ATTEMPTS: usize = 4;
 
@@ -1171,10 +1343,10 @@ pub(crate) fn read_codec(
     read: &Read,
 ) -> Result<View, Problem> {
     type Revisions = BTreeSet<(Kind, Option<Box<str>>, Option<u64>)>;
-    let kinds = kinds(read)?;
     let plan = ReadPlan {
-        names: read.names.clone(),
-        kinds: kinds.clone(),
+        names: read.names.iter().map(source_key).collect(),
+        kinds: kinds(read)?,
+        last: false,
     };
     let revisions = |batch: &Batch| -> Revisions {
         let each = batch.inputs.iter();
@@ -1198,7 +1370,88 @@ pub(crate) fn read_codec(
         }
         batch = again;
     }
-    assemble(authority, batch, read)
+    view_of(call, authority, source, read, &plan, batch)
+}
+
+/// As [`read_codec`], with one read and no second one to see that the
+/// revisions hold: for the last read before a commit, where each request
+/// more gives another writer more time.
+pub(crate) fn read_once(
+    call: &Call,
+    authority: &str,
+    source: &dyn Source,
+    read: &Read,
+) -> Result<View, Problem> {
+    let plan = ReadPlan {
+        names: read.names.iter().map(source_key).collect(),
+        kinds: kinds(read)?,
+        last: true,
+    };
+    let batch = source.read(call, &plan)?;
+    view_of(call, authority, source, read, &plan, batch)
+}
+
+fn view_of(
+    call: &Call,
+    authority: &str,
+    source: &dyn Source,
+    read: &Read,
+    plan: &ReadPlan,
+    mut batch: Batch,
+) -> Result<View, Problem> {
+    answer_old_names(&mut batch, plan, &read.names);
+    let mut partitions = std::collections::BTreeMap::new();
+    let mut hidden = BTreeSet::new();
+    for key in &batch.absent {
+        let Some(partition) = codec::hidden_by(key) else {
+            continue;
+        };
+        let visible = match partitions.get(partition) {
+            Some(known) => *known,
+            None => source.sees_partition(call, partition)?,
+        };
+        partitions.insert(partition, visible);
+        if !visible {
+            hidden.insert(key.clone());
+        }
+    }
+    let owners = folder_owners(call, source, &batch.absent, &mut hidden)?;
+    assemble_with(authority, batch, read, &hidden, &owners)
+}
+
+/// The application service that owns the folder of each absent key. A key in a
+/// folder that the account cannot read becomes hidden.
+fn folder_owners(
+    call: &Call,
+    source: &dyn Source,
+    absent: &[ObjectRef],
+    hidden: &mut BTreeSet<ObjectRef>,
+) -> Result<BTreeMap<ObjectRef, Box<str>>, Problem> {
+    let mut owners = BTreeMap::new();
+    let mut folders: BTreeMap<&str, Option<Box<str>>> = BTreeMap::new();
+    for key in absent {
+        if hidden.contains(key) {
+            continue;
+        }
+        for folder in codec::folders_of(key) {
+            let owner = match folders.get(folder) {
+                Some(known) => known.clone(),
+                None => match source.folder_owner(call, folder) {
+                    Ok(owner) => folders.entry(folder).or_insert(owner).clone(),
+                    Err(problem) if problem.class == Class::Denied => {
+                        hidden.insert(key.clone());
+                        break;
+                    }
+                    Err(problem) => return Err(problem),
+                },
+            };
+            if let Some(owner) = owner {
+                owners.insert(key.clone(), owner);
+                break;
+            }
+        }
+    }
+    Ok(owners)
 }
 
 /// Makes the view of one batch that a codec read for `read`: the coverage,
@@ -1208,7 +1461,23 @@ pub(crate) fn read_codec(
 /// # Errors
 /// As [`view`]; `invalid` for an unknown kind.
 pub fn assemble(authority: &str, batch: Batch, read: &Read) -> Result<View, Problem> {
+    assemble_with(authority, batch, read, &BTreeSet::new(), &BTreeMap::new())
+}
+
+/// As [`assemble`], where the account does not see the `hidden` keys, so a
+/// not-found does not show that they are absent. `owners` has the application
+/// service of the folder of an absent object.
+fn assemble_with(
+    authority: &str,
+    mut batch: Batch,
+    read: &Read,
+    hidden: &BTreeSet<ObjectRef>,
+    owners: &BTreeMap<ObjectRef, Box<str>>,
+) -> Result<View, Problem> {
     let kinds = kinds(read)?;
+    if let Some(problem) = batch.joined.unread.kinds.values().next() {
+        return Err(problem.clone().operation("adaptor.load"));
+    }
     let whole = read.whole || batch.reach == Reach::Archive;
     let coverage = if whole && batch.complete && batch.reach != Reach::Kinds {
         Coverage::Everything
@@ -1220,11 +1489,27 @@ pub fn assemble(authority: &str, batch: Batch, read: &Read) -> Result<View, Prob
         Coverage::Kinds(BTreeSet::new())
     };
     let mut observations = normalise(authority, &batch);
+    for observation in &mut observations {
+        if hidden.contains(&observation.key) {
+            observation.presence = Presence::Unknown(UnreadReason::NotVisible);
+        }
+        if let Some(owner) = owners.get(&observation.key) {
+            observation.fields.insert(
+                bigip_planner::iapps::OWNER.into(),
+                FieldState::explicit(Value::from(&**owner)),
+            );
+        }
+    }
     annotate(authority, &mut observations, &batch.joined);
+    repeats::keep_mentions(&mut batch.inputs);
     let inputs = batch
         .inputs
         .into_iter()
         .map(|native| native.input)
+        .map(|mut input| {
+            codec::rest::unfit_as_text(&mut input, schema());
+            input
+        })
         .collect();
     view(authority, inputs, observations, coverage)
 }

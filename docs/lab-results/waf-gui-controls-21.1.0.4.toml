@@ -626,3 +626,413 @@ build = "21.1.0.4-0.0.3"
 page = "url-editor"
 control = "$ctrl.url.type"
 field = "asm/policy/url#type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-general-enforcementReadinessPeriod"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.general.enforcementReadinessPeriod"
+field = "asm/policy#enforcement-readiness-period"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-general-maskCreditCardNumbersInRequest"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.general.maskCreditCardNumbersInRequest"
+field = "asm/policy#mask-credit-card-numbers-in-request"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-general-pathParameterHandling"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.general.pathParameterHandling"
+field = "asm/policy#path-parameter-handling"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-general-triggerAsmIruleEvent"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.general.triggerAsmIruleEvent"
+field = "asm/policy#trigger-asm-irule-event"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-general-trustXff"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.general.trustXff"
+field = "asm/policy#trust-xff"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-general-enableEventCorrelation"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.general.enableEventCorrelation"
+field = "asm/policy#enable-event-correlation"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-behavioral-enforcement-enableBehavioralEnforcement"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['behavioral-enforcement'].enableBehavioralEnforcement"
+field = "asm/policy#enable-behavioral-enforcement"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-cookie-settings-maximumCookieHeaderLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['cookie-settings'].maximumCookieHeaderLength"
+field = "asm/policy#maximum-cookie-header-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-header-settings-maximumHttpHeaderLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['header-settings'].maximumHttpHeaderLength"
+field = "asm/policy#maximum-http-header-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-database-protection-databaseProtectionEnabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['database-protection'].databaseProtectionEnabled"
+field = "asm/policy#database-protection-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-database-protection-userSource"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['database-protection'].userSource"
+field = "asm/policy#database-protection-user-source"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-antivirus-inspectHttpUploads"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.antivirus.inspectHttpUploads"
+field = "asm/policy#inspect-http-uploads"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-fullyAutomatic"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].fullyAutomatic"
+field = "asm/policy#fully-automatic-learning"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-learningMode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].learningMode"
+field = "asm/policy#learning-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-general-enforcementReadinessPeriod"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy.general.enforcementReadinessPeriod"
+field = "asm/policy#enforcement-readiness-period"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-behavioral-enforcement-enableBehavioralEnforcement"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy['behavioral-enforcement'].enableBehavioralEnforcement"
+field = "asm/policy#enable-behavioral-enforcement"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-policy-builder-fullyAutomatic"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy['policy-builder'].fullyAutomatic"
+field = "asm/policy#fully-automatic-learning"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-policy-builder-learningMode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy['policy-builder'].learningMode"
+field = "asm/policy#learning-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-signature-settings-minimumAccuracyForAutoAddedSignatures"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy['signature-settings'].minimumAccuracyForAutoAddedSignatures"
+field = "asm/policy#minimum-accuracy-for-auto-added-signatures"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-signature-settings-signatureStaging"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy['signature-settings'].signatureStaging"
+field = "asm/policy#signature-staging"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-autoDetectBinaryValue"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.autoDetectBinaryValue"
+field = "asm/policy/header#auto-detect-binary-value"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-decodeValueAsBase64"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.decodeValueAsBase64"
+field = "asm/policy/header#decode-value-as-base64"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-htmlNormalization"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.htmlNormalization"
+field = "asm/policy/header#html-normalization"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-normalizationViolations"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.normalizationViolations"
+field = "asm/policy/header#normalization-violations"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-percentDecoding"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.percentDecoding"
+field = "asm/policy/header#percent-decoding"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-urlNormalization"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.urlNormalization"
+field = "asm/policy/header#url-normalization"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-decodeValueAsBase64"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.decodeValueAsBase64"
+field = "asm/policy/cookie#decode-value-as-base64"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-maskValueInLogs"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.maskValueInLogs"
+field = "asm/policy/cookie#mask-value-in-logs"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.enabled"
+field = "asm/policy#data-guard-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-creditCardNumbers"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.creditCardNumbers"
+field = "asm/policy#data-guard-credit-card-numbers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-usSocialSecurityNumbers"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.usSocialSecurityNumbers"
+field = "asm/policy#data-guard-us-social-security-numbers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-customPatterns"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.customPatterns"
+field = "asm/policy#data-guard-custom-patterns"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-exceptionPatterns"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.exceptionPatterns"
+field = "asm/policy#data-guard-exception-patterns"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-fileContentDetection"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.fileContentDetection"
+field = "asm/policy#data-guard-file-content-detection"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-maskData"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.maskData"
+field = "asm/policy#data-guard-mask-data"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-enforcementMode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.enforcementMode"
+field = "asm/policy#data-guard-enforcement-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-lastCcnDigitsToExpose"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.lastCcnDigitsToExpose"
+field = "asm/policy#data-guard-last-ccn-digits-to-expose"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-lastSsnDigitsToExpose"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.lastSsnDigitsToExpose"
+field = "asm/policy#data-guard-last-ssn-digits-to-expose"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/csrfProtectionForm/csrf-config-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "csrfProtectionForm"
+control = "$ctrl.csrf.config.enabled"
+field = "asm/policy#csrf-protection-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/csrfProtectionForm/csrf-config-expirationTimeInSeconds"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "csrfProtectionForm"
+control = "$ctrl.csrf.config.expirationTimeInSeconds"
+field = "asm/policy#csrf-expiration-time"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/csrfProtectionForm/csrf-config-sslOnly"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "csrfProtectionForm"
+control = "$ctrl.csrf.config.sslOnly"
+field = "asm/policy#csrf-ssl-only"

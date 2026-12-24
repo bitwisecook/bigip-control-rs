@@ -6,6 +6,7 @@
 
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,7 @@ import io.github.bitwisecook.bigip.errors.NotLoadedException;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Catalogue;
+import io.github.bitwisecook.bigip.model.Endpoint;
 import io.github.bitwisecook.bigip.model.ltm.Pool;
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit;
 import io.github.bitwisecook.bigip.model.ltm.PoolMembers;
@@ -32,6 +34,20 @@ public class KindsTest {
     static final String WEB1 = "/P/web1:8443";
     static final String WEB2 = "/P/web2:8443";
 
+    static void endpointsAreEqualByTheirParts() {
+        for (var pair : List.of(List.of("/Common/10.0.0.1%5:any", "/Common/10.0.0.1%5:0"),
+                List.of("[2001:db8:0::1]:443", "2001:db8::1.443"))) {
+            var one = Endpoint.parse(pair.get(0));
+            var other = Endpoint.parse(pair.get(1));
+            assert one.equals(other) && one.hashCode() == other.hashCode() : pair;
+        }
+        var different = List.of("10.0.0.1:443", "10.0.0.1%0:443", "10.0.0.1%5:443", "10.0.0.1:80", "10.0.0.1",
+            "10.0.0.2:443", "/Common/10.0.0.1:443", "/Common/App/10.0.0.1:443", "web.example.test:443");
+        var found = new HashSet<Endpoint>();
+        for (var text : different) found.add(Endpoint.parse(text));
+        assert found.size() == different.size() : found;
+    }
+
     public static void main(String[] args) throws Exception {
         boolean on = false;
         assert on = true;
@@ -44,6 +60,7 @@ public class KindsTest {
         anEditOfAPoolFieldIsInThePreview();
         aFieldThatTheDeviceSetsHasNoEdit();
         everyGeneratedClassLoads();
+        endpointsAreEqualByTheirParts();
         System.out.println("kinds: ok");
     }
 
@@ -97,8 +114,8 @@ public class KindsTest {
     static void aFieldThatTheLoadDidNotReadIsAnErrorNotEmpty() {
         try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var pool = checkout(adaptor.device("east-a"));
-            assert pool.fieldState("allow-nat") == FieldState.UNREAD : pool.fieldState("allow-nat");
-            var error = expect(NotLoadedException.class, pool::allowNat);
+            assert pool.fieldState("traffic-acceleration-status") == FieldState.UNREAD : pool.fieldState("traffic-acceleration-status");
+            var error = expect(NotLoadedException.class, pool::trafficAccelerationStatus);
             assert error.code().equals("bigip.view.not-loaded") && error.errorClass().equals("invalid");
             assert !error.retryable() && error.retry().equals("refresh");
         }

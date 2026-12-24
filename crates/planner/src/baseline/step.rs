@@ -83,6 +83,14 @@ macro_rules! for_kind {
                 type $step = super::failover::FailoverStep;
                 $then
             }
+            super::counters::KIND => {
+                type $step = super::counters::CounterReset;
+                $then
+            }
+            super::file_objects::KIND => {
+                type $step = super::file_objects::FileStep;
+                $then
+            }
             _ => $otherwise,
         }
     };
@@ -116,6 +124,8 @@ pub fn is_step(kind: &Kind) -> bool {
             | super::trust::KIND
             | super::device_groups::KIND
             | super::failover::KIND
+            | super::counters::KIND
+            | super::file_objects::KIND
     )
 }
 
@@ -129,6 +139,8 @@ pub fn is_route(route: &str) -> bool {
             | super::trust::ROUTE
             | super::device_groups::ROUTE
             | super::failover::ROUTE
+            | super::counters::ROUTE
+            | super::file_objects::ROUTE
     )
 }
 

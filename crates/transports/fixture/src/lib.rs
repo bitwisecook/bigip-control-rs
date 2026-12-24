@@ -9,7 +9,7 @@
 //! A fault can drop the reply of one exchange after the device applied it, or
 //! refuse an exchange before it is sent.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -21,7 +21,11 @@ use bigip_transport::{
 use serde_json::{Value, json};
 
 pub mod access;
+pub mod firewall;
 pub mod gtm;
+mod members;
+mod plain;
+mod traffic;
 pub mod waf;
 
 /// One pool member.
@@ -33,6 +37,29 @@ pub struct Member {
     pub session: String,
     /// The generation of its last change.
     pub generation: u64,
+    /// Its other REST properties, such as `description`. A write of the member
+    /// list removes each one that the list does not have, as BIG-IP does.
+    pub other: serde_json::Map<String, Value>,
+}
+
+/// The REST properties of a member in a write that have no field of their own.
+fn other_properties(body: &Value) -> serde_json::Map<String, Value> {
+    let own = ["name", "partition", "ratio", "session"];
+    let all = body.as_object().into_iter().flatten();
+    all.filter(|(word, _)| !own.contains(&word.as_str()))
+        .map(|(word, value)| (word.clone(), value.clone()))
+        .collect()
+}
+
+/// The address, the state and the connections of a virtual server.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Listener {
+    /// The address and the port.
+    pub destination: String,
+    /// False for a virtual server that takes no new connection.
+    pub enabled: bool,
+    /// The connections now, one for each row of its statistics.
+    pub connections: Vec<u64>,
 }
 
 /// One pool.
@@ -44,9 +71,23 @@ pub struct Pool {
     pub mode: String,
     /// The generation of its last change.
     pub generation: u64,
+    /// True for a pool with a monitor. The device then gives the session of an
+    /// enabled member as `monitor-enabled`.
+    pub monitored: bool,
+    /// The monitor rule that a create gave.
+    pub monitor: Option<String>,
+    /// The other options that a write gave, with their REST names.
+    pub options: serde_json::Map<String, Value>,
 }
 
 impl Pool {
+    fn shown_session<'a>(&self, member: &'a Member) -> &'a str {
+        match &*member.session {
+            "user-enabled" if self.monitored => "monitor-enabled",
+            session => session,
+        }
+    }
+
     fn add_member(
         &mut self,
         pool: &str,
@@ -66,6 +107,7 @@ impl Pool {
             ratio: body["ratio"].as_i64().unwrap_or(1),
             session: body["session"].as_str().unwrap_or("user-enabled").into(),
             generation,
+            other: other_properties(body),
         };
         self.members.insert(name, member);
         Ok(())
@@ -111,6 +153,7 @@ impl Pool {
                     ratio: item["ratio"].as_i64().unwrap_or(1),
                     session,
                     generation,
+                    other: other_properties(item),
                 },
             );
         }
@@ -125,6 +168,9 @@ impl Default for Pool {
             members: BTreeMap::new(),
             mode: "round-robin".into(),
             generation: 0,
+            monitored: false,
+            monitor: None,
+            options: serde_json::Map::new(),
         }
     }
 }
@@ -134,7 +180,8 @@ impl Default for Pool {
 pub struct Monitor {
     /// Its interval.
     pub interval: i64,
-    /// The clear text of the password that the device last got. A read shows
+    /// The clear text of the password that the device last got, with a
+    /// backslash before each double quote and backslash. A read shows
     /// it only as `$M$` text, as BIG-IP does.
     pub password: Option<String>,
     /// The generation of its last change.
@@ -209,6 +256,8 @@ pub struct State {
     pub generation: u64,
     /// Pools by full name.
     pub pools: BTreeMap<String, Pool>,
+    /// The addresses that DNS gives for a domain name.
+    pub dns: BTreeMap<String, Vec<String>>,
     /// Internal data groups: name to records.
     pub data_groups: BTreeMap<String, (BTreeMap<String, String>, u64)>,
     /// HTTP monitors by full name.
@@ -228,6 +277,9 @@ pub struct State {
     pub log: Vec<(String, String)>,
     /// The number of commits that the device applied.
     pub commits: u32,
+    /// The partitions that the account does not see. Each object in one reads
+    /// as absent.
+    pub hidden: BTreeSet<String>,
     /// Users by name: the login shell, and the role in each partition.
     pub users: BTreeMap<String, (String, BTreeMap<String, String>)>,
     /// The WAF policies, by the identifier of the service.
@@ -246,11 +298,26 @@ pub struct State {
     pub ltm_policies: BTreeMap<String, Value>,
     /// The profiles of each virtual server, by full name.
     pub virtuals: BTreeMap<String, Vec<String>>,
+    /// The side of each profile of a virtual server that is not on both sides.
+    pub contexts: BTreeMap<(String, String), String>,
+    /// The listeners of the virtual servers that have one.
+    pub listeners: BTreeMap<String, Listener>,
+    /// More fields of the virtual servers, in the REST form.
+    pub virtual_fields: BTreeMap<String, serde_json::Map<String, Value>>,
     /// The objects of the DNS module, by kind and full path.
     pub gtm: gtm::Objects,
+    /// The firewall policies and their compiler.
+    pub firewall: firewall::Firewall,
     /// The reply to a GET of each of these paths, without its query, in
     /// place of the one that the state gives.
     pub replies: BTreeMap<String, Value>,
+}
+
+/// The answer for a SNAT pool that is not in [`State::replies`].
+fn no_snat_pool(route: &str) -> HttpReply {
+    let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/snatpool/"));
+    let text = format!("01020036:3: The requested SNAT pool ({name}) was not found.");
+    error(404, &text)
 }
 
 /// The REST form of one access object, by its name and the generation.
@@ -289,6 +356,7 @@ impl Device {
                             ratio: *ratio,
                             session: "user-enabled".into(),
                             generation: 100,
+                            other: serde_json::Map::new(),
                         },
                     )
                 })
@@ -437,6 +505,31 @@ impl Device {
     pub fn add_virtual(&self, name: &str, profiles: &[&str]) {
         let profiles = profiles.iter().map(|p| (*p).to_owned()).collect();
         self.state().virtuals.insert(name.into(), profiles);
+    }
+
+    /// Adds a virtual server that is enabled, with a destination such as
+    /// `192.0.2.10:443`.
+    pub fn add_listener(&self, name: &str, destination: &str) {
+        self.add_virtual(name, &["/Common/tcp"]);
+        self.state().listeners.insert(
+            name.into(),
+            Listener {
+                destination: destination.into(),
+                enabled: true,
+                connections: vec![0],
+            },
+        );
+    }
+
+    /// Puts an LTM policy and the web security profile on a virtual server.
+    pub fn protect_virtual(&self, name: &str, policy: &str) {
+        let mut state = self.state();
+        let profiles = state.virtuals.entry(name.into()).or_default();
+        profiles.push("/Common/websecurity".into());
+        let item = json!({"name": policy, "fullPath": policy});
+        let policies = json!({"link": "x", "isSubcollection": true, "items": [item]});
+        let fields = state.virtual_fields.entry(name.into()).or_default();
+        fields.insert("policiesReference".into(), policies);
     }
 
     /// Adds a wide IP of type A with global availability and pools of type
@@ -619,7 +712,10 @@ impl Device {
     /// The tmsh text of one pool, as `list ltm pool` gives it.
     #[must_use]
     pub fn tmsh_pool(&self, pool: &str) -> Option<String> {
+        let options = traffic::text(&self.state().pool_json(pool)?);
+        let header = format!("ltm pool {pool} {{\n");
         let text = self.saved_pool(pool)?;
+        let text = text.replacen(&header, &format!("{header}{options}"), 1);
         // After `cd /`, tmsh writes the name of the object relative to `/`.
         Some(text.replacen(
             &format!("ltm pool {pool}"),
@@ -637,13 +733,16 @@ impl Device {
         let mut text = format!("ltm pool {pool} {{\n    members {{\n");
         for (name, m) in &p.members {
             let (target, port) = name.rsplit_once(':').unwrap_or((name, ""));
-            let address = target.rsplit_once('/').map_or(target, |(_, n)| n);
+            let of_name = target.rsplit_once('/').map_or(target, |(_, n)| n);
+            let address = m.other.get("address").and_then(Value::as_str);
+            let address = address.unwrap_or(of_name);
             let _ = write!(
                 text,
-                "        {target}:{} {{\n            address {address}\n            ratio {}\n            session {}\n        }}\n",
+                "        {target}:{} {{\n            address {address}\n{}            ratio {}\n            session {}\n        }}\n",
                 service(port),
+                members::text(m),
                 m.ratio,
-                m.session
+                p.shown_session(m)
             );
         }
         text.push_str("    }\n}\n");
@@ -859,6 +958,18 @@ impl State {
         )
     }
 
+    /// The REST form of a pool.
+    #[must_use]
+    pub fn pool(&self, name: &str) -> Option<Value> {
+        self.pool_json(name)
+    }
+
+    /// The REST form of a virtual server.
+    #[must_use]
+    pub fn virtual_server(&self, name: &str) -> Option<Value> {
+        self.virtual_json(name)
+    }
+
     fn pool_json(&self, name: &str) -> Option<Value> {
         let pool = self.pools.get(name)?;
         let items: Vec<Value> = pool
@@ -866,17 +977,24 @@ impl State {
             .iter()
             .map(|(full, m)| {
                 let (partition, short) = full.trim_start_matches('/').split_once('/').unwrap();
-                json!({"kind": "tm:ltm:pool:members:membersstate", "name": short, "partition": partition,
-                       "fullPath": full, "generation": m.generation, "ratio": m.ratio, "session": m.session,
-                       "address": short.rsplit_once(':').map(|(a, _)| a)})
+                let mut json = json!({"kind": "tm:ltm:pool:members:membersstate", "name": short, "partition": partition,
+                       "fullPath": full, "generation": m.generation, "ratio": m.ratio, "session": pool.shown_session(m),
+                       "address": short.rsplit_once(':').map(|(a, _)| a)});
+                json.as_object_mut().unwrap().extend(m.other.clone());
+                json
             })
             .collect();
         let (partition, short) = name.trim_start_matches('/').split_once('/').unwrap();
-        Some(
-            json!({"kind": "tm:ltm:pool:poolstate", "name": short, "partition": partition, "fullPath": name,
+        let mut json = traffic::pool_defaults();
+        let own = json!({"kind": "tm:ltm:pool:poolstate", "name": short, "partition": partition, "fullPath": name,
                     "generation": pool.generation, "loadBalancingMode": pool.mode,
-                    "membersReference": {"isSubcollection": true, "items": items}}),
-        )
+                    "membersReference": {"isSubcollection": true, "items": items}});
+        json.as_object_mut()?.extend(traffic::fields(own));
+        json.as_object_mut()?.extend(pool.options.clone());
+        if let Some(monitor) = &pool.monitor {
+            json["monitor"] = json!(monitor);
+        }
+        Some(json)
     }
 
     fn monitor_json(&self, name: &str) -> Option<Value> {
@@ -938,12 +1056,29 @@ impl State {
         body: &Value,
         generation: u64,
     ) -> Result<Value, (u16, String)> {
-        let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/monitor/http/"));
+        let mut name = path_name(route.trim_start_matches("/mgmt/tm/ltm/monitor/http/"));
+        if method == "POST" {
+            let text = |field: &str| body[field].as_str().unwrap_or_default();
+            name = format!("/{}/{}", text("partition"), text("name"));
+            if self.monitors.contains_key(&name) {
+                let refusal = format!("01020066:3: The requested monitor ({name}) already exists.");
+                return Err((409, refusal));
+            }
+            let monitor = Monitor {
+                interval: 5,
+                password: None,
+                generation,
+            };
+            self.monitors.insert(name.clone(), monitor);
+        } else if method == "DELETE" && self.monitors.remove(&name).is_some() {
+            self.generation = generation;
+            return Ok(json!({}));
+        }
         let monitor = self.monitors.get_mut(&name).ok_or((
             404,
             format!("01020036:3: The requested monitor ({name}) was not found."),
         ))?;
-        if method != "PATCH" {
+        if !matches!(method, "PATCH" | "POST") {
             return Err((400, format!("unsupported {method} {route}")));
         }
         if let Some(interval) = body["interval"].as_i64() {
@@ -954,7 +1089,7 @@ impl State {
                 return Err((400, format!("01070734:3: invalid password ({text})")));
             }
             Value::Null => {}
-            Value::String(text) => monitor.password = Some(text.clone()),
+            Value::String(text) => monitor.password = Some(kept_password(text)),
             _ => return Err((400, "password must be text".into())),
         }
         monitor.generation = generation;
@@ -1207,6 +1342,16 @@ impl State {
     ) -> Result<Value, (u16, String)> {
         let (name, tail) = rest.split_once('/').unwrap_or((rest, ""));
         let name = path_name(name);
+        if method == "POST" && name.is_empty() {
+            return self.create_virtual(body, generation);
+        }
+        if method == "DELETE" && tail.is_empty() && self.virtuals.remove(&name).is_some() {
+            self.listeners.remove(&name);
+            self.virtual_fields.remove(&name);
+            self.contexts.retain(|(owner, _), _| *owner != name);
+            self.generation = generation;
+            return Ok(json!({}));
+        }
         let profiles = self.virtuals.get_mut(&name).ok_or_else(|| {
             (
                 404,
@@ -1216,7 +1361,26 @@ impl State {
         match (method, tail) {
             ("POST", "profiles") => {
                 let profile = body["name"].as_str().unwrap_or_default().to_owned();
+                if profiles.contains(&profile) {
+                    return Err((409, format!("the profile {profile} is on {name} already")));
+                }
+                if let Some(context) = body["context"].as_str() {
+                    let key = (name.clone(), profile.clone());
+                    self.contexts.insert(key, context.into());
+                }
                 profiles.push(profile);
+            }
+            ("PATCH", t) if t.starts_with("profiles/") => {
+                let profile = path_name(t.trim_start_matches("profiles/"));
+                let context = body["context"]
+                    .as_str()
+                    .filter(|_| profiles.contains(&profile));
+                let context = context.ok_or((404, format!("no profile {profile} on {name}")))?;
+                if profile == "/Common/websocket" && context != "all" {
+                    let text = "01070734:3: websocket requires both clientside and serverside";
+                    return Err((400, text.into()));
+                }
+                self.contexts.insert((name, profile), context.into());
             }
             ("DELETE", t) if t.starts_with("profiles/") => {
                 let profile = path_name(t.trim_start_matches("profiles/"));
@@ -1226,9 +1390,88 @@ impl State {
                     return Err((404, format!("the profile {profile} is not on {name}")));
                 }
             }
-            ("PATCH", "") => {}
+            ("POST", "policies") => {
+                let all = traffic::policies(self.virtual_fields.entry(name).or_default());
+                let policy = body["name"].as_str().unwrap_or_default();
+                traffic::attach(all, policy).map_err(|text| (409, text))?;
+            }
+            ("DELETE", t) if t.starts_with("policies/") => {
+                let all = traffic::policies(self.virtual_fields.entry(name).or_default());
+                let policy = path_name(t.trim_start_matches("policies/"));
+                traffic::detach(all, &policy).map_err(|text| (404, text))?;
+            }
+            ("PATCH", "") => {
+                if let Some(listener) = self.listeners.get_mut(&name) {
+                    if let Some(text) = body["destination"].as_str() {
+                        let text = text.rsplit('/').next().unwrap_or(text);
+                        text.clone_into(&mut listener.destination);
+                    }
+                    if body["enabled"] == json!(true) || body["disabled"] == json!(true) {
+                        listener.enabled = body["enabled"] == json!(true);
+                    }
+                }
+                let fields = self.virtual_fields.entry(name).or_default();
+                // The type changes only together with the pool that it had.
+                let native = "sourceAddressTranslation";
+                let new = &body[native];
+                let had = fields
+                    .get(native)
+                    .is_some_and(|old| old["pool"].as_str().is_some_and(|pool| pool != "none"));
+                if new.is_object() && new["type"] != "snat" && had && new["pool"].is_null() {
+                    let text =
+                        "01071753:3: The source address translation type cannot support pool";
+                    return Err((400, text.into()));
+                }
+                traffic::keep(fields, body);
+            }
             _ => return Err((400, format!("unsupported {method} on {name}/{tail}"))),
         }
+        self.generation = generation;
+        Ok(json!({"generation": generation}))
+    }
+
+    /// A new virtual server. The device adds a TCP profile to one for TCP that
+    /// has none.
+    fn create_virtual(&mut self, body: &Value, generation: u64) -> Result<Value, (u16, String)> {
+        let text = |field: &str| body[field].as_str().unwrap_or_default();
+        let name = format!("/{}/{}", text("partition"), text("name"));
+        if self.virtuals.contains_key(&name) {
+            return Err((409, format!("01020066:3: {name} already exists")));
+        }
+        if body["sourceAddressTranslation"].is_string() {
+            return Err((400, "sourceAddressTranslation must be an object".into()));
+        }
+        let mut profiles = Vec::new();
+        for item in body["profiles"].as_array().into_iter().flatten() {
+            let profile = item.as_str().or(item["name"].as_str()).unwrap_or_default();
+            if let Some(context) = item["context"].as_str() {
+                let key = (name.clone(), profile.to_owned());
+                self.contexts.insert(key, context.into());
+            }
+            profiles.push(profile.to_owned());
+        }
+        if text("ipProtocol") == "tcp" && !profiles.iter().any(|name| name.contains("tcp")) {
+            profiles.push("/Common/tcp".into());
+        }
+        let mut fields = traffic::from_destination(body);
+        traffic::keep(&mut fields, body);
+        fields
+            .entry("sourceAddressTranslation")
+            .or_insert_with(|| json!({"type": "none"}));
+        let attached = traffic::policies(&mut fields);
+        for item in body["policies"].as_array().into_iter().flatten() {
+            let policy = item.as_str().or(item["name"].as_str()).unwrap_or_default();
+            traffic::attach(attached, policy).map_err(|text| (409, text))?;
+        }
+        let destination = text("destination").rsplit('/').next().unwrap_or_default();
+        let listener = Listener {
+            destination: destination.into(),
+            enabled: body["disabled"] != json!(true),
+            connections: vec![0],
+        };
+        self.virtuals.insert(name.clone(), profiles);
+        self.listeners.insert(name.clone(), listener);
+        self.virtual_fields.insert(name, fields);
         self.generation = generation;
         Ok(json!({"generation": generation}))
     }
@@ -1245,6 +1488,24 @@ impl State {
                 200,
                 &json!({"kind": "tm:ltm:virtual:virtualcollectionstate", "items": items}),
             );
+        }
+        if route == "/mgmt/tm/ltm/virtual/stats" {
+            let entries: serde_json::Map<String, Value> = self
+                .listeners
+                .iter()
+                .flat_map(|(name, listener)| {
+                    let rows = listener.connections.iter().enumerate();
+                    rows.map(move |(row, connections)| {
+                        let entries = json!({
+                            "tmName": {"description": name},
+                            "clientside.curConns": {"value": connections},
+                        });
+                        let link = format!("{name}/{row}");
+                        (link, json!({"nestedStats": {"entries": entries}}))
+                    })
+                })
+                .collect();
+            return reply(200, &json!({"entries": entries}));
         }
         let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/virtual/"));
         self.virtual_json(&name).map_or_else(
@@ -1273,15 +1534,31 @@ impl State {
                     .split_once('/')
                     .unwrap_or(("Common", p));
                 json!({"kind": "tm:ltm:virtual:profiles:profilesstate", "name": pn, "partition": pp,
-                       "fullPath": p, "context": "all"})
+                       "fullPath": p,
+                       "context": self.contexts.get(&(name.to_owned(), p.clone())).map_or("all", String::as_str)})
             })
             .collect();
-        Some(json!({
+        let listener = self.listeners.get(name);
+        let destination = listener.map_or("10.0.0.1:80", |listener| &listener.destination);
+        let mut object = traffic::virtual_defaults();
+        object.as_object_mut()?.extend(traffic::fields(json!({
             "kind": "tm:ltm:virtual:virtualstate", "name": short, "partition": partition,
             "fullPath": name, "generation": self.generation,
-            "destination": format!("/{partition}/10.0.0.1:80"), "ipProtocol": "tcp",
+            "destination": format!("/{partition}/{destination}"), "ipProtocol": "tcp",
             "profilesReference": {"link": "x", "isSubcollection": true, "items": items},
-        }))
+        })));
+        if let Some(listener) = listener {
+            let state = if listener.enabled {
+                "enabled"
+            } else {
+                "disabled"
+            };
+            object[state] = json!(true);
+        }
+        for (field, value) in self.virtual_fields.get(name).into_iter().flatten() {
+            object[field] = value.clone();
+        }
+        Some(object)
     }
 
     /// Applies one write. Returns an error text for a refusal.
@@ -1290,6 +1567,12 @@ impl State {
         let route = path.split('?').next().unwrap_or(path);
         if let Some(answer) = self.apply_access(method, route, body, generation) {
             return answer;
+        }
+        if let Some(stored) = self.firewall.apply(method, route, body) {
+            self.generation = generation;
+            return stored
+                .then(|| json!({}))
+                .ok_or_else(|| (404, "01020036:3: The requested rule was not found.".into()));
         }
         if let Some(answer) = gtm::apply(&mut self.gtm, method, route, body, generation) {
             if answer.is_ok() {
@@ -1308,10 +1591,11 @@ impl State {
         {
             return answer;
         }
-        if route.starts_with("/mgmt/tm/ltm/monitor/http/") {
+        if route.starts_with("/mgmt/tm/ltm/monitor/http") {
             return self.apply_monitor(method, route, body, generation);
         }
-        if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/virtual/") {
+        if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/virtual") {
+            let rest = rest.trim_start_matches('/');
             return self.apply_virtual(method, rest, body, generation);
         }
         if route.starts_with("/mgmt/tm/ltm/policy") {
@@ -1344,12 +1628,15 @@ impl State {
             let mut pool = Pool {
                 mode: mode.into(),
                 generation,
+                monitor: body["monitor"].as_str().map(str::to_owned),
                 ..Pool::default()
             };
+            traffic::keep(&mut pool.options, body);
             if body.get("members").is_some() {
                 pool.replace_members(&name, body, generation)?;
             }
             self.pools.insert(name, pool);
+            members::make(self, generation);
             self.generation = generation;
             return Ok(json!({"generation": generation}));
         }
@@ -1372,6 +1659,19 @@ impl State {
                 404,
                 format!("01020036:3: The requested pool ({pool_name}) was not found."),
             ))?;
+            if let Some(refused) = members::refusal(pool, &pool_name, method, member.as_deref()) {
+                return Err(refused);
+            }
+            let items = body["members"].as_array().into_iter().flatten();
+            if items
+                .chain([body])
+                .any(|item| item["session"] == "monitor-enabled")
+            {
+                return Err((
+                    400,
+                    "invalid property value \"session\":\"monitor-enabled\"".into(),
+                ));
+            }
             match (method, member) {
                 ("PATCH", Some(member)) if !member.is_empty() => {
                     let m = pool.members.get_mut(&member).ok_or((
@@ -1384,6 +1684,7 @@ impl State {
                     if let Some(session) = body["session"].as_str() {
                         m.session = session.into();
                     }
+                    m.other.extend(other_properties(body));
                     m.generation = generation;
                 }
                 ("DELETE", Some(member)) if !member.is_empty() => pool.remove_member(&member)?,
@@ -1391,15 +1692,19 @@ impl State {
                     pool.add_member(&pool_name, body, generation)?;
                 }
                 ("PATCH", None) if body.get("members").is_none() => {
-                    let mode = body["loadBalancingMode"]
-                        .as_str()
-                        .ok_or((400, "loadBalancingMode must be a string".to_owned()))?;
-                    pool.mode = mode.into();
+                    if let Some(mode) = body.get("loadBalancingMode") {
+                        let mode = mode
+                            .as_str()
+                            .ok_or((400, "loadBalancingMode must be a string".to_owned()))?;
+                        pool.mode = mode.into();
+                    }
+                    traffic::keep(&mut pool.options, body);
                 }
                 ("PATCH" | "PUT", None) => pool.replace_members(&pool_name, body, generation)?,
                 _ => return Err((400, format!("unsupported {method} {route}"))),
             }
             pool.generation = generation;
+            members::make(self, generation);
             self.generation = generation;
             return Ok(json!({"generation": generation}));
         }
@@ -1424,9 +1729,12 @@ impl State {
             self.applies,
             self.access_objects.clone(),
             self.virtuals.clone(),
+            self.listeners.clone(),
+            self.virtual_fields.clone(),
         );
         let ltm_policies = self.ltm_policies.clone();
         let gtm = self.gtm.clone();
+        let contexts = self.contexts.clone();
         for (method, path, body) in &commands {
             if let Err((status, text)) = self.apply(method, path, body) {
                 (
@@ -1438,9 +1746,12 @@ impl State {
                     self.applies,
                     self.access_objects,
                     self.virtuals,
+                    self.listeners,
+                    self.virtual_fields,
                 ) = saved;
                 self.ltm_policies = ltm_policies;
                 self.gtm = gtm;
+                self.contexts = contexts;
                 self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
                 return error(status, &format!("transaction failed:{text}"));
             }
@@ -1482,7 +1793,7 @@ impl State {
         match self.data_groups.get(&name) {
             Some((records, generation)) => reply(
                 200,
-                &json!({"fullPath": name, "generation": generation,
+                &json!({"fullPath": name, "generation": generation, "type": "string",
                         "records": records.iter().map(|(k, v)| json!({"name": k, "data": v})).collect::<Vec<_>>()}),
             ),
             None => error(
@@ -1688,6 +1999,7 @@ impl State {
         }
         match (request.method.as_str(), route.as_str()) {
             ("GET", r) if self.replies.contains_key(r) => reply(200, &self.replies[r]),
+            ("GET", r) if r.starts_with("/mgmt/tm/ltm/snatpool/") => no_snat_pool(r),
             ("GET", r) if r.starts_with("/mgmt/tm/auth/user/") => self.get_user(r),
             ("GET", "/mgmt/tm/sys/version") => reply(
                 200,
@@ -1764,6 +2076,48 @@ impl State {
     }
 }
 
+impl State {
+    /// The hidden partition that a path or a command names, if any.
+    fn hidden_object(&self, text: &str) -> Option<String> {
+        let words = text.split(|c: char| !(c.is_ascii_alphanumeric() || "/_-.".contains(c)));
+        let names = |partition: &String| {
+            let name = format!("/{partition}");
+            words
+                .clone()
+                .any(|word| word.ends_with(&name) || word.contains(&format!("{name}/")))
+                .then_some(name)
+        };
+        self.hidden.iter().find_map(names)
+    }
+
+    /// The reply for an object in a hidden partition, for the firewall or for
+    /// a folder.
+    fn first_reply(&mut self, request: &HttpRequest) -> Option<HttpReply> {
+        // A list of WAF policies leaves out the ones that the account does not see.
+        let (route, query) = request.path.split_once('?').unwrap_or((&request.path, ""));
+        if route == waf::POLICIES
+            && let Some(path) = waf::filter_path(query)
+            && self.hidden_object(&path).is_some()
+        {
+            return Some(reply(200, &json!({"items": []})));
+        }
+        if let Some(name) = self.hidden_object(&request.path.replace('~', "/")) {
+            let text = format!("01020036:3: The requested object ({name}) was not found.");
+            return Some(error(404, &text));
+        }
+        if let Some(answer) = self.firewall.rest(&request.method, &request.path) {
+            return Some(match answer {
+                Ok(body) => reply(200, &body),
+                Err(text) => error(400, &text),
+            });
+        }
+        let folder = request.path.strip_prefix("/mgmt/tm/sys/folder/")?;
+        let name = path_name(folder.split('?').next()?);
+        let body = json!({"kind": "tm:sys:folder:folderstate", "fullPath": name});
+        (request.method == "GET").then(|| reply(200, &body))
+    }
+}
+
 impl HttpExchange for Device {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         call.check()?;
@@ -1784,7 +2138,10 @@ impl HttpExchange for Device {
             Some(Point::Reply(status, message)) => return Ok(error(status, message)),
             _ => {}
         }
-        let reply = state.handle(request);
+        let reply = match state.first_reply(request) {
+            Some(reply) => reply,
+            None => state.handle(request),
+        };
         drop(state);
         match point {
             Some(Point::AfterApply) => Err(lost_reply("the connection closed before the reply")),
@@ -1906,54 +2263,11 @@ fn tmsh_group_line(
     }
 }
 
-/// One `modify ltm pool <name> members modify { <member> { ratio <n> } … }`
-/// line of a `cli transaction`.
-fn tmsh_pool_line(
-    state: &mut State,
-    folder: &str,
-    line: &str,
-    name: &str,
-    rest: &[&str],
-) -> Result<(), String> {
-    let full = if name.starts_with('/') {
-        name.to_owned()
-    } else {
-        format!("{folder}/{name}")
-    };
-    let ["members", "modify", "{", .., "}"] = rest else {
-        return Err(format!("Syntax Error: the fixture does not model {rest:?}"));
-    };
-    let members = tmsh::stanzas(line).0;
-    let members = members
-        .first()
-        .map_or_else(Vec::new, |stanza| tmsh::settings(&stanza.body));
-    state.generation += 1;
-    let generation = state.generation;
-    let pool = state
-        .pools
-        .get_mut(&full)
-        .ok_or_else(|| format!("01020036:3: The requested Pool ({full}) was not found."))?;
-    for member in members {
-        let ratio = tmsh::settings(inner(&member.value));
-        let [ratio] = ratio.as_slice() else {
-            return Err(format!("Syntax Error: the fixture does not model {line}"));
-        };
-        if ratio.key != "ratio" {
-            return Err(format!("Syntax Error: the fixture does not model {line}"));
-        }
-        let member = tmsh::unquote(&member.key);
-        let entry = pool
-            .members
-            .get_mut(member)
-            .ok_or_else(|| format!("01070726:3: Pool member {member} was not found."))?;
-        entry.ratio = ratio
-            .value
-            .parse()
-            .map_err(|_| format!("bad ratio {}", ratio.value))?;
-        entry.generation = generation;
-    }
-    pool.generation = generation;
-    Ok(())
+/// The password that the monitored service gets: BIG-IP 21.1.0.4 puts a
+/// backslash before each double quote and backslash, for a write through REST
+/// and through tmsh.
+fn kept_password(sent: &str) -> String {
+    sent.replace('\\', "\\\\").replace('"', "\\\"")
 }
 
 /// One `create`, `modify` or `delete ltm monitor http <name>` line of a `cli
@@ -1998,7 +2312,7 @@ fn tmsh_monitor_line(state: &mut State, line: &str, verb: &str, name: &str) -> R
             "password" if refuse => {
                 return Err(format!("01070734:3: invalid password ({value})"));
             }
-            "password" => monitor.password = Some(value),
+            "password" => monitor.password = Some(kept_password(&value)),
             other => return Err(format!("Syntax Error: \"{other}\" unexpected argument")),
         }
     }
@@ -2006,23 +2320,82 @@ fn tmsh_monitor_line(state: &mut State, line: &str, verb: &str, name: &str) -> R
     Ok(())
 }
 
+fn tmsh_plain_line(state: &mut State, line: &str, words: &[&str]) -> Result<(), String> {
+    state.generation += 1;
+    let generation = state.generation;
+    plain::line(&mut state.gtm, generation, words)
+        .unwrap_or_else(|| Err(format!("Syntax Error: the fixture does not model {line}")))
+}
+
+/// The reply to a `list`, with the text of the objects or of the refusal.
+fn tmsh_listing(listed: Result<String, String>) -> TmshReply {
+    let exit = Some(i32::from(listed.is_err()));
+    let (stdout, stderr) = listed.map_or_else(
+        |refusal| (String::new(), refusal),
+        |text| (text, String::new()),
+    );
+    TmshReply {
+        stdout,
+        stderr,
+        exit,
+    }
+}
+
+/// A reply of tmsh without an error.
+fn shown(stdout: String) -> TmshReply {
+    TmshReply {
+        stdout,
+        stderr: String::new(),
+        exit: Some(0),
+    }
+}
+
+/// The answer to a command that does not need the state of the device.
+fn fixed_answer(command: &str) -> Option<String> {
+    if let Some((_, name)) = command.split_once("list sys folder /") {
+        let name = name.split(' ').next().unwrap_or_default();
+        return Some(format!(
+            "sys folder {name} {{\n    traffic-group none\n}}\n"
+        ));
+    }
+    if command == "show sys version" {
+        return Some("Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into());
+    }
+    // The fixture keeps no LTM policy in tmsh form: a list finds none.
+    command.contains("list ltm policy").then(String::new)
+}
+
 impl Device {
-    /// Runs the lines of a `cli transaction` that the fixture models: every
-    /// line or none. Another line fails the transaction.
+    /// Runs the lines of a `cli transaction` that the fixture models. As on
+    /// the device, a line with a syntax error is not in the transaction, and
+    /// `submit` commits the others. An error of the configuration shows at the
+    /// `submit` and changes nothing. Without a `submit`, nothing changes.
     fn tmsh_transaction(&self, input: &str) -> TmshReply {
         let mut state = self.state();
         let saved = (
             state.data_groups.clone(),
             state.pools.clone(),
             state.monitors.clone(),
+            state.firewall.clone(),
+            state.gtm.clone(),
+            state.generation,
+            state.virtuals.clone(),
+            state.listeners.clone(),
+            state.virtual_fields.clone(),
         );
         let mut folder = "/Common".to_owned();
         let mut inside = false;
+        let mut submitted = false;
         let mut failure = None;
+        let mut stdout = String::new();
         for line in input.lines() {
             let words = tmsh::words(line);
             let words: Vec<&str> = words.iter().map(String::as_str).collect();
             let result = match words.as_slice() {
+                words if inside && traffic::read_only(words).is_some() => Err(format!(
+                    "Syntax Error: \"{}\" is a read-only property",
+                    traffic::read_only(words).unwrap_or_default()
+                )),
                 ["cd", path] => {
                     (*path).clone_into(&mut folder);
                     Ok(())
@@ -2031,12 +2404,23 @@ impl Device {
                     inside = true;
                     Ok(())
                 }
-                ["submit", "cli", "transaction"] => break,
+                ["submit", "cli", "transaction"] => {
+                    submitted = true;
+                    break;
+                }
                 [verb, "ltm", "data-group", "internal", name, rest @ ..] if inside => {
                     tmsh_group_line(&mut state, &folder, line, verb, name, rest)
                 }
-                ["modify", "ltm", "pool", name, rest @ ..] if inside => {
-                    tmsh_pool_line(&mut state, &folder, line, name, rest)
+                [verb, "ltm", "pool" | "virtual", name, ..]
+                    if inside && traffic::whole(line, verb) =>
+                {
+                    traffic::line(&mut state, line, verb, words[2], name)
+                }
+                ["modify", "ltm", "virtual", name, "policies", rest @ ..] if inside => {
+                    traffic::policy_line(&mut state, name, rest)
+                }
+                ["modify", "ltm", "pool", name, "members", rest @ ..] if inside => {
+                    members::line(&mut state, &folder, name, rest)
                 }
                 [
                     verb @ ("create" | "modify" | "delete"),
@@ -2046,27 +2430,46 @@ impl Device {
                     name,
                     ..,
                 ] if inside => tmsh_monitor_line(&mut state, line, verb, name),
+                ["modify", "security", "firewall", "policy", name, rest @ ..] if inside => state
+                    .firewall
+                    .line(name, rest)
+                    .then_some(())
+                    .ok_or_else(|| format!("01020036:3: The requested rule was not found: {line}")),
                 [] => Ok(()),
-                _ if inside => Err(format!("Syntax Error: the fixture does not model {line}")),
+                words if inside => tmsh_plain_line(&mut state, line, words),
                 _ => Ok(()),
             };
-            if let Err(message) = result {
-                failure = Some(message);
-                break;
+            match result {
+                Err(message) if message.starts_with("Syntax Error") => {
+                    let _ = writeln!(stdout, "{message}");
+                }
+                result => {
+                    if inside && !line.is_empty() && !line.starts_with("create cli") {
+                        stdout.push_str("Command added to the current transaction\n");
+                    }
+                    failure = failure.or(result.err());
+                }
             }
         }
-        let stdout = if let Some(message) = failure {
-            (state.data_groups, state.pools, state.monitors) = saved;
-            format!("transaction failed: {message}\n")
-        } else {
+        if submitted && failure.is_none() {
             state.commits += 1;
-            String::new()
-        };
-        TmshReply {
-            stdout,
-            stderr: String::new(),
-            exit: Some(0),
+        } else {
+            (
+                state.data_groups,
+                state.pools,
+                state.monitors,
+                state.firewall,
+                state.gtm,
+                state.generation,
+                state.virtuals,
+                state.listeners,
+                state.virtual_fields,
+            ) = saved;
         }
+        if let Some(message) = failure.filter(|_| submitted) {
+            let _ = writeln!(stdout, "transaction failed: {message}");
+        }
+        shown(stdout)
     }
 }
 
@@ -2129,7 +2532,31 @@ impl TmshCarrier for Device {
 }
 
 impl Device {
+    /// A merge of one iRule or one tmsh script, which is its own load.
+    fn tmsh_merge(&self, text: &str) -> TmshReply {
+        let mut state = self.state();
+        state.generation += 1;
+        let generation = state.generation;
+        let merged = plain::merge(&mut state.gtm, generation, text);
+        state.commits += u32::from(merged.is_some());
+        let refusal = "Syntax Error: the fixture merges only an iRule or a tmsh script";
+        TmshReply {
+            stdout: String::new(),
+            stderr: merged.map_or(refusal, |()| "").into(),
+            exit: Some(0),
+        }
+    }
+
     fn answer_tmsh(&self, request: &TmshRequest) -> TmshReply {
+        let mut reply = self.answer_command(request);
+        let command = request.command.as_deref().unwrap_or_default();
+        if command.contains("list ") {
+            reply.stdout = traffic::with_partition(&reply.stdout);
+        }
+        reply
+    }
+
+    fn answer_command(&self, request: &TmshRequest) -> TmshReply {
         if let Some(input) = request
             .input
             .as_deref()
@@ -2137,26 +2564,41 @@ impl Device {
         {
             return self.tmsh_transaction(input);
         }
-        let command = request.command.clone().unwrap_or_default();
-        if command == "show sys version" {
-            return TmshReply {
-                stdout: "Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into(),
-                stderr: String::new(),
-                exit: Some(0),
-            };
+        if let Some((_, text)) = request
+            .input
+            .as_deref()
+            .and_then(|input| input.split_once("load sys config merge from-terminal\n"))
+        {
+            return self.tmsh_merge(text);
         }
-        // The fixture keeps no LTM policy in tmsh form: a list finds none.
-        if command.contains("list ltm policy") {
+        let command = request.command.clone().unwrap_or_default();
+        if let Some(name) = self.state().hidden_object(&command) {
             return TmshReply {
                 stdout: String::new(),
-                stderr: String::new(),
-                exit: Some(0),
+                stderr: format!("01020036:3: The requested object ({name}) was not found."),
+                exit: Some(1),
             };
+        }
+        if let Some(reply) = self.state().firewall.tmsh(&command) {
+            return reply;
+        }
+        if let Some(text) = fixed_answer(&command) {
+            return shown(text);
+        }
+        if let Some(rest) = command.strip_prefix("cd / ; list asm policy ") {
+            return self.state().waf.tmsh_policy(rest);
         }
         if let ["modify", "ltm", "monitor", "http", name, option] =
             command.split(' ').collect::<Vec<_>>().as_slice()
         {
             return self.tmsh_option(name, option);
+        }
+        if let Some(stderr) = plain::without_value(&command) {
+            return TmshReply {
+                stdout: String::new(),
+                stderr,
+                exit: Some(1),
+            };
         }
         let words = tmsh::words(&command);
         let name = words
@@ -2175,19 +2617,18 @@ impl Device {
         if let Some(rest) = command.split("list ltm monitor http ").nth(1) {
             return self.tmsh_monitor(rest);
         }
+        if let Some(listed) = plain::list(&self.state().gtm, &command) {
+            return tmsh_listing(listed);
+        }
+        if let Some((_, rest)) = command.split_once("list ltm virtual ") {
+            return self.tmsh_virtual(rest.split(' ').next().unwrap_or_default());
+        }
         if command.contains("list ltm pool") {
-            return match self.tmsh_pool(&name) {
-                Some(text) => TmshReply {
-                    stdout: text,
-                    stderr: String::new(),
-                    exit: Some(0),
-                },
-                None => TmshReply {
-                    stdout: String::new(),
-                    stderr: format!("01020036:3: The requested pool ({name}) was not found."),
-                    exit: Some(1),
-                },
-            };
+            return tmsh_listing(
+                self.tmsh_pool(&name).ok_or_else(|| {
+                    format!("01020036:3: The requested pool ({name}) was not found.")
+                }),
+            );
         }
         TmshReply {
             stdout: String::new(),

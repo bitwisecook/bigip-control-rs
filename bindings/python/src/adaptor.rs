@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use bigip_control::{
     Report,
     blocking::{self, Providers as CoreProviders},
+    logout,
 };
 use pyo3::{exceptions::PyValueError, prelude::*};
 
@@ -17,6 +18,7 @@ use crate::call::{async_in_sync, is_async, wait};
 use crate::connection::{PyProviders, drivers_of};
 use crate::device::PyDevice;
 use crate::error::core;
+use crate::estate::extension;
 use crate::run::{PyRun, PyRunStatus};
 use crate::source::{PyPlace, add_source};
 
@@ -108,13 +110,23 @@ impl PyAdaptor {
         slf
     }
 
-    #[expect(clippy::unused_self, reason = "the protocol of a context manager")]
+    /// Gives back the tokens of the logins.
     fn __exit__(
         &self,
+        py: Python<'_>,
         _kind: Option<&Bound<'_, PyAny>>,
         _value: Option<&Bound<'_, PyAny>>,
         _trace: Option<&Bound<'_, PyAny>>,
     ) -> bool {
+        py.detach(|| {
+            self.0.close();
+            logout::wait();
+        });
         false
+    }
+
+    /// The reservations of the allocator with this name. No I/O.
+    fn allocations(&self, py: Python<'_>, name: &str) -> PyResult<extension::PyAllocations> {
+        extension::allocations(self, py, name)
     }
 }

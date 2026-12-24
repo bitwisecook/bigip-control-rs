@@ -215,6 +215,23 @@ fn a_change_of_an_attached_waf_policy_switches_the_ltm_policy_to_a_copy() -> Res
     // stage applies the copy again, so it holds no stored change.
     assert!(!state.waf.by_id[&id].modified, "the copy is settled");
     drop(state);
+    // The same change of the original: the copy already has it.
+    for (mode, blocked) in [("transparent", false), ("blocking", true)] {
+        let mut tx = adaptor
+            .device("east-a")?
+            .transaction(Some("waf-copy-again"));
+        tx.set(&policy, &["enforcement-mode"], Value::Text(mode.into()));
+        tx.load(&call)?;
+        let preview = tx.preview();
+        let codes: Vec<_> = preview.blockers.iter().map(|b| &*b.code).collect();
+        let expected: &[&str] = if blocked {
+            &["bigip.copy.superseded"]
+        } else {
+            &[]
+        };
+        assert_eq!(codes, expected);
+        assert_eq!(preview.units.len(), 0, "{:?}", preview.units);
+    }
     // The next change goes from the copy to a copy of its own.
     let mut tx = adaptor.device("east-a")?.transaction(Some("waf-copy-2"));
     tx.set(
@@ -245,7 +262,15 @@ fn a_change_of_an_attached_access_profile_switches_the_virtual_server_to_a_copy(
     let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
     let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-1"));
     tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    tx.activation(
+        &ObjectRef::new("apm/profile/access", PROFILE),
+        bigip_control::Activation::Copy,
+    );
     // The load finds the virtual server that uses the profile.
+    tx.load(&call)?;
+    let effects: Vec<_> = tx.preview().units.into_iter().map(|u| u.native).collect();
+    let ends = |native: &&String| native.contains("effect: The switch ends each open session");
+    assert_eq!(effects.iter().filter(ends).count(), 1, "{effects:#?}");
     let outcome = tx.commit(&call)?;
     assert!(outcome.is_committed());
     let profiles = device.virtual_profiles("/P/vs");
@@ -275,6 +300,34 @@ fn a_change_of_an_attached_access_profile_switches_the_virtual_server_to_a_copy(
     let records = state.data_groups[&group].0.clone();
     assert_eq!(records["current"], copy);
     assert_eq!(records["previous"], PROFILE);
+    drop(state);
+    // The same change again names the original, and the copy already has it.
+    for mode in [None, Some(bigip_control::Activation::Copy)] {
+        let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-2"));
+        tx.set(&item, &["caption"], Value::Text("Begin".into()));
+        if let Some(mode) = mode {
+            tx.activation(&ObjectRef::new("apm/profile/access", PROFILE), mode);
+        }
+        tx.load(&call)?;
+        let preview = tx.preview();
+        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        assert_eq!(preview.units.len(), 0, "{:?}", preview.units);
+        // Another change of the original would not reach the users.
+        tx.set(&item, &["caption"], Value::Text("Next".into()));
+        tx.load(&call)?;
+        let blockers = tx.preview().blockers;
+        assert_eq!(blockers.len(), 1);
+        assert_eq!(blockers[0].code, "bigip.copy.superseded");
+        assert!(blockers[0].message.contains(&copy));
+    }
+    // The next change names the copy.
+    let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-3"));
+    let item = ObjectRef::new("apm/policy/policy-item", &format!("{ENTRY}{suffix}"));
+    tx.set(&item, &["caption"], Value::Text("Next".into()));
+    tx.load(&call)?;
+    let preview = tx.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    assert_ne!(preview.units.len(), 0);
     Ok(())
 }
 
@@ -291,6 +344,10 @@ fn a_copy_of_an_access_profile_with_its_own_customization_stops_before_the_switc
     let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
     let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-2"));
     tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    tx.activation(
+        &ObjectRef::new("apm/profile/access", PROFILE),
+        bigip_control::Activation::Copy,
+    );
     let error = tx.commit(&call).unwrap_err();
     assert_eq!(error.problem().code, "bigip.copy.customized");
     assert_eq!(device.virtual_profiles("/P/vs"), ["/Common/http", PROFILE]);
@@ -359,6 +416,10 @@ fn a_refused_switch_removes_the_staged_access_copy() -> Result<(), Error> {
         .device("east-a")?
         .transaction(Some("access-copy-abort"));
     tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    tx.activation(
+        &ObjectRef::new("apm/profile/access", PROFILE),
+        bigip_control::Activation::Copy,
+    );
     // The device refuses each request of the switch.
     for _ in 0..8 {
         device.fault("POST", "/mgmt/tm/ltm/virtual/~P~vs/profiles", false);
@@ -430,7 +491,7 @@ fn an_attached_waf_policy_set_in_place_changes_without_a_copy() -> Result<(), Er
 }
 
 #[test]
-fn an_attached_access_profile_set_in_place_is_stored_and_applied() -> Result<(), Error> {
+fn an_attached_access_profile_changes_in_place_by_default() -> Result<(), Error> {
     let device = Device::default();
     device.add_access_profile(PROFILE, 4);
     device.add_access_policy(
@@ -447,7 +508,6 @@ fn an_attached_access_profile_set_in_place_is_stored_and_applied() -> Result<(),
         .device("east-a")?
         .transaction(Some("access-in-place-1"));
     tx.set(&item, &["caption"], Value::Text("Begin".into()));
-    tx.activation(&profile, bigip_control::Activation::InPlace);
     tx.load(&call)?;
     let preview = tx.preview();
     assert!(preview.is_ready(), "{:?}", preview.blockers);
@@ -456,6 +516,8 @@ fn an_attached_access_profile_set_in_place_is_stored_and_applied() -> Result<(),
         preview.in_place[0].target.as_deref(),
         Some(profile.to_string().as_str())
     );
+    let ends = "ends each open session";
+    assert!(preview.units.iter().all(|unit| !unit.native.contains(ends)));
     assert!(tx.commit(&call)?.is_committed());
     assert_eq!(device.virtual_profiles("/P/vs"), ["/Common/http", PROFILE]);
     let state = device.state();
@@ -478,5 +540,116 @@ fn an_activation_for_a_kind_without_a_choice_is_a_blocker() -> Result<(), Error>
     tx.load(&Call::new())?;
     let codes: Vec<String> = tx.preview().blockers.into_iter().map(|p| p.code).collect();
     assert_eq!(codes, ["bigip.activation.kind"]);
+    Ok(())
+}
+
+/// The profile of the virtual server, and the generation that the device
+/// records as current.
+fn access_in_effect(device: &Device) -> (String, String) {
+    let profile = device.virtual_profiles("/P/vs").pop().unwrap();
+    let key = ObjectRef::new("apm/profile/access", PROFILE);
+    let group = format!("/P/{}", bigip_adaptor::copy::generation_group(&key));
+    let current = device.state().data_groups[&group].0["current"].clone();
+    (profile, current)
+}
+
+fn begin(
+    adaptor: &blocking::Adaptor,
+    run: &str,
+    suffix: &str,
+    caption: &str,
+) -> Result<blocking::CommitOutcome, Error> {
+    let mut tx = adaptor.device("east-a")?.transaction(Some(run));
+    let item = ObjectRef::new("apm/policy/policy-item", &format!("{ENTRY}{suffix}"));
+    tx.set(&item, &["caption"], Value::Text(caption.into()));
+    let profile = ObjectRef::new("apm/profile/access", &format!("{PROFILE}{suffix}"));
+    tx.activation(&profile, bigip_control::Activation::Copy);
+    tx.commit(&Call::new())
+}
+
+#[test]
+fn the_revert_of_a_switch_to_an_access_copy_switches_back() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_access_profile(PROFILE, 4);
+    device.add_access_policy(PROFILE, "/P/portal_ap", &[(ENTRY, "Start")]);
+    device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let first = begin(&adaptor, "copy-1", "", "Begin")?;
+    let (copy, _) = access_in_effect(&device);
+    let suffix = copy.trim_start_matches(PROFILE).to_owned();
+    let of_copy = format!("{ENTRY}{suffix}");
+
+    let back = first.revert(&call)?;
+    assert!(back.is_committed());
+    let original = (PROFILE.to_owned(), PROFILE.to_owned());
+    assert_eq!(access_in_effect(&device), original);
+    // Neither generation changes, and the original has no new apply.
+    let state = device.state();
+    assert_eq!(state.access_objects.items[ENTRY], "Start");
+    assert_eq!(state.access_objects.items[&of_copy], "Begin");
+    assert_eq!(state.access[PROFILE], 4);
+    drop(state);
+
+    // The revert of the revert gives the copy its traffic again.
+    let again = back.revert(&call)?;
+    assert_eq!(access_in_effect(&device), (copy.clone(), copy.clone()));
+    again.revert(&call)?;
+    assert_eq!(access_in_effect(&device), original);
+
+    // The original names work again, and the same change uses the same copy.
+    begin(&adaptor, "copy-2", "", "Begin")?;
+    assert_eq!(access_in_effect(&device), (copy.clone(), copy));
+
+    // After a later switch, the first change has no traffic to give back.
+    let later = begin(&adaptor, "copy-3", &suffix, "Next")?;
+    let (newest, _) = access_in_effect(&device);
+    let refused = first.revert(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.revert.copy");
+    assert_eq!(access_in_effect(&device).0, newest);
+    assert!(later.revert(&call)?.is_committed());
+    assert_eq!(access_in_effect(&device).0, format!("{PROFILE}{suffix}"));
+    Ok(())
+}
+
+#[test]
+fn the_revert_of_a_switch_to_a_waf_copy_switches_back() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_waf_policy_at(
+        "wpid",
+        WAF,
+        &json!({"enforcementMode": "blocking", "virtualServers": ["/P/vs"]}),
+    );
+    device.add_ltm_policy("/P/lp", &[("r1", "0", WAF)]);
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let change = |run: &str| {
+        let mut tx = adaptor.device("east-a")?.transaction(Some(run));
+        let policy = ObjectRef::new("asm/policy", WAF);
+        tx.set(
+            &policy,
+            &["enforcement-mode"],
+            Value::Text("transparent".into()),
+        );
+        tx.commit(&call)
+    };
+    let used = || device.ltm_policy_waf("/P/lp", "r1", "0").unwrap();
+    let outcome = change("waf-1")?;
+    let copy = used();
+    assert_ne!(copy, WAF);
+    assert!(outcome.revert(&call)?.is_committed());
+    assert_eq!(used(), WAF);
+    let state = device.state();
+    let mode = |name: &str| {
+        let id = state.waf.id_of(name).unwrap();
+        state.waf.by_id[&id].fields["enforcementMode"].clone()
+    };
+    assert_eq!(
+        (mode(WAF), mode(&copy)),
+        (json!("blocking"), json!("transparent"))
+    );
+    drop(state);
+    change("waf-2")?;
+    assert_eq!(used(), copy);
     Ok(())
 }

@@ -10,10 +10,11 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bigip_adaptor::{
-    Bound, Read, View, codec::archive::ArchiveCodec, codec::rest::RestCodec, load,
+    Bound, Read, ReadPlan, View, codec::archive::ArchiveCodec, codec::rest::RestCodec,
+    codec::tmsh::read_text, load,
 };
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{FieldState, ObjectRef, Value};
+use bigip_object::{FieldState, Input, ObjectRef, Observation, Presence, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
@@ -26,6 +27,7 @@ impl HttpExchange for Replies {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let path = request.path.split('?').next().unwrap_or_default();
         let (status, body) = match self.0.get(path) {
+            None if path == "/mgmt/tm/sys/folder/~P" => (200, json!({"fullPath": "/P"})),
             Some(reply) if request.method == "GET" => (200, reply.clone()),
             _ => (
                 404,
@@ -72,6 +74,16 @@ fn field<'v>(view: &'v View, key: &ObjectRef, path: &[&str]) -> &'v FieldState {
     &observation.fields[*last]
 }
 
+/// The object without the fields that only the device sets. A saved
+/// configuration does not have them.
+fn configured(object: &Observation) -> Observation {
+    let mut object = object.clone();
+    let known = bigip_adaptor::schema().get(&object.key.kind).unwrap();
+    let is_set_by_device = |name: &str| known.get(name).is_some_and(|field| field.device);
+    object.fields.retain(|name, _| !is_set_by_device(name));
+    object
+}
+
 #[test]
 fn an_archive_and_rest_give_the_same_view_of_the_five_kinds() {
     let (archive, rest) = (archive(SAVED), rest(MONITOR));
@@ -80,9 +92,9 @@ fn an_archive_and_rest_give_the_same_view_of_the_five_kinds() {
             archive.observation(&key).unwrap(),
             rest.observation(&key).unwrap(),
         );
-        assert!(a.same_facts(r), "{key}\narchive {a:#?}\nrest {r:#?}");
+        let same = configured(a).same_facts(&configured(r));
+        assert!(same, "{key}\narchive {a:#?}\nrest {r:#?}");
     }
-    assert!(archive.same_facts(&rest));
 }
 
 #[test]
@@ -307,4 +319,134 @@ fn a_number_that_rest_gives_as_text_does_not_fit() {
     // BIG-IP gives a number as a JSON number. A string keeps its JSON form.
     assert_eq!(ratio("/P/b:80"), FieldState::Opaque("\"2\"".into()));
     assert_eq!(ratio("/P/c:80"), FieldState::Opaque("x".into()));
+}
+
+/// A saved configuration leaves out the mask and the source of a virtual server
+/// for one IPv6 host, and gives those for IPv4.
+#[test]
+fn a_saved_ipv6_virtual_server_has_the_ipv6_mask_and_source() {
+    let read = |destination: &str| {
+        let view = archive(&format!(
+            "#TMSH-VERSION: 21.1.0\n\nltm virtual /P/vs {{\n    destination {destination}\n}}\n"
+        ));
+        ["mask", "source"].map(|name| {
+            let state = field(&view, &keys()[0], &[name]);
+            state.value().map(ToString::to_string)
+        })
+    };
+    assert_eq!(
+        read("/P/2001:db8::10.80"),
+        [
+            Some("ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff".into()),
+            Some("::/0".into())
+        ]
+    );
+    assert_eq!(read("/P/192.0.2.10:80"), [None, None]);
+}
+
+/// In the root folder, tmsh prints the option as disabled and names the hidden
+/// profile that holds it.
+#[test]
+fn the_hidden_profile_of_the_acme_challenge_is_the_option() {
+    let read = |hidden: &str| {
+        let text = format!(
+            "ltm virtual P/vs {{\n    acmev2-challenge disabled\n    destination P/10.0.0.1:80\n    profiles {{\n{hidden}        Common/http {{\n            context all\n        }}\n        Common/tcp {{\n            context all\n        }}\n    }}\n}}\n"
+        );
+        let plan = ReadPlan {
+            names: vec![keys()[0].clone()],
+            ..ReadPlan::default()
+        };
+        read_text(&text, "/", &plan, "tmsh").inputs.remove(0).input
+    };
+    let with = read("        Common/acme-http01 {\n            context clientside\n        }\n");
+    let without = read("");
+    assert_eq!(&*with.words["acmev2-challenge"], "enabled");
+    assert_eq!(&*without.words["acmev2-challenge"], "disabled");
+    let names = |input: &Input| -> Vec<_> { input.parts.iter().map(|p| p.name.clone()).collect() };
+    assert_eq!(names(&with), names(&without));
+    assert_eq!(names(&with).len(), 2);
+}
+
+/// No source gives `tm-partition`: REST and tmsh write `partition`.
+#[test]
+fn the_partition_of_an_object_comes_from_its_name() {
+    for (kind, name, want) in [
+        ("gtm/pool/a", "/LAB27/web", "LAB27"),
+        ("gtm/pool/a", "/LAB27/app/web", "LAB27"),
+        ("gtm/wideip/a", "/Common/www.example", "Common"),
+    ] {
+        let key = ObjectRef::new(kind, name);
+        let header = kind.replace('/', " ");
+        let bytes = Arc::new(Bytes::new(
+            "bigip.conf",
+            format!("#TMSH-VERSION: 21.1.0\n\n{header} {name} {{ }}\n").into_bytes(),
+        ));
+        let codec = Bound::Codec(Arc::new(ArchiveCodec::new(bytes)));
+        let view = load(&Call::new(), "east-a", &codec, &Read::keys([key.clone()])).unwrap();
+        let state = field(&view, &key, &["tm-partition"]);
+        assert_eq!(state.value(), Some(&Value::from(want)), "{key}");
+    }
+}
+
+/// A device whose REST interface answers each read with 404 and this message.
+struct Missing(&'static str);
+
+impl HttpExchange for Missing {
+    fn exchange(&self, _: &Call, _: &HttpRequest) -> Result<HttpReply, Problem> {
+        Ok(HttpReply {
+            status: 404,
+            headers: vec![],
+            body: json!({"code": 404, "message": self.0})
+                .to_string()
+                .into_bytes(),
+        })
+    }
+}
+
+/// These objects are only in a service of the REST interface. A source without the
+/// service does not know them.
+#[test]
+fn an_object_of_a_service_is_unknown_without_the_service() {
+    let bytes = Arc::new(Bytes::new(
+        "bigip.conf",
+        b"#TMSH-VERSION: 21.1.0\n".to_vec(),
+    ));
+    let archive = Bound::Codec(Arc::new(ArchiveCodec::new(bytes)));
+    let rest = |message| Bound::Codec(Arc::new(RestCodec::new(Missing(message))));
+    let unregistered = rest("Public URI path not registered: /shared/any");
+    let gone = rest("The requested object was not found.");
+    for (kind, name) in [
+        (
+            "sys/iapps-lx-block",
+            "/9ec8ded9-3d05-4822-92df-ae6b104a1854",
+        ),
+        ("sys/app-service", "/LAB/shop"),
+    ] {
+        let key = ObjectRef::new(kind, name);
+        let presence = |source: &Bound| {
+            let view = load(&Call::new(), "east-a", source, &Read::key(key.clone())).unwrap();
+            view.observation(&key).unwrap().presence.clone()
+        };
+        assert!(matches!(presence(&archive), Presence::Unknown(_)), "{kind}");
+        let no_service = presence(&unregistered);
+        assert!(
+            matches!(no_service, Presence::Unknown(_)),
+            "{kind}: {no_service:?}"
+        );
+        // An application is absent only when a list confirms it.
+        if kind == "sys/iapps-lx-block" {
+            assert_eq!(presence(&gone), Presence::Absent);
+        }
+    }
+}
+
+/// A new DNS pool has the fallback address `any`, and the public reference says
+/// `0.0.0.0`.
+#[test]
+fn a_dns_pool_without_a_fallback_address_has_any() {
+    for kind in ["gtm/pool/a", "gtm/pool/aaaa"] {
+        let known = bigip_adaptor::schema().get(&kind.into()).unwrap();
+        let field = known.get("fallback-ip").unwrap();
+        assert_eq!(field.omitted.as_deref(), Some("any"), "{kind}");
+    }
 }

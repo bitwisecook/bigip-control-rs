@@ -1,0 +1,213 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The firewall of AFM: the rules of each policy, and the compiler that puts
+//! them into effect. The replies are those of 21.1.0.4 (LAB-84).
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+
+use bigip_transport::TmshReply;
+use serde_json::{Value, json};
+
+const BASE: &str = "/mgmt/tm/security/firewall";
+
+/// A rule: its action and the address lists of its source.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Rule {
+    /// The action.
+    pub action: String,
+    /// The address lists.
+    pub lists: Vec<String>,
+}
+
+/// The policies, by full path, and the compiler.
+#[derive(Clone, Debug, Default)]
+pub struct Firewall {
+    /// The stored rules of each policy.
+    pub stored: BTreeMap<String, BTreeMap<String, Rule>>,
+    /// The rules in effect.
+    pub enforced: BTreeMap<String, BTreeMap<String, Rule>>,
+    /// The mode of the compile, then of the deploy: true waits for a `run`.
+    pub on_demand: [bool; 2],
+    /// The state, once a change was stored.
+    pub state: Option<&'static str>,
+    /// The next compile fails.
+    pub fails: bool,
+    /// Another writer starts the phase just before the next `run`.
+    pub taken: bool,
+    /// The number of runs that the device accepted.
+    pub runs: u32,
+}
+
+impl Firewall {
+    fn store(&mut self, policy: &str, rule: &str, lists: Vec<String>) -> bool {
+        let found = self.stored.get_mut(policy).and_then(|p| p.get_mut(rule));
+        let known = found.map(|rule| rule.lists = lists).is_some();
+        if known {
+            self.state = Some("pending-compilation");
+        }
+        known
+    }
+
+    /// The state now. Each look moves the compiler one step.
+    fn look(&mut self) -> &'static str {
+        let now = self.state.unwrap_or("quiescent");
+        self.state = Some(match now {
+            "pending-compilation" if !self.on_demand[0] => "being-compiled",
+            "being-compiled" if self.fails => "failed-compilation",
+            "being-compiled" => "pending-deployment",
+            "pending-deployment" if !self.on_demand[1] => "being-deployed",
+            "being-deployed" => {
+                self.enforced = self.stored.clone();
+                "quiescent"
+            }
+            other => other,
+        });
+        now
+    }
+
+    fn run(&mut self, component: &str) -> Result<(), &'static str> {
+        let (waits, next) = match component {
+            "on-demand-compilation" => ("pending-compilation", "being-compiled"),
+            _ => ("pending-deployment", "being-deployed"),
+        };
+        let refusal = if component == "on-demand-compilation" {
+            "0107199a:3: On-demand compilation can only be run when pccd status is pending-compilation, failed-compilation, or failed-deployment."
+        } else {
+            "01071996:3: On-demand rule deploy can only be run when pccd status is pending-deployment or failed-deployment."
+        };
+        if self.state != Some(waits) {
+            return Err(refusal);
+        }
+        self.state = Some(next);
+        if std::mem::take(&mut self.taken) {
+            return Err(refusal);
+        }
+        self.runs += 1;
+        Ok(())
+    }
+
+    fn mode(&self, component: &str) -> &'static str {
+        if self.on_demand[usize::from(component != "on-demand-compilation")] {
+            "enabled"
+        } else {
+            "disabled"
+        }
+    }
+
+    /// The answer to a REST request for the firewall.
+    pub(crate) fn rest(&mut self, method: &str, path: &str) -> Option<Result<Value, String>> {
+        let route = path.split('?').next()?.strip_prefix(BASE)?;
+        let answer = match (method, route.trim_start_matches('/')) {
+            ("GET", "current-state/stats") => json!({"entries": {
+                format!("https://localhost{BASE}/current-state/0/stats"): {"nestedStats": {"entries": {
+                    "activeBlob": {"description": "pktclass1"},
+                    "compilationEndTimeFmt": {"description": "N/A"},
+                    "onDemandCompilation": {"description": self.mode("on-demand-compilation")},
+                    "onDemandRuleDeploy": {"description": self.mode("on-demand-rule-deploy")},
+                    "pccdStatus": {"description": self.look()},
+                    "uruleCount": {"value": 0},
+                }}}
+            }}),
+            ("GET", name @ ("on-demand-compilation" | "on-demand-rule-deploy")) => {
+                json!({"mode": self.mode(name)})
+            }
+            ("POST", name @ ("on-demand-compilation" | "on-demand-rule-deploy")) => {
+                if let Err(refusal) = self.run(name) {
+                    return Some(Err(refusal.into()));
+                }
+                json!({"command": "run"})
+            }
+            ("GET", name) => {
+                let name = name.strip_prefix("policy/")?.replace('~', "/");
+                let rules = self.stored.get(&name)?;
+                let items: Vec<Value> = rules
+                    .iter()
+                    .map(|(rule, facts)| {
+                        json!({
+                            "name": rule, "fullPath": rule, "generation": 1, "action": facts.action,
+                            "source": {"addressLists": facts.lists, "vlans": ["/Common/external"]},
+                        })
+                    })
+                    .collect();
+                json!({"fullPath": name, "generation": 1, "rulesReference": {"items": items}})
+            }
+            _ => return None,
+        };
+        Some(Ok(answer))
+    }
+
+    /// A change of a rule in a REST transaction.
+    pub(crate) fn apply(&mut self, method: &str, path: &str, body: &Value) -> Option<bool> {
+        let route = path.strip_prefix(BASE)?.strip_prefix("/policy/")?;
+        let (policy, rule) = route.split_once("/rules/")?;
+        let lists = body["source"]["addressLists"].as_array()?;
+        let lists = lists.iter().filter_map(Value::as_str).map(Into::into);
+        Some(method == "PATCH" && self.store(&policy.replace('~', "/"), rule, lists.collect()))
+    }
+
+    /// A change of a rule in a tmsh transaction: the words after the name of
+    /// the policy.
+    pub(crate) fn line(&mut self, policy: &str, rest: &[&str]) -> bool {
+        let ["rules", "modify", "{", rule, rest @ ..] = rest else {
+            return false;
+        };
+        let lists = rest.iter().filter(|word| word.starts_with('/'));
+        self.store(policy, rule, lists.map(|&word| word.to_owned()).collect())
+    }
+
+    /// The answer to a tmsh command for the firewall.
+    pub(crate) fn tmsh(&mut self, command: &str) -> Option<TmshReply> {
+        let (verb, rest) = command
+            .trim_start_matches("cd / ; ")
+            .split_once(" security firewall ")?;
+        let words: Vec<&str> = rest.split(' ').collect();
+        let reply = |stdout: String| TmshReply {
+            stdout,
+            stderr: String::new(),
+            exit: Some(0),
+        };
+        let refuse = |text: &str| TmshReply {
+            stdout: String::new(),
+            stderr: text.to_owned(),
+            exit: Some(1),
+        };
+        Some(match (verb, words.as_slice()) {
+            ("show", ["current-state", ..]) => reply(format!(
+                "security firewall security {{\n    active-blob pktclass1\n    on-demand-compilation {}\n    on-demand-rule-deploy {}\n    pccd-status {}\n    urule-count 0\n}}\n",
+                self.mode("on-demand-compilation"),
+                self.mode("on-demand-rule-deploy"),
+                self.look()
+            )),
+            ("run", [name]) => match self.run(name) {
+                Ok(()) => reply(String::new()),
+                Err(refusal) => refuse(refusal),
+            },
+            ("list", ["policy", name, ..]) => {
+                let Some(rules) = self.stored.get(*name) else {
+                    return Some(refuse("01020036:3: The requested policy was not found."));
+                };
+                let mut text = format!(
+                    "security firewall policy {} {{\n    rules {{\n",
+                    name.trim_start_matches('/')
+                );
+                for (rule, facts) in rules {
+                    let lists: Vec<_> = facts
+                        .lists
+                        .iter()
+                        .map(|l| l.trim_start_matches('/'))
+                        .collect();
+                    let _ = write!(
+                        text,
+                        "        {rule} {{\n            action {}\n            source {{\n                address-lists {{\n                    {}\n                }}\n                vlans {{\n                    Common/external\n                }}\n            }}\n        }}\n",
+                        facts.action,
+                        lists.join("\n                    ")
+                    );
+                }
+                reply(text + "    }\n}\n")
+            }
+            _ => return None,
+        })
+    }
+}

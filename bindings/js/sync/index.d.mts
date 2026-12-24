@@ -23,7 +23,7 @@
  * @module
  */
 
-import type { ArchiveFormat, ConnectionKind, Exchange, RestAnswer, RestRequest } from "../transport/index.mjs";
+import type { ArchiveFormat, ConnectionKind, Exchange, HttpsOptions, RestAnswer, RestRequest } from "../transport/index.mjs";
 import type {
   DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan, Query, RestResponse, TmshCommand,
   TmshMode, TmshOutput, TmshQuery,
@@ -51,7 +51,7 @@ export {
 } from "../adaptor/errors.mjs";
 export { FixtureAnswer, FixtureDevice } from "../adaptor/fixture.mjs";
 export { Key } from "../adaptor/key.mjs";
-export { Change, InPlaceOwner, IrreversibleStep, OrderedGroup, Preview, StoredPreview } from "../adaptor/preview.mjs";
+export { Change, InPlaceOwner, IrreversibleStep, OrderedGroup, Preview, PreviewWarning, StoredPreview } from "../adaptor/preview.mjs";
 export { RunStatus } from "../adaptor/run.mjs";
 export { FieldInput, FieldPath, Pending, Scalar, TransactionOptions } from "../adaptor/transaction.mjs";
 export { Field, ObservedObject, SourceDifference, SourceValue, Value, View } from "../adaptor/view.mjs";
@@ -80,8 +80,11 @@ export type SyncCredentialsFunction = (authority: string, account: string) => st
 /** The transport to one authority. It holds no password: at each login the driver asks `Providers.credentials`. */
 export class Connection {
   private constructor();
-  /** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
-  static https(authority: string, account: string, options?: { verifyTls?: boolean }): Connection;
+  /**
+   * HTTPS to a management authority, such as `bigip.example:443`, for one account. The certificate of the device must
+   * come from a public certificate authority, or from those in the options.
+   */
+  static https(authority: string, account: string, options?: HttpsOptions): Connection;
   /** SSH to an authority for one account, with an OpenSSH known-hosts file. */
   static ssh(authority: string, account: string, knownHosts: string): Connection;
   /** The device shell and tmsh through the iControl REST driver of an HTTPS connection. */

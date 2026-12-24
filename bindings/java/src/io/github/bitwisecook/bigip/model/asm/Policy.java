@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * WAF policy.
@@ -133,6 +134,296 @@ public final class Policy extends TypedObject {
      */
     public Optional<Boolean> isModified() {
         return readFlag("is-modified");
+    }
+
+    /**
+     * Enforcement readiness period, in days.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong enforcementReadinessPeriod() {
+        return readInteger("enforcement-readiness-period");
+    }
+
+    /**
+     * Mask credit card numbers in the request log.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> maskCreditCardNumbersInRequest() {
+        return readFlag("mask-credit-card-numbers-in-request");
+    }
+
+    /**
+     * Handling of path parameters.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> pathParameterHandling() {
+        return readText("path-parameter-handling");
+    }
+
+    /**
+     * Trigger WAF iRule events.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> triggerAsmIruleEvent() {
+        return readText("trigger-asm-irule-event");
+    }
+
+    /**
+     * Trust the XFF header.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> trustXff() {
+        return readFlag("trust-xff");
+    }
+
+    /**
+     * Event correlation.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> enableEventCorrelation() {
+        return readFlag("enable-event-correlation");
+    }
+
+    /**
+     * Behavioural enforcement.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> enableBehavioralEnforcement() {
+        return readFlag("enable-behavioral-enforcement");
+    }
+
+    /**
+     * Maximum cookie header length.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> maximumCookieHeaderLength() {
+        return readText("maximum-cookie-header-length");
+    }
+
+    /**
+     * Maximum HTTP header length.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> maximumHttpHeaderLength() {
+        return readText("maximum-http-header-length");
+    }
+
+    /**
+     * Database protection.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> databaseProtectionEnabled() {
+        return readFlag("database-protection-enabled");
+    }
+
+    /**
+     * Source of the user for database protection.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> databaseProtectionUserSource() {
+        return readText("database-protection-user-source");
+    }
+
+    /**
+     * Inspect file uploads for viruses.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> inspectHttpUploads() {
+        return readFlag("inspect-http-uploads");
+    }
+
+    /**
+     * Fully automatic policy building.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> fullyAutomaticLearning() {
+        return readFlag("fully-automatic-learning");
+    }
+
+    /**
+     * Learning mode.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> learningMode() {
+        return readText("learning-mode");
+    }
+
+    /**
+     * Minimum accuracy of signatures that are added automatically.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> minimumAccuracyForAutoAddedSignatures() {
+        return readText("minimum-accuracy-for-auto-added-signatures");
+    }
+
+    /**
+     * Signature staging.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> signatureStaging() {
+        return readFlag("signature-staging");
+    }
+
+    /**
+     * Data guard.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> dataGuardEnabled() {
+        return readFlag("data-guard-enabled");
+    }
+
+    /**
+     * Data guard: credit card numbers.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> dataGuardCreditCardNumbers() {
+        return readFlag("data-guard-credit-card-numbers");
+    }
+
+    /**
+     * Data guard: US social security numbers.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> dataGuardUsSocialSecurityNumbers() {
+        return readFlag("data-guard-us-social-security-numbers");
+    }
+
+    /**
+     * Data guard: custom patterns.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> dataGuardCustomPatterns() {
+        return readFlag("data-guard-custom-patterns");
+    }
+
+    /**
+     * Data guard: exception patterns.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> dataGuardExceptionPatterns() {
+        return readFlag("data-guard-exception-patterns");
+    }
+
+    /**
+     * Data guard: file content detection.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> dataGuardFileContentDetection() {
+        return readFlag("data-guard-file-content-detection");
+    }
+
+    /**
+     * Data guard: mask the data.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> dataGuardMaskData() {
+        return readFlag("data-guard-mask-data");
+    }
+
+    /**
+     * Data guard: URLs that it applies to.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> dataGuardEnforcementMode() {
+        return readText("data-guard-enforcement-mode");
+    }
+
+    /**
+     * Data guard: last digits of a card number to show.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong dataGuardLastCcnDigitsToExpose() {
+        return readInteger("data-guard-last-ccn-digits-to-expose");
+    }
+
+    /**
+     * Data guard: last digits of a social security number to show.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong dataGuardLastSsnDigitsToExpose() {
+        return readInteger("data-guard-last-ssn-digits-to-expose");
+    }
+
+    /**
+     * CSRF protection.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> csrfProtectionEnabled() {
+        return readFlag("csrf-protection-enabled");
+    }
+
+    /**
+     * CSRF token expiration, in seconds.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong csrfExpirationTime() {
+        return readInteger("csrf-expiration-time");
+    }
+
+    /**
+     * CSRF protection for HTTPS only.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> csrfSslOnly() {
+        return readFlag("csrf-ssl-only");
     }
 
     /**

@@ -10,6 +10,7 @@
 //! belongs to the caller, who frees it with its own function. A text or a
 //! struct that a handle lends stays valid until that handle is freed.
 
+mod abi;
 mod adaptor;
 mod call;
 mod claim;
@@ -20,6 +21,7 @@ mod estate;
 mod fixture;
 mod generated;
 mod key;
+mod logout;
 mod preview;
 pub(crate) mod raw;
 mod run;

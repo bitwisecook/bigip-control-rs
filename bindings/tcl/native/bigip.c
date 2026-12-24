@@ -230,6 +230,19 @@ call(ClientData data, Tcl_Interp *interp, Tcl_Size objc, Tcl_Obj *const objv[])
     return status;
 }
 
+/* The version of the ABI, or 0 if the module and its library do not agree. */
+static int
+abi_version(ClientData data, Tcl_Interp *interp, int count, Tcl_Obj *const arguments[])
+{
+    (void) data;
+    if (count != 1) {
+        Tcl_WrongNumArgs(interp, 1, arguments, NULL);
+        return TCL_ERROR;
+    }
+    Tcl_SetObjResult(interp, Tcl_NewIntObj(bigip_abi_version() == BIGIP_ABI_VERSION ? BIGIP_ABI_VERSION : 0));
+    return TCL_OK;
+}
+
 DLLEXPORT int
 Bigipnative_Init(Tcl_Interp *interp)
 {
@@ -250,6 +263,7 @@ Bigipnative_Init(Tcl_Interp *interp)
         Tcl_CreateObjCommand(interp, COMMANDS[mode], call, (ClientData) mode, NULL);
 #endif
     }
+    Tcl_CreateObjCommand(interp, "::bigip::_abi_version", abi_version, NULL, NULL);
     if (Bigipadaptor_Init(interp) != TCL_OK) {
         return TCL_ERROR;
     }

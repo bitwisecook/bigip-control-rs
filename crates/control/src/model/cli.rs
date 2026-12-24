@@ -65,7 +65,7 @@ impl<'v> AliasPrivate<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -106,7 +106,7 @@ impl<'v> AliasShared<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -259,7 +259,7 @@ impl<'v> Preference<'v> {
         self.0.text("pager")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -364,6 +364,38 @@ impl<'v> Script<'v> {
         self.0.text("code")
     }
 
+    /// Description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// Signature is not checked. Default: `false`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ignore_verification(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ignore-verification")
+    }
+
+    /// Signing status. Default: `init`. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn total_signing_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("total-signing-status")
+    }
+
+    /// Result of the signature check. Default: `none`. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn verification_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("verification-status")
+    }
+
     /// app-service.
     ///
     /// # Errors
@@ -372,23 +404,7 @@ impl<'v> Script<'v> {
         self.0.text("app-service")
     }
 
-    /// description.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("description")
-    }
-
-    /// ignore-verification. Default: `false`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ignore_verification(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ignore-verification")
-    }
-
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -443,22 +459,6 @@ impl<'v> Script<'v> {
     pub fn signing_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("signing-key")
     }
-
-    /// total-signing-status. Default: `init`. The device sets it.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn total_signing_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("total-signing-status")
-    }
-
-    /// verification-status. Default: `none`. The device sets it.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn verification_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("verification-status")
-    }
 }
 
 edit_kind! {
@@ -482,6 +482,34 @@ impl ScriptEdit<'_> {
         self
     }
 
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `ignore-verification`.
+    ///
+    /// Signature is not checked. Default: `false`.
+    pub fn set_ignore_verification(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ignore-verification", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ignore-verification`.
+    pub fn clear_ignore_verification(&mut self) -> &mut Self {
+        self.0.clear("ignore-verification");
+        self
+    }
+
     /// Sets `app-service`.
     ///
     /// app-service.
@@ -496,37 +524,9 @@ impl ScriptEdit<'_> {
         self
     }
 
-    /// Sets `description`.
-    ///
-    /// description.
-    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("description", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `description`.
-    pub fn clear_description(&mut self) -> &mut Self {
-        self.0.clear("description");
-        self
-    }
-
-    /// Sets `ignore-verification`.
-    ///
-    /// ignore-verification. Default: `false`.
-    pub fn set_ignore_verification(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ignore-verification", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ignore-verification`.
-    pub fn clear_ignore_verification(&mut self) -> &mut Self {
-        self.0.clear("ignore-verification");
-        self
-    }
-
     /// Sets `tm-partition`.
     ///
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("tm-partition", Value::Text(value.into()));
         self

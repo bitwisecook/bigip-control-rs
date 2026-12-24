@@ -55,6 +55,20 @@ public final class RuleEdit extends Edit {
     }
 
     /**
+     * Sets: Signature is not checked. Default: <code>false</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearIgnoreVerification</code>
+     */
+    public void setIgnoreVerification(String value) {
+        change("ignore-verification", value, "clearIgnoreVerification");
+    }
+
+    /** Clears <code>ignore-verification</code>: the field takes its default. */
+    public void clearIgnoreVerification() {
+        clearField("ignore-verification");
+    }
+
+    /**
      * Sets: action. Default: <code>none</code>.
      *
      * @param value the value. Null is refused: call <code>clearAction</code>
@@ -122,20 +136,6 @@ public final class RuleEdit extends Edit {
     /** Clears <code>hidden</code>: the field takes its default. */
     public void clearHidden() {
         clearField("hidden");
-    }
-
-    /**
-     * Sets: ignore-verification.
-     *
-     * @param value the value. Null is refused: call <code>clearIgnoreVerification</code>
-     */
-    public void setIgnoreVerification(String value) {
-        change("ignore-verification", value, "clearIgnoreVerification");
-    }
-
-    /** Clears <code>ignore-verification</code>: the field takes its default. */
-    public void clearIgnoreVerification() {
-        clearField("ignore-verification");
     }
 
     /**

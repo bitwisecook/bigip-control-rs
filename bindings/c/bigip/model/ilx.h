@@ -161,7 +161,7 @@ static inline bigip_got bigip_ilx_plugin_get_log_publisher(bigip_ilx_plugin obje
                                                            const char **value) {
     return bigip_model_text(object.observation, "log-publisher", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_ilx_plugin_get_tm_partition(bigip_ilx_plugin object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -308,7 +308,7 @@ static inline bool bigip_ilx_workspace_of(const bigip_observation *observation,
                                           bigip_ilx_workspace *object) {
     return bigip_model_of(observation, "ilx/workspace", &object->observation);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_ilx_workspace_get_tm_partition(bigip_ilx_workspace object,
                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);

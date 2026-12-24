@@ -1,0 +1,15 @@
+# A fixture overlay for tests that need a capability. It is no evidence of a device.
+[source]
+name = "acceptance-fixture-onboarding"
+origin = "Fixture only: no device has qualified these writes"
+scope = "private"
+layer = "reviewed"
+
+[[capability]]
+id = "sys/declarative-onboarding#deploy@rest-onboarding"
+operation = "deploy"
+kind = "sys/declarative-onboarding"
+driver = "rest"
+route = "route:rest-onboarding:1"
+version = "21.1.0.4"
+build = "0.0.3"

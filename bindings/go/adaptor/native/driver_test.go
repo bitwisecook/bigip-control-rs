@@ -10,6 +10,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
 	"runtime"
 	"strings"
 	"sync/atomic"
@@ -169,5 +170,41 @@ func TestANativePartitionDenialIsNeitherUnauthenticatedNorRetryable(t *testing.T
 	}
 	if err := json.Unmarshal(problem.Record, &record); err != nil || record.Native.MessageID != "01020066" {
 		t.Fatalf("native message ID=%q, decode error=%v", record.Native.MessageID, err)
+	}
+}
+
+func TestTheInputsOfAnIAppGiveAWarning(t *testing.T) {
+	// A device with no iApp service, and a folder for it.
+	exchange := transport.ExchangeFunc(func(_ context.Context, request *transport.Request) (*transport.Response, error) {
+		status := http.StatusOK
+		if strings.Contains(request.Target, "/application/service/") {
+			status = http.StatusNotFound
+		}
+		header := http.Header{"Content-Type": {"application/json"}}
+		return &transport.Response{Status: status, Header: header, Body: []byte(`{"fullPath":"/P"}`)}, nil
+	})
+	_, device := open(t, native.Drivers{"east-a": {rest(t)(native.Exchange(exchange, true))}}, native.Providers{})
+	inputs := secret.SecretToken{Secret: "inputs", Version: "v1"}
+	tx, err := device.IAppCreation("/P/shop", "/P/web", 5, inputs, "payments", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Close()
+	if err := tx.Load(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	preview, err := tx.Preview()
+	if err != nil {
+		t.Fatal(err)
+	}
+	warnings := preview.Warnings()
+	if len(warnings) != 1 {
+		t.Fatalf("the warnings are %v", warnings)
+	}
+	if blockers := preview.Blockers(); len(blockers) != 0 {
+		t.Fatalf("the blockers are %v", blockers)
+	}
+	if !strings.Contains(warnings[0].Error(), "a double quote or a backslash") {
+		t.Fatalf("the warning does not say what to check: %v", warnings[0])
 	}
 }

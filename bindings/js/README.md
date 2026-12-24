@@ -71,6 +71,8 @@ try {
 }
 ```
 
+- `pool.part("ltm/pool/members", "/Common/web1:80")` gives the key of a part, for
+  `tx.add` and `tx.delete`. `key.parent` is the key of its object.
 - Each call that does I/O gives a Promise, and takes `{ signal }`. An abort
   stops the wait, and the Promise rejects with `signal.reason`. An abort
   before the admission also ends the request: nothing is sent, and there is
@@ -91,6 +93,14 @@ try {
   `credentials` function of the `Providers`. A driver takes a connection:
   `RestDriver`, `TmshDriver` or `ArchiveDriver`. `TmuiDriver` is only the
   `tmui` option of a REST or tmsh driver.
+- The certificate of a device must come from a public certificate authority.
+  The option `caFile` or `caPem` of `Connection.https` gives your own
+  authorities, such as that of your company, as a PEM file or PEM text. Then
+  only those are trusted. The first call fails with the code
+  `bigip.transport.certificate` if the certificate is not from them, or does
+  not have the name or the address that you connect to in its subject
+  alternative name. The certificate that a new BIG-IP makes for itself normally
+  does not have it, so give the device its own certificate first.
 - A list, such as `[new TmshDriver(ssh), new RestDriver(https)]`, reaches
   one device through more than one driver, in this order. A list takes REST
   and tmsh drivers only: else `Adaptor.open` rejects with
@@ -111,6 +121,8 @@ try {
   that traffic uses before the switch, with no copy, and
   `tx.preview().inPlace` lists it as `{ target, reason }`. `"copy"` stages a
   copy and switches to it. Another mode throws an `InvalidError`.
+- `tx.preview().warnings` lists what the plan cannot check and the program
+  should, each as `{ code, target, reason }`. A warning blocks nothing.
 - `device.adopt(keys, { owner, actor, approval, managed, expected })` records
   a `Claim` of each existing object in the journal. It writes nothing to the
   device. `managed` limits the claim to these fields. `expected`, a view of the

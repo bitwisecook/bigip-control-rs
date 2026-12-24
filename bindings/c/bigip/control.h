@@ -87,6 +87,12 @@ uint64_t bigip_error_retry_after(const bigip_error *error);
 size_t bigip_error_attempts(const bigip_error *error);
 /** Error of the layer below, which the error lends, or NULL. */
 const bigip_error *bigip_error_cause(const bigip_error *error);
+/** Number of items of a partial error, such as the participants of an estate, or 0. */
+size_t bigip_error_outcome_count(const bigip_error *error);
+/** Name of an item of a partial error, or NULL after the last one. */
+const char *bigip_error_outcome_name(const bigip_error *error, size_t index);
+/** Error of an item, which the partial error lends, or NULL if the item succeeded. */
+const bigip_error *bigip_error_outcome_error(const bigip_error *error, size_t index);
 /** True for an error in doubt: an effect was possibly applied. Never send again. */
 bool bigip_error_is_in_doubt(const bigip_error *error);
 /** `errno` of the meaning of the class, such as `ECONNREFUSED`, or 0. */
@@ -136,8 +142,28 @@ typedef struct bigip_data {
  * uses a connection keeps it, so you can free yours.
  */
 typedef struct bigip_connection bigip_connection;
-/** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
-bigip_result bigip_connection_https(const char *authority, const char *account, bool verify_tls,
+/**
+ * Whom an HTTPS connection trusts. Set all members to zero for the default: the certificate of the
+ * device must come from a public certificate authority. ca_file or ca_pem gives your own authorities,
+ * such as that of your company, as a PEM file or PEM text with one or more certificates. Then only
+ * those are trusted. The error code is `bigip.connection.ca` if you set both, or one of them with
+ * insecure_skip_verify, or if there is no certificate.
+ *
+ * The device must have a certificate with the name or the address that you connect to in its subject
+ * alternative name. The certificate that a new BIG-IP makes for itself normally does not have it, so
+ * it fails also when ca_file has that certificate.
+ */
+typedef struct bigip_tls_options {
+    bool insecure_skip_verify; /**< Only for a lab. The connection then carries no secret. */
+    const char *ca_file; /**< Path of a PEM file, or NULL. */
+    const char *ca_pem; /**< PEM text, or NULL. */
+} bigip_tls_options;
+/**
+ * HTTPS to a management authority, such as `bigip.example:443`, for one account. NULL options are the
+ * default. A certificate that is not trusted fails the first call, with the code
+ * `bigip.transport.certificate`, before the request is sent.
+ */
+bigip_result bigip_connection_https(const char *authority, const char *account, const bigip_tls_options *tls,
                                     bigip_connection **connection, bigip_error **error);
 /**
  * SSH to an authority, such as `bigip.example` or `bigip.example:2222`, for one account, with an
@@ -170,7 +196,20 @@ bigip_result bigip_connection_exchange(const bigip_exchange *driver, bigip_conne
  */
 bigip_result bigip_connection_with_account(const bigip_connection *connection, const char *account,
                                            bigip_connection **copy, bigip_error **error);
+/**
+ * Frees a connection. The free of its last user gives the token of an iControl REST login back to the
+ * device: another copy, a driver, an adaptor, or what an adaptor gave. It does not wait for the device.
+ */
 void bigip_connection_free(bigip_connection *connection);
+/**
+ * Waits for the logouts of the frees before it, for about 2 seconds at most.
+ */
+void bigip_logout_wait(void);
+/**
+ * Gives back the token of each iControl REST login that is left, and waits as bigip_logout_wait(). On
+ * POSIX systems exit() does it. Call it before an end of the process that runs no atexit() function.
+ */
+void bigip_logout_all(void);
 
 /** The iControl REST driver, for reads and writes. */
 bigip_result bigip_driver_rest(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
@@ -268,7 +307,8 @@ bigip_result bigip_drivers_invoke(const bigip_drivers *drivers, const bigip_prov
 typedef struct bigip_adaptor bigip_adaptor;
 /** A device of an adaptor. */
 typedef struct bigip_device bigip_device;
-/** The key of an object: its catalogue kind and its full name. */
+/** The key of an object: its catalogue kind and its full name. The key of a part also has the key
+ * of its object. */
 typedef struct bigip_key bigip_key;
 /** A loaded view. It never changes, and access does no I/O. */
 typedef struct bigip_view bigip_view;
@@ -293,7 +333,10 @@ typedef struct bigip_outcome bigip_outcome;
 bigip_result bigip_adaptor_open(const bigip_drivers *drivers, const bigip_providers *providers,
                                 const bigip_call *call, bigip_adaptor **adaptor,
                                 bigip_error **error);
-/** Frees an adaptor. A device, a transaction or a run that it gave stays usable. */
+/**
+ * Frees an adaptor, and gives back the tokens of its iControl REST logins without a wait, see
+ * bigip_logout_wait(). A device, a transaction or a run that it gave stays usable.
+ */
 void bigip_adaptor_free(bigip_adaptor *adaptor);
 /** The device of an authority. No I/O. */
 bigip_result bigip_adaptor_device(const bigip_adaptor *adaptor, const char *authority,
@@ -316,6 +359,17 @@ const char *bigip_device_authority(const bigip_device *device);
 /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
 bigip_result bigip_device_key(const bigip_device *device, const char *kind, const char *path,
                               bigip_key **key, bigip_error **error);
+/**
+ * The key of a part of the object, such as a member of a pool: `ltm/pool/members` and
+ * `/Common/web1:80`. bigip_transaction_add() and bigip_transaction_delete() take it. The name is
+ * the one of bigip_observation_part_name(). The key does not depend on `key`. No I/O.
+ */
+bigip_result bigip_key_part(const bigip_key *key, const char *kind, const char *name,
+                            bigip_key **part, bigip_error **error);
+/** A copy of a key that a view, a preview or a claim lends. Free it with bigip_key_free(). */
+bigip_key *bigip_key_copy(const bigip_key *key);
+/** The key of the object that has a part, lent until `key` is freed. NULL for a key of no part. */
+const bigip_key *bigip_key_parent(const bigip_key *key);
 const char *bigip_key_kind(const bigip_key *key);
 const char *bigip_key_name(const bigip_key *key);
 void bigip_key_free(bigip_key *key);
@@ -525,6 +579,14 @@ bigip_result bigip_device_declared_retirement(const bigip_device *device, const 
 bigip_result bigip_device_workload(const bigip_device *device, const char *document,
                                    const char *placement, const char *request_id,
                                    bigip_transaction **transaction, bigip_error **error);
+/** Reads the state that the device reports for each object and entry that a native workload writes.
+ *  It changes no run. The JSON is a list of object, state (available, offline, absent or unknown),
+ *  no_status (unsupported, denied, not-reported or other, for an unknown state), availability,
+ *  enabled and reason. The last three have the words of the device or null. The call can be NULL.
+ *  Free the result with bigip_text_free(). */
+bigip_result bigip_device_workload_status(const bigip_device *device, const char *document,
+                                          const char *placement, const bigip_call *call,
+                                          char **json, bigip_error **error);
 /** A transaction from the stored form of a preview. Qualify reads again. */
 bigip_result bigip_device_restore(const bigip_device *device, const char *stored,
                                   bigip_transaction **transaction, bigip_error **error);
@@ -611,11 +673,11 @@ typedef struct {
     const char *pending; /**< Non-NULL: a value that this source gives later; `value` is not read. */
 } bigip_field_value;
 
-/** Creates an object with these fields. */
+/** Creates an object, or a part of one, with these fields. */
 bigip_result bigip_transaction_add(bigip_transaction *transaction, const bigip_key *key,
                                    const bigip_field_value *fields, size_t field_count,
                                    bigip_error **error);
-/** Deletes an object. */
+/** Deletes an object, or a part of one. */
 bigip_result bigip_transaction_delete(bigip_transaction *transaction, const bigip_key *key,
                                       bigip_error **error);
 /**
@@ -844,11 +906,20 @@ bigip_result bigip_estate_status(const bigip_estate *estate, const char *id, con
  *  Returns statuses as a JSON array. Free with bigip_text_free(). */
 bigip_result bigip_estate_recover(const bigip_estate *estate, const bigip_call *call,
                                   char **json, bigip_error **error);
+/** Ends a decided stage that no recovery can finish, such as one whose revert stopped because
+ *  another writer changed the device. The state becomes "partial", and other work can change the
+ *  devices again. It changes no value on a device. Call bigip_estate_recover() first, read each
+ *  device and decide on its values. The journal keeps the actor and the reason, and the status
+ *  gives them with the time in "closed". It refuses with `bigip.lock.held` while a run or a push
+ *  of the stage has no known result. A stage that is final stays as it is. Free with
+ *  bigip_text_free(). */
+bigip_result bigip_estate_close(const bigip_estate *estate, const char *id, const char *actor,
+                                const char *reason, const bigip_call *call, char **json,
+                                bigip_error **error);
 
 /** One change of a preview. */
 typedef struct {
-    const char *kind; /**< Catalogue kind of the object. */
-    const char *name; /**< Full name of the object. */
+    const bigip_key *key;    /**< The object or the part, lent until the preview is freed. */
     const char *const *path; /**< Path of the field. */
     size_t path_count; /**< Number of names in the path. */
     const char *classification; /**< Such as `managed_change`, `pending` or `no_change`. */
@@ -874,6 +945,9 @@ const bigip_error *bigip_preview_irreversible_at(const bigip_preview *preview, s
 /** Owners that traffic uses and that change in place, before the switch. */
 size_t bigip_preview_in_place_count(const bigip_preview *preview);
 const bigip_error *bigip_preview_in_place_at(const bigip_preview *preview, size_t index);
+/** What the plan cannot check and the program should. A warning blocks nothing. */
+size_t bigip_preview_warning_count(const bigip_preview *preview);
+const bigip_error *bigip_preview_warning_at(const bigip_preview *preview, size_t index);
 /** Number of ordered groups: zero when one driver carries the whole change as one switch. */
 size_t bigip_preview_group_count(const bigip_preview *preview);
 /** Driver of a group, such as `tmsh`, or NULL. */

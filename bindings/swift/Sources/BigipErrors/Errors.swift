@@ -9,6 +9,13 @@ import Darwin
 import Glibc
 #endif
 
+/// One item of a partial error, such as a participant of an estate.
+public struct ErrorOutcome: Sendable, Hashable {
+    public let name: String
+    /// The error of the item, or nil if the item succeeded.
+    public let error: BigipError?
+}
+
 /// The structured fields of one error of the taxonomy.
 public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
     /// `error`, `in-doubt`, `lost-race` or `partial`.
@@ -52,7 +59,9 @@ public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
     public let posixCode: POSIXErrorCode?
     /// The error of the layer below.
     public let cause: BigipError?
-    /// Whole record as JSON, with the outcomes of a partial error.
+    /// Each item of a partial error. Other errors have none.
+    public let outcomes: [ErrorOutcome]
+    /// Whole record as JSON.
     public let record: String
 
     public var description: String { "\(code): \(message)" }
@@ -81,6 +90,11 @@ public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
         let number = bigip_error_errno(error)
         posixCode = inDoubt || kind == "partial" || number == 0 ? nil : POSIXErrorCode(rawValue: number)
         cause = bigip_error_cause(error).map { BigipError(ErrorDetail(borrowing: $0)) }
+        outcomes = (0..<bigip_error_outcome_count(error)).map { index in
+            ErrorOutcome(
+                name: text(bigip_error_outcome_name(error, index)) ?? "",
+                error: bigip_error_outcome_error(error, index).map { BigipError(ErrorDetail(borrowing: $0)) })
+        }
         record = text(bigip_error_record(error)) ?? "{}"
     }
 
@@ -108,6 +122,7 @@ public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
         inDoubt = kind == "in-doubt"
         posixCode = nil
         cause = nil
+        outcomes = []
         record = "{}"
     }
 }
@@ -241,10 +256,22 @@ package func attempt(_ body: (UnsafeMutablePointer<OpaquePointer?>) -> bigip_res
     }
 }
 
+/// The error of a library that is not from the release of the headers, or nil. The first call that
+/// makes a handle checks it.
+private let abiMismatch: BigipError? = {
+    do throws(BigipError) {
+        try attempt { bigip_abi_check(UInt32(BIGIP_ABI_VERSION), $0) }
+        return nil
+    } catch {
+        return error
+    }
+}()
+
 /// Runs a call that gives a handle, and throws its error.
 package func make(
     _ body: (UnsafeMutablePointer<OpaquePointer?>, UnsafeMutablePointer<OpaquePointer?>) -> bigip_result
 ) throws(BigipError) -> OpaquePointer {
+    if let abiMismatch { throw abiMismatch }
     var out: OpaquePointer?
     var error: OpaquePointer?
     if body(&out, &error) != 0 {

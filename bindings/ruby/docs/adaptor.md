@@ -37,9 +37,18 @@ A `Connection` is the transport to one authority. It holds no password: at each
 login, a driver asks the credentials function of the `Providers`. Each
 connection and each driver is frozen.
 
+The certificate of a device must come from a public certificate authority. The
+`ca_file:` or `ca_pem:` of `Connection.https` gives your own authorities, such
+as that of your company, as a PEM file or PEM text. Then only those are
+trusted. The first call fails with the code `bigip.transport.certificate` if
+the certificate is not from them, or does not have the name or the address that
+you connect to in its subject alternative name. The certificate that a new
+BIG-IP makes for itself normally does not have it, so give the device its own
+certificate first.
+
 | Call | Result |
 |---|---|
-| `BigIP::Connection.https(authority, account, verify_tls: true)` | HTTPS to a management authority, such as `bigip.example:443` |
+| `BigIP::Connection.https(authority, account, verify_tls: true, ca_file: nil, ca_pem: nil)` | HTTPS to a management authority, such as `bigip.example:443` |
 | `BigIP::Connection.ssh(authority, account, known_hosts)` | SSH, with an OpenSSH known-hosts file |
 | `BigIP::Connection.shell_over_rest(https)` | The device shell and tmsh through iControl REST of an HTTPS connection |
 | `BigIP::Connection.asm_shell(shell)` | The `/mgmt/tm/asm` routes through the device shell, for `asm:` of `TmshDriver` |
@@ -82,7 +91,8 @@ field with different values, the view keeps the value of the first driver.
 | Call | Result |
 |---|---|
 | `device.authority` | The authority |
-| `device.key(kind, path)` | A `Key`. No I/O. Two keys with the same kind and name are equal. |
+| `device.key(kind, path)` | A `Key`. No I/O. Two keys with the same kind, name and parent are equal. |
+| `key.part(kind, name)`, `key.parent` | The `Key` of a part, such as `pool.part("ltm/pool/members", "/Common/web1:80")`, for `tx.add` and `tx.delete`. The `Key` of its object |
 | `device.load(kind: nil, keys: [], follow: [], whole: false, timeout: nil)` | A `View`. Give a kind, or keys, or both. |
 | `device.statistics(view, kind, timeout: nil)` | A `Hash` with `authority`, `samples`, `unjoined` rows and `refused` fields. Requires a `View` from a load of that device. |
 | `device.transaction(request_id: nil, owner: nil)` | A `Transaction`. No I/O. With an owner, a claim of another owner is the blocker `bigip.ownership.other`. With no owner, only unclaimed objects change. |
@@ -178,9 +188,10 @@ edit.clear_description
 
 | Call | Result |
 |---|---|
-| `preview.ready?`, `.digest`, `.changes`, `.blockers`, `.blocker_codes`, `.to_h` | Each `Change` has `kind`, `name`, `path`, `classification`, `before`, `operation` and `value` |
+| `preview.ready?`, `.digest`, `.changes`, `.blockers`, `.blocker_codes`, `.to_h` | Each `Change` has `key`, `path`, `classification`, `before`, `operation` and `value` |
 | `preview.irreversible` | Each step that has no inverse, an `IrreversibleStep` with `code`, `target` and `reason` |
 | `preview.in_place` | Each owner that changes in place, before the switch, an `InPlaceOwner` with `target` and `reason` |
+| `preview.warnings` | What the plan cannot check and the program should, a `PreviewWarning` with `code`, `target` and `reason`. It blocks nothing |
 | `preview.groups` | Each group of an ordered plan, an `OrderedGroup` with `driver` and `keys`. Empty when one driver carries the change. |
 | `run.id`, `run.status`, `run.stop` | `status` and `stop` give a `RunStatus` with `id`, `state` and `attempts` |
 | `run.outcome(timeout: nil)` | Continues the run until it has an `Outcome` |

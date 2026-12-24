@@ -55,7 +55,7 @@ A `Connection` is the transport to one authority. It holds no password.
 
 | Constructor | Transport |
 |---|---|
-| `HTTPS(authority, account, TLSOptions)` | HTTPS to a management authority, such as `bigip.example:443`. The zero `TLSOptions` verifies the certificate. |
+| `HTTPS(authority, account, TLSOptions)` | HTTPS to a management authority, such as `bigip.example:443`. The zero `TLSOptions` trusts the public certificate authorities. `CAFile` or `CAPEM` gives your own. |
 | `SSH(authority, account, knownHosts)` | SSH, with an OpenSSH known-hosts file. A changed host key fails. |
 | `ShellOverREST(https)` | The device shell and tmsh through iControl REST of an HTTPS connection |
 | `ASMShell(shell)` | The `/mgmt/tm/asm` routes through the device shell, for `TmshDriver.ASM` |
@@ -117,7 +117,10 @@ for _, part := range observed.Parts() { // the members
 }
 ```
 
-`Device.Key` checks the catalogue kind, and does no I/O. A view never changes,
+`Device.Key` checks the catalogue kind, and does no I/O. `Key.Part` gives the key
+of a part, such as `pool.Part("ltm/pool/members", "/Common/web1:80")`, for
+`Transaction.Add` and `Transaction.Delete`. `Key.Parent` gives the key of its
+object. Compare keys with `==`. A view never changes,
 and access does no I/O. A field has a state: `Known`, `Null`, `Unset`, `Unread` or
 `Opaque`. Examine the state before you use the value. A `Value` is a tagged
 value: text, integer, flag, address, endpoint or list.
@@ -183,6 +186,14 @@ reopened stage with the same options can `Recover` by readback after an
 uncertain push. `Status` and `Recover` report the captured revision, peer
 evidence and serving member under the ConfigSync participant's label.
 
+A stage can stay `decided` when no recovery can finish it, and it then keeps
+its devices reserved. Call `Recover` once more, read each device and decide
+which value is right. Then `estate.CloseStage(ctx, stage.ID(), "dana", "keep
+the new ratio")` ends the stage as `partial`. It changes no value on a device,
+and `Closed` of the status gives the actor, the reason and the time. It fails
+with `bigip.lock.held` while a run or a push of the stage has no known result.
+`Estate.Close` only frees the handle.
+
 `device.NetworkSettings(ctx, service)` reads the management DNS or NTP lists
 through tmsh. `device.NetworkBaseline(settingsJSON, requestID)` drafts list
 replacements. The JSON names the service and the ordered lists to manage.
@@ -212,6 +223,11 @@ device reads the staged RPM digest before the package task is sent.
 `device.Workload(document, placement, requestID)` compiles a native YAML or
 JSON workload. Placement maps roles to authorities. The document supplies the
 owner and declares which resources the workload only reads.
+
+`device.WorkloadStatus(ctx, document, placement)` reads the state of each object
+and entry that the workload writes: `available`, `offline`, `absent` or
+`unknown`. `NoStatus` tells why a state is unknown. The other fields have the
+words of the device. The read changes no run.
 
 `device.DeclaredWorkload(document, owner, requestID)` drafts a Declarative
 API workload from JSON. The baseline determines whether the draft creates or
@@ -309,6 +325,8 @@ reverted, err := outcome.Revert(ctx)
   switch. `Preview.InPlace` lists each owner that changes in place. Another
   mode is an error of the class `invalid`. An activation for another kind is
   the blocker `bigip.activation.kind`.
+- `Preview.Warnings` lists what the plan cannot check and the program should.
+  A warning blocks nothing.
 - `Device.Restore(stored)` makes a transaction from the stored form, also in
   another process. `Qualify` reads the device again.
 - A transaction has one user at a time. A second call at the same time gets

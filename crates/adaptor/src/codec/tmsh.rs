@@ -14,14 +14,15 @@ use bigip_call::{Call, Class, Delivery, Problem};
 mod projected;
 
 #[doc(hidden)]
-pub use projected::{managed_output, managed_read};
+pub use projected::managed_output;
+pub use projected::managed_read;
 
 use std::fmt::Write as _;
 
-use bigip_conf_tree::objects::{quote, read_objects};
+use bigip_conf_tree::objects::{quote, quote_field, read_objects};
 use bigip_conf_tree::tmsh;
-use bigip_driver_tmsh::TmshDriver;
-use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value};
+use bigip_driver_tmsh::{Listing, TmshDriver};
+use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value, unescape};
 use bigip_planner::{Change, Operation};
 use bigip_secrets::{SecretResolver, zeroize::Zeroizing};
 use bigip_transport::{TmshCarrier, TmshRequest};
@@ -32,9 +33,11 @@ use crate::port::{
 };
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
+mod counters;
 mod device_groups;
 pub(crate) mod device_step;
 mod failover;
+mod file_objects;
 mod license;
 mod network;
 mod network_objects;
@@ -83,7 +86,8 @@ pub struct TextFile<'a> {
 }
 
 /// Reads the objects of the plan in several files of one configuration, in
-/// the order that BIG-IP loads them.
+/// the order that BIG-IP loads them. The definitions of one object are merged
+/// where a rule of BIG-IP is known.
 #[must_use]
 pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batch {
     let mut inputs = vec![];
@@ -96,11 +100,23 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             None => read,
         };
         for input in &mut read.inputs {
-            dns_parts(input, file.folder);
+            crate::codec::listener::acme_challenge(input);
+            text_parts(input, file.folder);
+            full_parent(input, file.folder);
+            crate::codec::listener::from_tmsh(input, file.folder);
+            crate::codec::node::from_tmsh(input);
+            crate::codec::ssl::settle(input, file.folder);
+            crate::codec::script::from_tmsh(input);
+            crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
+            // tmsh knows a WAF policy, but not its settings and parts.
+            if input.kind.path() == "asm/policy" {
+                crate::codec::leave_ungiven(input);
+            }
         }
         inputs.extend(read.inputs);
     }
+    let inputs = tmsh::merge_definitions(inputs, crate::schema());
     let read = bigip_conf_tree::objects::ReadObjects { inputs, complete };
     let mut batch = Batch {
         inputs: vec![],
@@ -122,29 +138,54 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         }
     }
     for key in &plan.names {
-        let name = key.name.as_deref();
-        match read
+        let name = key.name.as_deref().filter(|name| !name.is_empty());
+        let before = batch.inputs.len();
+        let found = read
             .inputs
             .iter()
-            .find(|i| i.kind == key.kind && i.name.as_deref() == name)
-        {
-            Some(input) => batch.inputs.push(Native {
-                input: input.clone(),
-                revision: None,
-            }),
-            None if read.complete => batch.absent.push(key.clone()),
-            None => {}
+            .filter(|i| i.kind == key.kind && i.name.as_deref() == name);
+        batch.inputs.extend(found.map(|input| Native {
+            input: input.clone(),
+            revision: None,
+        }));
+        if let Some(problem) = crate::codec::not_in_text(&key.kind) {
+            batch.joined.unread.names.insert(key.clone(), problem);
+        } else if batch.inputs.len() == before && read.complete {
+            batch.absent.push(key.clone());
         }
     }
     batch
 }
 
-/// Adds a part for each entry of a DNS object. The text of the field stays.
-/// Text that is not complete, or that the source states twice, has no parts.
-fn dns_parts(input: &mut Input, folder: &str) {
-    let Some((field, kind)) = crate::codec::dns_entries(&input.kind) else {
+/// Gives the parent of a profile or a monitor its full name. The catalogue has it
+/// as text for most kinds. In the root folder, tmsh leaves `/Common` out.
+fn full_parent(input: &mut Input, folder: &str) {
+    let Some(parent) = input.words.get_mut("defaults-from") else {
         return;
     };
+    if parent.starts_with('/') || matches!(&**parent, "" | "none") {
+        return;
+    }
+    let folder = match folder.trim_end_matches('/') {
+        "" if !parent.contains('/') => "/Common",
+        folder => folder,
+    };
+    *parent = format!("{folder}/{parent}").into();
+}
+
+/// Adds a part for each entry that the catalogue has only as text. The text of the field stays.
+/// Text that is not complete, or that the source states twice, has no parts.
+fn text_parts(input: &mut Input, folder: &str) {
+    for (field, kind) in crate::codec::text_entries(&input.kind) {
+        read_entries(input, folder, field, &kind);
+    }
+    crate::codec::dns::drop_copies(input);
+    if input.kind.path().starts_with("gtm/") {
+        crate::codec::dns::full_names(input, folder);
+    }
+}
+
+fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
     let Some([text]) = input.lists.get(field).map(Vec::as_slice) else {
         return;
     };
@@ -156,10 +197,12 @@ fn dns_parts(input: &mut Input, folder: &str) {
     if !complete {
         return;
     }
-    let known = crate::schema().get(&kind);
+    let known = crate::schema().get(kind);
     let entries = blocks.iter().map(|block| {
         let name = tmsh::unquote(block.header.trim());
-        let mut part = if field != "virtual-servers" && !name.starts_with('/') {
+        let mut part = if matches!(field, "members" | "policies" | "pools" | "profiles")
+            && !name.starts_with('/')
+        {
             Input::new(
                 kind.clone(),
                 &format!("{}/{name}", folder.trim_end_matches('/')),
@@ -178,11 +221,13 @@ fn dns_parts(input: &mut Input, folder: &str) {
             if let Some((name, on)) = flag {
                 part.words.insert(name.into(), on.to_string().into());
             } else if known.is_some_and(|known| known.get(&key).is_some()) {
-                part.words.insert(key.into(), value.into());
+                let text = unescape(tmsh::unquote(&value));
+                part.words.insert(key.into(), text.into());
             } else {
                 part.lists.entry(key.into()).or_default().push(value.into());
             }
         }
+        crate::codec::dns::from_tmsh(&mut part);
         part
     });
     let entries: Vec<_> = entries.collect();
@@ -198,6 +243,15 @@ impl std::fmt::Debug for Secrets {
     }
 }
 
+/// The REST interface of the device of a tmsh codec.
+struct SameDevice(bigip_driver_rest::RestDriver<std::sync::Arc<dyn bigip_transport::HttpExchange>>);
+
+impl std::fmt::Debug for SameDevice {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("SameDevice")
+    }
+}
+
 /// The tmsh codec over one carrier.
 #[derive(Debug)]
 pub struct TmshCodec<C> {
@@ -206,6 +260,7 @@ pub struct TmshCodec<C> {
     asm: Option<crate::codec::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>>,
     shell: Option<crate::codec::zonerunner::Carried>,
     tmui: Option<crate::codec::tmui::TmuiCodec>,
+    rest: Option<SameDevice>,
 }
 
 /// The shell through tmsh: `run util bash -c`, which gives exit status 0
@@ -291,14 +346,31 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 receipt: Some(receipt),
                 cause,
             },
-            Err(problem) => Outcome::Refused {
-                step: None,
-                problem,
+            Err(problem) => match crate::audit::untouched(self, call, unit) {
+                Ok(true) => Outcome::Refused {
+                    step: None,
+                    problem,
+                },
+                Ok(false) => {
+                    let unfenced = crate::audit::Settled::Unfenced;
+                    crate::audit::audit(self, call, unit, attempt, unfenced)
+                }
+                Err(cause) => Outcome::InDoubt {
+                    next_check: next_check(),
+                    receipt: Some(receipt),
+                    cause: cause.caused_by(problem),
+                },
             },
         }
     }
 
-    fn read_named(&self, call: &Call, key: &ObjectRef, batch: &mut Batch) -> Result<(), Problem> {
+    fn read_named(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        last: bool,
+        batch: &mut Batch,
+    ) -> Result<(), Problem> {
         if key.kind.path() == bigip_planner::baseline::network::KIND {
             return self.read_network_into(call, key, batch);
         }
@@ -311,21 +383,27 @@ impl<C: TmshCarrier> TmshCodec<C> {
         if key.kind.path() == bigip_planner::baseline::software_boot::KIND {
             return self.read_software_boot_into(call, key, batch);
         }
+        if crate::codec::is_service_kind(&key.kind)
+            && let Some(problem) = crate::codec::not_in_text(&key.kind)
+        {
+            batch.joined.unread.names.insert(key.clone(), problem);
+            return Ok(());
+        }
         let provisioning = key.kind.path() == bigip_planner::baseline::PROVISION;
-        let name = key.name.as_deref().map(|name| {
-            quote(if provisioning {
-                name.trim_start_matches('/')
-            } else {
-                name
-            })
-        });
-        match self.driver.list(call, key.kind.as_str(), name.as_deref()) {
-            Ok(text) => {
-                // The driver runs `cd /` first, so a short name is relative
-                // to the root folder.
+        let kind = key.kind.as_str();
+        let listing = match key.name.as_deref() {
+            Some("") => self.driver.list(call, kind, "").map(Listing::from),
+            Some(name) => self
+                .driver
+                .list(call, kind, &quote(name))
+                .map(Listing::from),
+            None => self.driver.list_all(call, kind),
+        };
+        match listing {
+            Ok(listing) => {
                 let one = read_text(
-                    &text,
-                    "/",
+                    &listing.text,
+                    &listing.folder,
                     &ReadPlan {
                         names: vec![key.clone()],
                         ..ReadPlan::default()
@@ -333,7 +411,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                     "tmsh",
                 );
                 batch.complete &= one.complete;
-                let epoch = if provisioning {
+                let epoch = if provisioning || last {
                     None
                 } else {
                     Some(self.epoch(call, key)?)
@@ -355,7 +433,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 if key.kind.path() == "net/route" {
                     self.covers_folder_of(call, key.name.as_deref().unwrap_or_default())?;
                 }
-                if !provisioning {
+                if !provisioning && !last {
                     batch.epochs.insert(key.clone(), self.epoch(call, key)?);
                 }
                 batch.absent.push(key.clone());
@@ -375,14 +453,20 @@ impl<C: TmshCarrier> TmshCodec<C> {
         if folder == "/Common" {
             return Ok(());
         }
-        let unread = || {
-            Problem::new(
-                Class::Stale,
-                "bigip.preview.incomplete-baseline",
-                format!("the account did not read the folder of {name}, so the object can exist"),
-            )
-        };
-        let text = match self.driver.list(call, "sys folder", Some(&quote(folder))) {
+        if self.reads_folder(call, folder)? {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Class::Stale,
+            "bigip.preview.incomplete-baseline",
+            format!("the account did not read the folder of {name}, so the object can exist"),
+        ))
+    }
+
+    /// Whether the account reads the folder. A folder that it does not see and
+    /// a folder that is absent have the same answer.
+    fn reads_folder(&self, call: &Call, folder: &str) -> Result<bool, Problem> {
+        let text = match self.driver.list(call, "sys folder", &quote(folder)) {
             Ok(text) => text,
             Err(problem)
                 if matches!(
@@ -390,21 +474,12 @@ impl<C: TmshCarrier> TmshCodec<C> {
                     Class::NotFound | Class::Refused | Class::Denied
                 ) =>
             {
-                return Err(unread());
+                return Ok(false);
             }
             Err(problem) => return Err(problem),
         };
         let (stanzas, complete) = tmsh::stanzas(&text);
-        let found = stanzas.iter().any(|stanza| {
-            matches!(tmsh::words(&stanza.header).as_slice(), [module, kind, found]
-                if module == "sys" && kind == "folder"
-                    && found.trim_start_matches('/') == folder.trim_start_matches('/'))
-        });
-        if complete && found {
-            Ok(())
-        } else {
-            Err(unread())
-        }
+        Ok(complete && stanzas.iter().any(|stanza| is_folder(stanza, folder)))
     }
 
     /// The copies that the data group of generations of a copy names.
@@ -477,7 +552,21 @@ impl<C: TmshCarrier> TmshCodec<C> {
             asm: None,
             shell: None,
             tmui: None,
+            rest: None,
         }
+    }
+
+    /// The codec with the REST interface of the same device. Through tmsh, an
+    /// account of one partition gets an empty list of devices, so a device
+    /// step then reads over REST which device this is.
+    #[must_use]
+    pub fn with_rest(
+        mut self,
+        exchange: std::sync::Arc<dyn bigip_transport::HttpExchange>,
+    ) -> Self {
+        let driver = bigip_driver_rest::RestDriver::new(exchange);
+        self.rest = Some(SameDevice(driver.with_classifier(crate::classify)));
+        self
     }
 
     /// The codec with the tmui driver of the same device, for the items that
@@ -602,7 +691,43 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
     }
 }
 
+/// Whether a stanza is the folder. tmsh gives its name relative to `/`.
+fn is_folder(stanza: &tmsh::Stanza, folder: &str) -> bool {
+    matches!(tmsh::words(&stanza.header).as_slice(), [module, kind, found]
+        if module == "sys" && kind == "folder"
+            && found.trim_start_matches('/') == folder.trim_start_matches('/'))
+}
+
 impl<C: TmshCarrier> Source for TmshCodec<C> {
+    fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
+        self.reads_folder(call, &format!("/{partition}"))
+    }
+
+    fn folder_owner(&self, call: &Call, folder: &str) -> Result<Option<Box<str>>, Problem> {
+        let text = match self.driver.list(call, "sys folder", &quote(folder)) {
+            Ok(text) => text,
+            Err(problem) if problem.class == Class::NotFound => return Ok(None),
+            Err(problem) => return Err(problem),
+        };
+        let (stanzas, complete) = tmsh::stanzas(&text);
+        let Some(stanza) = stanzas
+            .iter()
+            .find(|stanza| complete && is_folder(stanza, folder))
+        else {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                format!("the read of the folder {folder} is not complete"),
+            ));
+        };
+        Ok(tmsh::settings(&stanza.body)
+            .iter()
+            .find(|setting| setting.key == "app-service")
+            .map(|setting| tmsh::unquote(setting.value.trim()))
+            .filter(|owner| !matches!(*owner, "" | "none"))
+            .map(|owner| format!("/{}", owner.trim_start_matches('/')).into()))
+    }
+
     fn traffic_group(
         &self,
         call: &Call,
@@ -793,6 +918,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         if let Some(tmui) = &self.tmui {
             tmui.read_into(call, plan, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
+        } else {
+            crate::codec::tmui::leave_unread(plan, &mut batch.joined.unread);
         }
         // WAF policies come from the WAF service where the driver has one.
         let (waf_names, names): (Vec<&ObjectRef>, Vec<&ObjectRef>) = plan
@@ -810,7 +937,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             }
         }
         for key in names {
-            self.read_named(call, key, &mut batch)
+            self.read_named(call, key, plan.last, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
         for kind in plan
@@ -836,6 +963,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 Some(stem) => crate::schema()
                     .kinds()
                     .map(|known| known.kind.clone())
+                    .filter(|k| !crate::codec::is_runtime(k))
                     .filter(|k| {
                         crate::in_kinds(&std::collections::BTreeSet::from([kind.clone()]), k)
                     })
@@ -848,21 +976,72 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 None => vec![kind.clone()],
             };
             for one in kinds {
-                let text = self
+                let listing = self
                     .driver
-                    .list(call, one.as_str(), None)
+                    .list_all(call, one.as_str())
                     .map_err(|problem| problem.operation("adaptor.load"))?;
                 let plan = ReadPlan {
                     kinds: std::collections::BTreeSet::from([kind.clone()]),
                     ..ReadPlan::default()
                 };
-                let all = read_text(&text, "/", &plan, "tmsh");
+                let all = read_text(&listing.text, &listing.folder, &plan, "tmsh");
                 batch.complete &= all.complete;
                 batch.inputs.extend(all.inputs);
             }
         }
         self.activations(call, &mut batch);
+        crate::codec::firewall::activations(self, call, &mut batch);
         Ok(batch)
+    }
+}
+
+impl<C: TmshCarrier> crate::codec::firewall::Compiler for TmshCodec<C> {
+    fn source(&self) -> &'static str {
+        "tmsh"
+    }
+
+    fn state(&self, call: &Call) -> Result<crate::codec::firewall::State, Problem> {
+        let text = self.firewall_state(call)?;
+        crate::codec::firewall::State::read(crate::codec::firewall::labelled(&text, "pccd-status"))
+    }
+
+    fn on_demand(
+        &self,
+        call: &Call,
+        phase: crate::codec::firewall::Phase,
+    ) -> Result<bool, Problem> {
+        // `list` of the mode prints an empty block for the default.
+        let text = self.firewall_state(call)?;
+        crate::codec::firewall::mode(crate::codec::firewall::labelled(&text, phase.name()))
+    }
+
+    fn start(&self, call: &Call, step: &Step) -> Result<(), Problem> {
+        let Step::Tmsh { command } = step else {
+            return Err(crate::codec::firewall::unreadable("a tmsh step"));
+        };
+        self.command(call, command, crate::steps::FIREWALL_RUN.class)
+            .map(|_| ())
+    }
+}
+
+impl<C: TmshCarrier> TmshCodec<C> {
+    fn firewall_state(&self, call: &Call) -> Result<String, Problem> {
+        let command = "show security firewall current-state field-fmt";
+        self.command(call, command, crate::steps::TMSH_READ.class)
+    }
+
+    fn command(
+        &self,
+        call: &Call,
+        command: &str,
+        class: bigip_call::RetryClass,
+    ) -> Result<String, Problem> {
+        let request = TmshRequest {
+            command: Some(command.to_owned()),
+            input: None,
+            secret: false,
+        };
+        Ok(self.driver.run(call, &request, class)?.stdout)
     }
 }
 
@@ -934,7 +1113,7 @@ fn tmsh_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result
         )
         .target(key.to_string()));
     }
-    Ok(match value {
+    Ok(match &*crate::codec::writable(kind, name, value) {
         Value::Integer(n) => n.to_string(),
         Value::Flag(_) => {
             return Err(unsupported(
@@ -958,10 +1137,7 @@ fn tmsh_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result
             )
             .target(key.to_string()));
         }
-        other => {
-            let _ = kind;
-            quote(&other.to_string()).into_owned()
-        }
+        other => quote_field(kind.as_str(), name, &other.to_string()).into_owned(),
     })
 }
 
@@ -979,8 +1155,12 @@ fn tmsh_change(
                 .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
             match (&known.form, known.omitted.as_deref()) {
                 (Form::Links(_), _) => Ok("none".into()),
-                (_, Some(text)) => Ok(quote(text).into_owned()),
-                _ if known.keywords.iter().any(|k| &**k == "none") => Ok("none".into()),
+                (_, Some(text)) => Ok(quote_field(kind.as_str(), name, text).into_owned()),
+                _ if known.keywords.iter().any(|k| &**k == "none")
+                    || crate::codec::clears_with_none(kind, name) =>
+                {
+                    Ok("none".into())
+                }
                 _ => Err(unsupported(
                     key,
                     format!("the catalogue has no default for {name}"),
@@ -1008,6 +1188,53 @@ fn tmsh_change(
             "a create or a delete is not a change of a field",
         )),
     }
+}
+
+/// The word of a flag with two keywords, such as `vlans-enabled` and
+/// `vlans-disabled`, or of a flag that only a create sets, such as `ip-forward`.
+/// None of them takes a value.
+fn flag_word(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+) -> Option<Result<String, Problem>> {
+    let known = field(kind, name)?;
+    if known.fixed && *change == Change::Set(Value::Flag(true)) {
+        return Some(Ok(known.tmsh.to_string()));
+    }
+    let (opposite, _) = known.opposite.as_ref()?;
+    let on = match change {
+        Change::Set(Value::Flag(on)) => *on,
+        Change::Clear => known.omitted.as_deref() != Some("false"),
+        _ => {
+            return Some(Err(unsupported(
+                key,
+                format!("{name} takes only true or false"),
+            )));
+        }
+    };
+    Some(Ok(if on { &known.tmsh } else { opposite }.to_string()))
+}
+
+/// The setting that a change of one field of a new or an old object writes: its
+/// name and its text.
+fn tmsh_setting(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+    new: bool,
+) -> Result<String, Problem> {
+    if let Some(setting) = crate::codec::listener::tmsh_setting(kind, key, name, change, new) {
+        return setting;
+    }
+    if let Some(word) = flag_word(kind, key, name, change) {
+        return word;
+    }
+    let value = tmsh_change(kind, key, name, change)?;
+    Ok(crate::codec::node::tmsh_setting(kind, name, &value)
+        .unwrap_or_else(|| format!("{} {value}", tmsh_name(kind, name))))
 }
 
 /// True when a value needs a merge: a script body, or text with a line break.
@@ -1071,71 +1298,130 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
         kind.as_str(),
         quote(key.name.as_deref().unwrap_or_default())
     );
+    let mut options = String::new();
+    let mut name_options = Vec::new();
     for (name, value) in fields {
+        let change = Change::Set(value.clone());
+        if let Some(setting) = crate::codec::listener::tmsh_setting(kind, key, name, &change, true)
+        {
+            // A file has a list without the verb of a command.
+            let setting = setting?.replacen(" add {", " {", 1);
+            let _ = writeln!(options, "    {setting}");
+            continue;
+        }
+        if let Some(word) = flag_word(kind, key, name, &change) {
+            let _ = writeln!(options, "    {}", word?);
+            continue;
+        }
+        if let Some(option) =
+            crate::codec::node::tmsh_setting(kind, name, &tmsh_change(kind, key, name, &change)?)
+        {
+            name_options.push(option);
+            continue;
+        }
         let text = match value {
-            Value::Text(text) => quote(text).into_owned(),
+            Value::Text(text) => quote_field(kind.as_str(), name, text).into_owned(),
             other => tmsh_value(kind, key, name, other)?,
         };
-        let _ = writeln!(stanza, "    {} {text}", tmsh_name(kind, name));
+        let _ = writeln!(options, "    {} {text}", tmsh_name(kind, name));
     }
+    for option in crate::codec::node::joined(kind, name_options) {
+        let _ = writeln!(options, "    {option}");
+    }
+    let mut body = String::new();
     if let Some(code) = code {
-        let Value::Text(body) = code else {
+        let Value::Text(text) = code else {
             return Err(path_needed("the code is not text"));
         };
-        stanza.push_str(body.trim_end_matches('\n'));
-        stanza.push('\n');
+        body.push_str(text.trim_end_matches('\n'));
+        body.push('\n');
     }
+    // tmsh writes the options of a script after its code, and those of an
+    // iRule before it.
+    let parts = if crate::codec::script::is_script(kind) {
+        [body, options]
+    } else {
+        [options, body]
+    };
+    stanza.extend(parts);
     stanza.push_str("}\n");
     Ok(Some(stanza))
 }
 
 /// The steps of the operations on one object: the plain commands, then one
 /// command for each secret field. tmsh writes the whole line of a command
-/// that it cannot read to its logs, so no other setting shares the line.
+/// that it cannot read to its logs, so no other setting shares the line. The
+/// one exception is a new object that must have the secret, because tmsh
+/// refuses its create without one.
 fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
     let (secret, plain): (Vec<&Operation>, Vec<&Operation>) = ops
         .iter()
         .copied()
         .partition(|op| matches!(op.change, Change::Secret(_)));
+    let key = &object.key;
     let mut steps: Vec<Step> = commands(object, &plain)?
         .into_iter()
         .map(|command| Step::Tmsh { command })
         .collect();
-    let refuse = |message: &str| unsupported(&object.key, message.to_owned());
-    if !secret.is_empty()
-        && plain
-            .iter()
-            .any(|op| op.field.is_none() && op.target.parent.is_none())
-    {
-        return Err(refuse(
-            "tmsh writes a secret only to an object that exists: create the object first, then give the token",
-        ));
-    }
+    let name_text = quote(key.name.as_deref().unwrap_or_default());
+    let component = key.kind.as_str();
     for op in secret {
         let (Change::Secret(token), Some(name)) = (&op.change, op.field.as_deref()) else {
             continue;
         };
-        if op.target.parent.is_some() {
-            return Err(refuse("no tmsh command writes a secret of a part"));
-        }
+        let kind = &op.target.kind;
         // tmsh logs the value of an option that it does not know.
-        let known = field(&object.key.kind, name).ok_or_else(|| {
+        let known = field(kind, name).ok_or_else(|| {
             unsupported(
-                &object.key,
+                key,
                 format!("the catalogue does not know {name}, so tmsh gets no secret for it"),
             )
         })?;
+        let mut step = (format!("modify {component} {name_text}"), String::new());
+        if op.target.parent.is_some() {
+            if !crate::codec::ssl::is_entry(kind) {
+                return Err(unsupported(
+                    key,
+                    format!("no tmsh command writes a secret of {}", kind.path()),
+                ));
+            }
+            let entry = quote(op.target.name.as_deref().unwrap_or_default());
+            let _ = write!(
+                step.0,
+                " {} modify {{ {entry} {{",
+                crate::codec::ssl::ENTRIES
+            );
+        } else if crate::new_secrets::needs(&kind.path(), name)
+            && let Some(at) = steps.iter().position(
+                |step| matches!(step, Step::Tmsh { command } if command.starts_with("create ")),
+            )
+            && let Step::Tmsh { command } = steps.remove(at)
+        {
+            let head = format!("create {component} {name_text}");
+            let settings = command
+                .strip_prefix(&head)
+                .and_then(|rest| rest.strip_prefix(" { ")?.strip_suffix(" }"))
+                .unwrap_or_default();
+            step = (head, settings.trim().to_owned());
+        }
         steps.push(Step::TmshSecret {
-            command: format!(
-                "modify {} {}",
-                object.key.kind.as_str(),
-                quote(object.key.name.as_deref().unwrap_or_default())
-            ),
+            command: step.0,
+            settings: step.1,
             option: known.tmsh.to_string(),
             token: token.clone(),
         });
     }
+    // The create of the object comes before the changes of it.
+    steps.sort_by_key(|step| !step_command(step).starts_with("create "));
     Ok(steps)
+}
+
+/// The command of a tmsh step.
+fn step_command(step: &Step) -> &str {
+    match step {
+        Step::Tmsh { command } | Step::TmshSecret { command, .. } => command,
+        _ => "",
+    }
 }
 
 /// The commands of the operations on one object.
@@ -1160,26 +1446,23 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
     }
     let mut settings = Vec::new();
     let mut verb = "modify";
+    let created = own.iter().any(|op| matches!(op.change, Change::Create(_)));
     for op in &own {
         match (&op.change, op.field.as_deref()) {
             (Change::Create(fields), _) => {
                 verb = "create";
                 for (field_name, value) in fields {
-                    settings.push(format!(
-                        "{} {}",
-                        tmsh_name(kind, field_name),
-                        tmsh_value(kind, key, field_name, value)?
-                    ));
+                    let change = Change::Set(value.clone());
+                    settings.push(tmsh_setting(kind, key, field_name, &change, true)?);
                 }
             }
-            (change, Some(field_name)) => settings.push(format!(
-                "{} {}",
-                tmsh_name(kind, field_name),
-                tmsh_change(kind, key, field_name, change)?
-            )),
+            (change, Some(field_name)) => {
+                settings.push(tmsh_setting(kind, key, field_name, change, created)?);
+            }
             (_, None) => {}
         }
     }
+    let mut settings = crate::codec::node::joined(kind, settings);
     let mut entries = entry_clauses(object, &parts)?;
     if verb == "create" {
         settings.append(&mut entries);
@@ -1208,18 +1491,27 @@ type Clause = (String, &'static str, Vec<(String, Vec<String>)>);
 fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<String>, Problem> {
     let owner = &object.key;
     let mut clauses: Vec<Clause> = Vec::new();
-    for op in parts {
+    for op in bigip_planner::parts::by_place(parts) {
         let kind = &op.target.kind;
         let name = op.target.name.as_deref().unwrap_or_default();
         let (verb, settings) = match (&op.change, op.field.as_deref()) {
             (Change::Create(fields), _) => {
                 let settings = fields
                     .iter()
+                    .filter(|(field, value)| !crate::codec::ssl::needless(kind, field, value))
                     .map(|(field, value)| {
-                        entry_setting(kind, &op.target, field, &Change::Set(value.clone()))
+                        entry_setting(kind, &op.target, field, &Change::Set(value.clone()), true)
                     })
                     .collect::<Result<_, _>>()?;
-                ("add", settings)
+                let settings = crate::codec::node::joined(kind, settings);
+                // The entry of the parent goes away with the first own one.
+                let verb =
+                    if crate::codec::ssl::inherits(object) && crate::codec::ssl::is_entry(kind) {
+                        "replace-all-with"
+                    } else {
+                        "add"
+                    };
+                (verb, settings)
             }
             (Change::Delete, _) => ("delete", vec![]),
             (change, field) => {
@@ -1232,12 +1524,17 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
                     .target(owner.to_string()));
                 }
                 let field = field.unwrap_or_default();
-                ("modify", vec![entry_setting(kind, owner, field, change)?])
+                (
+                    "modify",
+                    vec![entry_setting(kind, owner, field, change, false)?],
+                )
             }
         };
         let path = kind.path();
+        crate::codec::firewall::check_entry(op)?;
         let supported = path == crate::MEMBER
-            || crate::codec::dns_entries(&owner.kind).is_some_and(|(_, part)| part == *kind);
+            || crate::codec::firewall::is_rule(kind)
+            || crate::codec::text_entries(&owner.kind).any(|(_, part)| part == *kind);
         if !supported {
             return Err(unsupported(
                 owner,
@@ -1285,22 +1582,20 @@ fn entry_setting(
     key: &ObjectRef,
     name: &str,
     change: &Change,
+    new: bool,
 ) -> Result<String, Problem> {
-    if let Some(known) = field(kind, name)
-        && let Some((opposite, _)) = &known.opposite
-    {
-        let on = match change {
-            Change::Set(Value::Flag(on)) => *on,
-            Change::Clear => known.omitted.as_deref() != Some("false"),
-            _ => return Err(unsupported(key, format!("{name} takes only true or false"))),
-        };
-        return Ok(if on { &known.tmsh } else { opposite }.to_string());
+    if let Some(setting) = crate::codec::dns::tmsh_setting(kind, key, name, change, new) {
+        return setting;
     }
-    Ok(format!(
-        "{} {}",
-        tmsh_name(kind, name),
-        tmsh_change(kind, key, name, change)?
-    ))
+    if let Some(word) = flag_word(kind, key, name, change) {
+        return word;
+    }
+    let value = tmsh_change(kind, key, name, change)?;
+    if let Some(setting) = crate::codec::firewall::tmsh_setting(kind, name, &value) {
+        return Ok(setting);
+    }
+    Ok(crate::codec::node::tmsh_setting(kind, name, &value)
+        .unwrap_or_else(|| format!("{} {value}", tmsh_name(kind, name))))
 }
 
 fn provisioning_step(op: &Operation) -> Option<Step> {
@@ -1416,7 +1711,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let mut needs: Vec<Need> = ops
             .iter()
             .map(|op| Need {
-                kind: owner.kind.path(),
+                kind: crate::codec::recorded_kind(op),
                 operation: operation_name(op).into(),
                 route: route.into(),
             })
@@ -1482,10 +1777,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
             .unwrap_or("Common")
             .to_owned();
         let pattern = format!("/{partition}/{}*", crate::port::fence_prefix(key));
-        let text = match self
-            .driver
-            .list(call, "ltm data-group internal", Some(&pattern))
-        {
+        let text = match self.driver.list(call, "ltm data-group internal", &pattern) {
             Ok(text) => text,
             Err(problem) if problem.class == Class::NotFound => String::new(),
             Err(problem) => return Err(problem.operation("adaptor.load")),
@@ -1501,10 +1793,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
             .collect();
         // The records of the fences of roles that cannot make data groups.
         let shared = format!("/{partition}/{}", crate::port::FENCE_GROUP);
-        match self
-            .driver
-            .list(call, "ltm data-group internal", Some(&shared))
-        {
+        match self.driver.list(call, "ltm data-group internal", &shared) {
             Ok(text) => names.extend(record_names(&text)),
             Err(problem) if problem.class == Class::NotFound => {}
             Err(problem) => return Err(problem.operation("adaptor.load")),
@@ -1534,7 +1823,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         let name = format!("/{partition}/{name}");
         match self
             .driver
-            .list(call, "ltm data-group internal", Some(&quote(&name)))
+            .list(call, "ltm data-group internal", &quote(&name))
         {
             Ok(text) => Ok(!text.trim().is_empty()),
             Err(problem) if problem.class == Class::NotFound => Ok(false),
@@ -1552,13 +1841,14 @@ impl<C: TmshCarrier> TmshCodec<C> {
         attempt: &str,
     ) -> Result<Zeroizing<Vec<String>>, Problem> {
         let mut lines = Zeroizing::new(Vec::new());
-        let tmsh = |step: &Step| match step {
+        let tmsh = |key: &ObjectRef, step: &Step| match step {
             Step::Tmsh { command } => Ok(command.clone()),
             Step::TmshSecret {
                 command,
+                settings,
                 option,
                 token,
-            } => self.secret_line(command, option, token),
+            } => self.secret_line(key, (command, settings), option, token),
             _ => Err(Problem::new(
                 Class::Invalid,
                 "bigip.units.step",
@@ -1566,12 +1856,12 @@ impl<C: TmshCarrier> TmshCodec<C> {
             )),
         };
         for step in &unit.guard {
-            lines.push(tmsh(step)?);
+            lines.push(tmsh(&unit.key, step)?);
         }
         for one in unit.each() {
             lines.extend(Self::fence_line(one, run, attempt));
             for step in &one.steps {
-                lines.push(tmsh(step)?);
+                lines.push(tmsh(&one.key, step)?);
             }
         }
         Ok(lines)
@@ -1580,7 +1870,8 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// The command that sets a secret field, with the value of its token.
     fn secret_line(
         &self,
-        command: &str,
+        key: &ObjectRef,
+        (command, settings): (&str, &str),
         option: &str,
         token: &SecretToken,
     ) -> Result<String, Problem> {
@@ -1602,8 +1893,14 @@ impl<C: TmshCarrier> TmshCodec<C> {
                     format!("tmsh cannot take the value for {token} on one line"),
                 )
             })?;
+        super::exact::check(key, option, token, text)?;
         let text = Zeroizing::new(quote(text).into_owned());
-        Ok(format!("{command} {{ {option} {} }}", text.as_str()))
+        Ok(crate::port::secret_command(
+            command,
+            settings,
+            option,
+            text.as_str(),
+        ))
     }
 
     fn resolver(&self) -> Result<&dyn SecretResolver, Problem> {
@@ -1631,7 +1928,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
         let mut found = false;
         for step in unit.each().flat_map(|one| &one.steps) {
             let Step::TmshSecret {
-                command, option, ..
+                command,
+                settings,
+                option,
+                ..
             } = step
             else {
                 continue;
@@ -1642,6 +1942,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
             // After the first check, an earlier option had a clear answer, so
             // it changed nothing.
             found = true;
+            if !settings.is_empty() {
+                self.check_settings(call, unit, (command, settings), option)
+                    .map_err(not_sent)?;
+            }
             let request = TmshRequest {
                 command: Some(format!("{command} {option}")),
                 input: None,
@@ -1684,6 +1988,31 @@ impl<C: TmshCarrier> TmshCodec<C> {
         Ok(found)
     }
 
+    /// Checks that tmsh takes the other settings of a create that has a secret.
+    /// tmsh does not name an option that it does not know when the secret has no
+    /// value, and it would log the line with the value. So the create goes
+    /// without the secret, in a transaction that is never submitted: tmsh must
+    /// take it, or say that only the secret is missing.
+    fn check_settings(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        (command, settings): (&str, &str),
+        option: &str,
+    ) -> Result<(), Problem> {
+        let line = format!("{command} {{ {settings} }}");
+        let folder = format!("/{}", unit.partition());
+        let Err(problem) = self.driver.rehearse(call, &folder, &[line], false) else {
+            return Ok(());
+        };
+        let missing = format!("a value must be provided for \"{option}\"");
+        let text = problem.native.text.as_deref().unwrap_or_default();
+        if problem.delivery == Delivery::Answered && text.contains(&missing) {
+            return Ok(());
+        }
+        Err(problem)
+    }
+
     /// The line that makes the fence, if the unit has one.
     fn fence_line(unit: &Unit, run: &str, attempt: &str) -> Option<String> {
         match unit.fence_form() {
@@ -1714,7 +2043,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         let name = Self::fence_name(unit);
         let text = match self
             .driver
-            .list(call, "ltm data-group internal", Some(&quote(&name)))
+            .list(call, "ltm data-group internal", &quote(&name))
         {
             Ok(text) => text,
             Err(problem) if problem.class == Class::NotFound => return Ok(None),
@@ -1773,33 +2102,58 @@ impl<C: TmshCarrier> TmshCodec<C> {
         attempt: &str,
         cause: Problem,
     ) -> Outcome {
-        match self.read_fence(call, unit) {
-            Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => {
-                // tmsh shows no generation, so a field that does not show the
-                // after-image cannot be told apart from a later write.
-                crate::audit::audit(
-                    self,
-                    call,
-                    unit,
-                    attempt,
-                    crate::audit::Settled::Fenced {
-                        winner,
-                        generation: None,
-                    },
-                )
-            }
-            Ok(Some((winner, _))) => Outcome::LostRace { winner },
-            Ok(None) => Outcome::InDoubt {
-                next_check: next_check(),
-                receipt: Some(Receipt::Tmsh { submit_sent: true }),
-                cause,
-            },
-            Err(problem) => Outcome::InDoubt {
-                next_check: next_check(),
-                receipt: Some(Receipt::Tmsh { submit_sent: true }),
-                cause: problem,
-            },
+        self.fenced(call, unit, run, attempt)
+            .unwrap_or_else(|| in_doubt(cause))
+    }
+
+    /// The outcome of a refusal by tmsh. A `submit` commits the lines that
+    /// tmsh took, also after it refused another, so the device tells whether
+    /// nothing changed.
+    fn after_refusal(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        cause: Problem,
+    ) -> Outcome {
+        if let Some(outcome) = self.fenced(call, unit, run, attempt) {
+            return outcome;
         }
+        match crate::audit::untouched(self, call, unit) {
+            Ok(true) => Outcome::Refused {
+                step: None,
+                problem: cause,
+            },
+            Ok(false) => in_doubt(cause.delivered(Delivery::MaybeDelivered)),
+            Err(problem) => in_doubt(problem.caused_by(cause)),
+        }
+    }
+
+    /// The outcome that the fences of a unit and its joined units show, or
+    /// `None` when the device has none of them.
+    fn fenced(&self, call: &Call, unit: &Unit, run: &str, attempt: &str) -> Option<Outcome> {
+        for one in unit.each() {
+            match self.read_fence(call, one) {
+                Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => {
+                    // tmsh shows no generation, so a field that does not show
+                    // the after-image cannot be told apart from a later write.
+                    return Some(crate::audit::fenced(self, call, unit, attempt, &winner));
+                }
+                Ok(Some((winner, _))) => return Some(Outcome::LostRace { winner }),
+                Ok(None) => {}
+                Err(problem) => return Some(in_doubt(problem)),
+            }
+        }
+        None
+    }
+}
+
+fn in_doubt(cause: Problem) -> Outcome {
+    Outcome::InDoubt {
+        next_check: next_check(),
+        receipt: Some(Receipt::Tmsh { submit_sent: true }),
+        cause,
     }
 }
 
@@ -1975,7 +2329,15 @@ impl<C: TmshCarrier> TmshCodec<C> {
         if let Err(cause) = recorder.receipt(attempt, &acknowledged) {
             return provision_pending(Some(&sent), cause);
         }
-        self.provision_resolve(call, unit, attempt, Some(&acknowledged))
+        // The device restarts services after a module change, so its reads can
+        // also fail for a time.
+        let settled = crate::task::wait(
+            call,
+            crate::task::LIMIT,
+            |outcome: &Outcome| matches!(outcome, Outcome::InDoubt { .. }),
+            || Ok(self.provision_resolve(call, unit, attempt, Some(&acknowledged))),
+        );
+        settled.unwrap_or_else(|cause| provision_pending(Some(&acknowledged), cause))
     }
 
     fn provision_resolve(
@@ -2061,10 +2423,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             crate::lock::partition(key),
             crate::lock::held_group(key, token)
         );
-        match self
-            .driver
-            .list(call, "ltm data-group internal", Some(&name))
-        {
+        match self.driver.list(call, "ltm data-group internal", &name) {
             Ok(_) => Ok(true),
             Err(problem)
                 if problem.class == Class::NotFound
@@ -2107,6 +2466,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             bigip_planner::baseline::software_boot::ROUTE,
             bigip_planner::baseline::network::ROUTE,
             crate::copy::GENERATION_ROUTE,
+            crate::codec::firewall::ROUTE,
         ];
         let waf = [crate::codec::asm::ROUTE, crate::copy::WAF_COPY_ROUTE];
         let route = unit.route.as_str();
@@ -2242,6 +2602,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if bigip_planner::baseline::step::is_route(&unit.route) {
             return self.submit_step(call, unit, attempt, recorder);
         }
+        if unit.route == crate::codec::firewall::ROUTE {
+            return crate::codec::firewall::submit(self, call, unit, attempt, recorder);
+        }
         if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.submit(call, unit, attempt, recorder, self));
         }
@@ -2285,46 +2648,39 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             Ok(lines) => lines,
             Err(cause) => return not_sent(cause),
         };
+        let folder = format!("/{}", unit.partition());
+        let rehearsed = self.driver.rehearse(call, &folder, &lines, secret);
+        drop(lines);
+        let rehearsed = match rehearsed {
+            Ok(rehearsed) => rehearsed,
+            Err(cause) if cause.delivery == Delivery::NotSent => return not_sent(cause),
+            Err(cause) if cause.native.message_id.as_deref() == Some(EXISTS) => {
+                return self.after_refusal(call, unit, run, attempt, cause);
+            }
+            Err(problem) => {
+                return Outcome::Refused {
+                    step: None,
+                    problem,
+                };
+            }
+        };
         // The input goes as one piece, so the `submit` line is possibly sent
         // as soon as any of it is.
         let receipt = Receipt::Tmsh { submit_sent: true };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
             return not_sent(cause);
         }
-        let folder = format!("/{}", unit.partition());
-        let sent = if secret {
-            self.driver.secret_transaction(call, &folder, &lines)
-        } else {
-            self.driver.transaction(call, &folder, &lines).map(drop)
-        };
-        drop(lines);
-        match sent.map_err(crate::port::commit_error) {
-            Ok(()) => self.acknowledged(call, unit, run, attempt),
-            Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
-                proof: Proof::NotSent,
-                cause,
-            },
+        match self
+            .driver
+            .commit(call, rehearsed)
+            .map_err(crate::port::commit_error)
+        {
+            Ok(_) => self.acknowledged(call, unit, run, attempt),
+            Err(cause) if cause.delivery == Delivery::NotSent => not_sent(cause),
             Err(cause) if cause.delivery == Delivery::MaybeDelivered => {
                 self.by_fence(call, unit, run, attempt, cause)
             }
-            Err(cause)
-                if cause.native.message_id.as_deref() == Some(EXISTS)
-                    && unit.fence_form() != Fence::None
-                    && match &cause.native.text {
-                        Some(text) => text.contains(unit.fence_form().id()),
-                        // A problem of a line with a secret has no text, so
-                        // the device tells whether the fence is what exists.
-                        None => !matches!(self.read_fence(call, unit), Ok(None)),
-                    } =>
-            {
-                self.by_fence(call, unit, run, attempt, cause)
-            }
-            // tmsh refused a line before `submit`, so the transaction did not
-            // commit.
-            Err(problem) => Outcome::Refused {
-                step: None,
-                problem,
-            },
+            Err(cause) => self.after_refusal(call, unit, run, attempt, cause),
         }
     }
 
@@ -2347,6 +2703,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         }
         if bigip_planner::baseline::step::is_route(&unit.route) {
             return self.resolve_step(call, unit, attempt, receipt);
+        }
+        if unit.route == crate::codec::firewall::ROUTE {
+            return crate::codec::firewall::resolve(self, call, unit, attempt, receipt);
         }
         if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.resolve(call, unit, attempt, self));
@@ -2646,6 +3005,53 @@ mod write_tests {
         assert!(check_merge(&merged[0]).is_ok());
     }
 
+    /// The stored forms are from 21.1.0.4, through tmsh and REST.
+    #[test]
+    fn text_with_escapes_is_the_same_after_a_write_on_each_carrier() {
+        let read = |kind: &Kind, tmsh: &str, rest: &str, field: &str| {
+            let text = format!("{} /P/x {{\n    {field} \"{tmsh}\"\n}}\n", kind.as_str());
+            let from_tmsh = read_objects(&text, "/", crate::schema()).inputs.remove(0);
+            let reply = serde_json::json!({"fullPath": "/P/x", (field): rest});
+            let from_rest = crate::codec::rest::read_object(kind, &reply, crate::schema()).unwrap();
+            [from_tmsh, from_rest].map(|input| input.words[field].to_string())
+        };
+        let monitor = Kind::new("ltm/monitor/http");
+        let pool = Kind::new("ltm/pool");
+        for (kind, field, value, sent, stored) in [
+            (&monitor, "send", r"GET /\r\n", r"GET /\r\n", r"GET /\r\n"),
+            (
+                &monitor,
+                "send",
+                r"GET /\\r\\n",
+                r"GET /\\r\\n",
+                r"GET /\\r\\n",
+            ),
+            (&monitor, "recv", r"a\?b c", r"a\?b c", r"a\?b c"),
+            (&pool, "description", r"a \d+", r"a \d+", r"a \\d+"),
+            (&pool, "description", r"a \\d+", r"a \\\\d+", r"a \\\\d+"),
+            (&pool, "description", "a b?", "a b?", r"a b\?"),
+            (&pool, "description", r"a b\?", r"a b\\?", r"a b\\\?"),
+        ] {
+            let key = ObjectRef::new(kind.as_str(), "/P/x");
+            let set = Change::Set(Value::Text(value.into()));
+            assert_eq!(
+                tmsh_change(kind, &key, field, &set).unwrap(),
+                format!("\"{sent}\"")
+            );
+            let body = crate::codec::rest::rest_change(kind, &key, field, &set).unwrap();
+            assert_eq!(body, serde_json::json!(sent));
+            assert_eq!(read(kind, stored, stored, field), [value, value], "{value}");
+        }
+    }
+
+    #[test]
+    fn the_data_of_a_record_is_read_without_its_escapes() {
+        let text = "ltm data-group internal /P/d {\n    records {\n        k {\n            data a\\\\d\\?\n        }\n    }\n    type string\n}\n";
+        let mut input = read_objects(text, "/", crate::schema()).inputs.remove(0);
+        text_parts(&mut input, "/");
+        assert_eq!(&*input.parts[0].words["data"], r"a\d?");
+    }
+
     type Store = fn(&str) -> Option<String>;
 
     /// tmsh that fails each merge, and then holds what `store` gives.
@@ -2683,16 +3089,15 @@ mod write_tests {
         }
     }
 
-    #[test]
-    fn a_merge_without_a_result_is_settled_by_the_content_of_the_readback() {
-        struct Receipts(std::sync::Mutex<Option<Receipt>>);
-        impl Recorder for Receipts {
-            fn receipt(&self, _: &str, receipt: &Receipt) -> Result<(), Problem> {
-                *self.0.lock().unwrap() = Some(receipt.clone());
-                Ok(())
-            }
+    struct Receipts(std::sync::Mutex<Option<Receipt>>);
+    impl Recorder for Receipts {
+        fn receipt(&self, _: &str, receipt: &Receipt) -> Result<(), Problem> {
+            *self.0.lock().unwrap() = Some(receipt.clone());
+            Ok(())
         }
+    }
 
+    fn created_rule() -> Unit {
         let key = ObjectRef::new("ltm/rule", "/P/redirect");
         let provenance = Provenance {
             source: "tmsh".into(),
@@ -2711,17 +3116,49 @@ mod write_tests {
                 inverse: Change::Delete,
             }],
         };
-        let unit = units(&change).unwrap().remove(0);
-        let call = Call::new();
-        // The device applies it, applies nothing, or another writer makes a
-        // rule with the same name.
-        let stores: [(Store, bool); 4] = [
-            (|stanza| Some(stanza.to_owned()), true),
-            // As the device stores it, without the blanks at the line ends.
-            (|stanza| Some(stanza.replace("{\n", "{  \n\n")), true),
-            (|_| None, false),
-            (|stanza| Some(stanza.replace("hit", "other")), false),
-        ];
+        units(&change).unwrap().remove(0)
+    }
+
+    /// The device applies it, applies nothing, or another writer makes a
+    /// rule with the same name.
+    const STORES: [(Store, bool); 4] = [
+        (|stanza| Some(stanza.to_owned()), true),
+        // As the device stores it, without the blanks at the line ends.
+        (|stanza| Some(stanza.replace("{\n", "{  \n\n")), true),
+        (|_| None, false),
+        (|stanza| Some(stanza.replace("hit", "other")), false),
+    ];
+
+    #[test]
+    fn a_refused_merge_is_refused_only_when_the_device_has_no_change() {
+        let (unit, call) = (created_rule(), Call::new());
+        for (store, committed) in STORES {
+            let device = FailedMerge {
+                failure: Ok(bigip_transport::TmshReply {
+                    stderr: "Syntax Error: the merge is not valid".into(),
+                    exit: Some(0),
+                    ..bigip_transport::TmshReply::default()
+                }),
+                store,
+                rule: std::sync::Mutex::default(),
+                merges: std::sync::atomic::AtomicUsize::default(),
+            };
+            let receipts = Receipts(std::sync::Mutex::default());
+            let sent = TmshCodec::new(&device).submit(&call, &unit, "run", "attempt", &receipts);
+            match sent {
+                Outcome::Committed { .. } => assert!(committed),
+                Outcome::InDoubt { .. } => {
+                    assert!(!committed && device.rule.lock().unwrap().is_some());
+                }
+                Outcome::Refused { .. } => assert!(device.rule.lock().unwrap().is_none()),
+                other => panic!("{other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn a_merge_without_a_result_is_settled_by_the_content_of_the_readback() {
+        let (unit, call) = (created_rule(), Call::new());
         let lost = bigip_transport::lost_reply("the connection closed before the reply");
         let failed =
             bigip_driver_rest::native_error(500, b"internal error", bigip_call::RetryClass::Once);
@@ -2732,7 +3169,7 @@ mod write_tests {
             (lost.code, Ok(bigip_transport::TmshReply::default())),
         ];
         // An exit status of 0 is no proof, so the content decides at once.
-        for (store, committed) in stores {
+        for (store, committed) in STORES {
             let device = FailedMerge {
                 failure: Ok(bigip_transport::TmshReply {
                     exit: Some(0),
@@ -2753,7 +3190,7 @@ mod write_tests {
                 other => panic!("{other:?}"),
             }
         }
-        for ((store, committed), (code, failure)) in stores
+        for ((store, committed), (code, failure)) in STORES
             .into_iter()
             .flat_map(|store| failures.clone().map(|failure| (store, failure)))
         {

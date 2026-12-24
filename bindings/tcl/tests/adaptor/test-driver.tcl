@@ -24,6 +24,7 @@ proc ::adaptor_test::resolve {lookup} {
 
 proc ::adaptor_test::secret_request {lab mode request} {
     variable secret_writes
+    variable secret_committed
     variable secret_value
     set body [encoding convertfrom utf-8 [dict get $request body]]
     if {[dict get $request method] eq "PATCH" && [string match */~P~probe [dict get $request target]] &&
@@ -38,7 +39,10 @@ proc ::adaptor_test::secret_request {lab mode request} {
             lost {error $secret_value}
         }
     }
-    if {$mode eq "clear" && $secret_writes != 0 && [dict get $request method] eq "GET" &&
+    if {[dict get $request method] eq "PATCH" && [string match /mgmt/tm/transaction/* [dict get $request target]]} {
+        set secret_committed 1
+    }
+    if {$mode eq "clear" && $secret_committed && [dict get $request method] eq "GET" &&
         [string match */~P~probe* [dict get $request target]]} {
         set json [::json::write object \
             kind [::json::write string tm:ltm:monitor:http:httpstate] \
@@ -64,6 +68,7 @@ proc ::adaptor_test::a_secret_write_example_uses_the_native_transaction {root} {
     package require json::write
     source [file join $root bindings tcl examples secret write_secret.tcl]
     variable secret_writes
+    variable secret_committed
     variable secret_value {sentinel-é€}
     variable unexpected_lookups 0
     set token [::bigip::SecretToken new checkout-probe]
@@ -80,6 +85,7 @@ proc ::adaptor_test::a_secret_write_example_uses_the_native_transaction {root} {
             set lab [fixture]
             $lab add_monitor /P/probe 5
             set secret_writes 0
+            set secret_committed 0
             set driver [exchange_driver [list ::adaptor_test::secret_request $lab $mode] -verify_tls $verify]
             set adaptor [::bigip::Adaptor open [dict create east-a $driver] \
                 -providers [dict create secrets ::adaptor_test::$resolver]]
@@ -109,6 +115,34 @@ proc ::adaptor_test::a_secret_write_example_uses_the_native_transaction {root} {
         }
     } finally {
         $token destroy
+    }
+}
+
+# A device with no iApp service, and a folder for it.
+proc ::adaptor_test::iapp_reply {request} {
+    set status [expr {[string first /application/service/ [dict get $request target]] < 0 ? 200 : 404}]
+    return [dict create status $status headers {Content-Type application/json} body {{"fullPath":"/P"}}]
+}
+
+proc ::adaptor_test::the_inputs_of_an_iapp_give_a_warning {} {
+    set adaptor [::bigip::Adaptor open [dict create east-a [exchange_driver ::adaptor_test::iapp_reply]]]
+    try {
+        set device [$adaptor device east-a]
+        set service [$device key sys/application/service /P/shop.app/shop]
+        set tx [$device transaction]
+        $tx set $service review {{"path":"/P/web","generation":5}}
+        $tx secret $service parameters [::bigip::SecretToken new inputs {version v1}]
+        $tx load
+        set preview [$tx preview]
+        same [llength [dict get $preview blockers]] 0 "blockers of the iApp preview"
+        set warnings [dict get $preview warnings]
+        same [llength $warnings] 1 "warnings"
+        same [dict get [lindex $warnings 0] target] "sys application service /P/shop.app/shop" "warning target"
+        if {[string first "a double quote or a backslash" [dict get [lindex $warnings 0] reason]] < 0} {
+            error "the warning does not say what to check"
+        }
+    } finally {
+        $adaptor destroy
     }
 }
 
@@ -179,13 +213,10 @@ proc ::adaptor_test::an_exchange_in_tcl_carries_a_secret {} {
     }
 }
 
-# An exchange that holds each write for `hold` ms, then gives the request to the fixture.
+# An exchange that holds the first write for `hold` ms. The write comes after the admission of the run.
 proc ::adaptor_test::hold {lab hold request} {
     variable held
-    if {[dict get $request method] ne "GET"} {
-        incr held
-        after $hold
-    }
+    if {[dict get $request method] ne "GET" && [incr held] == 1} {after $hold}
     $lab answer $request
 }
 
@@ -195,13 +226,14 @@ proc ::adaptor_test::a_limit_ends_a_held_wait_and_not_the_run {} {
     variable web1
     variable held 0
     set lab [fixture]
-    set adaptor [::bigip::Adaptor open [dict create east-a [exchange_driver [list ::adaptor_test::hold $lab 200]]]]
+    set adaptor [::bigip::Adaptor open [dict create east-a [exchange_driver [list ::adaptor_test::hold $lab 600]]]]
     try {
         set device [$adaptor device east-a]
         set tx [$device transaction -request-id held-1]
         $tx set [$device key ltm/pool $pool] [list members $web1 ratio] 6
+        $tx load
         set before [clock milliseconds]
-        set options [refused {BIGIP CANCELLED bigip.wait.timeout} {$tx commit -timeout 50}]
+        set options [refused {BIGIP CANCELLED bigip.wait.timeout} {$tx commit -timeout 300}]
         if {$held == 0} {error "the exchange held no write"}
         set run [$tx run]
         if {$run eq {}} {error "the limit left no run"}

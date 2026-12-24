@@ -13,7 +13,7 @@ use serde_json::Value;
 use crate::{
     Amounts, Call, Endpoint, Error, Field, Functions, Labels, Prefix,
     call::Answers,
-    field::{Shape, Slot, is_unset, one_value, values},
+    field::{Known, Shape, Slot, is_unset, one_value, values},
 };
 
 macro_rules! words {
@@ -121,7 +121,9 @@ words! {
 }
 
 impl Management {
-    pub(crate) const fn is_writable(self) -> bool {
+    /// True if a plan can write.
+    #[must_use]
+    pub const fn is_writable(self) -> bool {
         matches!(self, Self::Managed | Self::Delegated)
     }
 }
@@ -559,6 +561,16 @@ items! {
         management: Text<Management> = "management",
     }
 
+    /// A thing whose meaning only the user knows, such as a range of addresses
+    /// for virtual servers. The functions that get a unit see those on it.
+    Custom "custom" (kind: String = "kind", name: String = "name") {
+        /// The version of the kind.
+        version: Number<u32> = "version",
+        labels: Labels<Labels> = "labels",
+        /// Devices, groups or roles. No unit has it if not set.
+        on: List<Vec<String>> = "on",
+    }
+
     /// A limit that devices share.
     Limit "limit" (name: String = "name") {
         /// Devices, groups or roles. All if not set.
@@ -585,6 +597,14 @@ items! {
     /// A function that answers one sort of question for the full estate.
     Lookup "lookup" (question: String = "question") {
         with: Call = "with",
+    }
+}
+
+impl Custom {
+    /// The value of a label, or `None` while a function must still give it.
+    #[must_use]
+    pub fn label(&self, name: &str) -> Option<&str> {
+        self.labels.known()?.get(name).map(String::as_str)
     }
 }
 

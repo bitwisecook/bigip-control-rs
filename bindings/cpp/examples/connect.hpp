@@ -27,8 +27,13 @@ inline std::string authority(const std::string &port) {
 
 inline bigip::transport::Connection open_https() {
     const bool fixture = setting("BIGIP_HOST") == "127.0.0.1" && setting("BIGIP_REST_TEST_INSECURE", "0") == "1";
-    return bigip::transport::Connection::https(authority(setting("BIGIP_REST_PORT", "443")), setting("BIGIP_USERNAME"),
-                                               !fixture);
+    const auto host = authority(setting("BIGIP_REST_PORT", "443"));
+    // The certificate authority of your company or lab, if it is not a public one.
+    if (const auto *ca = std::getenv("BIGIP_CA_FILE")) {
+        return bigip::transport::Connection::https(host, setting("BIGIP_USERNAME"),
+                                                   bigip::transport::CaCertificates::file(ca));
+    }
+    return bigip::transport::Connection::https(host, setting("BIGIP_USERNAME"), !fixture);
 }
 
 inline bigip::Driver open_rest() { return bigip::Driver::rest(open_https()); }

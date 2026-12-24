@@ -26,6 +26,14 @@ Adaptor.open(mapOf("east-a" to RestDriver(https)), providers).use { adaptor ->
 }
 ```
 
+The certificate of a device must come from a public certificate authority. Give
+`Connection.https` a `CaCertificates.ofFile` or `CaCertificates.ofPem` of the Java
+binding with your own authorities, such as that of your company. Then only those are
+trusted. The first call fails with the code `bigip.transport.certificate` if the
+certificate is not from them, or does not have the name or the address that you connect
+to in its subject alternative name. The certificate that a new BIG-IP makes for itself
+normally does not have it, so give the device its own certificate first.
+
 ## Packages
 
 The packages have the layer names of the Java binding:
@@ -65,6 +73,8 @@ device.transaction {
 }
 ```
 
+- `key.part("ltm/pool/members", "/Common/web1:80")` gives the key of a part, for
+  `add` and `delete`.
 - A `val` is null when the field is not set or is null. A field that the load did
   not read throws `NotLoadedException`.
 - A `var` of an edit takes a value that is not null: call its `clear` method to
@@ -112,6 +122,8 @@ device.transaction {
 - **Activation.** `activation(key, "in-place")` changes a WAF policy or an access
   profile that traffic uses before the switch, with no copy, and
   `preview().inPlace()` lists it. `"copy"` stages a copy and switches to it.
+- **Warnings.** `preview().warnings()` lists what the plan cannot check and the
+  program should. A warning blocks nothing.
 - **Ownership.** `adopt(keys, owner, actor, approval, managed, expected)` is a
   `suspend fun`. It records a `Claim` of each existing object in the journal, and
   writes nothing to the device. With `expected`, a change since that view throws
@@ -159,4 +171,8 @@ java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$sc
 The tests `test/adaptor/AdaptorTest.kt` and `test/model/KindsTest.kt` show each call. Run
 `KindsTestKt` with the classpath of `kotlin-kinds` in place of `kotlin-test`.
 `test/errors/ErrorsTest.kt` reads the shared table of error fixtures through
-`bindings/tests/test_errors.py kotlin`.
+`bindings/tests/test_errors.py kotlin`. `test/driver/ErrorMatrix.kt` fails an exchange in each
+way for `bindings/tests/test_error_matrix.py kotlin`.
+
+`make bundle` builds the module as `bigip-control-*-kotlin.jar`. See
+[Install from a bundle](../../docs/build-bindings.md#install-from-a-bundle).

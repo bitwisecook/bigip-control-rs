@@ -585,6 +585,93 @@ module BigIP
         # Changes not applied. The device sets it.
         def is_modified: () -> bool?
 
+        # Enforcement readiness period, in days.
+        def enforcement_readiness_period: () -> Integer?
+
+        # Mask credit card numbers in the request log.
+        def mask_credit_card_numbers_in_request: () -> bool?
+
+        # Handling of path parameters.
+        def path_parameter_handling: () -> String?
+
+        # Trigger WAF iRule events.
+        def trigger_asm_irule_event: () -> String?
+
+        # Trust the XFF header.
+        def trust_xff: () -> bool?
+
+        # Event correlation.
+        def enable_event_correlation: () -> bool?
+
+        # Behavioural enforcement.
+        def enable_behavioral_enforcement: () -> bool?
+
+        # Maximum cookie header length.
+        def maximum_cookie_header_length: () -> String?
+
+        # Maximum HTTP header length.
+        def maximum_http_header_length: () -> String?
+
+        # Database protection.
+        def database_protection_enabled: () -> bool?
+
+        # Source of the user for database protection.
+        def database_protection_user_source: () -> String?
+
+        # Inspect file uploads for viruses.
+        def inspect_http_uploads: () -> bool?
+
+        # Fully automatic policy building.
+        def fully_automatic_learning: () -> bool?
+
+        # Learning mode.
+        def learning_mode: () -> String?
+
+        # Minimum accuracy of signatures that are added automatically.
+        def minimum_accuracy_for_auto_added_signatures: () -> String?
+
+        # Signature staging.
+        def signature_staging: () -> bool?
+
+        # Data guard.
+        def data_guard_enabled: () -> bool?
+
+        # Data guard: credit card numbers.
+        def data_guard_credit_card_numbers: () -> bool?
+
+        # Data guard: US social security numbers.
+        def data_guard_us_social_security_numbers: () -> bool?
+
+        # Data guard: custom patterns.
+        def data_guard_custom_patterns: () -> bool?
+
+        # Data guard: exception patterns.
+        def data_guard_exception_patterns: () -> bool?
+
+        # Data guard: file content detection.
+        def data_guard_file_content_detection: () -> bool?
+
+        # Data guard: mask the data.
+        def data_guard_mask_data: () -> bool?
+
+        # Data guard: URLs that it applies to.
+        def data_guard_enforcement_mode: () -> String?
+
+        # Data guard: last digits of a card number to show.
+        def data_guard_last_ccn_digits_to_expose: () -> Integer?
+
+        # Data guard: last digits of a social security number to show.
+        def data_guard_last_ssn_digits_to_expose: () -> Integer?
+
+        # CSRF protection.
+        def csrf_protection_enabled: () -> bool?
+
+        # CSRF token expiration, in seconds.
+        def csrf_expiration_time: () -> Integer?
+
+        # CSRF protection for HTTPS only.
+        def csrf_ssl_only: () -> bool?
+
         # URLs.
         def urls: () -> Hash[String, ::BigIP::Model::Asm::PolicyUrl]
 
@@ -649,6 +736,151 @@ module BigIP
         def `type=`: (String value) -> String
         # Clears <tt>type</tt>.
         def clear_type: () -> self
+
+        # Enforcement readiness period, in days.
+        def enforcement_readiness_period=: (Integer value) -> Integer
+        # Clears <tt>enforcement-readiness-period</tt>.
+        def clear_enforcement_readiness_period: () -> self
+
+        # Mask credit card numbers in the request log.
+        def mask_credit_card_numbers_in_request=: (bool value) -> bool
+        # Clears <tt>mask-credit-card-numbers-in-request</tt>.
+        def clear_mask_credit_card_numbers_in_request: () -> self
+
+        # Handling of path parameters.
+        def path_parameter_handling=: (String value) -> String
+        # Clears <tt>path-parameter-handling</tt>.
+        def clear_path_parameter_handling: () -> self
+
+        # Trigger WAF iRule events.
+        def trigger_asm_irule_event=: (String value) -> String
+        # Clears <tt>trigger-asm-irule-event</tt>.
+        def clear_trigger_asm_irule_event: () -> self
+
+        # Trust the XFF header.
+        def trust_xff=: (bool value) -> bool
+        # Clears <tt>trust-xff</tt>.
+        def clear_trust_xff: () -> self
+
+        # Event correlation.
+        def enable_event_correlation=: (bool value) -> bool
+        # Clears <tt>enable-event-correlation</tt>.
+        def clear_enable_event_correlation: () -> self
+
+        # Behavioural enforcement.
+        def enable_behavioral_enforcement=: (bool value) -> bool
+        # Clears <tt>enable-behavioral-enforcement</tt>.
+        def clear_enable_behavioral_enforcement: () -> self
+
+        # Maximum cookie header length.
+        def maximum_cookie_header_length=: (String value) -> String
+        # Clears <tt>maximum-cookie-header-length</tt>.
+        def clear_maximum_cookie_header_length: () -> self
+
+        # Maximum HTTP header length.
+        def maximum_http_header_length=: (String value) -> String
+        # Clears <tt>maximum-http-header-length</tt>.
+        def clear_maximum_http_header_length: () -> self
+
+        # Database protection.
+        def database_protection_enabled=: (bool value) -> bool
+        # Clears <tt>database-protection-enabled</tt>.
+        def clear_database_protection_enabled: () -> self
+
+        # Source of the user for database protection.
+        def database_protection_user_source=: (String value) -> String
+        # Clears <tt>database-protection-user-source</tt>.
+        def clear_database_protection_user_source: () -> self
+
+        # Inspect file uploads for viruses.
+        def inspect_http_uploads=: (bool value) -> bool
+        # Clears <tt>inspect-http-uploads</tt>.
+        def clear_inspect_http_uploads: () -> self
+
+        # Fully automatic policy building.
+        def fully_automatic_learning=: (bool value) -> bool
+        # Clears <tt>fully-automatic-learning</tt>.
+        def clear_fully_automatic_learning: () -> self
+
+        # Learning mode.
+        def learning_mode=: (String value) -> String
+        # Clears <tt>learning-mode</tt>.
+        def clear_learning_mode: () -> self
+
+        # Minimum accuracy of signatures that are added automatically.
+        def minimum_accuracy_for_auto_added_signatures=: (String value) -> String
+        # Clears <tt>minimum-accuracy-for-auto-added-signatures</tt>.
+        def clear_minimum_accuracy_for_auto_added_signatures: () -> self
+
+        # Signature staging.
+        def signature_staging=: (bool value) -> bool
+        # Clears <tt>signature-staging</tt>.
+        def clear_signature_staging: () -> self
+
+        # Data guard.
+        def data_guard_enabled=: (bool value) -> bool
+        # Clears <tt>data-guard-enabled</tt>.
+        def clear_data_guard_enabled: () -> self
+
+        # Data guard: credit card numbers.
+        def data_guard_credit_card_numbers=: (bool value) -> bool
+        # Clears <tt>data-guard-credit-card-numbers</tt>.
+        def clear_data_guard_credit_card_numbers: () -> self
+
+        # Data guard: US social security numbers.
+        def data_guard_us_social_security_numbers=: (bool value) -> bool
+        # Clears <tt>data-guard-us-social-security-numbers</tt>.
+        def clear_data_guard_us_social_security_numbers: () -> self
+
+        # Data guard: custom patterns.
+        def data_guard_custom_patterns=: (bool value) -> bool
+        # Clears <tt>data-guard-custom-patterns</tt>.
+        def clear_data_guard_custom_patterns: () -> self
+
+        # Data guard: exception patterns.
+        def data_guard_exception_patterns=: (bool value) -> bool
+        # Clears <tt>data-guard-exception-patterns</tt>.
+        def clear_data_guard_exception_patterns: () -> self
+
+        # Data guard: file content detection.
+        def data_guard_file_content_detection=: (bool value) -> bool
+        # Clears <tt>data-guard-file-content-detection</tt>.
+        def clear_data_guard_file_content_detection: () -> self
+
+        # Data guard: mask the data.
+        def data_guard_mask_data=: (bool value) -> bool
+        # Clears <tt>data-guard-mask-data</tt>.
+        def clear_data_guard_mask_data: () -> self
+
+        # Data guard: URLs that it applies to.
+        def data_guard_enforcement_mode=: (String value) -> String
+        # Clears <tt>data-guard-enforcement-mode</tt>.
+        def clear_data_guard_enforcement_mode: () -> self
+
+        # Data guard: last digits of a card number to show.
+        def data_guard_last_ccn_digits_to_expose=: (Integer value) -> Integer
+        # Clears <tt>data-guard-last-ccn-digits-to-expose</tt>.
+        def clear_data_guard_last_ccn_digits_to_expose: () -> self
+
+        # Data guard: last digits of a social security number to show.
+        def data_guard_last_ssn_digits_to_expose=: (Integer value) -> Integer
+        # Clears <tt>data-guard-last-ssn-digits-to-expose</tt>.
+        def clear_data_guard_last_ssn_digits_to_expose: () -> self
+
+        # CSRF protection.
+        def csrf_protection_enabled=: (bool value) -> bool
+        # Clears <tt>csrf-protection-enabled</tt>.
+        def clear_csrf_protection_enabled: () -> self
+
+        # CSRF token expiration, in seconds.
+        def csrf_expiration_time=: (Integer value) -> Integer
+        # Clears <tt>csrf-expiration-time</tt>.
+        def clear_csrf_expiration_time: () -> self
+
+        # CSRF protection for HTTPS only.
+        def csrf_ssl_only=: (bool value) -> bool
+        # Clears <tt>csrf-ssl-only</tt>.
+        def clear_csrf_ssl_only: () -> self
 
         # URLs.
         def urls: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyUrlEdit]
@@ -737,6 +969,12 @@ module BigIP
 
         # HttpOnly. Default: <tt>false</tt>.
         def accessible_only_through_the_http_protocol: () -> bool?
+
+        # Base64 decoding of the value.
+        def decode_value_as_base64: () -> String?
+
+        # Mask value in logs.
+        def mask_value_in_logs: () -> bool?
       end
 
       # The changes to one <tt>asm/policy/cookie</tt> in a transaction. Assign a field to set it, and call its
@@ -783,6 +1021,16 @@ module BigIP
         def accessible_only_through_the_http_protocol=: (bool value) -> bool
         # Clears <tt>accessible-only-through-the-http-protocol</tt>.
         def clear_accessible_only_through_the_http_protocol: () -> self
+
+        # Base64 decoding of the value.
+        def decode_value_as_base64=: (String value) -> String
+        # Clears <tt>decode-value-as-base64</tt>.
+        def clear_decode_value_as_base64: () -> self
+
+        # Mask value in logs.
+        def mask_value_in_logs=: (bool value) -> bool
+        # Clears <tt>mask-value-in-logs</tt>.
+        def clear_mask_value_in_logs: () -> self
       end
 
       # File type.
@@ -927,6 +1175,24 @@ module BigIP
 
         # Mask value in logs. Default: <tt>false</tt>.
         def mask_value_in_logs: () -> bool?
+
+        # Detect a binary value.
+        def auto_detect_binary_value: () -> bool?
+
+        # Base64 decoding of the value.
+        def decode_value_as_base64: () -> String?
+
+        # HTML normalisation.
+        def html_normalization: () -> bool?
+
+        # Violations of normalisation.
+        def normalization_violations: () -> bool?
+
+        # Percent decoding.
+        def percent_decoding: () -> bool?
+
+        # URL normalisation.
+        def url_normalization: () -> bool?
       end
 
       # The changes to one <tt>asm/policy/header</tt> in a transaction. Assign a field to set it, and call its
@@ -963,6 +1229,36 @@ module BigIP
         def mask_value_in_logs=: (bool value) -> bool
         # Clears <tt>mask-value-in-logs</tt>.
         def clear_mask_value_in_logs: () -> self
+
+        # Detect a binary value.
+        def auto_detect_binary_value=: (bool value) -> bool
+        # Clears <tt>auto-detect-binary-value</tt>.
+        def clear_auto_detect_binary_value: () -> self
+
+        # Base64 decoding of the value.
+        def decode_value_as_base64=: (String value) -> String
+        # Clears <tt>decode-value-as-base64</tt>.
+        def clear_decode_value_as_base64: () -> self
+
+        # HTML normalisation.
+        def html_normalization=: (bool value) -> bool
+        # Clears <tt>html-normalization</tt>.
+        def clear_html_normalization: () -> self
+
+        # Violations of normalisation.
+        def normalization_violations=: (bool value) -> bool
+        # Clears <tt>normalization-violations</tt>.
+        def clear_normalization_violations: () -> self
+
+        # Percent decoding.
+        def percent_decoding=: (bool value) -> bool
+        # Clears <tt>percent-decoding</tt>.
+        def clear_percent_decoding: () -> self
+
+        # URL normalisation.
+        def url_normalization=: (bool value) -> bool
+        # Clears <tt>url-normalization</tt>.
+        def clear_url_normalization: () -> self
       end
 
       # Host name.

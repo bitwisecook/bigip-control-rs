@@ -288,6 +288,15 @@ The same shape serves a rule list, the inline rules of the management port and a
 - A stored change does not prove that the device enforces it. The device compiles and deploys the rules after the commit, as [apply cycles](layers.md#apply-cycles) say. A change of a shared list changes every policy that uses it, so its footprint includes those policies and their contexts.
 - An enforced and a staged attachment are two different dependencies, each with its own rules of exposure. A policy that is not attached can have no compiled result yet.
 
+**What the code does.** A program can change the address lists in the source of a rule that exists, through REST and tmsh. The plan has two units: the fenced change of the rule, and the apply of the firewall.
+
+- In automatic mode, the apply waits until the firewall is `quiescent`. In on-demand mode, it starts the compile, and then the deploy, when each one waits for a `run`.
+- The preview refuses the edit when another change waits for the compiler.
+- A `run` whose reply was lost never goes again. When the rules are in effect later, the outcome is `Satisfied`, because another writer can start the same phase. When the device already waits for the deploy, a new attempt starts the deploy.
+- A compile that fails gives `Refused`, and the change stays stored.
+- No route adds, removes or moves a rule yet. No capability record exists, so `qualify` refuses each edit until the lab proves it. The names in the replies are those of 21.1.0.4 (LAB-84).
+- BIG-IP refuses a `run` when nothing waits for it. If another writer started the phase first, the apply waits for that run and the outcome is `Satisfied`.
+
 **What the lab proved.** The lab tested the automatic and the on-demand compile and deploy on the LTM contexts that it used, and the effect of a change to a shared list. These stay unproven: the global and route domain contexts, the effects of a NAT policy, principals with fewer rights, recovery from a failed compile, and synchronisation. The capability records say so until a lab test proves each one.
 
 ## Protocol security
@@ -319,6 +328,8 @@ host-routing:
       may-use:
         - {kind: ltm/pool, select: {app: checkout}}
 ```
+
+**Comparison.** A device removes the blank lines and the spaces at the ends of the source. So a comparison leaves out the whitespace at both ends, and a write sends the source as you gave it. All other text compares exactly, with its line ends. Without this rule, a source with a blank first line is different after each write.
 
 **References.** The source stays a valid iRule that you can test and lint alone. `bind` links a name in the source to a component. The renderer replaces that name with the real BIG-IP name of the component. It does this only where an analyser recognises the name as an object argument. It never does a plain text search.
 
@@ -357,7 +368,7 @@ A data group is a table. Address lists, port lists and URL lists use the same sh
 - **Shared tables.** Ownership can apply to individual records. `unlisted` states if records from other sources are kept, reported or removed. The default, `preserve`, keeps them. Thus an emergency block entry from an operator stays after a release.
 - **Differences.** Compare by key, and show added, changed and removed records. For a large table, compare the digest first.
 - **Updates.** The adaptor states if it can change one record or must replace the full table. For a replacement, obey the [shared write contract](naming.md#shared-writes) for the change and for its inverse. Put a fence on the full table, and merge only approved entries.
-- **Internal or external.** An external data group must have a file upload, and then a change to the object that uses the file. These are two steps with one inverse. A change between internal and external is a replacement, because they are different kinds.
+- **Internal or external.** An external data group takes its file only at creation (LAB-94). So a change of the content is a new file, a new data group that names it, and then a change of the iRule to the new group. The old group and file stay for the way back. tmsh and mcpd refuse another file for a group that exists, and REST answers 200 but keeps the old one, so the preview refuses this change. A delete and a create of the same group in one tmsh transaction can leave a group that nobody can read, so no plan has that form. A change between internal and external is a replacement, because they are different kinds.
 - **As a control.** If an iRule reads a split, a mode or a list of permitted entries from a data group, the record can be a release control. The plan must then have a declared meaning and range for that record. It must also have evidence that the iRule obeys the record.
 
 Data that changes at intervals of a few minutes is operational. Keep its feed outside releases. Monitor the age and size of the data instead.

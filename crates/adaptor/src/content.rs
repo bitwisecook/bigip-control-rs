@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use bigip_call::{Advice, Class, Problem};
-use bigip_object::Value;
 use bigip_object::catalogue::{Catalogue, Part, Record};
+use bigip_object::{Kind, Value};
 use bigip_planner::{Change, Operation};
 
 /// The form of a text field.
@@ -183,7 +183,8 @@ impl Content {
     /// # Errors
     /// `invalid`, code `bigip.content.form`, for a line break in a field of
     /// the form `Line` or `Unknown`, and code `bigip.content.quote` for a
-    /// double quote in a field that is not a script body; `unsupported`, code
+    /// double quote in a field that is not a script body, and code
+    /// `bigip.content.ascii` for an iRule with other text than ASCII; `unsupported`, code
     /// `bigip.content.file`, for the content of a file, which goes through a
     /// file transfer.
     pub fn check(&self, kind: &str, field: &str, value: &Value) -> Result<(), Problem> {
@@ -199,6 +200,9 @@ impl Content {
             problem.retry = Advice::Never;
             return Err(problem);
         }
+        if let Some(problem) = not_ascii(kind, field, value) {
+            return Err(problem);
+        }
         // BIG-IP keeps no double quote in a value of a field other than a
         // script body: tmsh keeps the backslash of an escaped quote, and
         // REST ends the value at the quote, so the rest of the text can
@@ -210,13 +214,28 @@ impl Content {
                 .any(|item| matches!(item, Value::Text(text) if text.contains('"'))),
             _ => false,
         };
+        // The text of a monitor keeps its backslashes, so it can hold a quote
+        // with one before it.
+        let verbatim = bigip_object::is_verbatim(&Kind::new(kind), field);
+        let quoted = match value {
+            Value::Text(text) if verbatim => !bigip_conf_tree::objects::is_quotable(text),
+            _ => quoted,
+        };
         // A declaration is a JSON document, which goes as the body.
         let document = field == crate::codec::declared::FIELD;
         if quoted && form != ContentForm::Script && field != crate::CODE && !document {
+            if let Some(problem) = no_field(kind, field) {
+                return Err(problem);
+            }
+            let message = if verbatim {
+                "put a backslash before each double quote, and an even number of backslashes at the end"
+            } else {
+                "BIG-IP does not keep a double quote in this field"
+            };
             let mut problem = Problem::new(
                 Class::Invalid,
                 "bigip.content.quote",
-                format!("{kind} field {field}: BIG-IP does not keep a double quote in this field"),
+                format!("{kind} field {field}: {message}"),
             );
             problem.retry = Advice::Never;
             return Err(problem);
@@ -229,6 +248,9 @@ impl Content {
             _ => false,
         };
         if broken && matches!(form, ContentForm::Line | ContentForm::Unknown) {
+            if let Some(problem) = no_field(kind, field) {
+                return Err(problem);
+            }
             let mut problem = Problem::new(
                 Class::Invalid,
                 "bigip.content.form",
@@ -294,6 +316,31 @@ impl Content {
     }
 }
 
+/// The problem of an iRule with a character that is not ASCII. BIG-IP refuses it
+/// in a comment, a string and braces, and its message does not name the cause
+/// (LAB-36).
+pub(crate) fn not_ascii(kind: &str, field: &str, value: &Value) -> Option<Problem> {
+    let Value::Text(text) = value else {
+        return None;
+    };
+    let source = [crate::CODE, "definition", "api-anonymous", "apiAnonymous"];
+    if kind != "ltm/rule" || !source.contains(&field) {
+        return None;
+    }
+    let (at, found) = text.char_indices().find(|(_, c)| !c.is_ascii())?;
+    let line = text[..at].matches('\n').count() + 1;
+    let mut problem = Problem::new(
+        Class::Invalid,
+        "bigip.content.ascii",
+        format!(
+            "line {line} of the iRule has {found:?} (U+{:04X}), and BIG-IP takes only ASCII text in an iRule, also in a comment",
+            u32::from(found)
+        ),
+    );
+    problem.retry = Advice::Never;
+    Some(problem)
+}
+
 /// The content part of the catalogue of the adaptor.
 ///
 /// # Panics
@@ -321,11 +368,43 @@ pub fn normalise(normalise: Normalise, text: &str) -> String {
     }
 }
 
+/// The problem of a field that a script kind does not have, such as `source`
+/// of an iRule. The limits of a value would hide it.
+fn no_field(kind: &str, field: &str) -> Option<Problem> {
+    let known = crate::schema().get(&bigip_object::Kind::new(kind))?;
+    if known.code.is_none() || known.get(field).is_some() {
+        return None;
+    }
+    let mut problem = Problem::new(
+        Class::Invalid,
+        "bigip.preview.path",
+        format!(
+            "{kind} has no field {field}: its script is the field {}",
+            crate::CODE
+        ),
+    );
+    problem.retry = Advice::Never;
+    Some(problem)
+}
+
 #[cfg(test)]
 mod tests {
     use bigip_object::ObjectRef;
 
     use super::*;
+
+    #[test]
+    fn the_text_of_a_monitor_can_have_a_quote_with_a_backslash() {
+        for (text, accepted) in [
+            (r#"Host: \"a\"\r\n"#, true),
+            (r"end\\", true),
+            (r"end\", false),
+            (r#"a\\"b"#, false),
+        ] {
+            let checked = content().check("ltm/monitor/http", "send", &Value::Text(text.into()));
+            assert_eq!(checked.is_ok(), accepted, "{text}");
+        }
+    }
 
     #[test]
     fn a_double_quote_is_refused_except_in_a_script_body() {
@@ -339,6 +418,11 @@ mod tests {
         ] {
             let refused = content.check(kind, field, &quoted).unwrap_err();
             assert_eq!(refused.code, "bigip.content.quote", "{kind} {field}");
+        }
+        for value in ["when X {\"a\"}", "a\nb"] {
+            let value = Value::Text(value.into());
+            let refused = content.check("ltm/rule", "source", &value).unwrap_err();
+            assert!(refused.message.contains("has no field source"), "{refused}");
         }
         let list = Value::List(vec![Value::Text("x\"y".into())]);
         assert!(content.check("ltm/virtual", "rules", &list).is_err());
@@ -409,6 +493,28 @@ mod tests {
         assert_eq!(
             content.check_operation(&create).unwrap_err().code,
             "bigip.content.form"
+        );
+    }
+
+    #[test]
+    fn an_irule_takes_only_ascii_text() {
+        let check = |text: &str| content().check("ltm/rule", crate::CODE, &text.into());
+        assert!(check("when HTTP_REQUEST {\n    # plain\n}").is_ok());
+        let refused = check("when HTTP_REQUEST {\n    # Gr\u{fc}\u{df}e\n}").unwrap_err();
+        assert_eq!(refused.code, "bigip.content.ascii");
+        for name in ["definition", "api-anonymous", "apiAnonymous"] {
+            let refused = content().check("ltm/rule", name, &"# é".into());
+            assert_eq!(refused.unwrap_err().code, "bigip.content.ascii", "{name}");
+        }
+        assert!(
+            refused
+                .message
+                .starts_with("line 2 of the iRule has 'ü' (U+00FC)")
+        );
+        assert!(
+            content()
+                .check("ltm/node", "description", &"Grüße".into())
+                .is_ok()
         );
     }
 

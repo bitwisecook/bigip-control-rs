@@ -27,10 +27,12 @@ import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.kotlin.transport.Exchange
 import io.github.bitwisecook.bigip.secret.SecretToken
 import io.github.bitwisecook.bigip.secret.SecretValue
+import io.github.bitwisecook.bigip.transport.CaCertificates
 import io.github.bitwisecook.bigip.transport.FixtureDevice
 import io.github.bitwisecook.bigip.transport.RestResponse
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Optional
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
@@ -150,6 +152,50 @@ suspend fun aLoadAndATransactionBlock() {
                 }
             }
             check(pending.code() == "bigip.preview.pending") { pending.code() }
+        }
+    }
+}
+
+suspend fun aNamedEntryIsAddedOrDeleted() {
+    fixture().use { lab ->
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.fixture(lab)))).use { adaptor ->
+            val device = adaptor.device("east-a")
+            val pool = device.key("ltm/pool", POOL)
+            val web3 = pool.part("ltm/pool/members", "/P/web3:8443")
+            check(web3.parent().orElseThrow() == pool && pool.parent().isEmpty)
+            check(web3 != device.key("ltm/pool", "/P/other").part(web3.kind(), web3.name()))
+
+            // The key of a part from a view names the same member.
+            val web1 = device.load(pool).get(pool).orElseThrow().parts().getValue(WEB1).key()
+            check(web1 == pool.part("ltm/pool/members", WEB1))
+            device.transaction("members-1") {
+                add(web3, mapOf("ratio" to Value.Number(5)))
+                delete(web1)
+                load()
+                check(preview().ready() && preview().changes().map { it.key() } == listOf(web3, web1))
+                check(commit().committed)
+            }
+            check(ratio(lab, web3.name()) == 5L && ratio(lab, WEB2) == 1L)
+            check(device.load(pool).get(pool).orElseThrow().parts().keys == setOf(WEB2, web3.name()))
+        }
+    }
+}
+
+suspend fun theInputsOfAnIappGiveAWarning() {
+    // A device with no iApp service, and a folder for it.
+    val exchange = Exchange { request ->
+        RestResponse.of(if ("/application/service/" in request.target()) 404 else 200,
+            mapOf("Content-Type" to listOf("application/json")), """{"fullPath":"/P"}""".toByteArray())
+    }
+    Adaptor.open(mapOf("east-a" to RestDriver(Connection.exchange(exchange)))).use { adaptor ->
+        val device = adaptor.device("east-a")
+        val service = device.key("sys/application/service", "/P/shop.app/shop")
+        device.transaction().use { tx ->
+            tx.set(service, listOf("review"), """{"path":"/P/web","generation":5}""")
+            tx.secret(service, listOf("parameters"), SecretToken("inputs", Optional.empty(), Optional.of("v1")))
+            tx.load()
+            val warnings = tx.preview().warnings()
+            check(warnings.size == 1 && "a double quote or a backslash" in warnings[0].message.orEmpty()) { warnings.toString() }
         }
     }
 }
@@ -349,6 +395,9 @@ suspend fun aListOfDriversReadsAndWritesThroughItsFirstDriver() {
         check(expect<BigipException> {
             Adaptor.open(mapOf("east-a" to listOf(RestDriver(Connection.fixture(lab)), ArchiveDriver(Connection.bytes("a.scf", ByteArray(0))))))
         }.code() == "bigip.adaptor.drivers")
+        for (ca in listOf(CaCertificates.ofPem("no certificate"), CaCertificates.ofFile(Path.of("missing.pem")))) {
+            check(expect<BigipException> { Connection.https("bigip.example", "admin", ca) }.code() == "bigip.connection.ca")
+        }
         check(expect<BigipException> { Adaptor.open(mapOf("east-a" to emptyList<Driver>())) }.code() ==
             "bigip.adaptor.drivers")
     }
@@ -474,12 +523,14 @@ suspend fun anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() {
 
 fun main() = runBlocking {
     aLoadAndATransactionBlock()
+    aNamedEntryIsAddedOrDeleted()
     anAdoptionClaimsAndBlocksAnotherOwner()
     aListOfDriversReadsAndWritesThroughItsFirstDriver()
     statisticsUseTheViewAndTheConfiguredTmctlDriver()
     aPreparedTransactionSwitchesOnCommitOrStops()
     anOwnerThatTrafficUsesChangesByCopyOrInPlace()
     aSuspendDriverCarriesASecret()
+    theInputsOfAnIappGiveAWarning()
     anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead()
     aCancellationStopsOnlyTheWait()
     aCancellationBeforeTheAdmissionEndsTheRequest()

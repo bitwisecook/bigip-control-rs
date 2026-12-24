@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 use bigip_control::blocking::{Adaptor, Driver, Drivers, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
@@ -164,6 +166,15 @@ mod license {
         );
         assert_eq!(
             status(tmsh("", "Can't load license, may not be operational", true)).unwrap(),
+            LicenseStatus::default()
+        );
+        assert_eq!(
+            status(tmsh(
+                "Can't load license, may not be operational\n",
+                "",
+                true
+            ))
+            .unwrap(),
             LicenseStatus::default()
         );
         let partial = status(tmsh(
@@ -437,6 +448,8 @@ struct ProvisionFixture {
     level: std::sync::atomic::AtomicBool,
     configuration_unready: std::sync::atomic::AtomicBool,
     provisioning_unready: std::sync::atomic::AtomicBool,
+    /// The reads of the readiness that fail after the change.
+    restarting: std::sync::atomic::AtomicUsize,
     writes: std::sync::atomic::AtomicUsize,
     lose_reply: bool,
     drop_before_effect: bool,
@@ -456,6 +469,14 @@ impl TmshCarrier for ProvisionFixture {
             }
             Some("show /sys mcp-state") => RUNNING,
             Some("show /sys ready field-fmt") => {
+                if self.level.load(SeqCst) && self.restarting.load(SeqCst) > 0 {
+                    self.restarting.fetch_sub(1, SeqCst);
+                    return Ok(TmshReply {
+                        stderr: "The connection to mcpd has been lost, try again.".into(),
+                        exit: Some(1),
+                        ..TmshReply::default()
+                    });
+                }
                 match (
                     self.configuration_unready.load(SeqCst),
                     self.provisioning_unready.load(SeqCst),
@@ -532,7 +553,7 @@ fn provisioning_previews_the_baseline_effect_and_requires_capability_evidence() 
     assert_eq!(transaction.preview().requirements.len(), 1);
     transaction.load(&call).unwrap();
     let preview = transaction.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     assert_eq!(preview.units.len(), 1);
     assert_eq!(
         preview.units[0].native,
@@ -654,7 +675,8 @@ fn acknowledged_provisioning_waits_for_applied_level_and_configuration_readiness
     let unit = &preview.units_for_execution()[0];
     let record = ProvisionReceipt::default();
     let codec = TmshCodec::new(fixture.clone());
-    let initial = codec.submit(&call, unit, "run", "attempt", &record);
+    let brief = Call::within(std::time::Duration::from_millis(50));
+    let initial = codec.submit(&brief, unit, "run", "attempt", &record);
     let Some(Receipt::Provisioning {
         sent: true,
         acknowledged: true,
@@ -697,6 +719,37 @@ fn acknowledged_provisioning_waits_for_applied_level_and_configuration_readiness
         reopened.resolve(&call, unit, "run", "attempt", Some(&legacy)),
         Outcome::Satisfied { .. }
     ));
+    assert_eq!(fixture.writes.load(SeqCst), 1);
+}
+
+#[test]
+fn a_module_change_waits_while_the_device_restarts_services() {
+    use bigip_adaptor::{
+        codec::tmsh::TmshCodec,
+        port::{Outcome, Transactions},
+    };
+    use bigip_control::baseline::ProvisionLevel;
+    use std::sync::{Arc, atomic::Ordering::SeqCst};
+
+    let fixture = Arc::new(ProvisionFixture {
+        restarting: 2.into(),
+        ..ProvisionFixture::default()
+    });
+    let call = Call::new();
+    let mut transaction = provisioning_device(fixture.clone())
+        .provisioning("ltm", ProvisionLevel::Nominal, None)
+        .unwrap();
+    transaction.load(&call).unwrap();
+    let preview = transaction.preview();
+    let outcome = TmshCodec::new(fixture.clone()).submit(
+        &call,
+        &preview.units_for_execution()[0],
+        "run",
+        "attempt",
+        &ProvisionReceipt::default(),
+    );
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    assert_eq!(fixture.restarting.load(SeqCst), 0);
     assert_eq!(fixture.writes.load(SeqCst), 1);
 }
 
@@ -753,7 +806,7 @@ fn provisioning_plans_use_the_write_carriers_baseline_in_a_mixed_adaptor() {
         .unwrap();
     transaction.load(&call).unwrap();
     let preview = transaction.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     assert_eq!(
         preview.units[0].native,
         "modify /sys provision ltm level dedicated"
@@ -792,4 +845,150 @@ fn provisioning_checks_for_changes_again_before_sending() {
     ));
     assert!(record.0.lock().unwrap().is_none());
     assert_eq!(fixture.writes.load(SeqCst), 0);
+}
+
+/// A run that revision 81b1add stored after it lost the reply. Its key is
+/// `/ltm`.
+const OLD_RUN: &str = "run-267d294ad2fe2618";
+const OLD_JOURNAL: &str = include_str!("provision_journal/run-267d294ad2fe2618.json");
+
+#[test]
+fn a_run_with_the_old_module_name_recovers_without_a_send_and_blocks_a_new_run() {
+    use bigip_adaptor::{Appliance, Bound, Writes, codec::tmsh::TmshCodec};
+    use bigip_call::RunRef;
+    use bigip_control::baseline::ProvisionLevel;
+    use bigip_execution::{Executor, FileStore, RunState};
+    use std::sync::{Arc, atomic::Ordering::SeqCst};
+
+    let call = Call::new();
+    for (applied, expected) in [(true, RunState::Satisfied), (false, RunState::InDoubt)] {
+        let path =
+            std::env::temp_dir().join(format!("bigip-provision-{}-{applied}", std::process::id()));
+        std::fs::create_dir_all(&path).unwrap();
+        std::fs::write(path.join(format!("{OLD_RUN}.json")), OLD_JOURNAL).unwrap();
+        let fixture = Arc::new(ProvisionFixture::default());
+        fixture.level.store(applied, SeqCst);
+        let codec = Arc::new(TmshCodec::new(fixture.clone()));
+        let appliance = Appliance::new(
+            "edge",
+            Bound::Codec(codec.clone()),
+            Some(Writes {
+                source: codec.clone(),
+                transactions: codec,
+            }),
+        );
+        for _ in 0..2 {
+            let store = FileStore::open(&path).unwrap();
+            let run = Executor::new(&store, &appliance)
+                .drive(&call, &RunRef(OLD_RUN.into()))
+                .unwrap();
+            assert_eq!(run.state, expected, "{run:?}");
+        }
+
+        // A settled run does not block, so only the other case has a new run.
+        if !applied {
+            let mut new = provisioning_device(fixture.clone())
+                .provisioning("ltm", ProvisionLevel::Nominal, Some("again"))
+                .unwrap();
+            new.load(&call).unwrap();
+            let edits: Vec<_> = new.edits().cloned().collect();
+            assert_eq!(edits[0].key().name.as_deref(), Some("ltm"));
+            let store = FileStore::open(&path).unwrap();
+            let executor = Executor::new(&store, &appliance);
+            let run = executor.admit("again", &new.preview(), &edits).unwrap();
+            let held = executor.drive(&call, &run).unwrap_err();
+            assert_eq!(held.code, "bigip.lock.held");
+            assert!(held.message.contains(OLD_RUN), "{}", held.message);
+        }
+        assert_eq!(fixture.writes.load(SeqCst), 0);
+        std::fs::remove_dir_all(path).unwrap();
+    }
+}
+
+#[test]
+fn a_module_key_is_bare_and_a_name_with_a_partition_is_refused() {
+    let device = provisioning_device(std::sync::Arc::new(ProvisionFixture::default()));
+    for name in ["ltm", "/ltm"] {
+        let key = device.key("sys/provision", name).unwrap();
+        assert_eq!(key.name.as_deref(), Some("ltm"));
+    }
+    for name in ["/Common/ltm", "Common/ltm", "/"] {
+        let error = device.key("sys/provision", name).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.key.invalid", "{name}");
+    }
+}
+
+/// A claim that revision 81b1add stored under the key `/ltm`.
+const OLD_CLAIM: &str = "claim-a9982cbd1303b3f24886090abd4e581d.json";
+const OLD_CLAIM_TEXT: &str =
+    include_str!("provision_journal/claim-a9982cbd1303b3f24886090abd4e581d.json");
+
+#[test]
+fn a_claim_with_the_old_module_name_still_protects_the_module() {
+    use bigip_control::blocking::Adoption;
+    use bigip_object::ObjectRef;
+    use std::sync::{Arc, atomic::Ordering::SeqCst};
+
+    let path = std::env::temp_dir().join(format!("bigip-provision-claim-{}", std::process::id()));
+    std::fs::create_dir_all(path.join("claims")).unwrap();
+    let file = path.join("claims").join(OLD_CLAIM);
+    std::fs::write(&file, OLD_CLAIM_TEXT).unwrap();
+    let fixture = Arc::new(ProvisionFixture::default());
+    let device = Adaptor::open(
+        [(
+            "edge",
+            Drivers::from(TmshDriver::new(Connection::tmsh(fixture.clone()))),
+        )],
+        Providers::journal(&path).unwrap(),
+    )
+    .unwrap()
+    .device("edge")
+    .unwrap();
+    let call = Call::new();
+    let key = |name: &str| ObjectRef::new("sys/provision", name);
+    let adoption = |owner: &str| Adoption {
+        owner: owner.into(),
+        managed: vec!["level".into()],
+        actor: "operator".into(),
+        approval: "CHG-2".into(),
+    };
+
+    for owner in [None, Some("billing"), Some("shop")] {
+        let mut tx = device.transaction(None);
+        tx.set(&key("ltm"), &["level"], "nominal".into());
+        if let Some(owner) = owner {
+            tx.set_owner(owner);
+        }
+        tx.load(&call).unwrap();
+        let refused = tx
+            .preview()
+            .blockers
+            .iter()
+            .any(|blocker| blocker.code == "bigip.ownership.other");
+        assert_eq!(refused, owner != Some("shop"), "{owner:?}");
+    }
+    for name in ["ltm", "/ltm"] {
+        let claims = device.claims(&[key(name)]).unwrap();
+        assert_eq!(claims[0].as_ref().unwrap().owner, "shop");
+        for error in [
+            device.adopt(&call, &[key(name)], &adoption("billing"), None),
+            device.relinquish(&[key(name)], &adoption("billing")),
+        ] {
+            assert_eq!(
+                error.unwrap_err().problem().code,
+                "bigip.ownership.other",
+                "{name}"
+            );
+        }
+    }
+    // Only the owner replaces or ends the claim, and there is one claim.
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), OLD_CLAIM_TEXT);
+    device
+        .adopt(&call, &[key("ltm")], &adoption("shop"), None)
+        .unwrap();
+    device.relinquish(&[key("ltm")], &adoption("shop")).unwrap();
+    assert!(!file.exists());
+    assert_eq!(device.claims(&[key("/ltm")]).unwrap(), [None]);
+    assert_eq!(fixture.writes.load(SeqCst), 0);
+    std::fs::remove_dir_all(path).unwrap();
 }

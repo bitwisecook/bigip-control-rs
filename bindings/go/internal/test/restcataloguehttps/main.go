@@ -44,6 +44,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer connection.Close()
 	driver := native.RestDriver{Connection: connection}
 	providers := native.Providers{Credentials: func(context.Context, string, string) ([]byte, error) {
 		return []byte("fixture"), nil

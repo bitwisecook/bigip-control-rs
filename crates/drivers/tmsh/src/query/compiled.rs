@@ -67,6 +67,9 @@ pub struct Query {
     arguments: Vec<Argument>,
     #[serde(default)]
     without_defaults: bool,
+    /// The component is known to refuse `recursive`.
+    #[serde(skip)]
+    by_level: bool,
 }
 
 fn root() -> String {
@@ -83,6 +86,7 @@ impl Query {
             pattern: None,
             arguments: Vec::new(),
             without_defaults: false,
+            by_level: false,
         }
     }
 
@@ -146,6 +150,13 @@ impl Query {
         self
     }
 
+    /// Reads each level of folders with its own command, for a component that
+    /// refused `recursive`.
+    pub(crate) fn by_level(mut self) -> Self {
+        self.by_level = true;
+        self
+    }
+
     /// Adds an argument, for example a property or `view-by`.
     ///
     /// A `list` with arguments shows only what they select. The driver refuses
@@ -166,7 +177,7 @@ impl Query {
             Action::List | Action::Help => Vec::new(),
             Action::Show => vec![RAW, FIELD_FORMAT],
         };
-        if self.reads_folders() {
+        if self.reads_folders() && !self.by_level {
             options.push(RECURSIVE);
         }
         options.retain(|option| {
@@ -273,8 +284,18 @@ impl Query {
         &self,
         carrier: impl Fn(&ReadCommand) -> Result<ReadReply, E>,
     ) -> Result<Output, E> {
+        self.read_with_folder(carrier).map(|(output, _)| output)
+    }
+
+    /// As [`Self::read`], with the folder that a short name in the text is
+    /// relative to.
+    pub(crate) fn read_with_folder<E: From<QueryError>>(
+        &self,
+        carrier: impl Fn(&ReadCommand) -> Result<ReadReply, E>,
+    ) -> Result<(Output, &str), E> {
+        let mut folder = &*self.folder;
         let mut options = self.options();
-        let is_recursive = options.contains(&RECURSIVE);
+        let is_recursive = self.by_level || options.contains(&RECURSIVE);
         let answer = loop {
             let answer = read(&carrier, &self.request(&options, None)?)?;
             let refused = match &answer {
@@ -317,13 +338,14 @@ impl Query {
             }
             // A few tables are empty in the root folder.
             if output.text.trim().is_empty() && self.folder == "/" {
+                folder = COMMON;
                 let common = self.clone().in_folder(COMMON);
                 let answer = read(&carrier, &common.request(&options, None)?)?
                     .map_err(QueryError::Refused)?;
                 output.add(self.output(answer, &options, COMMON));
             }
         }
-        Ok(output)
+        Ok((output, folder))
     }
 
     /// Returns true for a read of objects, and false for a manual page.
@@ -436,6 +458,28 @@ fn has_no_match(message: &str) -> bool {
     ]
     .iter()
     .any(|reason| message.contains(reason))
+}
+
+/// Whether tmsh took `recursive` for the name of an object, although it reported
+/// success.
+pub(crate) fn recursive_as_name(text: &str) -> bool {
+    used_as_name(text, &[RECURSIVE]).is_some()
+}
+
+/// Whether the cause of a refusal can be an option of a complete `list`. A
+/// component that the device does not have is an argument that is not an option.
+pub(crate) fn refuses_an_option(message: &str) -> bool {
+    mentioned(message, &[RECURSIVE, ALL_PROPERTIES]).is_some()
+        || (is_about_command(message) && !message.contains("unexpected argument"))
+}
+
+/// Whether a refusal is about the words of the command, not about the device or
+/// the account.
+pub(crate) fn is_about_command(message: &str) -> bool {
+    has_no_match(message)
+        || ["does not exist", "Syntax Error"]
+            .iter()
+            .any(|t| message.contains(t))
 }
 
 fn mentioned(message: &str, options: &[&'static str]) -> Option<&'static str> {

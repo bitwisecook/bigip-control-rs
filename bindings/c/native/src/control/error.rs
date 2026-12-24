@@ -37,6 +37,8 @@ pub struct ErrorHandle {
     retry_after: u64,
     attempts: usize,
     cause: Option<Box<ErrorHandle>>,
+    /// The items of a partial error. An item without an error succeeded.
+    outcomes: Vec<(CString, Option<ErrorHandle>)>,
     record: CString,
 }
 
@@ -73,6 +75,15 @@ impl ErrorHandle {
             cause: record["cause"]
                 .is_object()
                 .then(|| Box::new(Self::of_record(&record["cause"]))),
+            outcomes: record["outcomes"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|item| {
+                    let error = item[1].is_object().then(|| Self::of_record(&item[1]));
+                    (text(item[0].as_str().unwrap_or_default()), error)
+                })
+                .collect(),
             record: text(&record.to_string()),
         }
     }
@@ -265,6 +276,34 @@ pub extern "C" fn bigip_error_attempts(error: Option<&ErrorHandle>) -> usize {
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_error_cause(error: Option<&ErrorHandle>) -> Option<&ErrorHandle> {
     error.and_then(|e| e.cause.as_deref())
+}
+
+/// The number of items of a partial error, or 0.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_outcome_count(error: Option<&ErrorHandle>) -> usize {
+    error.map_or(0, |e| e.outcomes.len())
+}
+
+/// The name of an item of a partial error, or NULL after the last one.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_outcome_name(
+    error: Option<&ErrorHandle>,
+    index: usize,
+) -> *const c_char {
+    borrowed(
+        error
+            .and_then(|e| e.outcomes.get(index))
+            .map(|item| &item.0),
+    )
+}
+
+/// The error of an item of a partial error, or NULL if the item succeeded.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_outcome_error(
+    error: Option<&ErrorHandle>,
+    index: usize,
+) -> Option<&ErrorHandle> {
+    error?.outcomes.get(index)?.1.as_ref()
 }
 
 /// True for an error in doubt: an effect was possibly applied. Never send

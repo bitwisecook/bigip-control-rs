@@ -7,7 +7,9 @@ mod bridges;
 mod compile;
 mod dimensions;
 mod inputs;
+mod naming;
 mod packs;
+mod tables;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -19,6 +21,9 @@ use serde::Deserialize;
 use serde_json::Value as Json;
 
 pub use bridges::{Bridge, authority_order};
+pub use naming::{
+    NameBinding, NameFacts, NameMatch, NameRequest, NameSource, Names, NamingPolicy, ProposedName,
+};
 pub use packs::{Origin, Pack, Packs};
 
 /// A native workload document with explicitly named components.
@@ -34,6 +39,8 @@ pub struct Document {
     #[serde(default)]
     dimensions: BTreeMap<String, Dimension>,
     components: BTreeMap<String, Component>,
+    #[serde(skip)]
+    names: Names,
 }
 
 impl fmt::Debug for Document {
@@ -45,6 +52,7 @@ impl fmt::Debug for Document {
             .field("packs", &self.packs)
             .field("dimensions", &self.dimensions.keys().collect::<Vec<_>>())
             .field("components", &self.components.keys().collect::<Vec<_>>())
+            .field("names", &self.names)
             .finish()
     }
 }
@@ -120,6 +128,9 @@ enum Management {
 enum References {
     One(String),
     Many(Vec<String>),
+    /// Another form, such as a rule of at least N monitors. It is kept so that
+    /// the compiler can name the slot that has it.
+    Other(serde::de::IgnoredAny),
 }
 
 impl References {
@@ -127,6 +138,7 @@ impl References {
         match self {
             Self::One(name) => std::slice::from_ref(name),
             Self::Many(names) => names,
+            Self::Other(_) => &[],
         }
     }
 }
@@ -144,6 +156,10 @@ pub struct SiteTarget {
     pub authority: String,
     /// The inventory labels of the selected unit, such as its site.
     pub labels: BTreeMap<String, String>,
+    /// The folder for the objects of the application on this unit.
+    pub folder: Option<String>,
+    /// Why no component can change the unit, such as `static`.
+    pub read_only: Option<String>,
 }
 
 /// A component's resolved position and its dependencies.
@@ -209,7 +225,8 @@ impl Workload {
     }
 
     /// The objects between a component of this authority and a component that
-    /// can be on another one. The plan requires each of them and writes none.
+    /// can be on another one. The plan requires each of them, and makes an
+    /// absent one for a managed bridge.
     #[must_use]
     pub fn bridges(&self) -> &[Bridge] {
         &self.bridges
@@ -286,6 +303,35 @@ impl Document {
     /// expansion is recursive or too large.
     pub fn expand(&self, packs: &Packs) -> Result<Self, Problem> {
         packs::expand(self, packs)
+    }
+
+    /// Gives each component on an authority its name. A bound name stays, then
+    /// an explicit name applies, and the policy names the rest. Expand the
+    /// composite kinds first. This makes no write.
+    ///
+    /// # Errors
+    /// No rule applies, a name is not valid or is outside its folder, two
+    /// components get one name, an explicit name differs from the bound one, or
+    /// a problem of the placement or of the policy.
+    pub fn names(
+        &self,
+        schema: &Schema,
+        placement: &SitePlacement,
+        policy: &dyn NamingPolicy,
+        facts: &NameFacts,
+        bound: &Names,
+    ) -> Result<Names, Problem> {
+        naming::names(self, schema, placement, policy, facts, bound)
+    }
+
+    /// Uses names from [`Document::names`] for the components without an
+    /// explicit name.
+    #[must_use]
+    pub fn with_names(&self, names: Names) -> Self {
+        Self {
+            names,
+            ..self.clone()
+        }
     }
 
     /// The digests of the content artefacts that the components name.

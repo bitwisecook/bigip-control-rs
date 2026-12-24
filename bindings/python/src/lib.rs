@@ -17,6 +17,7 @@ mod exchange;
 mod fixture;
 mod interface;
 mod key;
+mod logout;
 mod objects;
 mod observation;
 mod preview;
@@ -28,8 +29,14 @@ mod transaction;
 mod value;
 mod view;
 
+/// The version of the interface between the package and this module, which
+/// goes up with the C ABI in `bindings/c/bigip/call.h`.
+const ABI_VERSION: u32 = 1;
+
 #[pymodule(name = "_native")]
 fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    logout::in_background();
+    module.add("ABI_VERSION", ABI_VERSION)?;
     module.add_function(wrap_pyfunction!(invoke_json, module)?)?;
     module.add_function(wrap_pyfunction!(driver::invoke_drivers, module)?)?;
     module.add_function(wrap_pyfunction!(interface::interface_digest, module)?)?;
@@ -55,6 +62,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<adaptor::PyAdaptor>()?;
     module.add_class::<device::PyBaselineReadiness>()?;
     module.add_class::<device::PyLicenseStatus>()?;
+    module.add_class::<device::PyObjectStatus>()?;
     module.add_class::<device::PyDevice>()?;
     module.add_class::<view::PyView>()?;
     module.add_class::<statistics::PyStatistics>()?;

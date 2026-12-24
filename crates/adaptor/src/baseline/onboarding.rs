@@ -6,7 +6,9 @@
 use bigip_call::{Call, Problem};
 use serde_json::Value as Json;
 
-pub use bigip_planner::baseline::onboarding::{Entry, Footprint, History, Preview};
+pub use bigip_planner::baseline::onboarding::{
+    Entry, Footprint, History, InspectionFailure, Preview, SideEffect,
+};
 
 pub use super::TaskId;
 
@@ -33,6 +35,11 @@ pub struct Task {
     pub state: TaskState,
     /// The result code in the JSON body, which can differ from the HTTP status.
     pub result_code: Option<u16>,
+    /// A failed task whose message says that DO put back the configuration of
+    /// before. DO itself says that such a rollback can be incomplete.
+    pub rolled_back: bool,
+    /// The message ID of BIG-IP in the errors of the task, such as `01070623`.
+    pub message_id: Option<String>,
 }
 
 /// The installed DO extension and supported schema range.

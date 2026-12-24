@@ -62,7 +62,7 @@ export class DistributedApp extends $kinds.KindObject {
   get dependencyLevel(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** persist-cidr-ipv4. Default: `32`. */
   get persistCidrIpv4(): bigint | null;
@@ -318,7 +318,7 @@ export class Listener extends $kinds.KindObject {
   get lastHopPool(): string | null;
   /** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
   get mask(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pool. */
   get pool(): string | null;
@@ -1686,7 +1686,7 @@ export class PoolA extends $kinds.KindObject {
   get dynamicRatio(): string | null;
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
-  /** fallback-ip. Default: `0.0.0.0`. */
+  /** fallback-ip. Default: `any`. */
   get fallbackIp(): string | null;
   /** fallback-mode. Default: `return-to-dns`. */
   get fallbackMode(): string | null;
@@ -1710,7 +1710,7 @@ export class PoolA extends $kinds.KindObject {
   get maxAnswersReturned(): bigint | null;
   /** monitor. */
   get monitor(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** qos-hit-ratio. Default: `5`. */
   get qosHitRatio(): bigint | null;
@@ -1770,7 +1770,7 @@ export class PoolAaaa extends $kinds.KindObject {
   get dynamicRatio(): string | null;
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
-  /** fallback-ip. Default: `0.0.0.0`. */
+  /** fallback-ip. Default: `any`. */
   get fallbackIp(): string | null;
   /** fallback-mode. Default: `return-to-dns`. */
   get fallbackMode(): string | null;
@@ -1794,7 +1794,7 @@ export class PoolAaaa extends $kinds.KindObject {
   get maxAnswersReturned(): bigint | null;
   /** monitor. */
   get monitor(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** qos-hit-ratio. Default: `5`. */
   get qosHitRatio(): bigint | null;
@@ -1860,7 +1860,7 @@ export class PoolCname extends $kinds.KindObject {
   get loadBalancingMode(): string | null;
   /** manual-resume. Default: `disabled`. */
   get manualResume(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** qos-hit-ratio. Default: `5`. */
   get qosHitRatio(): bigint | null;
@@ -1948,7 +1948,7 @@ export class PoolMx extends $kinds.KindObject {
   get manualResume(): string | null;
   /** max-answers-returned. Default: `1`. */
   get maxAnswersReturned(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** qos-hit-ratio. Default: `5`. */
   get qosHitRatio(): bigint | null;
@@ -2016,7 +2016,7 @@ export class PoolNaptr extends $kinds.KindObject {
   get manualResume(): string | null;
   /** max-answers-returned. Default: `1`. */
   get maxAnswersReturned(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** qos-hit-ratio. Default: `5`. */
   get qosHitRatio(): bigint | null;
@@ -2084,7 +2084,7 @@ export class PoolSrv extends $kinds.KindObject {
   get manualResume(): string | null;
   /** max-answers-returned. Default: `1`. */
   get maxAnswersReturned(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** qos-hit-ratio. Default: `5`. */
   get qosHitRatio(): bigint | null;
@@ -2429,7 +2429,7 @@ export class WideipA extends $kinds.KindObject {
   get loadBalancingDecisionLogVerbosity(): string | null;
   /** minimal-response. Default: `enabled`. */
   get minimalResponse(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** persist-cidr-ipv4. Default: `32`. */
   get persistCidrIpv4(): bigint | null;
@@ -2477,7 +2477,7 @@ export class WideipAaaa extends $kinds.KindObject {
   get loadBalancingDecisionLogVerbosity(): string | null;
   /** minimal-response. Default: `enabled`. */
   get minimalResponse(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** persist-cidr-ipv4. Default: `32`. */
   get persistCidrIpv4(): bigint | null;
@@ -2525,7 +2525,7 @@ export class WideipCname extends $kinds.KindObject {
   get loadBalancingDecisionLogVerbosity(): string | null;
   /** minimal-response. Default: `enabled`. */
   get minimalResponse(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** persist-cidr-ipv4. Default: `32`. */
   get persistCidrIpv4(): bigint | null;
@@ -2583,7 +2583,7 @@ export class WideipMx extends $kinds.KindObject {
   get loadBalancingDecisionLogVerbosity(): string | null;
   /** minimal-response. Default: `enabled`. */
   get minimalResponse(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** persist-cidr-ipv4. Default: `32`. */
   get persistCidrIpv4(): bigint | null;
@@ -2631,7 +2631,7 @@ export class WideipNaptr extends $kinds.KindObject {
   get loadBalancingDecisionLogVerbosity(): string | null;
   /** minimal-response. Default: `enabled`. */
   get minimalResponse(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** persist-cidr-ipv4. Default: `32`. */
   get persistCidrIpv4(): bigint | null;
@@ -2679,7 +2679,7 @@ export class WideipSrv extends $kinds.KindObject {
   get loadBalancingDecisionLogVerbosity(): string | null;
   /** minimal-response. Default: `enabled`. */
   get minimalResponse(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** persist-cidr-ipv4. Default: `32`. */
   get persistCidrIpv4(): bigint | null;

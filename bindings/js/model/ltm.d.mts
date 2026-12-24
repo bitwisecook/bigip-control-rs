@@ -36,7 +36,7 @@ export class AlgLogProfile extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -56,7 +56,7 @@ export class AuthCrldpServer extends $kinds.KindObject {
   get description(): string | null;
   /** host. */
   get host(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `389`. */
   get port(): bigint | null;
@@ -80,7 +80,7 @@ export class AuthKerberosDelegation extends $kinds.KindObject {
   get debugLogging(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol-transition. Default: `disabled`. */
   get protocolTransition(): string | null;
@@ -126,7 +126,7 @@ export class AuthLdap extends $kinds.KindObject {
   get ignoreUnknownUser(): string | null;
   /** login-attribute. */
   get loginAttribute(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `389`. */
   get port(): bigint | null;
@@ -190,7 +190,7 @@ export class AuthOcspResponder extends $kinds.KindObject {
   get intern(): string | null;
   /** nonce. Default: `enabled`. */
   get nonce(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** sign-digest. Default: `sha1`. */
   get signDigest(): string | null;
@@ -252,7 +252,7 @@ export class AuthProfile extends $kinds.KindObject {
   get fileName(): string | null;
   /** idle-timeout. Default: `300`. */
   get idleTimeout(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rule. */
   get rule(): string | null;
@@ -278,7 +278,7 @@ export class AuthRadius extends $kinds.KindObject {
   get debug(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** retries. Default: `3`. */
   get retries(): bigint | null;
@@ -300,7 +300,7 @@ export class AuthRadiusServer extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `1812`. */
   get port(): bigint | null;
@@ -344,7 +344,7 @@ export class AuthSslCcLdap extends $kinds.KindObject {
   get groupKey(): string | null;
   /** group-member-key. */
   get groupMemberKey(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** role-key. */
   get roleKey(): string | null;
@@ -382,7 +382,7 @@ export class AuthSslCrldp extends $kinds.KindObject {
   get connectionTimeout(): bigint | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** update-interval. Default: `0`. */
   get updateInterval(): bigint | null;
@@ -404,7 +404,7 @@ export class AuthSslOcsp extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** responders. */
   get responders(): $kinds.Links | null;
@@ -430,7 +430,7 @@ export class AuthTacacs extends $kinds.KindObject {
   get description(): string | null;
   /** encryption. Default: `enabled`. */
   get encryption(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol. */
   get protocol(): string | null;
@@ -454,17 +454,17 @@ export class CipherGroup extends $kinds.KindObject {
   static readonly ACCESS: "manage";
   /** Allow. */
   get allow(): $kinds.Links | null;
+  /** Description. */
+  get description(): string | null;
+  /** Order of the ciphers. Default: `default`. */
+  get ordering(): string | null;
   /** Require. */
   get require(): $kinds.Links | null;
   /** Exclude. */
   get exclude(): $kinds.Links | null;
   /** app-service. */
   get appService(): string | null;
-  /** description. */
-  get description(): string | null;
-  /** ordering. Default: `default`. */
-  get ordering(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -479,6 +479,16 @@ export class CipherGroupEdit extends $kinds.KindEdit {
   set allow(value: readonly $kinds.LinkInput[]);
   /** Clears `allow`. */
   clearAllow(): void;
+  /** Description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** Order of the ciphers. Default: `default`. */
+  get ordering(): never;
+  set ordering(value: string);
+  /** Clears `ordering`. */
+  clearOrdering(): void;
   /** Require. */
   get require(): never;
   set require(value: readonly $kinds.LinkInput[]);
@@ -494,17 +504,7 @@ export class CipherGroupEdit extends $kinds.KindEdit {
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
-  /** ordering. Default: `default`. */
-  get ordering(): never;
-  set ordering(value: string);
-  /** Clears `ordering`. */
-  clearOrdering(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -521,13 +521,13 @@ export class CipherRule extends $kinds.KindObject {
   static readonly ACCESS: "manage";
   /** Cipher suites. */
   get cipher(): string | null;
+  /** Description. */
+  get description(): string | null;
   /** Key exchange groups. Default: `DEFAULT`. */
   get dhGroups(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** description. */
-  get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -542,6 +542,11 @@ export class CipherRuleEdit extends $kinds.KindEdit {
   set cipher(value: string);
   /** Clears `cipher`. */
   clearCipher(): void;
+  /** Description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
   /** Key exchange groups. Default: `DEFAULT`. */
   get dhGroups(): never;
   set dhGroups(value: string);
@@ -552,12 +557,7 @@ export class CipherRuleEdit extends $kinds.KindEdit {
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -582,7 +582,7 @@ export class ClassificationApplication extends $kinds.KindObject {
   get deprecated(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined. Default: `no`. */
   get predefined(): string | null;
@@ -628,7 +628,7 @@ export class ClassificationCategory extends $kinds.KindObject {
   get description(): string | null;
   /** irule-event. Default: `disabled`. */
   get iruleEvent(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** state. Default: `enabled`. */
   get state(): string | null;
@@ -656,7 +656,7 @@ export class ClassificationCe extends $kinds.KindObject {
   get description(): string | null;
   /** flow-bundling. Default: `on`. */
   get flowBundling(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** policies. */
   get policies(): $kinds.Links | null;
@@ -684,7 +684,7 @@ export class ClassificationSignatureDefinition extends $kinds.KindObject {
   get lastUpdateUser(): string | null;
   /** message. */
   get message(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** progress-status. Default: `none`. */
   get progressStatus(): string | null;
@@ -704,7 +704,7 @@ export class ClassificationSignatureUpdateSchedule extends $kinds.KindObject {
   get autoUpdateEnabled(): boolean | null;
   /** auto-update-interval. Default: `weekly`. */
   get autoUpdateInterval(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -728,7 +728,7 @@ export class ClassificationSignatureVersion extends $kinds.KindObject {
   get confVersion(): string | null;
   /** im-version. */
   get imVersion(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** qm-protocols-filename. */
   get qmProtocolsFilename(): string | null;
@@ -812,7 +812,7 @@ export class ClassificationUrlCatPolicy extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** feed-lists. */
   get feedLists(): $kinds.Links | null;
@@ -832,7 +832,7 @@ export class ClassificationUrlCategory extends $kinds.KindObject {
   get description(): string | null;
   /** irule-event. Default: `disabled`. */
   get iruleEvent(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** urlcat-id. */
   get urlcatId(): bigint | null;
@@ -856,7 +856,7 @@ export class ClassificationUrldbFeedList extends $kinds.KindObject {
   get disabled(): boolean | null;
   /** enabled. Default: `false`. */
   get enabled(): boolean | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password. */
   get password(): string | null;
@@ -894,7 +894,7 @@ export class ClassificationUrldbFile extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -939,21 +939,54 @@ export class ClientsslOcspStaplingResponses extends $kinds.KindObject {
 /**
  * ltm/data-group/external.
  *
- * Kind `ltm/data-group/external`. Access: read.
+ * Kind `ltm/data-group/external`. Access: manage.
  */
 export class DataGroupExternal extends $kinds.KindObject {
   static readonly KIND: "ltm/data-group/external";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
+  /** File. Only a replacement of the object changes it. */
+  get externalFileName(): string | null;
   /** app-service. */
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** external-file-name. */
-  get externalFileName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. */
   get type(): string | null;
+}
+
+/**
+ * The changes to one `ltm/data-group/external` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class DataGroupExternalEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/data-group/external";
+  /** File. Only a replacement of the object changes it. */
+  get externalFileName(): never;
+  set externalFileName(value: $kinds.LinkInput);
+  /** Clears `external-file-name`. */
+  clearExternalFileName(): void;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** tm-partition. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** type. */
+  get type(): never;
+  set type(value: string);
+  /** Clears `type`. */
+  clearType(): void;
 }
 
 /**
@@ -968,7 +1001,7 @@ export class DataGroupInternal extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. */
   get type(): string | null;
@@ -1146,7 +1179,7 @@ export class DnsCacheResolver extends $kinds.KindObject {
   get msgCacheSize(): bigint | null;
   /** nameserver-cache-count. Default: `16536`. */
   get nameserverCacheCount(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** randomize-query-name-case. Default: `yes`. */
   get randomizeQueryNameCase(): string | null;
@@ -1190,7 +1223,7 @@ export class DnsCacheTransparent extends $kinds.KindObject {
   get localZones(): string | null;
   /** msg-cache-size. Default: `1048576`. */
   get msgCacheSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rrset-cache-size. Default: `10485760`. */
   get rrsetCacheSize(): bigint | null;
@@ -1234,7 +1267,7 @@ export class DnsCacheValidatingResolver extends $kinds.KindObject {
   get msgCacheSize(): bigint | null;
   /** nameserver-cache-count. Default: `16536`. */
   get nameserverCacheCount(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** prefetch-key. Default: `yes`. */
   get prefetchKey(): string | null;
@@ -1392,7 +1425,7 @@ export class DnsNameserver extends $kinds.KindObject {
   get address(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `53`. */
   get port(): bigint | null;
@@ -1414,7 +1447,7 @@ export class DnsTsigKey extends $kinds.KindObject {
   get algorithm(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** secret. */
   get secret(): string | null;
@@ -1440,7 +1473,7 @@ export class DnsZone extends $kinds.KindObject {
   get dnsExpressNotifyTsigVerify(): string | null;
   /** dns-express-server. */
   get dnsExpressServer(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** response-policy. Default: `no`. */
   get responsePolicy(): string | null;
@@ -1466,7 +1499,7 @@ export class EvictionPolicy extends $kinds.KindObject {
   get highWater(): bigint | null;
   /** low-water. Default: `85`. */
   get lowWater(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1580,7 +1613,7 @@ export class HtmlRuleCommentRaiseEvent extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1596,7 +1629,7 @@ export class HtmlRuleCommentRemove extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1612,7 +1645,7 @@ export class HtmlRuleTagAppendHtml extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1628,7 +1661,7 @@ export class HtmlRuleTagPrependHtml extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1644,7 +1677,7 @@ export class HtmlRuleTagRaiseEvent extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1660,7 +1693,7 @@ export class HtmlRuleTagRemove extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1676,7 +1709,7 @@ export class HtmlRuleTagRemoveAttribute extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1694,7 +1727,7 @@ export class Ifile extends $kinds.KindObject {
   get description(): string | null;
   /** file-name. */
   get fileName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1754,7 +1787,7 @@ export class LsnLogProfile extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1788,7 +1821,7 @@ export class LsnPool extends $kinds.KindObject {
   get logPublisher(): string | null;
   /** mode. Default: `napt`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** route-advertisement. Default: `disabled`. */
   get routeAdvertisement(): string | null;
@@ -3845,7 +3878,7 @@ export class Nat extends $kinds.KindObject {
   get inheritedTrafficGroup(): string | null;
   /** originating-address. */
   get originatingAddress(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** traffic-group. */
   get trafficGroup(): string | null;
@@ -3881,30 +3914,32 @@ export class Node extends $kinds.KindObject {
   static readonly ACCESS: "manage";
   /** Address. Only a replacement of the object changes it. */
   get address(): string | null;
+  /** Connection limit. Default: `0`. */
+  get connectionLimit(): bigint | null;
   /** Description. */
   get description(): string | null;
+  /** Connection rate limit. Default: `disabled`. */
+  get rateLimit(): string | null;
+  /** Dynamic ratio. Default: `1`. */
+  get dynamicRatio(): bigint | null;
   /** Health monitors. Default: `default`. */
   get monitor(): string | null;
+  /** Delay timeout. Default: `0`. */
+  get delayTimeout(): bigint | null;
   /** Ratio. Default: `1`. */
   get ratio(): bigint | null;
+  /** Log of monitor actions. Default: `disabled`. */
+  get logging(): string | null;
+  /** Session. Default: `user-enabled`. */
+  get session(): string | null;
+  /** State. The device sets it. */
+  get state(): string | null;
+  /** Made from a domain name. Default: `false`. The device sets it. */
+  get ephemeral(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** connection-limit. Default: `0`. */
-  get connectionLimit(): bigint | null;
-  /** dynamic-ratio. Default: `1`. */
-  get dynamicRatio(): bigint | null;
-  /** ephemeral. Default: `false`. The device sets it. */
-  get ephemeral(): string | null;
-  /** logging. Default: `disabled`. */
-  get logging(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
-  /** rate-limit. Default: `0`. */
-  get rateLimit(): string | null;
-  /** session. Default: `user-enabled`. */
-  get session(): string | null;
-  /** state. */
-  get state(): string | null;
 }
 
 /**
@@ -3918,61 +3953,61 @@ export class NodeEdit extends $kinds.KindEdit {
   set address(value: string);
   /** Clears `address`. */
   clearAddress(): void;
+  /** Connection limit. Default: `0`. */
+  get connectionLimit(): never;
+  set connectionLimit(value: bigint | number);
+  /** Clears `connection-limit`. */
+  clearConnectionLimit(): void;
   /** Description. */
   get description(): never;
   set description(value: string);
   /** Clears `description`. */
   clearDescription(): void;
+  /** Connection rate limit. Default: `disabled`. */
+  get rateLimit(): never;
+  set rateLimit(value: string);
+  /** Clears `rate-limit`. */
+  clearRateLimit(): void;
+  /** Dynamic ratio. Default: `1`. */
+  get dynamicRatio(): never;
+  set dynamicRatio(value: bigint | number);
+  /** Clears `dynamic-ratio`. */
+  clearDynamicRatio(): void;
   /** Health monitors. Default: `default`. */
   get monitor(): never;
   set monitor(value: string);
   /** Clears `monitor`. */
   clearMonitor(): void;
+  /** Delay timeout. Default: `0`. */
+  get delayTimeout(): never;
+  set delayTimeout(value: bigint | number);
+  /** Clears `delay-timeout`. */
+  clearDelayTimeout(): void;
   /** Ratio. Default: `1`. */
   get ratio(): never;
   set ratio(value: bigint | number);
   /** Clears `ratio`. */
   clearRatio(): void;
+  /** Log of monitor actions. Default: `disabled`. */
+  get logging(): never;
+  set logging(value: string);
+  /** Clears `logging`. */
+  clearLogging(): void;
+  /** Session. Default: `user-enabled`. */
+  get session(): never;
+  set session(value: string);
+  /** Clears `session`. */
+  clearSession(): void;
   /** app-service. */
   get appService(): never;
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** connection-limit. Default: `0`. */
-  get connectionLimit(): never;
-  set connectionLimit(value: bigint | number);
-  /** Clears `connection-limit`. */
-  clearConnectionLimit(): void;
-  /** dynamic-ratio. Default: `1`. */
-  get dynamicRatio(): never;
-  set dynamicRatio(value: bigint | number);
-  /** Clears `dynamic-ratio`. */
-  clearDynamicRatio(): void;
-  /** logging. Default: `disabled`. */
-  get logging(): never;
-  set logging(value: string);
-  /** Clears `logging`. */
-  clearLogging(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
   clearTmPartition(): void;
-  /** rate-limit. Default: `0`. */
-  get rateLimit(): never;
-  set rateLimit(value: string);
-  /** Clears `rate-limit`. */
-  clearRateLimit(): void;
-  /** session. Default: `user-enabled`. */
-  get session(): never;
-  set session(value: string);
-  /** Clears `session`. */
-  clearSession(): void;
-  /** state. */
-  get state(): never;
-  set state(value: string);
-  /** Clears `state`. */
-  clearState(): void;
 }
 
 /**
@@ -4019,7 +4054,7 @@ export class PersistenceCookie extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** secure. Default: `enabled`. */
   get secure(): string | null;
@@ -4057,7 +4092,7 @@ export class PersistenceDestAddr extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** timeout. Default: `180`. */
   get timeout(): string | null;
@@ -4119,7 +4154,7 @@ export class PersistenceHash extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rule. */
   get rule(): string | null;
@@ -4153,7 +4188,7 @@ export class PersistenceHost extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** timeout. Default: `180`. */
   get timeout(): string | null;
@@ -4197,7 +4232,7 @@ export class PersistenceMsrdp extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** timeout. Default: `180`. */
   get timeout(): string | null;
@@ -4253,7 +4288,7 @@ export class PersistenceSip extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** sip-info. */
   get sipInfo(): string | null;
@@ -4297,7 +4332,7 @@ export class PersistenceSourceAddr extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** timeout. Default: `180`. */
   get timeout(): string | null;
@@ -4329,7 +4364,7 @@ export class PersistenceSsl extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** timeout. Default: `180`. */
   get timeout(): string | null;
@@ -4361,7 +4396,7 @@ export class PersistenceUniversal extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rule. */
   get rule(): string | null;
@@ -4395,7 +4430,7 @@ export class Policy extends $kinds.KindObject {
   get lastModified(): string | null;
   /** legacy. */
   get legacy(): boolean | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** published-copy. */
   get publishedCopy(): string | null;
@@ -4419,7 +4454,7 @@ export class PolicyStrategy extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** strategy. Default: `first-match`. */
   get strategy(): string | null;
@@ -5067,56 +5102,56 @@ export class PolicyRulesConditions extends $kinds.KindObject {
 export class Pool extends $kinds.KindObject {
   static readonly KIND: "ltm/pool";
   static readonly ACCESS: "manage";
+  /** Allow NAT. Default: `yes`. */
+  get allowNat(): string | null;
   /** Description. */
   get description(): string | null;
   /** Load balancing method. Default: `round-robin`. */
   get loadBalancingMode(): string | null;
+  /** Priority group activation. Default: `0`. */
+  get minActiveMembers(): bigint | null;
+  /** Allow SNAT. Default: `yes`. */
+  get allowSnat(): string | null;
   /** Health monitors. */
   get monitor(): string | null;
+  /** Autoscale group ID. */
+  get autoscaleGroupId(): string | null;
   /** Members. */
   get members(): $kinds.Parts<PoolMembers>;
-  /** allow-nat. Default: `yes`. */
-  get allowNat(): string | null;
-  /** allow-snat. Default: `yes`. */
-  get allowSnat(): string | null;
+  /** Gateway failsafe device. */
+  get gatewayFailsafeDevice(): string | null;
+  /** Ignore persisted weight. Default: `disabled`. */
+  get ignorePersistedWeight(): string | null;
+  /** IP ToS to client. Default: `pass-through`. */
+  get ipTosToClient(): string | null;
+  /** IP ToS to server. Default: `pass-through`. */
+  get ipTosToServer(): string | null;
+  /** Link QoS to client. Default: `pass-through`. */
+  get linkQosToClient(): string | null;
+  /** Link QoS to server. Default: `pass-through`. */
+  get linkQosToServer(): string | null;
+  /** Minimum up members. Default: `0`. */
+  get minUpMembers(): bigint | null;
+  /** Minimum up members action. Default: `failover`. */
+  get minUpMembersAction(): string | null;
+  /** Minimum up members checking. Default: `disabled`. */
+  get minUpMembersChecking(): string | null;
+  /** Queue depth limit. Default: `0`. */
+  get queueDepthLimit(): bigint | null;
+  /** Queue on connection limit. Default: `disabled`. */
+  get queueOnConnectionLimit(): string | null;
+  /** Queue time limit. Default: `0`. */
+  get queueTimeLimit(): bigint | null;
+  /** Reselect tries. Default: `0`. */
+  get reselectTries(): bigint | null;
+  /** Service down action. Default: `none`. */
+  get serviceDownAction(): string | null;
+  /** Slow ramp time. Default: `10`. */
+  get slowRampTime(): bigint | null;
   /** app-service. */
   get appService(): string | null;
-  /** autoscale-group-id. */
-  get autoscaleGroupId(): string | null;
-  /** gateway-failsafe-device. */
-  get gatewayFailsafeDevice(): string | null;
-  /** ignore-persisted-weight. Default: `disabled`. */
-  get ignorePersistedWeight(): string | null;
-  /** ip-tos-to-client. Default: `65535`. */
-  get ipTosToClient(): string | null;
-  /** ip-tos-to-server. Default: `65535`. */
-  get ipTosToServer(): string | null;
-  /** link-qos-to-client. Default: `65535`. */
-  get linkQosToClient(): string | null;
-  /** link-qos-to-server. Default: `65535`. */
-  get linkQosToServer(): string | null;
-  /** min-active-members. Default: `0`. */
-  get minActiveMembers(): bigint | null;
-  /** min-up-members. Default: `0`. */
-  get minUpMembers(): bigint | null;
-  /** min-up-members-action. Default: `failover`. */
-  get minUpMembersAction(): string | null;
-  /** min-up-members-checking. Default: `disabled`. */
-  get minUpMembersChecking(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
-  /** queue-depth-limit. Default: `0`. */
-  get queueDepthLimit(): bigint | null;
-  /** queue-on-connection-limit. Default: `disabled`. */
-  get queueOnConnectionLimit(): string | null;
-  /** queue-time-limit. Default: `0`. */
-  get queueTimeLimit(): bigint | null;
-  /** reselect-tries. Default: `0`. */
-  get reselectTries(): bigint | null;
-  /** service-down-action. Default: `none`. */
-  get serviceDownAction(): string | null;
-  /** slow-ramp-time. Default: `10`. */
-  get slowRampTime(): bigint | null;
   /** traffic-acceleration-status. Default: `none`. */
   get trafficAccelerationStatus(): string | null;
   /** profiles. */
@@ -5129,6 +5164,11 @@ export class Pool extends $kinds.KindObject {
  */
 export class PoolEdit extends $kinds.KindEdit {
   static readonly KIND: "ltm/pool";
+  /** Allow NAT. Default: `yes`. */
+  get allowNat(): never;
+  set allowNat(value: string);
+  /** Clears `allow-nat`. */
+  clearAllowNat(): void;
   /** Description. */
   get description(): never;
   set description(value: string);
@@ -5139,118 +5179,113 @@ export class PoolEdit extends $kinds.KindEdit {
   set loadBalancingMode(value: string);
   /** Clears `load-balancing-mode`. */
   clearLoadBalancingMode(): void;
+  /** Priority group activation. Default: `0`. */
+  get minActiveMembers(): never;
+  set minActiveMembers(value: bigint | number);
+  /** Clears `min-active-members`. */
+  clearMinActiveMembers(): void;
+  /** Allow SNAT. Default: `yes`. */
+  get allowSnat(): never;
+  set allowSnat(value: string);
+  /** Clears `allow-snat`. */
+  clearAllowSnat(): void;
   /** Health monitors. */
   get monitor(): never;
   set monitor(value: string);
   /** Clears `monitor`. */
   clearMonitor(): void;
+  /** Autoscale group ID. */
+  get autoscaleGroupId(): never;
+  set autoscaleGroupId(value: string);
+  /** Clears `autoscale-group-id`. */
+  clearAutoscaleGroupId(): void;
   /** Members. */
   get members(): $kinds.PartsEdit<PoolMembersEdit>;
-  /** allow-nat. Default: `yes`. */
-  get allowNat(): never;
-  set allowNat(value: string);
-  /** Clears `allow-nat`. */
-  clearAllowNat(): void;
-  /** allow-snat. Default: `yes`. */
-  get allowSnat(): never;
-  set allowSnat(value: string);
-  /** Clears `allow-snat`. */
-  clearAllowSnat(): void;
+  /** Gateway failsafe device. */
+  get gatewayFailsafeDevice(): never;
+  set gatewayFailsafeDevice(value: $kinds.LinkInput);
+  /** Clears `gateway-failsafe-device`. */
+  clearGatewayFailsafeDevice(): void;
+  /** Ignore persisted weight. Default: `disabled`. */
+  get ignorePersistedWeight(): never;
+  set ignorePersistedWeight(value: string);
+  /** Clears `ignore-persisted-weight`. */
+  clearIgnorePersistedWeight(): void;
+  /** IP ToS to client. Default: `pass-through`. */
+  get ipTosToClient(): never;
+  set ipTosToClient(value: string);
+  /** Clears `ip-tos-to-client`. */
+  clearIpTosToClient(): void;
+  /** IP ToS to server. Default: `pass-through`. */
+  get ipTosToServer(): never;
+  set ipTosToServer(value: string);
+  /** Clears `ip-tos-to-server`. */
+  clearIpTosToServer(): void;
+  /** Link QoS to client. Default: `pass-through`. */
+  get linkQosToClient(): never;
+  set linkQosToClient(value: string);
+  /** Clears `link-qos-to-client`. */
+  clearLinkQosToClient(): void;
+  /** Link QoS to server. Default: `pass-through`. */
+  get linkQosToServer(): never;
+  set linkQosToServer(value: string);
+  /** Clears `link-qos-to-server`. */
+  clearLinkQosToServer(): void;
+  /** Minimum up members. Default: `0`. */
+  get minUpMembers(): never;
+  set minUpMembers(value: bigint | number);
+  /** Clears `min-up-members`. */
+  clearMinUpMembers(): void;
+  /** Minimum up members action. Default: `failover`. */
+  get minUpMembersAction(): never;
+  set minUpMembersAction(value: string);
+  /** Clears `min-up-members-action`. */
+  clearMinUpMembersAction(): void;
+  /** Minimum up members checking. Default: `disabled`. */
+  get minUpMembersChecking(): never;
+  set minUpMembersChecking(value: string);
+  /** Clears `min-up-members-checking`. */
+  clearMinUpMembersChecking(): void;
+  /** Queue depth limit. Default: `0`. */
+  get queueDepthLimit(): never;
+  set queueDepthLimit(value: bigint | number);
+  /** Clears `queue-depth-limit`. */
+  clearQueueDepthLimit(): void;
+  /** Queue on connection limit. Default: `disabled`. */
+  get queueOnConnectionLimit(): never;
+  set queueOnConnectionLimit(value: string);
+  /** Clears `queue-on-connection-limit`. */
+  clearQueueOnConnectionLimit(): void;
+  /** Queue time limit. Default: `0`. */
+  get queueTimeLimit(): never;
+  set queueTimeLimit(value: bigint | number);
+  /** Clears `queue-time-limit`. */
+  clearQueueTimeLimit(): void;
+  /** Reselect tries. Default: `0`. */
+  get reselectTries(): never;
+  set reselectTries(value: bigint | number);
+  /** Clears `reselect-tries`. */
+  clearReselectTries(): void;
+  /** Service down action. Default: `none`. */
+  get serviceDownAction(): never;
+  set serviceDownAction(value: string);
+  /** Clears `service-down-action`. */
+  clearServiceDownAction(): void;
+  /** Slow ramp time. Default: `10`. */
+  get slowRampTime(): never;
+  set slowRampTime(value: bigint | number);
+  /** Clears `slow-ramp-time`. */
+  clearSlowRampTime(): void;
   /** app-service. */
   get appService(): never;
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** autoscale-group-id. */
-  get autoscaleGroupId(): never;
-  set autoscaleGroupId(value: string);
-  /** Clears `autoscale-group-id`. */
-  clearAutoscaleGroupId(): void;
-  /** gateway-failsafe-device. */
-  get gatewayFailsafeDevice(): never;
-  set gatewayFailsafeDevice(value: string);
-  /** Clears `gateway-failsafe-device`. */
-  clearGatewayFailsafeDevice(): void;
-  /** ignore-persisted-weight. Default: `disabled`. */
-  get ignorePersistedWeight(): never;
-  set ignorePersistedWeight(value: string);
-  /** Clears `ignore-persisted-weight`. */
-  clearIgnorePersistedWeight(): void;
-  /** ip-tos-to-client. Default: `65535`. */
-  get ipTosToClient(): never;
-  set ipTosToClient(value: string);
-  /** Clears `ip-tos-to-client`. */
-  clearIpTosToClient(): void;
-  /** ip-tos-to-server. Default: `65535`. */
-  get ipTosToServer(): never;
-  set ipTosToServer(value: string);
-  /** Clears `ip-tos-to-server`. */
-  clearIpTosToServer(): void;
-  /** link-qos-to-client. Default: `65535`. */
-  get linkQosToClient(): never;
-  set linkQosToClient(value: string);
-  /** Clears `link-qos-to-client`. */
-  clearLinkQosToClient(): void;
-  /** link-qos-to-server. Default: `65535`. */
-  get linkQosToServer(): never;
-  set linkQosToServer(value: string);
-  /** Clears `link-qos-to-server`. */
-  clearLinkQosToServer(): void;
-  /** min-active-members. Default: `0`. */
-  get minActiveMembers(): never;
-  set minActiveMembers(value: bigint | number);
-  /** Clears `min-active-members`. */
-  clearMinActiveMembers(): void;
-  /** min-up-members. Default: `0`. */
-  get minUpMembers(): never;
-  set minUpMembers(value: bigint | number);
-  /** Clears `min-up-members`. */
-  clearMinUpMembers(): void;
-  /** min-up-members-action. Default: `failover`. */
-  get minUpMembersAction(): never;
-  set minUpMembersAction(value: string);
-  /** Clears `min-up-members-action`. */
-  clearMinUpMembersAction(): void;
-  /** min-up-members-checking. Default: `disabled`. */
-  get minUpMembersChecking(): never;
-  set minUpMembersChecking(value: string);
-  /** Clears `min-up-members-checking`. */
-  clearMinUpMembersChecking(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
   clearTmPartition(): void;
-  /** queue-depth-limit. Default: `0`. */
-  get queueDepthLimit(): never;
-  set queueDepthLimit(value: bigint | number);
-  /** Clears `queue-depth-limit`. */
-  clearQueueDepthLimit(): void;
-  /** queue-on-connection-limit. Default: `disabled`. */
-  get queueOnConnectionLimit(): never;
-  set queueOnConnectionLimit(value: string);
-  /** Clears `queue-on-connection-limit`. */
-  clearQueueOnConnectionLimit(): void;
-  /** queue-time-limit. Default: `0`. */
-  get queueTimeLimit(): never;
-  set queueTimeLimit(value: bigint | number);
-  /** Clears `queue-time-limit`. */
-  clearQueueTimeLimit(): void;
-  /** reselect-tries. Default: `0`. */
-  get reselectTries(): never;
-  set reselectTries(value: bigint | number);
-  /** Clears `reselect-tries`. */
-  clearReselectTries(): void;
-  /** service-down-action. Default: `none`. */
-  get serviceDownAction(): never;
-  set serviceDownAction(value: string);
-  /** Clears `service-down-action`. */
-  clearServiceDownAction(): void;
-  /** slow-ramp-time. Default: `10`. */
-  get slowRampTime(): never;
-  set slowRampTime(value: bigint | number);
-  /** Clears `slow-ramp-time`. */
-  clearSlowRampTime(): void;
   /** traffic-acceleration-status. Default: `none`. */
   get trafficAccelerationStatus(): never;
   set trafficAccelerationStatus(value: string);
@@ -5275,8 +5310,12 @@ export class PoolMembers extends $kinds.KindObject {
   get node(): string | null;
   /** Address. Only a replacement of the object changes it. */
   get address(): string | null;
+  /** Connection limit. Default: `0`. */
+  get connectionLimit(): bigint | null;
   /** Description. */
   get description(): string | null;
+  /** Connection rate limit. Default: `disabled`. */
+  get rateLimit(): string | null;
   /** Priority group. Default: `0`. */
   get priorityGroup(): bigint | null;
   /** Ratio. Default: `1`. */
@@ -5287,8 +5326,6 @@ export class PoolMembers extends $kinds.KindObject {
   get session(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** connection-limit. Default: `0`. */
-  get connectionLimit(): bigint | null;
   /** dynamic-ratio. Default: `1`. */
   get dynamicRatio(): bigint | null;
   /** ephemeral. Default: `false`. The device sets it. */
@@ -5297,8 +5334,6 @@ export class PoolMembers extends $kinds.KindObject {
   get inheritProfile(): string | null;
   /** logging. Default: `disabled`. */
   get logging(): string | null;
-  /** rate-limit. Default: `0`. */
-  get rateLimit(): string | null;
   /** state. */
   get state(): string | null;
   /** traffic-acceleration-status. Default: `none`. */
@@ -5323,11 +5358,21 @@ export class PoolMembersEdit extends $kinds.KindEdit {
   set address(value: string);
   /** Clears `address`. */
   clearAddress(): void;
+  /** Connection limit. Default: `0`. */
+  get connectionLimit(): never;
+  set connectionLimit(value: bigint | number);
+  /** Clears `connection-limit`. */
+  clearConnectionLimit(): void;
   /** Description. */
   get description(): never;
   set description(value: string);
   /** Clears `description`. */
   clearDescription(): void;
+  /** Connection rate limit. Default: `disabled`. */
+  get rateLimit(): never;
+  set rateLimit(value: string);
+  /** Clears `rate-limit`. */
+  clearRateLimit(): void;
   /** Priority group. Default: `0`. */
   get priorityGroup(): never;
   set priorityGroup(value: bigint | number);
@@ -5353,11 +5398,6 @@ export class PoolMembersEdit extends $kinds.KindEdit {
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** connection-limit. Default: `0`. */
-  get connectionLimit(): never;
-  set connectionLimit(value: bigint | number);
-  /** Clears `connection-limit`. */
-  clearConnectionLimit(): void;
   /** dynamic-ratio. Default: `1`. */
   get dynamicRatio(): never;
   set dynamicRatio(value: bigint | number);
@@ -5373,11 +5413,6 @@ export class PoolMembersEdit extends $kinds.KindEdit {
   set logging(value: string);
   /** Clears `logging`. */
   clearLogging(): void;
-  /** rate-limit. Default: `0`. */
-  get rateLimit(): never;
-  set rateLimit(value: string);
-  /** Clears `rate-limit`. */
-  clearRateLimit(): void;
   /** state. */
   get state(): never;
   set state(value: string);
@@ -5463,7 +5498,7 @@ export class ProfileAnalytics extends $kinds.KindObject {
   get notificationBySyslog(): string | null;
   /** notification-email-addresses. */
   get notificationEmailAddresses(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** publish-irule-statistics. Default: `disabled`. */
   get publishIruleStatistics(): string | null;
@@ -5527,7 +5562,7 @@ export class ProfileCertificateAuthority extends $kinds.KindObject {
   get description(): string | null;
   /** location-specific. Default: `false`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** update-crl. */
   get updateCrl(): string | null;
@@ -5557,7 +5592,7 @@ export class ProfileClassification extends $kinds.KindObject {
   get logPublisher(): string | null;
   /** log-unclassified-domain. Default: `off`. */
   get logUnclassifiedDomain(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** preset. Default: `/Common/ce`. */
   get preset(): string | null;
@@ -5583,7 +5618,7 @@ export class ProfileClientLdap extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -5595,50 +5630,138 @@ export class ProfileClientLdap extends $kinds.KindObject {
 export class ProfileClientSsl extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/client-ssl";
   static readonly ACCESS: "manage";
+  /** Certificate. */
+  get cert(): string | null;
   /** Parent profile. */
   get defaultsFrom(): string | null;
   /** Cipher group. */
   get cipherGroup(): string | null;
+  /** Key. */
+  get keyValue(): string | null;
+  /** Chain. */
+  get chain(): string | null;
   /** Ciphers. */
   get ciphers(): string | null;
+  /** Dynamic record sizing. */
+  get allowDynamicRecordSizing(): string | null;
   /** Options. */
   get options(): string | null;
+  /** Expired CRL allowed. */
+  get allowExpiredCrl(): string | null;
+  /** Non-SSL connections. */
+  get allowNonSsl(): string | null;
+  /** Frequency of client authentication. */
+  get authenticate(): string | null;
+  /** Certificate chain depth. */
+  get authenticateDepth(): bigint | null;
+  /** Bypass on a client certificate failure. Default: `disabled`. */
+  get bypassOnClientCertFail(): string | null;
+  /** Bypass on a handshake alert. Default: `disabled`. */
+  get bypassOnHandshakeAlert(): string | null;
+  /** Unknown OCSP status of a delegated certificate. */
+  get c3dDropUnknownOcspStatus(): string | null;
+  /** Trusted certificate authorities. */
+  get caFile(): string | null;
+  /** Session cache size. */
+  get cacheSize(): bigint | null;
+  /** Session cache timeout. */
+  get cacheTimeout(): bigint | null;
+  /** Lifespan of a made certificate. Default: `30`. */
+  get certLifespan(): bigint | null;
+  /** Certificate lookup by address and port. Default: `disabled`. */
+  get certLookupByIpaddrPort(): string | null;
+  /** Advertised certificate authorities. */
+  get clientCertCa(): string | null;
+  /** TLS 1.3 early data. */
+  get data0rtt(): string | null;
+  /** Default action of the forward proxy bypass. Default: `intercept`. */
+  get forwardProxyBypassDefaultAction(): string | null;
+  /** Generic alert. Default: `enabled`. */
+  get genericAlert(): string | null;
+  /** Handshake timeout. */
+  get handshakeTimeout(): string | null;
+  /** CA key chain comes from the parent. The device sets it. */
+  get inheritCaCertkeychain(): string | null;
+  /** Key chain comes from the parent. Default: `false`. The device sets it. */
+  get inheritCertkeychain(): string | null;
+  /** Log publisher. */
+  get logPublisher(): string | null;
+  /** Log level of delegation events. */
+  get logSslC3dEvents(): string | null;
+  /** Log level of client authentication events. */
+  get logSslClientAuthenticationEvents(): string | null;
+  /** Log level of forward proxy events. */
+  get logSslForwardProxyEvents(): string | null;
+  /** Log level of handshake events. */
+  get logSslHandshakeEvents(): string | null;
+  /** Maximum active handshakes. Default: `0`. */
+  get maxActiveHandshakes(): string | null;
+  /** Maximum renegotiations of the profile each minute. Default: `0`. */
+  get maxAggregateRenegotiationPerMinute(): string | null;
+  /** Maximum renegotiations of a connection each minute. Default: `5`. */
+  get maxRenegotiationsPerMinute(): bigint | null;
+  /** Maximum record size. */
+  get maximumRecordSize(): bigint | null;
+  /** ModSSL methods. */
+  get modSslMethods(): string | null;
+  /** State. Default: `disabled`. */
+  get mode(): string | null;
+  /** Certificate status goes to the virtual server. Default: `disabled`. */
+  get notifyCertStatusToVirtualServer(): string | null;
+  /** OCSP stapling. Default: `disabled`. */
+  get ocspStapling(): string | null;
+  /** Client certificate. Default: `ignore`. */
+  get peerCertMode(): string | null;
+  /** Timeout when the peer does not renegotiate. Default: `10`. */
+  get peerNoRenegotiateTimeout(): string | null;
+  /** Proxy SSL. Default: `disabled`. */
+  get proxySsl(): string | null;
+  /** Proxy SSL passthrough. Default: `disabled`. */
+  get proxySslPassthrough(): string | null;
+  /** Maximum record delay of a renegotiation. */
+  get renegotiateMaxRecordDelay(): string | null;
+  /** Renegotiation period. */
+  get renegotiatePeriod(): string | null;
+  /** Renegotiation size in megabytes. */
+  get renegotiateSize(): string | null;
+  /** Renegotiation. */
+  get renegotiation(): string | null;
+  /** Client certificate stays in the session. Default: `true`. */
+  get retainCertificate(): string | null;
+  /** Secure renegotiation. Default: `request`. */
+  get secureRenegotiation(): string | null;
+  /** Server name. */
+  get serverName(): string | null;
+  /** Session mirroring. Default: `disabled`. */
+  get sessionMirroring(): string | null;
+  /** Session ticket. */
+  get sessionTicket(): string | null;
+  /** Session ticket timeout. Default: `0`. */
+  get sessionTicketTimeout(): bigint | null;
+  /** Default profile for SNI. Default: `false`. */
+  get sniDefault(): string | null;
+  /** SNI is required. Default: `false`. */
+  get sniRequire(): string | null;
+  /** Client certificate constrained delegation. */
+  get sslC3d(): string | null;
+  /** Forward proxy. Default: `disabled`. */
+  get sslForwardProxy(): string | null;
+  /** Forward proxy bypass. Default: `disabled`. */
+  get sslForwardProxyBypass(): string | null;
+  /** Verified handshake of the forward proxy. */
+  get sslForwardProxyVerifiedHandshake(): string | null;
+  /** Signature hash. Default: `any`. */
+  get sslSignHash(): string | null;
+  /** Strict resume. */
+  get strictResume(): string | null;
+  /** Unclean shutdown. */
+  get uncleanShutdown(): string | null;
   /** alert-timeout. */
   get alertTimeout(): string | null;
-  /** allow-dynamic-record-sizing. */
-  get allowDynamicRecordSizing(): string | null;
-  /** allow-expired-crl. */
-  get allowExpiredCrl(): string | null;
-  /** allow-non-ssl. */
-  get allowNonSsl(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** authenticate. */
-  get authenticate(): string | null;
-  /** authenticate-depth. */
-  get authenticateDepth(): bigint | null;
-  /** bypass-on-client-cert-fail. Default: `disabled`. */
-  get bypassOnClientCertFail(): string | null;
-  /** bypass-on-handshake-alert. Default: `disabled`. */
-  get bypassOnHandshakeAlert(): string | null;
-  /** ca-file. */
-  get caFile(): string | null;
-  /** cache-size. */
-  get cacheSize(): bigint | null;
-  /** cache-timeout. */
-  get cacheTimeout(): bigint | null;
-  /** cert. */
-  get cert(): string | null;
   /** cert-extension-includes. */
   get certExtensionIncludes(): string | null;
-  /** cert-lifespan. Default: `30`. */
-  get certLifespan(): bigint | null;
-  /** cert-lookup-by-ipaddr-port. Default: `disabled`. */
-  get certLookupByIpaddrPort(): string | null;
-  /** chain. */
-  get chain(): string | null;
-  /** client-cert-ca. */
-  get clientCertCa(): string | null;
   /** crl-file. */
   get crlFile(): string | null;
   /** description. */
@@ -5647,92 +5770,24 @@ export class ProfileClientSsl extends $kinds.KindObject {
   get destinationIpBlacklist(): string | null;
   /** destination-ip-whitelist. */
   get destinationIpWhitelist(): string | null;
-  /** forward-proxy-bypass-default-action. Default: `intercept`. */
-  get forwardProxyBypassDefaultAction(): string | null;
-  /** generic-alert. Default: `enabled`. */
-  get genericAlert(): string | null;
-  /** handshake-timeout. */
-  get handshakeTimeout(): string | null;
   /** hostname-blacklist. */
   get hostnameBlacklist(): string | null;
   /** hostname-whitelist. */
   get hostnameWhitelist(): string | null;
-  /** inherit-certkeychain. Default: `false`. */
-  get inheritCertkeychain(): string | null;
-  /** key. */
-  get keyValue(): string | null;
-  /** max-active-handshakes. Default: `0`. */
-  get maxActiveHandshakes(): string | null;
-  /** max-aggregate-renegotiation-per-minute. Default: `0`. */
-  get maxAggregateRenegotiationPerMinute(): string | null;
-  /** max-renegotiations-per-minute. Default: `5`. */
-  get maxRenegotiationsPerMinute(): bigint | null;
-  /** maximum-record-size. */
-  get maximumRecordSize(): bigint | null;
-  /** mod-ssl-methods. */
-  get modSslMethods(): string | null;
-  /** mode. Default: `disabled`. */
-  get mode(): string | null;
-  /** notify-cert-status-to-virtual-server. Default: `disabled`. */
-  get notifyCertStatusToVirtualServer(): string | null;
-  /** ocsp-stapling. Default: `disabled`. */
-  get ocspStapling(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** passphrase. */
   get passphrase(): string | null;
-  /** peer-cert-mode. Default: `ignore`. */
-  get peerCertMode(): string | null;
-  /** peer-no-renegotiate-timeout. Default: `10`. */
-  get peerNoRenegotiateTimeout(): string | null;
   /** proxy-ca-cert. */
   get proxyCaCert(): string | null;
   /** proxy-ca-key. */
   get proxyCaKey(): string | null;
   /** proxy-ca-passphrase. */
   get proxyCaPassphrase(): string | null;
-  /** proxy-ssl. Default: `disabled`. */
-  get proxySsl(): string | null;
-  /** proxy-ssl-passthrough. Default: `disabled`. */
-  get proxySslPassthrough(): string | null;
-  /** renegotiate-max-record-delay. */
-  get renegotiateMaxRecordDelay(): string | null;
-  /** renegotiate-period. */
-  get renegotiatePeriod(): string | null;
-  /** renegotiate-size. */
-  get renegotiateSize(): string | null;
-  /** renegotiation. */
-  get renegotiation(): string | null;
-  /** retain-certificate. Default: `true`. */
-  get retainCertificate(): string | null;
-  /** secure-renegotiation. Default: `request`. */
-  get secureRenegotiation(): string | null;
-  /** server-name. */
-  get serverName(): string | null;
-  /** session-mirroring. Default: `disabled`. */
-  get sessionMirroring(): string | null;
-  /** session-ticket. */
-  get sessionTicket(): string | null;
-  /** session-ticket-timeout. Default: `0`. */
-  get sessionTicketTimeout(): bigint | null;
-  /** sni-default. Default: `false`. */
-  get sniDefault(): string | null;
-  /** sni-require. Default: `false`. */
-  get sniRequire(): string | null;
   /** source-ip-blacklist. */
   get sourceIpBlacklist(): string | null;
   /** source-ip-whitelist. */
   get sourceIpWhitelist(): string | null;
-  /** ssl-forward-proxy. Default: `disabled`. */
-  get sslForwardProxy(): string | null;
-  /** ssl-forward-proxy-bypass. Default: `disabled`. */
-  get sslForwardProxyBypass(): string | null;
-  /** ssl-sign-hash. Default: `any`. */
-  get sslSignHash(): string | null;
-  /** strict-resume. */
-  get strictResume(): string | null;
-  /** unclean-shutdown. */
-  get uncleanShutdown(): string | null;
 }
 
 /**
@@ -5741,6 +5796,11 @@ export class ProfileClientSsl extends $kinds.KindObject {
  */
 export class ProfileClientSslEdit extends $kinds.KindEdit {
   static readonly KIND: "ltm/profile/client-ssl";
+  /** Certificate. */
+  get cert(): never;
+  set cert(value: $kinds.LinkInput);
+  /** Clears `cert`. */
+  clearCert(): void;
   /** Parent profile. */
   get defaultsFrom(): never;
   set defaultsFrom(value: $kinds.LinkInput);
@@ -5751,106 +5811,311 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set cipherGroup(value: $kinds.LinkInput);
   /** Clears `cipher-group`. */
   clearCipherGroup(): void;
+  /** Key. */
+  get keyValue(): never;
+  set keyValue(value: $kinds.LinkInput);
+  /** Clears `key`. */
+  clearKey(): void;
+  /** Chain. */
+  get chain(): never;
+  set chain(value: $kinds.LinkInput);
+  /** Clears `chain`. */
+  clearChain(): void;
   /** Ciphers. */
   get ciphers(): never;
   set ciphers(value: string);
   /** Clears `ciphers`. */
   clearCiphers(): void;
+  /** Dynamic record sizing. */
+  get allowDynamicRecordSizing(): never;
+  set allowDynamicRecordSizing(value: string);
+  /** Clears `allow-dynamic-record-sizing`. */
+  clearAllowDynamicRecordSizing(): void;
   /** Options. */
   get options(): never;
   set options(value: string);
   /** Clears `options`. */
   clearOptions(): void;
+  /** Expired CRL allowed. */
+  get allowExpiredCrl(): never;
+  set allowExpiredCrl(value: string);
+  /** Clears `allow-expired-crl`. */
+  clearAllowExpiredCrl(): void;
+  /** Non-SSL connections. */
+  get allowNonSsl(): never;
+  set allowNonSsl(value: string);
+  /** Clears `allow-non-ssl`. */
+  clearAllowNonSsl(): void;
+  /** Frequency of client authentication. */
+  get authenticate(): never;
+  set authenticate(value: string);
+  /** Clears `authenticate`. */
+  clearAuthenticate(): void;
+  /** Certificate chain depth. */
+  get authenticateDepth(): never;
+  set authenticateDepth(value: bigint | number);
+  /** Clears `authenticate-depth`. */
+  clearAuthenticateDepth(): void;
+  /** Bypass on a client certificate failure. Default: `disabled`. */
+  get bypassOnClientCertFail(): never;
+  set bypassOnClientCertFail(value: string);
+  /** Clears `bypass-on-client-cert-fail`. */
+  clearBypassOnClientCertFail(): void;
+  /** Bypass on a handshake alert. Default: `disabled`. */
+  get bypassOnHandshakeAlert(): never;
+  set bypassOnHandshakeAlert(value: string);
+  /** Clears `bypass-on-handshake-alert`. */
+  clearBypassOnHandshakeAlert(): void;
+  /** Unknown OCSP status of a delegated certificate. */
+  get c3dDropUnknownOcspStatus(): never;
+  set c3dDropUnknownOcspStatus(value: string);
+  /** Clears `c3d-drop-unknown-ocsp-status`. */
+  clearC3dDropUnknownOcspStatus(): void;
+  /** Trusted certificate authorities. */
+  get caFile(): never;
+  set caFile(value: $kinds.LinkInput);
+  /** Clears `ca-file`. */
+  clearCaFile(): void;
+  /** Session cache size. */
+  get cacheSize(): never;
+  set cacheSize(value: bigint | number);
+  /** Clears `cache-size`. */
+  clearCacheSize(): void;
+  /** Session cache timeout. */
+  get cacheTimeout(): never;
+  set cacheTimeout(value: bigint | number);
+  /** Clears `cache-timeout`. */
+  clearCacheTimeout(): void;
+  /** Lifespan of a made certificate. Default: `30`. */
+  get certLifespan(): never;
+  set certLifespan(value: bigint | number);
+  /** Clears `cert-lifespan`. */
+  clearCertLifespan(): void;
+  /** Certificate lookup by address and port. Default: `disabled`. */
+  get certLookupByIpaddrPort(): never;
+  set certLookupByIpaddrPort(value: string);
+  /** Clears `cert-lookup-by-ipaddr-port`. */
+  clearCertLookupByIpaddrPort(): void;
+  /** Advertised certificate authorities. */
+  get clientCertCa(): never;
+  set clientCertCa(value: $kinds.LinkInput);
+  /** Clears `client-cert-ca`. */
+  clearClientCertCa(): void;
+  /** TLS 1.3 early data. */
+  get data0rtt(): never;
+  set data0rtt(value: string);
+  /** Clears `data-0rtt`. */
+  clearData0rtt(): void;
+  /** Default action of the forward proxy bypass. Default: `intercept`. */
+  get forwardProxyBypassDefaultAction(): never;
+  set forwardProxyBypassDefaultAction(value: string);
+  /** Clears `forward-proxy-bypass-default-action`. */
+  clearForwardProxyBypassDefaultAction(): void;
+  /** Generic alert. Default: `enabled`. */
+  get genericAlert(): never;
+  set genericAlert(value: string);
+  /** Clears `generic-alert`. */
+  clearGenericAlert(): void;
+  /** Handshake timeout. */
+  get handshakeTimeout(): never;
+  set handshakeTimeout(value: string);
+  /** Clears `handshake-timeout`. */
+  clearHandshakeTimeout(): void;
+  /** Log publisher. */
+  get logPublisher(): never;
+  set logPublisher(value: $kinds.LinkInput);
+  /** Clears `log-publisher`. */
+  clearLogPublisher(): void;
+  /** Log level of delegation events. */
+  get logSslC3dEvents(): never;
+  set logSslC3dEvents(value: string);
+  /** Clears `log-ssl-c3d-events`. */
+  clearLogSslC3dEvents(): void;
+  /** Log level of client authentication events. */
+  get logSslClientAuthenticationEvents(): never;
+  set logSslClientAuthenticationEvents(value: string);
+  /** Clears `log-ssl-client-authentication-events`. */
+  clearLogSslClientAuthenticationEvents(): void;
+  /** Log level of forward proxy events. */
+  get logSslForwardProxyEvents(): never;
+  set logSslForwardProxyEvents(value: string);
+  /** Clears `log-ssl-forward-proxy-events`. */
+  clearLogSslForwardProxyEvents(): void;
+  /** Log level of handshake events. */
+  get logSslHandshakeEvents(): never;
+  set logSslHandshakeEvents(value: string);
+  /** Clears `log-ssl-handshake-events`. */
+  clearLogSslHandshakeEvents(): void;
+  /** Maximum active handshakes. Default: `0`. */
+  get maxActiveHandshakes(): never;
+  set maxActiveHandshakes(value: string);
+  /** Clears `max-active-handshakes`. */
+  clearMaxActiveHandshakes(): void;
+  /** Maximum renegotiations of the profile each minute. Default: `0`. */
+  get maxAggregateRenegotiationPerMinute(): never;
+  set maxAggregateRenegotiationPerMinute(value: string);
+  /** Clears `max-aggregate-renegotiation-per-minute`. */
+  clearMaxAggregateRenegotiationPerMinute(): void;
+  /** Maximum renegotiations of a connection each minute. Default: `5`. */
+  get maxRenegotiationsPerMinute(): never;
+  set maxRenegotiationsPerMinute(value: bigint | number);
+  /** Clears `max-renegotiations-per-minute`. */
+  clearMaxRenegotiationsPerMinute(): void;
+  /** Maximum record size. */
+  get maximumRecordSize(): never;
+  set maximumRecordSize(value: bigint | number);
+  /** Clears `maximum-record-size`. */
+  clearMaximumRecordSize(): void;
+  /** ModSSL methods. */
+  get modSslMethods(): never;
+  set modSslMethods(value: string);
+  /** Clears `mod-ssl-methods`. */
+  clearModSslMethods(): void;
+  /** State. Default: `disabled`. */
+  get mode(): never;
+  set mode(value: string);
+  /** Clears `mode`. */
+  clearMode(): void;
+  /** Certificate status goes to the virtual server. Default: `disabled`. */
+  get notifyCertStatusToVirtualServer(): never;
+  set notifyCertStatusToVirtualServer(value: string);
+  /** Clears `notify-cert-status-to-virtual-server`. */
+  clearNotifyCertStatusToVirtualServer(): void;
+  /** OCSP stapling. Default: `disabled`. */
+  get ocspStapling(): never;
+  set ocspStapling(value: string);
+  /** Clears `ocsp-stapling`. */
+  clearOcspStapling(): void;
+  /** Client certificate. Default: `ignore`. */
+  get peerCertMode(): never;
+  set peerCertMode(value: string);
+  /** Clears `peer-cert-mode`. */
+  clearPeerCertMode(): void;
+  /** Timeout when the peer does not renegotiate. Default: `10`. */
+  get peerNoRenegotiateTimeout(): never;
+  set peerNoRenegotiateTimeout(value: string);
+  /** Clears `peer-no-renegotiate-timeout`. */
+  clearPeerNoRenegotiateTimeout(): void;
+  /** Proxy SSL. Default: `disabled`. */
+  get proxySsl(): never;
+  set proxySsl(value: string);
+  /** Clears `proxy-ssl`. */
+  clearProxySsl(): void;
+  /** Proxy SSL passthrough. Default: `disabled`. */
+  get proxySslPassthrough(): never;
+  set proxySslPassthrough(value: string);
+  /** Clears `proxy-ssl-passthrough`. */
+  clearProxySslPassthrough(): void;
+  /** Maximum record delay of a renegotiation. */
+  get renegotiateMaxRecordDelay(): never;
+  set renegotiateMaxRecordDelay(value: string);
+  /** Clears `renegotiate-max-record-delay`. */
+  clearRenegotiateMaxRecordDelay(): void;
+  /** Renegotiation period. */
+  get renegotiatePeriod(): never;
+  set renegotiatePeriod(value: string);
+  /** Clears `renegotiate-period`. */
+  clearRenegotiatePeriod(): void;
+  /** Renegotiation size in megabytes. */
+  get renegotiateSize(): never;
+  set renegotiateSize(value: string);
+  /** Clears `renegotiate-size`. */
+  clearRenegotiateSize(): void;
+  /** Renegotiation. */
+  get renegotiation(): never;
+  set renegotiation(value: string);
+  /** Clears `renegotiation`. */
+  clearRenegotiation(): void;
+  /** Client certificate stays in the session. Default: `true`. */
+  get retainCertificate(): never;
+  set retainCertificate(value: string);
+  /** Clears `retain-certificate`. */
+  clearRetainCertificate(): void;
+  /** Secure renegotiation. Default: `request`. */
+  get secureRenegotiation(): never;
+  set secureRenegotiation(value: string);
+  /** Clears `secure-renegotiation`. */
+  clearSecureRenegotiation(): void;
+  /** Server name. */
+  get serverName(): never;
+  set serverName(value: string);
+  /** Clears `server-name`. */
+  clearServerName(): void;
+  /** Session mirroring. Default: `disabled`. */
+  get sessionMirroring(): never;
+  set sessionMirroring(value: string);
+  /** Clears `session-mirroring`. */
+  clearSessionMirroring(): void;
+  /** Session ticket. */
+  get sessionTicket(): never;
+  set sessionTicket(value: string);
+  /** Clears `session-ticket`. */
+  clearSessionTicket(): void;
+  /** Session ticket timeout. Default: `0`. */
+  get sessionTicketTimeout(): never;
+  set sessionTicketTimeout(value: bigint | number);
+  /** Clears `session-ticket-timeout`. */
+  clearSessionTicketTimeout(): void;
+  /** Default profile for SNI. Default: `false`. */
+  get sniDefault(): never;
+  set sniDefault(value: string);
+  /** Clears `sni-default`. */
+  clearSniDefault(): void;
+  /** SNI is required. Default: `false`. */
+  get sniRequire(): never;
+  set sniRequire(value: string);
+  /** Clears `sni-require`. */
+  clearSniRequire(): void;
+  /** Client certificate constrained delegation. */
+  get sslC3d(): never;
+  set sslC3d(value: string);
+  /** Clears `ssl-c3d`. */
+  clearSslC3d(): void;
+  /** Forward proxy. Default: `disabled`. */
+  get sslForwardProxy(): never;
+  set sslForwardProxy(value: string);
+  /** Clears `ssl-forward-proxy`. */
+  clearSslForwardProxy(): void;
+  /** Forward proxy bypass. Default: `disabled`. */
+  get sslForwardProxyBypass(): never;
+  set sslForwardProxyBypass(value: string);
+  /** Clears `ssl-forward-proxy-bypass`. */
+  clearSslForwardProxyBypass(): void;
+  /** Verified handshake of the forward proxy. */
+  get sslForwardProxyVerifiedHandshake(): never;
+  set sslForwardProxyVerifiedHandshake(value: string);
+  /** Clears `ssl-forward-proxy-verified-handshake`. */
+  clearSslForwardProxyVerifiedHandshake(): void;
+  /** Signature hash. Default: `any`. */
+  get sslSignHash(): never;
+  set sslSignHash(value: string);
+  /** Clears `ssl-sign-hash`. */
+  clearSslSignHash(): void;
+  /** Strict resume. */
+  get strictResume(): never;
+  set strictResume(value: string);
+  /** Clears `strict-resume`. */
+  clearStrictResume(): void;
+  /** Unclean shutdown. */
+  get uncleanShutdown(): never;
+  set uncleanShutdown(value: string);
+  /** Clears `unclean-shutdown`. */
+  clearUncleanShutdown(): void;
   /** alert-timeout. */
   get alertTimeout(): never;
   set alertTimeout(value: string);
   /** Clears `alert-timeout`. */
   clearAlertTimeout(): void;
-  /** allow-dynamic-record-sizing. */
-  get allowDynamicRecordSizing(): never;
-  set allowDynamicRecordSizing(value: string);
-  /** Clears `allow-dynamic-record-sizing`. */
-  clearAllowDynamicRecordSizing(): void;
-  /** allow-expired-crl. */
-  get allowExpiredCrl(): never;
-  set allowExpiredCrl(value: string);
-  /** Clears `allow-expired-crl`. */
-  clearAllowExpiredCrl(): void;
-  /** allow-non-ssl. */
-  get allowNonSsl(): never;
-  set allowNonSsl(value: string);
-  /** Clears `allow-non-ssl`. */
-  clearAllowNonSsl(): void;
   /** app-service. */
   get appService(): never;
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** authenticate. */
-  get authenticate(): never;
-  set authenticate(value: string);
-  /** Clears `authenticate`. */
-  clearAuthenticate(): void;
-  /** authenticate-depth. */
-  get authenticateDepth(): never;
-  set authenticateDepth(value: bigint | number);
-  /** Clears `authenticate-depth`. */
-  clearAuthenticateDepth(): void;
-  /** bypass-on-client-cert-fail. Default: `disabled`. */
-  get bypassOnClientCertFail(): never;
-  set bypassOnClientCertFail(value: string);
-  /** Clears `bypass-on-client-cert-fail`. */
-  clearBypassOnClientCertFail(): void;
-  /** bypass-on-handshake-alert. Default: `disabled`. */
-  get bypassOnHandshakeAlert(): never;
-  set bypassOnHandshakeAlert(value: string);
-  /** Clears `bypass-on-handshake-alert`. */
-  clearBypassOnHandshakeAlert(): void;
-  /** ca-file. */
-  get caFile(): never;
-  set caFile(value: string);
-  /** Clears `ca-file`. */
-  clearCaFile(): void;
-  /** cache-size. */
-  get cacheSize(): never;
-  set cacheSize(value: bigint | number);
-  /** Clears `cache-size`. */
-  clearCacheSize(): void;
-  /** cache-timeout. */
-  get cacheTimeout(): never;
-  set cacheTimeout(value: bigint | number);
-  /** Clears `cache-timeout`. */
-  clearCacheTimeout(): void;
-  /** cert. */
-  get cert(): never;
-  set cert(value: string);
-  /** Clears `cert`. */
-  clearCert(): void;
   /** cert-extension-includes. */
   get certExtensionIncludes(): never;
   set certExtensionIncludes(value: string);
   /** Clears `cert-extension-includes`. */
   clearCertExtensionIncludes(): void;
-  /** cert-lifespan. Default: `30`. */
-  get certLifespan(): never;
-  set certLifespan(value: bigint | number);
-  /** Clears `cert-lifespan`. */
-  clearCertLifespan(): void;
-  /** cert-lookup-by-ipaddr-port. Default: `disabled`. */
-  get certLookupByIpaddrPort(): never;
-  set certLookupByIpaddrPort(value: string);
-  /** Clears `cert-lookup-by-ipaddr-port`. */
-  clearCertLookupByIpaddrPort(): void;
-  /** chain. */
-  get chain(): never;
-  set chain(value: string);
-  /** Clears `chain`. */
-  clearChain(): void;
-  /** client-cert-ca. */
-  get clientCertCa(): never;
-  set clientCertCa(value: string);
-  /** Clears `client-cert-ca`. */
-  clearClientCertCa(): void;
   /** crl-file. */
   get crlFile(): never;
   set crlFile(value: string);
@@ -5871,21 +6136,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set destinationIpWhitelist(value: string);
   /** Clears `destination-ip-whitelist`. */
   clearDestinationIpWhitelist(): void;
-  /** forward-proxy-bypass-default-action. Default: `intercept`. */
-  get forwardProxyBypassDefaultAction(): never;
-  set forwardProxyBypassDefaultAction(value: string);
-  /** Clears `forward-proxy-bypass-default-action`. */
-  clearForwardProxyBypassDefaultAction(): void;
-  /** generic-alert. Default: `enabled`. */
-  get genericAlert(): never;
-  set genericAlert(value: string);
-  /** Clears `generic-alert`. */
-  clearGenericAlert(): void;
-  /** handshake-timeout. */
-  get handshakeTimeout(): never;
-  set handshakeTimeout(value: string);
-  /** Clears `handshake-timeout`. */
-  clearHandshakeTimeout(): void;
   /** hostname-blacklist. */
   get hostnameBlacklist(): never;
   set hostnameBlacklist(value: string);
@@ -5896,57 +6146,7 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set hostnameWhitelist(value: string);
   /** Clears `hostname-whitelist`. */
   clearHostnameWhitelist(): void;
-  /** inherit-certkeychain. Default: `false`. */
-  get inheritCertkeychain(): never;
-  set inheritCertkeychain(value: string);
-  /** Clears `inherit-certkeychain`. */
-  clearInheritCertkeychain(): void;
-  /** key. */
-  get keyValue(): never;
-  set keyValue(value: string);
-  /** Clears `key`. */
-  clearKey(): void;
-  /** max-active-handshakes. Default: `0`. */
-  get maxActiveHandshakes(): never;
-  set maxActiveHandshakes(value: string);
-  /** Clears `max-active-handshakes`. */
-  clearMaxActiveHandshakes(): void;
-  /** max-aggregate-renegotiation-per-minute. Default: `0`. */
-  get maxAggregateRenegotiationPerMinute(): never;
-  set maxAggregateRenegotiationPerMinute(value: string);
-  /** Clears `max-aggregate-renegotiation-per-minute`. */
-  clearMaxAggregateRenegotiationPerMinute(): void;
-  /** max-renegotiations-per-minute. Default: `5`. */
-  get maxRenegotiationsPerMinute(): never;
-  set maxRenegotiationsPerMinute(value: bigint | number);
-  /** Clears `max-renegotiations-per-minute`. */
-  clearMaxRenegotiationsPerMinute(): void;
-  /** maximum-record-size. */
-  get maximumRecordSize(): never;
-  set maximumRecordSize(value: bigint | number);
-  /** Clears `maximum-record-size`. */
-  clearMaximumRecordSize(): void;
-  /** mod-ssl-methods. */
-  get modSslMethods(): never;
-  set modSslMethods(value: string);
-  /** Clears `mod-ssl-methods`. */
-  clearModSslMethods(): void;
-  /** mode. Default: `disabled`. */
-  get mode(): never;
-  set mode(value: string);
-  /** Clears `mode`. */
-  clearMode(): void;
-  /** notify-cert-status-to-virtual-server. Default: `disabled`. */
-  get notifyCertStatusToVirtualServer(): never;
-  set notifyCertStatusToVirtualServer(value: string);
-  /** Clears `notify-cert-status-to-virtual-server`. */
-  clearNotifyCertStatusToVirtualServer(): void;
-  /** ocsp-stapling. Default: `disabled`. */
-  get ocspStapling(): never;
-  set ocspStapling(value: string);
-  /** Clears `ocsp-stapling`. */
-  clearOcspStapling(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -5956,16 +6156,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set passphrase(value: string);
   /** Clears `passphrase`. */
   clearPassphrase(): void;
-  /** peer-cert-mode. Default: `ignore`. */
-  get peerCertMode(): never;
-  set peerCertMode(value: string);
-  /** Clears `peer-cert-mode`. */
-  clearPeerCertMode(): void;
-  /** peer-no-renegotiate-timeout. Default: `10`. */
-  get peerNoRenegotiateTimeout(): never;
-  set peerNoRenegotiateTimeout(value: string);
-  /** Clears `peer-no-renegotiate-timeout`. */
-  clearPeerNoRenegotiateTimeout(): void;
   /** proxy-ca-cert. */
   get proxyCaCert(): never;
   set proxyCaCert(value: string);
@@ -5981,76 +6171,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set proxyCaPassphrase(value: string);
   /** Clears `proxy-ca-passphrase`. */
   clearProxyCaPassphrase(): void;
-  /** proxy-ssl. Default: `disabled`. */
-  get proxySsl(): never;
-  set proxySsl(value: string);
-  /** Clears `proxy-ssl`. */
-  clearProxySsl(): void;
-  /** proxy-ssl-passthrough. Default: `disabled`. */
-  get proxySslPassthrough(): never;
-  set proxySslPassthrough(value: string);
-  /** Clears `proxy-ssl-passthrough`. */
-  clearProxySslPassthrough(): void;
-  /** renegotiate-max-record-delay. */
-  get renegotiateMaxRecordDelay(): never;
-  set renegotiateMaxRecordDelay(value: string);
-  /** Clears `renegotiate-max-record-delay`. */
-  clearRenegotiateMaxRecordDelay(): void;
-  /** renegotiate-period. */
-  get renegotiatePeriod(): never;
-  set renegotiatePeriod(value: string);
-  /** Clears `renegotiate-period`. */
-  clearRenegotiatePeriod(): void;
-  /** renegotiate-size. */
-  get renegotiateSize(): never;
-  set renegotiateSize(value: string);
-  /** Clears `renegotiate-size`. */
-  clearRenegotiateSize(): void;
-  /** renegotiation. */
-  get renegotiation(): never;
-  set renegotiation(value: string);
-  /** Clears `renegotiation`. */
-  clearRenegotiation(): void;
-  /** retain-certificate. Default: `true`. */
-  get retainCertificate(): never;
-  set retainCertificate(value: string);
-  /** Clears `retain-certificate`. */
-  clearRetainCertificate(): void;
-  /** secure-renegotiation. Default: `request`. */
-  get secureRenegotiation(): never;
-  set secureRenegotiation(value: string);
-  /** Clears `secure-renegotiation`. */
-  clearSecureRenegotiation(): void;
-  /** server-name. */
-  get serverName(): never;
-  set serverName(value: string);
-  /** Clears `server-name`. */
-  clearServerName(): void;
-  /** session-mirroring. Default: `disabled`. */
-  get sessionMirroring(): never;
-  set sessionMirroring(value: string);
-  /** Clears `session-mirroring`. */
-  clearSessionMirroring(): void;
-  /** session-ticket. */
-  get sessionTicket(): never;
-  set sessionTicket(value: string);
-  /** Clears `session-ticket`. */
-  clearSessionTicket(): void;
-  /** session-ticket-timeout. Default: `0`. */
-  get sessionTicketTimeout(): never;
-  set sessionTicketTimeout(value: bigint | number);
-  /** Clears `session-ticket-timeout`. */
-  clearSessionTicketTimeout(): void;
-  /** sni-default. Default: `false`. */
-  get sniDefault(): never;
-  set sniDefault(value: string);
-  /** Clears `sni-default`. */
-  clearSniDefault(): void;
-  /** sni-require. Default: `false`. */
-  get sniRequire(): never;
-  set sniRequire(value: string);
-  /** Clears `sni-require`. */
-  clearSniRequire(): void;
   /** source-ip-blacklist. */
   get sourceIpBlacklist(): never;
   set sourceIpBlacklist(value: string);
@@ -6061,31 +6181,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set sourceIpWhitelist(value: string);
   /** Clears `source-ip-whitelist`. */
   clearSourceIpWhitelist(): void;
-  /** ssl-forward-proxy. Default: `disabled`. */
-  get sslForwardProxy(): never;
-  set sslForwardProxy(value: string);
-  /** Clears `ssl-forward-proxy`. */
-  clearSslForwardProxy(): void;
-  /** ssl-forward-proxy-bypass. Default: `disabled`. */
-  get sslForwardProxyBypass(): never;
-  set sslForwardProxyBypass(value: string);
-  /** Clears `ssl-forward-proxy-bypass`. */
-  clearSslForwardProxyBypass(): void;
-  /** ssl-sign-hash. Default: `any`. */
-  get sslSignHash(): never;
-  set sslSignHash(value: string);
-  /** Clears `ssl-sign-hash`. */
-  clearSslSignHash(): void;
-  /** strict-resume. */
-  get strictResume(): never;
-  set strictResume(value: string);
-  /** Clears `strict-resume`. */
-  clearStrictResume(): void;
-  /** unclean-shutdown. */
-  get uncleanShutdown(): never;
-  set uncleanShutdown(value: string);
-  /** Clears `unclean-shutdown`. */
-  clearUncleanShutdown(): void;
 }
 
 /**
@@ -6120,7 +6215,7 @@ export class ProfileDhcpv4 extends $kinds.KindObject {
   get maxHops(): bigint | null;
   /** mode. Default: `relay`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** transaction-timeout. Default: `45`. */
   get transactionTimeout(): bigint | null;
@@ -6150,7 +6245,7 @@ export class ProfileDhcpv6 extends $kinds.KindObject {
   get idleTimeout(): string | null;
   /** mode. Default: `relay`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** transaction-timeout. Default: `45`. */
   get transactionTimeout(): bigint | null;
@@ -6192,7 +6287,7 @@ export class ProfileDiameter extends $kinds.KindObject {
   get originRealmToServer(): string | null;
   /** parent-avp. */
   get parentAvp(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** persist-avp. */
   get persistAvp(): string | null;
@@ -6250,7 +6345,7 @@ export class ProfileDns extends $kinds.KindObject {
   get enableRapidResponse(): string | null;
   /** log-profile. */
   get logProfile(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** process-rd. Default: `yes`. */
   get processRd(): string | null;
@@ -6292,7 +6387,7 @@ export class ProfileDnsLogging extends $kinds.KindObject {
   get includeView(): string | null;
   /** log-publisher. */
   get logPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -6364,7 +6459,7 @@ export class ProfileFasthttp extends $kinds.KindObject {
   get maxRequests(): bigint | null;
   /** mss-override. Default: `0`. */
   get mssOverride(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** receive-window-size. */
   get receiveWindowSize(): bigint | null;
@@ -6428,7 +6523,7 @@ export class ProfileFastl4 extends $kinds.KindObject {
   get looseInitialization(): string | null;
   /** mss-override. Default: `0`. */
   get mssOverride(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** priority-to-client. Default: `65535`. */
   get priorityToClient(): string | null;
@@ -6506,7 +6601,7 @@ export class ProfileFix extends $kinds.KindObject {
   get fullLogonParsing(): string | null;
   /** message-log-publisher. */
   get messageLogPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** quick-parsing. Default: `false`. */
   get quickParsing(): string | null;
@@ -6544,7 +6639,7 @@ export class ProfileFtp extends $kinds.KindObject {
   get logProfile(): string | null;
   /** log-publisher. */
   get logPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `20`. */
   get port(): bigint | null;
@@ -6580,7 +6675,7 @@ export class ProfileGtp extends $kinds.KindObject {
   get description(): string | null;
   /** ingress-max. Default: `0`. */
   get ingressMax(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -6602,7 +6697,7 @@ export class ProfileHtml extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rules. */
   get rules(): $kinds.Links | null;
@@ -6646,7 +6741,7 @@ export class ProfileHttp extends $kinds.KindObject {
   get lwsWidth(): bigint | null;
   /** oneconnect-transformations. */
   get oneconnectTransformations(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-type. Default: `reverse`. */
   get proxyType(): string | null;
@@ -6712,7 +6807,7 @@ export class ProfileHttpCompression extends $kinds.KindObject {
   get methodPrefer(): string | null;
   /** min-size. */
   get minSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** selective. */
   get selective(): string | null;
@@ -6740,7 +6835,7 @@ export class ProfileHttpProxyConnect extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -6774,7 +6869,7 @@ export class ProfileHttp2 extends $kinds.KindObject {
   get insertHeader(): string | null;
   /** insert-header-name. Default: `X-HTTP2-Enabled`. */
   get insertHeaderName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** receive-window. Default: `32`. */
   get receiveWindow(): bigint | null;
@@ -6818,7 +6913,7 @@ export class ProfileIcap extends $kinds.KindObject {
   get headerFrom(): string | null;
   /** host. */
   get host(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** preview-length. Default: `0`. */
   get previewLength(): bigint | null;
@@ -6856,7 +6951,7 @@ export class ProfileIlx extends $kinds.KindObject {
   get description(): string | null;
   /** mpi-channel. */
   get mpiChannel(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** plugin. */
   get plugin(): string | null;
@@ -6888,7 +6983,7 @@ export class ProfileIpother extends $kinds.KindObject {
   get description(): string | null;
   /** idle-timeout. Default: `60`. */
   get idleTimeout(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -6914,7 +7009,7 @@ export class ProfileIpsecalg extends $kinds.KindObject {
   get logProfile(): string | null;
   /** log-publisher. */
   get logPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pending-ike-connection-limit. Default: `5`. */
   get pendingIkeConnectionLimit(): bigint | null;
@@ -6956,7 +7051,7 @@ export class ProfileMapT extends $kinds.KindObject {
   get ip4Prefix(): string | null;
   /** ip6-prefix. */
   get ip6Prefix(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port-offset. Default: `6`. */
   get portOffset(): bigint | null;
@@ -7016,7 +7111,7 @@ export class ProfileMqtt extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -7076,7 +7171,7 @@ export class ProfileNetflow extends $kinds.KindObject {
   get description(): string | null;
   /** netflow-version. Default: `version-5`. */
   get netflowVersion(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -7146,7 +7241,7 @@ export class ProfileOcspStaplingParams extends $kinds.KindObject {
   get description(): string | null;
   /** dns-resolver. */
   get dnsResolver(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-server-pool. */
   get proxyServerPool(): string | null;
@@ -7198,7 +7293,7 @@ export class ProfileOneConnect extends $kinds.KindObject {
   get maxReuse(): bigint | null;
   /** max-size. Default: `-1`. */
   get maxSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** share-pools. Default: `disabled`. */
   get sharePools(): string | null;
@@ -7238,7 +7333,7 @@ export class ProfilePcp extends $kinds.KindObject {
   get minMappingLifetime(): bigint | null;
   /** multicast-port. Default: `5350`. */
   get multicastPort(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** peer-oper-allowed. Default: `disabled`. */
   get peerOperAllowed(): string | null;
@@ -7278,7 +7373,7 @@ export class ProfilePptp extends $kinds.KindObject {
   get description(): string | null;
   /** include-destination-ip. Default: `disabled`. */
   get includeDestinationIp(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** publisher-name. */
   get publisherName(): string | null;
@@ -7298,7 +7393,7 @@ export class ProfileQoe extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** video. */
   get video(): string | null;
@@ -7330,7 +7425,7 @@ export class ProfileRadius extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pem-protocol-profile-radius. */
   get pemProtocolProfileRadius(): string | null;
@@ -7376,7 +7471,7 @@ export class ProfileRequestAdapt extends $kinds.KindObject {
   get enabled(): string | null;
   /** internal-virtual. */
   get internalVirtual(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** preview-size. Default: `1024`. */
   get previewSize(): bigint | null;
@@ -7406,7 +7501,7 @@ export class ProfileRequestLog extends $kinds.KindObject {
   get logResponseByDefault(): string | null;
   /** log-response-logging-errors. Default: `disabled`. */
   get logResponseLoggingErrors(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-close-on-error. Default: `no`. */
   get proxyCloseOnError(): string | null;
@@ -7462,7 +7557,7 @@ export class ProfileResponseAdapt extends $kinds.KindObject {
   get enabled(): string | null;
   /** internal-virtual. */
   get internalVirtual(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** preview-size. Default: `1024`. */
   get previewSize(): bigint | null;
@@ -7502,7 +7597,7 @@ export class ProfileRewrite extends $kinds.KindObject {
   get javaSigner(): string | null;
   /** location-specific. Default: `false`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rewrite-list. */
   get rewriteList(): string | null;
@@ -7552,7 +7647,7 @@ export class ProfileRtsp extends $kinds.KindObject {
   get maxQueuedData(): bigint | null;
   /** multicast-redirect. Default: `disabled`. */
   get multicastRedirect(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy. Default: `none`. */
   get proxy(): string | null;
@@ -7610,7 +7705,7 @@ export class ProfileSctp extends $kinds.KindObject {
   get maxPathRetransmitLimit(): bigint | null;
   /** out-streams. Default: `2`. */
   get outStreams(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-buffer-high. Default: `16384`. */
   get proxyBufferHigh(): bigint | null;
@@ -7658,7 +7753,7 @@ export class ProfileServerLdap extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -7670,10 +7765,16 @@ export class ProfileServerLdap extends $kinds.KindObject {
 export class ProfileServerSsl extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/server-ssl";
   static readonly ACCESS: "manage";
+  /** Certificate. */
+  get cert(): string | null;
   /** Parent profile. */
   get defaultsFrom(): string | null;
   /** Cipher group. */
   get cipherGroup(): string | null;
+  /** Key. */
+  get keyValue(): string | null;
+  /** Chain. */
+  get chain(): string | null;
   /** Ciphers. */
   get ciphers(): string | null;
   /** Options. */
@@ -7700,10 +7801,6 @@ export class ProfileServerSsl extends $kinds.KindObject {
   get cacheSize(): bigint | null;
   /** cache-timeout. */
   get cacheTimeout(): bigint | null;
-  /** cert. */
-  get cert(): string | null;
-  /** chain. */
-  get chain(): string | null;
   /** crl-file. */
   get crlFile(): string | null;
   /** description. */
@@ -7714,8 +7811,6 @@ export class ProfileServerSsl extends $kinds.KindObject {
   get genericAlert(): string | null;
   /** handshake-timeout. */
   get handshakeTimeout(): string | null;
-  /** key. */
-  get keyValue(): string | null;
   /** max-active-handshakes. Default: `0`. */
   get maxActiveHandshakes(): string | null;
   /** mod-ssl-methods. */
@@ -7724,7 +7819,7 @@ export class ProfileServerSsl extends $kinds.KindObject {
   get mode(): string | null;
   /** ocsp. */
   get ocsp(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** passphrase. */
   get passphrase(): string | null;
@@ -7774,6 +7869,11 @@ export class ProfileServerSsl extends $kinds.KindObject {
  */
 export class ProfileServerSslEdit extends $kinds.KindEdit {
   static readonly KIND: "ltm/profile/server-ssl";
+  /** Certificate. */
+  get cert(): never;
+  set cert(value: $kinds.LinkInput);
+  /** Clears `cert`. */
+  clearCert(): void;
   /** Parent profile. */
   get defaultsFrom(): never;
   set defaultsFrom(value: $kinds.LinkInput);
@@ -7784,6 +7884,16 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set cipherGroup(value: $kinds.LinkInput);
   /** Clears `cipher-group`. */
   clearCipherGroup(): void;
+  /** Key. */
+  get keyValue(): never;
+  set keyValue(value: $kinds.LinkInput);
+  /** Clears `key`. */
+  clearKey(): void;
+  /** Chain. */
+  get chain(): never;
+  set chain(value: $kinds.LinkInput);
+  /** Clears `chain`. */
+  clearChain(): void;
   /** Ciphers. */
   get ciphers(): never;
   set ciphers(value: string);
@@ -7849,16 +7959,6 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set cacheTimeout(value: bigint | number);
   /** Clears `cache-timeout`. */
   clearCacheTimeout(): void;
-  /** cert. */
-  get cert(): never;
-  set cert(value: string);
-  /** Clears `cert`. */
-  clearCert(): void;
-  /** chain. */
-  get chain(): never;
-  set chain(value: string);
-  /** Clears `chain`. */
-  clearChain(): void;
   /** crl-file. */
   get crlFile(): never;
   set crlFile(value: string);
@@ -7884,11 +7984,6 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set handshakeTimeout(value: string);
   /** Clears `handshake-timeout`. */
   clearHandshakeTimeout(): void;
-  /** key. */
-  get keyValue(): never;
-  set keyValue(value: string);
-  /** Clears `key`. */
-  clearKey(): void;
   /** max-active-handshakes. Default: `0`. */
   get maxActiveHandshakes(): never;
   set maxActiveHandshakes(value: string);
@@ -7909,7 +8004,7 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set ocsp(value: string);
   /** Clears `ocsp`. */
   clearOcsp(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -8066,7 +8161,7 @@ export class ProfileSip extends $kinds.KindObject {
   get maxSessionsPerRegistration(): bigint | null;
   /** max-size. Default: `65535`. */
   get maxSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** registration-timeout. Default: `3600`. */
   get registrationTimeout(): bigint | null;
@@ -8118,7 +8213,7 @@ export class ProfileSmtps extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8140,7 +8235,7 @@ export class ProfileSocks extends $kinds.KindObject {
   get description(): string | null;
   /** dns-resolver. */
   get dnsResolver(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol-versions. Default: `socks4 socks4a socks5`. */
   get protocolVersions(): string | null;
@@ -8164,7 +8259,7 @@ export class ProfileSplitsessionclient extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** peer-ip. */
   get peerIp(): string | null;
@@ -8190,7 +8285,7 @@ export class ProfileSplitsessionserver extends $kinds.KindObject {
   get listenIp(): string | null;
   /** listen-port. */
   get listenPort(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8282,7 +8377,7 @@ export class ProfileStatistics extends $kinds.KindObject {
   get field8(): string | null;
   /** field9. */
   get field9(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8304,7 +8399,7 @@ export class ProfileStream extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** source. */
   get source(): string | null;
@@ -8430,7 +8525,7 @@ export class ProfileTcp extends $kinds.KindObject {
   get mptcpTimeout(): bigint | null;
   /** nagle. Default: `disabled`. */
   get nagle(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pkt-loss-ignore-burst. Default: `0`. */
   get pktLossIgnoreBurst(): bigint | null;
@@ -8526,7 +8621,7 @@ export class ProfileTcpAnalytics extends $kinds.KindObject {
   get description(): string | null;
   /** external-logging-publisher. */
   get externalLoggingPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8570,7 +8665,7 @@ export class ProfileTftp extends $kinds.KindObject {
   get logProfile(): string | null;
   /** log-publisher. */
   get logPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8590,7 +8685,7 @@ export class ProfileTrafficAcceleration extends $kinds.KindObject {
   get description(): string | null;
   /** idle-timeout. Default: `300000`. */
   get idleTimeout(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** tcp-handshake-timeout. Default: `5000`. */
   get tcpHandshakeTimeout(): bigint | null;
@@ -8636,7 +8731,7 @@ export class ProfileUdp extends $kinds.KindObject {
   get linkQosToClient(): string | null;
   /** no-checksum. Default: `disabled`. */
   get noChecksum(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-mss. */
   get proxyMss(): string | null;
@@ -8692,7 +8787,7 @@ export class ProfileWebAcceleration extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** metadata-cache-max-size. Default: `25`. */
   get metadataCacheMaxSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8706,7 +8801,7 @@ export class ProfileWebSecurity extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** defaults-from. */
   get defaultsFrom(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8726,7 +8821,7 @@ export class ProfileWebsocket extends $kinds.KindObject {
   get description(): string | null;
   /** masking. Default: `selective`. */
   get masking(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8748,7 +8843,7 @@ export class ProfileXml extends $kinds.KindObject {
   get multipleQueryMatches(): string | null;
   /** namespace-mappings. */
   get namespaceMappings(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** xpath-queries. */
   get xpathQueries(): string | null;
@@ -8764,6 +8859,8 @@ export class Rule extends $kinds.KindObject {
   static readonly ACCESS: "manage";
   /** Definition. */
   get definition(): string | null;
+  /** Signature is not checked. Default: `false`. */
+  get ignoreVerification(): string | null;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
@@ -8774,8 +8871,6 @@ export class Rule extends $kinds.KindObject {
   get definitionSignature(): string | null;
   /** hidden. */
   get hidden(): boolean | null;
-  /** ignore-verification. */
-  get ignoreVerification(): string | null;
   /** nodelete. */
   get nodelete(): boolean | null;
   /** nowrite. */
@@ -8801,6 +8896,11 @@ export class RuleEdit extends $kinds.KindEdit {
   set definition(value: string);
   /** Clears `definition`. */
   clearDefinition(): void;
+  /** Signature is not checked. Default: `false`. */
+  get ignoreVerification(): never;
+  set ignoreVerification(value: string);
+  /** Clears `ignore-verification`. */
+  clearIgnoreVerification(): void;
   /** action. Default: `none`. */
   get action(): never;
   set action(value: string);
@@ -8826,11 +8926,6 @@ export class RuleEdit extends $kinds.KindEdit {
   set hidden(value: boolean);
   /** Clears `hidden`. */
   clearHidden(): void;
-  /** ignore-verification. */
-  get ignoreVerification(): never;
-  set ignoreVerification(value: string);
-  /** Clears `ignore-verification`. */
-  clearIgnoreVerification(): void;
   /** nodelete. */
   get nodelete(): never;
   set nodelete(value: boolean);
@@ -8891,7 +8986,7 @@ export class Snat extends $kinds.KindObject {
   get description(): string | null;
   /** mirror. */
   get mirror(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** snatpool. */
   get snatpool(): string | null;
@@ -8933,7 +9028,7 @@ export class SnatTranslation extends $kinds.KindObject {
   get inheritedTrafficGroup(): string | null;
   /** ip-idle-timeout. Default: `-1`. */
   get ipIdleTimeout(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** tcp-idle-timeout. Default: `-1`. */
   get tcpIdleTimeout(): string | null;
@@ -8959,7 +9054,7 @@ export class Snatpool extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** traffic-acceleration-status. Default: `none`. */
   get trafficAccelerationStatus(): string | null;
@@ -8985,7 +9080,7 @@ export class TacdbCustomdb extends $kinds.KindObject {
   get lastSyncDatetime(): string | null;
   /** load-status. Default: `successful`. */
   get loadStatus(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password. */
   get password(): string | null;
@@ -9025,7 +9120,7 @@ export class TacdbCustomdbFile extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -9049,7 +9144,7 @@ export class TacdbLicenseddb extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** last-sync-datetime. */
   get lastSyncDatetime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** poll-interval. Default: `0`. */
   get pollInterval(): string | null;
@@ -9081,7 +9176,7 @@ export class TacdbLicenseddbFile extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -9125,7 +9220,7 @@ export class TrafficClass extends $kinds.KindObject {
   get destinationMask(): string | null;
   /** destination-port. */
   get destinationPort(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol. */
   get protocol(): string | null;
@@ -9177,100 +9272,110 @@ export class UrlcatQuery extends $kinds.KindObject {
 export class Virtual extends $kinds.KindObject {
   static readonly KIND: "ltm/virtual";
   static readonly ACCESS: "manage";
+  /** Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
+  get addressStatus(): string | null;
   /** Description. Operator-supplied description. */
   get description(): string | null;
+  /** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. */
+  get autoLasthop(): string | null;
   /** Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix. */
   get destination(): string | null;
+  /** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
+  get cmpEnabled(): string | null;
   /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
   get ipProtocol(): string | null;
-  /** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`. */
+  /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
+  get connectionLimit(): bigint | null;
+  /** Source address. Source address or network allowed to match this virtual. */
   get source(): string | null;
   /** State. Allows this listener to accept new connections. Default: `true`. */
   get enabled(): boolean | null;
+  /** Eviction protected. Default: `disabled`. */
+  get evictionProtected(): string | null;
   /** Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere. */
   get defaultPool(): string | null;
+  /** Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable. */
+  get fallbackPersistence(): string | null;
+  /** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. */
+  get flowEvictionPolicy(): string | null;
   /** iRules. */
   get rules(): $kinds.Links | null;
+  /** Enforced firewall policy. Firewall policy actively applied to traffic. */
+  get fwEnforcedPolicy(): string | null;
   /** VLANs and tunnels. */
   get vlans(): $kinds.Links | null;
+  /** Staged firewall policy. Firewall policy evaluated in staged mode. */
+  get fwStagedPolicy(): string | null;
   /** VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: `false`. */
   get vlansEnabled(): boolean | null;
+  /** GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`. */
+  get gtmScore(): bigint | null;
   /** Traffic matching criteria. */
   get trafficMatchingCriteria(): string | null;
   /** ACME HTTP-01 challenge. Default: `disabled`. */
   get acmev2Challenge(): string | null;
-  /** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
-  get addressStatus(): string | null;
+  /** Last hop pool. Pool of last-hop routers used for reply traffic. */
+  get lastHopPool(): string | null;
+  /** Mask. Address mask for matching a network virtual destination. */
+  get mask(): string | null;
+  /** Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`. */
+  get mirror(): string | null;
+  /** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
+  get nat64(): string | null;
+  /** Per flow request access policy. Per-flow request access policy reference. */
+  get perFlowRequestAccessPolicy(): string | null;
+  /** Rate class. Name of the configured traffic rate class. */
+  get rateClass(): string | null;
+  /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
+  get rateLimit(): string | null;
+  /** Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
+  get rateLimitDstMask(): bigint | null;
+  /** Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
+  get rateLimitMode(): string | null;
+  /** Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
+  get rateLimitSrcMask(): bigint | null;
+  /** Server SSL uses SNI. Default: `disabled`. */
+  get serversslUseSni(): string | null;
+  /** Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: `none`. */
+  get serviceDownImmediateAction(): string | null;
+  /** Service policy. Attached service policy name. */
+  get servicePolicy(): string | null;
+  /** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
+  get sourcePort(): string | null;
+  /** Translate address. Controls destination address translation to a pool member. */
+  get translateAddress(): string | null;
+  /** Translate port. Controls destination port translation to a pool member. */
+  get translatePort(): string | null;
+  /** Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation. */
+  get transparentNexthop(): string | null;
+  /** DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a replacement of the object changes it. */
+  get dhcpRelay(): boolean | null;
+  /** Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `false`. Only a replacement of the object changes it. */
+  get internal(): boolean | null;
+  /** IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: `false`. Only a replacement of the object changes it. */
+  get ipForward(): boolean | null;
+  /** Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a replacement of the object changes it. */
+  get l2Forward(): boolean | null;
+  /** Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the object changes it. */
+  get reject(): boolean | null;
   /** app-service. Application service that owns the object. */
   get appService(): string | null;
-  /** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-  get autoLasthop(): string | null;
   /** bwc-policy. Bandwidth controller policy for inbound traffic. */
   get bwcPolicy(): string | null;
-  /** cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
-  get cmpEnabled(): string | null;
-  /** connection-limit. Maximum concurrent connections handled by this listener. */
-  get connectionLimit(): bigint | null;
-  /** dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`. */
-  get dhcpRelay(): boolean | null;
   /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`. */
   get disabled(): boolean | null;
-  /** fallback-persistence. Persistence profile used when the default persistence profile is unavailable. */
-  get fallbackPersistence(): string | null;
   /** null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it. */
   get null(): string | null;
-  /** flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit. */
-  get flowEvictionPolicy(): string | null;
-  /** fw-enforced-policy. Firewall policy actively applied to traffic. */
-  get fwEnforcedPolicy(): string | null;
-  /** fw-staged-policy. Firewall policy evaluated in staged mode. */
-  get fwStagedPolicy(): string | null;
-  /** gtm-score. Score available to BIG-IP DNS load-balancing decisions. */
-  get gtmScore(): bigint | null;
-  /** internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `pool-based`. */
-  get internal(): boolean | null;
-  /** ip-forward. Forwards packets to the original destination without selecting a pool member. Default: `pool-based`. */
-  get ipForward(): boolean | null;
   /** ip-intelligence-policy. Attached IP Intelligence policy. */
   get ipIntelligencePolicy(): string | null;
-  /** l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`. */
-  get l2Forward(): boolean | null;
-  /** last-hop-pool. Pool of last-hop routers used for reply traffic. */
-  get lastHopPool(): string | null;
-  /** mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
-  get mask(): string | null;
-  /** mirror. Controls connection state mirroring to the standby member. */
-  get mirror(): string | null;
   /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
   get mobileAppTunnel(): string | null;
-  /** nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-  get nat64(): string | null;
-  /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
+  /** tm-partition. Administrative partition indicated by this property. */
   get tmPartition(): string | null;
-  /** per-flow-request-access-policy. Per-flow request access policy reference. */
-  get perFlowRequestAccessPolicy(): string | null;
-  /** rate-class. Name of the configured traffic rate class. */
-  get rateClass(): string | null;
-  /** rate-limit. Maximum accepted connection rate per second. Default: `0`. */
-  get rateLimit(): string | null;
-  /** rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
-  get rateLimitDstMask(): bigint | null;
-  /** rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
-  get rateLimitMode(): string | null;
-  /** rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
-  get rateLimitSrcMask(): bigint | null;
-  /** reject. Rejects traffic addressed to this virtual. Default: `pool-based`. */
-  get reject(): boolean | null;
-  /** service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: `none`. */
-  get serviceDownImmediateAction(): string | null;
-  /** service-policy. Attached service policy name. */
-  get servicePolicy(): string | null;
   /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */
   get snat(): string | null;
   /** snatpool. Legacy SNAT pool name. See the source address translation group. */
   get snatpool(): string | null;
-  /** source-port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-  get sourcePort(): string | null;
   /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
   get stateless(): boolean | null;
   /** syn-cookie-status. TMM-reported SYN cookie status. Default: `not-activated`. */
@@ -9279,12 +9384,6 @@ export class Virtual extends $kinds.KindObject {
   get throughputCapacity(): bigint | null;
   /** traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this value. Default: `none`. */
   get trafficAccelerationStatus(): string | null;
-  /** translate-address. Controls destination address translation to a pool member. Default: `enabled`. */
-  get translateAddress(): string | null;
-  /** translate-port. Controls destination port translation to a pool member. Default: `enabled`. */
-  get translatePort(): string | null;
-  /** transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation. */
-  get transparentNexthop(): string | null;
   /** urldb-feed-policy. Legacy attached URL database feed policy. */
   get urldbFeedPolicy(): string | null;
   /** vlans-disabled. Interprets the selected VLAN list as a deny list for this virtual. */
@@ -9319,22 +9418,42 @@ export class Virtual extends $kinds.KindObject {
  */
 export class VirtualEdit extends $kinds.KindEdit {
   static readonly KIND: "ltm/virtual";
+  /** Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
+  get addressStatus(): never;
+  set addressStatus(value: string);
+  /** Clears `address-status`. */
+  clearAddressStatus(): void;
   /** Description. Operator-supplied description. */
   get description(): never;
   set description(value: string);
   /** Clears `description`. */
   clearDescription(): void;
+  /** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. */
+  get autoLasthop(): never;
+  set autoLasthop(value: string);
+  /** Clears `auto-lasthop`. */
+  clearAutoLasthop(): void;
   /** Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix. */
   get destination(): never;
   set destination(value: string);
   /** Clears `destination`. */
   clearDestination(): void;
+  /** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
+  get cmpEnabled(): never;
+  set cmpEnabled(value: string);
+  /** Clears `cmp-enabled`. */
+  clearCmpEnabled(): void;
   /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
   get ipProtocol(): never;
   set ipProtocol(value: string);
   /** Clears `ip-protocol`. */
   clearIpProtocol(): void;
-  /** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`. */
+  /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
+  get connectionLimit(): never;
+  set connectionLimit(value: bigint | number);
+  /** Clears `connection-limit`. */
+  clearConnectionLimit(): void;
+  /** Source address. Source address or network allowed to match this virtual. */
   get source(): never;
   set source(value: string);
   /** Clears `source`. */
@@ -9344,26 +9463,56 @@ export class VirtualEdit extends $kinds.KindEdit {
   set enabled(value: boolean);
   /** Clears `enabled`. */
   clearEnabled(): void;
+  /** Eviction protected. Default: `disabled`. */
+  get evictionProtected(): never;
+  set evictionProtected(value: string);
+  /** Clears `eviction-protected`. */
+  clearEvictionProtected(): void;
   /** Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere. */
   get defaultPool(): never;
   set defaultPool(value: $kinds.LinkInput);
   /** Clears `default-pool`. */
   clearDefaultPool(): void;
+  /** Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable. */
+  get fallbackPersistence(): never;
+  set fallbackPersistence(value: $kinds.LinkInput);
+  /** Clears `fallback-persistence`. */
+  clearFallbackPersistence(): void;
+  /** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. */
+  get flowEvictionPolicy(): never;
+  set flowEvictionPolicy(value: $kinds.LinkInput);
+  /** Clears `flow-eviction-policy`. */
+  clearFlowEvictionPolicy(): void;
   /** iRules. */
   get rules(): never;
   set rules(value: readonly $kinds.LinkInput[]);
   /** Clears `rules`. */
   clearRules(): void;
+  /** Enforced firewall policy. Firewall policy actively applied to traffic. */
+  get fwEnforcedPolicy(): never;
+  set fwEnforcedPolicy(value: $kinds.LinkInput);
+  /** Clears `fw-enforced-policy`. */
+  clearFwEnforcedPolicy(): void;
   /** VLANs and tunnels. */
   get vlans(): never;
   set vlans(value: readonly $kinds.LinkInput[]);
   /** Clears `vlans`. */
   clearVlans(): void;
+  /** Staged firewall policy. Firewall policy evaluated in staged mode. */
+  get fwStagedPolicy(): never;
+  set fwStagedPolicy(value: $kinds.LinkInput);
+  /** Clears `fw-staged-policy`. */
+  clearFwStagedPolicy(): void;
   /** VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: `false`. */
   get vlansEnabled(): never;
   set vlansEnabled(value: boolean);
   /** Clears `vlans-enabled`. */
   clearVlansEnabled(): void;
+  /** GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`. */
+  get gtmScore(): never;
+  set gtmScore(value: bigint | number);
+  /** Clears `gtm-score`. */
+  clearGtmScore(): void;
   /** Traffic matching criteria. */
   get trafficMatchingCriteria(): never;
   set trafficMatchingCriteria(value: $kinds.LinkInput);
@@ -9374,166 +9523,146 @@ export class VirtualEdit extends $kinds.KindEdit {
   set acmev2Challenge(value: string);
   /** Clears `acmev2-challenge`. */
   clearAcmev2Challenge(): void;
-  /** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
-  get addressStatus(): never;
-  set addressStatus(value: string);
-  /** Clears `address-status`. */
-  clearAddressStatus(): void;
+  /** Last hop pool. Pool of last-hop routers used for reply traffic. */
+  get lastHopPool(): never;
+  set lastHopPool(value: $kinds.LinkInput);
+  /** Clears `last-hop-pool`. */
+  clearLastHopPool(): void;
+  /** Mask. Address mask for matching a network virtual destination. */
+  get mask(): never;
+  set mask(value: string);
+  /** Clears `mask`. */
+  clearMask(): void;
+  /** Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`. */
+  get mirror(): never;
+  set mirror(value: string);
+  /** Clears `mirror`. */
+  clearMirror(): void;
+  /** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
+  get nat64(): never;
+  set nat64(value: string);
+  /** Clears `nat64`. */
+  clearNat64(): void;
+  /** Per flow request access policy. Per-flow request access policy reference. */
+  get perFlowRequestAccessPolicy(): never;
+  set perFlowRequestAccessPolicy(value: $kinds.LinkInput);
+  /** Clears `per-flow-request-access-policy`. */
+  clearPerFlowRequestAccessPolicy(): void;
+  /** Rate class. Name of the configured traffic rate class. */
+  get rateClass(): never;
+  set rateClass(value: $kinds.LinkInput);
+  /** Clears `rate-class`. */
+  clearRateClass(): void;
+  /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
+  get rateLimit(): never;
+  set rateLimit(value: string);
+  /** Clears `rate-limit`. */
+  clearRateLimit(): void;
+  /** Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
+  get rateLimitDstMask(): never;
+  set rateLimitDstMask(value: bigint | number);
+  /** Clears `rate-limit-dst-mask`. */
+  clearRateLimitDstMask(): void;
+  /** Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
+  get rateLimitMode(): never;
+  set rateLimitMode(value: string);
+  /** Clears `rate-limit-mode`. */
+  clearRateLimitMode(): void;
+  /** Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
+  get rateLimitSrcMask(): never;
+  set rateLimitSrcMask(value: bigint | number);
+  /** Clears `rate-limit-src-mask`. */
+  clearRateLimitSrcMask(): void;
+  /** Server SSL uses SNI. Default: `disabled`. */
+  get serversslUseSni(): never;
+  set serversslUseSni(value: string);
+  /** Clears `serverssl-use-sni`. */
+  clearServersslUseSni(): void;
+  /** Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: `none`. */
+  get serviceDownImmediateAction(): never;
+  set serviceDownImmediateAction(value: string);
+  /** Clears `service-down-immediate-action`. */
+  clearServiceDownImmediateAction(): void;
+  /** Service policy. Attached service policy name. */
+  get servicePolicy(): never;
+  set servicePolicy(value: $kinds.LinkInput);
+  /** Clears `service-policy`. */
+  clearServicePolicy(): void;
+  /** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
+  get sourcePort(): never;
+  set sourcePort(value: string);
+  /** Clears `source-port`. */
+  clearSourcePort(): void;
+  /** Translate address. Controls destination address translation to a pool member. */
+  get translateAddress(): never;
+  set translateAddress(value: string);
+  /** Clears `translate-address`. */
+  clearTranslateAddress(): void;
+  /** Translate port. Controls destination port translation to a pool member. */
+  get translatePort(): never;
+  set translatePort(value: string);
+  /** Clears `translate-port`. */
+  clearTranslatePort(): void;
+  /** Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation. */
+  get transparentNexthop(): never;
+  set transparentNexthop(value: $kinds.LinkInput);
+  /** Clears `transparent-nexthop`. */
+  clearTransparentNexthop(): void;
+  /** DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a replacement of the object changes it. */
+  get dhcpRelay(): never;
+  set dhcpRelay(value: boolean);
+  /** Clears `dhcp-relay`. */
+  clearDhcpRelay(): void;
+  /** Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `false`. Only a replacement of the object changes it. */
+  get internal(): never;
+  set internal(value: boolean);
+  /** Clears `internal`. */
+  clearInternal(): void;
+  /** IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: `false`. Only a replacement of the object changes it. */
+  get ipForward(): never;
+  set ipForward(value: boolean);
+  /** Clears `ip-forward`. */
+  clearIpForward(): void;
+  /** Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a replacement of the object changes it. */
+  get l2Forward(): never;
+  set l2Forward(value: boolean);
+  /** Clears `l2-forward`. */
+  clearL2Forward(): void;
+  /** Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the object changes it. */
+  get reject(): never;
+  set reject(value: boolean);
+  /** Clears `reject`. */
+  clearReject(): void;
   /** app-service. Application service that owns the object. */
   get appService(): never;
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-  get autoLasthop(): never;
-  set autoLasthop(value: string);
-  /** Clears `auto-lasthop`. */
-  clearAutoLasthop(): void;
   /** bwc-policy. Bandwidth controller policy for inbound traffic. */
   get bwcPolicy(): never;
   set bwcPolicy(value: string);
   /** Clears `bwc-policy`. */
   clearBwcPolicy(): void;
-  /** cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
-  get cmpEnabled(): never;
-  set cmpEnabled(value: string);
-  /** Clears `cmp-enabled`. */
-  clearCmpEnabled(): void;
-  /** connection-limit. Maximum concurrent connections handled by this listener. */
-  get connectionLimit(): never;
-  set connectionLimit(value: bigint | number);
-  /** Clears `connection-limit`. */
-  clearConnectionLimit(): void;
-  /** dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`. */
-  get dhcpRelay(): never;
-  set dhcpRelay(value: boolean);
-  /** Clears `dhcp-relay`. */
-  clearDhcpRelay(): void;
   /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`. */
   get disabled(): never;
   set disabled(value: boolean);
   /** Clears `disabled`. */
   clearDisabled(): void;
-  /** fallback-persistence. Persistence profile used when the default persistence profile is unavailable. */
-  get fallbackPersistence(): never;
-  set fallbackPersistence(value: string);
-  /** Clears `fallback-persistence`. */
-  clearFallbackPersistence(): void;
-  /** flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit. */
-  get flowEvictionPolicy(): never;
-  set flowEvictionPolicy(value: string);
-  /** Clears `flow-eviction-policy`. */
-  clearFlowEvictionPolicy(): void;
-  /** fw-enforced-policy. Firewall policy actively applied to traffic. */
-  get fwEnforcedPolicy(): never;
-  set fwEnforcedPolicy(value: string);
-  /** Clears `fw-enforced-policy`. */
-  clearFwEnforcedPolicy(): void;
-  /** fw-staged-policy. Firewall policy evaluated in staged mode. */
-  get fwStagedPolicy(): never;
-  set fwStagedPolicy(value: string);
-  /** Clears `fw-staged-policy`. */
-  clearFwStagedPolicy(): void;
-  /** gtm-score. Score available to BIG-IP DNS load-balancing decisions. */
-  get gtmScore(): never;
-  set gtmScore(value: bigint | number);
-  /** Clears `gtm-score`. */
-  clearGtmScore(): void;
-  /** internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `pool-based`. */
-  get internal(): never;
-  set internal(value: boolean);
-  /** Clears `internal`. */
-  clearInternal(): void;
-  /** ip-forward. Forwards packets to the original destination without selecting a pool member. Default: `pool-based`. */
-  get ipForward(): never;
-  set ipForward(value: boolean);
-  /** Clears `ip-forward`. */
-  clearIpForward(): void;
   /** ip-intelligence-policy. Attached IP Intelligence policy. */
   get ipIntelligencePolicy(): never;
   set ipIntelligencePolicy(value: string);
   /** Clears `ip-intelligence-policy`. */
   clearIpIntelligencePolicy(): void;
-  /** l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`. */
-  get l2Forward(): never;
-  set l2Forward(value: boolean);
-  /** Clears `l2-forward`. */
-  clearL2Forward(): void;
-  /** last-hop-pool. Pool of last-hop routers used for reply traffic. */
-  get lastHopPool(): never;
-  set lastHopPool(value: string);
-  /** Clears `last-hop-pool`. */
-  clearLastHopPool(): void;
-  /** mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
-  get mask(): never;
-  set mask(value: string);
-  /** Clears `mask`. */
-  clearMask(): void;
-  /** mirror. Controls connection state mirroring to the standby member. */
-  get mirror(): never;
-  set mirror(value: string);
-  /** Clears `mirror`. */
-  clearMirror(): void;
   /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
   get mobileAppTunnel(): never;
   set mobileAppTunnel(value: string);
   /** Clears `mobile-app-tunnel`. */
   clearMobileAppTunnel(): void;
-  /** nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-  get nat64(): never;
-  set nat64(value: string);
-  /** Clears `nat64`. */
-  clearNat64(): void;
-  /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
+  /** tm-partition. Administrative partition indicated by this property. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
   clearTmPartition(): void;
-  /** per-flow-request-access-policy. Per-flow request access policy reference. */
-  get perFlowRequestAccessPolicy(): never;
-  set perFlowRequestAccessPolicy(value: string);
-  /** Clears `per-flow-request-access-policy`. */
-  clearPerFlowRequestAccessPolicy(): void;
-  /** rate-class. Name of the configured traffic rate class. */
-  get rateClass(): never;
-  set rateClass(value: string);
-  /** Clears `rate-class`. */
-  clearRateClass(): void;
-  /** rate-limit. Maximum accepted connection rate per second. Default: `0`. */
-  get rateLimit(): never;
-  set rateLimit(value: string);
-  /** Clears `rate-limit`. */
-  clearRateLimit(): void;
-  /** rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
-  get rateLimitDstMask(): never;
-  set rateLimitDstMask(value: bigint | number);
-  /** Clears `rate-limit-dst-mask`. */
-  clearRateLimitDstMask(): void;
-  /** rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
-  get rateLimitMode(): never;
-  set rateLimitMode(value: string);
-  /** Clears `rate-limit-mode`. */
-  clearRateLimitMode(): void;
-  /** rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
-  get rateLimitSrcMask(): never;
-  set rateLimitSrcMask(value: bigint | number);
-  /** Clears `rate-limit-src-mask`. */
-  clearRateLimitSrcMask(): void;
-  /** reject. Rejects traffic addressed to this virtual. Default: `pool-based`. */
-  get reject(): never;
-  set reject(value: boolean);
-  /** Clears `reject`. */
-  clearReject(): void;
-  /** service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: `none`. */
-  get serviceDownImmediateAction(): never;
-  set serviceDownImmediateAction(value: string);
-  /** Clears `service-down-immediate-action`. */
-  clearServiceDownImmediateAction(): void;
-  /** service-policy. Attached service policy name. */
-  get servicePolicy(): never;
-  set servicePolicy(value: string);
-  /** Clears `service-policy`. */
-  clearServicePolicy(): void;
   /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */
   get snat(): never;
   set snat(value: string);
@@ -9544,11 +9673,6 @@ export class VirtualEdit extends $kinds.KindEdit {
   set snatpool(value: string);
   /** Clears `snatpool`. */
   clearSnatpool(): void;
-  /** source-port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-  get sourcePort(): never;
-  set sourcePort(value: string);
-  /** Clears `source-port`. */
-  clearSourcePort(): void;
   /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
   get stateless(): never;
   set stateless(value: boolean);
@@ -9569,21 +9693,6 @@ export class VirtualEdit extends $kinds.KindEdit {
   set trafficAccelerationStatus(value: string);
   /** Clears `traffic-acceleration-status`. */
   clearTrafficAccelerationStatus(): void;
-  /** translate-address. Controls destination address translation to a pool member. Default: `enabled`. */
-  get translateAddress(): never;
-  set translateAddress(value: string);
-  /** Clears `translate-address`. */
-  clearTranslateAddress(): void;
-  /** translate-port. Controls destination port translation to a pool member. Default: `enabled`. */
-  get translatePort(): never;
-  set translatePort(value: string);
-  /** Clears `translate-port`. */
-  clearTranslatePort(): void;
-  /** transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation. */
-  get transparentNexthop(): never;
-  set transparentNexthop(value: string);
-  /** Clears `transparent-nexthop`. */
-  clearTransparentNexthop(): void;
   /** urldb-feed-policy. Legacy attached URL database feed policy. */
   get urldbFeedPolicy(): never;
   set urldbFeedPolicy(value: string);
@@ -9674,9 +9783,9 @@ export class VirtualAddress extends $kinds.KindObject {
   get icmpEcho(): string | null;
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
-  /** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+  /** mask. */
   get mask(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** route-advertisement. Default: `disabled`. */
   get routeAdvertisement(): string | null;

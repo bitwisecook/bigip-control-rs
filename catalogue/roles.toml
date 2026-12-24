@@ -59,6 +59,73 @@ id = "admin#*"
 [record.facts]
 operations = "*"
 
+# Resource Administrator. Its changes are only those with a lab result
+# (LAB-09, LAB-31 and LAB-70), so a change of another kind stays refused.
+
+[[record]]
+part = "roles"
+record = "role"
+id = "resource-admin"
+
+[record.facts]
+native = "resource-admin"
+scope = "all"
+shells = "tmsh,none"
+"device-shell" = "no"
+drivers = "rest,tmsh"
+save = "partition"
+merge = "no"
+utilities = ""
+display = "Resource Administrator"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#sys/network-object"
+
+[record.facts]
+operations = "set-field"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#sys/management-network"
+
+[record.facts]
+operations = "set-field"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#cm/device-group/step"
+
+[record.facts]
+operations = "set-field"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#sys/failover/step"
+
+[record.facts]
+operations = "set-field"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#cm/device-trust"
+
+[record.facts]
+operations = "set-field"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#sys/provision"
+
+[record.facts]
+operations = "set-field"
+
 # Manager.
 
 [[record]]
@@ -137,6 +204,16 @@ operations = "*"
 part = "roles"
 record = "grant"
 id = "manager#ltm/virtual-address"
+
+[record.facts]
+operations = "*"
+
+# `reset-stats` of a virtual server, a pool and an iRule (LAB-90).
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "manager#sys/counters/step"
 
 [record.facts]
 operations = "*"

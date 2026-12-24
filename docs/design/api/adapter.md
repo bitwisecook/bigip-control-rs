@@ -143,7 +143,7 @@ In this example, a complete read of `/Payments/checkout` finds member `/Payments
 
 This is one difference in a preview. The record that contains it pins the semantics version and the evidence.
 
-A codec can make a write of the whole pool necessary. Then the requested path stays one ratio, but the conflict footprint becomes the whole pool. The [merge rules](../naming.md#shared-writes) apply.
+A codec can make a write of a whole list necessary, such as the pools of a wide IP. Then the requested path stays one ratio, but the conflict footprint becomes the whole list. The [merge rules](../naming.md#shared-writes) apply.
 
 A source can prove the value but not have an adequate revision. That source can produce this difference, but the write does not qualify. A second read can find that an operator changed the value. Before you grant an effect, evaluate the field class and the baseline again.
 

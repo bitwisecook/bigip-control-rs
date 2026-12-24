@@ -83,7 +83,7 @@ fn archive_rest_and_tmsh_give_the_same_view() {
 }
 
 #[test]
-fn the_preview_is_pure_and_shows_the_whole_pool_footprint() {
+fn the_preview_is_pure_and_shows_only_the_member_that_changes() {
     let device = device();
     let appliance = appliance(&device);
     let view = appliance.load(&Call::new(), &[pool(POOL)]).unwrap();
@@ -97,8 +97,8 @@ fn the_preview_is_pure_and_shows_the_whole_pool_footprint() {
     assert_eq!(unit.footprint, pool(POOL).to_string());
     assert_eq!(
         unit.writes.len(),
-        2,
-        "the codec widens the write to every member"
+        1,
+        "a write of the member list resets the other members"
     );
     assert_eq!(unit.guarantee, "atomic-fenced");
     assert!(unit.route.starts_with("route:"));
@@ -251,6 +251,13 @@ fn a_change_after_admission_of_a_managed_field_ends_the_run_with_nothing_sent() 
         Class::Stale
     );
     assert_eq!(device.ratio(POOL, WEB1), Some(3));
+    // A document that is wrong does not get better with a new preview.
+    let mut invalid = record;
+    invalid.proof = Some("not-sent".into());
+    invalid.cause = Some(("bigip.preview.path".into(), "no such variable".into()));
+    invalid.cause_class = Some("invalid".into());
+    let problem = bigip_execution::problem_of(&invalid).unwrap();
+    assert_eq!(problem.class, Class::Invalid);
 }
 
 #[test]
@@ -695,6 +702,35 @@ fn concurrent_admissions_do_not_replace_a_run_with_another_preview() {
 }
 
 #[test]
+#[cfg_attr(
+    fixture_deferred_switch,
+    ignore = "needs an overlay without the deferred group switch"
+)]
+fn a_deferred_switch_without_its_capability_is_refused() {
+    use bigip_execution::Store;
+
+    let device = device();
+    let appliance = appliance(&device);
+    let call = Call::new();
+    let store = MemoryStore::default();
+    let edits = [ratio(5)];
+    let view = appliance.load(&call, &[pool(POOL)]).unwrap();
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &edits), &edits)
+        .unwrap();
+    let error = Executor::new(&store, &appliance)
+        .for_estate(Some("unqualified"))
+        .admit_deferred_group_switch(&call, "unqualified/writer", &preview, &edits)
+        .unwrap_err();
+    assert_eq!(error.code, "bigip.qualify.capability");
+    assert_eq!(store.all().unwrap().len(), 0);
+}
+
+#[test]
+#[cfg_attr(
+    not(fixture_deferred_switch),
+    ignore = "needs the deferred group switch"
+)]
 fn a_deferred_fenced_switch_writes_nothing_until_its_estate_decides() {
     use bigip_execution::estate::{EstateRecord, EstateState, ReleasePolicy};
     use bigip_execution::{FileStore, Store};
@@ -710,17 +746,6 @@ fn a_deferred_fenced_switch_writes_nothing_until_its_estate_decides() {
     let preview = appliance
         .qualify(&call, &appliance.preview(&view, &edits), &edits)
         .unwrap();
-    if std::env::var_os("BIGIP_DEFERRED_SWITCH_FIXTURE_CAPABILITY").is_none() {
-        let executor = Executor::new(&store, &appliance).for_estate(Some("unqualified"));
-        let error = executor
-            .admit_deferred_group_switch(&call, "unqualified/writer", &preview, &edits)
-            .unwrap_err();
-        assert_eq!(error.code, "bigip.qualify.capability");
-        assert_eq!(store.all().unwrap().len(), 0);
-        std::fs::remove_dir_all(directory).unwrap();
-        return;
-    }
-
     for release in ["abort", "commit"] {
         let request = format!("{release}/writer");
         let mut record = EstateRecord::new(

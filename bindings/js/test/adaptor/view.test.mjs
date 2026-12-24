@@ -11,19 +11,20 @@ import { POOL, WEB1 } from "./lab.mjs";
 test("a view joins the differences of each field and gives them to its object", () => {
   const text = value => ({ name: "description", state: "known", value: { type: "text", value } });
   const ratio = value => ({ name: "ratio", state: "known", value: { type: "integer", value } });
-  const member = { kind: "ltm/pool/members", name: WEB1, source: "tmsh", presence: "present", revision: null,
+  const member = { kind: "ltm/pool/members", name: WEB1, parent: { kind: "ltm/pool", name: POOL } };
+  const part = { key: member, source: "tmsh", presence: "present", revision: null,
     fields: [ratio(2n)], sources: [], parts: [] };
   const raw = {
     authority: "east-a",
-    observations: [{ kind: "ltm/pool", name: POOL, source: "tmsh", presence: "present", revision: null,
+    observations: [{ key: { kind: "ltm/pool", name: POOL }, source: "tmsh", presence: "present", revision: null,
       fields: [text("a"), { name: "monitor", state: "unset" }], sources: [["monitor", "rest"]],
-      parts: [[WEB1, member]] }],
+      parts: [[WEB1, part]] }],
     differences: [
-      { kind: "ltm/pool", name: POOL, field: "description", keptSource: "tmsh", kept: text("a"), source: "rest",
+      { key: { kind: "ltm/pool", name: POOL }, field: "description", keptSource: "tmsh", kept: text("a"), source: "rest",
         other: text("b") },
-      { kind: "ltm/pool", name: POOL, field: "description", keptSource: "tmsh", kept: text("a"), source: "archive",
+      { key: { kind: "ltm/pool", name: POOL }, field: "description", keptSource: "tmsh", kept: text("a"), source: "archive",
         other: text("c") },
-      { kind: "ltm/pool/members", name: WEB1, field: "ratio", keptSource: "tmsh", kept: ratio(2n), source: "rest",
+      { key: member, field: "ratio", keptSource: "tmsh", kept: ratio(2n), source: "rest",
         other: ratio(3n) },
     ],
   };

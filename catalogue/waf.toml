@@ -86,6 +86,196 @@ rest = "isModified"
 device = true
 display = "Changes not applied"
 
+# The next fields are in settings resources of the policy. The REST name has
+# the last word of the route before the `/`. The names come from the pages of
+# the GUI, and most of them are also in the public schema of the declarative
+# policy. LAB-91 and LAB-95 show the names and the types that 21.1.0.4 gives. No
+# default is here, because the template of a policy sets it.
+
+[[kind.field]]
+name = "enforcement-readiness-period"
+form = "integer"
+rest = "general/enforcementReadinessPeriod"
+display = "Enforcement readiness period, in days"
+
+[[kind.field]]
+name = "mask-credit-card-numbers-in-request"
+form = "flag"
+rest = "general/maskCreditCardNumbersInRequest"
+display = "Mask credit card numbers in the request log"
+
+[[kind.field]]
+name = "path-parameter-handling"
+form = "text"
+rest = "general/pathParameterHandling"
+keywords = ["as-parameters", "as-url", "ignore"]
+display = "Handling of path parameters"
+
+[[kind.field]]
+name = "trigger-asm-irule-event"
+form = "text"
+rest = "general/triggerAsmIruleEvent"
+display = "Trigger WAF iRule events"
+
+[[kind.field]]
+name = "trust-xff"
+form = "flag"
+rest = "general/trustXff"
+display = "Trust the XFF header"
+
+[[kind.field]]
+name = "enable-event-correlation"
+form = "flag"
+rest = "general/enableEventCorrelation"
+display = "Event correlation"
+
+[[kind.field]]
+name = "enable-behavioral-enforcement"
+form = "flag"
+rest = "behavioral-enforcement/enableBehavioralEnforcement"
+display = "Behavioural enforcement"
+
+# The device gives the two lengths as text, such as "8192", or as `any`.
+[[kind.field]]
+name = "maximum-cookie-header-length"
+form = "text"
+rest = "cookie-settings/maximumCookieHeaderLength"
+display = "Maximum cookie header length"
+
+[[kind.field]]
+name = "maximum-http-header-length"
+form = "text"
+rest = "header-settings/maximumHttpHeaderLength"
+display = "Maximum HTTP header length"
+
+[[kind.field]]
+name = "database-protection-enabled"
+form = "flag"
+rest = "database-protection/databaseProtectionEnabled"
+display = "Database protection"
+
+[[kind.field]]
+name = "database-protection-user-source"
+form = "text"
+rest = "database-protection/userSource"
+keywords = ["apm", "login-pages"]
+display = "Source of the user for database protection"
+
+[[kind.field]]
+name = "inspect-http-uploads"
+form = "flag"
+rest = "antivirus/inspectHttpUploads"
+display = "Inspect file uploads for viruses"
+
+[[kind.field]]
+name = "fully-automatic-learning"
+form = "flag"
+rest = "policy-builder/fullyAutomatic"
+display = "Fully automatic policy building"
+
+[[kind.field]]
+name = "learning-mode"
+form = "text"
+rest = "policy-builder/learningMode"
+display = "Learning mode"
+
+[[kind.field]]
+name = "minimum-accuracy-for-auto-added-signatures"
+form = "text"
+rest = "signature-settings/minimumAccuracyForAutoAddedSignatures"
+display = "Minimum accuracy of signatures that are added automatically"
+
+[[kind.field]]
+name = "signature-staging"
+form = "flag"
+rest = "signature-settings/signatureStaging"
+display = "Signature staging"
+
+# While data guard is off, 21.1.0.4 gives only `enabled`, `enforcementMode` and
+# `enforcementUrls`. It answers 200 to a change of another field and drops it
+# (LAB-95). So one request switches data guard on and changes the other fields.
+[[kind.field]]
+name = "data-guard-enabled"
+form = "flag"
+rest = "data-guard/enabled"
+display = "Data guard"
+
+[[kind.field]]
+name = "data-guard-credit-card-numbers"
+form = "flag"
+rest = "data-guard/creditCardNumbers"
+display = "Data guard: credit card numbers"
+
+[[kind.field]]
+name = "data-guard-us-social-security-numbers"
+form = "flag"
+rest = "data-guard/usSocialSecurityNumbers"
+display = "Data guard: US social security numbers"
+
+[[kind.field]]
+name = "data-guard-custom-patterns"
+form = "flag"
+rest = "data-guard/customPatterns"
+display = "Data guard: custom patterns"
+
+[[kind.field]]
+name = "data-guard-exception-patterns"
+form = "flag"
+rest = "data-guard/exceptionPatterns"
+display = "Data guard: exception patterns"
+
+[[kind.field]]
+name = "data-guard-file-content-detection"
+form = "flag"
+rest = "data-guard/fileContentDetection"
+display = "Data guard: file content detection"
+
+[[kind.field]]
+name = "data-guard-mask-data"
+form = "flag"
+rest = "data-guard/maskData"
+display = "Data guard: mask the data"
+
+[[kind.field]]
+name = "data-guard-enforcement-mode"
+form = "text"
+rest = "data-guard/enforcementMode"
+keywords = ["ignore-urls-in-list", "enforce-urls-in-list"]
+display = "Data guard: URLs that it applies to"
+
+[[kind.field]]
+name = "data-guard-last-ccn-digits-to-expose"
+form = "integer"
+rest = "data-guard/lastCcnDigitsToExpose"
+display = "Data guard: last digits of a card number to show"
+
+[[kind.field]]
+name = "data-guard-last-ssn-digits-to-expose"
+form = "integer"
+rest = "data-guard/lastSsnDigitsToExpose"
+display = "Data guard: last digits of a social security number to show"
+
+# While CSRF protection is off, 21.1.0.4 gives only `enabled`. A switch to on
+# gives the expiration `disabled` (LAB-95).
+[[kind.field]]
+name = "csrf-protection-enabled"
+form = "flag"
+rest = "csrf-protection/enabled"
+display = "CSRF protection"
+
+[[kind.field]]
+name = "csrf-expiration-time"
+form = "integer"
+rest = "csrf-protection/expirationTimeInSeconds"
+keywords = ["disabled"]
+display = "CSRF token expiration, in seconds"
+
+[[kind.field]]
+name = "csrf-ssl-only"
+form = "flag"
+rest = "csrf-protection/sslOnly"
+display = "CSRF protection for HTTPS only"
+
 [[kind.field]]
 name = "urls"
 form = "parts"
@@ -358,6 +548,42 @@ default = "false"
 rest = "maskValueInLogs"
 display = "Mask value in logs"
 
+[[kind.field]]
+name = "auto-detect-binary-value"
+form = "flag"
+rest = "autoDetectBinaryValue"
+display = "Detect a binary value"
+
+[[kind.field]]
+name = "decode-value-as-base64"
+form = "text"
+rest = "decodeValueAsBase64"
+display = "Base64 decoding of the value"
+
+[[kind.field]]
+name = "html-normalization"
+form = "flag"
+rest = "htmlNormalization"
+display = "HTML normalisation"
+
+[[kind.field]]
+name = "normalization-violations"
+form = "flag"
+rest = "normalizationViolations"
+display = "Violations of normalisation"
+
+[[kind.field]]
+name = "percent-decoding"
+form = "flag"
+rest = "percentDecoding"
+display = "Percent decoding"
+
+[[kind.field]]
+name = "url-normalization"
+form = "flag"
+rest = "urlNormalization"
+display = "URL normalisation"
+
 [[kind]]
 id = "asm/policy/cookie"
 display = "Cookie"
@@ -420,6 +646,18 @@ form = "flag"
 default = "false"
 rest = "accessibleOnlyThroughTheHttpProtocol"
 display = "HttpOnly"
+
+[[kind.field]]
+name = "decode-value-as-base64"
+form = "text"
+rest = "decodeValueAsBase64"
+display = "Base64 decoding of the value"
+
+[[kind.field]]
+name = "mask-value-in-logs"
+form = "flag"
+rest = "maskValueInLogs"
+display = "Mask value in logs"
 
 [[kind]]
 id = "asm/policy/filetype"

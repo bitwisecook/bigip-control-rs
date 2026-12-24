@@ -135,7 +135,20 @@ fixture_writes(VALUE self)
     return ULL2NUM(bigip_fixture_device_writes(FIXTURE(self)->pointer));
 }
 
-/* Answers a RestRequest that an exchange got in this call of the exchange. */
+static VALUE answer_of(VALUE data) {
+    const bigip_rest_response *reply = (const bigip_rest_response *)data;
+    VALUE headers = rb_ary_new();
+    bigip_rest_header header;
+    for (size_t i = 0; bigip_rest_response_header(reply, i, &header); ++i) {
+        rb_ary_push(headers, rb_assoc_new(bytes_text(header.name), bytes_text(header.value)));
+    }
+    const bigip_bytes body = bigip_rest_response_body(reply);
+    VALUE content = rb_str_new((const char *)body.data, (long)body.length);
+    return rb_ary_new_from_args(3, UINT2NUM(bigip_rest_response_status(reply)), headers, content);
+}
+
+/* Gives a RestRequest of this call of the exchange to the fixture. Returns the answer as an
+ * exchange gives it: the status, the headers and the body. */
 static VALUE
 fixture_answer(VALUE self, VALUE request)
 {
@@ -145,11 +158,22 @@ fixture_answer(VALUE self, VALUE request)
         rb_raise(rb_eArgError, "the request is not from the library");
     }
     exchange *place = RTYPEDDATA_DATA(holder);
-    if (place->request == NULL || place->answered) {
-        rb_raise(rb_eArgError, "the call of the exchange for this request ended, or has an answer");
+    if (place->request == NULL) {
+        rb_raise(rb_eArgError, "the call of the exchange for this request ended");
     }
-    place->answered = bigip_fixture_device_answer(device->pointer, place->request, place->answer);
-    return place->answered ? Qtrue : Qfalse;
+    const bigip_rest_response *reply = NULL;
+    bigip_error *error = NULL;
+    if (bigip_fixture_device_exchange(device->pointer, place->request, &reply, &error) !=
+        BIGIP_SUCCEEDED) {
+        raise_error(error, Qnil, Qnil);
+    }
+    int state = 0;
+    VALUE answer = rb_protect(answer_of, (VALUE)reply, &state);
+    bigip_rest_response_free(reply);
+    if (state != 0) {
+        rb_jump_tag(state);
+    }
+    return answer;
 }
 
 void

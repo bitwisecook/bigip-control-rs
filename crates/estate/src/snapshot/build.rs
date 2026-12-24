@@ -1,13 +1,13 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use super::{Members, Plane, Scoped, Set, Snapshot, Units, plane::Entry, space_name};
 use crate::{
-    Answer, Configures, Device, DnsZone, Error, Estate, Field, Folder, Group, Interface, Item,
-    Labels, Limit, Link, Listener, Lookup, Nat, Network, Role, RoleBy, Route, Rule, Site, Snat,
-    Space, SyncMode, Use, Violation, Zone, call::Answers, field::Known,
+    Answer, Configures, Custom, Device, DnsZone, Error, Estate, Field, Folder, Group, Interface,
+    Item, Labels, Limit, Link, Listener, Lookup, Nat, Network, Role, RoleBy, Route, Rule, Site,
+    Snat, Space, SyncMode, Use, Violation, Zone, call::Answers, field::Known,
 };
 
 /// How deep the statements of the user can return other statements.
@@ -55,6 +55,7 @@ struct Items {
     interfaces: Vec<Interface>,
     listeners: Vec<Listener>,
     folders: Vec<Folder>,
+    customs: Vec<Custom>,
     limits: Vec<Limit>,
     rules: Vec<Rule>,
     lookups: Vec<Lookup>,
@@ -86,6 +87,7 @@ impl Items {
                 Item::Interface(item) => self.interfaces.push(*item),
                 Item::Listener(item) => self.listeners.push(*item),
                 Item::Folder(item) => self.folders.push(*item),
+                Item::Custom(item) => self.customs.push(*item),
                 Item::Limit(item) => self.limits.push(*item),
                 Item::Rule(item) => self.rules.push(*item),
                 Item::Lookup(item) => self.lookups.push(*item),
@@ -176,6 +178,7 @@ impl Builder {
         self.nats(items.nats);
         self.listeners(items.listeners);
         self.scoped(items.snats, items.limits, items.folders);
+        self.customs(items.customs);
         for zone in &items.dns_zones {
             let what = format!("dns-zone {}, {}", zone.name, at(zone.origin.as_deref()));
             self.find(zone.by.text(), &what);
@@ -566,6 +569,37 @@ impl Builder {
             let what = format!("folder {}, {}", item.path, at(item.origin.as_deref()));
             let on = item.on.is_some().then(|| self.find(item.on.list(), &what));
             self.snapshot.folders.push(Scoped { item, on });
+        }
+    }
+
+    fn customs(&mut self, customs: Vec<Custom>) {
+        let mut seen = HashSet::new();
+        for mut item in customs {
+            let what = format!(
+                "custom {} {}, {}",
+                item.kind,
+                item.name,
+                at(item.origin.as_deref())
+            );
+            // The namespace keeps the kinds of two teams apart.
+            if !item
+                .kind
+                .split_once('/')
+                .is_some_and(|(space, kind)| !space.is_empty() && !kind.is_empty())
+            {
+                self.wrong
+                    .push(format!("a kind has the form <namespace>/<kind> ({what})"));
+            }
+            if !seen.insert((item.kind.clone(), item.name.clone())) {
+                self.wrong.push(format!(
+                    "{} {} is there twice ({what})",
+                    item.kind, item.name
+                ));
+            }
+            let on = self.find(item.on.list(), &what);
+            // A placement does not change if the item moves in its file.
+            item.origin = None;
+            self.snapshot.customs.push(Scoped { on: Some(on), item });
         }
     }
 

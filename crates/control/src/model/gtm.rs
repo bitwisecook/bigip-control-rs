@@ -137,7 +137,7 @@ impl<'v> DistributedApp<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -909,7 +909,7 @@ impl<'v> Listener<'v> {
         self.0.text("mask")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5131,7 +5131,7 @@ impl<'v> PoolA<'v> {
         self.0.flag("enabled")
     }
 
-    /// fallback-ip. Default: `0.0.0.0`.
+    /// fallback-ip. Default: `any`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5227,7 +5227,7 @@ impl<'v> PoolA<'v> {
         self.0.text("monitor")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5403,7 +5403,7 @@ impl<'v> PoolAaaa<'v> {
         self.0.flag("enabled")
     }
 
-    /// fallback-ip. Default: `0.0.0.0`.
+    /// fallback-ip. Default: `any`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5499,7 +5499,7 @@ impl<'v> PoolAaaa<'v> {
         self.0.text("monitor")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5699,7 +5699,7 @@ impl<'v> PoolCname<'v> {
         self.0.text("manual-resume")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5921,7 +5921,7 @@ impl<'v> PoolMx<'v> {
         self.0.integer("max-answers-returned")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6129,7 +6129,7 @@ impl<'v> PoolNaptr<'v> {
         self.0.integer("max-answers-returned")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6337,7 +6337,7 @@ impl<'v> PoolSrv<'v> {
         self.0.integer("max-answers-returned")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7250,7 +7250,7 @@ impl<'v> WideipA<'v> {
         self.0.text("minimal-response")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7411,7 +7411,7 @@ impl<'v> WideipAaaa<'v> {
         self.0.text("minimal-response")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7572,7 +7572,7 @@ impl<'v> WideipCname<'v> {
         self.0.text("minimal-response")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7740,7 +7740,7 @@ impl<'v> WideipMx<'v> {
         self.0.text("minimal-response")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7901,7 +7901,7 @@ impl<'v> WideipNaptr<'v> {
         self.0.text("minimal-response")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8062,7 +8062,7 @@ impl<'v> WideipSrv<'v> {
         self.0.text("minimal-response")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

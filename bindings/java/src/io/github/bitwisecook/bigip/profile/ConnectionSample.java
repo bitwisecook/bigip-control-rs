@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 
 import static io.github.bitwisecook.bigip.profile.NativeStats.counter;
@@ -131,7 +132,7 @@ public record ConnectionSample(Device device, Table table) {
                                 byte[] warning, NativeRow[] rows) {}
 
     private static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         private static native NativeSample sample(long driver, long providers, int listenerPort, long call);
     }

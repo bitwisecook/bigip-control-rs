@@ -25,11 +25,11 @@ pub use bigip_adaptor::projection::ObservationSource;
 #[doc(inline)]
 pub use bigip_estate::{
     Action, Advertise, Amounts, Answer, Architecture, Authority, AuthorityKind, Call, Carries,
-    Change, Configures, Correction, Demand, Device, DnsAnswer, DnsZone, Edge, Endpoint, Error,
-    Estate, Field, Flow, Folder, Functions, Group, Hop, Interface, Item, Labels, Limit, Link,
-    LinkBy, Listener, Lookup, Management, Member, Nat, Network, Over, Part, Placement, Prefix,
-    Question, Role, RoleBy, Route, Rule, Site, Snapshot, Snat, Space, Step, SyncMode, Tls, Unit,
-    Use, Violation, Zone,
+    Change, Configures, Correction, Custom, Demand, Device, DnsAnswer, DnsZone, Edge, Endpoint,
+    Error, Estate, Field, Flow, Folder, Functions, Group, Hop, Interface, Item, Labels, Limit,
+    Link, LinkBy, Listener, Lookup, Management, Member, Nat, Network, Over, Part, Placement,
+    Prefix, Question, Role, RoleBy, Route, Rule, Site, Snapshot, Snat, Space, Step, SyncMode, Tls,
+    Unit, Use, Violation, Zone,
 };
 
 pub use allocation::{Allocation, WeightedTarget};

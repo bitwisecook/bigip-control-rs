@@ -14,14 +14,16 @@ class WaitTest < AdaptorCase
     tx = device.transaction(request_id: "late")
     tx.set(pool, ratio_path, 6)
 
-    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 0.05) }
+    # The limit passes after the admission, while the exchange holds the write.
+    tx.load
+    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 0.3) }
     assert_kind_of Timeout::Error, limit
     assert_kind_of BigIP::Error, limit
     refute_kind_of BigIP::DeadlineError, limit
     assert_equal ["cancelled", "bigip.wait.timeout"], [limit.error_class, limit.code]
 
     run = nil
-    100.times do
+    500.times do
       run = tx.run
       break if run
 
@@ -52,7 +54,7 @@ class WaitTest < AdaptorCase
 
   # The run of the transaction, once the library gives it.
   def run_of(tx)
-    100.times do
+    500.times do
       run = tx.run
       return run if run
 
@@ -97,9 +99,10 @@ class WaitTest < AdaptorCase
     device = device_of(rest_over(held_exchange(lab, started, gate)))
     tx = device.transaction(request_id: "timed-out")
     tx.set(device.key("ltm/pool", POOL), ratio_path, 9)
+    tx.load
 
     before = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    ended = assert_raises(Timeout::Error) { Timeout.timeout(0.1) { tx.commit } }
+    ended = assert_raises(Timeout::Error) { Timeout.timeout(1) { tx.commit } }
     refute_kind_of BigIP::Error, ended
     assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - before, :<, 5
     refute started.empty?
@@ -119,8 +122,9 @@ class WaitTest < AdaptorCase
     device = device_of(rest_over(held_exchange(lab, started, gate)))
     tx = device.transaction(request_id: "held")
     tx.set(device.key("ltm/pool", POOL), ratio_path, 3)
+    tx.load
 
-    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 0.1) }
+    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 1) }
     assert_equal ["cancelled", "bigip.wait.timeout"], [limit.error_class, limit.code]
     refute started.empty?
     run = run_of(tx)
@@ -180,5 +184,21 @@ class WaitTest < AdaptorCase
     ensure
       GC.stress = false
     end
+  end
+
+  def test_an_exchange_can_load_from_the_device_that_calls_it
+    lab = fixture
+    hook = nil
+    exchange = Forward.new(lab) do |_request|
+      now = hook
+      hook = nil
+      now&.call
+    end
+    device = device_of(rest_over(exchange))
+    keys = [device.key("ltm/pool", POOL)]
+    nested = 0
+    hook = -> { nested = device.load(keys: keys).size }
+    assert_equal 1, device.load(keys: keys, timeout: 20).size
+    assert_equal 1, nested
   end
 end

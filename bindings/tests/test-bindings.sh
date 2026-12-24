@@ -47,6 +47,8 @@ for language in "$@"; do
             "$scratch/adaptor-test" >&2
             "${compiler[@]}" "bindings/$language/tests/errors/errors_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/errors-test"
             python3 bindings/tests/test_errors.py "$language" -- "$scratch/errors-test" >&2
+            "${compiler[@]}" "bindings/$language/tests/driver/error_matrix.$extension" "$library" -lpthread -ldl -lm -o "$scratch/error-matrix"
+            python3 bindings/tests/test_error_matrix.py "$language" -- "$scratch/error-matrix" >&2
             "${compiler[@]}" "bindings/$language/tests/model/kinds_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/kinds-test"
             "$scratch/kinds-test" >&2
             "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
@@ -58,6 +60,8 @@ for language in "$@"; do
         go)
             ln -sf "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" "$scratch/libbigip-control.a"
             (cd bindings/go && CGO_LDFLAGS="-L$scratch" BIGIP_TEST_BRIDGE="$(command -v bigip-control-bridge)" go test ./... >&2)
+            (cd bindings/go && CGO_LDFLAGS="-L$scratch" go build -o "$scratch/error-matrix" ./internal/test/errormatrix >&2)
+            python3 bindings/tests/test_error_matrix.py go -- "$scratch/error-matrix" >&2
             (cd bindings/go/examples && go run . "${requests[@]}")
             ;;
         java)
@@ -67,12 +71,18 @@ for language in "$@"; do
                 bindings/java/test/estate/EstateTest.java bindings/java/test/orchestrator/RolloutTest.java bindings/java/test/model/EndpointTest.java bindings/java/test/adaptor/ArchiveTest.java bindings/java/test/driver/TmshTest.java bindings/java/test/driver/RestTest.java bindings/java/test/driver/RestCatalogueFixture.java bindings/java/test/driver/RestCatalogueHttps.java bindings/java/test/driver/DeclaredTest.java bindings/java/test/secret/SecretsTest.java bindings/java/test/transport/DriverTest.java bindings/java/test/driver/TmshChangeTest.java bindings/java/test/errors/ErrorsTest.java \
                 bindings/java/examples/BigipLayers.java bindings/java/examples/BigipConnect.java bindings/java/examples/model/BigipEndpoint.java bindings/java/examples/adaptor/BigipArchive.java bindings/java/examples/driver/BigipTmsh.java bindings/java/examples/driver/BigipRest.java bindings/java/examples/driver/BigipRestTarget.java bindings/java/examples/profile/BigipRuleTiming.java bindings/java/examples/profile/BigipSampleTiming.java bindings/java/examples/profile/BigipSampleConnections.java bindings/java/examples/driver/BigipDeclared.java bindings/java/examples/secret/BigipSecrets.java bindings/java/examples/secret/BigipWriteSecret.java bindings/java/examples/driver/BigipTmshChange.java bindings/java/examples/transport/BigipDriver.java bindings/java/examples/adaptor/BigipPoolMembers.java bindings/java/examples/adaptor/BigipMonitorTiming.java bindings/java/examples/adaptor/BigipVirtualConfiguration.java bindings/java/examples/driver/BigipInspectRest.java bindings/java/examples/orchestrator/BigipRollout.java bindings/java/examples/estate/BigipEstate.java bindings/java/examples/estate/BigipEstateReaders.java
             javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" bindings/java/test/adaptor/AdaptorTest.java \
-                bindings/java/test/model/KindsTest.java
+                bindings/java/test/model/KindsTest.java bindings/java/test/driver/ErrorMatrix.java
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 AdaptorTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 KindsTest >&2
+            python3 bindings/tests/test_abi_version.py bindings/java/src io/github/bitwisecook/bigip/NativeLibrary.java -- \
+                bash -c 'javac --release 21 -d classes io/github/bitwisecook/bigip/NativeLibrary.java && java \
+                    --enable-native-access=ALL-UNNAMED -Djava.library.path="$0" -cp "classes:$1" BigipEndpoint' \
+                "$scratch/jni" "$scratch/java" >&2
             python3 bindings/tests/test_errors.py java -- java -Xcheck:jni -ea -cp "$scratch/java" ErrorsTest >&2
+            python3 bindings/tests/test_error_matrix.py java -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" ErrorMatrix >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" EndpointTest
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEndpoint > "$scratch/endpoint.log"
             grep -Fxq 'Route domain 0' "$scratch/endpoint.log"
@@ -91,6 +101,8 @@ for language in "$@"; do
             python3 bindings/tests/test_rest_fixture.py --native -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" RestTest /Tenant/Apps/checkout >&2
             python3 bindings/tests/test_rest_manual.py --language Java -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipInspectRest >&2
+            python3 bindings/tests/test_private_ca.py --typed -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipInspectRest >&2
             python3 bindings/tests/test_rest_target.py -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipRestTarget >&2
@@ -148,7 +160,13 @@ for language in "$@"; do
             BIGIP_NATIVE_REQUIRED=1 node --test \
                 bindings/js/test/adaptor/{call,claim,connection,device,errors,sync,transaction,view}.test.mjs >&2
             node --test bindings/js/test/model/kinds.test.mjs >&2
+            python3 bindings/tests/test_abi_version.py bindings/js adaptor/native.mjs -- node --input-type=module --eval \
+                'import { FixtureDevice } from "./adaptor/index.mjs";
+                try { FixtureDevice.withPool("/Common/web", []); } catch (error) { throw `${error.code}: ${error}`; }' >&2
             python3 bindings/tests/test_errors.py js -- node bindings/js/test/adaptor/errors.fixture.mjs >&2
+            for entry in async sync; do
+                python3 bindings/tests/test_error_matrix.py "js $entry" -- node bindings/js/test/adaptor/error-matrix.fixture.mjs "$entry" >&2
+            done
             node bindings/js/examples/layers.mjs "${requests[@]}"
             ;;
         ts)
@@ -159,8 +177,12 @@ for language in "$@"; do
             ;;
         tcl)
             shell=$(python3 tools/package-bindings.py --tcl-shell)
+            python3 bindings/tests/test_abi_version.py "${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" pkgIndex.tcl -- \
+                "$shell" "$root/bindings/tcl/tests/errors/load.tcl" >&2
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" python3 bindings/tests/test_errors.py tcl -- \
                 "$shell" bindings/tcl/tests/errors/test-errors.tcl >&2
+            BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" python3 bindings/tests/test_error_matrix.py tcl -- \
+                "$shell" bindings/tcl/tests/driver/test-error-matrix.tcl >&2
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" "$shell" bindings/tcl/examples/layers.tcl "${requests[@]}"
             ;;
         ruby)
@@ -169,13 +191,18 @@ for language in "$@"; do
                 ruby -w -Ibindings/ruby/lib "bindings/ruby/test/adaptor/${test}_test.rb" >&2
             done
             ruby -w -Ibindings/ruby/lib bindings/ruby/test/model/kinds_test.rb >&2
+            python3 bindings/tests/test_abi_version.py bindings/ruby lib/bigip/adaptor/native.rb -- \
+                ruby -Ilib -e 'require "bigip"; BigIP::FixtureDevice.with_pool("/Common/web", [])' >&2
             python3 bindings/tests/test_errors.py ruby -- ruby -w -Ibindings/ruby/lib bindings/ruby/test/adaptor/errors_fixture.rb >&2
+            python3 bindings/tests/test_error_matrix.py ruby -- ruby -w -Ibindings/ruby/lib bindings/ruby/test/driver/error_matrix.rb >&2
             ruby bindings/ruby/examples/layers.rb "${requests[@]}"
             ;;
         swift)
             library_dir="${CARGO_TARGET_DIR:-$root/target}/debug"
             (cd bindings/swift && BIGIP_CONTROL_LIB_DIR="$library_dir" swift test >&2)
             (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run >&2)
+            BIGIP_CONTROL_LIB_DIR="$library_dir" python3 bindings/tests/test_error_matrix.py swift -- \
+                swift run -q --package-path bindings/swift/Tests/ErrorMatrix >&2
             ;;
         kotlin)
             library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
@@ -197,6 +224,11 @@ for language in "$@"; do
                 bindings/kotlin/test/errors/ErrorsTest.kt >&2
             python3 bindings/tests/test_errors.py kotlin -- java -Xcheck:jni -ea \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-errors:$kotlin_lib/kotlin-stdlib.jar" ErrorsTestKt >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-faults" \
+                bindings/kotlin/test/driver/ErrorMatrix.kt >&2
+            python3 bindings/tests/test_error_matrix.py kotlin -- java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea \
+                -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-faults:$kotlin_lib/kotlin-stdlib.jar:$coroutines" ErrorMatrixKt >&2
             ;;
         python) python3 bindings/python/examples/layers.py "${requests[@]}" ;;
         *) printf 'Unknown test language: %s\n' "$language" >&2; exit 2 ;;

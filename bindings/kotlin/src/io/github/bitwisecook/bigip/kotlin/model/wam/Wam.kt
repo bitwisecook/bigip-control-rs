@@ -41,7 +41,7 @@ val AdPolicy.appService: String?
 val AdPolicy.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AdPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -89,7 +89,7 @@ val Application.infoHeader: String?
 val Application.multibox: String?
     get() = multibox().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Application.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -157,7 +157,7 @@ val ObjectType.description: String?
 val ObjectType.group: String?
     get() = group().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ObjectType.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -189,7 +189,7 @@ val Policy.description: String?
 val Policy.hints: String?
     get() = hints().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Policy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -525,7 +525,7 @@ val ResourceConcatSet.appService: String?
 val ResourceConcatSet.members: String?
     get() = members().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceConcatSet.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -549,7 +549,7 @@ val ResourceDomainList.description: String?
 val ResourceDomainList.domains: String?
     get() = domains().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceDomainList.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -557,7 +557,7 @@ val ResourceDomainList.tmPartition: String?
 val ResourceUrl.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceUrl.tmPartition: String?
     get() = tmPartition().orElse(null)
 

@@ -41,6 +41,20 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
+     * Sets: Certificate.
+     *
+     * @param value the value. Null is refused: call <code>clearCert</code>
+     */
+    public void setCert(String value) {
+        change("cert", value, "clearCert");
+    }
+
+    /** Clears <code>cert</code>: the field takes its default. */
+    public void clearCert() {
+        clearField("cert");
+    }
+
+    /**
      * Sets: Parent profile.
      *
      * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
@@ -66,6 +80,34 @@ public final class ProfileServerSslEdit extends Edit {
     /** Clears <code>cipher-group</code>: the field takes its default. */
     public void clearCipherGroup() {
         clearField("cipher-group");
+    }
+
+    /**
+     * Sets: Key.
+     *
+     * @param value the value. Null is refused: call <code>clearKey</code>
+     */
+    public void setKeyValue(String value) {
+        change("key", value, "clearKey");
+    }
+
+    /** Clears <code>key</code>: the field takes its default. */
+    public void clearKey() {
+        clearField("key");
+    }
+
+    /**
+     * Sets: Chain.
+     *
+     * @param value the value. Null is refused: call <code>clearChain</code>
+     */
+    public void setChain(String value) {
+        change("chain", value, "clearChain");
+    }
+
+    /** Clears <code>chain</code>: the field takes its default. */
+    public void clearChain() {
+        clearField("chain");
     }
 
     /**
@@ -251,34 +293,6 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
-     * Sets: cert.
-     *
-     * @param value the value. Null is refused: call <code>clearCert</code>
-     */
-    public void setCert(String value) {
-        change("cert", value, "clearCert");
-    }
-
-    /** Clears <code>cert</code>: the field takes its default. */
-    public void clearCert() {
-        clearField("cert");
-    }
-
-    /**
-     * Sets: chain.
-     *
-     * @param value the value. Null is refused: call <code>clearChain</code>
-     */
-    public void setChain(String value) {
-        change("chain", value, "clearChain");
-    }
-
-    /** Clears <code>chain</code>: the field takes its default. */
-    public void clearChain() {
-        clearField("chain");
-    }
-
-    /**
      * Sets: crl-file.
      *
      * @param value the value. Null is refused: call <code>clearCrlFile</code>
@@ -349,20 +363,6 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
-     * Sets: key.
-     *
-     * @param value the value. Null is refused: call <code>clearKey</code>
-     */
-    public void setKeyValue(String value) {
-        change("key", value, "clearKey");
-    }
-
-    /** Clears <code>key</code>: the field takes its default. */
-    public void clearKey() {
-        clearField("key");
-    }
-
-    /**
      * Sets: max-active-handshakes. Default: <code>0</code>.
      *
      * @param value the value. Null is refused: call <code>clearMaxActiveHandshakes</code>
@@ -419,7 +419,7 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
-     * Sets: tm-partition. Default: <code>Common</code>.
+     * Sets: tm-partition.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */

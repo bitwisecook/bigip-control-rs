@@ -104,4 +104,64 @@ public final class PolicyHeader extends TypedObject {
     public Optional<Boolean> maskValueInLogs() {
         return readFlag("mask-value-in-logs");
     }
+
+    /**
+     * Detect a binary value.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> autoDetectBinaryValue() {
+        return readFlag("auto-detect-binary-value");
+    }
+
+    /**
+     * Base64 decoding of the value.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> decodeValueAsBase64() {
+        return readText("decode-value-as-base64");
+    }
+
+    /**
+     * HTML normalisation.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> htmlNormalization() {
+        return readFlag("html-normalization");
+    }
+
+    /**
+     * Violations of normalisation.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> normalizationViolations() {
+        return readFlag("normalization-violations");
+    }
+
+    /**
+     * Percent decoding.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> percentDecoding() {
+        return readFlag("percent-decoding");
+    }
+
+    /**
+     * URL normalisation.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> urlNormalization() {
+        return readFlag("url-normalization");
+    }
 }

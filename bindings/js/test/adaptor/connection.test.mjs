@@ -191,6 +191,7 @@ test("a connection holds no password and gives its authority and account", () =>
     assert.throws(() => new Driver({ host: "bigip", username: "u", password: "p" }), TypeError);
   }
   assert.throws(() => Connection.https("bigip.example:443"), TypeError);
+  assert.throws(() => Connection.https("bigip.example:443", "admin", { caPem: Buffer.from("x") }), TypeError);
   assert.throws(() => new Connection(), TypeError);
 });
 
@@ -217,6 +218,11 @@ test("a driver takes its options over a connection, and an Exchange gives its fu
   await adaptor.close();
   await rejectsWith(Adaptor.open({ "east-a": new RestDriver(Connection.https("bad host:x", "admin")) }),
     "bigip.connection.authority");
+  for (const options of [{ caPem: "no certificate" }, { caPem: "" }, { caFile: "missing.pem" },
+    { caFile: "missing.pem", caPem: "no certificate" }, { caPem: "no certificate", verifyTls: false }]) {
+    await rejectsWith(Adaptor.open({ "east-a": new RestDriver(Connection.https("bigip.example", "admin", options)) }),
+      "bigip.connection.ca");
+  }
   await rejectsWith(Adaptor.open({ "east-a": new RestDriver(Connection.file("checkout.ucs")) }),
     "bigip.connection.carrier");
 });
@@ -252,6 +258,7 @@ test("a declared workload commits through the journal in both entries", { skip }
             Version: { description: "21.1.0.4" }, Build: { description: "0.0.3" },
           } } } } });
         }
+        if (method === "GET" && target === "/mgmt/tm/sys/folder/~P") return reply(200, { fullPath: "/P" });
         if (method === "GET" && target === collection) {
           return reply(200, posts === 0 ? [] : [{ name: "shop", partition: "P" }]);
         }
@@ -286,4 +293,31 @@ test("a declared workload commits through the journal in both entries", { skip }
       }
     });
   }
+});
+
+test("the inputs of an iApp give a warning", { skip }, async () => {
+  // A device with no iApp service, and a folder for it.
+  const exchange = {
+    send: async ({ target }) => ({
+      status: target.includes("/application/service/") ? 404 : 200,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullPath: "/P" }),
+    }),
+  };
+  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(exchange)) });
+  const device = adaptor.device("east-a");
+  const service = device.key("sys/application/service", "/P/shop.app/shop");
+  const tx = device.transaction();
+  tx.set(service, ["review"], JSON.stringify({ path: "/P/web", generation: 5 }));
+  tx.secret(service, ["parameters"], new SecretToken("inputs", { version: "v1" }));
+  await tx.load();
+  const preview = tx.preview();
+  assert.deepEqual(preview.blockers, []);
+  const [warning, ...others] = preview.warnings;
+  assert.deepEqual(others, []);
+  assert.equal(warning.target, "sys application service /P/shop.app/shop");
+  assert.ok(warning.reason.includes("a double quote or a backslash"), warning.reason);
+  assert.ok(Object.isFrozen(warning));
+  await tx.close();
+  await adaptor.close();
 });

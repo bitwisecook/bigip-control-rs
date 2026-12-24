@@ -11,7 +11,7 @@ use std::time::{Duration, SystemTime};
 
 use bigip_call::{Call, Class, DeviceIdentity, Problem};
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
-use bigip_planner::{Change, Operation};
+use bigip_planner::{Change, Operation, parts::is_made};
 use serde_json::{Map, Value as Json, json};
 use sha2::{Digest, Sha256};
 
@@ -115,8 +115,12 @@ pub enum Step {
     /// The step names the secret; the codec puts the value in the input just
     /// before the send. A preview, a journal and an error hold only the token.
     TmshSecret {
-        /// The command, up to the settings: `modify ltm monitor http /P/x`.
+        /// The command, up to the settings: `modify ltm monitor http /P/x`. That
+        /// for an entry ends in the open block of the entry.
         command: String,
+        /// The other settings of the command. Only a create of an object that
+        /// must have the secret has them.
+        settings: String,
         /// The option of tmsh for the field.
         option: String,
         /// The secret.
@@ -152,6 +156,15 @@ pub enum Step {
     },
 }
 
+/// The text of a [`Step::TmshSecret`] with a value.
+pub(crate) fn secret_command(command: &str, settings: &str, option: &str, value: &str) -> String {
+    if command.ends_with('{') {
+        return format!("{command} {option} {value} }} }}");
+    }
+    let space = if settings.is_empty() { "" } else { " " };
+    format!("{command} {{ {settings}{space}{option} {value} }}")
+}
+
 impl Step {
     /// The native form, for display only.
     #[must_use]
@@ -166,9 +179,10 @@ impl Step {
             } => command.clone(),
             Self::TmshSecret {
                 command,
+                settings,
                 option,
                 token,
-            } => format!("{command} {{ {option} <secret {token}> }}"),
+            } => secret_command(command, settings, option, &format!("<secret {token}>")),
             Self::TmshMerge { stanza } => format!("load sys config merge from-terminal\n{stanza}"),
             Self::Shell {
                 command,
@@ -205,9 +219,16 @@ impl Step {
             Self::Tmsh { command } => json!({"tmsh": command}),
             Self::TmshSecret {
                 command,
+                settings,
                 option,
                 token,
-            } => json!({"tmsh-secret": {"command": command, "option": option, "token": token}}),
+            } => {
+                let mut secret = json!({"command": command, "option": option, "token": token});
+                if !settings.is_empty() {
+                    secret["settings"] = json!(settings);
+                }
+                json!({"tmsh-secret": secret})
+            }
             Self::TmshMerge { stanza } => json!({"tmsh-merge": stanza}),
             Self::Shell { command, input } => json!({"shell": command, "input": input}),
             Self::Form {
@@ -252,6 +273,7 @@ impl Step {
         if let Some(secret) = value.get("tmsh-secret") {
             return Some(Self::TmshSecret {
                 command: secret["command"].as_str()?.into(),
+                settings: secret["settings"].as_str().unwrap_or_default().into(),
                 option: secret["option"].as_str()?.into(),
                 token: serde_json::from_value(secret["token"].clone()).ok()?,
             });
@@ -295,6 +317,27 @@ pub struct Expect {
     pub expected: Expected,
 }
 
+impl Expect {
+    /// The stored form.
+    #[must_use]
+    pub fn to_json(&self) -> Json {
+        json!({
+            "target": key_json(&self.target), "field": self.field.as_deref(),
+            "expected": expected_json(&self.expected),
+        })
+    }
+
+    /// Reads the stored form.
+    #[must_use]
+    pub fn from_json(value: &Json) -> Option<Self> {
+        Some(Self {
+            target: json_key(&value["target"])?,
+            field: value["field"].as_str().map(Into::into),
+            expected: json_expected(&value["expected"])?,
+        })
+    }
+}
+
 /// One capability record that a unit needs before `qualify` lets it go.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Need {
@@ -311,7 +354,7 @@ pub struct Need {
 pub struct Unit {
     /// The conflict key: the canonical object that the device stores.
     pub key: ObjectRef,
-    /// The opaque route, such as `route:ltm-pool-replace:1`.
+    /// The opaque route, such as `route:ltm-pool-member:1`.
     pub route: String,
     /// The guarantee.
     pub guarantee: Guarantee,
@@ -377,6 +420,9 @@ impl Unit {
     /// The partition of the unit.
     #[must_use]
     pub fn partition(&self) -> &str {
+        if let Some(partition) = bigip_planner::baseline::partition(&self.key) {
+            return partition;
+        }
         let name = self.key.name.as_deref().unwrap_or("/Common/x");
         name.trim_start_matches('/')
             .split('/')
@@ -409,6 +455,27 @@ impl Unit {
         std::iter::once(self).chain(self.joined.iter())
     }
 
+    /// The instance that a workload engine made or removed in this unit, once
+    /// the commit is attributed. The engine gives a new iApps LX block its
+    /// UUID, so the readback names it.
+    #[must_use]
+    pub fn engine_instance(&self, readback: &Evidence) -> Option<EngineInstance> {
+        if !matches!(
+            self.route.as_str(),
+            crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
+        ) {
+            return None;
+        }
+        let [Step::Rest { method, .. }] = self.steps.as_slice() else {
+            return None;
+        };
+        match method.as_str() {
+            "POST" => Some(EngineInstance::Made(readback.audit.as_ref()?.key.clone())),
+            "DELETE" => Some(EngineInstance::Removed(self.key.clone())),
+            _ => None,
+        }
+    }
+
     /// The ordered groups of the units of a switch: each run of units of one
     /// driver, in order. One group when one driver carries them.
     #[must_use]
@@ -416,16 +483,27 @@ impl Unit {
         let mut out: Vec<Vec<Unit>> = Vec::new();
         for unit in units {
             match out.last_mut() {
-                // A unit of the shell or of the GUI is alone: each is one
-                // update, one edit of a file or one form, and none shares a
-                // native transaction.
-                Some(group) if group[0].family() == unit.family() && !unit.family().alone() => {
+                Some(group)
+                    if group[0].family() == unit.family()
+                        && !unit.is_alone()
+                        && !group[0].is_alone() =>
+                {
                     group.push(unit);
                 }
                 _ => out.push(vec![unit]),
             }
         }
         out
+    }
+
+    /// Whether no native transaction carries the unit with another one. A unit
+    /// of the shell or of the GUI is one update, one edit of a file or one
+    /// form. A merge is one load of a file, which tmsh does not take in a
+    /// transaction.
+    #[must_use]
+    pub fn is_alone(&self) -> bool {
+        let mut steps = self.each().flat_map(|one| &one.steps);
+        self.family().alone() || steps.any(|step| matches!(step, Step::TmshMerge { .. }))
     }
 
     /// The driver family of the unit, from the form of its steps.
@@ -467,6 +545,7 @@ impl Unit {
                 crate::codec::asm::ROUTE
                     | crate::codec::declared::ROUTE
                     | crate::codec::rest::ACCESS_APPLY_ROUTE
+                    | crate::codec::firewall::ROUTE
             ) && unit.guarantee != Guarantee::PerStep
                 && !unit.steps.iter().any(|s| {
                     matches!(
@@ -503,6 +582,8 @@ impl Unit {
         self.operations
             .iter()
             .rev()
+            // The delete of a new object takes its secret away too.
+            .filter(|op| op.field.is_none() || op.inverse != Change::Delete)
             .map(|op| Operation {
                 target: op.target.clone(),
                 field: op.field.clone(),
@@ -522,10 +603,7 @@ impl Unit {
             "joined": self.joined.iter().map(Unit::to_json).collect::<Vec<_>>(),
             "steps": self.steps.iter().map(Step::to_json).collect::<Vec<_>>(),
             "footprint": self.footprint,
-            "expect": self.expect.iter().map(|e| json!({
-                "target": key_json(&e.target), "field": e.field.as_deref(),
-                "expected": expected_json(&e.expected),
-            })).collect::<Vec<_>>(),
+            "expect": self.expect.iter().map(Expect::to_json).collect::<Vec<_>>(),
             "needs": self.needs.iter().map(|n| json!([n.kind, n.operation, n.route])).collect::<Vec<_>>(),
             "operations": self.operations.iter().map(operation_json).collect::<Vec<_>>(),
         })
@@ -575,13 +653,7 @@ impl Unit {
                 .collect::<Option<_>>()?,
             expect: list(&value["expect"])?
                 .iter()
-                .map(|e| {
-                    Some(Expect {
-                        target: json_key(&e["target"])?,
-                        field: e["field"].as_str().map(Into::into),
-                        expected: json_expected(&e["expected"])?,
-                    })
-                })
+                .map(Expect::from_json)
                 .collect::<Option<_>>()?,
             needs: list(&value["needs"])?
                 .iter()
@@ -679,7 +751,7 @@ fn json_expected(value: &Json) -> Option<Expected> {
     })
 }
 
-fn change_json(change: &Change) -> Json {
+pub(crate) fn change_json(change: &Change) -> Json {
     match change {
         Change::Set(value) => json!({"set": tagged(value)}),
         Change::Null => json!("null"),
@@ -783,12 +855,25 @@ fn feed(hash: &mut Sha256, object: &Observation) {
     hash.update(object.key.to_string());
     hash.update(format!("{:?}", object.presence));
     for (name, state) in &object.fields {
+        if is_monitor_result(&object.key.kind, name, state) {
+            continue;
+        }
         hash.update(name.as_bytes());
         hash.update(format!("{state:?}"));
     }
-    for part in object.parts.values() {
+    // The next answer of DNS can change the entries that the device made.
+    for part in object.parts.values().filter(|part| !is_made(part)) {
         feed(hash, part);
     }
+}
+
+/// Whether a field has the result of a monitor. It changes with no write, so it
+/// is no part of the baseline (LAB-86). Only `user-down` is a setting.
+fn is_monitor_result(kind: &Kind, name: &str, state: &FieldState) -> bool {
+    name == "state"
+        && matches!(kind.path().as_str(), "ltm/pool/members" | "ltm/node")
+        && !matches!(state, FieldState::Opaque(text) if **text == *"user-down")
+        && !matches!(state.value(), Some(Value::Text(text)) if **text == *"user-down")
 }
 
 /// The start of the name of each fence of a key. A source without a
@@ -1006,6 +1091,9 @@ pub enum Receipt {
         task: Option<crate::baseline::onboarding::TaskId>,
         /// The member and running build reviewed before submission.
         device: Option<DeviceIdentity>,
+        /// The digest of the device before the submission, to settle a
+        /// deployment that DO rolled back.
+        before: Option<String>,
         /// True once the submission was sent, or possibly sent.
         sent: bool,
     },
@@ -1048,6 +1136,9 @@ pub enum Receipt {
         device: Option<DeviceIdentity>,
         /// The command returned its expected acknowledgement.
         acknowledged: bool,
+        /// What the step read just before the command, if only a comparison
+        /// can show its result.
+        witness: Option<String>,
     },
     /// One command outside a transaction.
     Single {
@@ -1154,9 +1245,14 @@ impl Receipt {
             Self::Provisioning { sent, acknowledged } => json!({"provisioning": {
                 "sent": sent, "acknowledged": acknowledged,
             }}),
-            Self::Onboarding { task, device, sent } => json!({"onboarding": {
+            Self::Onboarding {
+                task,
+                device,
+                before,
+                sent,
+            } => json!({"onboarding": {
                 "task": task.as_ref().map(crate::baseline::onboarding::TaskId::as_str),
-                "device": device, "sent": sent,
+                "device": device, "before": before, "sent": sent,
             }}),
             Self::WafBulk { task, sent } => json!({"waf_bulk": {"task": task, "sent": sent}}),
             Self::Apply {
@@ -1181,9 +1277,10 @@ impl Receipt {
             Self::DeviceStep {
                 device,
                 acknowledged,
+                witness,
             } => json!({"single": {
                 "step": DEVICE_RECEIPT_STEP, "sent": true,
-                "device_step": {"device": device, "acknowledged": acknowledged},
+                "device_step": {"device": device, "acknowledged": acknowledged, "witness": witness},
             }}),
             Self::Single { step, sent } => json!({"single": {"step": step, "sent": sent}}),
             Self::Form { at, sent } => json!({"form": {"at": at, "sent": sent}}),
@@ -1312,6 +1409,7 @@ fn read_single_receipt(body: &Json) -> Option<Receipt> {
             acknowledged: body["step"].as_u64() == Some(DEVICE_RECEIPT_STEP)
                 && body["sent"].as_bool() == Some(true)
                 && step["acknowledged"].as_bool() == Some(true),
+            witness: step["witness"].as_str().map(Into::into),
         });
     }
     Some(Receipt::Single {
@@ -1327,6 +1425,7 @@ fn read_onboarding_receipt(body: &Json) -> Option<Receipt> {
             id => Some(crate::baseline::onboarding::TaskId::parse(id.as_str()?).ok()?),
         },
         device: read_appliance_identity(&body["device"]),
+        before: body["before"].as_str().map(str::to_owned),
         sent: body["sent"].as_bool()?,
     })
 }
@@ -1394,6 +1493,16 @@ pub const IN_DOUBT_CHECK: Duration = Duration::from_secs(30);
 #[must_use]
 pub fn next_check() -> SystemTime {
     SystemTime::now() + IN_DOUBT_CHECK
+}
+
+/// A change of the instances of a workload engine: a classic iApp service or
+/// an iApps LX block.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum EngineInstance {
+    /// The engine made this instance.
+    Made(ObjectRef),
+    /// The engine removed this instance.
+    Removed(ObjectRef),
 }
 
 /// Why nothing took effect.
@@ -1540,7 +1649,7 @@ fn verify_one(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> O
     let drift = unit
         .expect
         .iter()
-        .filter(|e| !shows(owner, e))
+        .filter(|e| !shows(owner, e) || unproven_absence(unit, owner, e))
         .map(|e| match &e.field {
             Some(field) => format!("{}.{field}", e.target),
             None => e.target.to_string(),
@@ -1556,6 +1665,196 @@ fn verify_one(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> O
             audit: None,
         },
     }
+}
+
+/// Reads the baseline of each object of the unit one more time, right before
+/// the commit. The fence stops only writers that use it.
+///
+/// # Errors
+/// `stale` when an object is not as the unit read it, or the problem of the
+/// read.
+pub fn unchanged(source: &dyn Source, call: &Call, unit: &Unit) -> Result<(), Problem> {
+    for one in unit.each().filter(|one| !one.operations.is_empty()) {
+        let view = crate::read_once(call, "commit", source, &Read::keys([one.key.clone()]))?;
+        if view
+            .observation(&one.key)
+            .is_none_or(|object| !is_baseline(object, one))
+        {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "another writer changed the object just before the commit",
+            )
+            .target(one.key.to_string()));
+        }
+    }
+    Ok(())
+}
+
+/// True when the object is still the baseline of the unit, in the form of
+/// digest that its codec uses.
+fn is_baseline(object: &Observation, unit: &Unit) -> bool {
+    let mut object = object.clone();
+    // The last read of tmsh leaves out the epoch.
+    object.provenance.revision = object.provenance.revision.or(unit.baseline);
+    let operations: Vec<&Operation> = unit.operations.iter().collect();
+    unit.baseline_digest == baseline_digest(&object)
+        || unit.baseline_digest == crate::codec::rest::projection_digest(&object, &operations)
+}
+
+/// The places that the device gave to new entries in the order of a DNS pool
+/// or name, where they are not the places that the units sent: it closes the
+/// gap that a removed entry leaves (LAB-96). Read right after the commit. If
+/// anything else of an object is not as its unit left it, another writer can
+/// have moved the entries, so its places are not given.
+///
+/// # Errors
+/// The problem of a read.
+pub fn placed(source: &dyn Source, call: &Call, units: &[Unit]) -> Result<Vec<Expect>, Problem> {
+    let mut out = Vec::new();
+    for unit in units.iter().flat_map(Unit::each) {
+        let created = || {
+            unit.operations.iter().filter_map(|op| match &op.change {
+                Change::Create(fields) => Some((op, fields)),
+                _ => None,
+            })
+        };
+        let place = |op: &Operation| bigip_planner::parts::order_field(&op.target.kind);
+        if !created().any(|(op, _)| place(op).is_some()) {
+            continue;
+        }
+        let view = crate::read_once(call, "readback", source, &Read::keys([unit.key.clone()]))?;
+        let owner = view.observation(&unit.key);
+        let mut moved = Vec::new();
+        let mut same = unit.expect.iter().all(|e| shows(owner, e));
+        for (op, fields) in created() {
+            for (name, value) in fields {
+                let sent = Expect {
+                    target: op.target.clone(),
+                    field: Some(name.clone()),
+                    expected: Expected::Value(value.clone()),
+                };
+                if shows(owner, &sent) || unread(owner, &sent) {
+                    continue;
+                }
+                let got = locate(owner, &op.target).map(|entry| entry.field(name));
+                match got.as_ref().and_then(FieldState::value) {
+                    Some(got @ Value::Integer(_)) if place(op) == Some(&**name) => {
+                        moved.push(Expect {
+                            expected: Expected::Value(got.clone()),
+                            ..sent
+                        });
+                    }
+                    _ => same = false,
+                }
+            }
+        }
+        if same {
+            out.extend(moved);
+        }
+    }
+    Ok(out)
+}
+
+/// The targets that `inverse` writes and that no longer show what the
+/// committed `units` left there, in the order of the run. `placed` has the
+/// places that [`placed`] gave after the commit.
+///
+/// # Errors
+/// The problem of a read.
+pub fn overtaken(
+    source: &dyn Source,
+    call: &Call,
+    units: &[Unit],
+    placed: &[Expect],
+    inverse: &[Unit],
+) -> Result<Vec<String>, Problem> {
+    let written: Vec<&Operation> = inverse
+        .iter()
+        .flat_map(Unit::each)
+        .flat_map(|unit| &unit.operations)
+        .collect();
+    let covers = |e: &Expect| {
+        written.iter().any(|op| {
+            if op.field.is_none() {
+                within(&e.target, &op.target)
+            } else {
+                op.target == e.target && (e.field.is_none() || op.field == e.field)
+            }
+        })
+    };
+    let mut left: Vec<(&ObjectRef, Expect)> = Vec::new();
+    for unit in units.iter().flat_map(Unit::each) {
+        for op in &unit.operations {
+            let mut entries = vec![expect(op)];
+            if let Change::Create(fields) = &op.change {
+                entries.extend(fields.iter().map(|(name, value)| {
+                    let given = placed
+                        .iter()
+                        .find(|e| e.target == op.target && e.field.as_ref() == Some(name));
+                    given.cloned().unwrap_or_else(|| Expect {
+                        target: op.target.clone(),
+                        field: Some(name.clone()),
+                        expected: Expected::Value(value.clone()),
+                    })
+                }));
+            }
+            for entry in entries {
+                left.retain(|(_, e)| match &entry.field {
+                    Some(field) => e.target != entry.target || e.field.as_ref() != Some(field),
+                    None => !within(&e.target, &entry.target),
+                });
+                left.push((&unit.key, entry));
+            }
+        }
+    }
+    left.retain(|(_, entry)| covers(entry));
+    let mut out = Vec::new();
+    let keys: std::collections::BTreeSet<&ObjectRef> = left.iter().map(|(key, _)| *key).collect();
+    for key in keys {
+        let view = crate::read_once(call, "revert", source, &Read::keys([key.clone()]))?;
+        let owner = view.observation(key);
+        out.extend(
+            left.iter()
+                .filter(|(k, e)| *k == key && !shows(owner, e) && !unread(owner, e))
+                .map(|(_, e)| match &e.field {
+                    Some(field) => format!("{}.{field}", e.target),
+                    None => e.target.to_string(),
+                }),
+        );
+    }
+    Ok(out)
+}
+
+/// True for a target that is `object` or a part of it.
+fn within(target: &ObjectRef, object: &ObjectRef) -> bool {
+    std::iter::successors(Some(target), |key| key.parent.as_deref()).any(|key| key == object)
+}
+
+/// True for a field that the device never gives back, such as a secret.
+fn unread(owner: Option<&Observation>, expect: &Expect) -> bool {
+    expect.field.as_ref().is_some_and(|field| {
+        locate(owner, &expect.target).is_some_and(|object| {
+            matches!(
+                object.field(field),
+                FieldState::Opaque(_) | FieldState::Unread(_)
+            )
+        })
+    })
+}
+
+/// True for an entry that must be absent when the device does not show the
+/// object that had it, and the unit does not delete that object. An account
+/// gets the same answer for an object outside its partitions (LAB-61).
+fn unproven_absence(unit: &Unit, owner: Option<&Observation>, expect: &Expect) -> bool {
+    let absent = |e: &Expect| e.field.is_none() && e.expected == Expected::Absent;
+    let gone = owner.is_none_or(|o| o.presence != Presence::Present);
+    gone && expect.target.parent.is_some()
+        && absent(expect)
+        && !unit
+            .expect
+            .iter()
+            .any(|e| e.target == unit.key && absent(e))
 }
 
 /// True when a secret field of the after-image shows clear text.
@@ -1590,13 +1889,37 @@ pub(crate) fn locate<'a>(
     object
 }
 
+/// True for the state that a clear of the field leaves on a device that gives
+/// the default as an ordinary value.
+fn is_default(kind: &Kind, name: &str, state: &FieldState) -> bool {
+    let known = crate::schema()
+        .get(kind)
+        .and_then(|known| known.fields.iter().find(|field| &*field.name == name));
+    let Some(field) = known else { return false };
+    let default = field.omitted.as_deref();
+    let none = default.is_none_or(|text| text == "none")
+        && field.keywords.iter().any(|word| &**word == "none");
+    match (state, state.value()) {
+        (FieldState::ExplicitNull, _) => none,
+        (_, Some(Value::List(items))) => items.is_empty(),
+        (_, Some(value)) => {
+            let value = value.to_string();
+            default == Some(&*value) || none && value == "none"
+        }
+        _ => false,
+    }
+}
+
 /// True when the observation of the owner shows one entry of the after-image.
 pub(crate) fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
     let object = locate(owner, &expect.target);
     let present = object.is_some_and(|o| o.presence == Presence::Present);
     let Some(field) = &expect.field else {
         return match expect.expected {
-            Expected::Absent => !present,
+            Expected::Absent => {
+                let hidden = |o: &Observation| matches!(o.presence, Presence::Unknown(_));
+                !present && !owner.is_some_and(hidden) && !object.is_some_and(hidden)
+            }
             _ => present,
         };
     };
@@ -1606,6 +1929,7 @@ pub(crate) fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
     let state = object.field(field);
     match &expect.expected {
         Expected::Value(value) => match (state.value(), value) {
+            _ if bigip_planner::rule_text::shows(&expect.target.kind, field, &state, value) => true,
             // A script body compares after the change that the device makes.
             (Some(Value::Text(got)), Value::Text(want))
                 if field.as_ref() == crate::CODE
@@ -1618,14 +1942,14 @@ pub(crate) fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
             (got, want) => got == Some(want),
         },
         Expected::Null => state == FieldState::ExplicitNull,
-        Expected::Default => matches!(
-            state,
+        Expected::Default => match &state {
             FieldState::Unset
-                | FieldState::Known {
-                    origin: Origin::Default { .. },
-                    ..
-                }
-        ),
+            | FieldState::Known {
+                origin: Origin::Default { .. },
+                ..
+            } => true,
+            _ => is_default(&expect.target.kind, field, &state),
+        },
         // A field that the device does not show is not shown in the
         // readback either; clear text is not a sealed secret.
         Expected::Sealed => match state {
@@ -1706,10 +2030,10 @@ pub trait Transactions: Send + Sync {
         &self,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        activations: &BTreeMap<ObjectRef, bigip_planner::Activation>,
+        choices: &crate::cycle::Choices,
     ) -> Result<Vec<Unit>, Problem> {
         let units = self.units(change)?;
-        crate::cycle::arrange_with(baselines, units, self.tmsh(), activations)
+        crate::cycle::arrange_with(baselines, units, self.tmsh(), choices)
     }
 
     /// True when this codec sends the unit: its route and the form of its
@@ -1911,18 +2235,6 @@ pub trait Transactions: Send + Sync {
     fn fence_epoch(&self, _call: &Call, _key: &ObjectRef) -> Result<Option<u64>, Problem> {
         Ok(None)
     }
-
-    /// A narrower unit for a session whose role does not permit each write
-    /// of the unit, such as a whole-pool write for a role that changes only
-    /// the session of a member. `permits` answers for a kind, an operation
-    /// and a field in the partition of the unit. `None` keeps the unit.
-    fn narrow(
-        &self,
-        _unit: &Unit,
-        _permits: &dyn Fn(&str, &str, Option<&str>) -> bool,
-    ) -> Option<Unit> {
-        None
-    }
 }
 
 /// True when a virtual transaction puts the unit in its switch: a unit of
@@ -1995,6 +2307,33 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_result_of_a_monitor_is_no_part_of_the_baseline() {
+        let digest = |kind: &str, field: &str, value: &str| {
+            let provenance = bigip_object::Provenance {
+                source: "tmsh".into(),
+                revision: None,
+                complete: true,
+            };
+            let pool = ObjectRef::new("ltm/pool", "/P/web");
+            let mut owner = Observation::present("a", pool.clone(), provenance.clone());
+            let mut part = Observation::present("a", pool.part(kind, "/P/web1:80"), provenance);
+            part.fields
+                .insert(field.into(), FieldState::Opaque(value.into()));
+            owner.parts.insert("/P/web1:80".into(), part);
+            baseline_digest(&owner)
+        };
+        let state = |value: &str| digest("ltm/pool/members", "state", value);
+        for value in ["down", "checking", "unchecked"] {
+            assert_eq!(state("up"), state(value), "{value}");
+        }
+        assert_ne!(state("up"), state("user-down"));
+        let limit = |value: &str| digest("ltm/pool/members", "rate-limit", value);
+        assert_ne!(limit("disabled"), limit("100"));
+        let other = |value: &str| digest("gtm/pool/a/members", "state", value);
+        assert_ne!(other("up"), other("down"));
+    }
+
+    #[test]
     fn a_fence_is_a_data_group_a_record_or_none() {
         let mut unit = Unit {
             key: ObjectRef::new("ltm/pool", "/P/checkout"),
@@ -2036,6 +2375,7 @@ mod tests {
     fn a_secret_step_keeps_the_token_in_each_form() {
         let step = Step::TmshSecret {
             command: "modify ltm monitor http /P/probe".into(),
+            settings: String::new(),
             option: "password".into(),
             token: bigip_call::secret::SecretToken::new("probe-v1").unwrap(),
         };
@@ -2043,6 +2383,29 @@ mod tests {
         assert_eq!(
             step.native(),
             "modify ltm monitor http /P/probe { password <secret probe-v1> }"
+        );
+        let of_entry = Step::TmshSecret {
+            command: "modify ltm profile client-ssl /P/x cert-key-chain modify { rsa {".into(),
+            settings: String::new(),
+            option: "passphrase".into(),
+            token: bigip_call::secret::SecretToken::new("probe-v1").unwrap(),
+        };
+        assert_eq!(Step::from_json(&of_entry.to_json()), Some(of_entry.clone()));
+        assert!(
+            of_entry
+                .native()
+                .ends_with("{ rsa { passphrase <secret probe-v1> } }")
+        );
+        let new = Step::TmshSecret {
+            command: "create ltm auth radius-server /P/x".into(),
+            settings: "server 192.0.2.9".into(),
+            option: "secret".into(),
+            token: bigip_call::secret::SecretToken::new("probe-v1").unwrap(),
+        };
+        assert_eq!(Step::from_json(&new.to_json()), Some(new.clone()));
+        assert!(
+            new.native()
+                .ends_with("/P/x { server 192.0.2.9 secret <secret probe-v1> }")
         );
         assert!(step.is_tmsh());
     }
@@ -2118,6 +2481,46 @@ mod tests {
             Some(Receipt::Rest { transaction: 3, ref queue, commit_sent: false }) if queue.is_empty()
         ));
         assert!(Receipt::from_json(&json!({"unknown": {}})).is_none());
+    }
+
+    #[test]
+    fn a_hidden_object_does_not_prove_that_its_entry_is_absent() {
+        let pool = ObjectRef::new("ltm/pool", "/P/checkout");
+        let delete = |target: ObjectRef| {
+            expect(&Operation {
+                target,
+                field: None,
+                change: Change::Delete,
+                inverse: Change::Irreversible,
+            })
+        };
+        let entry = delete(pool.clone().part("ltm/pool/members", "/P/web1:8443"));
+        let unit = |expect| Unit {
+            key: pool.clone(),
+            route: "r".into(),
+            guarantee: Guarantee::AtomicFenced,
+            baseline: None,
+            baseline_digest: "d".into(),
+            fence: "f".into(),
+            guard: vec![],
+            joined: vec![],
+            steps: vec![],
+            footprint: vec![],
+            expect,
+            needs: vec![],
+            operations: vec![],
+        };
+        let one = unit(vec![entry.clone()]);
+        assert!(unproven_absence(&one, None, &entry));
+        let provenance = bigip_object::Provenance {
+            source: "fixture".into(),
+            revision: None,
+            complete: true,
+        };
+        let shown = Observation::present("east-a", pool.clone(), provenance);
+        assert!(!unproven_absence(&one, Some(&shown), &entry));
+        let all = unit(vec![delete(pool.clone()), entry.clone()]);
+        assert!(!unproven_absence(&all, None, &entry));
     }
 
     #[test]

@@ -359,6 +359,35 @@
             type {type text 1 clear_type {} {}}
             active {active flag 0 clear_active {} {}}
             is_modified {is-modified flag 0 clear_is_modified {} {}}
+            enforcement_readiness_period {enforcement-readiness-period integer 1 clear_enforcement_readiness_period {} {}}
+            mask_credit_card_numbers_in_request {mask-credit-card-numbers-in-request flag 1 clear_mask_credit_card_numbers_in_request {} {}}
+            path_parameter_handling {path-parameter-handling text 1 clear_path_parameter_handling {} {}}
+            trigger_asm_irule_event {trigger-asm-irule-event text 1 clear_trigger_asm_irule_event {} {}}
+            trust_xff {trust-xff flag 1 clear_trust_xff {} {}}
+            enable_event_correlation {enable-event-correlation flag 1 clear_enable_event_correlation {} {}}
+            enable_behavioral_enforcement {enable-behavioral-enforcement flag 1 clear_enable_behavioral_enforcement {} {}}
+            maximum_cookie_header_length {maximum-cookie-header-length text 1 clear_maximum_cookie_header_length {} {}}
+            maximum_http_header_length {maximum-http-header-length text 1 clear_maximum_http_header_length {} {}}
+            database_protection_enabled {database-protection-enabled flag 1 clear_database_protection_enabled {} {}}
+            database_protection_user_source {database-protection-user-source text 1 clear_database_protection_user_source {} {}}
+            inspect_http_uploads {inspect-http-uploads flag 1 clear_inspect_http_uploads {} {}}
+            fully_automatic_learning {fully-automatic-learning flag 1 clear_fully_automatic_learning {} {}}
+            learning_mode {learning-mode text 1 clear_learning_mode {} {}}
+            minimum_accuracy_for_auto_added_signatures {minimum-accuracy-for-auto-added-signatures text 1 clear_minimum_accuracy_for_auto_added_signatures {} {}}
+            signature_staging {signature-staging flag 1 clear_signature_staging {} {}}
+            data_guard_enabled {data-guard-enabled flag 1 clear_data_guard_enabled {} {}}
+            data_guard_credit_card_numbers {data-guard-credit-card-numbers flag 1 clear_data_guard_credit_card_numbers {} {}}
+            data_guard_us_social_security_numbers {data-guard-us-social-security-numbers flag 1 clear_data_guard_us_social_security_numbers {} {}}
+            data_guard_custom_patterns {data-guard-custom-patterns flag 1 clear_data_guard_custom_patterns {} {}}
+            data_guard_exception_patterns {data-guard-exception-patterns flag 1 clear_data_guard_exception_patterns {} {}}
+            data_guard_file_content_detection {data-guard-file-content-detection flag 1 clear_data_guard_file_content_detection {} {}}
+            data_guard_mask_data {data-guard-mask-data flag 1 clear_data_guard_mask_data {} {}}
+            data_guard_enforcement_mode {data-guard-enforcement-mode text 1 clear_data_guard_enforcement_mode {} {}}
+            data_guard_last_ccn_digits_to_expose {data-guard-last-ccn-digits-to-expose integer 1 clear_data_guard_last_ccn_digits_to_expose {} {}}
+            data_guard_last_ssn_digits_to_expose {data-guard-last-ssn-digits-to-expose integer 1 clear_data_guard_last_ssn_digits_to_expose {} {}}
+            csrf_protection_enabled {csrf-protection-enabled flag 1 clear_csrf_protection_enabled {} {}}
+            csrf_expiration_time {csrf-expiration-time integer 1 clear_csrf_expiration_time {} {}}
+            csrf_ssl_only {csrf-ssl-only flag 1 clear_csrf_ssl_only {} {}}
             urls {urls parts 1 clear_urls ::bigip::model::asm::PolicyUrl ::bigip::model::asm::PolicyUrlEdit}
             parameters {parameters parts 1 clear_parameters ::bigip::model::asm::PolicyParameter ::bigip::model::asm::PolicyParameterEdit}
             headers {headers parts 1 clear_headers ::bigip::model::asm::PolicyHeader ::bigip::model::asm::PolicyHeaderEdit}
@@ -400,6 +429,8 @@
             insert_same_site_attribute {insert-same-site-attribute text 1 clear_insert_same_site_attribute {} {}}
             secured_over_https_connection {secured-over-https-connection flag 1 clear_secured_over_https_connection {} {}}
             accessible_only_through_the_http_protocol {accessible-only-through-the-http-protocol flag 1 clear_accessible_only_through_the_http_protocol {} {}}
+            decode_value_as_base64 {decode-value-as-base64 text 1 clear_decode_value_as_base64 {} {}}
+            mask_value_in_logs {mask-value-in-logs flag 1 clear_mask_value_in_logs {} {}}
         }
     }
     PolicyFiletype {
@@ -429,6 +460,12 @@
             check_signatures {check-signatures flag 1 clear_check_signatures {} {}}
             allow_repeated_occurrences {allow-repeated-occurrences flag 1 clear_allow_repeated_occurrences {} {}}
             mask_value_in_logs {mask-value-in-logs flag 1 clear_mask_value_in_logs {} {}}
+            auto_detect_binary_value {auto-detect-binary-value flag 1 clear_auto_detect_binary_value {} {}}
+            decode_value_as_base64 {decode-value-as-base64 text 1 clear_decode_value_as_base64 {} {}}
+            html_normalization {html-normalization flag 1 clear_html_normalization {} {}}
+            normalization_violations {normalization-violations flag 1 clear_normalization_violations {} {}}
+            percent_decoding {percent-decoding flag 1 clear_percent_decoding {} {}}
+            url_normalization {url-normalization flag 1 clear_url_normalization {} {}}
         }
     }
     PolicyHostName {

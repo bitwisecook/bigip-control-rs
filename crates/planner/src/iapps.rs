@@ -102,6 +102,7 @@ pub(crate) fn plan(
     }
     let mut planner = Planner {
         baselines,
+        schema: None,
         plan: Plan::default(),
     };
     planner.edit(edit);
@@ -167,6 +168,18 @@ fn plan_deployment(
             )],
             ..Plan::default()
         };
+    } else if let Some((service, template)) = other_partition(key, review) {
+        return Plan {
+            blockers: vec![blocker(
+                Class::Invalid,
+                "bigip.preview.path",
+                format!(
+                    "BIG-IP makes an iApp service only in the partition of its template, or from a template in /Common: the service is in /{service}, and the template is in /{template}"
+                ),
+                key,
+            )],
+            ..Plan::default()
+        };
     } else {
         "creating the iApp runs its template; the effects and an inverse beyond the service folder are not established"
     };
@@ -189,6 +202,15 @@ fn plan_deployment(
         )],
         ..Plan::default()
     }
+}
+
+/// The partitions of a new service and of its template, if BIG-IP refuses the
+/// pair with `01070734:3`.
+fn other_partition(key: &ObjectRef, review: &Value) -> Option<(String, String)> {
+    let partition = |path: &str| path.split('/').nth(1).map(str::to_owned);
+    let service = partition(key.name.as_deref()?)?;
+    let template = partition(text_json(review)["path"].as_str()?)?;
+    (template != "Common" && template != service).then_some((service, template))
 }
 
 /// Whether an existing service has the reviewed lineage and a usable revision.

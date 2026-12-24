@@ -26,6 +26,7 @@ use crate::lock::GroupChange;
 use crate::port::{Evidence, Guarantee, Need, Outcome, Proof, Step, Unit, next_check};
 
 pub mod access;
+pub mod successor;
 
 /// The route of a unit that stages a copy of a WAF policy.
 pub const WAF_COPY_ROUTE: &str = "route:waf-copy:1";
@@ -109,6 +110,19 @@ pub fn waf_copy_unit(source: &ObjectRef, copy: &ObjectRef) -> Unit {
         }],
         operations: vec![],
     }
+}
+
+/// The original and its copy, for a unit that stages a copy.
+#[must_use]
+pub fn staged(unit: &Unit) -> Option<(ObjectRef, ObjectRef)> {
+    if ![WAF_COPY_ROUTE, access::ACCESS_COPY_ROUTE].contains(&unit.route.as_str()) {
+        return None;
+    }
+    let [Step::Rest { body, .. }] = unit.steps.as_slice() else {
+        return None;
+    };
+    let original = ObjectRef::new(unit.key.kind.clone(), body["source"].as_str()?);
+    Some((original, unit.key.clone()))
 }
 
 /// The unit that records `current` and `previous` for a logical resource,
@@ -239,26 +253,31 @@ pub fn waf_users(
     baselines: &BTreeMap<ObjectRef, Observation>,
     waf: &str,
 ) -> Vec<(ObjectRef, String, String)> {
-    let mut out = Vec::new();
-    for (key, observation) in baselines {
-        if key.kind.path() != "ltm/policy" || observation.presence != Presence::Present {
-            continue;
-        }
-        for rule in observation.parts.values() {
-            for action in rule.parts.values() {
-                let names = action.key.kind.path() == "ltm/policy/rules/actions"
-                    && matches!(
-                        action.field("policy"),
-                        FieldState::Known { value: Value::Text(text), .. } if &*text == waf
-                    );
-                if names {
-                    let name = |key: &ObjectRef| key.name.as_deref().unwrap_or_default().to_owned();
-                    out.push((key.clone(), name(&rule.key), name(&action.key)));
-                }
-            }
-        }
-    }
-    out
+    let name = |key: &ObjectRef| key.name.as_deref().unwrap_or_default().to_owned();
+    waf_actions(baselines)
+        .filter(|(.., named)| **named == *waf)
+        .map(|(policy, rule, action, _)| (policy.clone(), name(rule), name(action)))
+        .collect()
+}
+
+/// Each action of an LTM policy in the view that names a WAF policy: the LTM
+/// policy, the rule, the action and the name.
+fn waf_actions(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> impl Iterator<Item = (&ObjectRef, &ObjectRef, &ObjectRef, Box<str>)> {
+    baselines
+        .iter()
+        .filter(|(key, seen)| key.kind.path() == "ltm/policy" && seen.presence == Presence::Present)
+        .flat_map(|(key, seen)| seen.parts.values().map(move |rule| (key, rule)))
+        .flat_map(|(key, rule)| rule.parts.values().map(move |action| (key, rule, action)))
+        .filter(|(.., action)| action.key.kind.path() == "ltm/policy/rules/actions")
+        .filter_map(|(key, rule, action)| match action.field("policy") {
+            FieldState::Known {
+                value: Value::Text(text),
+                ..
+            } => Some((key, &rule.key, &action.key, text)),
+            _ => None,
+        })
 }
 
 /// The WAF policy that a step of [`retarget_step`] attaches, if it is one.
@@ -281,22 +300,26 @@ pub fn attaches(step: &Step) -> Option<String> {
     }
 }
 
-/// The display of each effect of the switch that a step has: the device
-/// changes an object that the plan does not write.
+/// The display of each effect of the switch that a unit has: the device
+/// changes an object that the plan does not write, or ends sessions.
 #[must_use]
-pub fn switch_effects(step: &Step) -> Vec<String> {
-    let Some(waf) = attaches(step) else {
-        return vec![];
-    };
-    crate::catalogue()
-        .switch_effects()
-        .into_iter()
-        .filter(|effect| &*effect.kind == "asm/policy")
-        .map(|effect| {
-            format!(
-                "effect: {} ({waf})",
-                effect.display.as_deref().unwrap_or(&effect.name)
-            )
+pub fn switch_effects(unit: &Unit) -> Vec<String> {
+    let attached = unit.steps.iter().filter_map(attaches);
+    let attached = attached.map(|waf| ("asm/policy", waf));
+    let replaced = access::replaces(&unit.steps).map(|from| ("apm/profile/access", from));
+    let effects = crate::catalogue().switch_effects();
+    attached
+        .chain(replaced)
+        .flat_map(|(kind, name)| {
+            effects
+                .iter()
+                .filter(move |effect| &*effect.kind == kind)
+                .map(move |effect| {
+                    format!(
+                        "effect: {} ({name})",
+                        effect.display.as_deref().unwrap_or(&effect.name)
+                    )
+                })
         })
         .collect()
 }

@@ -6,10 +6,8 @@ import CBigip
 
 /// One change of a preview.
 public struct Change: Sendable, Hashable {
-    /// Catalogue kind of the object.
-    public let kind: String
-    /// Full name of the object.
-    public let name: String
+    /// The object or the part.
+    public let key: Key
     /// Path of the field.
     public let path: [String]
     /// Such as `managed_change`, `pending` or `no_change`.
@@ -22,8 +20,7 @@ public struct Change: Sendable, Hashable {
     public let value: Value?
 
     init(_ change: bigip_change) {
-        kind = text(change.kind) ?? ""
-        name = text(change.name) ?? ""
+        key = Key(borrowing: change.key)
         path = UnsafeBufferPointer(start: change.path, count: change.path_count).map {
             text($0) ?? ""
         }
@@ -51,6 +48,9 @@ public struct Preview: Sendable {
     /// `bigip.activation.in-place`, the effect as the message, and the owner in the record.
     /// `Transaction.activation(_:_:)` with `in-place` adds them.
     public let inPlace: [BigipError]
+    /// What the plan cannot check and the program should: the advice as the message, and the target
+    /// in the record. A warning blocks nothing.
+    public let warnings: [BigipError]
     /// The ordered groups, each in its own native transaction. Empty when one driver carries the
     /// whole change as one switch. `Transaction.acceptOrdered()` accepts them.
     public let groups: [Group]
@@ -78,6 +78,9 @@ public struct Preview: Sendable {
         }
         inPlace = (0..<bigip_preview_in_place_count(preview)).compactMap { index in
             bigip_preview_in_place_at(preview, index).map { BigipError(ErrorDetail(borrowing: $0)) }
+        }
+        warnings = (0..<bigip_preview_warning_count(preview)).compactMap { index in
+            bigip_preview_warning_at(preview, index).map { BigipError(ErrorDetail(borrowing: $0)) }
         }
         groups = (0..<bigip_preview_group_count(preview)).map { index in
             Group(

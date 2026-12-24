@@ -152,7 +152,7 @@ impl<'v> AppiqConfig<'v> {
         self.0.text("host-ip")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -201,7 +201,7 @@ impl<'v> ApplicationAplScript<'v> {
         self.0.text("ignore-verification")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -347,7 +347,7 @@ impl<'v> ApplicationService<'v> {
         self.0.text("inherited-traffic-group")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -420,7 +420,7 @@ impl<'v> ApplicationTemplate<'v> {
         self.0.text("ignore-verification")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -858,7 +858,7 @@ impl<'v> CryptoCaBundleManager<'v> {
         self.0.text("managed-bundle")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1179,7 +1179,7 @@ impl<'v> CryptoCertValidatorOcsp<'v> {
         self.0.text("dns-resolver")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1380,7 +1380,7 @@ impl<'v> CryptoClient<'v> {
         self.0.text("max-retries")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1947,7 +1947,7 @@ impl<'v> CryptoServer<'v> {
         self.0.flag("enabled")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2847,7 +2847,7 @@ impl<'v> EcmCloudProvider<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2960,7 +2960,7 @@ impl<'v> EcmConfig<'v> {
         self.0.integer("max-num-nodes")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3266,7 +3266,7 @@ impl<'v> FileApacheSslCert<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3434,7 +3434,7 @@ impl<'v> FileBrowserCapabilitiesDb<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3555,7 +3555,7 @@ impl<'v> FileDashboardViewset<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3676,7 +3676,7 @@ impl<'v> FileDataGroup<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3813,7 +3813,7 @@ impl<'v> FileDeviceCapabilitiesDb<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3934,7 +3934,7 @@ impl<'v> FileExternalMonitor<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4055,7 +4055,7 @@ impl<'v> FileIfile<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4176,7 +4176,7 @@ impl<'v> FileLwtunneltbl<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4414,7 +4414,7 @@ impl<'v> FileSslCert<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4679,7 +4679,7 @@ impl FileSslCertEdit<'_> {
 
     /// Sets `tm-partition`.
     ///
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("tm-partition", Value::Text(value.into()));
         self
@@ -4958,7 +4958,7 @@ impl<'v> FileSslCrl<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5127,7 +5127,7 @@ impl<'v> FileSslCsr<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5296,7 +5296,7 @@ impl<'v> FileSslKey<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5519,7 +5519,7 @@ impl<'v> FileSystemSslCert<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5711,7 +5711,7 @@ impl<'v> FileSystemSslKey<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8888,7 +8888,7 @@ impl<'v> SflowDataSourceHttp<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8913,7 +8913,7 @@ impl<'v> SflowDataSourceInterface<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8945,7 +8945,7 @@ impl<'v> SflowDataSourceVlan<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -9110,7 +9110,7 @@ impl<'v> SflowReceiver<'v> {
         self.0.integer("max-datagram-size")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -9191,7 +9191,7 @@ impl<'v> SmtpServer<'v> {
         self.0.text("local-host-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10738,7 +10738,7 @@ impl<'v> UrlDbDownloadResult<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10795,7 +10795,7 @@ impl<'v> UrlDbDownloadSchedule<'v> {
         self.0.text("end-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10932,7 +10932,7 @@ impl<'v> UrlDbUrlCategory<'v> {
         self.0.integer("parent-cat-number")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

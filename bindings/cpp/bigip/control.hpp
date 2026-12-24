@@ -141,6 +141,7 @@ struct ErrorRecord {
     std::size_t attempts = 0;
     int error_number = 0;
     std::shared_ptr<const ErrorRecord> cause;
+    std::vector<std::pair<std::string, std::shared_ptr<const ErrorRecord>>> outcomes;
     std::string record;
 };
 }
@@ -227,6 +228,11 @@ public:
      * std::rethrow_if_nested gives it.
      */
     std::optional<error> cause() const;
+    /**
+     * The items of a partial error, such as the participants of an estate: each name with its error,
+     * or no error if the item succeeded. Another error has no items.
+     */
+    std::vector<std::pair<std::string, std::optional<error>>> outcomes() const;
     /** The whole record as JSON, with the outcomes of a partial error. */
     const std::string &record() const noexcept { return record_->record; }
 
@@ -318,7 +324,7 @@ BIGIP_ERROR_TYPE(unknown_error, std::runtime_error)
  * Never send again. It is never a network or timeout error.
  */
 BIGIP_ERROR_TYPE(in_doubt_error, std::runtime_error)
-/** Some items or participants failed and others succeeded. record() has each outcome. */
+/** Some items or participants failed and others succeeded. outcomes() has each item. */
 BIGIP_ERROR_TYPE(partial_error, std::runtime_error)
 
 #undef BIGIP_ERROR_TYPE
@@ -376,6 +382,11 @@ inline std::shared_ptr<const ErrorRecord> error_record(const bigip_error *native
     record->attempts = bigip_error_attempts(native);
     record->error_number = bigip_error_errno(native);
     if (const auto *cause = bigip_error_cause(native)) record->cause = error_record(cause);
+    for (std::size_t i = 0; i < bigip_error_outcome_count(native); ++i) {
+        const auto *failure = bigip_error_outcome_error(native, i);
+        record->outcomes.emplace_back(error_text(bigip_error_outcome_name(native, i)),
+                                      failure ? error_record(failure) : nullptr);
+    }
     record->kind = error_text(bigip_error_kind(native));
     record->code = error_text(bigip_error_code(native));
     record->class_name = error_text(bigip_error_class(native));
@@ -492,6 +503,15 @@ void control_call(Call call) {
     throw_typed(error_record(owned.get()), native.take());
 }
 
+/** Checks one time that the library is from the release of the headers. */
+inline void check_abi() {
+    static const bool checked = [] {
+        control_call([](bigip_error **error) { return bigip_abi_check(BIGIP_ABI_VERSION, error); });
+        return true;
+    }();
+    static_cast<void>(checked);
+}
+
 template <typename Type, void (*Free)(Type *)>
 struct Free_ {
     void operator()(Type *value) const noexcept { Free(value); }
@@ -505,6 +525,14 @@ inline void error::raise() const { detail::throw_typed(record_, nullptr); }
 inline std::optional<error> error::cause() const {
     if (!record_->cause) return std::nullopt;
     return error(record_->cause);
+}
+
+inline std::vector<std::pair<std::string, std::optional<error>>> error::outcomes() const {
+    std::vector<std::pair<std::string, std::optional<error>>> out;
+    for (const auto &[name, failure] : record_->outcomes) {
+        out.emplace_back(name, failure ? std::optional<error>(error(failure)) : std::nullopt);
+    }
+    return out;
 }
 
 inline error error::from_record(std::string_view json) {
@@ -704,6 +732,8 @@ private:
 // ---------------------------------------------------------------------------------------------
 // Keys and views
 
+class Key;
+
 /** The key of an object, lent by a Key or an Observation: its catalogue kind and its full name. */
 class KeyView {
 public:
@@ -711,8 +741,19 @@ public:
     std::string_view kind() const noexcept { return bigip_key_kind(key_); }
     /** Full name, such as `/Common/checkout`. */
     std::string_view name() const noexcept { return bigip_key_name(key_); }
+    /** The key of the object that has a part, or std::nullopt for a key of no part. */
+    std::optional<KeyView> parent() const noexcept {
+        const auto *parent = bigip_key_parent(key_);
+        return parent ? std::optional<KeyView>(KeyView(parent)) : std::nullopt;
+    }
+    /**
+     * The key of a part, such as a member of a pool: `ltm/pool/members` and `/Common/web1:80`.
+     * Transaction::add() and Transaction::remove() take it. It does not depend on this key. No I/O.
+     */
+    Key part(std::string_view kind, std::string_view name) const;
+    /** Two keys of parts are equal only if the same object has them. */
     friend bool operator==(const KeyView &a, const KeyView &b) noexcept {
-        return a.kind() == b.kind() && a.name() == b.name();
+        return a.kind() == b.kind() && a.name() == b.name() && a.parent() == b.parent();
     }
     friend bool operator!=(const KeyView &a, const KeyView &b) noexcept { return !(a == b); }
 
@@ -734,12 +775,26 @@ public:
     std::string_view kind() const noexcept { return bigip_key_kind(key_.get()); }
     std::string_view name() const noexcept { return bigip_key_name(key_.get()); }
     operator KeyView() const noexcept { return KeyView(key_.get()); }
+    /** As KeyView::parent(). The view is valid while this key lives. */
+    std::optional<KeyView> parent() const noexcept { return KeyView(key_.get()).parent(); }
+    /** As KeyView::part(). */
+    Key part(std::string_view kind, std::string_view name) const { return KeyView(key_.get()).part(kind, name); }
 
-private:
+  private:
+    friend class KeyView;
     friend class Device;
     explicit Key(bigip_key *key) noexcept : key_(key) {}
     detail::Owned<bigip_key, bigip_key_free> key_;
 };
+
+inline Key KeyView::part(std::string_view kind, std::string_view name) const {
+    const auto kind_text = detail::c_text(kind);
+    const auto name_text = detail::c_text(name);
+    bigip_key *part = nullptr;
+    detail::control_call(
+        [&](bigip_error **error) { return bigip_key_part(key_, kind_text.c_str(), name_text.c_str(), &part, error); });
+    return Key(part);
+}
 
 /** State of a field. */
 enum class FieldState : std::uint32_t {
@@ -963,8 +1018,7 @@ inline std::map<std::string_view, std::vector<SourceField>> Observation::differe
 
 /** One change of a preview. The views are valid while the Preview lives. */
 struct Change {
-    std::string_view kind; /**< Catalogue kind of the object. */
-    std::string_view name; /**< Full name of the object. */
+    KeyView key;                        /**< The object or the part. */
     std::vector<std::string_view> path; /**< Path of the field. */
     std::string_view classification; /**< Such as `managed_change`, `pending` or `no_change`. */
     Value before; /**< Value before the change, or a null. */
@@ -992,8 +1046,9 @@ public:
         const auto count = bigip_preview_change_count(preview_.get());
         for (std::size_t i = 0; i < count; ++i) {
             const auto &change = *bigip_preview_change_at(preview_.get(), i);
-            Change item{change.kind, change.name, {}, change.classification, detail::value_of(change.before),
-                        change.operation, detail::value_of(change.value)};
+            Change item{KeyView(change.key),   {},
+                        change.classification, detail::value_of(change.before),
+                        change.operation,      detail::value_of(change.value)};
             for (std::size_t p = 0; p < change.path_count; ++p) item.path.emplace_back(change.path[p]);
             changes.push_back(std::move(item));
         }
@@ -1032,6 +1087,18 @@ public:
             owners.emplace_back(detail::error_record(bigip_preview_in_place_at(preview_.get(), i)));
         }
         return owners;
+    }
+    /**
+     * What the plan cannot check and the program should. message() gives the advice, and record()
+     * names the target. A warning blocks nothing.
+     */
+    std::vector<error> warnings() const {
+        std::vector<error> warnings;
+        const auto count = bigip_preview_warning_count(preview_.get());
+        for (std::size_t i = 0; i < count; ++i) {
+            warnings.emplace_back(detail::error_record(bigip_preview_warning_at(preview_.get(), i)));
+        }
+        return warnings;
     }
     /**
      * The ordered groups, in order, when no single driver of the device carries the whole change.
@@ -1707,6 +1774,7 @@ public:
         std::vector<bigip_fixture_member> native;
         for (std::size_t i = 0; i < members.size(); ++i) native.push_back({names[i].c_str(), members[i].ratio});
         bigip_fixture_device *device = nullptr;
+        detail::check_abi();
         detail::control_call([&](bigip_error **error) {
             return bigip_fixture_device_pool(name.c_str(), native.data(), native.size(), &device, error);
         });
@@ -1807,9 +1875,9 @@ private:
 
 namespace detail {
 /** A driver from a function. */
-class FunctionDriver final : public Exchange {
+class FunctionExchange final : public Exchange {
 public:
-    FunctionDriver(std::function<RestAnswer(const RestMessage &)> send, bool verifies)
+    FunctionExchange(std::function<RestAnswer(const RestMessage &)> send, bool verifies)
         : send_(std::move(send)), verifies_(verifies) {}
     RestAnswer send(const RestMessage &request) override { return send_(request); }
     bool verifies_tls() const override { return verifies_; }
@@ -1822,6 +1890,27 @@ private:
 
 namespace transport {
 /**
+ * Your own certificate authorities, such as that of your company: PEM with one or more certificates.
+ * Connection::https() reads them, and throws an error with the code `bigip.connection.ca` if there is
+ * no certificate.
+ *
+ * The device must have a certificate with the name or the address that you connect to in its subject
+ * alternative name. The certificate that a new BIG-IP makes for itself normally does not have it, so
+ * it fails also as its own authority.
+ */
+class CaCertificates {
+public:
+    static CaCertificates file(std::string_view path) { return {detail::c_text(path), true}; }
+    static CaCertificates pem(std::string_view text) { return {detail::c_text(text), false}; }
+
+private:
+    friend class Connection;
+    CaCertificates(std::string text, bool is_file) : text_(std::move(text)), is_file_(is_file) {}
+    std::string text_;
+    bool is_file_;
+};
+
+/**
  * The transport to one authority, as a value: HTTPS, SSH, a file, bytes, the fixture device, or
  * your Exchange. It holds no password: at each login it asks Providers::credentials(). A copy
  * shares it.
@@ -1833,13 +1922,24 @@ namespace transport {
  */
 class Connection {
 public:
-    /** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
+    /**
+     * HTTPS to a management authority, such as `bigip.example:443`, for one account. The certificate
+     * of the device must come from a public certificate authority. Turn verify_tls off only for a lab.
+     */
     static Connection https(std::string_view authority, std::string_view account, bool verify_tls = true) {
-        const auto authority_text = detail::c_text(authority);
-        const auto account_text = detail::c_text(account);
-        return make([&](bigip_connection **connection, bigip_error **error) {
-            return bigip_connection_https(authority_text.c_str(), account_text.c_str(), verify_tls, connection, error);
-        });
+        bigip_tls_options tls{};
+        tls.insecure_skip_verify = !verify_tls;
+        return https(authority, account, tls);
+    }
+    /**
+     * HTTPS that trusts only your own certificate authorities. The first call fails with the code
+     * `bigip.transport.certificate` if the certificate of the device is not from them, or has another
+     * name.
+     */
+    static Connection https(std::string_view authority, std::string_view account, const CaCertificates &ca) {
+        bigip_tls_options tls{};
+        (ca.is_file_ ? tls.ca_file : tls.ca_pem) = ca.text_.c_str();
+        return https(authority, account, tls);
     }
     /**
      * SSH to an authority, such as `bigip.example` or `bigip.example:2222`, for one account, with an
@@ -1888,29 +1988,29 @@ public:
         });
     }
     /**
-     * iControl REST through your driver, a subclass of Exchange, which adds the credentials
+     * iControl REST through your exchange, a subclass of Exchange, which adds the credentials
      * itself. If send() throws, the library gets no answer.
      */
-    static Connection driver(const std::shared_ptr<Exchange> &driver) {
-        const auto native = detail::make_exchange(driver);
+    static Connection exchange(const std::shared_ptr<Exchange> &mine) {
+        const auto native = detail::make_exchange(mine);
         return make([&](bigip_connection **connection, bigip_error **error) {
             return bigip_connection_exchange(native.get(), connection, error);
         });
     }
-    /** iControl REST through a copy of your driver. */
-    template <typename Driver, typename = std::enable_if_t<std::is_base_of_v<Exchange, std::decay_t<Driver>>>>
-    static Connection driver(Driver &&driver) {
-        return Connection::driver(
-            std::shared_ptr<Exchange>(std::make_shared<std::decay_t<Driver>>(std::forward<Driver>(driver))));
+    /** iControl REST through a copy of your exchange. */
+    template <typename Mine, typename = std::enable_if_t<std::is_base_of_v<Exchange, std::decay_t<Mine>>>>
+    static Connection exchange(Mine &&mine) {
+        return Connection::exchange(
+            std::shared_ptr<Exchange>(std::make_shared<std::decay_t<Mine>>(std::forward<Mine>(mine))));
     }
     /**
      * iControl REST through a function, such as a lambda, that sends one request. Set `verifies_tls`
      * only if it verifies the certificate of the appliance.
      */
-    static Connection driver(std::function<RestAnswer(const RestMessage &)> send, bool verifies_tls = false) {
-        if (!send) detail::throw_argument("The driver function is empty");
-        return Connection::driver(
-            std::shared_ptr<Exchange>(std::make_shared<detail::FunctionDriver>(std::move(send), verifies_tls)));
+    static Connection exchange(std::function<RestAnswer(const RestMessage &)> send, bool verifies_tls = false) {
+        if (!send) detail::throw_argument("The exchange function is empty");
+        return Connection::exchange(
+            std::shared_ptr<Exchange>(std::make_shared<detail::FunctionExchange>(std::move(send), verifies_tls)));
     }
     /**
      * A copy for another account. A driver reads the roles of the account at the first qualify.
@@ -1925,9 +2025,17 @@ public:
 
 private:
     friend class ::bigip::Driver;
+    static Connection https(std::string_view authority, std::string_view account, const bigip_tls_options &tls) {
+        const auto authority_text = detail::c_text(authority);
+        const auto account_text = detail::c_text(account);
+        return make([&](bigip_connection **connection, bigip_error **error) {
+            return bigip_connection_https(authority_text.c_str(), account_text.c_str(), &tls, connection, error);
+        });
+    }
     template <typename Make>
     static Connection make(Make make) {
         bigip_connection *connection = nullptr;
+        detail::check_abi();
         detail::control_call([&](bigip_error **error) { return make(&connection, error); });
         return Connection(connection);
     }
@@ -2277,6 +2385,7 @@ public:
 private:
     static Adaptor open(const Drivers &drivers, const bigip_providers *providers, const Call &call) {
         bigip_adaptor *adaptor = nullptr;
+        detail::check_abi();
         detail::control_call([&](bigip_error **error) {
             return bigip_adaptor_open(drivers.drivers_.get(), providers, call.native(), &adaptor, error);
         });

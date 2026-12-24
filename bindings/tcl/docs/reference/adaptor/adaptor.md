@@ -53,7 +53,7 @@ try {
   handle and the objects that it owns. When the interpreter is deleted, the handles that
   stay are freed.
 - **Connection.** The transport to one authority. `https authority account
-  ?-verify_tls bool?`, `ssh authority account knownHosts`, `shell_over_rest https`,
+  ?-verify_tls bool? ?-ca_file path? ?-ca_pem text?`, `ssh authority account knownHosts`, `shell_over_rest https`,
   `asm_shell shell`, `file path`, `bytes name content`, `fixture device` (iControl REST and
   tmsh of the fixture) and `exchange exchange`. The exchange has the contract of
   [`Exchange`](../../index.md#write-an-exchange-in-tcl). A connection holds no password,
@@ -77,6 +77,8 @@ try {
   error of the command gives `bigip.credentials.failed`; a login without the command gives
   `bigip.credentials.none`.
 - **Key.** The list `{kind name}`, such as `{ltm/pool /Common/checkout}`.
+  `::bigip::part $pool ltm/pool/members /Common/web1:80` gives the key of a part, for
+  `$tx add` and `$tx delete`: the list `{kind name key}` with the key of its object.
 - **View.** A dictionary with `authority`, `objects`, `differences` and `native`. `objects`
   maps each key to an observation: `key`, `source`, `presence`, `revision`, `fields`,
   `sources`, `differences` and `parts`. A field has its `state`, and a known field also has
@@ -106,7 +108,9 @@ try {
   the type text. `::bigip::value null` is a null for `converge`. `::bigip::pending source`
   is a value that another resource gives later: `qualify` refuses it.
 - **Preview.** A dictionary with `digest`, `ready`, `changes`, `blockers`, `irreversible`,
-  `in_place`, `groups` and `json`.
+  `in_place`, `warnings`, `groups` and `json`.
+- **Warnings.** Each of `warnings` says what the plan cannot check and the program should:
+  a dictionary with `code`, `target` and `reason`. It blocks nothing.
 - **Irreversible.** Each step of `irreversible` has no inverse: a dictionary with `code`,
   `target` and `reason`.
 - **`accept_irreversible`.** Accepts these steps. Without it, `submit` and `commit` refuse

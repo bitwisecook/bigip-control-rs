@@ -8,17 +8,21 @@
 //! reply of 401 to a request with a managed token means that the device
 //! dropped the token: the session logs in again and sends the request one
 //! more time, because the device did not act on it.
+//!
+//! The session gives back each token of its logins: on its close, on its drop,
+//! and when a new login replaces it. A device limits the number of tokens.
 
 use std::fmt;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use base64::Engine as _;
 use bigip_call::credential::CredentialSlot;
-use bigip_call::{Call, Class, Delivery, Problem};
+use bigip_call::{Call, Class, Delivery, Problem, clock};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::{Value, json};
 
+use crate::logout::{self, Close as _};
 use crate::{native_error, rest_name};
 
 /// The path of a login.
@@ -113,16 +117,40 @@ struct Token {
     value: String,
     renew_at: Instant,
     expires_at: Instant,
+    /// The process of the login. A fork does not revoke the token of its
+    /// parent.
+    process: u32,
 }
 
-/// An exchange that adds the credentials of one account to each request.
-pub struct Session<E> {
-    exchange: E,
+/// The requests that run now, and the tokens to revoke.
+#[derive(Default)]
+struct Used {
+    requests: usize,
+    /// The requests of these that log in or write. A close waits for them, and
+    /// not for a read: a program can end while a read that it gave up runs.
+    held: usize,
+    /// The tokens that a login replaced. They go back when no request runs.
+    retired: Vec<Token>,
+    /// A close that waits.
+    closed: Option<logout::Running>,
+}
+
+/// An exchange that adds the credentials of one account to each request. Its
+/// drop is a [`Session::close`].
+pub struct Session<E: HttpExchange + 'static> {
+    exchange: Arc<E>,
     credentials: Credentials,
-    token: Mutex<Option<Token>>,
+    tokens: Arc<Tokens<E>>,
 }
 
-impl<E> fmt::Debug for Session<E> {
+/// The tokens of a session. The exit of the process can also close them.
+struct Tokens<E> {
+    exchange: Arc<E>,
+    token: Mutex<Option<Token>>,
+    used: Mutex<Used>,
+}
+
+impl<E: HttpExchange> fmt::Debug for Session<E> {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("Session")
@@ -131,57 +159,71 @@ impl<E> fmt::Debug for Session<E> {
     }
 }
 
+impl<E: HttpExchange + 'static> logout::Close for Tokens<E> {
+    fn close(&self) {
+        let mut used = lock(&self.used);
+        used.closed.get_or_insert_with(logout::Running::new);
+        self.revoke(used);
+    }
+}
+
+impl<E: HttpExchange + 'static> Tokens<E> {
+    /// Revokes the tokens that no request needs: the current one only after a
+    /// close.
+    fn revoke(&self, mut used: MutexGuard<'_, Used>) {
+        if used.held > 0 || (used.requests > 0 && used.closed.is_none()) {
+            return;
+        }
+        let mut tokens = std::mem::take(&mut used.retired);
+        // `exit` counts it until the logouts below started.
+        let closed = used.closed.take();
+        if closed.is_some() {
+            // Only a login holds this lock, and none runs.
+            tokens.extend(lock(&self.token).take());
+        }
+        drop(used);
+        let now = Instant::now();
+        let tokens = tokens
+            .into_iter()
+            .filter(|token| now < token.expires_at && token.process == clock::process());
+        logout::together(|| {
+            for token in tokens {
+                let exchange = Arc::clone(&self.exchange);
+                logout::start(move || {
+                    let request = HttpRequest {
+                        method: "DELETE".into(),
+                        path: format!("{TOKENS}/{}", rest_name(&token.value)),
+                        headers: vec![(TOKEN_HEADER.into(), token.value)],
+                        body: vec![],
+                    };
+                    let _ = exchange.exchange(&Call::within(logout::LIMIT), &request);
+                });
+            }
+        });
+    }
+}
+
 impl<E: HttpExchange> Session<E> {
     /// A session over an exchange.
     pub fn new(exchange: E, credentials: Credentials) -> Self {
+        let exchange = Arc::new(exchange);
         Self {
-            exchange,
+            exchange: Arc::clone(&exchange),
             credentials,
-            token: Mutex::new(None),
+            tokens: Arc::new(Tokens {
+                exchange,
+                token: Mutex::new(None),
+                used: Mutex::default(),
+            }),
         }
     }
 
-    /// Revokes the managed token, if the session has one that is still valid.
-    /// Call it before the program drops the session: a drop does not revoke
-    /// the token.
-    ///
-    /// # Errors
-    /// The problem of the exchange, or `unauthenticated` if the device does
-    /// not confirm the revocation.
-    pub fn close(&self, call: &Call) -> Result<(), Problem> {
-        let token = self.lock().take();
-        let Some(token) = token.filter(|token| Instant::now() < token.expires_at) else {
-            return Ok(());
-        };
-        let path = format!("{TOKENS}/{}", rest_name(&token.value));
-        let request = HttpRequest {
-            method: "DELETE".into(),
-            path,
-            headers: vec![(TOKEN_HEADER.into(), token.value.clone())],
-            body: vec![],
-        };
-        let reply = self.exchange.exchange(call, &request)?;
-        let body = serde_json::from_slice::<Value>(&reply.body).ok();
-        let revoked = (200..300).contains(&reply.status)
-            && body.as_ref().is_some_and(|body| {
-                body["kind"] == TOKEN_KIND
-                    && body["token"] == token.value.as_str()
-                    && body.get("apiError").is_none()
-            });
-        if revoked {
-            return Ok(());
-        }
-        Err(hide(
-            native_error(reply.status, &reply.body, crate::steps::LOGIN.class),
-            &token.value,
-            "<token>",
-        ))
-    }
-
-    fn lock(&self) -> std::sync::MutexGuard<'_, Option<Token>> {
-        self.token
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    /// Gives back the token of the login, if it is still valid. While a login
+    /// or a write runs, the last one to end does it. A later request logs in
+    /// again. It waits for the device for at most [`logout::LIMIT`], and gives
+    /// no error. A token that the program supplied stays as it is.
+    pub fn close(&self) {
+        self.tokens.close();
     }
 
     /// The header for a request. The lock holds only the token: a slow
@@ -221,16 +263,16 @@ impl<E: HttpExchange> Session<E> {
         renew: bool,
         login: impl FnOnce(&Call) -> Result<Token, Problem>,
     ) -> Result<(String, String), Problem> {
-        let mut token = self.lock();
+        let mut token = lock(&self.tokens.token);
         if !renew
             && let Some(token) = token.as_ref()
             && Instant::now() < token.renew_at
         {
             return Ok((TOKEN_HEADER.into(), token.value.clone()));
         }
-        // A request of another thread can still use the old token. It
-        // expires soon, so the session does not revoke it.
-        *token = None;
+        // A request of another thread can still use the old token.
+        lock(&self.tokens.used).retired.extend(token.take());
+        logout::keep(&self.tokens);
         let fresh = login(call)?;
         let value = fresh.value.clone();
         *token = Some(fresh);
@@ -264,21 +306,29 @@ impl<E: HttpExchange> Session<E> {
                     && kind == Some(TOKEN_KIND)
                     && timeout > 0 =>
             {
-                let life = Duration::from_secs(timeout).min(LONGEST);
+                let life = Duration::from_secs(timeout);
                 Ok(Token {
                     value: text.to_owned(),
-                    renew_at: started + life.mul_f64(0.9),
+                    renew_at: started + life.min(LONGEST).mul_f64(0.9),
                     expires_at: started + life,
+                    process: clock::process(),
                 })
             }
             _ => {
                 let mut problem =
                     native_error(reply.status, &reply.body, crate::steps::LOGIN.class);
                 problem.class = Class::Unauthenticated;
+                // A reply that this driver does not know can still have a
+                // token that works.
+                let problem = hide(problem, text.unwrap_or_default(), "<token>");
                 Err(hide(problem, password, "<password>"))
             }
         }
     }
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Removes a secret from the text of a problem.
@@ -292,10 +342,56 @@ fn hide(mut problem: Problem, secret: &str, mark: &str) -> Problem {
     problem
 }
 
+impl<E: HttpExchange> Drop for Session<E> {
+    fn drop(&mut self) {
+        self.close();
+    }
+}
+
+/// A request that can use the tokens of the session.
+struct InUse<'a>(&'a Mutex<Used>);
+
+impl<'a> InUse<'a> {
+    fn new(used: &'a Mutex<Used>) -> Self {
+        lock(used).requests += 1;
+        Self(used)
+    }
+}
+
+impl Drop for InUse<'_> {
+    fn drop(&mut self) {
+        lock(self.0).requests -= 1;
+    }
+}
+
+/// A login or a write.
+struct Held<'a>(&'a Mutex<Used>);
+
+impl<'a> Held<'a> {
+    fn new(used: &'a Mutex<Used>) -> Self {
+        lock(used).held += 1;
+        Self(used)
+    }
+}
+
+impl Drop for Held<'_> {
+    fn drop(&mut self) {
+        lock(self.0).held -= 1;
+    }
+}
+
 impl<E: HttpExchange> HttpExchange for Session<E> {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let in_use = InUse::new(&self.tokens.used);
         let send = |renew: bool| -> Result<HttpReply, Problem> {
+            let held = Held::new(&self.tokens.used);
             let (name, value) = self.header(call, renew)?;
+            let _write = if matches!(request.method.as_str(), "GET" | "HEAD" | "OPTIONS") {
+                drop(held);
+                None
+            } else {
+                Some(held)
+            };
             let mut request = request.clone();
             request.headers.retain(|(header, _)| {
                 !header.eq_ignore_ascii_case("authorization")
@@ -304,13 +400,20 @@ impl<E: HttpExchange> HttpExchange for Session<E> {
             request.headers.push((name, value));
             self.exchange.exchange(call, &request)
         };
-        let reply = send(false)?;
-        if reply.status == 401 && self.credentials.logs_in() {
+        let mut reply = send(false);
+        if self.credentials.logs_in() && reply.as_ref().is_ok_and(|reply| reply.status == 401) {
             // The device did not act on a request that it refused for its
             // token, so the session sends it again with a new one.
-            return send(true).map_err(|problem| problem.delivered(Delivery::NotSent));
+            reply = send(true).map_err(|problem| problem.delivered(Delivery::NotSent));
         }
-        Ok(reply)
+        drop(in_use);
+        let used = lock(&self.tokens.used);
+        // After an error, the next request or the close gives back a token that
+        // a login replaced.
+        if reply.is_ok() || used.closed.is_some() {
+            self.tokens.revoke(used);
+        }
+        reply
     }
 
     fn page_path(&self, link: &str) -> Option<String> {
@@ -404,7 +507,7 @@ mod tests {
         assert_eq!(token_of(&session.exchange(&call, &get()).unwrap()), "t1");
         assert_eq!(token_of(&session.exchange(&call, &get()).unwrap()), "t1");
         assert_eq!(*session.exchange.logins.lock().unwrap(), 1);
-        session.close(&call).unwrap();
+        session.close();
         let seen = session.exchange.seen.lock().unwrap();
         let last = seen.last().unwrap();
         assert_eq!(
@@ -434,6 +537,38 @@ mod tests {
         assert_eq!(error.class, Class::Unauthenticated);
         let text = format!("{error:?}");
         assert!(!text.contains("right-not"), "{text}");
+    }
+
+    /// A device whose login reply has no kind.
+    struct Unknown;
+
+    impl HttpExchange for Unknown {
+        fn exchange(&self, _: &Call, _: &HttpRequest) -> Result<HttpReply, Problem> {
+            let token = json!({"token": "CANARYTOKEN", "timeout": 1200});
+            Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: json!({"token": token}).to_string().into_bytes(),
+            })
+        }
+    }
+
+    #[test]
+    fn an_unknown_login_reply_does_not_show_its_token() {
+        let credentials = Credentials::Login {
+            user: "admin".into(),
+            password: "right".into(),
+            provider: "tmos".into(),
+        };
+        let error = Session::new(Unknown, credentials)
+            .exchange(&Call::new(), &get())
+            .unwrap_err();
+        assert_eq!(error.class, Class::Unauthenticated);
+        let text = format!("{error:?}");
+        assert!(
+            text.contains("<token>") && !text.contains("CANARYTOKEN"),
+            "{text}"
+        );
     }
 
     fn provided(slot: CredentialSlot) -> Session<Device> {
@@ -466,6 +601,40 @@ mod tests {
         assert_eq!(token_of(&session.exchange(&call, &get()).unwrap()), "t2");
         assert_eq!(asked.load(Ordering::SeqCst), 2);
         assert!(!format!("{session:?}").contains("right"));
+    }
+
+    /// The login needs a password before the handshake, so each try asks for
+    /// one.
+    #[test]
+    fn a_refused_certificate_asks_the_provider_once() {
+        use bigip_call::credential::{CredentialProvider, Password};
+        use std::sync::Arc;
+
+        struct Stranger;
+        impl HttpExchange for Stranger {
+            fn exchange(&self, _: &Call, _: &HttpRequest) -> Result<HttpReply, Problem> {
+                Err(Problem::new(
+                    Class::Integrity,
+                    "bigip.transport.certificate",
+                    "the certificate of bigip:443 is not trusted",
+                )
+                .delivered(Delivery::NotSent))
+            }
+        }
+
+        let asked = Arc::new(Mutex::new(0));
+        let count = Arc::clone(&asked);
+        let provider: Arc<dyn CredentialProvider> = Arc::new(move |_: &Call, _: &str, _: &str| {
+            *count.lock().unwrap() += 1;
+            Ok(Password::new("right"))
+        });
+        let slot = CredentialSlot::with(provider);
+        let session = Session::new(Stranger, Credentials::provided("admin", "bigip:443", slot));
+        let error = crate::RestDriver::new(session)
+            .get(&Call::new(), "/mgmt/tm/sys/version")
+            .unwrap_err();
+        assert_eq!(error.code, "bigip.transport.certificate");
+        assert_eq!(*asked.lock().unwrap(), 1);
     }
 
     #[test]

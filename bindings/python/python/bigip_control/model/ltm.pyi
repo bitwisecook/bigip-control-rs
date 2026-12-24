@@ -40,7 +40,7 @@ class AlgLogProfile(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class AuthCrldpServer(Object):
     """ltm/auth/crldp-server.
@@ -64,7 +64,7 @@ class AuthCrldpServer(Object):
         """host."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``389``."""
@@ -94,7 +94,7 @@ class AuthKerberosDelegation(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def protocol_transition(self) -> str | None:
         """protocol-transition. Default: ``disabled``."""
@@ -157,7 +157,7 @@ class AuthLdap(Object):
         """login-attribute."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``389``."""
@@ -247,7 +247,7 @@ class AuthOcspResponder(Object):
         """nonce. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def sign_digest(self) -> str | None:
         """sign-digest. Default: ``sha1``."""
@@ -334,7 +334,7 @@ class AuthProfile(Object):
         """idle-timeout. Default: ``300``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rule(self) -> str | None:
         """rule."""
@@ -367,7 +367,7 @@ class AuthRadius(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def retries(self) -> int | None:
         """retries. Default: ``3``."""
@@ -394,7 +394,7 @@ class AuthRadiusServer(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``1812``."""
@@ -454,7 +454,7 @@ class AuthSslCcLdap(Object):
         """group-member-key."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def role_key(self) -> str | None:
         """role-key."""
@@ -505,7 +505,7 @@ class AuthSslCrldp(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def update_interval(self) -> int | None:
         """update-interval. Default: ``0``."""
@@ -532,7 +532,7 @@ class AuthSslOcsp(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def responders(self) -> list[str] | None:
         """responders."""
@@ -565,7 +565,7 @@ class AuthTacacs(Object):
         """encryption. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def protocol(self) -> str | None:
         """protocol."""
@@ -594,6 +594,12 @@ class CipherGroup(Object):
     def allow(self) -> list[str] | None:
         """Allow."""
     @property
+    def description(self) -> str | None:
+        """Description."""
+    @property
+    def ordering(self) -> str | None:
+        """Order of the ciphers. Default: ``default``."""
+    @property
     def require(self) -> list[str] | None:
         """Require."""
     @property
@@ -603,14 +609,8 @@ class CipherGroup(Object):
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def description(self) -> str | None:
-        """description."""
-    @property
-    def ordering(self) -> str | None:
-        """ordering. Default: ``default``."""
-    @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class CipherGroupEdit(Edit):
     """The changes to one ``ltm/cipher/group`` in a transaction. Assign a field to set it, and call
@@ -625,6 +625,20 @@ class CipherGroupEdit(Edit):
         """Allow."""
     def clear_allow(self) -> None:
         """Clears ``allow``."""
+    @property
+    def description(self) -> str | None: ...
+    @description.setter
+    def description(self, value: str) -> None:
+        """Description."""
+    def clear_description(self) -> None:
+        """Clears ``description``."""
+    @property
+    def ordering(self) -> str | None: ...
+    @ordering.setter
+    def ordering(self, value: str) -> None:
+        """Order of the ciphers. Default: ``default``."""
+    def clear_ordering(self) -> None:
+        """Clears ``ordering``."""
     @property
     def require(self) -> list[str] | None: ...
     @require.setter
@@ -647,24 +661,10 @@ class CipherGroupEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def description(self) -> str | None: ...
-    @description.setter
-    def description(self, value: str) -> None:
-        """description."""
-    def clear_description(self) -> None:
-        """Clears ``description``."""
-    @property
-    def ordering(self) -> str | None: ...
-    @ordering.setter
-    def ordering(self, value: str) -> None:
-        """ordering. Default: ``default``."""
-    def clear_ordering(self) -> None:
-        """Clears ``ordering``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
 
@@ -680,17 +680,17 @@ class CipherRule(Object):
     def cipher(self) -> str | None:
         """Cipher suites."""
     @property
+    def description(self) -> str | None:
+        """Description."""
+    @property
     def dh_groups(self) -> str | None:
         """Key exchange groups. Default: ``DEFAULT``."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def description(self) -> str | None:
-        """description."""
-    @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class CipherRuleEdit(Edit):
     """The changes to one ``ltm/cipher/rule`` in a transaction. Assign a field to set it, and call
@@ -706,6 +706,13 @@ class CipherRuleEdit(Edit):
     def clear_cipher(self) -> None:
         """Clears ``cipher``."""
     @property
+    def description(self) -> str | None: ...
+    @description.setter
+    def description(self, value: str) -> None:
+        """Description."""
+    def clear_description(self) -> None:
+        """Clears ``description``."""
+    @property
     def dh_groups(self) -> str | None: ...
     @dh_groups.setter
     def dh_groups(self, value: str) -> None:
@@ -720,17 +727,10 @@ class CipherRuleEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def description(self) -> str | None: ...
-    @description.setter
-    def description(self, value: str) -> None:
-        """description."""
-    def clear_description(self) -> None:
-        """Clears ``description``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
 
@@ -759,7 +759,7 @@ class ClassificationApplication(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined(self) -> str | None:
         """predefined. Default: ``no``."""
@@ -810,7 +810,7 @@ class ClassificationCategory(Object):
         """irule-event. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def state(self) -> str | None:
         """state. Default: ``enabled``."""
@@ -846,7 +846,7 @@ class ClassificationCe(Object):
         """flow-bundling. Default: ``on``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def policies(self) -> list[str] | None:
         """policies."""
@@ -882,7 +882,7 @@ class ClassificationSignatureDefinition(Object):
         """message."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def progress_status(self) -> str | None:
         """progress-status. Default: ``none``."""
@@ -906,7 +906,7 @@ class ClassificationSignatureUpdateSchedule(Object):
         """auto-update-interval. Default: ``weekly``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ClassificationSignatureVersion(Object):
     """ltm/classification/signature-version.
@@ -936,7 +936,7 @@ class ClassificationSignatureVersion(Object):
         """im-version."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def qm_protocols_filename(self) -> str | None:
         """qm-protocols-filename."""
@@ -1020,7 +1020,7 @@ class ClassificationUrlCatPolicy(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def feed_lists(self) -> list[str] | None:
         """feed-lists."""
@@ -1044,7 +1044,7 @@ class ClassificationUrlCategory(Object):
         """irule-event. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def urlcat_id(self) -> int | None:
         """urlcat-id."""
@@ -1074,7 +1074,7 @@ class ClassificationUrldbFeedList(Object):
         """enabled. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
@@ -1125,7 +1125,7 @@ class ClassificationUrldbFile(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -1175,11 +1175,14 @@ class ClientsslOcspStaplingResponses(Object):
 class DataGroupExternal(Object):
     """ltm/data-group/external.
 
-    Kind ``ltm/data-group/external``. Access: read.
+    Kind ``ltm/data-group/external``. Access: manage.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def external_file_name(self) -> str | None:
+        """File. Only a replacement of the object changes it."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -1187,14 +1190,53 @@ class DataGroupExternal(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def external_file_name(self) -> str | None:
-        """external-file-name."""
-    @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type."""
+
+class DataGroupExternalEdit(Edit):
+    """The changes to one ``ltm/data-group/external`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def external_file_name(self) -> str | None: ...
+    @external_file_name.setter
+    def external_file_name(self, value: Object | str) -> None:
+        """File. Only a replacement of the object changes it."""
+    def clear_external_file_name(self) -> None:
+        """Clears ``external-file-name``."""
+    @property
+    def app_service(self) -> str | None: ...
+    @app_service.setter
+    def app_service(self, value: str) -> None:
+        """app-service."""
+    def clear_app_service(self) -> None:
+        """Clears ``app-service``."""
+    @property
+    def description(self) -> str | None: ...
+    @description.setter
+    def description(self, value: str) -> None:
+        """description."""
+    def clear_description(self) -> None:
+        """Clears ``description``."""
+    @property
+    def tm_partition(self) -> str | None: ...
+    @tm_partition.setter
+    def tm_partition(self, value: str) -> None:
+        """tm-partition."""
+    def clear_tm_partition(self) -> None:
+        """Clears ``tm-partition``."""
+    @property
+    def type_(self) -> str | None: ...
+    @type_.setter
+    def type_(self, value: str) -> None:
+        """type."""
+    def clear_type(self) -> None:
+        """Clears ``type``."""
 
 class DataGroupInternal(Object):
     """ltm/data-group/internal.
@@ -1212,7 +1254,7 @@ class DataGroupInternal(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type."""
@@ -1425,7 +1467,7 @@ class DnsCacheResolver(Object):
         """nameserver-cache-count. Default: ``16536``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def randomize_query_name_case(self) -> str | None:
         """randomize-query-name-case. Default: ``yes``."""
@@ -1485,7 +1527,7 @@ class DnsCacheTransparent(Object):
         """msg-cache-size. Default: ``1048576``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rrset_cache_size(self) -> int | None:
         """rrset-cache-size. Default: ``10485760``."""
@@ -1545,7 +1587,7 @@ class DnsCacheValidatingResolver(Object):
         """nameserver-cache-count. Default: ``16536``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def prefetch_key(self) -> str | None:
         """prefetch-key. Default: ``yes``."""
@@ -1740,7 +1782,7 @@ class DnsNameserver(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``53``."""
@@ -1767,7 +1809,7 @@ class DnsTsigKey(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def secret(self) -> str | None:
         """secret."""
@@ -1800,7 +1842,7 @@ class DnsZone(Object):
         """dns-express-server."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def response_policy(self) -> str | None:
         """response-policy. Default: ``no``."""
@@ -1833,7 +1875,7 @@ class EvictionPolicy(Object):
         """low-water. Default: ``85``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class GlobalSettingsConnection(Object):
     """ltm/global-settings/connection.
@@ -1974,7 +2016,7 @@ class HtmlRuleCommentRaiseEvent(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleCommentRemove(Object):
     """ltm/html-rule/comment-remove.
@@ -1992,7 +2034,7 @@ class HtmlRuleCommentRemove(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleTagAppendHtml(Object):
     """ltm/html-rule/tag-append-html.
@@ -2010,7 +2052,7 @@ class HtmlRuleTagAppendHtml(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleTagPrependHtml(Object):
     """ltm/html-rule/tag-prepend-html.
@@ -2028,7 +2070,7 @@ class HtmlRuleTagPrependHtml(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleTagRaiseEvent(Object):
     """ltm/html-rule/tag-raise-event.
@@ -2046,7 +2088,7 @@ class HtmlRuleTagRaiseEvent(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleTagRemove(Object):
     """ltm/html-rule/tag-remove.
@@ -2064,7 +2106,7 @@ class HtmlRuleTagRemove(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleTagRemoveAttribute(Object):
     """ltm/html-rule/tag-remove-attribute.
@@ -2082,7 +2124,7 @@ class HtmlRuleTagRemoveAttribute(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class Ifile(Object):
     """ltm/ifile.
@@ -2103,7 +2145,7 @@ class Ifile(Object):
         """file-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class IruleCmd(Object):
     """ltm/irule/cmd.
@@ -2163,7 +2205,7 @@ class LsnLogProfile(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class LsnPool(Object):
     """ltm/lsn-pool.
@@ -2208,7 +2250,7 @@ class LsnPool(Object):
         """mode. Default: ``napt``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def route_advertisement(self) -> str | None:
         """route-advertisement. Default: ``disabled``."""
@@ -4836,7 +4878,7 @@ class Nat(Object):
         """originating-address."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def traffic_group(self) -> str | None:
         """traffic-group."""
@@ -4877,41 +4919,44 @@ class Node(Object):
     def address(self) -> addresses.Address | None:
         """Address. Only a replacement of the object changes it."""
     @property
+    def connection_limit(self) -> int | None:
+        """Connection limit. Default: ``0``."""
+    @property
     def description(self) -> str | None:
         """Description."""
+    @property
+    def rate_limit(self) -> str | None:
+        """Connection rate limit. Default: ``disabled``."""
+    @property
+    def dynamic_ratio(self) -> int | None:
+        """Dynamic ratio. Default: ``1``."""
     @property
     def monitor(self) -> str | None:
         """Health monitors. Default: ``default``."""
     @property
+    def delay_timeout(self) -> int | None:
+        """Delay timeout. Default: ``0``."""
+    @property
     def ratio(self) -> int | None:
         """Ratio. Default: ``1``."""
+    @property
+    def logging(self) -> str | None:
+        """Log of monitor actions. Default: ``disabled``."""
+    @property
+    def session(self) -> str | None:
+        """Session. Default: ``user-enabled``."""
+    @property
+    def state(self) -> str | None:
+        """State. The device sets it."""
+    @property
+    def ephemeral(self) -> str | None:
+        """Made from a domain name. Default: ``false``. The device sets it."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def connection_limit(self) -> int | None:
-        """connection-limit. Default: ``0``."""
-    @property
-    def dynamic_ratio(self) -> int | None:
-        """dynamic-ratio. Default: ``1``."""
-    @property
-    def ephemeral(self) -> str | None:
-        """ephemeral. Default: ``false``. The device sets it."""
-    @property
-    def logging(self) -> str | None:
-        """logging. Default: ``disabled``."""
-    @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
-    @property
-    def rate_limit(self) -> str | None:
-        """rate-limit. Default: ``0``."""
-    @property
-    def session(self) -> str | None:
-        """session. Default: ``user-enabled``."""
-    @property
-    def state(self) -> str | None:
-        """state."""
+        """tm-partition."""
 
 class NodeEdit(Edit):
     """The changes to one ``ltm/node`` in a transaction. Assign a field to set it, and call
@@ -4927,12 +4972,33 @@ class NodeEdit(Edit):
     def clear_address(self) -> None:
         """Clears ``address``."""
     @property
+    def connection_limit(self) -> int | None: ...
+    @connection_limit.setter
+    def connection_limit(self, value: int) -> None:
+        """Connection limit. Default: ``0``."""
+    def clear_connection_limit(self) -> None:
+        """Clears ``connection-limit``."""
+    @property
     def description(self) -> str | None: ...
     @description.setter
     def description(self, value: str) -> None:
         """Description."""
     def clear_description(self) -> None:
         """Clears ``description``."""
+    @property
+    def rate_limit(self) -> str | None: ...
+    @rate_limit.setter
+    def rate_limit(self, value: str) -> None:
+        """Connection rate limit. Default: ``disabled``."""
+    def clear_rate_limit(self) -> None:
+        """Clears ``rate-limit``."""
+    @property
+    def dynamic_ratio(self) -> int | None: ...
+    @dynamic_ratio.setter
+    def dynamic_ratio(self, value: int) -> None:
+        """Dynamic ratio. Default: ``1``."""
+    def clear_dynamic_ratio(self) -> None:
+        """Clears ``dynamic-ratio``."""
     @property
     def monitor(self) -> str | None: ...
     @monitor.setter
@@ -4941,12 +5007,33 @@ class NodeEdit(Edit):
     def clear_monitor(self) -> None:
         """Clears ``monitor``."""
     @property
+    def delay_timeout(self) -> int | None: ...
+    @delay_timeout.setter
+    def delay_timeout(self, value: int) -> None:
+        """Delay timeout. Default: ``0``."""
+    def clear_delay_timeout(self) -> None:
+        """Clears ``delay-timeout``."""
+    @property
     def ratio(self) -> int | None: ...
     @ratio.setter
     def ratio(self, value: int) -> None:
         """Ratio. Default: ``1``."""
     def clear_ratio(self) -> None:
         """Clears ``ratio``."""
+    @property
+    def logging(self) -> str | None: ...
+    @logging.setter
+    def logging(self, value: str) -> None:
+        """Log of monitor actions. Default: ``disabled``."""
+    def clear_logging(self) -> None:
+        """Clears ``logging``."""
+    @property
+    def session(self) -> str | None: ...
+    @session.setter
+    def session(self, value: str) -> None:
+        """Session. Default: ``user-enabled``."""
+    def clear_session(self) -> None:
+        """Clears ``session``."""
     @property
     def app_service(self) -> str | None: ...
     @app_service.setter
@@ -4955,54 +5042,12 @@ class NodeEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def connection_limit(self) -> int | None: ...
-    @connection_limit.setter
-    def connection_limit(self, value: int) -> None:
-        """connection-limit. Default: ``0``."""
-    def clear_connection_limit(self) -> None:
-        """Clears ``connection-limit``."""
-    @property
-    def dynamic_ratio(self) -> int | None: ...
-    @dynamic_ratio.setter
-    def dynamic_ratio(self, value: int) -> None:
-        """dynamic-ratio. Default: ``1``."""
-    def clear_dynamic_ratio(self) -> None:
-        """Clears ``dynamic-ratio``."""
-    @property
-    def logging(self) -> str | None: ...
-    @logging.setter
-    def logging(self, value: str) -> None:
-        """logging. Default: ``disabled``."""
-    def clear_logging(self) -> None:
-        """Clears ``logging``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
-    @property
-    def rate_limit(self) -> str | None: ...
-    @rate_limit.setter
-    def rate_limit(self, value: str) -> None:
-        """rate-limit. Default: ``0``."""
-    def clear_rate_limit(self) -> None:
-        """Clears ``rate-limit``."""
-    @property
-    def session(self) -> str | None: ...
-    @session.setter
-    def session(self, value: str) -> None:
-        """session. Default: ``user-enabled``."""
-    def clear_session(self) -> None:
-        """Clears ``session``."""
-    @property
-    def state(self) -> str | None: ...
-    @state.setter
-    def state(self, value: str) -> None:
-        """state."""
-    def clear_state(self) -> None:
-        """Clears ``state``."""
 
 class PersistenceCookie(Object):
     """ltm/persistence/cookie.
@@ -5068,7 +5113,7 @@ class PersistenceCookie(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def secure(self) -> str | None:
         """secure. Default: ``enabled``."""
@@ -5119,7 +5164,7 @@ class PersistenceDestAddr(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
@@ -5200,7 +5245,7 @@ class PersistenceHash(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rule(self) -> str | None:
         """rule."""
@@ -5245,7 +5290,7 @@ class PersistenceHost(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
@@ -5299,7 +5344,7 @@ class PersistenceMsrdp(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
@@ -5371,7 +5416,7 @@ class PersistenceSip(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def sip_info(self) -> str | None:
         """sip-info."""
@@ -5431,7 +5476,7 @@ class PersistenceSourceAddr(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
@@ -5473,7 +5518,7 @@ class PersistenceSsl(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
@@ -5515,7 +5560,7 @@ class PersistenceUniversal(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rule(self) -> str | None:
         """rule."""
@@ -5560,7 +5605,7 @@ class Policy(Object):
         """legacy."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def published_copy(self) -> str | None:
         """published-copy."""
@@ -5590,7 +5635,7 @@ class PolicyStrategy(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def strategy(self) -> str | None:
         """strategy. Default: ``first-match``."""
@@ -6531,80 +6576,80 @@ class Pool(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
+    def allow_nat(self) -> str | None:
+        """Allow NAT. Default: ``yes``."""
+    @property
     def description(self) -> str | None:
         """Description."""
     @property
     def load_balancing_mode(self) -> str | None:
         """Load balancing method. Default: ``round-robin``."""
     @property
+    def min_active_members(self) -> int | None:
+        """Priority group activation. Default: ``0``."""
+    @property
+    def allow_snat(self) -> str | None:
+        """Allow SNAT. Default: ``yes``."""
+    @property
     def monitor(self) -> str | None:
         """Health monitors."""
+    @property
+    def autoscale_group_id(self) -> str | None:
+        """Autoscale group ID."""
     @property
     def members(self) -> Mapping[str, PoolMembers]:
         """Members."""
     @property
-    def allow_nat(self) -> str | None:
-        """allow-nat. Default: ``yes``."""
+    def gateway_failsafe_device(self) -> str | None:
+        """Gateway failsafe device."""
     @property
-    def allow_snat(self) -> str | None:
-        """allow-snat. Default: ``yes``."""
+    def ignore_persisted_weight(self) -> str | None:
+        """Ignore persisted weight. Default: ``disabled``."""
+    @property
+    def ip_tos_to_client(self) -> str | None:
+        """IP ToS to client. Default: ``pass-through``."""
+    @property
+    def ip_tos_to_server(self) -> str | None:
+        """IP ToS to server. Default: ``pass-through``."""
+    @property
+    def link_qos_to_client(self) -> str | None:
+        """Link QoS to client. Default: ``pass-through``."""
+    @property
+    def link_qos_to_server(self) -> str | None:
+        """Link QoS to server. Default: ``pass-through``."""
+    @property
+    def min_up_members(self) -> int | None:
+        """Minimum up members. Default: ``0``."""
+    @property
+    def min_up_members_action(self) -> str | None:
+        """Minimum up members action. Default: ``failover``."""
+    @property
+    def min_up_members_checking(self) -> str | None:
+        """Minimum up members checking. Default: ``disabled``."""
+    @property
+    def queue_depth_limit(self) -> int | None:
+        """Queue depth limit. Default: ``0``."""
+    @property
+    def queue_on_connection_limit(self) -> str | None:
+        """Queue on connection limit. Default: ``disabled``."""
+    @property
+    def queue_time_limit(self) -> int | None:
+        """Queue time limit. Default: ``0``."""
+    @property
+    def reselect_tries(self) -> int | None:
+        """Reselect tries. Default: ``0``."""
+    @property
+    def service_down_action(self) -> str | None:
+        """Service down action. Default: ``none``."""
+    @property
+    def slow_ramp_time(self) -> int | None:
+        """Slow ramp time. Default: ``10``."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def autoscale_group_id(self) -> str | None:
-        """autoscale-group-id."""
-    @property
-    def gateway_failsafe_device(self) -> str | None:
-        """gateway-failsafe-device."""
-    @property
-    def ignore_persisted_weight(self) -> str | None:
-        """ignore-persisted-weight. Default: ``disabled``."""
-    @property
-    def ip_tos_to_client(self) -> str | None:
-        """ip-tos-to-client. Default: ``65535``."""
-    @property
-    def ip_tos_to_server(self) -> str | None:
-        """ip-tos-to-server. Default: ``65535``."""
-    @property
-    def link_qos_to_client(self) -> str | None:
-        """link-qos-to-client. Default: ``65535``."""
-    @property
-    def link_qos_to_server(self) -> str | None:
-        """link-qos-to-server. Default: ``65535``."""
-    @property
-    def min_active_members(self) -> int | None:
-        """min-active-members. Default: ``0``."""
-    @property
-    def min_up_members(self) -> int | None:
-        """min-up-members. Default: ``0``."""
-    @property
-    def min_up_members_action(self) -> str | None:
-        """min-up-members-action. Default: ``failover``."""
-    @property
-    def min_up_members_checking(self) -> str | None:
-        """min-up-members-checking. Default: ``disabled``."""
-    @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
-    @property
-    def queue_depth_limit(self) -> int | None:
-        """queue-depth-limit. Default: ``0``."""
-    @property
-    def queue_on_connection_limit(self) -> str | None:
-        """queue-on-connection-limit. Default: ``disabled``."""
-    @property
-    def queue_time_limit(self) -> int | None:
-        """queue-time-limit. Default: ``0``."""
-    @property
-    def reselect_tries(self) -> int | None:
-        """reselect-tries. Default: ``0``."""
-    @property
-    def service_down_action(self) -> str | None:
-        """service-down-action. Default: ``none``."""
-    @property
-    def slow_ramp_time(self) -> int | None:
-        """slow-ramp-time. Default: ``10``."""
+        """tm-partition."""
     @property
     def traffic_acceleration_status(self) -> str | None:
         """traffic-acceleration-status. Default: ``none``."""
@@ -6618,6 +6663,13 @@ class PoolEdit(Edit):
     """
 
     KIND: ClassVar[str]
+    @property
+    def allow_nat(self) -> str | None: ...
+    @allow_nat.setter
+    def allow_nat(self, value: str) -> None:
+        """Allow NAT. Default: ``yes``."""
+    def clear_allow_nat(self) -> None:
+        """Clears ``allow-nat``."""
     @property
     def description(self) -> str | None: ...
     @description.setter
@@ -6633,6 +6685,20 @@ class PoolEdit(Edit):
     def clear_load_balancing_mode(self) -> None:
         """Clears ``load-balancing-mode``."""
     @property
+    def min_active_members(self) -> int | None: ...
+    @min_active_members.setter
+    def min_active_members(self, value: int) -> None:
+        """Priority group activation. Default: ``0``."""
+    def clear_min_active_members(self) -> None:
+        """Clears ``min-active-members``."""
+    @property
+    def allow_snat(self) -> str | None: ...
+    @allow_snat.setter
+    def allow_snat(self, value: str) -> None:
+        """Allow SNAT. Default: ``yes``."""
+    def clear_allow_snat(self) -> None:
+        """Clears ``allow-snat``."""
+    @property
     def monitor(self) -> str | None: ...
     @monitor.setter
     def monitor(self, value: str) -> None:
@@ -6640,22 +6706,120 @@ class PoolEdit(Edit):
     def clear_monitor(self) -> None:
         """Clears ``monitor``."""
     @property
+    def autoscale_group_id(self) -> str | None: ...
+    @autoscale_group_id.setter
+    def autoscale_group_id(self, value: str) -> None:
+        """Autoscale group ID."""
+    def clear_autoscale_group_id(self) -> None:
+        """Clears ``autoscale-group-id``."""
+    @property
     def members(self) -> PartsEdit[PoolMembersEdit]:
         """Members."""
     @property
-    def allow_nat(self) -> str | None: ...
-    @allow_nat.setter
-    def allow_nat(self, value: str) -> None:
-        """allow-nat. Default: ``yes``."""
-    def clear_allow_nat(self) -> None:
-        """Clears ``allow-nat``."""
+    def gateway_failsafe_device(self) -> str | None: ...
+    @gateway_failsafe_device.setter
+    def gateway_failsafe_device(self, value: Object | str) -> None:
+        """Gateway failsafe device."""
+    def clear_gateway_failsafe_device(self) -> None:
+        """Clears ``gateway-failsafe-device``."""
     @property
-    def allow_snat(self) -> str | None: ...
-    @allow_snat.setter
-    def allow_snat(self, value: str) -> None:
-        """allow-snat. Default: ``yes``."""
-    def clear_allow_snat(self) -> None:
-        """Clears ``allow-snat``."""
+    def ignore_persisted_weight(self) -> str | None: ...
+    @ignore_persisted_weight.setter
+    def ignore_persisted_weight(self, value: str) -> None:
+        """Ignore persisted weight. Default: ``disabled``."""
+    def clear_ignore_persisted_weight(self) -> None:
+        """Clears ``ignore-persisted-weight``."""
+    @property
+    def ip_tos_to_client(self) -> str | None: ...
+    @ip_tos_to_client.setter
+    def ip_tos_to_client(self, value: str) -> None:
+        """IP ToS to client. Default: ``pass-through``."""
+    def clear_ip_tos_to_client(self) -> None:
+        """Clears ``ip-tos-to-client``."""
+    @property
+    def ip_tos_to_server(self) -> str | None: ...
+    @ip_tos_to_server.setter
+    def ip_tos_to_server(self, value: str) -> None:
+        """IP ToS to server. Default: ``pass-through``."""
+    def clear_ip_tos_to_server(self) -> None:
+        """Clears ``ip-tos-to-server``."""
+    @property
+    def link_qos_to_client(self) -> str | None: ...
+    @link_qos_to_client.setter
+    def link_qos_to_client(self, value: str) -> None:
+        """Link QoS to client. Default: ``pass-through``."""
+    def clear_link_qos_to_client(self) -> None:
+        """Clears ``link-qos-to-client``."""
+    @property
+    def link_qos_to_server(self) -> str | None: ...
+    @link_qos_to_server.setter
+    def link_qos_to_server(self, value: str) -> None:
+        """Link QoS to server. Default: ``pass-through``."""
+    def clear_link_qos_to_server(self) -> None:
+        """Clears ``link-qos-to-server``."""
+    @property
+    def min_up_members(self) -> int | None: ...
+    @min_up_members.setter
+    def min_up_members(self, value: int) -> None:
+        """Minimum up members. Default: ``0``."""
+    def clear_min_up_members(self) -> None:
+        """Clears ``min-up-members``."""
+    @property
+    def min_up_members_action(self) -> str | None: ...
+    @min_up_members_action.setter
+    def min_up_members_action(self, value: str) -> None:
+        """Minimum up members action. Default: ``failover``."""
+    def clear_min_up_members_action(self) -> None:
+        """Clears ``min-up-members-action``."""
+    @property
+    def min_up_members_checking(self) -> str | None: ...
+    @min_up_members_checking.setter
+    def min_up_members_checking(self, value: str) -> None:
+        """Minimum up members checking. Default: ``disabled``."""
+    def clear_min_up_members_checking(self) -> None:
+        """Clears ``min-up-members-checking``."""
+    @property
+    def queue_depth_limit(self) -> int | None: ...
+    @queue_depth_limit.setter
+    def queue_depth_limit(self, value: int) -> None:
+        """Queue depth limit. Default: ``0``."""
+    def clear_queue_depth_limit(self) -> None:
+        """Clears ``queue-depth-limit``."""
+    @property
+    def queue_on_connection_limit(self) -> str | None: ...
+    @queue_on_connection_limit.setter
+    def queue_on_connection_limit(self, value: str) -> None:
+        """Queue on connection limit. Default: ``disabled``."""
+    def clear_queue_on_connection_limit(self) -> None:
+        """Clears ``queue-on-connection-limit``."""
+    @property
+    def queue_time_limit(self) -> int | None: ...
+    @queue_time_limit.setter
+    def queue_time_limit(self, value: int) -> None:
+        """Queue time limit. Default: ``0``."""
+    def clear_queue_time_limit(self) -> None:
+        """Clears ``queue-time-limit``."""
+    @property
+    def reselect_tries(self) -> int | None: ...
+    @reselect_tries.setter
+    def reselect_tries(self, value: int) -> None:
+        """Reselect tries. Default: ``0``."""
+    def clear_reselect_tries(self) -> None:
+        """Clears ``reselect-tries``."""
+    @property
+    def service_down_action(self) -> str | None: ...
+    @service_down_action.setter
+    def service_down_action(self, value: str) -> None:
+        """Service down action. Default: ``none``."""
+    def clear_service_down_action(self) -> None:
+        """Clears ``service-down-action``."""
+    @property
+    def slow_ramp_time(self) -> int | None: ...
+    @slow_ramp_time.setter
+    def slow_ramp_time(self, value: int) -> None:
+        """Slow ramp time. Default: ``10``."""
+    def clear_slow_ramp_time(self) -> None:
+        """Clears ``slow-ramp-time``."""
     @property
     def app_service(self) -> str | None: ...
     @app_service.setter
@@ -6664,131 +6828,12 @@ class PoolEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def autoscale_group_id(self) -> str | None: ...
-    @autoscale_group_id.setter
-    def autoscale_group_id(self, value: str) -> None:
-        """autoscale-group-id."""
-    def clear_autoscale_group_id(self) -> None:
-        """Clears ``autoscale-group-id``."""
-    @property
-    def gateway_failsafe_device(self) -> str | None: ...
-    @gateway_failsafe_device.setter
-    def gateway_failsafe_device(self, value: str) -> None:
-        """gateway-failsafe-device."""
-    def clear_gateway_failsafe_device(self) -> None:
-        """Clears ``gateway-failsafe-device``."""
-    @property
-    def ignore_persisted_weight(self) -> str | None: ...
-    @ignore_persisted_weight.setter
-    def ignore_persisted_weight(self, value: str) -> None:
-        """ignore-persisted-weight. Default: ``disabled``."""
-    def clear_ignore_persisted_weight(self) -> None:
-        """Clears ``ignore-persisted-weight``."""
-    @property
-    def ip_tos_to_client(self) -> str | None: ...
-    @ip_tos_to_client.setter
-    def ip_tos_to_client(self, value: str) -> None:
-        """ip-tos-to-client. Default: ``65535``."""
-    def clear_ip_tos_to_client(self) -> None:
-        """Clears ``ip-tos-to-client``."""
-    @property
-    def ip_tos_to_server(self) -> str | None: ...
-    @ip_tos_to_server.setter
-    def ip_tos_to_server(self, value: str) -> None:
-        """ip-tos-to-server. Default: ``65535``."""
-    def clear_ip_tos_to_server(self) -> None:
-        """Clears ``ip-tos-to-server``."""
-    @property
-    def link_qos_to_client(self) -> str | None: ...
-    @link_qos_to_client.setter
-    def link_qos_to_client(self, value: str) -> None:
-        """link-qos-to-client. Default: ``65535``."""
-    def clear_link_qos_to_client(self) -> None:
-        """Clears ``link-qos-to-client``."""
-    @property
-    def link_qos_to_server(self) -> str | None: ...
-    @link_qos_to_server.setter
-    def link_qos_to_server(self, value: str) -> None:
-        """link-qos-to-server. Default: ``65535``."""
-    def clear_link_qos_to_server(self) -> None:
-        """Clears ``link-qos-to-server``."""
-    @property
-    def min_active_members(self) -> int | None: ...
-    @min_active_members.setter
-    def min_active_members(self, value: int) -> None:
-        """min-active-members. Default: ``0``."""
-    def clear_min_active_members(self) -> None:
-        """Clears ``min-active-members``."""
-    @property
-    def min_up_members(self) -> int | None: ...
-    @min_up_members.setter
-    def min_up_members(self, value: int) -> None:
-        """min-up-members. Default: ``0``."""
-    def clear_min_up_members(self) -> None:
-        """Clears ``min-up-members``."""
-    @property
-    def min_up_members_action(self) -> str | None: ...
-    @min_up_members_action.setter
-    def min_up_members_action(self, value: str) -> None:
-        """min-up-members-action. Default: ``failover``."""
-    def clear_min_up_members_action(self) -> None:
-        """Clears ``min-up-members-action``."""
-    @property
-    def min_up_members_checking(self) -> str | None: ...
-    @min_up_members_checking.setter
-    def min_up_members_checking(self, value: str) -> None:
-        """min-up-members-checking. Default: ``disabled``."""
-    def clear_min_up_members_checking(self) -> None:
-        """Clears ``min-up-members-checking``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
-    @property
-    def queue_depth_limit(self) -> int | None: ...
-    @queue_depth_limit.setter
-    def queue_depth_limit(self, value: int) -> None:
-        """queue-depth-limit. Default: ``0``."""
-    def clear_queue_depth_limit(self) -> None:
-        """Clears ``queue-depth-limit``."""
-    @property
-    def queue_on_connection_limit(self) -> str | None: ...
-    @queue_on_connection_limit.setter
-    def queue_on_connection_limit(self, value: str) -> None:
-        """queue-on-connection-limit. Default: ``disabled``."""
-    def clear_queue_on_connection_limit(self) -> None:
-        """Clears ``queue-on-connection-limit``."""
-    @property
-    def queue_time_limit(self) -> int | None: ...
-    @queue_time_limit.setter
-    def queue_time_limit(self, value: int) -> None:
-        """queue-time-limit. Default: ``0``."""
-    def clear_queue_time_limit(self) -> None:
-        """Clears ``queue-time-limit``."""
-    @property
-    def reselect_tries(self) -> int | None: ...
-    @reselect_tries.setter
-    def reselect_tries(self, value: int) -> None:
-        """reselect-tries. Default: ``0``."""
-    def clear_reselect_tries(self) -> None:
-        """Clears ``reselect-tries``."""
-    @property
-    def service_down_action(self) -> str | None: ...
-    @service_down_action.setter
-    def service_down_action(self, value: str) -> None:
-        """service-down-action. Default: ``none``."""
-    def clear_service_down_action(self) -> None:
-        """Clears ``service-down-action``."""
-    @property
-    def slow_ramp_time(self) -> int | None: ...
-    @slow_ramp_time.setter
-    def slow_ramp_time(self, value: int) -> None:
-        """slow-ramp-time. Default: ``10``."""
-    def clear_slow_ramp_time(self) -> None:
-        """Clears ``slow-ramp-time``."""
     @property
     def traffic_acceleration_status(self) -> str | None: ...
     @traffic_acceleration_status.setter
@@ -6819,8 +6864,14 @@ class PoolMembers(Object):
     def address(self) -> addresses.Address | None:
         """Address. Only a replacement of the object changes it."""
     @property
+    def connection_limit(self) -> int | None:
+        """Connection limit. Default: ``0``."""
+    @property
     def description(self) -> str | None:
         """Description."""
+    @property
+    def rate_limit(self) -> str | None:
+        """Connection rate limit. Default: ``disabled``."""
     @property
     def priority_group(self) -> int | None:
         """Priority group. Default: ``0``."""
@@ -6837,9 +6888,6 @@ class PoolMembers(Object):
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def connection_limit(self) -> int | None:
-        """connection-limit. Default: ``0``."""
-    @property
     def dynamic_ratio(self) -> int | None:
         """dynamic-ratio. Default: ``1``."""
     @property
@@ -6851,9 +6899,6 @@ class PoolMembers(Object):
     @property
     def logging(self) -> str | None:
         """logging. Default: ``disabled``."""
-    @property
-    def rate_limit(self) -> str | None:
-        """rate-limit. Default: ``0``."""
     @property
     def state(self) -> str | None:
         """state."""
@@ -6885,12 +6930,26 @@ class PoolMembersEdit(Edit):
     def clear_address(self) -> None:
         """Clears ``address``."""
     @property
+    def connection_limit(self) -> int | None: ...
+    @connection_limit.setter
+    def connection_limit(self, value: int) -> None:
+        """Connection limit. Default: ``0``."""
+    def clear_connection_limit(self) -> None:
+        """Clears ``connection-limit``."""
+    @property
     def description(self) -> str | None: ...
     @description.setter
     def description(self, value: str) -> None:
         """Description."""
     def clear_description(self) -> None:
         """Clears ``description``."""
+    @property
+    def rate_limit(self) -> str | None: ...
+    @rate_limit.setter
+    def rate_limit(self, value: str) -> None:
+        """Connection rate limit. Default: ``disabled``."""
+    def clear_rate_limit(self) -> None:
+        """Clears ``rate-limit``."""
     @property
     def priority_group(self) -> int | None: ...
     @priority_group.setter
@@ -6927,13 +6986,6 @@ class PoolMembersEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def connection_limit(self) -> int | None: ...
-    @connection_limit.setter
-    def connection_limit(self, value: int) -> None:
-        """connection-limit. Default: ``0``."""
-    def clear_connection_limit(self) -> None:
-        """Clears ``connection-limit``."""
-    @property
     def dynamic_ratio(self) -> int | None: ...
     @dynamic_ratio.setter
     def dynamic_ratio(self, value: int) -> None:
@@ -6954,13 +7006,6 @@ class PoolMembersEdit(Edit):
         """logging. Default: ``disabled``."""
     def clear_logging(self) -> None:
         """Clears ``logging``."""
-    @property
-    def rate_limit(self) -> str | None: ...
-    @rate_limit.setter
-    def rate_limit(self, value: str) -> None:
-        """rate-limit. Default: ``0``."""
-    def clear_rate_limit(self) -> None:
-        """Clears ``rate-limit``."""
     @property
     def state(self) -> str | None: ...
     @state.setter
@@ -7077,7 +7122,7 @@ class ProfileAnalytics(Object):
         """notification-email-addresses."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def publish_irule_statistics(self) -> str | None:
         """publish-irule-statistics. Default: ``disabled``."""
@@ -7155,7 +7200,7 @@ class ProfileCertificateAuthority(Object):
         """location-specific. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def update_crl(self) -> str | None:
         """update-crl."""
@@ -7194,7 +7239,7 @@ class ProfileClassification(Object):
         """log-unclassified-domain. Default: ``off``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def preset(self) -> str | None:
         """preset. Default: ``/Common/ce``."""
@@ -7227,7 +7272,7 @@ class ProfileClientLdap(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileClientSsl(Object):
     """Client SSL profile.
@@ -7238,71 +7283,203 @@ class ProfileClientSsl(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
+    def cert(self) -> str | None:
+        """Certificate."""
+    @property
     def defaults_from(self) -> str | None:
         """Parent profile."""
     @property
     def cipher_group(self) -> str | None:
         """Cipher group."""
     @property
+    def key_value(self) -> str | None:
+        """Key."""
+    @property
+    def chain(self) -> str | None:
+        """Chain."""
+    @property
     def ciphers(self) -> str | None:
         """Ciphers."""
+    @property
+    def allow_dynamic_record_sizing(self) -> str | None:
+        """Dynamic record sizing."""
     @property
     def options(self) -> str | None:
         """Options."""
     @property
-    def alert_timeout(self) -> str | None:
-        """alert-timeout."""
-    @property
-    def allow_dynamic_record_sizing(self) -> str | None:
-        """allow-dynamic-record-sizing."""
-    @property
     def allow_expired_crl(self) -> str | None:
-        """allow-expired-crl."""
+        """Expired CRL allowed."""
     @property
     def allow_non_ssl(self) -> str | None:
-        """allow-non-ssl."""
+        """Non-SSL connections."""
+    @property
+    def authenticate(self) -> str | None:
+        """Frequency of client authentication."""
+    @property
+    def authenticate_depth(self) -> int | None:
+        """Certificate chain depth."""
+    @property
+    def bypass_on_client_cert_fail(self) -> str | None:
+        """Bypass on a client certificate failure. Default: ``disabled``."""
+    @property
+    def bypass_on_handshake_alert(self) -> str | None:
+        """Bypass on a handshake alert. Default: ``disabled``."""
+    @property
+    def c3d_drop_unknown_ocsp_status(self) -> str | None:
+        """Unknown OCSP status of a delegated certificate."""
+    @property
+    def ca_file(self) -> str | None:
+        """Trusted certificate authorities."""
+    @property
+    def cache_size(self) -> int | None:
+        """Session cache size."""
+    @property
+    def cache_timeout(self) -> int | None:
+        """Session cache timeout."""
+    @property
+    def cert_lifespan(self) -> int | None:
+        """Lifespan of a made certificate. Default: ``30``."""
+    @property
+    def cert_lookup_by_ipaddr_port(self) -> str | None:
+        """Certificate lookup by address and port. Default: ``disabled``."""
+    @property
+    def client_cert_ca(self) -> str | None:
+        """Advertised certificate authorities."""
+    @property
+    def data_0rtt(self) -> str | None:
+        """TLS 1.3 early data."""
+    @property
+    def forward_proxy_bypass_default_action(self) -> str | None:
+        """Default action of the forward proxy bypass. Default: ``intercept``."""
+    @property
+    def generic_alert(self) -> str | None:
+        """Generic alert. Default: ``enabled``."""
+    @property
+    def handshake_timeout(self) -> str | None:
+        """Handshake timeout."""
+    @property
+    def inherit_ca_certkeychain(self) -> str | None:
+        """CA key chain comes from the parent. The device sets it."""
+    @property
+    def inherit_certkeychain(self) -> str | None:
+        """Key chain comes from the parent. Default: ``false``. The device sets it."""
+    @property
+    def log_publisher(self) -> str | None:
+        """Log publisher."""
+    @property
+    def log_ssl_c3d_events(self) -> str | None:
+        """Log level of delegation events."""
+    @property
+    def log_ssl_client_authentication_events(self) -> str | None:
+        """Log level of client authentication events."""
+    @property
+    def log_ssl_forward_proxy_events(self) -> str | None:
+        """Log level of forward proxy events."""
+    @property
+    def log_ssl_handshake_events(self) -> str | None:
+        """Log level of handshake events."""
+    @property
+    def max_active_handshakes(self) -> str | None:
+        """Maximum active handshakes. Default: ``0``."""
+    @property
+    def max_aggregate_renegotiation_per_minute(self) -> str | None:
+        """Maximum renegotiations of the profile each minute. Default: ``0``."""
+    @property
+    def max_renegotiations_per_minute(self) -> int | None:
+        """Maximum renegotiations of a connection each minute. Default: ``5``."""
+    @property
+    def maximum_record_size(self) -> int | None:
+        """Maximum record size."""
+    @property
+    def mod_ssl_methods(self) -> str | None:
+        """ModSSL methods."""
+    @property
+    def mode(self) -> str | None:
+        """State. Default: ``disabled``."""
+    @property
+    def notify_cert_status_to_virtual_server(self) -> str | None:
+        """Certificate status goes to the virtual server. Default: ``disabled``."""
+    @property
+    def ocsp_stapling(self) -> str | None:
+        """OCSP stapling. Default: ``disabled``."""
+    @property
+    def peer_cert_mode(self) -> str | None:
+        """Client certificate. Default: ``ignore``."""
+    @property
+    def peer_no_renegotiate_timeout(self) -> str | None:
+        """Timeout when the peer does not renegotiate. Default: ``10``."""
+    @property
+    def proxy_ssl(self) -> str | None:
+        """Proxy SSL. Default: ``disabled``."""
+    @property
+    def proxy_ssl_passthrough(self) -> str | None:
+        """Proxy SSL passthrough. Default: ``disabled``."""
+    @property
+    def renegotiate_max_record_delay(self) -> str | None:
+        """Maximum record delay of a renegotiation."""
+    @property
+    def renegotiate_period(self) -> str | None:
+        """Renegotiation period."""
+    @property
+    def renegotiate_size(self) -> str | None:
+        """Renegotiation size in megabytes."""
+    @property
+    def renegotiation(self) -> str | None:
+        """Renegotiation."""
+    @property
+    def retain_certificate(self) -> str | None:
+        """Client certificate stays in the session. Default: ``true``."""
+    @property
+    def secure_renegotiation(self) -> str | None:
+        """Secure renegotiation. Default: ``request``."""
+    @property
+    def server_name(self) -> str | None:
+        """Server name."""
+    @property
+    def session_mirroring(self) -> str | None:
+        """Session mirroring. Default: ``disabled``."""
+    @property
+    def session_ticket(self) -> str | None:
+        """Session ticket."""
+    @property
+    def session_ticket_timeout(self) -> int | None:
+        """Session ticket timeout. Default: ``0``."""
+    @property
+    def sni_default(self) -> str | None:
+        """Default profile for SNI. Default: ``false``."""
+    @property
+    def sni_require(self) -> str | None:
+        """SNI is required. Default: ``false``."""
+    @property
+    def ssl_c3d(self) -> str | None:
+        """Client certificate constrained delegation."""
+    @property
+    def ssl_forward_proxy(self) -> str | None:
+        """Forward proxy. Default: ``disabled``."""
+    @property
+    def ssl_forward_proxy_bypass(self) -> str | None:
+        """Forward proxy bypass. Default: ``disabled``."""
+    @property
+    def ssl_forward_proxy_verified_handshake(self) -> str | None:
+        """Verified handshake of the forward proxy."""
+    @property
+    def ssl_sign_hash(self) -> str | None:
+        """Signature hash. Default: ``any``."""
+    @property
+    def strict_resume(self) -> str | None:
+        """Strict resume."""
+    @property
+    def unclean_shutdown(self) -> str | None:
+        """Unclean shutdown."""
+    @property
+    def alert_timeout(self) -> str | None:
+        """alert-timeout."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def authenticate(self) -> str | None:
-        """authenticate."""
-    @property
-    def authenticate_depth(self) -> int | None:
-        """authenticate-depth."""
-    @property
-    def bypass_on_client_cert_fail(self) -> str | None:
-        """bypass-on-client-cert-fail. Default: ``disabled``."""
-    @property
-    def bypass_on_handshake_alert(self) -> str | None:
-        """bypass-on-handshake-alert. Default: ``disabled``."""
-    @property
-    def ca_file(self) -> str | None:
-        """ca-file."""
-    @property
-    def cache_size(self) -> int | None:
-        """cache-size."""
-    @property
-    def cache_timeout(self) -> int | None:
-        """cache-timeout."""
-    @property
-    def cert(self) -> str | None:
-        """cert."""
-    @property
     def cert_extension_includes(self) -> str | None:
         """cert-extension-includes."""
-    @property
-    def cert_lifespan(self) -> int | None:
-        """cert-lifespan. Default: ``30``."""
-    @property
-    def cert_lookup_by_ipaddr_port(self) -> str | None:
-        """cert-lookup-by-ipaddr-port. Default: ``disabled``."""
-    @property
-    def chain(self) -> str | None:
-        """chain."""
-    @property
-    def client_cert_ca(self) -> str | None:
-        """client-cert-ca."""
     @property
     def crl_file(self) -> str | None:
         """crl-file."""
@@ -7316,62 +7493,17 @@ class ProfileClientSsl(Object):
     def destination_ip_whitelist(self) -> str | None:
         """destination-ip-whitelist."""
     @property
-    def forward_proxy_bypass_default_action(self) -> str | None:
-        """forward-proxy-bypass-default-action. Default: ``intercept``."""
-    @property
-    def generic_alert(self) -> str | None:
-        """generic-alert. Default: ``enabled``."""
-    @property
-    def handshake_timeout(self) -> str | None:
-        """handshake-timeout."""
-    @property
     def hostname_blacklist(self) -> str | None:
         """hostname-blacklist."""
     @property
     def hostname_whitelist(self) -> str | None:
         """hostname-whitelist."""
     @property
-    def inherit_certkeychain(self) -> str | None:
-        """inherit-certkeychain. Default: ``false``."""
-    @property
-    def key_value(self) -> str | None:
-        """key."""
-    @property
-    def max_active_handshakes(self) -> str | None:
-        """max-active-handshakes. Default: ``0``."""
-    @property
-    def max_aggregate_renegotiation_per_minute(self) -> str | None:
-        """max-aggregate-renegotiation-per-minute. Default: ``0``."""
-    @property
-    def max_renegotiations_per_minute(self) -> int | None:
-        """max-renegotiations-per-minute. Default: ``5``."""
-    @property
-    def maximum_record_size(self) -> int | None:
-        """maximum-record-size."""
-    @property
-    def mod_ssl_methods(self) -> str | None:
-        """mod-ssl-methods."""
-    @property
-    def mode(self) -> str | None:
-        """mode. Default: ``disabled``."""
-    @property
-    def notify_cert_status_to_virtual_server(self) -> str | None:
-        """notify-cert-status-to-virtual-server. Default: ``disabled``."""
-    @property
-    def ocsp_stapling(self) -> str | None:
-        """ocsp-stapling. Default: ``disabled``."""
-    @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def passphrase(self) -> str | None:
         """passphrase."""
-    @property
-    def peer_cert_mode(self) -> str | None:
-        """peer-cert-mode. Default: ``ignore``."""
-    @property
-    def peer_no_renegotiate_timeout(self) -> str | None:
-        """peer-no-renegotiate-timeout. Default: ``10``."""
     @property
     def proxy_ca_cert(self) -> str | None:
         """proxy-ca-cert."""
@@ -7382,68 +7514,11 @@ class ProfileClientSsl(Object):
     def proxy_ca_passphrase(self) -> str | None:
         """proxy-ca-passphrase."""
     @property
-    def proxy_ssl(self) -> str | None:
-        """proxy-ssl. Default: ``disabled``."""
-    @property
-    def proxy_ssl_passthrough(self) -> str | None:
-        """proxy-ssl-passthrough. Default: ``disabled``."""
-    @property
-    def renegotiate_max_record_delay(self) -> str | None:
-        """renegotiate-max-record-delay."""
-    @property
-    def renegotiate_period(self) -> str | None:
-        """renegotiate-period."""
-    @property
-    def renegotiate_size(self) -> str | None:
-        """renegotiate-size."""
-    @property
-    def renegotiation(self) -> str | None:
-        """renegotiation."""
-    @property
-    def retain_certificate(self) -> str | None:
-        """retain-certificate. Default: ``true``."""
-    @property
-    def secure_renegotiation(self) -> str | None:
-        """secure-renegotiation. Default: ``request``."""
-    @property
-    def server_name(self) -> str | None:
-        """server-name."""
-    @property
-    def session_mirroring(self) -> str | None:
-        """session-mirroring. Default: ``disabled``."""
-    @property
-    def session_ticket(self) -> str | None:
-        """session-ticket."""
-    @property
-    def session_ticket_timeout(self) -> int | None:
-        """session-ticket-timeout. Default: ``0``."""
-    @property
-    def sni_default(self) -> str | None:
-        """sni-default. Default: ``false``."""
-    @property
-    def sni_require(self) -> str | None:
-        """sni-require. Default: ``false``."""
-    @property
     def source_ip_blacklist(self) -> str | None:
         """source-ip-blacklist."""
     @property
     def source_ip_whitelist(self) -> str | None:
         """source-ip-whitelist."""
-    @property
-    def ssl_forward_proxy(self) -> str | None:
-        """ssl-forward-proxy. Default: ``disabled``."""
-    @property
-    def ssl_forward_proxy_bypass(self) -> str | None:
-        """ssl-forward-proxy-bypass. Default: ``disabled``."""
-    @property
-    def ssl_sign_hash(self) -> str | None:
-        """ssl-sign-hash. Default: ``any``."""
-    @property
-    def strict_resume(self) -> str | None:
-        """strict-resume."""
-    @property
-    def unclean_shutdown(self) -> str | None:
-        """unclean-shutdown."""
 
 class ProfileClientSslEdit(Edit):
     """The changes to one ``ltm/profile/client-ssl`` in a transaction. Assign a field to set it, and call
@@ -7451,6 +7526,13 @@ class ProfileClientSslEdit(Edit):
     """
 
     KIND: ClassVar[str]
+    @property
+    def cert(self) -> str | None: ...
+    @cert.setter
+    def cert(self, value: Object | str) -> None:
+        """Certificate."""
+    def clear_cert(self) -> None:
+        """Clears ``cert``."""
     @property
     def defaults_from(self) -> str | None: ...
     @defaults_from.setter
@@ -7466,12 +7548,33 @@ class ProfileClientSslEdit(Edit):
     def clear_cipher_group(self) -> None:
         """Clears ``cipher-group``."""
     @property
+    def key_value(self) -> str | None: ...
+    @key_value.setter
+    def key_value(self, value: Object | str) -> None:
+        """Key."""
+    def clear_key(self) -> None:
+        """Clears ``key``."""
+    @property
+    def chain(self) -> str | None: ...
+    @chain.setter
+    def chain(self, value: Object | str) -> None:
+        """Chain."""
+    def clear_chain(self) -> None:
+        """Clears ``chain``."""
+    @property
     def ciphers(self) -> str | None: ...
     @ciphers.setter
     def ciphers(self, value: str) -> None:
         """Ciphers."""
     def clear_ciphers(self) -> None:
         """Clears ``ciphers``."""
+    @property
+    def allow_dynamic_record_sizing(self) -> str | None: ...
+    @allow_dynamic_record_sizing.setter
+    def allow_dynamic_record_sizing(self, value: str) -> None:
+        """Dynamic record sizing."""
+    def clear_allow_dynamic_record_sizing(self) -> None:
+        """Clears ``allow-dynamic-record-sizing``."""
     @property
     def options(self) -> str | None: ...
     @options.setter
@@ -7480,33 +7583,383 @@ class ProfileClientSslEdit(Edit):
     def clear_options(self) -> None:
         """Clears ``options``."""
     @property
-    def alert_timeout(self) -> str | None: ...
-    @alert_timeout.setter
-    def alert_timeout(self, value: str) -> None:
-        """alert-timeout."""
-    def clear_alert_timeout(self) -> None:
-        """Clears ``alert-timeout``."""
-    @property
-    def allow_dynamic_record_sizing(self) -> str | None: ...
-    @allow_dynamic_record_sizing.setter
-    def allow_dynamic_record_sizing(self, value: str) -> None:
-        """allow-dynamic-record-sizing."""
-    def clear_allow_dynamic_record_sizing(self) -> None:
-        """Clears ``allow-dynamic-record-sizing``."""
-    @property
     def allow_expired_crl(self) -> str | None: ...
     @allow_expired_crl.setter
     def allow_expired_crl(self, value: str) -> None:
-        """allow-expired-crl."""
+        """Expired CRL allowed."""
     def clear_allow_expired_crl(self) -> None:
         """Clears ``allow-expired-crl``."""
     @property
     def allow_non_ssl(self) -> str | None: ...
     @allow_non_ssl.setter
     def allow_non_ssl(self, value: str) -> None:
-        """allow-non-ssl."""
+        """Non-SSL connections."""
     def clear_allow_non_ssl(self) -> None:
         """Clears ``allow-non-ssl``."""
+    @property
+    def authenticate(self) -> str | None: ...
+    @authenticate.setter
+    def authenticate(self, value: str) -> None:
+        """Frequency of client authentication."""
+    def clear_authenticate(self) -> None:
+        """Clears ``authenticate``."""
+    @property
+    def authenticate_depth(self) -> int | None: ...
+    @authenticate_depth.setter
+    def authenticate_depth(self, value: int) -> None:
+        """Certificate chain depth."""
+    def clear_authenticate_depth(self) -> None:
+        """Clears ``authenticate-depth``."""
+    @property
+    def bypass_on_client_cert_fail(self) -> str | None: ...
+    @bypass_on_client_cert_fail.setter
+    def bypass_on_client_cert_fail(self, value: str) -> None:
+        """Bypass on a client certificate failure. Default: ``disabled``."""
+    def clear_bypass_on_client_cert_fail(self) -> None:
+        """Clears ``bypass-on-client-cert-fail``."""
+    @property
+    def bypass_on_handshake_alert(self) -> str | None: ...
+    @bypass_on_handshake_alert.setter
+    def bypass_on_handshake_alert(self, value: str) -> None:
+        """Bypass on a handshake alert. Default: ``disabled``."""
+    def clear_bypass_on_handshake_alert(self) -> None:
+        """Clears ``bypass-on-handshake-alert``."""
+    @property
+    def c3d_drop_unknown_ocsp_status(self) -> str | None: ...
+    @c3d_drop_unknown_ocsp_status.setter
+    def c3d_drop_unknown_ocsp_status(self, value: str) -> None:
+        """Unknown OCSP status of a delegated certificate."""
+    def clear_c3d_drop_unknown_ocsp_status(self) -> None:
+        """Clears ``c3d-drop-unknown-ocsp-status``."""
+    @property
+    def ca_file(self) -> str | None: ...
+    @ca_file.setter
+    def ca_file(self, value: Object | str) -> None:
+        """Trusted certificate authorities."""
+    def clear_ca_file(self) -> None:
+        """Clears ``ca-file``."""
+    @property
+    def cache_size(self) -> int | None: ...
+    @cache_size.setter
+    def cache_size(self, value: int) -> None:
+        """Session cache size."""
+    def clear_cache_size(self) -> None:
+        """Clears ``cache-size``."""
+    @property
+    def cache_timeout(self) -> int | None: ...
+    @cache_timeout.setter
+    def cache_timeout(self, value: int) -> None:
+        """Session cache timeout."""
+    def clear_cache_timeout(self) -> None:
+        """Clears ``cache-timeout``."""
+    @property
+    def cert_lifespan(self) -> int | None: ...
+    @cert_lifespan.setter
+    def cert_lifespan(self, value: int) -> None:
+        """Lifespan of a made certificate. Default: ``30``."""
+    def clear_cert_lifespan(self) -> None:
+        """Clears ``cert-lifespan``."""
+    @property
+    def cert_lookup_by_ipaddr_port(self) -> str | None: ...
+    @cert_lookup_by_ipaddr_port.setter
+    def cert_lookup_by_ipaddr_port(self, value: str) -> None:
+        """Certificate lookup by address and port. Default: ``disabled``."""
+    def clear_cert_lookup_by_ipaddr_port(self) -> None:
+        """Clears ``cert-lookup-by-ipaddr-port``."""
+    @property
+    def client_cert_ca(self) -> str | None: ...
+    @client_cert_ca.setter
+    def client_cert_ca(self, value: Object | str) -> None:
+        """Advertised certificate authorities."""
+    def clear_client_cert_ca(self) -> None:
+        """Clears ``client-cert-ca``."""
+    @property
+    def data_0rtt(self) -> str | None: ...
+    @data_0rtt.setter
+    def data_0rtt(self, value: str) -> None:
+        """TLS 1.3 early data."""
+    def clear_data_0rtt(self) -> None:
+        """Clears ``data-0rtt``."""
+    @property
+    def forward_proxy_bypass_default_action(self) -> str | None: ...
+    @forward_proxy_bypass_default_action.setter
+    def forward_proxy_bypass_default_action(self, value: str) -> None:
+        """Default action of the forward proxy bypass. Default: ``intercept``."""
+    def clear_forward_proxy_bypass_default_action(self) -> None:
+        """Clears ``forward-proxy-bypass-default-action``."""
+    @property
+    def generic_alert(self) -> str | None: ...
+    @generic_alert.setter
+    def generic_alert(self, value: str) -> None:
+        """Generic alert. Default: ``enabled``."""
+    def clear_generic_alert(self) -> None:
+        """Clears ``generic-alert``."""
+    @property
+    def handshake_timeout(self) -> str | None: ...
+    @handshake_timeout.setter
+    def handshake_timeout(self, value: str) -> None:
+        """Handshake timeout."""
+    def clear_handshake_timeout(self) -> None:
+        """Clears ``handshake-timeout``."""
+    @property
+    def log_publisher(self) -> str | None: ...
+    @log_publisher.setter
+    def log_publisher(self, value: Object | str) -> None:
+        """Log publisher."""
+    def clear_log_publisher(self) -> None:
+        """Clears ``log-publisher``."""
+    @property
+    def log_ssl_c3d_events(self) -> str | None: ...
+    @log_ssl_c3d_events.setter
+    def log_ssl_c3d_events(self, value: str) -> None:
+        """Log level of delegation events."""
+    def clear_log_ssl_c3d_events(self) -> None:
+        """Clears ``log-ssl-c3d-events``."""
+    @property
+    def log_ssl_client_authentication_events(self) -> str | None: ...
+    @log_ssl_client_authentication_events.setter
+    def log_ssl_client_authentication_events(self, value: str) -> None:
+        """Log level of client authentication events."""
+    def clear_log_ssl_client_authentication_events(self) -> None:
+        """Clears ``log-ssl-client-authentication-events``."""
+    @property
+    def log_ssl_forward_proxy_events(self) -> str | None: ...
+    @log_ssl_forward_proxy_events.setter
+    def log_ssl_forward_proxy_events(self, value: str) -> None:
+        """Log level of forward proxy events."""
+    def clear_log_ssl_forward_proxy_events(self) -> None:
+        """Clears ``log-ssl-forward-proxy-events``."""
+    @property
+    def log_ssl_handshake_events(self) -> str | None: ...
+    @log_ssl_handshake_events.setter
+    def log_ssl_handshake_events(self, value: str) -> None:
+        """Log level of handshake events."""
+    def clear_log_ssl_handshake_events(self) -> None:
+        """Clears ``log-ssl-handshake-events``."""
+    @property
+    def max_active_handshakes(self) -> str | None: ...
+    @max_active_handshakes.setter
+    def max_active_handshakes(self, value: str) -> None:
+        """Maximum active handshakes. Default: ``0``."""
+    def clear_max_active_handshakes(self) -> None:
+        """Clears ``max-active-handshakes``."""
+    @property
+    def max_aggregate_renegotiation_per_minute(self) -> str | None: ...
+    @max_aggregate_renegotiation_per_minute.setter
+    def max_aggregate_renegotiation_per_minute(self, value: str) -> None:
+        """Maximum renegotiations of the profile each minute. Default: ``0``."""
+    def clear_max_aggregate_renegotiation_per_minute(self) -> None:
+        """Clears ``max-aggregate-renegotiation-per-minute``."""
+    @property
+    def max_renegotiations_per_minute(self) -> int | None: ...
+    @max_renegotiations_per_minute.setter
+    def max_renegotiations_per_minute(self, value: int) -> None:
+        """Maximum renegotiations of a connection each minute. Default: ``5``."""
+    def clear_max_renegotiations_per_minute(self) -> None:
+        """Clears ``max-renegotiations-per-minute``."""
+    @property
+    def maximum_record_size(self) -> int | None: ...
+    @maximum_record_size.setter
+    def maximum_record_size(self, value: int) -> None:
+        """Maximum record size."""
+    def clear_maximum_record_size(self) -> None:
+        """Clears ``maximum-record-size``."""
+    @property
+    def mod_ssl_methods(self) -> str | None: ...
+    @mod_ssl_methods.setter
+    def mod_ssl_methods(self, value: str) -> None:
+        """ModSSL methods."""
+    def clear_mod_ssl_methods(self) -> None:
+        """Clears ``mod-ssl-methods``."""
+    @property
+    def mode(self) -> str | None: ...
+    @mode.setter
+    def mode(self, value: str) -> None:
+        """State. Default: ``disabled``."""
+    def clear_mode(self) -> None:
+        """Clears ``mode``."""
+    @property
+    def notify_cert_status_to_virtual_server(self) -> str | None: ...
+    @notify_cert_status_to_virtual_server.setter
+    def notify_cert_status_to_virtual_server(self, value: str) -> None:
+        """Certificate status goes to the virtual server. Default: ``disabled``."""
+    def clear_notify_cert_status_to_virtual_server(self) -> None:
+        """Clears ``notify-cert-status-to-virtual-server``."""
+    @property
+    def ocsp_stapling(self) -> str | None: ...
+    @ocsp_stapling.setter
+    def ocsp_stapling(self, value: str) -> None:
+        """OCSP stapling. Default: ``disabled``."""
+    def clear_ocsp_stapling(self) -> None:
+        """Clears ``ocsp-stapling``."""
+    @property
+    def peer_cert_mode(self) -> str | None: ...
+    @peer_cert_mode.setter
+    def peer_cert_mode(self, value: str) -> None:
+        """Client certificate. Default: ``ignore``."""
+    def clear_peer_cert_mode(self) -> None:
+        """Clears ``peer-cert-mode``."""
+    @property
+    def peer_no_renegotiate_timeout(self) -> str | None: ...
+    @peer_no_renegotiate_timeout.setter
+    def peer_no_renegotiate_timeout(self, value: str) -> None:
+        """Timeout when the peer does not renegotiate. Default: ``10``."""
+    def clear_peer_no_renegotiate_timeout(self) -> None:
+        """Clears ``peer-no-renegotiate-timeout``."""
+    @property
+    def proxy_ssl(self) -> str | None: ...
+    @proxy_ssl.setter
+    def proxy_ssl(self, value: str) -> None:
+        """Proxy SSL. Default: ``disabled``."""
+    def clear_proxy_ssl(self) -> None:
+        """Clears ``proxy-ssl``."""
+    @property
+    def proxy_ssl_passthrough(self) -> str | None: ...
+    @proxy_ssl_passthrough.setter
+    def proxy_ssl_passthrough(self, value: str) -> None:
+        """Proxy SSL passthrough. Default: ``disabled``."""
+    def clear_proxy_ssl_passthrough(self) -> None:
+        """Clears ``proxy-ssl-passthrough``."""
+    @property
+    def renegotiate_max_record_delay(self) -> str | None: ...
+    @renegotiate_max_record_delay.setter
+    def renegotiate_max_record_delay(self, value: str) -> None:
+        """Maximum record delay of a renegotiation."""
+    def clear_renegotiate_max_record_delay(self) -> None:
+        """Clears ``renegotiate-max-record-delay``."""
+    @property
+    def renegotiate_period(self) -> str | None: ...
+    @renegotiate_period.setter
+    def renegotiate_period(self, value: str) -> None:
+        """Renegotiation period."""
+    def clear_renegotiate_period(self) -> None:
+        """Clears ``renegotiate-period``."""
+    @property
+    def renegotiate_size(self) -> str | None: ...
+    @renegotiate_size.setter
+    def renegotiate_size(self, value: str) -> None:
+        """Renegotiation size in megabytes."""
+    def clear_renegotiate_size(self) -> None:
+        """Clears ``renegotiate-size``."""
+    @property
+    def renegotiation(self) -> str | None: ...
+    @renegotiation.setter
+    def renegotiation(self, value: str) -> None:
+        """Renegotiation."""
+    def clear_renegotiation(self) -> None:
+        """Clears ``renegotiation``."""
+    @property
+    def retain_certificate(self) -> str | None: ...
+    @retain_certificate.setter
+    def retain_certificate(self, value: str) -> None:
+        """Client certificate stays in the session. Default: ``true``."""
+    def clear_retain_certificate(self) -> None:
+        """Clears ``retain-certificate``."""
+    @property
+    def secure_renegotiation(self) -> str | None: ...
+    @secure_renegotiation.setter
+    def secure_renegotiation(self, value: str) -> None:
+        """Secure renegotiation. Default: ``request``."""
+    def clear_secure_renegotiation(self) -> None:
+        """Clears ``secure-renegotiation``."""
+    @property
+    def server_name(self) -> str | None: ...
+    @server_name.setter
+    def server_name(self, value: str) -> None:
+        """Server name."""
+    def clear_server_name(self) -> None:
+        """Clears ``server-name``."""
+    @property
+    def session_mirroring(self) -> str | None: ...
+    @session_mirroring.setter
+    def session_mirroring(self, value: str) -> None:
+        """Session mirroring. Default: ``disabled``."""
+    def clear_session_mirroring(self) -> None:
+        """Clears ``session-mirroring``."""
+    @property
+    def session_ticket(self) -> str | None: ...
+    @session_ticket.setter
+    def session_ticket(self, value: str) -> None:
+        """Session ticket."""
+    def clear_session_ticket(self) -> None:
+        """Clears ``session-ticket``."""
+    @property
+    def session_ticket_timeout(self) -> int | None: ...
+    @session_ticket_timeout.setter
+    def session_ticket_timeout(self, value: int) -> None:
+        """Session ticket timeout. Default: ``0``."""
+    def clear_session_ticket_timeout(self) -> None:
+        """Clears ``session-ticket-timeout``."""
+    @property
+    def sni_default(self) -> str | None: ...
+    @sni_default.setter
+    def sni_default(self, value: str) -> None:
+        """Default profile for SNI. Default: ``false``."""
+    def clear_sni_default(self) -> None:
+        """Clears ``sni-default``."""
+    @property
+    def sni_require(self) -> str | None: ...
+    @sni_require.setter
+    def sni_require(self, value: str) -> None:
+        """SNI is required. Default: ``false``."""
+    def clear_sni_require(self) -> None:
+        """Clears ``sni-require``."""
+    @property
+    def ssl_c3d(self) -> str | None: ...
+    @ssl_c3d.setter
+    def ssl_c3d(self, value: str) -> None:
+        """Client certificate constrained delegation."""
+    def clear_ssl_c3d(self) -> None:
+        """Clears ``ssl-c3d``."""
+    @property
+    def ssl_forward_proxy(self) -> str | None: ...
+    @ssl_forward_proxy.setter
+    def ssl_forward_proxy(self, value: str) -> None:
+        """Forward proxy. Default: ``disabled``."""
+    def clear_ssl_forward_proxy(self) -> None:
+        """Clears ``ssl-forward-proxy``."""
+    @property
+    def ssl_forward_proxy_bypass(self) -> str | None: ...
+    @ssl_forward_proxy_bypass.setter
+    def ssl_forward_proxy_bypass(self, value: str) -> None:
+        """Forward proxy bypass. Default: ``disabled``."""
+    def clear_ssl_forward_proxy_bypass(self) -> None:
+        """Clears ``ssl-forward-proxy-bypass``."""
+    @property
+    def ssl_forward_proxy_verified_handshake(self) -> str | None: ...
+    @ssl_forward_proxy_verified_handshake.setter
+    def ssl_forward_proxy_verified_handshake(self, value: str) -> None:
+        """Verified handshake of the forward proxy."""
+    def clear_ssl_forward_proxy_verified_handshake(self) -> None:
+        """Clears ``ssl-forward-proxy-verified-handshake``."""
+    @property
+    def ssl_sign_hash(self) -> str | None: ...
+    @ssl_sign_hash.setter
+    def ssl_sign_hash(self, value: str) -> None:
+        """Signature hash. Default: ``any``."""
+    def clear_ssl_sign_hash(self) -> None:
+        """Clears ``ssl-sign-hash``."""
+    @property
+    def strict_resume(self) -> str | None: ...
+    @strict_resume.setter
+    def strict_resume(self, value: str) -> None:
+        """Strict resume."""
+    def clear_strict_resume(self) -> None:
+        """Clears ``strict-resume``."""
+    @property
+    def unclean_shutdown(self) -> str | None: ...
+    @unclean_shutdown.setter
+    def unclean_shutdown(self, value: str) -> None:
+        """Unclean shutdown."""
+    def clear_unclean_shutdown(self) -> None:
+        """Clears ``unclean-shutdown``."""
+    @property
+    def alert_timeout(self) -> str | None: ...
+    @alert_timeout.setter
+    def alert_timeout(self, value: str) -> None:
+        """alert-timeout."""
+    def clear_alert_timeout(self) -> None:
+        """Clears ``alert-timeout``."""
     @property
     def app_service(self) -> str | None: ...
     @app_service.setter
@@ -7515,96 +7968,12 @@ class ProfileClientSslEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def authenticate(self) -> str | None: ...
-    @authenticate.setter
-    def authenticate(self, value: str) -> None:
-        """authenticate."""
-    def clear_authenticate(self) -> None:
-        """Clears ``authenticate``."""
-    @property
-    def authenticate_depth(self) -> int | None: ...
-    @authenticate_depth.setter
-    def authenticate_depth(self, value: int) -> None:
-        """authenticate-depth."""
-    def clear_authenticate_depth(self) -> None:
-        """Clears ``authenticate-depth``."""
-    @property
-    def bypass_on_client_cert_fail(self) -> str | None: ...
-    @bypass_on_client_cert_fail.setter
-    def bypass_on_client_cert_fail(self, value: str) -> None:
-        """bypass-on-client-cert-fail. Default: ``disabled``."""
-    def clear_bypass_on_client_cert_fail(self) -> None:
-        """Clears ``bypass-on-client-cert-fail``."""
-    @property
-    def bypass_on_handshake_alert(self) -> str | None: ...
-    @bypass_on_handshake_alert.setter
-    def bypass_on_handshake_alert(self, value: str) -> None:
-        """bypass-on-handshake-alert. Default: ``disabled``."""
-    def clear_bypass_on_handshake_alert(self) -> None:
-        """Clears ``bypass-on-handshake-alert``."""
-    @property
-    def ca_file(self) -> str | None: ...
-    @ca_file.setter
-    def ca_file(self, value: str) -> None:
-        """ca-file."""
-    def clear_ca_file(self) -> None:
-        """Clears ``ca-file``."""
-    @property
-    def cache_size(self) -> int | None: ...
-    @cache_size.setter
-    def cache_size(self, value: int) -> None:
-        """cache-size."""
-    def clear_cache_size(self) -> None:
-        """Clears ``cache-size``."""
-    @property
-    def cache_timeout(self) -> int | None: ...
-    @cache_timeout.setter
-    def cache_timeout(self, value: int) -> None:
-        """cache-timeout."""
-    def clear_cache_timeout(self) -> None:
-        """Clears ``cache-timeout``."""
-    @property
-    def cert(self) -> str | None: ...
-    @cert.setter
-    def cert(self, value: str) -> None:
-        """cert."""
-    def clear_cert(self) -> None:
-        """Clears ``cert``."""
-    @property
     def cert_extension_includes(self) -> str | None: ...
     @cert_extension_includes.setter
     def cert_extension_includes(self, value: str) -> None:
         """cert-extension-includes."""
     def clear_cert_extension_includes(self) -> None:
         """Clears ``cert-extension-includes``."""
-    @property
-    def cert_lifespan(self) -> int | None: ...
-    @cert_lifespan.setter
-    def cert_lifespan(self, value: int) -> None:
-        """cert-lifespan. Default: ``30``."""
-    def clear_cert_lifespan(self) -> None:
-        """Clears ``cert-lifespan``."""
-    @property
-    def cert_lookup_by_ipaddr_port(self) -> str | None: ...
-    @cert_lookup_by_ipaddr_port.setter
-    def cert_lookup_by_ipaddr_port(self, value: str) -> None:
-        """cert-lookup-by-ipaddr-port. Default: ``disabled``."""
-    def clear_cert_lookup_by_ipaddr_port(self) -> None:
-        """Clears ``cert-lookup-by-ipaddr-port``."""
-    @property
-    def chain(self) -> str | None: ...
-    @chain.setter
-    def chain(self, value: str) -> None:
-        """chain."""
-    def clear_chain(self) -> None:
-        """Clears ``chain``."""
-    @property
-    def client_cert_ca(self) -> str | None: ...
-    @client_cert_ca.setter
-    def client_cert_ca(self, value: str) -> None:
-        """client-cert-ca."""
-    def clear_client_cert_ca(self) -> None:
-        """Clears ``client-cert-ca``."""
     @property
     def crl_file(self) -> str | None: ...
     @crl_file.setter
@@ -7634,27 +8003,6 @@ class ProfileClientSslEdit(Edit):
     def clear_destination_ip_whitelist(self) -> None:
         """Clears ``destination-ip-whitelist``."""
     @property
-    def forward_proxy_bypass_default_action(self) -> str | None: ...
-    @forward_proxy_bypass_default_action.setter
-    def forward_proxy_bypass_default_action(self, value: str) -> None:
-        """forward-proxy-bypass-default-action. Default: ``intercept``."""
-    def clear_forward_proxy_bypass_default_action(self) -> None:
-        """Clears ``forward-proxy-bypass-default-action``."""
-    @property
-    def generic_alert(self) -> str | None: ...
-    @generic_alert.setter
-    def generic_alert(self, value: str) -> None:
-        """generic-alert. Default: ``enabled``."""
-    def clear_generic_alert(self) -> None:
-        """Clears ``generic-alert``."""
-    @property
-    def handshake_timeout(self) -> str | None: ...
-    @handshake_timeout.setter
-    def handshake_timeout(self, value: str) -> None:
-        """handshake-timeout."""
-    def clear_handshake_timeout(self) -> None:
-        """Clears ``handshake-timeout``."""
-    @property
     def hostname_blacklist(self) -> str | None: ...
     @hostname_blacklist.setter
     def hostname_blacklist(self, value: str) -> None:
@@ -7669,80 +8017,10 @@ class ProfileClientSslEdit(Edit):
     def clear_hostname_whitelist(self) -> None:
         """Clears ``hostname-whitelist``."""
     @property
-    def inherit_certkeychain(self) -> str | None: ...
-    @inherit_certkeychain.setter
-    def inherit_certkeychain(self, value: str) -> None:
-        """inherit-certkeychain. Default: ``false``."""
-    def clear_inherit_certkeychain(self) -> None:
-        """Clears ``inherit-certkeychain``."""
-    @property
-    def key_value(self) -> str | None: ...
-    @key_value.setter
-    def key_value(self, value: str) -> None:
-        """key."""
-    def clear_key(self) -> None:
-        """Clears ``key``."""
-    @property
-    def max_active_handshakes(self) -> str | None: ...
-    @max_active_handshakes.setter
-    def max_active_handshakes(self, value: str) -> None:
-        """max-active-handshakes. Default: ``0``."""
-    def clear_max_active_handshakes(self) -> None:
-        """Clears ``max-active-handshakes``."""
-    @property
-    def max_aggregate_renegotiation_per_minute(self) -> str | None: ...
-    @max_aggregate_renegotiation_per_minute.setter
-    def max_aggregate_renegotiation_per_minute(self, value: str) -> None:
-        """max-aggregate-renegotiation-per-minute. Default: ``0``."""
-    def clear_max_aggregate_renegotiation_per_minute(self) -> None:
-        """Clears ``max-aggregate-renegotiation-per-minute``."""
-    @property
-    def max_renegotiations_per_minute(self) -> int | None: ...
-    @max_renegotiations_per_minute.setter
-    def max_renegotiations_per_minute(self, value: int) -> None:
-        """max-renegotiations-per-minute. Default: ``5``."""
-    def clear_max_renegotiations_per_minute(self) -> None:
-        """Clears ``max-renegotiations-per-minute``."""
-    @property
-    def maximum_record_size(self) -> int | None: ...
-    @maximum_record_size.setter
-    def maximum_record_size(self, value: int) -> None:
-        """maximum-record-size."""
-    def clear_maximum_record_size(self) -> None:
-        """Clears ``maximum-record-size``."""
-    @property
-    def mod_ssl_methods(self) -> str | None: ...
-    @mod_ssl_methods.setter
-    def mod_ssl_methods(self, value: str) -> None:
-        """mod-ssl-methods."""
-    def clear_mod_ssl_methods(self) -> None:
-        """Clears ``mod-ssl-methods``."""
-    @property
-    def mode(self) -> str | None: ...
-    @mode.setter
-    def mode(self, value: str) -> None:
-        """mode. Default: ``disabled``."""
-    def clear_mode(self) -> None:
-        """Clears ``mode``."""
-    @property
-    def notify_cert_status_to_virtual_server(self) -> str | None: ...
-    @notify_cert_status_to_virtual_server.setter
-    def notify_cert_status_to_virtual_server(self, value: str) -> None:
-        """notify-cert-status-to-virtual-server. Default: ``disabled``."""
-    def clear_notify_cert_status_to_virtual_server(self) -> None:
-        """Clears ``notify-cert-status-to-virtual-server``."""
-    @property
-    def ocsp_stapling(self) -> str | None: ...
-    @ocsp_stapling.setter
-    def ocsp_stapling(self, value: str) -> None:
-        """ocsp-stapling. Default: ``disabled``."""
-    def clear_ocsp_stapling(self) -> None:
-        """Clears ``ocsp-stapling``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -7752,20 +8030,6 @@ class ProfileClientSslEdit(Edit):
         """passphrase."""
     def clear_passphrase(self) -> None:
         """Clears ``passphrase``."""
-    @property
-    def peer_cert_mode(self) -> str | None: ...
-    @peer_cert_mode.setter
-    def peer_cert_mode(self, value: str) -> None:
-        """peer-cert-mode. Default: ``ignore``."""
-    def clear_peer_cert_mode(self) -> None:
-        """Clears ``peer-cert-mode``."""
-    @property
-    def peer_no_renegotiate_timeout(self) -> str | None: ...
-    @peer_no_renegotiate_timeout.setter
-    def peer_no_renegotiate_timeout(self, value: str) -> None:
-        """peer-no-renegotiate-timeout. Default: ``10``."""
-    def clear_peer_no_renegotiate_timeout(self) -> None:
-        """Clears ``peer-no-renegotiate-timeout``."""
     @property
     def proxy_ca_cert(self) -> str | None: ...
     @proxy_ca_cert.setter
@@ -7788,104 +8052,6 @@ class ProfileClientSslEdit(Edit):
     def clear_proxy_ca_passphrase(self) -> None:
         """Clears ``proxy-ca-passphrase``."""
     @property
-    def proxy_ssl(self) -> str | None: ...
-    @proxy_ssl.setter
-    def proxy_ssl(self, value: str) -> None:
-        """proxy-ssl. Default: ``disabled``."""
-    def clear_proxy_ssl(self) -> None:
-        """Clears ``proxy-ssl``."""
-    @property
-    def proxy_ssl_passthrough(self) -> str | None: ...
-    @proxy_ssl_passthrough.setter
-    def proxy_ssl_passthrough(self, value: str) -> None:
-        """proxy-ssl-passthrough. Default: ``disabled``."""
-    def clear_proxy_ssl_passthrough(self) -> None:
-        """Clears ``proxy-ssl-passthrough``."""
-    @property
-    def renegotiate_max_record_delay(self) -> str | None: ...
-    @renegotiate_max_record_delay.setter
-    def renegotiate_max_record_delay(self, value: str) -> None:
-        """renegotiate-max-record-delay."""
-    def clear_renegotiate_max_record_delay(self) -> None:
-        """Clears ``renegotiate-max-record-delay``."""
-    @property
-    def renegotiate_period(self) -> str | None: ...
-    @renegotiate_period.setter
-    def renegotiate_period(self, value: str) -> None:
-        """renegotiate-period."""
-    def clear_renegotiate_period(self) -> None:
-        """Clears ``renegotiate-period``."""
-    @property
-    def renegotiate_size(self) -> str | None: ...
-    @renegotiate_size.setter
-    def renegotiate_size(self, value: str) -> None:
-        """renegotiate-size."""
-    def clear_renegotiate_size(self) -> None:
-        """Clears ``renegotiate-size``."""
-    @property
-    def renegotiation(self) -> str | None: ...
-    @renegotiation.setter
-    def renegotiation(self, value: str) -> None:
-        """renegotiation."""
-    def clear_renegotiation(self) -> None:
-        """Clears ``renegotiation``."""
-    @property
-    def retain_certificate(self) -> str | None: ...
-    @retain_certificate.setter
-    def retain_certificate(self, value: str) -> None:
-        """retain-certificate. Default: ``true``."""
-    def clear_retain_certificate(self) -> None:
-        """Clears ``retain-certificate``."""
-    @property
-    def secure_renegotiation(self) -> str | None: ...
-    @secure_renegotiation.setter
-    def secure_renegotiation(self, value: str) -> None:
-        """secure-renegotiation. Default: ``request``."""
-    def clear_secure_renegotiation(self) -> None:
-        """Clears ``secure-renegotiation``."""
-    @property
-    def server_name(self) -> str | None: ...
-    @server_name.setter
-    def server_name(self, value: str) -> None:
-        """server-name."""
-    def clear_server_name(self) -> None:
-        """Clears ``server-name``."""
-    @property
-    def session_mirroring(self) -> str | None: ...
-    @session_mirroring.setter
-    def session_mirroring(self, value: str) -> None:
-        """session-mirroring. Default: ``disabled``."""
-    def clear_session_mirroring(self) -> None:
-        """Clears ``session-mirroring``."""
-    @property
-    def session_ticket(self) -> str | None: ...
-    @session_ticket.setter
-    def session_ticket(self, value: str) -> None:
-        """session-ticket."""
-    def clear_session_ticket(self) -> None:
-        """Clears ``session-ticket``."""
-    @property
-    def session_ticket_timeout(self) -> int | None: ...
-    @session_ticket_timeout.setter
-    def session_ticket_timeout(self, value: int) -> None:
-        """session-ticket-timeout. Default: ``0``."""
-    def clear_session_ticket_timeout(self) -> None:
-        """Clears ``session-ticket-timeout``."""
-    @property
-    def sni_default(self) -> str | None: ...
-    @sni_default.setter
-    def sni_default(self, value: str) -> None:
-        """sni-default. Default: ``false``."""
-    def clear_sni_default(self) -> None:
-        """Clears ``sni-default``."""
-    @property
-    def sni_require(self) -> str | None: ...
-    @sni_require.setter
-    def sni_require(self, value: str) -> None:
-        """sni-require. Default: ``false``."""
-    def clear_sni_require(self) -> None:
-        """Clears ``sni-require``."""
-    @property
     def source_ip_blacklist(self) -> str | None: ...
     @source_ip_blacklist.setter
     def source_ip_blacklist(self, value: str) -> None:
@@ -7899,41 +8065,6 @@ class ProfileClientSslEdit(Edit):
         """source-ip-whitelist."""
     def clear_source_ip_whitelist(self) -> None:
         """Clears ``source-ip-whitelist``."""
-    @property
-    def ssl_forward_proxy(self) -> str | None: ...
-    @ssl_forward_proxy.setter
-    def ssl_forward_proxy(self, value: str) -> None:
-        """ssl-forward-proxy. Default: ``disabled``."""
-    def clear_ssl_forward_proxy(self) -> None:
-        """Clears ``ssl-forward-proxy``."""
-    @property
-    def ssl_forward_proxy_bypass(self) -> str | None: ...
-    @ssl_forward_proxy_bypass.setter
-    def ssl_forward_proxy_bypass(self, value: str) -> None:
-        """ssl-forward-proxy-bypass. Default: ``disabled``."""
-    def clear_ssl_forward_proxy_bypass(self) -> None:
-        """Clears ``ssl-forward-proxy-bypass``."""
-    @property
-    def ssl_sign_hash(self) -> str | None: ...
-    @ssl_sign_hash.setter
-    def ssl_sign_hash(self, value: str) -> None:
-        """ssl-sign-hash. Default: ``any``."""
-    def clear_ssl_sign_hash(self) -> None:
-        """Clears ``ssl-sign-hash``."""
-    @property
-    def strict_resume(self) -> str | None: ...
-    @strict_resume.setter
-    def strict_resume(self, value: str) -> None:
-        """strict-resume."""
-    def clear_strict_resume(self) -> None:
-        """Clears ``strict-resume``."""
-    @property
-    def unclean_shutdown(self) -> str | None: ...
-    @unclean_shutdown.setter
-    def unclean_shutdown(self, value: str) -> None:
-        """unclean-shutdown."""
-    def clear_unclean_shutdown(self) -> None:
-        """Clears ``unclean-shutdown``."""
 
 class ProfileConnector(Object):
     """ltm/profile/connector.
@@ -7975,7 +8106,7 @@ class ProfileDhcpv4(Object):
         """mode. Default: ``relay``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def transaction_timeout(self) -> int | None:
         """transaction-timeout. Default: ``45``."""
@@ -8014,7 +8145,7 @@ class ProfileDhcpv6(Object):
         """mode. Default: ``relay``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def transaction_timeout(self) -> int | None:
         """transaction-timeout. Default: ``45``."""
@@ -8071,7 +8202,7 @@ class ProfileDiameter(Object):
         """parent-avp."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def persist_avp(self) -> str | None:
         """persist-avp."""
@@ -8152,7 +8283,7 @@ class ProfileDns(Object):
         """log-profile."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def process_rd(self) -> str | None:
         """process-rd. Default: ``yes``."""
@@ -8209,7 +8340,7 @@ class ProfileDnsLogging(Object):
         """log-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileDohProxy(Object):
     """ltm/profile/doh-proxy.
@@ -8299,7 +8430,7 @@ class ProfileFasthttp(Object):
         """mss-override. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def receive_window_size(self) -> int | None:
         """receive-window-size."""
@@ -8389,7 +8520,7 @@ class ProfileFastl4(Object):
         """mss-override. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def priority_to_client(self) -> str | None:
         """priority-to-client. Default: ``65535``."""
@@ -8500,7 +8631,7 @@ class ProfileFix(Object):
         """message-log-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def quick_parsing(self) -> str | None:
         """quick-parsing. Default: ``false``."""
@@ -8551,7 +8682,7 @@ class ProfileFtp(Object):
         """log-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``20``."""
@@ -8593,7 +8724,7 @@ class ProfileGtp(Object):
         """ingress-max. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileHtml(Object):
     """ltm/profile/html.
@@ -8620,7 +8751,7 @@ class ProfileHtml(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rules(self) -> list[str] | None:
         """rules."""
@@ -8680,7 +8811,7 @@ class ProfileHttp(Object):
         """oneconnect-transformations."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_type(self) -> str | None:
         """proxy-type. Default: ``reverse``."""
@@ -8773,7 +8904,7 @@ class ProfileHttpCompression(Object):
         """min-size."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def selective(self) -> str | None:
         """selective."""
@@ -8809,7 +8940,7 @@ class ProfileHttpProxyConnect(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileHttp2(Object):
     """ltm/profile/http2.
@@ -8854,7 +8985,7 @@ class ProfileHttp2(Object):
         """insert-header-name. Default: ``X-HTTP2-Enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def receive_window(self) -> int | None:
         """receive-window. Default: ``32``."""
@@ -8902,7 +9033,7 @@ class ProfileIcap(Object):
         """host."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def preview_length(self) -> int | None:
         """preview-length. Default: ``0``."""
@@ -8947,7 +9078,7 @@ class ProfileIlx(Object):
         """mpi-channel."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def plugin(self) -> str | None:
         """plugin."""
@@ -8983,7 +9114,7 @@ class ProfileIpother(Object):
         """idle-timeout. Default: ``60``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileIpsecalg(Object):
     """ltm/profile/ipsecalg.
@@ -9016,7 +9147,7 @@ class ProfileIpsecalg(Object):
         """log-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pending_ike_connection_limit(self) -> int | None:
         """pending-ike-connection-limit. Default: ``5``."""
@@ -9067,7 +9198,7 @@ class ProfileMapT(Object):
         """ip6-prefix."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port_offset(self) -> int | None:
         """port-offset. Default: ``6``."""
@@ -9145,7 +9276,7 @@ class ProfileMqtt(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileMrRatelimit(Object):
     """ltm/profile/mr-ratelimit.
@@ -9205,7 +9336,7 @@ class ProfileNetflow(Object):
         """netflow-version. Default: ``version-5``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileNtlm(Object):
     """ltm/profile/ntlm.
@@ -9292,7 +9423,7 @@ class ProfileOcspStaplingParams(Object):
         """dns-resolver."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_server_pool(self) -> str | None:
         """proxy-server-pool."""
@@ -9364,7 +9495,7 @@ class ProfileOneConnect(Object):
         """max-size. Default: ``-1``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def share_pools(self) -> str | None:
         """share-pools. Default: ``disabled``."""
@@ -9418,7 +9549,7 @@ class ProfilePcp(Object):
         """multicast-port. Default: ``5350``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def peer_oper_allowed(self) -> str | None:
         """peer-oper-allowed. Default: ``disabled``."""
@@ -9466,7 +9597,7 @@ class ProfilePptp(Object):
         """include-destination-ip. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def publisher_name(self) -> str | None:
         """publisher-name."""
@@ -9490,7 +9621,7 @@ class ProfileQoe(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def video(self) -> str | None:
         """video."""
@@ -9526,7 +9657,7 @@ class ProfileRadius(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pem_protocol_profile_radius(self) -> str | None:
         """pem-protocol-profile-radius."""
@@ -9583,7 +9714,7 @@ class ProfileRequestAdapt(Object):
         """internal-virtual."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def preview_size(self) -> int | None:
         """preview-size. Default: ``1024``."""
@@ -9622,7 +9753,7 @@ class ProfileRequestLog(Object):
         """log-response-logging-errors. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_close_on_error(self) -> str | None:
         """proxy-close-on-error. Default: ``no``."""
@@ -9700,7 +9831,7 @@ class ProfileResponseAdapt(Object):
         """internal-virtual."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def preview_size(self) -> int | None:
         """preview-size. Default: ``1024``."""
@@ -9754,7 +9885,7 @@ class ProfileRewrite(Object):
         """location-specific. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rewrite_list(self) -> str | None:
         """rewrite-list."""
@@ -9817,7 +9948,7 @@ class ProfileRtsp(Object):
         """multicast-redirect. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy(self) -> str | None:
         """proxy. Default: ``none``."""
@@ -9898,7 +10029,7 @@ class ProfileSctp(Object):
         """out-streams. Default: ``2``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_buffer_high(self) -> int | None:
         """proxy-buffer-high. Default: ``16384``."""
@@ -9964,7 +10095,7 @@ class ProfileServerLdap(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileServerSsl(Object):
     """Server SSL profile.
@@ -9975,11 +10106,20 @@ class ProfileServerSsl(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
+    def cert(self) -> str | None:
+        """Certificate."""
+    @property
     def defaults_from(self) -> str | None:
         """Parent profile."""
     @property
     def cipher_group(self) -> str | None:
         """Cipher group."""
+    @property
+    def key_value(self) -> str | None:
+        """Key."""
+    @property
+    def chain(self) -> str | None:
+        """Chain."""
     @property
     def ciphers(self) -> str | None:
         """Ciphers."""
@@ -10020,12 +10160,6 @@ class ProfileServerSsl(Object):
     def cache_timeout(self) -> int | None:
         """cache-timeout."""
     @property
-    def cert(self) -> str | None:
-        """cert."""
-    @property
-    def chain(self) -> str | None:
-        """chain."""
-    @property
     def crl_file(self) -> str | None:
         """crl-file."""
     @property
@@ -10041,9 +10175,6 @@ class ProfileServerSsl(Object):
     def handshake_timeout(self) -> str | None:
         """handshake-timeout."""
     @property
-    def key_value(self) -> str | None:
-        """key."""
-    @property
     def max_active_handshakes(self) -> str | None:
         """max-active-handshakes. Default: ``0``."""
     @property
@@ -10057,7 +10188,7 @@ class ProfileServerSsl(Object):
         """ocsp."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def passphrase(self) -> str | None:
         """passphrase."""
@@ -10126,6 +10257,13 @@ class ProfileServerSslEdit(Edit):
 
     KIND: ClassVar[str]
     @property
+    def cert(self) -> str | None: ...
+    @cert.setter
+    def cert(self, value: Object | str) -> None:
+        """Certificate."""
+    def clear_cert(self) -> None:
+        """Clears ``cert``."""
+    @property
     def defaults_from(self) -> str | None: ...
     @defaults_from.setter
     def defaults_from(self, value: Object | str) -> None:
@@ -10139,6 +10277,20 @@ class ProfileServerSslEdit(Edit):
         """Cipher group."""
     def clear_cipher_group(self) -> None:
         """Clears ``cipher-group``."""
+    @property
+    def key_value(self) -> str | None: ...
+    @key_value.setter
+    def key_value(self, value: Object | str) -> None:
+        """Key."""
+    def clear_key(self) -> None:
+        """Clears ``key``."""
+    @property
+    def chain(self) -> str | None: ...
+    @chain.setter
+    def chain(self, value: Object | str) -> None:
+        """Chain."""
+    def clear_chain(self) -> None:
+        """Clears ``chain``."""
     @property
     def ciphers(self) -> str | None: ...
     @ciphers.setter
@@ -10231,20 +10383,6 @@ class ProfileServerSslEdit(Edit):
     def clear_cache_timeout(self) -> None:
         """Clears ``cache-timeout``."""
     @property
-    def cert(self) -> str | None: ...
-    @cert.setter
-    def cert(self, value: str) -> None:
-        """cert."""
-    def clear_cert(self) -> None:
-        """Clears ``cert``."""
-    @property
-    def chain(self) -> str | None: ...
-    @chain.setter
-    def chain(self, value: str) -> None:
-        """chain."""
-    def clear_chain(self) -> None:
-        """Clears ``chain``."""
-    @property
     def crl_file(self) -> str | None: ...
     @crl_file.setter
     def crl_file(self, value: str) -> None:
@@ -10280,13 +10418,6 @@ class ProfileServerSslEdit(Edit):
     def clear_handshake_timeout(self) -> None:
         """Clears ``handshake-timeout``."""
     @property
-    def key_value(self) -> str | None: ...
-    @key_value.setter
-    def key_value(self, value: str) -> None:
-        """key."""
-    def clear_key(self) -> None:
-        """Clears ``key``."""
-    @property
     def max_active_handshakes(self) -> str | None: ...
     @max_active_handshakes.setter
     def max_active_handshakes(self, value: str) -> None:
@@ -10318,7 +10449,7 @@ class ProfileServerSslEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -10529,7 +10660,7 @@ class ProfileSip(Object):
         """max-size. Default: ``65535``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def registration_timeout(self) -> int | None:
         """registration-timeout. Default: ``3600``."""
@@ -10595,7 +10726,7 @@ class ProfileSmtps(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileSocks(Object):
     """ltm/profile/socks.
@@ -10622,7 +10753,7 @@ class ProfileSocks(Object):
         """dns-resolver."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def protocol_versions(self) -> str | None:
         """protocol-versions. Default: ``socks4 socks4a socks5``."""
@@ -10652,7 +10783,7 @@ class ProfileSplitsessionclient(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def peer_ip(self) -> str | None:
         """peer-ip."""
@@ -10685,7 +10816,7 @@ class ProfileSplitsessionserver(Object):
         """listen-port."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileSse(Object):
     """ltm/profile/sse.
@@ -10811,7 +10942,7 @@ class ProfileStatistics(Object):
         """field9."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileStream(Object):
     """ltm/profile/stream.
@@ -10838,7 +10969,7 @@ class ProfileStream(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def source(self) -> str | None:
         """source."""
@@ -11021,7 +11152,7 @@ class ProfileTcp(Object):
         """nagle. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pkt_loss_ignore_burst(self) -> int | None:
         """pkt-loss-ignore-burst. Default: ``0``."""
@@ -11159,7 +11290,7 @@ class ProfileTcpAnalytics(Object):
         """external-logging-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileTdr(Object):
     """ltm/profile/tdr.
@@ -11207,7 +11338,7 @@ class ProfileTftp(Object):
         """log-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileTrafficAcceleration(Object):
     """ltm/profile/traffic-acceleration.
@@ -11231,7 +11362,7 @@ class ProfileTrafficAcceleration(Object):
         """idle-timeout. Default: ``300000``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def tcp_handshake_timeout(self) -> int | None:
         """tcp-handshake-timeout. Default: ``5000``."""
@@ -11294,7 +11425,7 @@ class ProfileUdp(Object):
         """no-checksum. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_mss(self) -> str | None:
         """proxy-mss."""
@@ -11366,7 +11497,7 @@ class ProfileWebAcceleration(Object):
         """metadata-cache-max-size. Default: ``25``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileWebSecurity(Object):
     """ltm/profile/web-security.
@@ -11381,7 +11512,7 @@ class ProfileWebSecurity(Object):
         """defaults-from."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileWebsocket(Object):
     """ltm/profile/websocket.
@@ -11405,7 +11536,7 @@ class ProfileWebsocket(Object):
         """masking. Default: ``selective``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileXml(Object):
     """ltm/profile/xml.
@@ -11432,7 +11563,7 @@ class ProfileXml(Object):
         """namespace-mappings."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def xpath_queries(self) -> str | None:
         """xpath-queries."""
@@ -11449,6 +11580,9 @@ class Rule(Object):
     def definition(self) -> str | None:
         """Definition."""
     @property
+    def ignore_verification(self) -> str | None:
+        """Signature is not checked. Default: ``false``."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
@@ -11463,9 +11597,6 @@ class Rule(Object):
     @property
     def hidden(self) -> bool | None:
         """hidden."""
-    @property
-    def ignore_verification(self) -> str | None:
-        """ignore-verification."""
     @property
     def nodelete(self) -> bool | None:
         """nodelete."""
@@ -11498,6 +11629,13 @@ class RuleEdit(Edit):
         """Definition."""
     def clear_definition(self) -> None:
         """Clears ``definition``."""
+    @property
+    def ignore_verification(self) -> str | None: ...
+    @ignore_verification.setter
+    def ignore_verification(self, value: str) -> None:
+        """Signature is not checked. Default: ``false``."""
+    def clear_ignore_verification(self) -> None:
+        """Clears ``ignore-verification``."""
     @property
     def action(self) -> str | None: ...
     @action.setter
@@ -11533,13 +11671,6 @@ class RuleEdit(Edit):
         """hidden."""
     def clear_hidden(self) -> None:
         """Clears ``hidden``."""
-    @property
-    def ignore_verification(self) -> str | None: ...
-    @ignore_verification.setter
-    def ignore_verification(self, value: str) -> None:
-        """ignore-verification."""
-    def clear_ignore_verification(self) -> None:
-        """Clears ``ignore-verification``."""
     @property
     def nodelete(self) -> bool | None: ...
     @nodelete.setter
@@ -11617,7 +11748,7 @@ class Snat(Object):
         """mirror."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def snatpool(self) -> str | None:
         """snatpool."""
@@ -11674,7 +11805,7 @@ class SnatTranslation(Object):
         """ip-idle-timeout. Default: ``-1``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def tcp_idle_timeout(self) -> str | None:
         """tcp-idle-timeout. Default: ``-1``."""
@@ -11707,7 +11838,7 @@ class Snatpool(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def traffic_acceleration_status(self) -> str | None:
         """traffic-acceleration-status. Default: ``none``."""
@@ -11740,7 +11871,7 @@ class TacdbCustomdb(Object):
         """load-status. Default: ``successful``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
@@ -11794,7 +11925,7 @@ class TacdbCustomdbFile(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -11824,7 +11955,7 @@ class TacdbLicenseddb(Object):
         """last-sync-datetime."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def poll_interval(self) -> str | None:
         """poll-interval. Default: ``0``."""
@@ -11866,7 +11997,7 @@ class TacdbLicenseddbFile(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -11920,7 +12051,7 @@ class TrafficClass(Object):
         """destination-port."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def protocol(self) -> str | None:
         """protocol."""
@@ -11973,32 +12104,62 @@ class Virtual(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
+    def address_status(self) -> str | None:
+        """Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default: ``yes``."""
+    @property
     def description(self) -> str | None:
         """Description. Operator-supplied description."""
+    @property
+    def auto_lasthop(self) -> str | None:
+        """Auto last hop. Controls automatic last-hop selection for return traffic. Default: ``default``."""
     @property
     def destination(self) -> addresses.Destination | None:
         """Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix."""
     @property
+    def cmp_enabled(self) -> str | None:
+        """CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: ``yes``."""
+    @property
     def ip_protocol(self) -> str | None:
         """Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: ``any``."""
     @property
+    def connection_limit(self) -> int | None:
+        """Connection limit. Maximum concurrent connections handled by this listener. Default: ``0``."""
+    @property
     def source(self) -> str | None:
-        """Source address. Source address or network allowed to match this virtual. Default: ``0.0.0.0/0``."""
+        """Source address. Source address or network allowed to match this virtual."""
     @property
     def enabled(self) -> bool | None:
         """State. Allows this listener to accept new connections. Default: ``true``."""
     @property
+    def eviction_protected(self) -> str | None:
+        """Eviction protected. Default: ``disabled``."""
+    @property
     def default_pool(self) -> str | None:
         """Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere."""
+    @property
+    def fallback_persistence(self) -> str | None:
+        """Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable."""
+    @property
+    def flow_eviction_policy(self) -> str | None:
+        """Flow eviction policy. Policy for evicting flows as connection usage approaches its limit."""
     @property
     def rules(self) -> list[str] | None:
         """iRules."""
     @property
+    def fw_enforced_policy(self) -> str | None:
+        """Enforced firewall policy. Firewall policy actively applied to traffic."""
+    @property
     def vlans(self) -> list[str] | None:
         """VLANs and tunnels."""
     @property
+    def fw_staged_policy(self) -> str | None:
+        """Staged firewall policy. Firewall policy evaluated in staged mode."""
+    @property
     def vlans_enabled(self) -> bool | None:
         """VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: ``false``."""
+    @property
+    def gtm_score(self) -> int | None:
+        """GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: ``0``."""
     @property
     def traffic_matching_criteria(self) -> str | None:
         """Traffic matching criteria."""
@@ -12006,113 +12167,98 @@ class Virtual(Object):
     def acmev2_challenge(self) -> str | None:
         """ACME HTTP-01 challenge. Default: ``disabled``."""
     @property
-    def address_status(self) -> str | None:
-        """address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: ``yes``."""
+    def last_hop_pool(self) -> str | None:
+        """Last hop pool. Pool of last-hop routers used for reply traffic."""
+    @property
+    def mask(self) -> str | None:
+        """Mask. Address mask for matching a network virtual destination."""
+    @property
+    def mirror(self) -> str | None:
+        """Connection mirroring. Controls connection state mirroring to the standby member. Default: ``disabled``."""
+    @property
+    def nat64(self) -> str | None:
+        """NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: ``disabled``."""
+    @property
+    def per_flow_request_access_policy(self) -> str | None:
+        """Per flow request access policy. Per-flow request access policy reference."""
+    @property
+    def rate_class(self) -> str | None:
+        """Rate class. Name of the configured traffic rate class."""
+    @property
+    def rate_limit(self) -> str | None:
+        """Connection rate limit. Maximum accepted connection rate per second. Default: ``disabled``."""
+    @property
+    def rate_limit_dst_mask(self) -> int | None:
+        """Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
+    @property
+    def rate_limit_mode(self) -> str | None:
+        """Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: ``object``."""
+    @property
+    def rate_limit_src_mask(self) -> int | None:
+        """Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
+    @property
+    def serverssl_use_sni(self) -> str | None:
+        """Server SSL uses SNI. Default: ``disabled``."""
+    @property
+    def service_down_immediate_action(self) -> str | None:
+        """Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: ``none``."""
+    @property
+    def service_policy(self) -> str | None:
+        """Service policy. Attached service policy name."""
+    @property
+    def source_port(self) -> str | None:
+        """Source port. Controls whether source ports are preserved or translated. Default: ``preserve``."""
+    @property
+    def translate_address(self) -> str | None:
+        """Translate address. Controls destination address translation to a pool member."""
+    @property
+    def translate_port(self) -> str | None:
+        """Translate port. Controls destination port translation to a pool member."""
+    @property
+    def transparent_nexthop(self) -> str | None:
+        """Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation."""
+    @property
+    def dhcp_relay(self) -> bool | None:
+        """DHCP relay. Relays DHCP requests to members of the selected pool. Default: ``false``. Only a replacement of the object changes it."""
+    @property
+    def internal(self) -> bool | None:
+        """Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: ``false``. Only a replacement of the object changes it."""
+    @property
+    def ip_forward(self) -> bool | None:
+        """IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: ``false``. Only a replacement of the object changes it."""
+    @property
+    def l2_forward(self) -> bool | None:
+        """Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: ``false``. Only a replacement of the object changes it."""
+    @property
+    def reject(self) -> bool | None:
+        """Reject. Rejects traffic addressed to this virtual. Default: ``false``. Only a replacement of the object changes it."""
     @property
     def app_service(self) -> str | None:
         """app-service. Application service that owns the object."""
     @property
-    def auto_lasthop(self) -> str | None:
-        """auto-lasthop. Controls automatic last-hop selection for return traffic. Default: ``default``."""
-    @property
     def bwc_policy(self) -> str | None:
         """bwc-policy. Bandwidth controller policy for inbound traffic."""
-    @property
-    def cmp_enabled(self) -> str | None:
-        """cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: ``yes``."""
-    @property
-    def connection_limit(self) -> int | None:
-        """connection-limit. Maximum concurrent connections handled by this listener."""
-    @property
-    def dhcp_relay(self) -> bool | None:
-        """dhcp-relay. Relays DHCP requests to members of the selected pool. Default: ``pool-based``."""
     @property
     def disabled(self) -> bool | None:
         """disabled. Stops accepting new connections while allowing existing connections to finish. Default: ``true``."""
     @property
-    def fallback_persistence(self) -> str | None:
-        """fallback-persistence. Persistence profile used when the default persistence profile is unavailable."""
-    @property
     def null(self) -> str | None:
         """null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it."""
-    @property
-    def flow_eviction_policy(self) -> str | None:
-        """flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit."""
-    @property
-    def fw_enforced_policy(self) -> str | None:
-        """fw-enforced-policy. Firewall policy actively applied to traffic."""
-    @property
-    def fw_staged_policy(self) -> str | None:
-        """fw-staged-policy. Firewall policy evaluated in staged mode."""
-    @property
-    def gtm_score(self) -> int | None:
-        """gtm-score. Score available to BIG-IP DNS load-balancing decisions."""
-    @property
-    def internal(self) -> bool | None:
-        """internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: ``pool-based``."""
-    @property
-    def ip_forward(self) -> bool | None:
-        """ip-forward. Forwards packets to the original destination without selecting a pool member. Default: ``pool-based``."""
     @property
     def ip_intelligence_policy(self) -> str | None:
         """ip-intelligence-policy. Attached IP Intelligence policy."""
     @property
-    def l2_forward(self) -> bool | None:
-        """l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: ``pool-based``."""
-    @property
-    def last_hop_pool(self) -> str | None:
-        """last-hop-pool. Pool of last-hop routers used for reply traffic."""
-    @property
-    def mask(self) -> str | None:
-        """mask. Address mask for matching a network virtual destination. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
-    @property
-    def mirror(self) -> str | None:
-        """mirror. Controls connection state mirroring to the standby member."""
-    @property
     def mobile_app_tunnel(self) -> str | None:
         """mobile-app-tunnel. Deprecated since version 13.1. Default: ``disabled``."""
     @property
-    def nat64(self) -> str | None:
-        """nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: ``disabled``."""
-    @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Administrative partition indicated by this property. Default: ``Common``."""
-    @property
-    def per_flow_request_access_policy(self) -> str | None:
-        """per-flow-request-access-policy. Per-flow request access policy reference."""
-    @property
-    def rate_class(self) -> str | None:
-        """rate-class. Name of the configured traffic rate class."""
-    @property
-    def rate_limit(self) -> str | None:
-        """rate-limit. Maximum accepted connection rate per second. Default: ``0``."""
-    @property
-    def rate_limit_dst_mask(self) -> int | None:
-        """rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
-    @property
-    def rate_limit_mode(self) -> str | None:
-        """rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: ``object``."""
-    @property
-    def rate_limit_src_mask(self) -> int | None:
-        """rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
-    @property
-    def reject(self) -> bool | None:
-        """reject. Rejects traffic addressed to this virtual. Default: ``pool-based``."""
-    @property
-    def service_down_immediate_action(self) -> str | None:
-        """service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: ``none``."""
-    @property
-    def service_policy(self) -> str | None:
-        """service-policy. Attached service policy name."""
+        """tm-partition. Administrative partition indicated by this property."""
     @property
     def snat(self) -> str | None:
         """snat. Legacy SNAT automap setting. Use the source address translation group on supported builds."""
     @property
     def snatpool(self) -> str | None:
         """snatpool. Legacy SNAT pool name. See the source address translation group."""
-    @property
-    def source_port(self) -> str | None:
-        """source-port. Controls whether source ports are preserved or translated. Default: ``preserve``."""
     @property
     def stateless(self) -> bool | None:
         """stateless. Distributes packets without retaining connection state. Default: ``pool-based``."""
@@ -12125,15 +12271,6 @@ class Virtual(Object):
     @property
     def traffic_acceleration_status(self) -> str | None:
         """traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this value. Default: ``none``."""
-    @property
-    def translate_address(self) -> str | None:
-        """translate-address. Controls destination address translation to a pool member. Default: ``enabled``."""
-    @property
-    def translate_port(self) -> str | None:
-        """translate-port. Controls destination port translation to a pool member. Default: ``enabled``."""
-    @property
-    def transparent_nexthop(self) -> str | None:
-        """transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation."""
     @property
     def urldb_feed_policy(self) -> str | None:
         """urldb-feed-policy. Legacy attached URL database feed policy."""
@@ -12181,12 +12318,26 @@ class VirtualEdit(Edit):
 
     KIND: ClassVar[str]
     @property
+    def address_status(self) -> str | None: ...
+    @address_status.setter
+    def address_status(self, value: str) -> None:
+        """Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default: ``yes``."""
+    def clear_address_status(self) -> None:
+        """Clears ``address-status``."""
+    @property
     def description(self) -> str | None: ...
     @description.setter
     def description(self, value: str) -> None:
         """Description. Operator-supplied description."""
     def clear_description(self) -> None:
         """Clears ``description``."""
+    @property
+    def auto_lasthop(self) -> str | None: ...
+    @auto_lasthop.setter
+    def auto_lasthop(self, value: str) -> None:
+        """Auto last hop. Controls automatic last-hop selection for return traffic. Default: ``default``."""
+    def clear_auto_lasthop(self) -> None:
+        """Clears ``auto-lasthop``."""
     @property
     def destination(self) -> addresses.Destination | None: ...
     @destination.setter
@@ -12195,6 +12346,13 @@ class VirtualEdit(Edit):
     def clear_destination(self) -> None:
         """Clears ``destination``."""
     @property
+    def cmp_enabled(self) -> str | None: ...
+    @cmp_enabled.setter
+    def cmp_enabled(self, value: str) -> None:
+        """CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: ``yes``."""
+    def clear_cmp_enabled(self) -> None:
+        """Clears ``cmp-enabled``."""
+    @property
     def ip_protocol(self) -> str | None: ...
     @ip_protocol.setter
     def ip_protocol(self, value: str) -> None:
@@ -12202,10 +12360,17 @@ class VirtualEdit(Edit):
     def clear_ip_protocol(self) -> None:
         """Clears ``ip-protocol``."""
     @property
+    def connection_limit(self) -> int | None: ...
+    @connection_limit.setter
+    def connection_limit(self, value: int) -> None:
+        """Connection limit. Maximum concurrent connections handled by this listener. Default: ``0``."""
+    def clear_connection_limit(self) -> None:
+        """Clears ``connection-limit``."""
+    @property
     def source(self) -> str | None: ...
     @source.setter
     def source(self, value: str) -> None:
-        """Source address. Source address or network allowed to match this virtual. Default: ``0.0.0.0/0``."""
+        """Source address. Source address or network allowed to match this virtual."""
     def clear_source(self) -> None:
         """Clears ``source``."""
     @property
@@ -12216,12 +12381,33 @@ class VirtualEdit(Edit):
     def clear_enabled(self) -> None:
         """Clears ``enabled``."""
     @property
+    def eviction_protected(self) -> str | None: ...
+    @eviction_protected.setter
+    def eviction_protected(self, value: str) -> None:
+        """Eviction protected. Default: ``disabled``."""
+    def clear_eviction_protected(self) -> None:
+        """Clears ``eviction-protected``."""
+    @property
     def default_pool(self) -> str | None: ...
     @default_pool.setter
     def default_pool(self, value: Object | str) -> None:
         """Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere."""
     def clear_default_pool(self) -> None:
         """Clears ``default-pool``."""
+    @property
+    def fallback_persistence(self) -> str | None: ...
+    @fallback_persistence.setter
+    def fallback_persistence(self, value: Object | str) -> None:
+        """Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable."""
+    def clear_fallback_persistence(self) -> None:
+        """Clears ``fallback-persistence``."""
+    @property
+    def flow_eviction_policy(self) -> str | None: ...
+    @flow_eviction_policy.setter
+    def flow_eviction_policy(self, value: Object | str) -> None:
+        """Flow eviction policy. Policy for evicting flows as connection usage approaches its limit."""
+    def clear_flow_eviction_policy(self) -> None:
+        """Clears ``flow-eviction-policy``."""
     @property
     def rules(self) -> list[str] | None: ...
     @rules.setter
@@ -12230,6 +12416,13 @@ class VirtualEdit(Edit):
     def clear_rules(self) -> None:
         """Clears ``rules``."""
     @property
+    def fw_enforced_policy(self) -> str | None: ...
+    @fw_enforced_policy.setter
+    def fw_enforced_policy(self, value: Object | str) -> None:
+        """Enforced firewall policy. Firewall policy actively applied to traffic."""
+    def clear_fw_enforced_policy(self) -> None:
+        """Clears ``fw-enforced-policy``."""
+    @property
     def vlans(self) -> list[str] | None: ...
     @vlans.setter
     def vlans(self, value: Sequence[Object | str]) -> None:
@@ -12237,12 +12430,26 @@ class VirtualEdit(Edit):
     def clear_vlans(self) -> None:
         """Clears ``vlans``."""
     @property
+    def fw_staged_policy(self) -> str | None: ...
+    @fw_staged_policy.setter
+    def fw_staged_policy(self, value: Object | str) -> None:
+        """Staged firewall policy. Firewall policy evaluated in staged mode."""
+    def clear_fw_staged_policy(self) -> None:
+        """Clears ``fw-staged-policy``."""
+    @property
     def vlans_enabled(self) -> bool | None: ...
     @vlans_enabled.setter
     def vlans_enabled(self, value: bool) -> None:
         """VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: ``false``."""
     def clear_vlans_enabled(self) -> None:
         """Clears ``vlans-enabled``."""
+    @property
+    def gtm_score(self) -> int | None: ...
+    @gtm_score.setter
+    def gtm_score(self, value: int) -> None:
+        """GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: ``0``."""
+    def clear_gtm_score(self) -> None:
+        """Clears ``gtm-score``."""
     @property
     def traffic_matching_criteria(self) -> str | None: ...
     @traffic_matching_criteria.setter
@@ -12258,12 +12465,159 @@ class VirtualEdit(Edit):
     def clear_acmev2_challenge(self) -> None:
         """Clears ``acmev2-challenge``."""
     @property
-    def address_status(self) -> str | None: ...
-    @address_status.setter
-    def address_status(self, value: str) -> None:
-        """address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: ``yes``."""
-    def clear_address_status(self) -> None:
-        """Clears ``address-status``."""
+    def last_hop_pool(self) -> str | None: ...
+    @last_hop_pool.setter
+    def last_hop_pool(self, value: Object | str) -> None:
+        """Last hop pool. Pool of last-hop routers used for reply traffic."""
+    def clear_last_hop_pool(self) -> None:
+        """Clears ``last-hop-pool``."""
+    @property
+    def mask(self) -> str | None: ...
+    @mask.setter
+    def mask(self, value: str) -> None:
+        """Mask. Address mask for matching a network virtual destination."""
+    def clear_mask(self) -> None:
+        """Clears ``mask``."""
+    @property
+    def mirror(self) -> str | None: ...
+    @mirror.setter
+    def mirror(self, value: str) -> None:
+        """Connection mirroring. Controls connection state mirroring to the standby member. Default: ``disabled``."""
+    def clear_mirror(self) -> None:
+        """Clears ``mirror``."""
+    @property
+    def nat64(self) -> str | None: ...
+    @nat64.setter
+    def nat64(self, value: str) -> None:
+        """NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: ``disabled``."""
+    def clear_nat64(self) -> None:
+        """Clears ``nat64``."""
+    @property
+    def per_flow_request_access_policy(self) -> str | None: ...
+    @per_flow_request_access_policy.setter
+    def per_flow_request_access_policy(self, value: Object | str) -> None:
+        """Per flow request access policy. Per-flow request access policy reference."""
+    def clear_per_flow_request_access_policy(self) -> None:
+        """Clears ``per-flow-request-access-policy``."""
+    @property
+    def rate_class(self) -> str | None: ...
+    @rate_class.setter
+    def rate_class(self, value: Object | str) -> None:
+        """Rate class. Name of the configured traffic rate class."""
+    def clear_rate_class(self) -> None:
+        """Clears ``rate-class``."""
+    @property
+    def rate_limit(self) -> str | None: ...
+    @rate_limit.setter
+    def rate_limit(self, value: str) -> None:
+        """Connection rate limit. Maximum accepted connection rate per second. Default: ``disabled``."""
+    def clear_rate_limit(self) -> None:
+        """Clears ``rate-limit``."""
+    @property
+    def rate_limit_dst_mask(self) -> int | None: ...
+    @rate_limit_dst_mask.setter
+    def rate_limit_dst_mask(self, value: int) -> None:
+        """Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
+    def clear_rate_limit_dst_mask(self) -> None:
+        """Clears ``rate-limit-dst-mask``."""
+    @property
+    def rate_limit_mode(self) -> str | None: ...
+    @rate_limit_mode.setter
+    def rate_limit_mode(self, value: str) -> None:
+        """Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: ``object``."""
+    def clear_rate_limit_mode(self) -> None:
+        """Clears ``rate-limit-mode``."""
+    @property
+    def rate_limit_src_mask(self) -> int | None: ...
+    @rate_limit_src_mask.setter
+    def rate_limit_src_mask(self, value: int) -> None:
+        """Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
+    def clear_rate_limit_src_mask(self) -> None:
+        """Clears ``rate-limit-src-mask``."""
+    @property
+    def serverssl_use_sni(self) -> str | None: ...
+    @serverssl_use_sni.setter
+    def serverssl_use_sni(self, value: str) -> None:
+        """Server SSL uses SNI. Default: ``disabled``."""
+    def clear_serverssl_use_sni(self) -> None:
+        """Clears ``serverssl-use-sni``."""
+    @property
+    def service_down_immediate_action(self) -> str | None: ...
+    @service_down_immediate_action.setter
+    def service_down_immediate_action(self, value: str) -> None:
+        """Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: ``none``."""
+    def clear_service_down_immediate_action(self) -> None:
+        """Clears ``service-down-immediate-action``."""
+    @property
+    def service_policy(self) -> str | None: ...
+    @service_policy.setter
+    def service_policy(self, value: Object | str) -> None:
+        """Service policy. Attached service policy name."""
+    def clear_service_policy(self) -> None:
+        """Clears ``service-policy``."""
+    @property
+    def source_port(self) -> str | None: ...
+    @source_port.setter
+    def source_port(self, value: str) -> None:
+        """Source port. Controls whether source ports are preserved or translated. Default: ``preserve``."""
+    def clear_source_port(self) -> None:
+        """Clears ``source-port``."""
+    @property
+    def translate_address(self) -> str | None: ...
+    @translate_address.setter
+    def translate_address(self, value: str) -> None:
+        """Translate address. Controls destination address translation to a pool member."""
+    def clear_translate_address(self) -> None:
+        """Clears ``translate-address``."""
+    @property
+    def translate_port(self) -> str | None: ...
+    @translate_port.setter
+    def translate_port(self, value: str) -> None:
+        """Translate port. Controls destination port translation to a pool member."""
+    def clear_translate_port(self) -> None:
+        """Clears ``translate-port``."""
+    @property
+    def transparent_nexthop(self) -> str | None: ...
+    @transparent_nexthop.setter
+    def transparent_nexthop(self, value: Object | str) -> None:
+        """Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation."""
+    def clear_transparent_nexthop(self) -> None:
+        """Clears ``transparent-nexthop``."""
+    @property
+    def dhcp_relay(self) -> bool | None: ...
+    @dhcp_relay.setter
+    def dhcp_relay(self, value: bool) -> None:
+        """DHCP relay. Relays DHCP requests to members of the selected pool. Default: ``false``. Only a replacement of the object changes it."""
+    def clear_dhcp_relay(self) -> None:
+        """Clears ``dhcp-relay``."""
+    @property
+    def internal(self) -> bool | None: ...
+    @internal.setter
+    def internal(self, value: bool) -> None:
+        """Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: ``false``. Only a replacement of the object changes it."""
+    def clear_internal(self) -> None:
+        """Clears ``internal``."""
+    @property
+    def ip_forward(self) -> bool | None: ...
+    @ip_forward.setter
+    def ip_forward(self, value: bool) -> None:
+        """IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: ``false``. Only a replacement of the object changes it."""
+    def clear_ip_forward(self) -> None:
+        """Clears ``ip-forward``."""
+    @property
+    def l2_forward(self) -> bool | None: ...
+    @l2_forward.setter
+    def l2_forward(self, value: bool) -> None:
+        """Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: ``false``. Only a replacement of the object changes it."""
+    def clear_l2_forward(self) -> None:
+        """Clears ``l2-forward``."""
+    @property
+    def reject(self) -> bool | None: ...
+    @reject.setter
+    def reject(self, value: bool) -> None:
+        """Reject. Rejects traffic addressed to this virtual. Default: ``false``. Only a replacement of the object changes it."""
+    def clear_reject(self) -> None:
+        """Clears ``reject``."""
     @property
     def app_service(self) -> str | None: ...
     @app_service.setter
@@ -12272,40 +12626,12 @@ class VirtualEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def auto_lasthop(self) -> str | None: ...
-    @auto_lasthop.setter
-    def auto_lasthop(self, value: str) -> None:
-        """auto-lasthop. Controls automatic last-hop selection for return traffic. Default: ``default``."""
-    def clear_auto_lasthop(self) -> None:
-        """Clears ``auto-lasthop``."""
-    @property
     def bwc_policy(self) -> str | None: ...
     @bwc_policy.setter
     def bwc_policy(self, value: str) -> None:
         """bwc-policy. Bandwidth controller policy for inbound traffic."""
     def clear_bwc_policy(self) -> None:
         """Clears ``bwc-policy``."""
-    @property
-    def cmp_enabled(self) -> str | None: ...
-    @cmp_enabled.setter
-    def cmp_enabled(self, value: str) -> None:
-        """cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: ``yes``."""
-    def clear_cmp_enabled(self) -> None:
-        """Clears ``cmp-enabled``."""
-    @property
-    def connection_limit(self) -> int | None: ...
-    @connection_limit.setter
-    def connection_limit(self, value: int) -> None:
-        """connection-limit. Maximum concurrent connections handled by this listener."""
-    def clear_connection_limit(self) -> None:
-        """Clears ``connection-limit``."""
-    @property
-    def dhcp_relay(self) -> bool | None: ...
-    @dhcp_relay.setter
-    def dhcp_relay(self, value: bool) -> None:
-        """dhcp-relay. Relays DHCP requests to members of the selected pool. Default: ``pool-based``."""
-    def clear_dhcp_relay(self) -> None:
-        """Clears ``dhcp-relay``."""
     @property
     def disabled(self) -> bool | None: ...
     @disabled.setter
@@ -12314,89 +12640,12 @@ class VirtualEdit(Edit):
     def clear_disabled(self) -> None:
         """Clears ``disabled``."""
     @property
-    def fallback_persistence(self) -> str | None: ...
-    @fallback_persistence.setter
-    def fallback_persistence(self, value: str) -> None:
-        """fallback-persistence. Persistence profile used when the default persistence profile is unavailable."""
-    def clear_fallback_persistence(self) -> None:
-        """Clears ``fallback-persistence``."""
-    @property
-    def flow_eviction_policy(self) -> str | None: ...
-    @flow_eviction_policy.setter
-    def flow_eviction_policy(self, value: str) -> None:
-        """flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit."""
-    def clear_flow_eviction_policy(self) -> None:
-        """Clears ``flow-eviction-policy``."""
-    @property
-    def fw_enforced_policy(self) -> str | None: ...
-    @fw_enforced_policy.setter
-    def fw_enforced_policy(self, value: str) -> None:
-        """fw-enforced-policy. Firewall policy actively applied to traffic."""
-    def clear_fw_enforced_policy(self) -> None:
-        """Clears ``fw-enforced-policy``."""
-    @property
-    def fw_staged_policy(self) -> str | None: ...
-    @fw_staged_policy.setter
-    def fw_staged_policy(self, value: str) -> None:
-        """fw-staged-policy. Firewall policy evaluated in staged mode."""
-    def clear_fw_staged_policy(self) -> None:
-        """Clears ``fw-staged-policy``."""
-    @property
-    def gtm_score(self) -> int | None: ...
-    @gtm_score.setter
-    def gtm_score(self, value: int) -> None:
-        """gtm-score. Score available to BIG-IP DNS load-balancing decisions."""
-    def clear_gtm_score(self) -> None:
-        """Clears ``gtm-score``."""
-    @property
-    def internal(self) -> bool | None: ...
-    @internal.setter
-    def internal(self, value: bool) -> None:
-        """internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: ``pool-based``."""
-    def clear_internal(self) -> None:
-        """Clears ``internal``."""
-    @property
-    def ip_forward(self) -> bool | None: ...
-    @ip_forward.setter
-    def ip_forward(self, value: bool) -> None:
-        """ip-forward. Forwards packets to the original destination without selecting a pool member. Default: ``pool-based``."""
-    def clear_ip_forward(self) -> None:
-        """Clears ``ip-forward``."""
-    @property
     def ip_intelligence_policy(self) -> str | None: ...
     @ip_intelligence_policy.setter
     def ip_intelligence_policy(self, value: str) -> None:
         """ip-intelligence-policy. Attached IP Intelligence policy."""
     def clear_ip_intelligence_policy(self) -> None:
         """Clears ``ip-intelligence-policy``."""
-    @property
-    def l2_forward(self) -> bool | None: ...
-    @l2_forward.setter
-    def l2_forward(self, value: bool) -> None:
-        """l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: ``pool-based``."""
-    def clear_l2_forward(self) -> None:
-        """Clears ``l2-forward``."""
-    @property
-    def last_hop_pool(self) -> str | None: ...
-    @last_hop_pool.setter
-    def last_hop_pool(self, value: str) -> None:
-        """last-hop-pool. Pool of last-hop routers used for reply traffic."""
-    def clear_last_hop_pool(self) -> None:
-        """Clears ``last-hop-pool``."""
-    @property
-    def mask(self) -> str | None: ...
-    @mask.setter
-    def mask(self, value: str) -> None:
-        """mask. Address mask for matching a network virtual destination. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
-    def clear_mask(self) -> None:
-        """Clears ``mask``."""
-    @property
-    def mirror(self) -> str | None: ...
-    @mirror.setter
-    def mirror(self, value: str) -> None:
-        """mirror. Controls connection state mirroring to the standby member."""
-    def clear_mirror(self) -> None:
-        """Clears ``mirror``."""
     @property
     def mobile_app_tunnel(self) -> str | None: ...
     @mobile_app_tunnel.setter
@@ -12405,82 +12654,12 @@ class VirtualEdit(Edit):
     def clear_mobile_app_tunnel(self) -> None:
         """Clears ``mobile-app-tunnel``."""
     @property
-    def nat64(self) -> str | None: ...
-    @nat64.setter
-    def nat64(self, value: str) -> None:
-        """nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: ``disabled``."""
-    def clear_nat64(self) -> None:
-        """Clears ``nat64``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Administrative partition indicated by this property. Default: ``Common``."""
+        """tm-partition. Administrative partition indicated by this property."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
-    @property
-    def per_flow_request_access_policy(self) -> str | None: ...
-    @per_flow_request_access_policy.setter
-    def per_flow_request_access_policy(self, value: str) -> None:
-        """per-flow-request-access-policy. Per-flow request access policy reference."""
-    def clear_per_flow_request_access_policy(self) -> None:
-        """Clears ``per-flow-request-access-policy``."""
-    @property
-    def rate_class(self) -> str | None: ...
-    @rate_class.setter
-    def rate_class(self, value: str) -> None:
-        """rate-class. Name of the configured traffic rate class."""
-    def clear_rate_class(self) -> None:
-        """Clears ``rate-class``."""
-    @property
-    def rate_limit(self) -> str | None: ...
-    @rate_limit.setter
-    def rate_limit(self, value: str) -> None:
-        """rate-limit. Maximum accepted connection rate per second. Default: ``0``."""
-    def clear_rate_limit(self) -> None:
-        """Clears ``rate-limit``."""
-    @property
-    def rate_limit_dst_mask(self) -> int | None: ...
-    @rate_limit_dst_mask.setter
-    def rate_limit_dst_mask(self, value: int) -> None:
-        """rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
-    def clear_rate_limit_dst_mask(self) -> None:
-        """Clears ``rate-limit-dst-mask``."""
-    @property
-    def rate_limit_mode(self) -> str | None: ...
-    @rate_limit_mode.setter
-    def rate_limit_mode(self, value: str) -> None:
-        """rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: ``object``."""
-    def clear_rate_limit_mode(self) -> None:
-        """Clears ``rate-limit-mode``."""
-    @property
-    def rate_limit_src_mask(self) -> int | None: ...
-    @rate_limit_src_mask.setter
-    def rate_limit_src_mask(self, value: int) -> None:
-        """rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
-    def clear_rate_limit_src_mask(self) -> None:
-        """Clears ``rate-limit-src-mask``."""
-    @property
-    def reject(self) -> bool | None: ...
-    @reject.setter
-    def reject(self, value: bool) -> None:
-        """reject. Rejects traffic addressed to this virtual. Default: ``pool-based``."""
-    def clear_reject(self) -> None:
-        """Clears ``reject``."""
-    @property
-    def service_down_immediate_action(self) -> str | None: ...
-    @service_down_immediate_action.setter
-    def service_down_immediate_action(self, value: str) -> None:
-        """service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: ``none``."""
-    def clear_service_down_immediate_action(self) -> None:
-        """Clears ``service-down-immediate-action``."""
-    @property
-    def service_policy(self) -> str | None: ...
-    @service_policy.setter
-    def service_policy(self, value: str) -> None:
-        """service-policy. Attached service policy name."""
-    def clear_service_policy(self) -> None:
-        """Clears ``service-policy``."""
     @property
     def snat(self) -> str | None: ...
     @snat.setter
@@ -12495,13 +12674,6 @@ class VirtualEdit(Edit):
         """snatpool. Legacy SNAT pool name. See the source address translation group."""
     def clear_snatpool(self) -> None:
         """Clears ``snatpool``."""
-    @property
-    def source_port(self) -> str | None: ...
-    @source_port.setter
-    def source_port(self, value: str) -> None:
-        """source-port. Controls whether source ports are preserved or translated. Default: ``preserve``."""
-    def clear_source_port(self) -> None:
-        """Clears ``source-port``."""
     @property
     def stateless(self) -> bool | None: ...
     @stateless.setter
@@ -12530,27 +12702,6 @@ class VirtualEdit(Edit):
         """traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this value. Default: ``none``."""
     def clear_traffic_acceleration_status(self) -> None:
         """Clears ``traffic-acceleration-status``."""
-    @property
-    def translate_address(self) -> str | None: ...
-    @translate_address.setter
-    def translate_address(self, value: str) -> None:
-        """translate-address. Controls destination address translation to a pool member. Default: ``enabled``."""
-    def clear_translate_address(self) -> None:
-        """Clears ``translate-address``."""
-    @property
-    def translate_port(self) -> str | None: ...
-    @translate_port.setter
-    def translate_port(self, value: str) -> None:
-        """translate-port. Controls destination port translation to a pool member. Default: ``enabled``."""
-    def clear_translate_port(self) -> None:
-        """Clears ``translate-port``."""
-    @property
-    def transparent_nexthop(self) -> str | None: ...
-    @transparent_nexthop.setter
-    def transparent_nexthop(self, value: str) -> None:
-        """transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation."""
-    def clear_transparent_nexthop(self) -> None:
-        """Clears ``transparent-nexthop``."""
     @property
     def urldb_feed_policy(self) -> str | None: ...
     @urldb_feed_policy.setter
@@ -12676,10 +12827,10 @@ class VirtualAddress(Object):
         """inherited-traffic-group."""
     @property
     def mask(self) -> str | None:
-        """mask. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
+        """mask."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def route_advertisement(self) -> str | None:
         """route-advertisement. Default: ``disabled``."""
@@ -12941,6 +13092,7 @@ __all__ = [
     "ClientsslOcspStaplingResponses",
     "ClientsslProxyCachedCerts",
     "DataGroupExternal",
+    "DataGroupExternalEdit",
     "DataGroupInternal",
     "DefaultNodeMonitor",
     "DnsAnalyticsGlobalSettings",
