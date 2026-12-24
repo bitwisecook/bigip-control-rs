@@ -116,8 +116,12 @@ export class AuthLdap extends $kinds.KindObject<
   get appService(): string | null;
   /** bind-dn. */
   get bindDn(): string | null;
-  /** bind-pw. */
-  get bindPw(): string | null;
+  /**
+   * bind-pw.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get bindPw(): never;
   /** bind-timeout. Default: `30`. */
   get bindTimeout(): number | null;
   /** check-host-attr. Default: `disabled`. */
@@ -258,8 +262,12 @@ export class AuthProfile extends $kinds.KindObject<
   get appService(): string | null;
   /** configuration. */
   get configuration(): string | null;
-  /** cookie-key. Default: `abc123`. */
-  get cookieKey(): string | null;
+  /**
+   * cookie-key. Default: `abc123`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get cookieKey(): never;
   /** cookie-name. Default: `f5auth`. */
   get cookieName(): string | null;
   /** credential-source. Default: `http-basic-auth`. */
@@ -3376,8 +3384,12 @@ export class MonitorModuleScore extends $kinds.KindObject<
   get tmPartition(): string | null;
   /** pool. */
   get pool(): string | null;
-  /** snmp-community. */
-  get snmpCommunity(): string | null;
+  /**
+   * snmp-community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get snmpCommunity(): never;
   /** snmp-ip-address. */
   get snmpIpAddress(): string | null;
   /** snmp-port. */
@@ -4150,8 +4162,12 @@ export class MonitorSnmpDca extends $kinds.KindObject<
   get agentType(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** community. */
-  get community(): string | null;
+  /**
+   * community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get community(): never;
   /** cpu-coefficient. */
   get cpuCoefficient(): string | null;
   /** cpu-threshold. */
@@ -4196,8 +4212,12 @@ export class MonitorSnmpDcaBase extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** community. */
-  get community(): string | null;
+  /**
+   * community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get community(): never;
   /** defaults-from. */
   get defaultsFrom(): string | null;
   /** description. */
@@ -8899,8 +8919,12 @@ export class ProfileRewrite extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get javaSignKeyPassphrase(): never;
-  /** java-sign-key-passphrase-encrypted. */
-  get javaSignKeyPassphraseEncrypted(): string | null;
+  /**
+   * java-sign-key-passphrase-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get javaSignKeyPassphraseEncrypted(): never;
   /** java-signer. */
   get javaSigner(): $sys.FileSslCert | null;
   /** The full path that `javaSigner` gives, also if the load did not read the object. */

@@ -147,8 +147,12 @@ export class AaaEndpointManagementSystem extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/aaa/endpoint-management-system";
   static readonly ACCESS: "read";
-  /** access-key. */
-  get accessKey(): string | null;
+  /**
+   * access-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get accessKey(): never;
   /** app-service. */
   get appService(): string | null;
   /** app-version. */

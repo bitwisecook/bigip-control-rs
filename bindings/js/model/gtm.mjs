@@ -627,7 +627,7 @@ export const {
   ]],
   ["MonitorSnmp", "gtm/monitor/snmp", "read", [
     ["appService", "app-service", "text"],
-    ["community", "community", "text"],
+    ["community", "community", "secret"],
     ["defaultsFrom", "defaults-from", "text"],
     ["description", "description", "text"],
     ["destination", "destination", "text"],
@@ -643,7 +643,7 @@ export const {
   ]],
   ["MonitorSnmpLink", "gtm/monitor/snmp-link", "read", [
     ["appService", "app-service", "text"],
-    ["community", "community", "text"],
+    ["community", "community", "secret"],
     ["defaultsFrom", "defaults-from", "text"],
     ["description", "description", "text"],
     ["destination", "destination", "text"],

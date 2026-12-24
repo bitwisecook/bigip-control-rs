@@ -1454,8 +1454,12 @@ export class MonitorSnmp extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** community. */
-  get community(): string | null;
+  /**
+   * community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get community(): never;
   /** defaults-from. */
   get defaultsFrom(): string | null;
   /** description. */
@@ -1494,8 +1498,12 @@ export class MonitorSnmpLink extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** community. */
-  get community(): string | null;
+  /**
+   * community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get community(): never;
   /** defaults-from. */
   get defaultsFrom(): string | null;
   /** description. */

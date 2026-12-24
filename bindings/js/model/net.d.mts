@@ -668,8 +668,12 @@ export class IpsecIkePeer extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get presharedKey(): never;
-  /** preshared-key-encrypted. */
-  get presharedKeyEncrypted(): string | null;
+  /**
+   * preshared-key-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get presharedKeyEncrypted(): never;
   /** prf. Default: `sha256`. */
   get prf(): string | null;
   /** proxy-support. Default: `enabled`. */
@@ -808,20 +812,36 @@ export class IpsecManualSecurityAssociation extends $kinds.KindObject<
   get appService(): string | null;
   /** auth-algorithm. Default: `sha1`. */
   get authAlgorithm(): string | null;
-  /** auth-key. */
-  get authKey(): string | null;
-  /** auth-key-encrypted. */
-  get authKeyEncrypted(): string | null;
+  /**
+   * auth-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get authKey(): never;
+  /**
+   * auth-key-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get authKeyEncrypted(): never;
   /** description. */
   get description(): string | null;
   /** destination-address. */
   get destinationAddress(): string | null;
   /** encrypt-algorithm. Default: `3des`. */
   get encryptAlgorithm(): string | null;
-  /** encrypt-key. */
-  get encryptKey(): string | null;
-  /** encrypt-key-encrypted. */
-  get encryptKeyEncrypted(): string | null;
+  /**
+   * encrypt-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get encryptKey(): never;
+  /**
+   * encrypt-key-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get encryptKeyEncrypted(): never;
   /** ipsec-policy. */
   get ipsecPolicy(): string | null;
   /** protocol. Default: `esp`. */

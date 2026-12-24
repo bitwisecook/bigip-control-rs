@@ -470,7 +470,7 @@ export const {
     ["graceTime", "grace-time", "text"],
     ["hashAlg", "hash-alg", "text"],
     ["macAlg", "mac-alg", "text"],
-    ["masterKey", "master-key", "text"],
+    ["masterKey", "master-key", "secret"],
     ["maxRows", "max-rows", "text"],
     ["minRows", "min-rows", "text"],
     ["modeOfOp", "mode-of-op", "text"],

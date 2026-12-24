@@ -309,7 +309,7 @@ export const {
     ["verifySig", "verify-sig", "text"],
   ]],
   ["AaaEndpointManagementSystem", "apm/aaa/endpoint-management-system", "read", [
-    ["accessKey", "access-key", "text"],
+    ["accessKey", "access-key", "secret"],
     ["appService", "app-service", "text"],
     ["appVersion", "app-version", "text"],
     ["applicationId", "application-id", "text"],

@@ -980,8 +980,12 @@ export class DatasyncGlobalProfile extends $kinds.KindObject<
   get hashAlg(): string | null;
   /** mac-alg. Default: `default`. */
   get macAlg(): string | null;
-  /** master-key. Default: `auto`. */
-  get masterKey(): string | null;
+  /**
+   * master-key. Default: `auto`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get masterKey(): never;
   /** max-rows. Default: `2147483647`. */
   get maxRows(): string | null;
   /** min-rows. Default: `2147483647`. */

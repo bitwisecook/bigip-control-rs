@@ -351,7 +351,7 @@ export const {
   ["AuthLdap", "ltm/auth/ldap", "read", [
     ["appService", "app-service", "text"],
     ["bindDn", "bind-dn", "text"],
-    ["bindPw", "bind-pw", "text"],
+    ["bindPw", "bind-pw", "secret"],
     ["bindTimeout", "bind-timeout", "integer"],
     ["checkHostAttr", "check-host-attr", "text"],
     ["checkRolesGroup", "check-roles-group", "text"],
@@ -412,7 +412,7 @@ export const {
   ["AuthProfile", "ltm/auth/profile", "read", [
     ["appService", "app-service", "text"],
     ["configuration", "configuration", "text"],
-    ["cookieKey", "cookie-key", "text"],
+    ["cookieKey", "cookie-key", "secret"],
     ["cookieName", "cookie-name", "text"],
     ["credentialSource", "credential-source", "text"],
     ["defaultsFrom", "defaults-from", "text"],
@@ -1381,7 +1381,7 @@ export const {
     ["interval", "interval", "integer"],
     ["tmPartition", "tm-partition", "text"],
     ["pool", "pool", "text"],
-    ["snmpCommunity", "snmp-community", "text"],
+    ["snmpCommunity", "snmp-community", "secret"],
     ["snmpIpAddress", "snmp-ip-address", "text"],
     ["snmpPort", "snmp-port", "integer"],
     ["snmpVersion", "snmp-version", "text"],
@@ -1676,7 +1676,7 @@ export const {
   ["MonitorSnmpDca", "ltm/monitor/snmp-dca", "read", [
     ["agentType", "agent-type", "text"],
     ["appService", "app-service", "text"],
-    ["community", "community", "text"],
+    ["community", "community", "secret"],
     ["cpuCoefficient", "cpu-coefficient", "text"],
     ["cpuThreshold", "cpu-threshold", "text"],
     ["defaultsFrom", "defaults-from", "text"],
@@ -1695,7 +1695,7 @@ export const {
   ]],
   ["MonitorSnmpDcaBase", "ltm/monitor/snmp-dca-base", "read", [
     ["appService", "app-service", "text"],
-    ["community", "community", "text"],
+    ["community", "community", "secret"],
     ["defaultsFrom", "defaults-from", "text"],
     ["description", "description", "text"],
     ["destination", "destination", "text"],
@@ -3243,7 +3243,7 @@ export const {
     ["javaCrl", "java-crl", "text"],
     ["javaSignKey", "java-sign-key", "link", { to: ["sys/file/ssl-key"] }],
     ["javaSignKeyPassphrase", "java-sign-key-passphrase", "secret"],
-    ["javaSignKeyPassphraseEncrypted", "java-sign-key-passphrase-encrypted", "text"],
+    ["javaSignKeyPassphraseEncrypted", "java-sign-key-passphrase-encrypted", "secret"],
     ["javaSigner", "java-signer", "link", { to: ["sys/file/ssl-cert"] }],
     ["locationSpecific", "location-specific", "text"],
     ["tmPartition", "tm-partition", "text"],

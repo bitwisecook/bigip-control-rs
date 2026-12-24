@@ -58,8 +58,12 @@ export class CertLdap extends $kinds.KindObject<
   get appService(): string | null;
   /** bind-dn. */
   get bindDn(): string | null;
-  /** bind-pw. */
-  get bindPw(): string | null;
+  /**
+   * bind-pw.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get bindPw(): never;
   /** bind-timeout. Default: `30`. */
   get bindTimeout(): number | null;
   /** check-host-attr. Default: `disabled`. */
@@ -134,8 +138,12 @@ export class Ldap extends $kinds.KindObject<
   get appService(): string | null;
   /** bind-dn. */
   get bindDn(): string | null;
-  /** bind-pw. */
-  get bindPw(): string | null;
+  /**
+   * bind-pw.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get bindPw(): never;
   /** bind-timeout. Default: `30`. */
   get bindTimeout(): number | null;
   /** check-host-attr. Default: `disabled`. */

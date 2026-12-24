@@ -42,7 +42,7 @@ export const {
   ["CertLdap", "auth/cert-ldap", "read", [
     ["appService", "app-service", "text"],
     ["bindDn", "bind-dn", "text"],
-    ["bindPw", "bind-pw", "text"],
+    ["bindPw", "bind-pw", "secret"],
     ["bindTimeout", "bind-timeout", "integer"],
     ["checkHostAttr", "check-host-attr", "text"],
     ["checkRolesGroup", "check-roles-group", "text"],
@@ -76,7 +76,7 @@ export const {
   ["Ldap", "auth/ldap", "read", [
     ["appService", "app-service", "text"],
     ["bindDn", "bind-dn", "text"],
-    ["bindPw", "bind-pw", "text"],
+    ["bindPw", "bind-pw", "secret"],
     ["bindTimeout", "bind-timeout", "integer"],
     ["checkHostAttr", "check-host-attr", "text"],
     ["checkRolesGroup", "check-roles-group", "text"],

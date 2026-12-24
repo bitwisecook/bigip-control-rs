@@ -44,7 +44,7 @@ export const {
     ["slots", "slots", "integer"],
     ["sslMode", "ssl-mode", "text"],
     ["state", "state", "text"],
-    ["symUnitKey", "sym-unit-key", "text"],
+    ["symUnitKey", "sym-unit-key", "secret"],
     ["trafficProfile", "traffic-profile", "text"],
     ["virtualDisk", "virtual-disk", "text"],
     ["vlans", "vlans", "links", { to: ["net/vlan"] }],

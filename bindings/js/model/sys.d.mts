@@ -2629,8 +2629,12 @@ export class GlobalSettings extends $kinds.KindObject<
   get awsAccessKey(): string | null;
   /** aws-api-max-concurrency. Default: `1`. */
   get awsApiMaxConcurrency(): number | null;
-  /** aws-secret-key. */
-  get awsSecretKey(): string | null;
+  /**
+   * aws-secret-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get awsSecretKey(): never;
   /** console-inactivity-timeout. */
   get consoleInactivityTimeout(): number | null;
   /** custom-addr. */
@@ -3185,14 +3189,22 @@ export class License extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** command. Default: `install`. */
   get command(): string | null;
-  /** add-on-keys. */
-  get addOnKeys(): string | null;
+  /**
+   * add-on-keys.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get addOnKeys(): never;
   /** license-server. */
   get licenseServer(): string | null;
   /** license-server-port. */
   get licenseServerPort(): number | null;
-  /** registration-key. */
-  get registrationKey(): string | null;
+  /**
+   * registration-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get registrationKey(): never;
   /** verbose. */
   get verbose(): boolean | null;
 }
@@ -4351,8 +4363,12 @@ export class SmtpServer extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get password(): never;
-  /** password-encrypted. */
-  get passwordEncrypted(): string | null;
+  /**
+   * password-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get passwordEncrypted(): never;
   /** smtp-server-host-name. */
   get smtpServerHostName(): string | null;
   /** smtp-server-port. Default: `25`. */
@@ -4403,8 +4419,12 @@ export class Snmp extends $kinds.KindObject<
   get sysLocation(): string | null;
   /** sys-services. */
   get sysServices(): number | null;
-  /** trap-community. */
-  get trapCommunity(): string | null;
+  /**
+   * trap-community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get trapCommunity(): never;
   /** trap-source. */
   get trapSource(): string | null;
   /** communities. */
@@ -4427,8 +4447,12 @@ export class SnmpCommunities extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** access. */
   get accessValue(): string | null;
-  /** community-name. */
-  get communityName(): string | null;
+  /**
+   * community-name.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get communityName(): never;
   /** description. */
   get description(): string | null;
   /** ipv6. */
@@ -4455,12 +4479,20 @@ export class SnmpTraps extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get authPassword(): never;
-  /** auth-password-encrypted. */
-  get authPasswordEncrypted(): string | null;
+  /**
+   * auth-password-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get authPasswordEncrypted(): never;
   /** auth-protocol. */
   get authProtocol(): string | null;
-  /** community. */
-  get community(): string | null;
+  /**
+   * community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get community(): never;
   /** description. */
   get description(): string | null;
   /** engine-id. */
@@ -4477,8 +4509,12 @@ export class SnmpTraps extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get privacyPassword(): never;
-  /** privacy-password-encrypted. */
-  get privacyPasswordEncrypted(): string | null;
+  /**
+   * privacy-password-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get privacyPasswordEncrypted(): never;
   /** privacy-protocol. */
   get privacyProtocol(): string | null;
   /** security-level. */
@@ -4507,8 +4543,12 @@ export class SnmpUsers extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get authPassword(): never;
-  /** auth-password-encrypted. */
-  get authPasswordEncrypted(): string | null;
+  /**
+   * auth-password-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get authPasswordEncrypted(): never;
   /** auth-protocol. */
   get authProtocol(): string | null;
   /** description. */
@@ -4521,8 +4561,12 @@ export class SnmpUsers extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get privacyPassword(): never;
-  /** privacy-password-encrypted. */
-  get privacyPasswordEncrypted(): string | null;
+  /**
+   * privacy-password-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get privacyPasswordEncrypted(): never;
   /** privacy-protocol. */
   get privacyProtocol(): string | null;
   /** security-level. */

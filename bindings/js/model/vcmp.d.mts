@@ -77,8 +77,12 @@ export class Guest extends $kinds.KindObject<
   get sslMode(): string | null;
   /** state. Default: `configured`. */
   get state(): string | null;
-  /** sym-unit-key. */
-  get symUnitKey(): string | null;
+  /**
+   * sym-unit-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get symUnitKey(): never;
   /** traffic-profile. */
   get trafficProfile(): string | null;
   /** virtual-disk. */
