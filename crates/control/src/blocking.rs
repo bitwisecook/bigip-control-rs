@@ -3341,9 +3341,12 @@ impl CommitOutcome {
                 }),
                 // A change that went in place goes back in place.
                 Edit::Activation {
+                    ref key,
                     mode: crate::Activation::InPlace,
-                    ..
-                } => tx.push(edit),
+                } => {
+                    tx.push(Edit::AsNamed { key: key.clone() });
+                    tx.push(edit);
+                }
                 _ => {}
             }
         }

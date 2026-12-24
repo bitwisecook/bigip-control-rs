@@ -173,7 +173,8 @@ pub enum Edit {
     },
     /// Write the names in the edits of an object as they are, also the name of
     /// an original in the place of the copy that traffic uses. A revert needs
-    /// it. It changes no field.
+    /// it. For a WAF policy that changes in place, it says that the edits are a
+    /// revert. It changes no field.
     AsNamed {
         /// The object.
         key: ObjectRef,
