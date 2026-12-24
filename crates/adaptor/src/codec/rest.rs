@@ -237,7 +237,9 @@ impl<E: HttpExchange> RestCodec<E> {
         }
         let reply = match self.driver.get(call, &Self::fence_path(unit)) {
             Ok(reply) => reply,
-            Err(problem) if problem.class == Class::NotFound => return Ok(None),
+            Err(problem) if problem.class == Class::NotFound && !is_no_kind(&problem) => {
+                return Ok(None);
+            }
             Err(problem) => return Err(problem),
         };
         let records = reply["records"].as_array().into_iter().flatten();
@@ -1691,8 +1693,8 @@ impl<E: HttpExchange> RestCodec<E> {
     ///
     /// An open transaction of this attempt is deleted, so it cannot commit any
     /// more. One that is not found settles only after [`TRANSACTION_LIFE`]:
-    /// before that, another account or a restart of the service can hide a
-    /// commit that still runs. In both cases the fence is read last, because a
+    /// before that, a restart of the service can hide a commit that still
+    /// runs. In both cases the fence is read last, because a
     /// commit can end just before the transaction goes.
     fn settle_unreceived(
         &self,
@@ -1811,7 +1813,8 @@ impl<E: HttpExchange> RestCodec<E> {
                     ),
                 },
             },
-            Ok(state) if state.state == "STARTED" => {
+            // `STARTED` without a command, and `UPDATING` with one.
+            Ok(state) if matches!(state.state.as_str(), "STARTED" | "UPDATING") => {
                 self.settle_unreceived(call, unit, run, attempt, receipt, Some(transaction))
             }
             Ok(_) => Outcome::InDoubt {
@@ -1819,7 +1822,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 receipt: receipt.cloned(),
                 cause: possibly_delivered(),
             },
-            Err(problem) if problem.class == Class::NotFound => {
+            Err(problem) if problem.class == Class::NotFound && !is_no_kind(&problem) => {
                 self.settle_unreceived(call, unit, run, attempt, receipt, None)
             }
             Err(cause) => Outcome::InDoubt {

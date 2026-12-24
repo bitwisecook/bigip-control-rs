@@ -262,6 +262,8 @@ pub struct State {
     pub dns: BTreeMap<String, Vec<String>>,
     /// Internal data groups: name to records.
     pub data_groups: BTreeMap<String, (BTreeMap<String, String>, u64)>,
+    /// The internal data groups of type `ip`. Each other one has the type `string`.
+    pub address_groups: BTreeSet<String>,
     /// HTTP monitors by full name.
     pub monitors: BTreeMap<String, Monitor>,
     /// True if the exchange says that it protects secrets.
@@ -1847,7 +1849,11 @@ impl State {
                 });
                 reply(200, &json!({"items": items.collect::<Vec<_>>()}))
             }
-            Some((state, _)) => reply(200, &json!({"transId": id, "state": state})),
+            Some((state, commands)) => {
+                let open = state == "STARTED" && !commands.is_empty();
+                let state = if open { "UPDATING" } else { state };
+                reply(200, &json!({"transId": id, "state": state}))
+            }
             None => error(404, &format!("Transaction {id} not found")),
         }
     }
@@ -1932,13 +1938,22 @@ impl State {
         reply(200, &json!({ "items": items }))
     }
 
+    /// The type of an internal data group.
+    fn data_group_type(&self, name: &str) -> &'static str {
+        if self.address_groups.contains(name) {
+            "ip"
+        } else {
+            "string"
+        }
+    }
+
     /// Reads one internal data group.
     fn get_data_group(&self, r: &str) -> HttpReply {
         let name = path_name(r.trim_start_matches("/mgmt/tm/ltm/data-group/internal/"));
         match self.data_groups.get(&name) {
             Some((records, generation)) => reply(
                 200,
-                &json!({"fullPath": name, "generation": generation, "type": "string",
+                &json!({"fullPath": name, "generation": generation, "type": self.data_group_type(&name),
                         "records": records.iter().map(|(k, v)| json!({"name": k, "data": v})).collect::<Vec<_>>()}),
             ),
             None => error(
@@ -2870,7 +2885,8 @@ impl Device {
                             objects::quote(data)
                         );
                     }
-                    out.push_str("    }\n    type string\n}\n");
+                    let kind = self.state().data_group_type(n);
+                    let _ = writeln!(out, "    }}\n    type {kind}\n}}");
                     out
                 }),
                 stderr: String::new(),

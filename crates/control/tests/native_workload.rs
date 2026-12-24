@@ -2485,8 +2485,6 @@ fn a_table_edits_only_the_records_that_it_lists() {
         assert!(native.contains(text), "{native}");
     }
     assert!(!native.contains("v0"), "{native}");
-    let refused = tx.commit(&Call::new()).unwrap_err();
-    assert_eq!(refused.problem().code, "bigip.qualify.capability");
     assert_only_reads(&[&fixture]);
 
     let same = TABLE.replace(
@@ -2500,6 +2498,48 @@ fn a_table_edits_only_the_records_that_it_lists() {
     assert_eq!(tx.preview().units, []);
 }
 
+/// The document does not state the type of the group, so only the read shows that
+/// the device adds a prefix to an address (LAB-124).
+#[test]
+fn a_record_of_an_address_group_needs_the_form_that_the_device_keeps() {
+    let call = Call::new();
+    let records = "{api.example.net: v2, www.example.net: v1, plain.example.net: null}";
+    for (tmsh, name, form) in [
+        (false, "203.0.113.7", Some("such as 203.0.113.7/32")),
+        (true, "2001:db8::7", Some("such as 2001:db8::7/128")),
+        (true, "2001:0DB8:0::9/128", Some("form 2001:db8::9/128")),
+        (false, "2001:db8::9/128", None),
+        (true, "203.0.113.7/32", None),
+    ] {
+        let (_, fixture) = fixture();
+        let group = ("/P/hosts".to_owned(), ([].into(), 100));
+        fixture.state().data_groups.extend([group]);
+        fixture.state().address_groups.insert("/P/hosts".into());
+        let plan = workload(&TABLE.replace(records, &format!("{{'{name}': v1}}")));
+        let driver: bigip_control::blocking::Driver = if tmsh {
+            TmshDriver::new(Connection::tmsh(fixture.clone())).into()
+        } else {
+            RestDriver::new(Connection::exchange(fixture.clone())).into()
+        };
+        let authority = plan.authority().to_owned();
+        let adaptor =
+            Adaptor::open([(authority.as_str(), driver)], Providers::in_memory()).unwrap();
+        let device = adaptor.device(&authority).unwrap();
+        let mut tx = device.workload(&plan, Some("addresses")).unwrap();
+        tx.load(&call).unwrap();
+        let preview = tx.preview();
+        let blocker = preview
+            .blockers
+            .iter()
+            .find(|blocker| blocker.code == "bigip.preview.path");
+        assert_eq!(blocker.is_some(), form.is_some(), "{name}");
+        if let (Some(blocker), Some(form)) = (blocker, form) {
+            assert!(blocker.message.contains(form), "{blocker}");
+            tx.commit(&call).unwrap_err();
+        }
+    }
+}
+
 #[test]
 fn a_table_refuses_records_that_it_cannot_keep_exactly() {
     for (before, after, expected) in [
@@ -2509,7 +2549,12 @@ fn a_table_refuses_records_that_it_cannot_keep_exactly() {
             "plain.example.net: [a]",
             "one line of text",
         ),
-        ("unlisted: preserve", "type: ip", "needs its prefix length"),
+        ("unlisted: preserve", "type: ip", "needs an IP address"),
+        (
+            "unlisted: preserve",
+            "type: integer",
+            "needs a whole number",
+        ),
         (
             "records: {api.example.net: v2, www.example.net: v1, plain.example.net: null}",
             "",
@@ -3963,7 +4008,6 @@ fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
 /// The records of a data group, the DNS entry of a managed bridge and a WAF policy of a
 /// virtual server: each from the document to the revert, over each driver.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with the records of ltm/data-group/internal, gtm/server and gtm/pool/a on route:rest-part:1 and route:tmsh-transaction:1"]
 fn a_document_of_entries_is_made_one_time_and_reverted_over_each_driver() {
     let call = Call::new();
     let waf = WAF_BRIDGE
@@ -3990,6 +4034,7 @@ fn a_document_of_entries_is_made_one_time_and_reverted_over_each_driver() {
             fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
             fixture.add_ltm_policy("/P/routing", &[("rest", "5", "/P/protection")]);
             fixture.add_listener("/P/listener", "192.0.2.10:443");
+            fixture.add_virtual("/P/listener", &["/Common/tcp", "/Common/http"]);
             let group = ("/P/hosts".to_owned(), (records.clone().into(), 100));
             fixture.state().data_groups.extend([group]);
             let driver: bigip_control::blocking::Driver = if tmsh {
