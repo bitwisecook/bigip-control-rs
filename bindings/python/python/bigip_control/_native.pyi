@@ -6,7 +6,8 @@
 
 from typing import Any, Literal, NotRequired, TypedDict
 
-from bigip_control import FieldState, Key, Observation
+from bigip_control import FieldState, Key, Observation, View
+from bigip_control.errors import BigipError
 
 def __getattr__(name: str) -> Any: ...
 
@@ -63,4 +64,23 @@ def interface_class(kind: str) -> tuple[str, str] | None: ...
 def interface_module(
     module: str,
 ) -> list[tuple[str, str, str, str, str | None, list[InterfaceField]]]: ...
+class DocumentMember(TypedDict):
+    name: str
+    id: str
+    doc: str
+    word_class: NotRequired[str]
+    words: NotRequired[list[tuple[str, str]]]
+
+class DocumentClass(TypedDict):
+    name: str
+    id: str
+    doc: str
+    above: str | None
+    others: Literal["objects", "entries"] | None
+    native: Literal["object", "view"] | None
+    members: list[DocumentMember]
+
+def document_module(engine: str) -> list[DocumentClass]: ...
+def declared_view(document: str) -> tuple[View, list[Key[Any] | BigipError]]: ...
+def view_named(view: View, kinds: list[str], path: str) -> Any: ...
 def member_name(pool: Key[Any], name: str) -> str: ...

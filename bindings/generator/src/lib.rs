@@ -728,6 +728,25 @@ impl Interface {
         self.modules.iter().find(|m| &*m.name == name)
     }
 
+    /// The kinds that a link of a document can lead to. `ltm/monitor/*` is each
+    /// kind of monitor. A kind that has no class gives an empty list.
+    #[must_use]
+    pub fn linked(&self, kinds: &[&str]) -> Vec<&Kind> {
+        let mut found = Vec::new();
+        for kind in kinds {
+            let Some(family) = kind.strip_suffix('*') else {
+                let Some(kind) = self.kind(kind) else {
+                    return Vec::new();
+                };
+                found.push(kind);
+                continue;
+            };
+            let all = self.modules.iter().flat_map(|module| &module.kinds);
+            found.extend(all.filter(|one| one.id.starts_with(family)));
+        }
+        found
+    }
+
     /// The kind with an ID.
     #[must_use]
     pub fn kind(&self, id: &str) -> Option<&Kind> {

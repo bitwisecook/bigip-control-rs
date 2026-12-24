@@ -17,6 +17,7 @@ mod check;
 mod links;
 mod outline;
 mod plain;
+pub mod read;
 pub(crate) mod typed;
 mod values;
 

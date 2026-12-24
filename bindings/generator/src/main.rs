@@ -5,6 +5,7 @@
 //!
 //! ```text
 //! bigip-control-generate <language> <folder> [--check | --list]
+//! bigip-control-generate <language>-documents <folder> [--check | --list]
 //! bigip-control-generate ansible <collection> [--check | --list]
 //! bigip-control-generate terraform <provider> [--check | --list]
 //! ```
@@ -32,6 +33,7 @@ mod js;
 mod js_documents;
 mod kotlin;
 mod python;
+mod python_documents;
 mod ruby;
 mod rust;
 mod swift;
@@ -81,6 +83,8 @@ fn run(args: &[String]) -> Result<String, String> {
         ("terraform", terraform::files(&interface)?)
     } else if language == "js-documents" {
         ("js-documents", js_documents::files(&interface))
+    } else if language == "python-documents" {
+        ("python-documents", python_documents::files(&interface))
     } else {
         let language = Language::of(language).ok_or_else(|| format!("no language {language}"))?;
         (language.as_str(), files(language, &interface))
