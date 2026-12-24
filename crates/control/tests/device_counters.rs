@@ -92,6 +92,10 @@ fn refused(stderr: &str) -> TmshReply {
 
 impl TmshCarrier for Fixture {
     fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let as3 = bigip_transport_fixture::without_as3_tmsh;
+        if let Some(reply) = request.command.as_deref().and_then(as3) {
+            return Ok(reply);
+        }
         let mut state = self.state.lock().unwrap();
         let command = request.command.as_deref().unwrap();
         if let Some(text) = row(command, state.connections) {
@@ -159,6 +163,9 @@ struct Rest(Arc<Fixture>);
 
 impl HttpExchange for Rest {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        if let Some(reply) = bigip_transport_fixture::without_as3(request) {
+            return Ok(reply);
+        }
         assert_eq!(request.method, "GET", "{}", request.path);
         let member = self.0.state.lock().unwrap().member;
         let body = match &*request.path {

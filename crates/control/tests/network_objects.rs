@@ -97,6 +97,10 @@ fn failure(text: &str) -> TmshReply {
 
 impl TmshCarrier for Fixture {
     fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let as3 = bigip_transport_fixture::without_as3_tmsh;
+        if let Some(reply) = request.command.as_deref().and_then(as3) {
+            return Ok(reply);
+        }
         assert!(self.protected, "an unprotected carrier was contacted");
         assert!(request.input.is_none() && !request.secret);
         let mut state = self.state.lock().unwrap();
@@ -115,6 +119,11 @@ impl TmshCarrier for Fixture {
                     return Ok(failure(self.missing));
                 }
             },
+            "cd / ; list ltm data-group internal /Common/bigip_fences all-properties" => {
+                return Ok(failure(
+                    "01020036:3: The requested class (/Common/bigip_fences) was not found.",
+                ));
+            }
             "cd / ; list sys folder /Tenant all-properties" => match self.folder {
                 Some(text) => text.into(),
                 None => {

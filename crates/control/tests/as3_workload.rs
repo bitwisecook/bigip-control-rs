@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The preview and the undo of one AS3 tenant. No public lab record permits a
+//! The preview and the undo of one AS3 tenant, and of one application of FAST. No public lab record permits a
 //! deployment yet, so each transaction stops before its request.
 
 #[path = "unproven/mod.rs"]
@@ -29,6 +29,11 @@ struct State {
     key: u32,
     by_hand: bool,
     dry_runs: u32,
+    /// Whether AS3 was never on the device.
+    without_as3: bool,
+    /// The status and the text of a refusal in place of the tenant.
+    refusal: Option<(u16, &'static str)>,
+    folder_reads: u32,
 }
 
 impl State {
@@ -99,6 +104,27 @@ impl HttpExchange for Exchange {
                 Some(_) => (200, json!({"name": "Shop"})),
                 None => missing("01020036:3: The requested folder (/Shop) was not found."),
             },
+            ("GET", path) if path.starts_with("/mgmt/tm/sys/folder/~Common~appsvcs") => {
+                state.folder_reads += 1;
+                if state.without_as3 {
+                    missing("01020036:3: The requested folder (/Common/appsvcs) was not found.")
+                } else {
+                    (
+                        200,
+                        json!({"name": "appsvcs", "partition": "Common", "fullPath": "/Common/appsvcs"}),
+                    )
+                }
+            }
+            ("GET", path) if path.starts_with("/mgmt/tm/sys/folder/~Shop") => {
+                (200, json!({"name": "Shop", "fullPath": "/Shop"}))
+            }
+            ("GET", path) if path.starts_with("/mgmt/tm/ltm/pool/") => {
+                missing("01020036:3: The requested Pool (/Shop/other) was not found.")
+            }
+            ("GET", path) if path.starts_with(OWN) && state.refusal.is_some() => {
+                let (code, message) = state.refusal.unwrap();
+                (code, json!({"code": code, "message": message}))
+            }
             ("GET", path) if path == format!("{OWN}?showHash=true") => match &state.tenant {
                 Some(tenant) => {
                     let mut tenant = tenant.clone();
@@ -251,4 +277,52 @@ fn an_undo_compares_the_tenant_again_and_stops_at_a_later_change() {
     exchange.deploy(82);
     let refused = outcome.revert(&call).unwrap_err();
     assert_eq!(refused.problem().code, "bigip.preview.changed");
+}
+
+#[test]
+fn a_native_change_stops_in_a_partition_that_as3_has() {
+    let exchange = Exchange::default();
+    let device = device(&exchange);
+    let found = |name: &str| {
+        let mut tx = device.transaction(None);
+        tx.push(bigip_planner::Edit::Add {
+            key: ObjectRef::new("ltm/pool", name),
+            fields: std::collections::BTreeMap::default(),
+        });
+        tx.load(&Call::new()).unwrap();
+        let preview = tx.preview();
+        let ours = |all: Vec<Problem>| {
+            let ours = all.into_iter().filter(|one| one.message.contains("AS3"));
+            ours.map(|one| one.code).collect::<Vec<_>>()
+        };
+        (ours(preview.blockers), ours(preview.warnings))
+    };
+    let nothing = (vec![], vec![]);
+    let blocker = |code: &str| (vec![code.to_owned()], vec![]);
+    assert_eq!(found("/Shop/other"), nothing, "AS3 does not have it");
+    exchange.deploy(80);
+    assert_eq!(found("/Shop/other"), blocker("bigip.ownership.other"));
+
+    // Nothing can ask AS3, and a repeat gives the same.
+    let unchecked = (vec![], vec!["bigip.preview.as3-unchecked".to_owned()]);
+    for refusal in [
+        (401, "Authorization failed"),
+        (403, "Forbidden"),
+        (404, "Public URI path not registered"),
+    ] {
+        exchange.edit(|state| state.refusal = Some(refusal));
+        assert_eq!(found("/Shop/other"), unchecked, "{refusal:?}");
+    }
+    // A repeat can give the answer.
+    exchange.edit(|state| state.refusal = Some((503, "busy")));
+    let again = blocker("bigip.preview.incomplete-baseline");
+    assert_eq!(found("/Shop/other"), again);
+
+    exchange.edit(|state| (state.without_as3, state.folder_reads) = (true, 0));
+    assert_eq!(found("/Common/other"), nothing);
+    exchange.edit(|state| assert_eq!(state.folder_reads, 0));
+    for _ in 0..3 {
+        assert_eq!(found("/Shop/other"), nothing);
+    }
+    exchange.edit(|state| assert_eq!(state.folder_reads, 1, "one read for all plans"));
 }

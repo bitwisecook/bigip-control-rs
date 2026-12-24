@@ -184,6 +184,9 @@ fn no_reason() -> HttpReply {
 
 impl HttpExchange for Exchange {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        if let Some(reply) = bigip_transport_fixture::without_as3(request) {
+            return Ok(reply);
+        }
         let mut state = self.0.lock().unwrap();
         if self.1.load(SeqCst) {
             let path = request.path.trim_start_matches("/mgmt");
