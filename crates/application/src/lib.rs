@@ -8,3 +8,4 @@ pub mod document;
 pub mod iapps;
 pub mod iapps_lx;
 pub mod native;
+pub mod onboarding;

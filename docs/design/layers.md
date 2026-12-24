@@ -1743,7 +1743,7 @@ An engine is a service of the device that takes a document and makes native obje
 
 **Order and links.** An engine document can link to objects in `/Common` and to objects of another owner, such as a VLAN that DO declares. The planner orders the steps by these links, and blocks a change that removes an object that another document uses.
 
-**Device engines.** DO and the TS declaration change the device, not an application. They are engines of the [baseline](#baseline), with device scope. The data path of TS (the streams and their consumers) is a package of its own, not part of this library.
+**Device engines.** DO and the TS declaration change the device, not an application. They are engines of the [baseline](#baseline), with device scope. `bigip_application::onboarding` has a Rust type for each class, block and set of words of a DO document, made from the [document types](../../catalogue/README.md#the-documents-of-the-engines). A `Declaration` reads and builds the document, and follows its links. Before a preview or a deployment, the SDK refuses a known property with a wrong type. It only warns about a name that it does not know. The data path of TS (the streams and their consumers) is a package of its own, not part of this library.
 
 **Extensions.** The iApps LX package manager installs and removes extension packages. This is a typed operation of the device in the adaptor. `describe` gives each installed extension and its version, There is no pin. The codec reads the installed version and the schema that the engine gives, and uses them. `qualify` refuses a deploy to a device that does not have the engine, or a document that the installed schema refuses.
 

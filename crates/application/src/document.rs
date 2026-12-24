@@ -15,6 +15,7 @@ use serde_json::{Map, Value};
 
 mod check;
 mod links;
+mod plain;
 
 pub use check::{Finding, Level, Rule};
 pub use links::{Link, Native, Target};
@@ -49,6 +50,16 @@ impl Schema {
     /// The text is not such a file.
     pub fn parse(text: &str) -> Result<Self, serde_json::Error> {
         serde_json::from_str(text)
+    }
+
+    /// The types of a Declarative Onboarding document.
+    #[must_use]
+    pub fn onboarding() -> &'static Self {
+        static SCHEMA: std::sync::LazyLock<Schema> = std::sync::LazyLock::new(|| {
+            Schema::parse(include_str!("../../../catalogue/documents/do.json"))
+                .expect("the catalogue has the types of DO")
+        });
+        &SCHEMA
     }
 
     /// The path of each value that has no type, such as `Tenant.verifiers.*`.
