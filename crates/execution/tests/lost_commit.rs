@@ -307,3 +307,35 @@ fn a_transaction_of_another_run_is_never_deleted() {
         assert_eq!(lost.deletes(), 0);
     });
 }
+
+/// The recovery can come long after the run, so another writer can own the draft.
+#[test]
+fn a_settled_publish_leaves_a_draft_that_another_writer_changed() {
+    let lost = Lost::new(true);
+    lost.cut.device.state().ltm_policies.get_mut(DRAFT).unwrap()["strategy"] =
+        json!("/Common/best-match");
+    let record = lost.recover();
+    assert_eq!(record.state, RunState::NotCommitted, "{record:#?}");
+    assert!(lost.drafted() && !lost.changed());
+    let problem = problem_of(&record).unwrap();
+    assert!(problem.message.contains("no longer shows"), "{problem}");
+    assert_eq!(lost.recover().draft_left, record.draft_left);
+    assert!(lost.drafted());
+}
+
+/// The cleanup after a settled publish fails, and the next recovery ends it.
+#[test]
+fn a_draft_that_stays_after_a_settled_publish_goes_later() {
+    let lost = Lost::new(true);
+    for _ in 0..4 {
+        let point = Point::BeforeSend;
+        let draft = "/mgmt/tm/ltm/policy/~P~Drafts~lp";
+        lost.cut.device.fault_at("DELETE", draft, point);
+    }
+    let record = lost.recover();
+    lost.cut.device.clear_faults();
+    assert_eq!(record.state, RunState::NotCommitted, "{record:#?}");
+    assert!(lost.drafted());
+    let record = lost.recover();
+    lost.settled_as_not_committed(&record);
+}
