@@ -2471,7 +2471,8 @@ impl Transaction {
             } = edit
             {
                 *recorded = None;
-                let Some(owner) = baseline.and_then(|view| view.observation(key)) else {
+                let owner = bigip_planner::root(key);
+                let Some(owner) = baseline.and_then(|view| view.observation(owner)) else {
                     continue;
                 };
                 let (target, field) = match path.0.as_slice() {
