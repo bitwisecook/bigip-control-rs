@@ -194,9 +194,18 @@ await tx.commit();
 
 ## Read an AS3, FAST or DO document
 
-Each engine that extends BIG-IP has a module: `bigip-control/document/as3`,
-`bigip-control/document/fast` and `bigip-control/document/do` for Declarative Onboarding. Each
-class of the engine is a class of the module, and each property has its type. No I/O.
+Each engine has a module in `bigip-control/document`:
+
+| Module | Documents |
+|---|---|
+| `as3` | Declarations of AS3 |
+| `do` | Documents of Declarative Onboarding |
+| `fast` | Requests of FAST, with the parameters of the templates of F5 |
+| `iapps` | Classic iApps: the service with its parameters |
+| `iappsLx` | Blocks of iApps LX |
+| `declarativeApi` | Applications of the Declarative API. `properties` of a resource is JSON. |
+
+Each class of the engine is a class of the module, and each property has its type. No I/O.
 
 ```js
 import { readFileSync } from "node:fs";
@@ -237,6 +246,10 @@ for (const service of declaration.all(as3.ServiceHttps)) {
   link to the object.
 - `link.find(view)` gives the object of a `DeviceLink` in a view that you loaded, as a class of the
   model. If the load did not read it, this throws a `NotLoadedError`.
+- A `DeviceLink` has the `path` of the object. If the document gives a REST address, `address`
+  has it too.
+- `parse(document, Class)` reads one object that is not in a whole document, such as
+  `as3.parse(json, as3.Pool)` or a reply: `fast.parse(json, fast.Task)`.
 - An object with a class that the types do not have is an `UnknownObject`. Its `node.json` has the
   properties.
 - A document cannot change. Edit a copy of the JSON and parse it again. The new `findings` check

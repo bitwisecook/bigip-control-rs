@@ -2,15 +2,15 @@
 
 [Protocol reference](README.md)
 
-This operation reads an AS3 declaration, a FAST request or a Declarative Onboarding (DO)
-document. It gives the class of each block and the target of each link, and it checks the
+This operation reads a document of an engine, such as an AS3 declaration. It gives the class of each block and the target of each link, and it checks the
 document against the types of the engine. It needs no device.
 
 ## Input
 
 | Field | Value |
 |---|---|
-| `engine` | `as3`, `do` or `fast` |
+| `engine` | `as3`, `do` (Declarative Onboarding), `fast`, `iapps`, `iapps-lx` or `declarative-api` |
+| `class` | Optional: the class of a document that is only one object, such as `Pool` |
 | `document` | The document as JSON |
 
 ## Output

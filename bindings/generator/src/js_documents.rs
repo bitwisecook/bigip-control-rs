@@ -25,11 +25,14 @@ use crate::{
 
 const JS: Language = Language::JavaScript;
 
-/// The engines, with the name for a person.
-const ENGINES: [(&str, &str); 3] = [
-    ("as3", "AS3"),
-    ("do", "Declarative Onboarding"),
-    ("fast", "FAST"),
+/// The engines, with the name of the module and the name for a person.
+const ENGINES: [(&str, &str, &str); 6] = [
+    ("as3", "as3", "AS3"),
+    ("declarative-api", "declarativeApi", "the Declarative API"),
+    ("do", "do", "Declarative Onboarding"),
+    ("fast", "fast", "FAST"),
+    ("iapps", "iapps", "classic iApps"),
+    ("iapps-lx", "iappsLx", "iApps LX"),
 ];
 
 /// The names that each class has from `DocumentObject`.
@@ -37,12 +40,12 @@ const MEMBERS: [&str; 5] = ["node", "constructor", "toJSON", "toString", "valueO
 
 pub(crate) fn files(interface: &Interface) -> Files {
     let mut files = Files::new();
-    for (engine, title) in ENGINES {
+    for (engine, module, title) in ENGINES {
         let document = Document::of(engine).expect("the engine has its types");
-        let table = table_file(&document, engine, title);
-        files.insert(PathBuf::from(format!("{engine}.mjs")), table);
-        let types = types_file(&document, interface, engine, title);
-        files.insert(PathBuf::from(format!("{engine}.d.mts")), types);
+        let table = table_file(&document, engine, module, title);
+        files.insert(PathBuf::from(format!("{module}.mjs")), table);
+        let types = types_file(&document, interface, module, title);
+        files.insert(PathBuf::from(format!("{module}.d.mts")), types);
     }
     files
 }
@@ -148,7 +151,7 @@ fn facts(coerces: bool, property: &Property, class: &Class, name: &str) -> Map<S
             put("form", "text".into());
         }
     }
-    if any(shape, &|one| one.sort == Type::Any) {
+    if any(shape, &|one| one.sort == Type::Any || one.native.is_some()) {
         put("free", true.into());
     }
     facts
@@ -165,13 +168,13 @@ fn beside<'a>(name: &str, shape: &'a Shape) -> Vec<(String, &'a str, &'a Shape)>
         .collect()
 }
 
-fn table_file(document: &Document, engine: &str, title: &str) -> String {
+fn table_file(document: &Document, engine: &str, module: &str, title: &str) -> String {
     let coerces = document.schema.coerces;
     let mut out = String::from(HEADER);
     out.push_str("// deno-fmt-ignore-file\n\n");
     out.push_str(&comment(&format!(
-        "The classes of the documents of {title}. `{engine}.d.mts` has their types.\n\
-         @module bigip-control/document/{engine}"
+        "The classes of the documents of {title}. `{module}.d.mts` has their types.\n\
+         @module bigip-control/document/{module}"
     )));
     out.push_str("\nimport { define } from \"./_documents.mjs\";\n\nexport const {\n  parse,\n");
     for class in &document.classes {
@@ -373,7 +376,7 @@ impl Types<'_> {
         let outside = link
             .by
             .iter()
-            .any(|by| matches!(by, By::Bigip | By::Cm | By::Path));
+            .any(|by| matches!(by, By::Bigip | By::Cm | By::Link | By::Path));
         if outside || !link.kinds.is_empty() {
             let mut kinds = Vec::new();
             for kind in &link.kinds {
@@ -460,6 +463,7 @@ impl Types<'_> {
                     (_, Use::Json) => format!("Readonly<Record<string, {}>>", entry.text()),
                 })
             }
+            Type::Block if shape.native.is_some() => Union::of("$documents.JsonObject"),
             Type::Block => {
                 let ids = self.document.classes_of(shape, id);
                 let classes = ids.iter().map(|id| self.class(usage, id)).collect();
@@ -837,7 +841,7 @@ fn doc(property: &Property, read: bool) -> String {
     }
 }
 
-fn types_file(document: &Document, interface: &Interface, engine: &str, title: &str) -> String {
+fn types_file(document: &Document, interface: &Interface, module: &str, title: &str) -> String {
     let names = document
         .classes
         .iter()
@@ -873,10 +877,15 @@ fn types_file(document: &Document, interface: &Interface, engine: &str, title: &
         "\n/** What a whole document can be. */\nexport type Root = {read};\n\n\
          /** The JSON of a whole document. */\nexport type RootJson = {json};\n"
     );
-    let shapes = match root.sort {
-        Type::Choice => members(&root.of),
-        _ => std::slice::from_ref(root),
+    let mut shapes: Vec<&Shape> = match root.sort {
+        Type::Choice => members(&root.of).iter().collect(),
+        _ => vec![root],
     };
+    // A type without required properties also takes the JSON of the others.
+    shapes.sort_by_key(|shape| {
+        let class = shape.class.as_ref().and_then(|name| document.class(name));
+        class.is_some_and(|class| class.properties.values().all(|one| !one.required))
+    });
     let mut roots = String::new();
     for shape in shapes {
         let id = &document.schema.document;
@@ -887,17 +896,21 @@ fn types_file(document: &Document, interface: &Interface, engine: &str, title: &
     let _ = write!(
         body,
         "\n/** The root that a JSON gives. The type `any` gives each root. */\n\
-         export type RootOf<J> = 0 extends 1 & J ? Root{roots}\n  : Root;\n\n\
-         {}export function parse<J extends string | object>(document: J): $documents.Document<RootOf<J>>;\n",
+         export type RootOf<J> = 0 extends 1 & J ? Root\n  : [J] extends [string] ? Root{roots}\n  : Root;\n\n\
+         {}export function parse<J extends string | object>(document: J): $documents.Document<RootOf<J>>;\n\
+         {}export function parse<T extends $documents.DocumentObject>(document: string | object, kind: $documents.DocumentClass<T>): $documents.Document<T>;\n",
         comment(
             "Reads a document, as its JSON text or as the parsed value, and checks it. No I/O. Text that is not JSON\n\
              is an `InvalidError`. What does not follow the types is in `findings`, and is no error here."
+        ),
+        comment(
+            "Reads one object of a class that is not in a whole document, such as a reply of the engine."
         )
     );
     let mut out = String::from(HEADER);
     out.push_str(&comment(&format!(
         "The types of the documents of {title} {}: a class for each block, and the JSON of each block for a\n\
-         program that writes a document.\n@module bigip-control/document/{engine}",
+         program that writes a document.\n@module bigip-control/document/{module}",
         document.schema.version
     )));
     out.push_str("\nimport type * as $documents from \"./_documents.mjs\";\n");

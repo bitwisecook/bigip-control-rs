@@ -93,7 +93,7 @@ impl Class {
 }
 
 impl Document {
-    /// The classes of an engine: `as3`, `do` or `fast`.
+    /// The classes of an engine, such as `as3`. See [`Schema::of`].
     #[must_use]
     pub fn of(engine: &str) -> Option<Self> {
         let schema = Schema::of(engine)?;
@@ -105,10 +105,10 @@ impl Document {
             };
             add(schema, vec![part], 1, name, &[], &mut classes);
         }
-        let used = used(schema);
+        let hidden = only_of_variants(schema);
         classes.retain(|class| {
             let root = class.id.split([':', '.']).next().unwrap_or_default();
-            used.contains(root) || !(class.id == root || class.id[root.len()..].starts_with(':'))
+            !hidden.contains(root) || !(class.id == root || class.id[root.len()..].starts_with(':'))
         });
         let mut document = Self { schema, classes };
         document.share();
@@ -224,33 +224,33 @@ fn name(id: &str) -> String {
     names::pascal(&words)
 }
 
-/// The classes that a block of a document can have. Others only give their
-/// properties to a variant.
-fn used(schema: &'static Schema) -> BTreeSet<&'static str> {
-    fn walk(shape: &'static Shape, found: &mut BTreeSet<&'static str>) {
-        found.extend(shape.class.as_deref());
-        found.extend(shape.classes.values().map(String::as_str));
+/// The classes that only give their properties to a variant. A block of a
+/// document cannot have one of them.
+fn only_of_variants(schema: &'static Schema) -> BTreeSet<&'static str> {
+    fn walk(
+        shape: &'static Shape,
+        blocks: &mut BTreeSet<&'static str>,
+        variants: &mut BTreeSet<&'static str>,
+    ) {
+        blocks.extend(shape.class.as_deref());
+        blocks.extend(shape.classes.values().map(String::as_str));
         let inner = shape.properties.values().chain(shape.others.as_deref());
         for one in inner.chain(shape.of.shapes()) {
-            walk(one, found);
+            walk(one, blocks, variants);
         }
-        for one in shape
-            .variants
-            .iter()
-            .flat_map(|variants| variants.of.values())
-        {
-            // The class of a variant is not the class of a block.
+        for one in shape.variants.iter().flat_map(|own| own.of.values()) {
+            variants.extend(one.class.as_deref());
             for inner in one.properties.values().chain(one.others.as_deref()) {
-                walk(inner, found);
+                walk(inner, blocks, variants);
             }
         }
     }
-    let mut found = BTreeSet::new();
-    walk(&schema.root, &mut found);
+    let (mut blocks, mut variants) = (BTreeSet::new(), BTreeSet::new());
+    walk(&schema.root, &mut blocks, &mut variants);
     for class in schema.classes.values() {
-        walk(class, &mut found);
+        walk(class, &mut blocks, &mut variants);
     }
-    found
+    variants.difference(&blocks).copied().collect()
 }
 
 /// Adds a class with its variants, and the blocks in it that have no name. The
@@ -327,7 +327,7 @@ fn blocks(schema: &'static Schema, shape: &'static Shape, id: &str, classes: &mu
     if shape.link.is_some() {
         return;
     }
-    let named = shape.class.is_some() || shape.by.is_some();
+    let named = shape.class.is_some() || shape.by.is_some() || shape.native.is_some();
     if shape.sort == Type::Block && !named && classes.iter().all(|class| class.id != id) {
         add(
             schema,
@@ -408,7 +408,7 @@ mod tests {
 
     #[test]
     fn each_class_has_a_name_of_its_own() {
-        for engine in ["as3", "do", "fast"] {
+        for engine in ["as3", "do", "fast", "iapps", "iapps-lx", "declarative-api"] {
             let document = Document::of(engine).unwrap();
             let names: BTreeSet<_> = document.classes.iter().map(|class| &class.name).collect();
             assert_eq!(names.len(), document.classes.len(), "{engine}");

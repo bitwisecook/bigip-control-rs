@@ -59,13 +59,19 @@ impl Schema {
     /// A block whose class is not known is not in the list.
     #[must_use]
     pub fn outline(&self, document: &Value) -> Vec<Block> {
+        self.outline_as(&self.root, document)
+    }
+
+    /// The same for a document of another type, such as [`Schema::root_of`].
+    #[must_use]
+    pub fn outline_as(&self, root: &Shape, document: &Value) -> Vec<Block> {
         let mut found = Vec::new();
-        self.visit(&self.root, document, "", &self.ids(), &mut found);
+        self.visit(root, document, "", &self.ids(), &mut found);
         found
     }
 
     fn visit(&self, shape: &Shape, value: &Value, path: &str, ids: &Ids, found: &mut Vec<Block>) {
-        if shape.link.is_some() {
+        if shape.link.is_some() || shape.native.is_some() {
             return;
         }
         match (shape.sort, value) {

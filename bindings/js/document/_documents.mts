@@ -89,7 +89,7 @@ interface More {
 type ClassRow = readonly [name: string, id: string, parent: string | null, properties: Record<string, Facts>, more: More];
 
 /** A class with the facts of each property, also of those that it inherits. */
-interface Built { readonly Class: Constructor; readonly properties: ReadonlyMap<string, Facts>; readonly more: More }
+interface Built { readonly id: string; readonly Class: Constructor; readonly properties: ReadonlyMap<string, Facts>; readonly more: More }
 
 type Constructor = new (token: symbol, node: DocumentNode) => DocumentObject;
 
@@ -125,10 +125,10 @@ class Source {
   /** The links to each path. */
   #users: Map<string, Link[]> | null = null;
 
-  constructor(engine: string, classes: ReadonlyMap<string, Built>, json: JsonValue) {
+  constructor(engine: string, classes: ReadonlyMap<string, Built>, json: JsonValue, root?: string) {
     this.classes = classes;
     this.json = json;
-    this.reply = frozen(offline<Reply>("document_read", { engine, document: json }));
+    this.reply = frozen(offline<Reply>("document_read", { engine, class: root, document: json }));
     this.#ids = new Map(this.reply.blocks.map(block => [block.path, block.class]));
     this.#links = new Map(this.reply.links.map(link => [link.path, link]));
     this.#wrong = new Map(this.reply.findings.filter(({ rule }) => rule === "type").map(one => [one.path, one]));
@@ -167,7 +167,7 @@ class Source {
   link(path: string, value: JsonValue): Link | undefined {
     if (typeof value === "string") return this.#links.get(path);
     if (!isObject(value)) return undefined;
-    return ["use", "bigip", "cm"].map(name => this.#links.get(join(path, name))).find(link => link !== undefined);
+    return ["use", "bigip", "cm", "link"].map(name => this.#links.get(join(path, name))).find(link => link !== undefined);
   }
 
   usersOf(path: string): readonly Link[] {
@@ -405,10 +405,15 @@ function visible(from: Source, path: string, value: JsonValue, facts: Facts): un
   }
 }
 
+/** The kinds of a link whose objects are in no partition. */
+const BARE: ReadonlySet<string> = new Set(["auth/partition", "auth/user", "sys/provision"]);
+
 /** An object of a device that a document names with its path. */
 export class DeviceLink<T extends KindObject = KindObject> {
-  /** The full path, such as `/Common/http`. */
+  /** The full path, such as `/Common/http`, or the ID of an object that has no path. */
   readonly path: string;
+  /** The address in the REST service, if the document names the object with one. */
+  readonly address: string | null;
   /** The kinds that the object can have. `ltm/monitor/*` is each monitor. It is empty if the types do not say. */
   readonly kinds: readonly string[];
   declare protected readonly target: T;
@@ -416,7 +421,10 @@ export class DeviceLink<T extends KindObject = KindObject> {
   /** @internal */
   constructor(token: symbol, name: string, kinds: readonly string[]) {
     onlyLibrary(token, "a read of a link gives a DeviceLink");
-    this.path = name.startsWith("/") ? name : `/Common/${name}`;
+    const isAddress = /^(https?:\/\/|\/mgmt\/)/.test(name);
+    this.address = isAddress ? name : null;
+    if (isAddress) this.path = name.replace(/[?#].*$/, "").replace(/^.*\//, "").replaceAll("~", "/");
+    else this.path = name.startsWith("/") || kinds.some(kind => BARE.has(kind)) ? name : `/Common/${name}`;
     this.kinds = kinds;
     Object.freeze(this);
   }
@@ -515,7 +523,7 @@ function parsed(document: string | object): JsonValue {
   }
 }
 
-function build([name, , , rows, more]: ClassRow, above: Built | undefined): Built {
+function build([name, id, , rows, more]: ClassRow, above: Built | undefined): Built {
   const Base = (above?.Class ?? DocumentObject) as unknown as Constructor;
   const Class = class extends Base {};
   Object.defineProperty(Class, "name", { value: name });
@@ -532,7 +540,7 @@ function build([name, , , rows, more]: ClassRow, above: Built | undefined): Buil
       get(this: DocumentObject) { return others.as === "objects" ? objectsOf(this) : entriesOf(this, others); },
     });
   }
-  const built = { Class, properties, more };
+  const built = { id, Class, properties, more };
   builtOf.set(Class, built);
   return built;
 }
@@ -541,7 +549,17 @@ function build([name, , , rows, more]: ClassRow, above: Built | undefined): Buil
 export function define(engine: string, rows: readonly ClassRow[]): Readonly<Record<string, any>> {
   const classes = new Map<string, Built>();
   const exports: Record<string, unknown> = {
-    parse: (document: string | object) => new Document(made, new Source(engine, classes, parsed(document))),
+    parse(document: string | object, kind?: DocumentClass) {
+      const id = kind === undefined ? undefined : builtOf.get(kind)?.id;
+      // A word of the document selects the variant, so the library takes the class that has it.
+      const base = id?.split(":", 1)[0];
+      if (kind !== undefined && (base === undefined || base.includes(".") || classes.get(id as string)?.Class !== kind)) {
+        throw argumentError(`parse takes a class of ${engine} that has a name of its own`);
+      }
+      const read = new Document(made, new Source(engine, classes, parsed(document), base));
+      if (kind !== undefined && !(read.root instanceof kind)) throw wrong(`the document is not a ${kind.name}`);
+      return read;
+    },
   };
   for (const row of rows) {
     const built = build(row, classes.get(row[2] ?? ""));
