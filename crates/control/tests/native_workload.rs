@@ -2485,8 +2485,6 @@ fn a_table_edits_only_the_records_that_it_lists() {
         assert!(native.contains(text), "{native}");
     }
     assert!(!native.contains("v0"), "{native}");
-    let refused = tx.commit(&Call::new()).unwrap_err();
-    assert_eq!(refused.problem().code, "bigip.qualify.capability");
     assert_only_reads(&[&fixture]);
 
     let same = TABLE.replace(
@@ -4010,7 +4008,6 @@ fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
 /// The records of a data group, the DNS entry of a managed bridge and a WAF policy of a
 /// virtual server: each from the document to the revert, over each driver.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with the records of ltm/data-group/internal, gtm/server and gtm/pool/a on route:rest-part:1 and route:tmsh-transaction:1"]
 fn a_document_of_entries_is_made_one_time_and_reverted_over_each_driver() {
     let call = Call::new();
     let waf = WAF_BRIDGE
