@@ -495,6 +495,12 @@ facts = { class = "any", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.archive.variable"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.artefact.exists"
 facts = { class = "conflict", advice = "never", template = "" }
 
@@ -1275,6 +1281,36 @@ facts = { class = "conflict", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.variable-default"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-fixed"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-state"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-unproven"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-value"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.stored"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -1283,6 +1319,12 @@ part = "errors"
 record = "code"
 id = "bigip.preview.unchecked-name"
 facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.unproven-write"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1637,6 +1679,12 @@ part = "errors"
 record = "code"
 id = "bigip.tmsh.no-kind"
 facts = { class = "unsupported", advice = "never", template = "tmsh does not have this kind of object, because of the version, the modules or the role of the account" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmsh.unescaped-variable"
+facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"

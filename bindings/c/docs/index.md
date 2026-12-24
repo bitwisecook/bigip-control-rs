@@ -124,6 +124,35 @@ bigip_call_free(call);
 The [test](../tests/adaptor/adaptor_test.c) uses each function with the fixture
 device.
 
+## Read a database variable in its type
+
+A database variable (`sys/db`) is text on the device. The device also gives the
+range of the variable, and `bigip_view_variable` uses the range to give the
+value its type:
+
+```c
+/* Get the variable from a view that has it. */
+bigip_variable *variable = NULL;
+bigip_view_variable(view, key, &variable, &error);
+const bigip_variable_value *value = bigip_variable_get(variable);
+
+/* Read only the member of the type. The text is there for each type. */
+if (value->type == BIGIP_VARIABLE_FLAG) {
+    printf("%s\n", value->flag ? "on" : "off");
+} else if (value->type == BIGIP_VARIABLE_NUMBER) {
+    printf("%" PRId64 "\n", value->number);
+}
+
+/* Free the variable. This also frees the value and the range. */
+bigip_variable_free(variable);
+```
+
+`bigip_view_variable_default` gives the default of the device in the same way,
+and `bigip_variable_permits` gives the range. A value that the range does not
+permit has the type `BIGIP_VARIABLE_OUTSIDE`. An SCF has no ranges, so the call
+fails with `bigip.view.not-provided`. The call also fails for the value of a
+secret.
+
 ## Read local device readiness
 
 `bigip_device_first_contact_password` drafts an expired management
@@ -166,6 +195,7 @@ JSON has names, and never a value of a document:
 | `side_effects` | The changes outside the document. Each has `kind` and a sentence in `text`. |
 | `side_effects_known` | False if `side_effects` has only the classes that the document names |
 | `unknown_variables` | Database variables that the device does not have. A deployment refuses them. |
+| `wrong_variables` | Each database variable whose value the device does not permit, with the reason. A deployment refuses them. |
 
 The `kind` of a side effect gives its other members:
 

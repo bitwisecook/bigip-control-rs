@@ -61,6 +61,7 @@ pub fn preview(preview: &Preview) -> Value {
         "side_effects": effects,
         "side_effects_known": preview.side_effects_known,
         "unknown_variables": preview.unknown_variables,
+        "wrong_variables": preview.wrong_variables,
     })
 }
 
@@ -132,6 +133,11 @@ mod tests {
             side_effects: vec![],
             side_effects_known: false,
             unknown_variables: ["no.such".into()].into(),
+            wrong_variables: [(
+                "lab.color".into(),
+                "the device permits one of blue, green".into(),
+            )]
+            .into(),
         }
     }
 
@@ -149,6 +155,8 @@ mod tests {
         );
         assert_eq!(json["observed"]["entries"], json["requested"]);
         assert_eq!(json["unknown_variables"], json!(["no.such"]));
+        let wrong = json!({"lab.color": "the device permits one of blue, green"});
+        assert_eq!(json["wrong_variables"], wrong);
 
         let mut empty = sample(History::Empty);
         empty.possible_restores = Some(Footprint::new());

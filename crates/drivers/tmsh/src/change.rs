@@ -947,7 +947,8 @@ impl<T: ChangeTransport> Writer<T> {
     /// a secret that no field name shows, so they count as a secret.
     ///
     /// # Errors
-    /// Returns an error if the text is empty, or if the device did not confirm
+    /// Returns an error if the text is empty, if a database variable in it has a
+    /// value without escapes, as an SCF does, or if the device did not confirm
     /// the merge. If the device refused it, nothing changed.
     pub fn merge(&self, configuration: &str, mode: Mode) -> Result<(), ChangeError> {
         let found = text_secrets(configuration);
@@ -959,6 +960,7 @@ impl<T: ChangeTransport> Writer<T> {
                     "it is empty or has a NUL character",
                 ));
             }
+            crate::check_variables(configuration)?;
             let verify = match mode {
                 Mode::Validate => " verify",
                 Mode::Apply => "",

@@ -21,6 +21,7 @@ pub(crate) mod script;
 pub(crate) mod ssl;
 pub mod tmsh;
 pub mod tmui;
+pub(crate) mod variables;
 pub mod zonerunner;
 
 use std::borrow::Cow;
@@ -204,14 +205,15 @@ pub(crate) fn leave_ungiven(input: &mut Input) {
 }
 
 /// Writes a serial number as the archive codec does, and marks the facts of a
-/// certificate or of a key that only its file gives. No reply of a device has
-/// them.
+/// certificate, of a key or of a database variable that only a file gives. No
+/// reply of a device has them.
 pub(crate) fn device_file(input: &mut Input) {
     let fields: &[&str] = match input.kind.path().as_str() {
         "sys/file/ssl-cert" | "sys/file/ssl-cert/bundle-certificates" => {
             &["not-before", "public-key"]
         }
         "sys/file/ssl-key" => &["public-key"],
+        "sys/db" => &variables::FROM_FILE,
         _ => return,
     };
     // Only a reply with the facts of the certificate has its fingerprint. BIG-IP

@@ -299,6 +299,7 @@ test("the reads of Declarative Onboarding give names and no values, in both entr
     assert.deepEqual(preview.sideEffects,
       [{ kind: "remove", class: "VLAN", name: "old", text: "remove VLAN /Common/old" }]);
     assert.deepEqual(preview.unknownVariables, []);
+    assert.deepEqual(preview.wrongVariables, {});
     assert.doesNotMatch(JSON.stringify(preview), /secret|4021|edge\.example/);
     assert.deepEqual(task, { id: TASK, state: "succeeded", resultCode: 200, rolledBack: false, messageId: null });
     for (const report of [extension, preview, preview.sideEffects[0], task]) assert.ok(Object.isFrozen(report));

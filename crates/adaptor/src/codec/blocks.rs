@@ -16,9 +16,11 @@ fn is_ssl(kind: &Kind) -> bool {
 }
 
 /// Whether `none` is a value of its own. An SSL profile without options is not a
-/// profile with the options of its parent.
+/// profile with the options of its parent, and `none` is one of the words of some
+/// database variables.
 pub(crate) fn keeps_none(kind: &Kind, name: &str, text: &str) -> bool {
-    text == "none" && name == "options" && is_ssl(kind)
+    text == "none"
+        && (name == "options" && is_ssl(kind) || bigip_planner::variables::is_variable(kind))
 }
 
 fn is_http(kind: &Kind) -> bool {

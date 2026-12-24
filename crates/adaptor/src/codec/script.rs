@@ -8,7 +8,7 @@
 
 use bigip_call::{Class, Problem};
 use bigip_conf_tree::tmsh::unquote;
-use bigip_object::{FieldState, Input, Kind, Observation, unescape};
+use bigip_object::{FieldState, Input, Kind, Observation, Value, unescape};
 use bigip_planner::{Change, Operation};
 use serde_json::{Map, Value as Json, json};
 
@@ -28,6 +28,15 @@ const OPTIONS: [&str; 9] = [
     "signing-key",
     "total-signing-status",
     "verification-status",
+];
+
+/// A create with one of these has no lab evidence. A checksum and a signature
+/// are also for the code from before the change.
+const NOT_GIVEN_BACK: [&str; 4] = [
+    "app-service",
+    "script-checksum",
+    "script-signature",
+    "signing-key",
 ];
 
 pub(crate) fn is_script(kind: &Kind) -> bool {
@@ -75,14 +84,20 @@ pub(crate) fn steps(
     for (name, state) in &object.fields {
         let set_by_device =
             known.is_some_and(|known| known.get(name).is_some_and(|field| field.device));
-        if changed(name) || set_by_device {
+        let kept = NOT_GIVEN_BACK.contains(&&**name);
+        if changed(name) || (set_by_device && !kept) {
             continue;
         }
         match state {
             FieldState::Unset => {}
+            FieldState::Known {
+                value: Value::Text(text),
+                ..
+            } if kept && matches!(&**text, "" | "none") => {}
             FieldState::Opaque(text) if &**text == "none" => {}
             FieldState::Known { value, .. }
-                if &**name == crate::CODE || known.is_some_and(|k| k.get(name).is_some()) =>
+                if !kept
+                    && (&**name == crate::CODE || known.is_some_and(|k| k.get(name).is_some())) =>
             {
                 let change = Change::Set(value.clone());
                 let (word, value) = super::rest::rest_field(&key.kind, key, name, &change)?;

@@ -199,6 +199,8 @@ pub struct Field {
     pub unit: Option<Box<str>>,
     /// The device sets it, so a program only reads it.
     pub device: bool,
+    /// No lab result shows yet that BIG-IP keeps a change of it.
+    pub unproven_write: bool,
     /// Only a replacement of the object can change it.
     pub replace_only: bool,
     /// A pack reviewed it.
@@ -224,6 +226,7 @@ impl Field {
             summary: None,
             unit: None,
             device: false,
+            unproven_write: false,
             replace_only: false,
             reviewed: true,
             secret: is_secret_field(name),
@@ -259,6 +262,7 @@ impl Field {
             },
             default: field.omitted.as_deref().map(Into::into),
             device: field.device,
+            unproven_write: field.unproven_write,
             replace_only: field.fixed,
             ..Self::new(&field.name, form)
         }
@@ -293,6 +297,7 @@ impl Field {
             summary: entry.summary.clone(),
             unit: entry.unit.clone(),
             device: entry.device,
+            unproven_write: entry.unproven_write,
             replace_only: entry.replace_only,
             reviewed: entry.reviewed,
             secret: is_secret(kind, &entry.name),
@@ -341,7 +346,7 @@ impl Field {
     /// True when an edit class can change the field.
     #[must_use]
     pub const fn editable(&self) -> bool {
-        !self.device
+        !self.device && !self.unproven_write
     }
 }
 
