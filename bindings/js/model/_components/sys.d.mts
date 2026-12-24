@@ -2366,7 +2366,6 @@ export type LogConfigFilterSpec<S extends $.Scope = $.Scope> = {
       | "f5-api-com"
       | "fflag"
       | "fips"
-      | "firewall-FQDN"
       | "firewall-fqdn"
       | "firewall-nat"
       | "fix"
