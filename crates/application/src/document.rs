@@ -15,6 +15,7 @@ use serde_json::{Map, Value};
 
 mod check;
 mod links;
+mod plain;
 
 pub use check::{Finding, Level, Rule};
 pub use links::{Link, Target};
@@ -70,6 +71,16 @@ impl Schema {
         static SCHEMA: std::sync::LazyLock<Schema> = std::sync::LazyLock::new(|| {
             Schema::parse(include_str!("../../../catalogue/documents/fast.json"))
                 .expect("the catalogue has the types of FAST")
+        });
+        &SCHEMA
+    }
+
+    /// The types of a Declarative Onboarding document.
+    #[must_use]
+    pub fn onboarding() -> &'static Self {
+        static SCHEMA: std::sync::LazyLock<Schema> = std::sync::LazyLock::new(|| {
+            Schema::parse(include_str!("../../../catalogue/documents/do.json"))
+                .expect("the catalogue has the types of DO")
         });
         &SCHEMA
     }

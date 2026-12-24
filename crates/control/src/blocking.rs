@@ -891,6 +891,10 @@ impl Device {
     /// Previews the device-wide scope and possible restoration of omitted
     /// entries or properties. The preview contains no declaration values.
     ///
+    /// The document is JSON, such as `as_json` of a
+    /// [`Declaration`](crate::baseline::onboarding::declaration::Declaration).
+    /// A property that the types of the library know must have its type.
+    ///
     /// # Errors
     /// An invalid document or the problem of the driver.
     pub fn onboarding_preview(
@@ -930,7 +934,8 @@ impl Device {
     /// task ends is in doubt, and a later `outcome` reads the same task.
     ///
     /// # Errors
-    /// An invalid local document or an unversioned document reference.
+    /// An invalid local document, also one with a known property of a wrong
+    /// type, or an unversioned document reference.
     pub fn onboarding_deployment(
         &self,
         reviewed: &Json,

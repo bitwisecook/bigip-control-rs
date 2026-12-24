@@ -100,7 +100,7 @@ impl Schema {
         found
     }
 
-    pub(super) fn value(&self, shape: &Shape, value: &Value, path: &str, found: &mut Vec<Finding>) {
+    pub(crate) fn value(&self, shape: &Shape, value: &Value, path: &str, found: &mut Vec<Finding>) {
         let at = |rule| Finding {
             path: path.to_owned(),
             rule,
@@ -318,7 +318,7 @@ fn wrong(shape: &Shape) -> Rule {
     Rule::Type { expected }
 }
 
-const fn is_text(sort: Type) -> bool {
+pub(super) const fn is_text(sort: Type) -> bool {
     matches!(
         sort,
         Type::Text
@@ -333,7 +333,7 @@ const fn is_text(sort: Type) -> bool {
     )
 }
 
-fn coerced(sort: Type, text: &str) -> bool {
+pub(super) fn coerced(sort: Type, text: &str) -> bool {
     match sort {
         Type::Flag => matches!(text, "true" | "false"),
         Type::Integer => text.parse::<i64>().is_ok(),
