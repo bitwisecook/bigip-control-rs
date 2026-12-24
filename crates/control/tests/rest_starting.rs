@@ -15,7 +15,7 @@ use bigip_driver_rest::{RestDriver, is_no_kind};
 use bigip_object::{ObjectRef, Presence, Value};
 use bigip_planner::{Edit, FieldPath};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
-use bigip_transport_fixture::Device;
+use bigip_transport_fixture::{Device, Point};
 use bigip_transport_shell_over_rest::ShellOverRest;
 use serde_json::json;
 use std::sync::Arc;
@@ -27,18 +27,28 @@ enum Starting {
     /// The path is not public yet. A module that is not provisioned has the
     /// same reply.
     Public,
+    /// As `Public`, to a request without a `Content-Type`.
+    Empty,
 }
 
-const ALL: [Starting; 3] = [
+const ALL: [Starting; 4] = [
     Starting::Private(404),
     Starting::Private(400),
     Starting::Public,
+    Starting::Empty,
 ];
 
 impl HttpExchange for Starting {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let path = request.path.split('?').next().unwrap_or_default();
         let (status, message) = match self {
+            Self::Empty => {
+                return Ok(HttpReply {
+                    status: 404,
+                    headers: vec![("Content-Length".into(), "0".into())],
+                    body: vec![],
+                });
+            }
             Self::Private(status) => (
                 *status,
                 format!(
@@ -184,5 +194,35 @@ fn a_copy_that_was_possibly_made_stays_in_doubt() {
                 "{route} {starting:?} {outcome:?}"
             );
         }
+    }
+}
+
+/// An object that exists, whose first read comes while the service starts. The
+/// create and the delete of it must not look right.
+#[test]
+fn a_preview_does_not_take_an_empty_reply_as_absence() {
+    for name in ["/Common/a", "/P/a"] {
+        let device = Device::with_pool(name, &[]);
+        let codec = Arc::new(RestCodec::new(device.clone()));
+        let writes = Writes {
+            transactions: codec.clone(),
+            source: codec.clone(),
+        };
+        let appliance = Appliance::new("east-a", Bound::Codec(codec), Some(writes));
+        let key = pool(name);
+        device.fault_at("GET", "/ltm/pool/", Point::Reply(404, ""));
+        let first = appliance.load(&call(), std::slice::from_ref(&key));
+        not_available(name, Starting::Empty, first);
+
+        // A second try finds the object.
+        let view = appliance.load(&call(), std::slice::from_ref(&key)).unwrap();
+        let create = Edit::Add {
+            key: key.clone(),
+            fields: std::collections::BTreeMap::new(),
+        };
+        assert_ne!(appliance.preview(&view, &[create]).blockers, []);
+        let delete = Edit::Delete { key: key.clone() };
+        let preview = appliance.preview(&view, &[delete]);
+        assert_eq!(preview.units_for_execution().len(), 1);
     }
 }

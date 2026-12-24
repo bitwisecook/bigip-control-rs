@@ -54,7 +54,7 @@ impl HttpExchange for Exchange {
                 return Ok(HttpReply {
                     status: 404,
                     headers: vec![],
-                    body: vec![],
+                    body: br#"{"code":404}"#.to_vec(),
                 });
             }
             other => panic!("unexpected LX workload request: {other}"),
