@@ -6219,7 +6219,7 @@ impl SnmpTrapDestinationV2c {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct SnmpTrapDestinationV3 {
-    /// `securityName`, the name of `SnmpUser`.
+    /// `securityName`.
     #[serde(rename = "securityName")]
     pub security_name: String,
     /// `authentication`.
