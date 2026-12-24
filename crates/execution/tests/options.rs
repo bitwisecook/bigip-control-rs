@@ -721,6 +721,42 @@ fn a_change_over_rest_never_erases_the_passphrase_of_an_entry() {
     assert_eq!(entries[1]["passphrase"], "$M$fixture");
 }
 
+#[test]
+fn an_own_certificate_in_the_fields_of_the_profile_has_no_way_back() {
+    let key = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+    let device = Device::with_pool("/P/checkout", &[]);
+    for codec in &codecs(&device) {
+        let what = codec.name;
+        let (units, _) = plan(codec, add(&key, &[]));
+        send(codec, &units, "create");
+        let chain = [set_in(&key, "chain", &"/P/ca.crt".into())];
+        let chain = plan_all(codec, &key, &chain).irreversible;
+        assert!(
+            chain
+                .iter()
+                .any(|one| one.message.contains("of its parent"))
+        );
+
+        let own = |pair_name| pair(pair_name).map(|(n, v)| set_in(&key, n, &v));
+        let first = plan_all(codec, &key, &own("a"));
+        assert_eq!(first.blockers, [], "{what}");
+        assert_eq!(first.irreversible.len(), 2, "{what}");
+        assert!(first.irreversible[0].message.contains("of its parent"));
+        send(codec, first.units_for_execution(), "first");
+        assert_eq!(stored(&device, &key)["inheritCertkeychain"], "false");
+
+        // The next change starts from an own certificate.
+        let next = plan_all(codec, &key, &own("b"));
+        assert_eq!(next.blockers, [], "{what}");
+        assert_eq!(next.irreversible, [], "{what}");
+        // An option of another sort leaves the certificates alone.
+        let other = [set_in(&key, "alert-timeout", &"20".into())];
+        assert_eq!(plan_all(codec, &key, &other).irreversible, [], "{what}");
+        let profiles = &mut device.state().gtm;
+        profiles.get_mut(&key.kind.path()).unwrap().clear();
+    }
+}
+
 const VALUE: &str = "dummy-one";
 
 fn token(key: &ObjectRef, field: &str) -> Edit {

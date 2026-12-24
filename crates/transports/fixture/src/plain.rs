@@ -85,7 +85,7 @@ pub(crate) fn update(object: &mut Map<String, Value>, field: &str, new: &Value) 
             old.extend(new.clone());
         }
         _ => {
-            if field == ENTRIES {
+            if matches!(field, ENTRIES | "cert" | "key" | "chain") {
                 object.insert("inheritCertkeychain".into(), json!("false"));
             }
             object.insert(field.into(), new.clone());
