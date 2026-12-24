@@ -92,6 +92,7 @@ pub mod stats;
 pub mod status;
 mod task;
 pub mod tls;
+pub mod variable;
 
 /// The native message ID of a refusal because an object exists.
 pub(crate) const EXISTS_ID: &str = "01020066";
@@ -827,7 +828,16 @@ fn observe(
         .cloned()
         .collect();
     for name in secret {
-        let state = sealed(&observation.fields[&name]);
+        let state = &observation.fields[&name];
+        // The default of a variable shows this text for no value. In another
+        // field it can be a secret.
+        let unset = bigip_planner::variables::is_variable(&observation.key.kind)
+            && matches!(state.value(), Some(Value::Text(text)) if **text == *"<null>");
+        let state = if unset {
+            FieldState::Unset
+        } else {
+            sealed(state)
+        };
         observation.fields.insert(name, state);
     }
     observation
@@ -873,7 +883,7 @@ fn sealed(state: &FieldState) -> FieldState {
         other => return other.clone(),
     };
     match text.as_str() {
-        "" | "none" | "<null>" => FieldState::Unset,
+        "" | "none" => FieldState::Unset,
         t if t.bytes().all(|byte| byte == b'*') => FieldState::Unread(UnreadReason::NotVisible),
         t if t.starts_with("$M$") => {
             use sha2::Digest as _;
@@ -1790,6 +1800,7 @@ mod tests {
     #[test]
     fn a_secret_field_shows_only_whether_the_device_encrypted_it() {
         let read = |text: &str| sealed(&FieldState::explicit(Value::Text(text.into())));
+        assert_eq!(read("<null>"), FieldState::Opaque(CLEAR.into()));
         let first = read("$M$ab$c2VjcmV0");
         let second = read("$M$cd$c2VjcmV0");
         assert!(is_encrypted(&first));

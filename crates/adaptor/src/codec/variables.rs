@@ -1,10 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The database variables in the text of tmsh, and in the `BigDB.dat` files of
-//! an archive.
+//! The database variables in the `BigDB.dat` files of an archive.
 
-use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_driver_archive::{ConfigSet, Scope};
@@ -13,35 +11,6 @@ use bigip_planner::variables::{KIND, VALUE};
 
 /// The fields that only a file gives.
 pub(crate) const FROM_FILE: [&str; 2] = ["description", "realm"];
-
-/// The listing of tmsh in the form that the text reader takes. A `list sys db`
-/// gives quotes and backslashes in a value without a backslash before them, such
-/// as `value "a "b" c"`. Each setting has one line, because the device refuses a
-/// line break in a value.
-pub(crate) fn readable(listing: &str) -> Cow<'_, str> {
-    if !listing.contains("sys db ") {
-        return listing.into();
-    }
-    let mut variable = false;
-    let mut text = String::with_capacity(listing.len());
-    for line in listing.split_inclusive('\n') {
-        let setting = line.trim_end();
-        if !line.starts_with(' ') {
-            variable = setting.starts_with("sys db ");
-        }
-        let value = setting
-            .strip_suffix('"')
-            .and_then(|setting| setting.split_once(" \""))
-            .filter(|(_, value)| variable && value.contains(['"', '\\']));
-        if let Some((name, value)) = value {
-            let value = value.replace('\\', "\\\\").replace('"', "\\\"");
-            text.extend([name, " \"", &value, "\"\n"]);
-        } else {
-            text.push_str(line);
-        }
-    }
-    text.into()
-}
 
 /// The variables of the active file of an archive, in the form of a reply of the
 /// device. A UCS has this file, and a `QKView` also has the file of the defaults,
@@ -172,14 +141,5 @@ mod tests {
         assert_eq!(found[0].settings["default"], "a=b");
         assert_eq!(range(&found[1].settings).as_deref(), Some("a b"));
         assert_eq!(range(&found[2].settings), None);
-    }
-
-    #[test]
-    fn a_variable_shows_quotes_without_a_backslash() {
-        let listing = "sys db lab.text {\n    value \"a \"b\" c\\d {e} \"f\"\"\n    value-range \"string\"\n}\n";
-        let text = "sys db lab.text {\n    value \"a \\\"b\\\" c\\\\d {e} \\\"f\\\"\"\n    value-range \"string\"\n}\n";
-        assert_eq!(readable(listing), text);
-        let other = "ltm node /P/a {\n    description \"a \\\"b\\\"\"\n}\nsys db lab.empty {\n    value \"\"\n}\n";
-        assert_eq!(readable(other), other);
     }
 }

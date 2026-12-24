@@ -2031,23 +2031,3 @@ driver = "tmsh"
 route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
 build = "0.0.3"
-
-# The value of a database variable: a change and a reset over both drivers, each
-# read back over tmsh, with a transaction that changed all or nothing.
-[[capability]]
-id = "sys/db#set-field@rest-object"
-operation = "set-field"
-kind = "sys/db"
-driver = "rest"
-route = "route:rest-object:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-[[capability]]
-id = "sys/db#set-field@tmsh-transaction"
-operation = "set-field"
-kind = "sys/db"
-driver = "tmsh"
-route = "route:tmsh-transaction:1"
-version = "21.1.0.4"
-build = "0.0.3"

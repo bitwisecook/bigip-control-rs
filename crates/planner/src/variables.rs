@@ -16,7 +16,14 @@ pub const KIND: &str = "sys/db";
 /// The one field that a change can write.
 pub const VALUE: &str = "value";
 
-const DEFAULT: &str = "default-value";
+/// The field with the default of the device.
+pub const DEFAULT: &str = "default-value";
+/// The field with the text of the range.
+pub const RANGE: &str = "value-range";
+
+/// The fields that decide what a change writes, so they are a part of its
+/// baseline.
+pub const RULES: [&str; 2] = [DEFAULT, RANGE];
 
 /// Whether an object of this kind is a database variable.
 #[must_use]
@@ -28,7 +35,7 @@ pub fn is_variable(kind: &Kind) -> bool {
 /// them, such as an SCF.
 #[must_use]
 pub fn range(variable: &Observation) -> Option<ValueRange> {
-    match variable.fields.get("value-range")?.value()? {
+    match variable.fields.get(RANGE)?.value()? {
         Value::Text(text) => Some(ValueRange::read(text)),
         _ => None,
     }

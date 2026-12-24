@@ -27,7 +27,6 @@ use bigip_planner::{Change, Operation};
 use bigip_secrets::{SecretResolver, zeroize::Zeroizing};
 use bigip_transport::{TmshCarrier, TmshRequest};
 
-use crate::codec::variables;
 use crate::port::{
     ChangeSet, Fence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Transactions, Unit,
     expect, fence_name, next_check, operation_name,
@@ -122,7 +121,11 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         inputs.extend(read.inputs);
     }
     let inputs = tmsh::merge_definitions(inputs, crate::schema());
-    let read = bigip_conf_tree::objects::ReadObjects { inputs, complete };
+    let read = bigip_conf_tree::objects::ReadObjects {
+        inputs,
+        complete,
+        problems: vec![],
+    };
     let mut batch = Batch {
         inputs: vec![],
         absent: vec![],
@@ -507,7 +510,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         match listing {
             Ok(listing) => {
                 let one = read_text(
-                    &variables::readable(&listing.text),
+                    &listing.text,
                     &listing.folder,
                     &ReadPlan {
                         names: vec![key.clone()],
@@ -1133,8 +1136,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                     kinds: std::collections::BTreeSet::from([kind.clone()]),
                     ..ReadPlan::default()
                 };
-                let text = variables::readable(&listing.text);
-                let all = read_text(&text, &listing.folder, &plan, "tmsh");
+                let all = read_text(&listing.text, &listing.folder, &plan, "tmsh");
                 batch.complete &= all.complete;
                 batch.inputs.extend(all.inputs);
             }

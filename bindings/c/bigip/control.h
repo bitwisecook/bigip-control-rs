@@ -505,6 +505,74 @@ bigip_result bigip_view_is_pair(const bigip_view *certificate_view, const bigip_
                                 const bigip_view *key_view, const bigip_key *key, bool *pair,
                                 bigip_error **error);
 
+/** A database variable (`sys/db`) in its own type. */
+typedef struct bigip_variable bigip_variable;
+
+/** Type of the value of a database variable. */
+typedef uint32_t bigip_variable_type;
+enum {
+    BIGIP_VARIABLE_UNSET = 0, /**< No value: the device shows `<null>`. */
+    BIGIP_VARIABLE_FLAG, /**< One of two opposite words, such as `enable` and `disable`. */
+    BIGIP_VARIABLE_WORD, /**< One of the words of the range. */
+    BIGIP_VARIABLE_NUMBER, /**< A whole number that `number` can have. */
+    BIGIP_VARIABLE_LARGE_NUMBER, /**< A whole number above INT64_MAX, in `large_number`. */
+    BIGIP_VARIABLE_ADDRESS, /**< An address, with its route domain if it has one. */
+    BIGIP_VARIABLE_PORTS, /**< Ports, as the device writes them. */
+    BIGIP_VARIABLE_TEXT, /**< Text, also for a range that the library does not know. */
+    BIGIP_VARIABLE_OUTSIDE /**< A text that the device has and that its range does not permit. */
+};
+
+/** A value of a database variable. Only the members of its type are read. */
+typedef struct {
+    bigip_variable_type type; /**< Type. */
+    bool flag; /**< FLAG. */
+    int64_t number; /**< NUMBER. */
+    uint64_t large_number; /**< LARGE_NUMBER. */
+    const char *text; /**< The value as text for each type but UNSET. NULL for a limit of a range. */
+} bigip_variable_value;
+
+/** Type of the range of a database variable. */
+typedef uint32_t bigip_variable_range_type;
+enum {
+    BIGIP_RANGE_OTHER = 0, /**< A range that the library does not know: read `text`. */
+    BIGIP_RANGE_WORDS, /**< One of `words`. */
+    BIGIP_RANGE_INTEGER, /**< A whole number from `min` to `max`. */
+    BIGIP_RANGE_TEXT, /**< Text with `min` to `max` characters. */
+    BIGIP_RANGE_ADDRESS, /**< An address. */
+    BIGIP_RANGE_PORTS /**< Ports. */
+};
+
+/** The values that the device permits for a database variable. */
+typedef struct {
+    bigip_variable_range_type type; /**< Type. */
+    bigip_variable_value min; /**< INTEGER and TEXT. UNSET if the device gives no limit. */
+    bigip_variable_value max; /**< INTEGER and TEXT. UNSET if the device gives no limit. */
+    const char *const *words; /**< WORDS. */
+    size_t word_count; /**< Number of words. */
+    const char *text; /**< The range as text, for a person. */
+} bigip_variable_range;
+
+/**
+ * The value of a database variable in its type, from the range of the device. No I/O. It fails with
+ * the typed error of bigip_view_check_field() if the source does not give the value or the range,
+ * such as an SCF, and for the value of a secret.
+ * @param view View of the variable.
+ * @param key Variable, such as `ui.advisory.color` of the kind `sys/db`.
+ * @param variable Value. Free it with bigip_variable_free().
+ * @param error Error if the call fails.
+ */
+bigip_result bigip_view_variable(const bigip_view *view, const bigip_key *key,
+                                 bigip_variable **variable, bigip_error **error);
+/** The default of the device in its type, as bigip_view_variable() gives the value. */
+bigip_result bigip_view_variable_default(const bigip_view *view, const bigip_key *key,
+                                         bigip_variable **variable, bigip_error **error);
+/** The value. It stays valid until bigip_variable_free(). */
+const bigip_variable_value *bigip_variable_get(const bigip_variable *variable);
+/** The values that the device permits. They stay valid until bigip_variable_free(). */
+const bigip_variable_range *bigip_variable_permits(const bigip_variable *variable);
+/** Frees the variable with everything that it lent. */
+void bigip_variable_free(bigip_variable *variable);
+
 /** State of a field. */
 typedef uint32_t bigip_field_state;
 enum {

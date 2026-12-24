@@ -45,7 +45,10 @@ fn not_loaded(key: &ObjectRef) -> bigip_control::Error {
         .into()
 }
 
-fn observed<'v>(view: Option<&'v ViewHandle>, key: Option<&KeyHandle>) -> Outcome<&'v Observation> {
+pub(super) fn observed<'v>(
+    view: Option<&'v ViewHandle>,
+    key: Option<&KeyHandle>,
+) -> Outcome<&'v Observation> {
     let (view, key) = (view_of(view)?, key_of(key)?);
     let object = view.get(key).ok_or_else(|| not_loaded(key))?;
     object.observation().ok_or_else(|| not_loaded(key))

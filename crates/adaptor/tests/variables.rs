@@ -7,9 +7,9 @@
 use std::sync::Arc;
 
 use bigip_adaptor::codec::{archive::ArchiveCodec, rest, rest::RestCodec, tmsh, tmsh::TmshCodec};
-use bigip_adaptor::port::{ChangeSet, Step, Unit};
+use bigip_adaptor::port::{ChangeSet, Step, Unit, unchanged};
 use bigip_adaptor::{Bound, Read, Source, View, load};
-use bigip_call::{Call, Problem};
+use bigip_call::{Call, Class, Problem};
 use bigip_object::{
     FieldState, Fit, ObjectRef, Observation, Presence, UnreadReason, Value, ValueRange,
 };
@@ -23,8 +23,10 @@ const SECRET: &str = "hunter2";
 /// tmsh shows this text as it is, without a backslash before a quote.
 const TEXT: &str = r#"a "b" c\d ? {e} \\ "f""#;
 
+type Variables = [[&'static str; 4]; 6];
+
 /// The name, the range, the value and the default of each variable.
-const VARIABLES: [[&str; 4]; 6] = [
+const VARIABLES: Variables = [
     ["lab.count", "integer min:0 max:16", "4", "2"],
     ["lab.mode", "fast none slow", "none", "fast"],
     ["lab.password", "string", SECRET, "<null>"],
@@ -33,24 +35,26 @@ const VARIABLES: [[&str; 4]; 6] = [
     ["lab.text", "string", TEXT, "<null>"],
 ];
 
-struct Device;
+struct Device(Variables);
 
 impl HttpExchange for Device {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let path = request.path.split('?').next().unwrap_or_default();
-        assert_eq!(path, "/mgmt/tm/sys/db");
-        let items = VARIABLES.map(|[name, range, value, default]| {
+        let one = path.strip_prefix("/mgmt/tm/sys/db/");
+        assert!(one.is_some() || path == "/mgmt/tm/sys/db", "{path}");
+        let items = self.0.map(|[name, range, value, default]| {
             json!({"kind": "tm:sys:db:dbstate", "name": name, "fullPath": name,
                 "generation": 1, "defaultValue": default, "scfConfig": "true",
                 "selfLink": format!("https://localhost/mgmt/tm/sys/db/{name}?ver=21.1.0.4"),
                 "value": value, "valueRange": range})
         });
-        let body = json!({"kind": "tm:sys:db:dbcollectionstate", "items": items,
+        let one = one.and_then(|name| items.iter().find(|item| item["name"] == name));
+        let all = json!({"kind": "tm:sys:db:dbcollectionstate", "items": items,
             "selfLink": "https://localhost/mgmt/tm/sys/db?ver=21.1.0.4"});
         Ok(HttpReply {
             status: 200,
             headers: vec![],
-            body: body.to_string().into_bytes(),
+            body: one.unwrap_or(&all).to_string().into_bytes(),
         })
     }
 }
@@ -63,7 +67,7 @@ impl TmshCarrier for Device {
             )
         };
         Ok(TmshReply {
-            stdout: VARIABLES.map(stanza).concat(),
+            stdout: self.0.map(stanza).concat(),
             stderr: String::new(),
             exit: Some(0),
         })
@@ -76,15 +80,15 @@ fn read(source: impl Source + 'static) -> View {
 }
 
 fn live() -> [View; 2] {
-    [read(RestCodec::new(Device)), read(TmshCodec::new(Device))]
+    [
+        read(RestCodec::new(Device(VARIABLES))),
+        read(TmshCodec::new(Device(VARIABLES))),
+    ]
 }
 
 fn saved() -> View {
     let text = VARIABLES
-        .map(|[name, _, value, _]| {
-            let value = value.replace('\\', r"\\").replace('"', "\\\"");
-            format!("sys db {name} {{\n    value \"{value}\"\n}}\n")
-        })
+        .map(|[name, _, value, _]| format!("sys db {name} {{\n    value \"{value}\"\n}}\n"))
         .concat();
     read(ArchiveCodec::new(Arc::new(Bytes::new(
         "lab.scf",
@@ -200,7 +204,7 @@ fn an_archive_without_a_variable_does_not_show_that_it_is_absent() {
 
 #[test]
 fn a_name_needs_the_case_of_the_device() {
-    let source = Bound::Codec(Arc::new(RestCodec::new(Device)));
+    let source = Bound::Codec(Arc::new(RestCodec::new(Device(VARIABLES))));
     let key = ObjectRef::new("sys/db", "Lab.Count");
     let refused = load(&Call::new(), "east", &source, &Read::key(key)).unwrap_err();
     assert_eq!(refused.code, "bigip.key.invalid");
@@ -260,4 +264,48 @@ fn each_driver_writes_the_word_of_the_device() {
             r#"PATCH /mgmt/tm/sys/db/lab.text {"value":"one \\\"two\\\" c\\d"}"#,
         ]
     );
+}
+
+#[test]
+fn a_range_or_a_default_that_changed_after_the_preview_stops_the_write() {
+    let key = ObjectRef::new("sys/db", "lab.count");
+    let path = FieldPath::new([variables::VALUE]);
+    let value = Value::Integer(9);
+    let edit = Edit::Set {
+        key: key.clone(),
+        path,
+        value,
+    };
+    let source = |variables, tmsh| -> Box<dyn Source> {
+        if tmsh {
+            Box::new(TmshCodec::new(Device(variables)))
+        } else {
+            Box::new(RestCodec::new(Device(variables)))
+        }
+    };
+    for (view, tmsh) in live().iter().zip([false, true]) {
+        let plan = plan_with(
+            view.observations(),
+            std::slice::from_ref(&edit),
+            Some(bigip_adaptor::schema()),
+        );
+        let change = ChangeSet {
+            baselines: vec![find(view, "lab.count").clone()],
+            operations: plan.operations,
+        };
+        let units = if tmsh {
+            tmsh::units(&change)
+        } else {
+            rest::units(&change)
+        }
+        .unwrap();
+        let check = |variables| unchanged(&*source(variables, tmsh), &Call::new(), &units[0]);
+        check(VARIABLES).unwrap();
+        for (column, text) in [(1, "integer min:0 max:8"), (3, "5")] {
+            let mut variables = VARIABLES;
+            variables[0][column] = text;
+            let stopped = check(variables).unwrap_err();
+            assert_eq!(stopped.class, Class::Stale, "{text}");
+        }
+    }
 }

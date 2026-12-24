@@ -1328,6 +1328,12 @@ pub(crate) fn projection_digest(object: &Observation, ops: &[&Operation]) -> Str
     {
         hash.update(format!("{word}{}", state_text(&object.field(crate::CODE))));
     }
+    // The plan checked the value against the range, and a reset writes the default.
+    if bigip_planner::variables::is_variable(&object.key.kind) {
+        for field in bigip_planner::variables::RULES {
+            hash.update(format!("{field}{}", state_text(&object.field(field))));
+        }
+    }
     // A change of a script writes each of its fields again.
     if script::is_script(&object.key.kind) && ops.iter().any(|op| op.field.is_some()) {
         for (name, state) in &object.fields {
