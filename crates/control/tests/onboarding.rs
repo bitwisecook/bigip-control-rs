@@ -31,10 +31,15 @@ impl HttpExchange for Exchange {
         assert_eq!(request.method, "GET");
         assert_eq!(request.path, path);
         assert_eq!(request.body, [] as [u8; 0]);
+        let empty = body.is_null();
         Ok(HttpReply {
             status,
             headers: vec![],
-            body: serde_json::to_vec(&body).unwrap(),
+            body: if empty {
+                vec![]
+            } else {
+                serde_json::to_vec(&body).unwrap()
+            },
         })
     }
 }
@@ -66,6 +71,15 @@ fn entry(name: &str, class: &str) -> Entry {
         name: name.into(),
         class: class.into(),
     }
+}
+
+#[test]
+fn a_device_without_the_extension_says_so() {
+    let (device, _) = fixture(vec![(INFO, 404, Json::Null)]);
+    let error = device.onboarding_extension(&Call::new()).unwrap_err();
+    let problem = error.problem();
+    assert_eq!(problem.class, Class::NotFound, "{problem:?}");
+    assert!(problem.message.contains("not installed"), "{problem:?}");
 }
 
 #[test]
