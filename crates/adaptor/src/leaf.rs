@@ -134,6 +134,10 @@ impl Source for NamedSource {
         self.source.identity(call)
     }
 
+    fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
+        self.source.hardware(call)
+    }
+
     fn baseline_readiness(
         &self,
         call: &Call,

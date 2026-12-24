@@ -371,6 +371,16 @@ pub trait Source: Send + Sync {
     /// The problem of the driver.
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem>;
 
+    /// The mark of the hardware of the device, its base MAC. A list of drivers
+    /// compares it, so that two drivers of a list always reach one device. `None`
+    /// if the source cannot tell; a list then sends no write through it.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn hardware(&self, _call: &Call) -> Result<Option<String>, Problem> {
+        Ok(None)
+    }
+
     /// The key of each object of a kind, without its settings. `None` if the
     /// source has no such read: a read of the whole kind then gives them.
     ///

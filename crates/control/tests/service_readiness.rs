@@ -157,6 +157,7 @@ impl HttpExchange for Rest {
                 "licenseReady": {"description": "yes"},
                 "provisionReady": {"description": "yes"}
             }),
+            "/mgmt/tm/cm/device?$select=selfDevice,baseMac" => json!({}),
             path => panic!("unexpected path {path}"),
         };
         let row = format!("https://localhost{}/0", request.path);

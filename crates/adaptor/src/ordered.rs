@@ -18,9 +18,15 @@
 //! next group starts only after the device shows the result. The fences are
 //! data groups that each driver reads, so at most one attempt commits across
 //! drivers.
+//!
+//! All the drivers must reach one device. The list compares the version, the
+//! build and the base MAC that each driver gives, before the second driver is
+//! used and before each write. Two that differ are an `integrity` problem. A
+//! driver that does not give its base MAC cannot write in a list, and for its
+//! reads the version and the build are the only check.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::cycle::Choices;
 use bigip_call::{Call, Class, Delivery, Problem};
@@ -82,6 +88,16 @@ pub struct Ordered {
     drivers: Vec<Driver>,
     capabilities: Vec<Capability>,
     statistics: Vec<crate::stats::Route>,
+    reached: Arc<Mutex<Reached>>,
+}
+
+/// The device that each driver reaches, by the place of the driver.
+#[derive(Default)]
+struct Reached {
+    /// The drivers that gave an answer or carry a write.
+    used: BTreeSet<usize>,
+    /// The base MAC, or `None` from a driver that cannot give it.
+    hardware: BTreeMap<usize, Option<String>>,
 }
 
 impl std::fmt::Debug for Ordered {
@@ -124,6 +140,7 @@ impl Ordered {
             drivers,
             capabilities: capabilities(),
             statistics,
+            reached: Arc::default(),
         })
     }
 
@@ -138,6 +155,150 @@ impl Ordered {
     #[must_use]
     pub fn names(&self) -> Vec<&str> {
         self.drivers.iter().map(|d| d.name.as_str()).collect()
+    }
+
+    fn reached(&self) -> MutexGuard<'_, Reached> {
+        self.reached.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn other_device(&self, one: usize, other: usize) -> Problem {
+        Problem::new(
+            Class::Integrity,
+            "bigip.device.identity-changed",
+            format!(
+                "the {} and {} drivers of the device reach different devices",
+                self.drivers[one].name, self.drivers[other].name
+            ),
+        )
+        .operation("adaptor.identity")
+    }
+
+    /// Asks these drivers for their hardware. One that does not answer now stays
+    /// unknown, and the next use asks it again.
+    fn ask_hardware(
+        &self,
+        call: &Call,
+        places: impl IntoIterator<Item = usize>,
+    ) -> Result<BTreeMap<usize, Option<String>>, Problem> {
+        let mut found = BTreeMap::new();
+        for place in places {
+            match self.drivers[place].source.hardware(call) {
+                Ok(hardware) => {
+                    found.insert(place, hardware);
+                }
+                Err(problem) if ends_the_read(&problem) => return Err(problem),
+                Err(problem) if not_sent(&problem) || problem.class.is_transient() => {}
+                Err(_) => {
+                    found.insert(place, None);
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    fn compare(&self) -> Result<(), Problem> {
+        let mut reached = self.reached();
+        let mut known = reached
+            .hardware
+            .iter()
+            .filter_map(|(place, hardware)| Some((*place, hardware.as_ref()?)));
+        let Some((first, hardware)) = known.next() else {
+            return Ok(());
+        };
+        let Some((other, _)) = known.find(|(_, other)| *other != hardware) else {
+            return Ok(());
+        };
+        reached.hardware.clear();
+        Err(self.other_device(first, other))
+    }
+
+    /// Notes the use of a driver, and compares its device with the devices of
+    /// the others in use.
+    fn using(&self, call: &Call, place: usize) -> Result<(), Problem> {
+        let ask: Vec<usize> = {
+            let mut reached = self.reached();
+            reached.used.insert(place);
+            if reached.used.len() < 2 {
+                return Ok(());
+            }
+            let known = &reached.hardware;
+            let used = reached.used.iter().copied();
+            used.filter(|place| !known.contains_key(place)).collect()
+        };
+        let found = self.ask_hardware(call, ask)?;
+        self.reached().hardware.extend(found);
+        self.compare()
+    }
+
+    /// The driver of a unit, for a write. Each driver in use has to reach the
+    /// same device.
+    fn writer(&self, call: &Call, unit: &Unit) -> Result<&Driver, Problem> {
+        let owner = self.owner(unit)?;
+        // An expired password permits no read of the device.
+        let first_contact = unit
+            .operations
+            .iter()
+            .any(|op| op.target.kind.path() == bigip_planner::baseline::first_contact::KIND);
+        if self.drivers.len() < 2 || first_contact {
+            return Ok(owner);
+        }
+        let place = self.drivers.iter().position(|d| std::ptr::eq(d, owner));
+        let place = place.unwrap_or_default();
+        self.using(call, place)?;
+        if !self.reached().hardware.contains_key(&place) {
+            let found = self.ask_hardware(call, [place])?;
+            self.reached().hardware.extend(found);
+            self.compare()?;
+        }
+        if matches!(self.reached().hardware.get(&place), Some(Some(_))) {
+            return Ok(owner);
+        }
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.device.identity-unknown",
+            format!(
+                "the {} driver does not give the base MAC of the device, so nothing proves that \
+                 it reaches the same device as the other drivers. Use an account that can read \
+                 /cm device, or only this driver",
+                owner.name
+            ),
+        )
+        .operation("adaptor.identity"))
+    }
+
+    /// The answer of the first driver that has one. The next driver is only for
+    /// a driver without an answer, or one that `passes` on its problem.
+    fn first_given<T>(
+        &self,
+        call: &Call,
+        passes: impl Fn(&Problem) -> bool,
+        ask: impl Fn(&dyn Source) -> Result<Option<T>, Problem>,
+    ) -> Result<Option<T>, Problem> {
+        let mut failure = None;
+        for (place, driver) in self.drivers.iter().enumerate() {
+            match ask(driver.source.as_ref()) {
+                Ok(Some(answer)) => {
+                    self.using(call, place)?;
+                    return Ok(Some(answer));
+                }
+                Ok(None) => {}
+                Err(problem) if passes(&problem) => failure = failure.or(Some(problem)),
+                Err(problem) => return Err(problem),
+            }
+        }
+        failure.map_or(Ok(None), Err)
+    }
+
+    /// Reads through one driver only.
+    fn read_through(
+        &self,
+        call: &Call,
+        plan: &ReadPlan,
+        driver: &Driver,
+    ) -> Result<Batch, Problem> {
+        let place = self.drivers.iter().position(|d| std::ptr::eq(d, driver));
+        self.using(call, place.unwrap_or_default())?;
+        driver.source.read(call, plan)
     }
 
     fn first(&self) -> &Driver {
@@ -328,45 +489,32 @@ impl Source for Ordered {
     }
 
     fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
-        let mut failure = None;
-        for driver in &self.drivers {
-            match driver.source.sees_partition(call, partition) {
-                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
-                answer => return answer,
-            }
-        }
-        failure.map_or(Ok(true), Err)
+        let sees = self.first_given(call, not_sent, |source| {
+            source.sees_partition(call, partition).map(Some)
+        });
+        Ok(sees?.unwrap_or(true))
     }
 
     fn folder_owner(&self, call: &Call, folder: &str) -> Result<Option<Box<str>>, Problem> {
-        let mut failure = None;
-        for driver in &self.drivers {
-            match driver.source.folder_owner(call, folder) {
-                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
-                answer => return answer,
-            }
-        }
-        failure.map_or(Ok(None), Err)
+        let owner = self.first_given(call, not_sent, |source| {
+            source.folder_owner(call, folder).map(Some)
+        });
+        Ok(owner?.flatten())
     }
 
     fn baseline_readiness(
         &self,
         call: &Call,
     ) -> Result<Option<crate::baseline::Readiness>, Problem> {
-        let mut failure = None;
-        for driver in &self.drivers {
-            match driver.source.baseline_readiness(call) {
-                Ok(Some(report)) => return Ok(Some(report)),
-                Ok(None) => {}
+        self.first_given(
+            call,
+            |problem| {
                 // A restart of the REST service is a reason to ask, so its
                 // failure does not hide the answer of the shell.
-                Err(problem) if not_sent(&problem) || problem.class.is_transient() => {
-                    failure = failure.or(Some(problem));
-                }
-                Err(problem) => return Err(problem),
-            }
-        }
-        failure.map_or(Ok(None), Err)
+                not_sent(problem) || problem.class.is_transient()
+            },
+            |source| source.baseline_readiness(call),
+        )
     }
 
     fn service_states(
@@ -374,32 +522,16 @@ impl Source for Ordered {
         call: &Call,
         services: &[crate::baseline::services::Service],
     ) -> Result<Option<crate::baseline::services::Report>, Problem> {
-        let mut failure = None;
-        for driver in &self.drivers {
-            match driver.source.service_states(call, services) {
-                Ok(Some(report)) => return Ok(Some(report)),
-                Ok(None) => {}
-                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
-                Err(problem) => return Err(problem),
-            }
-        }
-        failure.map_or(Ok(None), Err)
+        self.first_given(call, not_sent, |source| {
+            source.service_states(call, services)
+        })
     }
 
     fn license_status(
         &self,
         call: &Call,
     ) -> Result<Option<crate::baseline::LicenseStatus>, Problem> {
-        let mut failure = None;
-        for driver in &self.drivers {
-            match driver.source.license_status(call) {
-                Ok(Some(report)) => return Ok(Some(report)),
-                Ok(None) => {}
-                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
-                Err(problem) => return Err(problem),
-            }
-        }
-        failure.map_or(Ok(None), Err)
+        self.first_given(call, not_sent, |source| source.license_status(call))
     }
 
     fn own_fields(
@@ -407,16 +539,7 @@ impl Source for Ordered {
         call: &Call,
         key: &ObjectRef,
     ) -> Result<Option<std::collections::BTreeSet<Box<str>>>, Problem> {
-        let mut failure = None;
-        for driver in &self.drivers {
-            match driver.source.own_fields(call, key) {
-                Ok(Some(fields)) => return Ok(Some(fields)),
-                Ok(None) => {}
-                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
-                Err(problem) => return Err(problem),
-            }
-        }
-        failure.map_or(Ok(None), Err)
+        self.first_given(call, not_sent, |source| source.own_fields(call, key))
     }
 
     fn config_sync_group(
@@ -424,33 +547,20 @@ impl Source for Ordered {
         call: &Call,
         group: &str,
     ) -> Result<Option<crate::baseline::ha::GroupStatus>, Problem> {
-        let mut failure = None;
-        for driver in &self.drivers {
-            match driver.source.config_sync_group(call, group) {
-                Ok(Some(report)) => return Ok(Some(report)),
-                Ok(None) => {}
-                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
-                Err(problem) => return Err(problem),
-            }
-        }
-        failure.map_or(Ok(None), Err)
+        self.first_given(call, not_sent, |source| {
+            source.config_sync_group(call, group)
+        })
     }
 
     fn waf_sync_groups(
         &self,
         call: &Call,
     ) -> Result<Option<std::collections::BTreeSet<String>>, Problem> {
-        let mut failure = None;
-        for driver in &self.drivers {
-            match driver.source.waf_sync_groups(call) {
-                Ok(Some(groups)) => return Ok(Some(groups)),
-                Ok(None) => {}
-                Err(problem) if ends_the_read(&problem) => return Err(problem),
-                // A role can have one of the services and not the other.
-                Err(problem) => failure = failure.or(Some(problem)),
-            }
-        }
-        failure.map_or(Ok(None), Err)
+        self.first_given(
+            call,
+            |problem| !ends_the_read(problem),
+            |source| source.waf_sync_groups(call),
+        )
     }
 
     fn traffic_group(
@@ -458,16 +568,7 @@ impl Source for Ordered {
         call: &Call,
         group: &str,
     ) -> Result<Option<crate::baseline::ha::TrafficStatus>, Problem> {
-        let mut failure = None;
-        for driver in &self.drivers {
-            match driver.source.traffic_group(call, group) {
-                Ok(Some(report)) => return Ok(Some(report)),
-                Ok(None) => {}
-                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
-                Err(problem) => return Err(problem),
-            }
-        }
-        failure.map_or(Ok(None), Err)
+        self.first_given(call, not_sent, |source| source.traffic_group(call, group))
     }
 
     fn config_sync_writer(&self) -> Option<&dyn crate::baseline::ha::GroupWriter> {
@@ -479,47 +580,40 @@ impl Source for Ordered {
     /// The identity of the device through each driver that answers. Two
     /// drivers that give different identities are not one device.
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
-        let mut found: Option<(DeviceIdentity, &str)> = None;
+        let mut found: Vec<(usize, DeviceIdentity)> = vec![];
         let mut failure = None;
-        for driver in &self.drivers {
+        for (place, driver) in self.drivers.iter().enumerate() {
             match driver.source.identity(call) {
-                Ok(identity) => match &found {
-                    Some((first, name)) if *first != identity => {
-                        return Err(Problem::new(
-                            Class::Integrity,
-                            "bigip.device.identity-changed",
-                            format!(
-                                "the {name} and {} drivers of the device reach different devices",
-                                driver.name
-                            ),
-                        )
-                        .operation("adaptor.identity"));
+                Ok(identity) => match found.first() {
+                    Some((first, known)) if *known != identity => {
+                        return Err(self.other_device(*first, place));
                     }
-                    Some(_) => {}
-                    None => found = Some((identity, &driver.name)),
+                    _ => found.push((place, identity)),
                 },
                 Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
                 Err(problem) => return Err(problem),
             }
         }
-        match (found, failure) {
-            (Some((identity, _)), _) => Ok(identity),
+        let hardware = if found.len() > 1 {
+            self.ask_hardware(call, found.iter().map(|(place, _)| *place))?
+        } else {
+            BTreeMap::new()
+        };
+        self.reached().hardware = hardware;
+        self.compare()?;
+        match (found.into_iter().next(), failure) {
+            (Some((_, identity)), _) => Ok(identity),
             (None, Some(problem)) => Err(problem),
             (None, None) => unreachable!("a device has at least one driver"),
         }
     }
 
+    fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
+        self.first_given(call, not_sent, |source| source.hardware(call))
+    }
+
     fn names(&self, call: &Call, kind: &Kind) -> Result<Option<Vec<ObjectRef>>, Problem> {
-        let mut failure = None;
-        for driver in &self.drivers {
-            match driver.source.names(call, kind) {
-                Ok(Some(names)) => return Ok(Some(names)),
-                Ok(None) => {}
-                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
-                Err(problem) => return Err(problem),
-            }
-        }
-        failure.map_or(Ok(None), Err)
+        self.first_given(call, not_sent, |source| source.names(call, kind))
     }
 
     /// The batch of the first driver that answers. The fields that it does
@@ -533,7 +627,7 @@ impl Source for Ordered {
             && plan.names.iter().all(|key| tmsh_baseline(&key.kind))
             && let Some(driver) = self.tmsh_driver()
         {
-            return driver.source.read(call, plan);
+            return self.read_through(call, plan, driver);
         }
         if plan.kinds.is_empty()
             && !plan.names.is_empty()
@@ -543,20 +637,21 @@ impl Source for Ordered {
                 .all(|key| key.kind.path() == bigip_planner::baseline::onboarding::KIND)
             && let Some(driver) = self.onboarding_driver()
         {
-            return driver.source.read(call, plan);
+            return self.read_through(call, plan, driver);
         }
         if (!plan.names.is_empty() || !plan.kinds.is_empty())
             && plan.names.iter().all(|key| rest_engine_kind(&key.kind))
             && plan.kinds.iter().all(rest_engine_kind)
             && let Some(driver) = self.engine_driver()
         {
-            return driver.source.read(call, plan);
+            return self.read_through(call, plan, driver);
         }
         let mut batch = None;
         let mut next = self.drivers.len();
         for (index, driver) in self.drivers.iter().enumerate() {
             match driver.source.read(call, plan) {
                 Ok(read) => {
+                    self.using(call, index)?;
                     batch = Some(read);
                     next = index + 1;
                     break;
@@ -566,7 +661,7 @@ impl Source for Ordered {
             }
         }
         let mut batch = batch.expect("the loop returns or reads");
-        for driver in &self.drivers[next..] {
+        for (place, driver) in self.drivers.iter().enumerate().skip(next) {
             let wanted: Vec<ObjectRef> = batch
                 .inputs
                 .iter()
@@ -576,6 +671,7 @@ impl Source for Ordered {
             if wanted.is_empty() {
                 break;
             }
+            self.using(call, place)?;
             let read = |names: Vec<ObjectRef>| {
                 let more = ReadPlan {
                     names,
@@ -609,8 +705,9 @@ impl Source for Ordered {
                 }
             }
         }
-        for driver in &self.drivers[next..] {
+        for (place, driver) in self.drivers.iter().enumerate().skip(next) {
             for more in unread_plans(&batch, plan.last) {
+                self.using(call, place)?;
                 match driver.source.read(call, &more) {
                     Ok(other) => answer(&mut batch, &more, other),
                     Err(problem)
@@ -897,7 +994,7 @@ impl Transactions for Ordered {
     }
 
     fn stage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
-        self.owner(unit)?.transactions.stage(call, unit)
+        self.writer(call, unit)?.transactions.stage(call, unit)
     }
 
     fn submit(
@@ -908,7 +1005,7 @@ impl Transactions for Ordered {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
-        match self.owner(unit) {
+        match self.writer(call, unit) {
             Ok(owner) => owner
                 .transactions
                 .submit(call, unit, run, attempt, recorder),

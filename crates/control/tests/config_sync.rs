@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 use std::collections::BTreeMap;
+use std::time::Duration;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use bigip_control::baseline::ha::{GroupAudit, GroupSync, Revision, SyncBlocker};
-use bigip_control::blocking::{Adaptor, Driver, Estate, Providers};
+use bigip_control::blocking::{Adaptor, CacheOptions, Driver, Estate, Providers};
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Problem};
@@ -101,20 +102,12 @@ fn open(first: Value, second: Value) -> Adaptor {
 }
 
 fn open_with_providers(first: Value, second: Value, providers: Providers) -> Adaptor {
-    Adaptor::open(
-        [
-            (
-                "edge-a",
-                Driver::from(TmshDriver::new(Connection::tmsh(Fixture(first, true)))),
-            ),
-            (
-                "edge-b",
-                Driver::from(TmshDriver::new(Connection::tmsh(Fixture(second, true)))),
-            ),
-        ],
-        providers,
-    )
-    .unwrap()
+    let cached = |report| {
+        let driver = TmshDriver::new(Connection::tmsh(Fixture(report, true)));
+        Driver::from(driver).cached(CacheOptions::new(Duration::from_mins(5)))
+    };
+    let drivers = [("edge-a", cached(first)), ("edge-b", cached(second))];
+    Adaptor::open(drivers, providers).unwrap()
 }
 
 fn audit() -> GroupAudit {
@@ -261,15 +254,17 @@ fn an_unqualified_writer_has_no_journalled_send() {
     let desired = [row(A, 12), row(B, 11)];
     let directory = std::env::temp_dir().join(format!("bigip-config-sync-{}", std::process::id()));
     let providers = Providers::journal(&directory).unwrap();
-    let estate = Estate::new(
-        open_with_providers(report(A, &desired), report(B, &desired), providers),
-        vec![],
-    );
+    let adaptor = open_with_providers(report(A, &desired), report(B, &desired), providers);
+    let estate = Estate::new(adaptor.clone(), vec![]);
     let error = estate
         .apply_config_sync(&Call::new(), "apply", &sync(), true)
         .unwrap_err();
     assert_eq!(error.problem().code, "bigip.qualify.capability");
     assert!(estate.config_sync_status("apply").unwrap().is_none());
+    // A push that did not go out does not hold the caches of the peers.
+    for device in adaptor.devices() {
+        assert_eq!(device.caches().unwrap()[0].writes, 0);
+    }
     std::fs::remove_dir_all(directory).unwrap();
 }
 

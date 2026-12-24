@@ -42,7 +42,7 @@ mod license;
 mod network;
 mod network_objects;
 mod services;
-mod software;
+pub(crate) mod software;
 mod software_boot;
 mod traffic_groups;
 mod trust;
@@ -1015,6 +1015,18 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             names,
             |field| &field.tmsh,
         )))
+    }
+
+    fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
+        let request = TmshRequest {
+            command: Some(software::MEMBERS.into()),
+            input: None,
+            secret: false,
+        };
+        let reply = self
+            .driver
+            .run(call, &request, crate::steps::TMSH_READ.class)?;
+        Ok(software::local_member(&reply.stdout))
     }
 
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {

@@ -720,6 +720,10 @@ impl Source for Cached {
         self.shared.source.identity(call)
     }
 
+    fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
+        self.shared.source.hardware(call)
+    }
+
     fn baseline_readiness(
         &self,
         call: &Call,

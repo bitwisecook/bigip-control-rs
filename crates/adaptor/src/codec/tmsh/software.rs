@@ -25,8 +25,8 @@ use crate::port::{
 use crate::{Batch, Native, Read};
 
 const IMAGES: &str = "list /sys software image";
-const MEMBERS: &str = "list /cm device recursive self-device base-mac";
-const REST_MEMBERS: &str = "/mgmt/tm/cm/device?$select=selfDevice,baseMac";
+pub(super) const MEMBERS: &str = "list /cm device recursive self-device base-mac";
+pub(crate) const REST_MEMBERS: &str = "/mgmt/tm/cm/device?$select=selfDevice,baseMac";
 pub(super) const VOLUMES: &str = "show /sys software status field-fmt";
 const AFTER: &str = "install-readback";
 /// The longest wait for an install, if the call has no deadline.
@@ -232,7 +232,7 @@ fn decode(unit: &Unit) -> Result<(Install, After), Problem> {
     Ok((install, after))
 }
 
-fn local_member(text: &str) -> Option<String> {
+pub(super) fn local_member(text: &str) -> Option<String> {
     let report = field_fmt(text);
     if !report.complete {
         return None;
@@ -250,6 +250,12 @@ fn local_member(text: &str) -> Option<String> {
         }
     }
     member(local?)
+}
+
+/// As [`local_member`], from a reply of iControl REST.
+pub(crate) fn rest_member(reply: &serde_json::Value) -> Option<String> {
+    let local = bigip_driver_rest::local_member(reply)?;
+    member(local.strip_prefix("baseMac:")?)
 }
 
 fn member(mac: &str) -> Option<String> {
@@ -402,9 +408,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 "tmsh shows no device to this account, so the local device is not known; add a REST driver of the same device, or use an account that can read /cm device",
             )
         })?;
-        let local = bigip_driver_rest::local_member(&rest.get(call, REST_MEMBERS)?);
-        let mac = local.as_deref().and_then(|id| id.strip_prefix("baseMac:"));
-        self.device_of(call, mac.and_then(member))
+        self.device_of(call, rest_member(&rest.get(call, REST_MEMBERS)?))
     }
 
     fn device_of(&self, call: &Call, member: Option<String>) -> Result<DeviceIdentity, Problem> {

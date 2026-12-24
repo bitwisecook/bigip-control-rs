@@ -465,6 +465,8 @@ mod sync_group {
             let command = request.command.as_deref().unwrap();
             let stdout = if command == "show sys version" {
                 "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n".into()
+            } else if command == bigip_transport_fixture::LIST_DEVICES {
+                bigip_transport_fixture::list_devices(bigip_transport_fixture::BASE_MAC)
             } else if command == "show /sys mcp-state" {
                 "-----------------------\nSys::mcpd State:\n-----------------------\nRunning Phase       running\n".into()
             } else if command == "show /sys ready field-fmt" {

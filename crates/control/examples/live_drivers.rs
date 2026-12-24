@@ -111,6 +111,10 @@ impl<C: Source> Source for NoPools<C> {
         self.0.identity(call)
     }
 
+    fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
+        self.0.hardware(call)
+    }
+
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
         self.0.read(call, plan)
     }

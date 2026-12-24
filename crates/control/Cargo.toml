@@ -100,6 +100,10 @@ name = "certificate_path"
 required-features = ["model-ltm", "model-sys"]
 
 [[test]]
+name = "composed"
+required-features = ["model-ltm", "model-sys"]
+
+[[test]]
 name = "certificate_path"
 required-features = ["model-ltm", "model-sys"]
 
