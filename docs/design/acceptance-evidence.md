@@ -21,13 +21,13 @@ The states are:
 
 | Milestone | State | What holds it open |
 | --- | --- | --- |
-| 1. Contracts | Fixtures complete | Each binding checks the version of the native ABI. |
-| 2. Vertical slice | Fixtures complete | The slice does not run in each installed package. |
+| 1. Contracts | Partial | No test shows that a failed registration of a callback releases its context. Each binding checks the version of the native ABI. |
+| 2. Vertical slice | Fixtures complete | Each language with a connection changes and reverts a pool member from its installed package on a guest (LAB-28). |
 | 3. Operation breadth | Partial | The live records are complete. No test commits a rename through a driver, or restores a device as a boundary for old baselines. |
-| 4. Mixed-driver policy release | Open | Steps 1 to 6 of LAB-28 pass on two guests, with one stage that changes an LTM rule, a WAF policy and an Access policy under traffic. LAB-89 shows the firewall-rule edit. A failover of lab1 and lab2 serves the changed WAF and Access policies only with `asm-sync` disabled (G16). The firewall-rule edit has no test from a binding or an estate stage (G8). |
+| 4. Mixed-driver policy release | Open | Steps 1 to 6 of LAB-28 pass on two guests, with one stage that changes an LTM rule, a WAF policy and an Access policy under traffic. LAB-89 shows the firewall-rule edit. A failover of lab1 and lab2 serves the changed WAF and Access policies with `asm-sync` disabled, and the preview refuses a WAF change by copy with it enabled (G16). The firewall-rule edit has no test from a binding or an estate stage (G8). |
 | 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
 | 6. Installed languages | Complete | The packages of each language pass their installed tests on Linux x86-64, Linux arm64 and macOS arm64 in the hosted run. Each language changes and reverts a pool member on a guest, except Wasm, which has no connection. |
-| 7. Estate boundaries | Open | The exclusion of DNS is an input (G9). LAB-03 to LAB-06 and LAB-92 pass. A change of another writer between the last read and the inverse is lost, which is a stated limit. |
+| 7. Estate boundaries | Complete, with two stated limits | LAB-03 to LAB-06 and LAB-92 pass. The program decides which DNS scopes to exclude (G9). A change of another writer between the last read and the inverse is lost, which is a stated limit. |
 
 ## Milestone 1, contracts
 
@@ -36,9 +36,9 @@ The states are:
 | One lifecycle for a run: preview, admission, attempt, outcome | [slice.rs](../../crates/execution/tests/slice.rs), [prepare.rs](../../crates/execution/tests/prepare.rs) | Fixture |
 | A write without a capability record is refused | [entries.rs](../../crates/execution/tests/entries.rs) `the_entries_of_a_dns_pool_are_qualified_for_one_build`, [ssh_secrets.rs](../../crates/execution/tests/ssh_secrets.rs) `the_public_catalogue_does_not_qualify_the_route` | Fixture |
 | Durable submission: an equal request finds the same run, and another preview does not replace it | [slice.rs](../../crates/execution/tests/slice.rs) `concurrent_admissions_do_not_replace_a_run_with_another_preview` | Fixture |
-| Registration and lifetime of a provider | C, Go, Java, Node.js and Python have tests for callbacks in the source tree. The [callback contract](async-calls.md#the-callback-abi) also asks for a failed registration, a close with calls pending and a late result. | Partial. No table shows each case in each language |
-| Version of the wire protocol | Version 999 gives `bigip.protocol.version`, from a C package on macOS ARM64 at `3b93a691` | Partial. The check was made by hand and no test repeats it |
-| Version of the native ABI, also with an old library in an installed package | No exported function gives a version, and no binding compares one | **Gap G1** |
+| Registration and lifetime of a provider | A close with a call pending: [Python](../../bindings/python/tests/adaptor/test_callbacks.py), [Go](../../bindings/go/adaptor/native/callback_test.go), [Java](../../bindings/java/test/adaptor/AdaptorTest.java) and [JavaScript](../../bindings/js/test/adaptor/call.test.mjs). A late result: Python. The [callback contract](async-calls.md#the-callback-abi) also asks for a failed registration | Partial. No test shows that a failed registration releases its context |
+| Version of the wire protocol | Another version gives `bigip.protocol.version`: [lib.rs](../../bindings/protocol/src/lib.rs) `offline_protocol_previews_an_application_and_preserves_errors` | Fixture |
+| Version of the native ABI, also with an old library in an installed package | [test_abi_version.py](../../bindings/tests/test_abi_version.py) changes the version in each package, and each binding refuses it | Closed (G1) |
 | Protected resolver callback | [ssh_secrets.rs](../../crates/execution/tests/ssh_secrets.rs), [control slice.rs](../../crates/control/tests/slice.rs) `a_secret_is_not_sent_without_a_verified_transport_or_a_resolver` | Fixture |
 
 ## Milestone 2, vertical slice
@@ -107,9 +107,9 @@ The table shows what the package helper proves for each installed package.
 
 | Case | Evidence | State |
 | --- | --- | --- |
-| A transport of the caller | C, C++, Go, Java, JavaScript and Ruby run `test_driver.py` or a native fixture from the package | Partial. The Python wheel runs only two example commands |
-| A secret provider | C, C++, Java, JavaScript and Ruby run `test_secrets.py` from the package | Partial |
-| Durable recovery with the journal opened again | [native.mjs](../../bindings/js/test/installed/native.mjs), and the Go suite from a downloaded module | Partial |
+| A transport of the caller | C, C++, Go, Java, JavaScript and Ruby run `test_driver.py` or a native fixture from the package. Python runs its whole test suite with the installed wheel | Closed |
+| A secret provider | C, C++, Java, JavaScript and Ruby run `test_secrets.py` from the package. Python runs its secret tests with the installed wheel | Closed |
+| Durable recovery with the journal opened again | [native.mjs](../../bindings/js/test/installed/native.mjs), the Go suite from a downloaded module, and the tests of the typed layer in the other languages | Closed |
 | ABI mismatch | [test_abi_version.py](../../bindings/tests/test_abi_version.py) changes the version in each package | Closed |
 | Teardown and reentrancy of callbacks | An exchange loads from the device that calls it in [Python](../../bindings/python/tests/adaptor/test_callbacks.py), [C](../../bindings/c/tests/adaptor/adaptor_test.c), [C++](../../bindings/cpp/tests/adaptor/adaptor_test.cpp), [Go](../../bindings/go/adaptor/native/callback_test.go), [Java](../../bindings/java/test/adaptor/AdaptorTest.java), [JavaScript](../../bindings/js/test/adaptor/call.test.mjs) and [Ruby](../../bindings/ruby/test/adaptor/wait_test.rb). C, C++ and Python show that the exchange is released after its last use. Go, Java and JavaScript close the adaptor in the exchange. [Tcl](../../bindings/tcl/tests/adaptor/test-driver.tcl) refuses the second call, because the exchange runs on the thread that waits | Closed. The package checks run these tests |
 | Equality and hash of an endpoint across layers | [Python](../../bindings/python/tests/model/test_endpoint.py), [C](../../bindings/c/tests/model/kinds_test.c), [C++](../../bindings/cpp/tests/model/kinds_test.cpp), [Go](../../bindings/go/model/identity_test.go), [Java](../../bindings/java/test/model/KindsTest.java), [JavaScript](../../bindings/js/test/model/kinds.test.mjs), [Ruby](../../bindings/ruby/test/model/kinds_test.rb) and [Tcl](../../bindings/tcl/tests/test-tcl-binding.tcl) use one rule: the [endpoint rule](native-types.md) | Closed. The package checks run these tests |
@@ -146,7 +146,7 @@ manuals state.
 | G6 | Closed. The reset of counters passes in LAB-90 over tmsh. REST has no route for it. | None | Chunks 1 and 2b |
 | G7 | Closed. A direct edit of a declared object and a create in the folder of an application are refused. LAB-80 proves both. | None | 4b |
 | G8 | The firewall-rule edit passes in LAB-89. No test makes it from a binding or an estate stage. | One fixture for each | Chunks 1 and 2b |
-| G9 | The exclusion of DNS is an input that nothing derives from the addresses. The tests of the strategy run from the installed wheel. | Decided on 2026-12-24: it stays an input, as a stated limit. The guide must say so | 7b |
+| G9 | Closed as a stated limit. The exclusion of DNS stays an input, because the SDK cannot know each client or record that uses an address. The [release guide](../guides/application.md#dns-that-the-release-must-not-move) says so. The tests of the strategy run from the installed wheel. | None | 7b |
 | G10 | Closed. The installed packages run the tests of lifecycle, secrets, limits, cancellation, endpoints and links, and the fault table of an exchange with the retry class of each item. For Swift and Kotlin see G11. | None | Chunk 5, 7b |
 | G11 | Closed. The packages of Swift and Kotlin run their tests, the fault table and the old-library check on Linux x86-64, Linux arm64 and macOS arm64 in the hosted run. | None | 7b |
 | G12 | Closed. The tests that need an overlay were counted as passed without a check. The workflow now runs them, and Cargo shows a test without its capability as ignored. | See the next section | 7b |

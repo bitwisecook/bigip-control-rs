@@ -26,18 +26,22 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Read readiness and running licence evidence. Verify Admin and Operator readiness on both lab guests.
   - [x] In fixtures, read service-specific readiness for the next onboarding step. Unrecognised service output stays unknown. A missing right is unknown too, with a diagnosis that names the role (LAB-29). An absent route counts as absent only in a folder that the account can read (LAB-30, LAB-61).
   - [x] In fixtures, activate a registration key or reload a licence text with one send and no replay. Previews, journals and errors hold tokens and digests only.
-  - [ ] Qualify licence activation, offline reload, service-specific readiness and additional role coverage live. The licence file format and the device replies come from documents, not from a device.
+  - [x] In the [lab](lab-results/2026-12-23.md), reload a licence offline with one send and settle a lost reply (LAB-08), check the licence file, the running report and a role without access (LAB-42), and read the readiness of each service as four roles (LAB-29).
+  - [ ] Qualify the activation of a registration key live. It needs a guest that can reach a licence server, and the lab guests stay off the internet.
   - [x] Preview and recover module provisioning and management DNS/NTP edits. Verify the scoped Ansible NTP recovery in the lab.
   - [x] In fixtures, persist tmsh provisioning acknowledgement, require the exact module level and restored device readiness, and recover without resending. Verify that old and lost-ack receipts settle as readback-only.
   - [x] In fixtures, create or modify one VLAN, self IP or static route through a single tmsh command. The receipt names the appliance, and a lost reply is never replayed. Replacements and objects of an application service are refused. The write stays refused until a capability record exists.
-  - [ ] Qualify provisioning, DNS/NTP and network object effects, and verify exclusion across independent writers.
+  - [x] In the lab, change module provisioning (LAB-09), DNS and NTP (LAB-82), and a VLAN, a self IP and a route (LAB-31), with the roles that can do it and the refusal of a Manager. If another writer changes DNS, NTP or the provisioning after the preview, the commit is refused and sends nothing.
+  - [ ] Add the public records for a VLAN, a self IP and a static route. First, change one from outside between the preview and the commit in the lab. Only [fixtures](../crates/control/tests/network_objects.rs) cover that case.
   - [x] Preview a digest-bound software install into an inactive slot. Implement checked boot and rollback with a one-send receipt and same-writer recovery in fixtures.
   - [x] Bind an acknowledged install receipt to its original physical member and running build. Fixtures refuse matching volume inventory on a different member and hold legacy or downgraded receipts in doubt without replay.
-  - [ ] Qualify live software install and file custody, an exclusive reboot writer and recovery from an installed alternate slot.
+  - [x] In the lab, install software on an inactive volume with one command, wait for its end, and recover an install that still runs (LAB-11, and the rows of WB-079 and LAB-27). The public record is there.
+  - [ ] Qualify a boot into the installed volume and the way back live, with one writer for the reboot. No connection offers the reboot, so the boot has a preview and a recovery in [fixtures](../crates/control/tests/software.rs) only. A staged image that changes after the preview also has a fixture only.
   - [x] Verify manual ConfigSync with peer revision and active-member readback, including loss and recovery through both hosts in the lab.
   - [x] In fixtures, add one peer to the trust domain with a pinned certificate fingerprint, one send and recovery by membership.
   - [x] In fixtures, remove a trusted peer, change a device group, and move or stop failover. Each step has a preview, one send, a readback and read-only recovery. The writes stay refused until the lab confirms the native replies.
-  - [ ] Qualify trust, device groups, failover and recovery beyond the manual ConfigSync path live (LAB-70). The creation of a traffic group and its HA order are not built.
+  - [x] In the lab, remove and add a trusted peer, make a failover group again (LAB-10, LAB-43), and move and stop failover, with the refusal of a Manager (LAB-70).
+  - [ ] Add the public records for trust, device groups and failover. A lost reply of each has a [fixture](../crates/control/tests/device_ha.rs) and no lab row. The creation of a traffic group and its HA order are not built.
 - [ ] **Declarative Onboarding**
   - [x] Separate DO from workload declarations. Expose the hostname/class footprint, possible restores, task queries and protected deployment through the core and both hosts.
   - [x] Require a durable, exclusive authority journal. Preserve the appliance identity and task ID in the receipt. Verify restart recovery and refusal to replay missing or foreign receipts.
@@ -47,12 +51,14 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Reopen the exact-build DO fixture by request ID and verify journal redaction and ownership preview from the stored NTP entry. Omission exposes possible restores, and recovery sends only the original POST.
   - [x] Verify in a public Rust fixture that positive configuration, licence and provisioning readiness cannot supply DO service evidence. The extension query requires its own version and complete schema range.
   - [x] On standalone lab3, submit one checked DO NTP timezone change. Reopen the original journal after a lost acknowledged-task read, settle the same task and attempt without a second POST, and verify native timezone and stored declaration ownership.
-  - [ ] Qualify the complete saved configuration effects and exclusion across independent DO writers. The standalone package evidence covers the reviewed lab3 DO install and removal.
+  - [x] In the lab, the preview names the modules that DO turns off and the SNMP communities that it changes, and an unknown database variable is refused before the send (LAB-07).
+  - [ ] Qualify a deployment while another DO writer changes the device between the preview and the send. Only a [fixture](../crates/control/tests/onboarding.rs) covers it. For a class that the lab did not test, the preview gives a warning and no effects. There is no public record for a deployment.
   - [x] Resolve the original lab1 DO receipt with a supported disposition that prevents a second submission. James recorded it as closed on 2026-12-23 (WB-008).
-- [ ] **Extension packages**
+- [x] **Extension packages**
   - [x] Put RPM install, upgrade and removal in onboarding. Verify staged digests, same-appliance task attribution and the iApps LX dependency gate in fixtures.
   - [x] In fixtures, give the package manager a private copy of the reviewed bytes, and check its identity again after the task.
-  - [ ] Qualify the package lifecycle and the private copy in the lab (LAB-12). Find device evidence for the package that owns a processor or template. Until then the owner stays unknown, and a change that needs it is refused.
+  - [x] In the lab, install, upgrade and remove a package. A staged file that is replaced after the digest check does not change what the device installs (LAB-12).
+  - [x] Look for device evidence of the package that owns a processor or a template. The template loader names its package, but a processor and a block have no field for it (LAB-12). This is a limit of BIG-IP: the owner stays unknown, and a change that needs it is refused.
 
 ### Workload management
 
@@ -72,7 +78,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Add the public records for the rules of an LTM policy.
   - [x] Refuse an entry whose name BIG-IP writes in another form: a record of an address data group, or a pool member with a service name as its port. Add the public records for data groups and the managed DNS bridge (LAB-125).
   - [x] In the lab, a preview refuses these names over REST and tmsh and gives the form to use (WB-097, WB-098). A record without data gets data and goes back.
-  - [ ] Add the public record for the write that removes the data of a record.
+  - [ ] Add the public records of `clear-member-field` for `ltm/data-group/internal`, over REST and tmsh. The lab row "A record without data gets data" passes on both with private records, and its revert is this write.
 - [x] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
   - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
@@ -83,7 +89,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Verify in fixtures that an input update settles only at the acknowledged generation in its original steady state. A newer generation keeps the receipt in doubt without replay.
   - [x] In fixtures, accept a 202 reply and wait for a steady block. A processor that fails ends the run as refused, and a 4xx reply is a refusal unless the block changed. This follows the replies of LAB-15 and LAB-71.
   - [x] In the lab, run the lifecycle with one processor, with protected inputs and block ownership (LAB-77, LAB-78).
-  - [ ] Qualify a second processor or package live.
+  - [ ] Qualify a second processor or package live. LAB-77 and LAB-78 use one processor. The lab needs a second package with its own processor.
 - [ ] **Declarative API workloads**
   - [x] Put deployment, readback and retirement behind checked workload transactions. Verify retirement and one-DELETE recovery with both hosts on isolated lab1.
   - [x] In the public Python fixture, reopen the original Declarative API run for an identical request. Refuse changed declarations and retirement under the same request ID before sending another write.
@@ -92,28 +98,28 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Bind a Declarative replacement receipt to its original appliance member, release and build. The [public workload fixture](../crates/control/tests/declared_workload.rs) holds mismatched or unbound unresolved receipts in doubt, confirms an original-member readback on both sides of the read and sends one PUT. Completed historical runs remain readable.
   - [x] In fixtures, resolve versioned protected inputs just before the send. Two protected versions with the same public readback stay in doubt after a resolver-free reopen, without replay.
   - [x] In the lab, run the lifecycle as an administrator (LAB-16, LAB-51), protected inputs (LAB-35) and the refusal of outside edits (LAB-80). No reply of BIG-IP names the version of a protected input that it applied, so a run that depends on it stays in doubt. That is a limit of BIG-IP.
-  - [ ] Qualify further builds, other roles, workload effects and restore coverage live.
+  - [ ] Qualify a role other than administrator, traffic through a declared application, and a restore live (LAB-16). A further build needs a guest with another build than 0.0.3.
 
 ### Drivers and checked execution
 
-- [ ] **8. Writes.** Semantic planning, capability checks, stored previews, secret versions and durable execution work through the layered codecs. Finish qualification across the remaining operation families.
+- [ ] **8. Writes.** Semantic planning, capability checks, stored previews, secret versions and durable execution work through the layered codecs. Open: public records for the writes that pass in the lab with private records only, such as `ltm/cipher/group`, `cli/script`, the create of a `security/firewall/policy` and the import of `sys/file/ssl-cert` (rows of LAB-27).
   - [x] Mark the values that a program gave in an offline draft, and keep them in its create. This matters for a profile whose parent is not the root profile, because BIG-IP takes other defaults from the parent.
-- [ ] **11. Statistics**
+- [x] **11. Statistics**
   - [x] Join REST, tmsh and saved tmstat samples to canonical views. Verify that saved tmstat merges reordered columns by name and refuses conflicting segment rules.
   - [x] Compare exact pool-member rows from tmctl and the offline driver against the same frozen TMM segments on both lab guests.
   - [x] Verify populated serving-listener statistics on active lab2 after estate failover and ConfigSync. Match the exact virtual and pool-member rows from tmctl and the offline driver against the same frozen segments.
   - [x] Verify five settled listener counters through live REST, tmsh and tmctl and the subsequent frozen TMM sample. Exercise tmsh and tmctl over pinned REST-shell.
   - [x] Verify tmsh and tmctl through the SDK SSH carrier against the same serving listener, pinned REST-shell results and four frozen TMM segments on lab2.
   - [x] On lab2, distinguish tmctl's aggregate label, which advanced with the device read clock, from the stable native TMM segment label. The SDK kept sample time and counter epoch absent on these routes.
-  - [ ] Extend the carrier and role matrix beyond the serving-listener check and qualify device-clock and counter-epoch evidence.
-- [ ] **12a. Access.** Keep the verified session, role, grant and SSH carrier paths. Fixtures refuse empty or ungranted save scopes and reserve full saves for an all-partition grant. In fixtures, a named secret field of an existing object goes once over SSH as tmsh input, inside the fenced transaction, and no record holds it. Finish live role-by-role qualification, scoped saves and these secret writes.
-- [ ] **12b. Content and files.** Keep the layered transfer, digest, snapshot and artefact paths. Fixtures verify bounded shell ranges even when a file grows after sizing, and refuse a REST download whose reported size changes between parts. BIG-IP refuses SFTP reads in its archive folders, so the SSH transport reads them through the shell of the session. Finish field-by-field live evidence and administrator/partition-role coverage (LAB-72).
-- [ ] **12c. Transactions.** Keep unit, receipt, fence and recovery fixtures. The WAF bulk fixture holds an ambiguous attempt mark and settles only after a unique matching task appears, without posting again. Finish the live drop/restart/concurrency matrix, including WAF bulk and access apply.
-- [ ] **12d. Apply cycles.** Verify Access and LTM activation and recovery for the remaining lab routes and field effects.
-- [ ] **12e. Advanced WAF.** Fixtures cover each writable policy field and part on HTTPS and asm over shell, against the exported document. The scan of LAB-45 found 62 controls with a field and 354 without one. Turn on the GUI check with these records and a reviewed list of gaps, then add the missing fields. Finish GUI coverage and lab apply, inverse, and policy comparison across carriers and documents.
-- [ ] **12f. Virtual transactions.** Demonstrate one mixed-policy prepare, switch and finish in the lab with failures in each phase and fence refusal.
+  - [x] In the lab, tmctl, tmsh and REST agree on both members of the pair, and all roles read the traffic and virtual server statistics (LAB-17). A reset of counters shows only as a lower value. So the SDK gives no sample time and no epoch over REST, and a delta stays unknown. This is a stated limit.
+- [ ] **12a. Access.** Keep the verified session, role, grant and SSH carrier paths. Fixtures refuse empty or ungranted save scopes and reserve full saves for an all-partition grant. In fixtures, a named secret field of an existing object goes once over SSH as tmsh input, inside the fenced transaction, and no record holds it. In the lab, a Manager, an Application editor and an Operator write within their rights (LAB-18), and a secret goes over SSH in the fenced transaction with a bash and a tmsh login (LAB-34). Open: a save of one partition that the SDK sends. LAB-18 shows what BIG-IP permits for each role over REST, and does not name an SDK call.
+- [ ] **12b. Content and files.** Keep the layered transfer, digest, snapshot and artefact paths. Fixtures verify bounded shell ranges even when a file grows after sizing, and refuse a REST download whose reported size changes between parts. BIG-IP refuses SFTP reads in its archive folders, so the SSH transport reads them through the shell of the session. In the lab, an administrator sends, reads back and removes a file over SSH with both logins (LAB-19), and gets an encrypted UCS with the digest of the guest (LAB-72). Open: a lab row for a transfer and an encrypted UCS over iControl REST, and for a partition role.
+- [x] **12c. Transactions.** Keep unit, receipt, fence and recovery fixtures. The WAF bulk fixture holds an ambiguous attempt mark and settles only after a unique matching task appears, without posting again. In the lab, lost replies, a restart of the REST service and two writers at the same time give the expected states, also for the WAF bulk task and the Access apply (LAB-20, LAB-46). Cut SSH connections do too (LAB-52, LAB-62).
+- [ ] **12d. Apply cycles.** In the lab, an LTM policy and an Access policy item pass over REST and tmsh with a lost reply (LAB-21), and so does a firewall rule in each compile mode (LAB-89). Open: the other members of each [cycle](../catalogue/cycles.toml): the agents and customization groups of an Access policy, and the rule lists, address lists, port lists and schedules of the firewall.
+- [ ] **12e. Advanced WAF.** Fixtures cover each writable policy field and part on HTTPS and asm over shell, against the exported document. The [GUI check](../crates/adaptor/tests/waf_gui.rs) runs with the records of LAB-45 and a [reviewed list of gaps](lab-results/waf-gui-gaps-21.1.0.4.toml). Of 416 controls, 103 have a field and 267 are settings without one. In the lab, apply, inverse and the comparison of REST, the WAF shell and the JSON document pass (LAB-22, LAB-44). Open: the fields of the 267 settings, most of them of URLs, WebSocket URLs, brute force protection and the policy itself. Also open are 7 controls that the scan does not explain, the pages of the Security menu outside the WAF policy, and the comparison with the other document forms.
+- [x] **12f. Virtual transactions.** In the lab, one switch of a WAF policy, an Access profile and an LTM virtual server recovers a lost reply in each phase. A refused switch and a lost renew leave the old policies live, and a foreign fence gives `lost-race` (LAB-23). LAB-28 repeats the switch on two guests under traffic, and removes the fences at the end. The loss of a lock has a [fixture](../crates/execution/tests/prepare.rs) only.
 - [ ] **12g. Estate transactions**
-  - [ ] Qualify native following-participant refusal. The standalone pilot stopped at native `UPDATING` before target validation. Acknowledged discard and restoration verified the appliance baseline. James recorded the original SDK receipt as closed on 2026-12-23 (WB-008), so the pilot can be repeated.
+  - [x] In the lab, BIG-IP refuses the transaction of the participant after a synchronized pair. The pair gets one inverse and one second push, and both guests have the old value (LAB-04). James recorded the receipt of the earlier pilot as closed on 2026-12-23 (WB-008).
   - [x] Recover a decided hold-policy release after a dropped ConfigSync reply, with the exact peer revision and serving-member evidence from a reopened coordinator.
   - [x] Kill a prepared coordinator before the durable decision and verify abort and reservation release on the HA pair.
   - [x] Persist and requalify general estate retry intent after coordinator restart. Refuse local reverts of any journaled ConfigSync participant run.
@@ -134,17 +140,18 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In fixtures, recover Revert past an independent participant whose admitted plan was empty. Verify a fresh no-effect check after restart and hold on drift.
   - [x] On the isolated HA pair, use separately launched SDK processes on one management host and one scoped journal. Verify split-journal refusal, exclusion on both peers before decision and during an unresolved push, one-push recovery, and restored admission after release.
   - [x] Reopen a refused estate fixture after a lost independent inverse reply. Verify reverse switch order, recheck both restored participants before the group inverse, and verify exact peer revision and serving readiness with one forward and one reverse push while DNS stays on its original cohort.
-  - [ ] Qualify grouped retry and revert across independently configured hosts and unmanaged writers. Qualify multiple independent inverses live and cover the other open shapes in the [estate recovery matrix](design/estate-recovery-matrix.md), then qualify live refusal of the following participant.
-  - [ ] Verify delegated live DNS cutover against an eligible writer and the actual serving cohort.
-- [ ] **12h. Retries and errors**
+  - [x] In the lab, two independent inverses run in reverse order after a third device refuses (LAB-05). A group revert stops when an unmanaged writer changed the object before the last read (LAB-03, LAB-92), and a person can close the stage (LAB-107). A change after that read is lost, which is a stated limit.
+  - [ ] Qualify a grouped retry and a grouped revert from two hosts with separate journals. The lab used one host and one journal. A group revert after an independent inverse of more than one unit is outside the qualified shape of the [estate recovery matrix](design/estate-recovery-matrix.md).
+  - [x] In the lab, a delegated zone and a wide IP move clients to the new version after the pair is synchronized. 230 requests give no error, and the revert moves the clients back (LAB-06, with private records).
+- [x] **12h. Retries and errors**
   - [x] Verify that the Go native binding preserves a BIG-IP role denial on HTTP 401, including native status, message ID, answered delivery and no retry.
   - [x] Keep the [Rust error and fault matrix](../fixtures/errors/matrix.json) current in a test: 79 cases on five write and two read routes. Each commit goes once, an error in doubt is never retryable, and recovery sends nothing again.
   - [x] In fixtures, settle a lost create without a fence by its content, for a merge, a GUI form and ZoneRunner. Another writer's object with the same name stays in doubt.
   - [x] Treat a tmsh or shell reply without an exit status as lost. A cut SSH connection could give a false `committed` before (LAB-52). The [errors page](design/errors.md#runs-of-an-older-journal) says how to check an older journal.
-  - [ ] Finish the installed-binding error and fault matrix for the shared taxonomy, retries and durable outcomes.
-- [ ] **12i. Across drivers.** Verify mixed-driver readback in the ordered fixture, including tmsh pool readback before the REST monitor write, REST readback after it and the final digest. The ordered refusal fixture verifies that the preceding tmsh change persists, locks release, and reopening the executor over the same store resends neither write. Live qualification remains open.
-- [ ] **12j. ZoneRunner.** Finish live record, zone, view and option qualification, including a dropped reply on each kind of change.
-- [ ] **12k. tmui.** Finish lab saves for covered items and show recovery after a dropped reply without another save.
+  - [x] The packages of each language run the [error cases](../bindings/tests/test_errors.py) and 22 faults of the [fault matrix](../bindings/tests/test_error_matrix.py), with the class, the delivery, the retry and the state after a recovery. A failure before the send, and the tmsh, WAF and Access routes, are in the Rust test only.
+- [x] **12i. Across drivers.** Verify mixed-driver readback in the ordered fixture, including tmsh pool readback before the REST monitor write, REST readback after it and the final digest. The ordered refusal fixture verifies that the preceding tmsh change persists, locks release, and reopening the executor over the same store resends neither write. In the lab, both orders of the result pass: two groups commit, and a refusal of the second group keeps the first and sends each commit once (LAB-24).
+- [x] **12j. ZoneRunner.** In the lab, a lost reply of a view, zone, option or record change recovers to `committed` with one send (LAB-25), and the object of another client stays in doubt (LAB-54). Both hosts change a view, a zone, a record and the options with the public records (LAB-27).
+- [x] **12k. tmui.** In the lab, the two covered items save through the form. A lost reply recovers to `committed` with no second save (LAB-26), and the item of another client stays in doubt (LAB-53).
 
 ### SDKs, hosts and the remaining compatibility paths
 
@@ -170,32 +177,33 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Run the macOS ARM64 Go native adaptor suite from a downloaded module with its shipped C headers and archive. Verify typed views, lifecycle, structured denial, protected resolution and redaction, cancellation, and checked commit/revert.
   - [x] Verify the native C and Go pool-member endpoint resolver and the managed SCF example against installed artifacts. The example uses the same endpoint semantics as the managed projection and runs without the bridge.
   - [x] Verify explicit archive formats and lazy protected UCS passphrase resolution in installed C and Go bindings. The fixtures cover plain reads without resolution, a format mismatch, repeated encrypted reads and redacted resolver denial.
-  - [ ] Finish installed-package ABI, lifecycle, error, secret and cancellation verification. Hosted Node uses the layered fixtures and a 360-second deadline for the Node management step. The full hosted Management and installed-platform matrices remain open.
+  - [x] The installed packages of each language pass their ABI, lifecycle, error, secret and cancellation tests on Linux x86-64, Linux arm64 and macOS arm64 in the [hosted run](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51557055224) of `83e13517`. The hosted [Management bindings](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51556945532) run of that commit passes too.
 - [ ] **13. Hosts**
   - [x] Give Ansible and Terraform separate onboarding and workload entry points. Run fixture previews, imports and durable apply/recovery paths.
   - [x] Verify both host repositories against the reconciled public SDK and regenerate their matching catalogue digests. Independent installed fixture replay used control `1fac6122`, Terraform `3e431b22`, and Ansible `fd4bf42c`.
   - [x] Verify both hosts on live native workload stages, manual ConfigSync and Declarative API retirement, including lost replies.
-  - [ ] Finish live parity for the original object kinds and remaining onboarding/engine paths. Qualify replacement plans, nested entries and the remaining generated writes.
+  - [x] In the lab, both hosts create, change, import and delete the first object kinds, and Terraform replaces them. Entries of DNS objects, native workloads, the software install, packages, iApps, iApps LX and the push to a pair pass too (LAB-27).
+  - [ ] Run the declared engine from both hosts, which needs the Declarative API on the guest. Qualify the options and kinds that LAB-27 did not run, such as `clear-field` and a change of a `sys/file/ssl-cert`.
   - [ ] Publish the provider and collection from their own repositories once the release prerequisites pass.
-- [ ] Finish the [standard-library and parser migrations](#no-custom-formatters-or-parsers).
+- [ ] Finish the [standard-library and parser migrations](#no-custom-formatters-or-parsers). Only the Markdown patterns of `tools/check-links.py` are left, and they wait for the owner decision on a parser.
 - [ ] Resolve the [owner decisions](#questions-for-the-owner) on Java formatting, credential callbacks and the Markdown parser dependency.
 
 ### Acceptance and release
 
-Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the naming policy, the release strategy and the traffic control (G4 and G9) have code and fixtures in Rust and Python, and run from the installed wheel. The reset of counters and the firewall policy edit (G6 and G8) have code and fixtures in Rust, and wait for a lab record. The install of a certificate or data group file with a switch (G5) has code and fixtures in Rust, and waits for LAB-94. Each has an owner on the whiteboard.
+Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the naming policy, the release strategy and the traffic control (G4 and G9) have code and fixtures in Rust and Python, and run from the installed wheel. The program decides which DNS scopes to exclude (G9), as the [release guide](guides/application.md#dns-that-the-release-must-not-move) says. The reset of counters (G6) and the install of a certificate with a switch (G5) pass in the lab. The firewall rule edit passes in the lab too, and waits for a test from an estate stage and from a binding (G8).
 
-- [ ] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution.
-- [ ] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
-- [ ] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal.
-- [ ] **Milestone 4.** Qualify a mixed-driver policy release and verify the serving population.
-  - [ ] Verify that a failover serves the changed WAF and Access policies. It passes on lab1 and lab2 with `asm-sync` disabled. With `asm-sync` enabled it fails (WB-111).
-- [ ] **Milestone 5.** Prove the customer estate extension with placement, allocation and naming in Rust and one binding.
-- [ ] **Milestone 6.** Complete installed-language qualification and its shared runtime checks.
-- [ ] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
+- [ ] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution. Open: a test that a failed registration releases the context of its callback one time, as `control.h` says.
+- [x] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
+- [ ] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal. Open: a rename through a driver, and a restore as a boundary for old baselines.
+- [ ] **Milestone 4.** Qualify a mixed-driver policy release and verify the serving population. Open: the firewall rule edit from an estate stage and from a binding (G8).
+  - [x] Verify that a failover serves the changed WAF and Access policies. It passes on lab1 and lab2 with `asm-sync` disabled. With `asm-sync` enabled, the preview refuses a WAF change by copy, which is a stated limit (WB-111, G16).
+- [x] **Milestone 5.** Prove the customer estate extension with placement, allocation and naming in Rust and one binding.
+- [x] **Milestone 6.** Complete installed-language qualification and its shared runtime checks.
+- [x] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
 - [x] Publish the matching shared-object revision on shared-model main and pin the integration tag.
 - [x] Bootstrap the published sibling pins and pass a locked, offline workspace check across all features and targets from a clean checkout.
-- [ ] Run the complete acceptance suite from published revisions.
-- [ ] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. The [query source inventory and fixtures](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-sources.md) are on f5q-rs main at `de6b4199`. REST has no source for a whole configuration. Confirm published sibling pins, including a control tag at the acceptance gate, before implementation. Verify archive, REST and tmsh projection parity, absent and unknown fields, source metadata, and existing local text mutation behavior.
+- [ ] Run the complete acceptance suite from published revisions. The [evidence matrix](design/acceptance-evidence.md) has the results for `bigip-control-v3`. That tag does not have the correction of WB-111, so the suite must run again on the next tag.
+- [x] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. The [query source inventory and fixtures](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-sources.md) are on f5q-rs main. REST has no source for a whole configuration. The migration is on f5q-rs main, with the pin at `bigip-control-v3` (`af450302`), and its hosted Rust run passes. The test `an_archive_and_a_device_give_the_same_projection` compares the value and the state of each field for an archive, REST and tmsh, and `an_edit_keeps_the_rest_of_the_text` covers the local edits. In the lab, one application gives the same answers from an SCF, a UCS and a QKView (LAB-41), and queries over REST and tmsh pass (LAB-100, LAB-101).
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
   - [x] Write and review a TypeScript API design before implementation: [typescript.md](design/typescript.md). Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
   - [x] Step 1 of the order of work: find the run of an earlier process, closed types for states and errors, and refusal of unknown options.
