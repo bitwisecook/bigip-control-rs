@@ -10,26 +10,6 @@ import (
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 )
 
-// ObjectKind is the kind of an object.
-//
-// Deprecated: a kind is text in catalogue form, such as "ltm/pool". This name
-// goes in the next minor version.
-type ObjectKind = string
-
-// The kinds that a read accepted by name.
-//
-// Deprecated: write the kind as text, such as "ltm/pool". These names go in
-// the next minor version. A family kind ends in a star and selects the record
-// type from the fields.
-const (
-	MonitorKind ObjectKind = "ltm/monitor/tcp"
-	PoolKind    ObjectKind = "ltm/pool"
-	RuleKind    ObjectKind = "ltm/rule"
-	VirtualKind ObjectKind = "ltm/virtual"
-	DNSPoolKind ObjectKind = "gtm/pool/*"
-	WideIPKind  ObjectKind = "gtm/wideip/*"
-)
-
 // ObjectID is the key of an object: its authority, its kind in catalogue form,
 // such as "ltm/pool", and its name, which is usually a full path.
 type ObjectID struct {

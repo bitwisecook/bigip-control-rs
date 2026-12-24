@@ -14,6 +14,8 @@ from bigip_control.transport.fixture import FixtureDevice
 POOL = "/P/release"
 BLUE, GREEN = "/P/blue:8443", "/P/green:8443"
 PEERS = ["lb-a", "lb-b"]
+# A device reports the session of an enabled member as `monitor-enabled` when its pool has a monitor.
+IN_USE = ("user-enabled", "monitor-enabled")
 
 
 class Ratios:
@@ -43,7 +45,7 @@ class Ratios:
             ratio, session = member.field("ratio").value, member.field("session").value
             if not isinstance(ratio, int):
                 return None
-            weights.append(ratio if session == "user-enabled" else 0)
+            weights.append(ratio if session in IN_USE else 0)
         return weights[1] * FULL // max(sum(weights), 1)
 
 
