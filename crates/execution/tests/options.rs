@@ -146,6 +146,12 @@ fn round(kind: &str, name: &str, [first, second]: &[Value; 2]) {
 
         let before = stored(&device, &key);
         let (units, blockers) = plan(codec, set(name, second));
+        // A merge has no fence, so the preview refuses it as the commit does.
+        if (codec.name, kind, name) == ("tmsh", "ltm/rule", CODE) {
+            assert_eq!(codes(&blockers), ["bigip.content.unfenced-merge"]);
+            device.state().gtm.get_mut(kind).unwrap().clear();
+            continue;
+        }
         assert_eq!(blockers, [], "{what}: change");
         send(codec, &units, "change");
         let after = stored(&device, &key);
@@ -193,6 +199,41 @@ fn each_option_is_made_changed_and_given_back() {
         for field in fields.filter(|f| !other.contains(&&*f.name) && !is_secret_field(&f.name)) {
             round(kind, &field.name, &values(field));
         }
+    }
+}
+
+#[test]
+fn a_cipher_group_is_made_changed_and_given_back_with_its_rules() {
+    let key = ObjectRef::new("ltm/cipher/group", "/P/group");
+    let rules = |names: &[&str]| Value::List(names.iter().map(|n| Value::from(*n)).collect());
+    let device = Device::with_pool("/P/checkout", &[]);
+    for codec in &codecs(&device) {
+        let what = codec.name;
+        let fields = [
+            ("allow", rules(&["/P/one", "/P/two"])),
+            ("exclude", rules(&["/P/three"])),
+        ];
+        let (units, blockers) = plan(codec, add(&key, &fields));
+        assert_eq!(blockers, [], "{what}");
+        send(codec, &units, "create");
+        let rules_of = || {
+            let group = stored(&device, &key);
+            [group["allow"].clone(), group["exclude"].clone()]
+        };
+        let made = rules_of();
+        for edit in [
+            set_in(&key, "allow", &rules(&["/P/three"])),
+            Edit::Delete { key: key.clone() },
+        ] {
+            let (units, blockers) = plan(codec, edit);
+            assert_eq!(blockers, [], "{what}");
+            assert!(!units.is_empty(), "{what}");
+            send(codec, &units, "change");
+            send(codec, &inverse(codec, &units, &key), "revert");
+            assert_eq!(rules_of(), made, "{what}");
+        }
+        let groups = &mut device.state().gtm;
+        groups.get_mut("ltm/cipher/group").unwrap().clear();
     }
 }
 
