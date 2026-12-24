@@ -230,6 +230,14 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
   - [ ] A preview refuses a value that the definition of that version does not permit, and names the variable. A secret value stays out of errors, previews and the journal.
   - [ ] A reset to the default, the readback, the recovery and a pair with ConfigSync have a lab record.
   - [ ] An archive gives the same view as a device, where it has the data. Every binding has the native form.
+- [ ] **18. AS3 and FAST deployment, AS3 first.** James chose this on 2026-12-24. 4b has it, after the types of the documents in chunk 15. The design is in [Engines](design/layers.md#engines).
+  - [ ] The preview of an AS3 declaration is the native difference from the dry run of AS3. It shows the footprint, which is the whole partition of each tenant, and each object there that AS3 would delete.
+  - [ ] A commit goes once, as a task. After a lost reply or a restart of the program, the recovery reads the task and the stored declaration, and sends nothing again.
+  - [ ] The previous declaration is the inverse. `adopt` finds a tenant that is already on the device. A native step into the partition of a tenant is refused.
+  - [ ] The SDK checks the installed version and the declaration before the send. A secret goes as a reference and stays out of errors, previews and the journal.
+  - [ ] FAST gives an AS3 declaration from a template and its parameters, and uses the same path.
+  - [ ] Every binding has the native form, with a commented example.
+  - [ ] The lab repeats the preview, a commit, a refused declaration, a lost reply, the inverse and `adopt` on lab1 or lab2, with the public packages of F5. Someone copies them in by hand, because the devices stay off the internet.
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
   - [x] Write and review a TypeScript API design before implementation: [typescript.md](design/typescript.md). Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
   - [x] Step 1 of the order of work: find the run of an earlier process, closed types for states and errors, and refusal of unknown options.
