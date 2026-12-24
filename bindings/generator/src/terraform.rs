@@ -438,11 +438,13 @@ fn render_attribute(out: &mut String, imports: &mut Imports, attribute: &Attribu
         let _ = writeln!(out, "Default: {text},");
     }
     if attribute.requires_replace {
+        // An omitted field is left to the device. An import has its value in
+        // the state, and without this condition the plan would replace it.
         let planmodifier = imports.use_(PLAN);
         let package = imports.use_(plan);
         let _ = writeln!(
             out,
-            "PlanModifiers: []{planmodifier}.{modifier}{{{package}.RequiresReplace()}},"
+            "PlanModifiers: []{planmodifier}.{modifier}{{{package}.RequiresReplaceIfConfigured()}},"
         );
     }
     let _ = writeln!(out, "}},");
