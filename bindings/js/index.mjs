@@ -9,6 +9,7 @@ export * from "./transport/index.mjs";
 export * from "./driver/index.mjs";
 export * from "./model/index.mjs";
 export * from "./adaptor/index.mjs";
+export * from "./baseline/index.mjs";
 export * from "./workload/index.mjs";
 export * from "./application/index.mjs";
 export * from "./estate/index.mjs";

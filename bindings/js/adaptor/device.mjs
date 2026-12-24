@@ -10,6 +10,7 @@ import { Draft, Transaction } from "./transaction.mjs";
 import { View, nativeView } from "./view.mjs";
 import { statisticsFacet } from "./statistics.mjs";
 import { optionsOf, then } from "../internal.mjs";
+import { Baseline } from "../baseline/baseline.mjs";
 import { Workloads } from "../workload/workload.mjs";
 
 /** A device of an adaptor. */
@@ -30,6 +31,9 @@ export class Device {
   key(kind, objectPath) {
     return keyFrom(unwrap(native().deviceKey(this.#handle, [String(kind), String(objectPath)])));
   }
+
+  /** The setup of the device: readiness, licence, provisioning, network, packages and software. No I/O. */
+  get baseline() { return new Baseline(keyBrand, this.#handle, this.#sync); }
 
   /** The applications on the device: documents, declarations, iApps and iApps LX. No I/O. */
   get workloads() { return new Workloads(keyBrand, this.#handle, this.#sync); }

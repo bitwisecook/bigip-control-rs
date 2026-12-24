@@ -7,6 +7,7 @@ import {
   Connection, type Adaptor, type AnyBigipError, type Change, type Delivery, type Device, type LoadOptions,
   type Outcome, type Preview, type ReadyPreview, type RetryAdvice, type Run, type RunState, type Transaction,
   type Draft, type ObjectStatus, type UnavailableError, defineWorkload, isBigipError,
+  type NetworkChange, type Readiness,
 } from "../../index.mjs";
 import type * as sync from "../../sync/index.mjs";
 
@@ -151,3 +152,25 @@ defineWorkload({
     service: { kind: "ltm/pool" },
   },
 });
+
+// Baseline
+declare const readiness: Readiness;
+if (readiness.configurationReady) readiness.mcpPhase satisfies "running";
+// @ts-expect-error A flag that the device did not give is null, and null is not false.
+readiness.provision satisfies boolean;
+device.baseline.provision({ requestId: "a", module: "asm", level: "nominal" }) satisfies Draft;
+// @ts-expect-error No device has this level.
+device.baseline.provision({ requestId: "a", module: "asm", level: "maximum" });
+// @ts-expect-error The request ID is necessary.
+device.baseline.uninstallPackage({ package: "example-worker-1.2.0-0001.noarch" });
+// @ts-expect-error A package needs the digest of its staged file.
+device.baseline.installPackage({ requestId: "a", package: "example-worker-1.2.0-0001.noarch" });
+// @ts-expect-error NTP has `servers`.
+({ service: "ntp", nameServers: ["192.0.2.1"] }) satisfies NetworkChange;
+device.baseline.setNetwork({ requestId: "a", service: "dns", search: undefined });
+const ntp = await device.baseline.network("ntp");
+ntp.servers satisfies readonly string[] | null;
+// @ts-expect-error The lists of DNS are not in NTP.
+ntp.search;
+syncDevice.baseline.network("dns").nameServers satisfies readonly string[] | null;
+syncDevice.baseline.setNetwork({ requestId: "a", service: "ntp", servers: [] }) satisfies sync.Draft;

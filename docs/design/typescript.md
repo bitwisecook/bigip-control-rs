@@ -1,6 +1,6 @@
 # TypeScript binding
 
-This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. The `requirements` of a preview and steps 1 and 2 of the [order of work](#order-of-work) exist in code.
+This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. The `requirements` of a preview and steps 1 to 3 of the [order of work](#order-of-work) exist in code.
 
 [Layers](layers.md) · [Async calls](async-calls.md) · [Retries and errors](errors.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [The API of today](../../bindings/js/typescript.md)
 
@@ -303,7 +303,7 @@ The other subpaths of today stay. `private: true` stays until James asks for a p
 | Lifetime | An error in an `await using` block, and a Worker that ends during a wait |
 | Node.js | 24 and 26 |
 
-The onboarding writes need the private capability overlay in [fixtures](../../fixtures/overlays/onboarding.toml), so that test uses a native module that is built with it.
+The onboarding writes need the private capability overlay in [fixtures](../../fixtures/overlays/onboarding.toml), so a test of that write in Node.js needs a native module that is built with it. The tests of step 3 cover the draft of `onboard` and not its write. `crates/control/tests/onboarding.rs` covers the write.
 
 The types of this design exist as a sketch with no code behind them. Both examples and 16 lines that must fail give the expected result with the three compilers, with the options in the table. The sketch is not in the repository.
 
@@ -313,7 +313,9 @@ The requirements in the C JSON come first, before the final release candidate of
 
 1. `findRun` in the core and in C, `runForRequest`, the reason why a run ended, closed unions, the unions of preview and outcome, `kind` and `class`, and refusal of unknown options. This closes the cases that can send a change again. **Done.**
 2. `Draft` and `device.workloads`. **Done.**
-3. `device.baseline`.
+3. `device.baseline`. **Done.** Two things differ from the first sketch:
+   - `sha256` is required for the install and the upgrade of a package. The core accepts a draft without it and refuses the run, so the type finds the error earlier.
+   - `baseline.software()` reads the images and the boot volumes, because `installSoftware` needs a volume that is not active.
 4. One family of errors for the raw calls, `bigip-control/protocol`, and the limits in milliseconds.
 5. `Key<K>`, `find`, and the fields and keywords from the generator.
 6. The source in TypeScript, one layer at a time, and the package.

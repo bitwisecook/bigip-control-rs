@@ -97,6 +97,11 @@ function advice(error: AnyBigipError): string {
 `tx.findRun()` and `adaptor.runForRequest(id)` give `Promise<Run | null>`. The
 Node.js guide shows how to [continue after a crash](README.md#continue-after-a-crash).
 
+`Readiness` of `device.baseline` is a union: after `if (r.configurationReady)`,
+`r.mcpPhase` is `"running"`. `baseline.network("ntp")` gives only the lists of
+NTP, and `NetworkChange` does not mix the lists of the two services. The Node.js
+guide shows how to [set up a device](README.md#set-up-a-device).
+
 `device.workloads` gives a `Draft`, and `Transaction` extends it with the edits.
 `defineWorkload` infers the roles of a document. The compiler then refuses a
 placement without one of them, and a link to a component that is not there:
