@@ -120,7 +120,7 @@ class BwcPriorityGroup(Object):
     def priority_classes(self) -> str | None:
         """priority-classes."""
 
-class BwcPriorityGroupPriorityClasses(Object):
+class BwcPriorityGroupPriorityClass(Object):
     """net/bwc/priority-group/priority-classes.
 
     Kind ``net/bwc/priority-group/priority-classes``. Access: refer.
@@ -352,7 +352,7 @@ class FdbTunnel(Object):
     def records(self) -> str | None:
         """records."""
 
-class FdbTunnelRecords(Object):
+class FdbTunnelRecord(Object):
     """net/fdb/tunnel/records.
 
     Kind ``net/fdb/tunnel/records``. Access: refer.
@@ -1393,7 +1393,7 @@ class RouteDomainFwActive(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-class RouteDomainFwEnforcedPolicyRules(Object):
+class RouteDomainFwEnforcedPolicyRule(Object):
     """net/route-domain/fw-enforced-policy-rules.
 
     Kind ``net/route-domain/fw-enforced-policy-rules``. Access: read.
@@ -1442,7 +1442,7 @@ class RouteDomainFwEnforcedPolicyRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-class RouteDomainFwStagedPolicyRules(Object):
+class RouteDomainFwStagedPolicyRule(Object):
     """net/route-domain/fw-staged-policy-rules.
 
     Kind ``net/route-domain/fw-staged-policy-rules``. Access: read.
@@ -1491,7 +1491,7 @@ class RouteDomainFwStagedPolicyRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-class RouteDomainSecurityNatRules(Object):
+class RouteDomainSecurityNatRule(Object):
     """net/route-domain/security-nat-rules.
 
     Kind ``net/route-domain/security-nat-rules``. Access: read.
@@ -1580,7 +1580,7 @@ class RouterAdvertisement(Object):
     def prefixes(self) -> str | None:
         """prefixes."""
 
-class RouterAdvertisementPrefixes(Object):
+class RouterAdvertisementPrefix(Object):
     """net/router-advertisement/prefixes.
 
     Kind ``net/router-advertisement/prefixes``. Access: read.
@@ -1623,7 +1623,7 @@ class RoutingAccessList(Object):
     Kind ``net/routing/access-list``. Access: refer.
     """
 
-class RoutingAccessListEntries(Object):
+class RoutingAccessListEntry(Object):
     """net/routing/access-list/entries.
 
     Kind ``net/routing/access-list/entries``. Access: refer.
@@ -1635,7 +1635,7 @@ class RoutingAsPath(Object):
     Kind ``net/routing/as-path``. Access: refer.
     """
 
-class RoutingAsPathEntries(Object):
+class RoutingAsPathEntry(Object):
     """net/routing/as-path/entries.
 
     Kind ``net/routing/as-path/entries``. Access: refer.
@@ -1695,7 +1695,7 @@ class RoutingCommunityList(Object):
     Kind ``net/routing/community-list``. Access: refer.
     """
 
-class RoutingCommunityListEntries(Object):
+class RoutingCommunityListEntry(Object):
     """net/routing/community-list/entries.
 
     Kind ``net/routing/community-list/entries``. Access: refer.
@@ -1713,7 +1713,7 @@ class RoutingExtcommunityList(Object):
     Kind ``net/routing/extcommunity-list``. Access: refer.
     """
 
-class RoutingExtcommunityListEntries(Object):
+class RoutingExtcommunityListEntry(Object):
     """net/routing/extcommunity-list/entries.
 
     Kind ``net/routing/extcommunity-list/entries``. Access: refer.
@@ -1725,7 +1725,7 @@ class RoutingPrefixList(Object):
     Kind ``net/routing/prefix-list``. Access: refer.
     """
 
-class RoutingPrefixListEntries(Object):
+class RoutingPrefixListEntry(Object):
     """net/routing/prefix-list/entries.
 
     Kind ``net/routing/prefix-list/entries``. Access: refer.
@@ -1743,7 +1743,7 @@ class RoutingRouteMap(Object):
     Kind ``net/routing/route-map``. Access: refer.
     """
 
-class RoutingRouteMapEntries(Object):
+class RoutingRouteMapEntry(Object):
     """net/routing/route-map/entries.
 
     Kind ``net/routing/route-map/entries``. Access: refer.
@@ -1872,7 +1872,7 @@ class SelfFwActive(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-class SelfFwEnforcedPolicyRules(Object):
+class SelfFwEnforcedPolicyRule(Object):
     """net/self/fw-enforced-policy-rules.
 
     Kind ``net/self/fw-enforced-policy-rules``. Access: read.
@@ -1921,7 +1921,7 @@ class SelfFwEnforcedPolicyRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-class SelfFwStagedPolicyRules(Object):
+class SelfFwStagedPolicyRule(Object):
     """net/self/fw-staged-policy-rules.
 
     Kind ``net/self/fw-staged-policy-rules``. Access: read.
@@ -2004,7 +2004,7 @@ class SfcChain(Object):
     Kind ``net/sfc/chain``. Access: refer.
     """
 
-class SfcChainHops(Object):
+class SfcChainHop(Object):
     """net/sfc/chain/hops.
 
     Kind ``net/sfc/chain/hops``. Access: refer.
@@ -2850,7 +2850,7 @@ class VlanGroup(Object):
     def members(self) -> Links[TunnelsTunnel]:
         """members."""
 
-class VlanInterfaces(Object):
+class VlanInterface(Object):
     """net/vlan/interfaces.
 
     Kind ``net/vlan/interfaces``. Access: read.
@@ -2888,7 +2888,7 @@ class Wccp(Object):
     def services(self) -> str | None:
         """services."""
 
-class WccpServices(Object):
+class WccpService(Object):
     """net/wccp/services.
 
     Kind ``net/wccp/services``. Access: read.
@@ -2942,7 +2942,7 @@ __all__ = [
     "Arp",
     "BwcPolicy",
     "BwcPriorityGroup",
-    "BwcPriorityGroupPriorityClasses",
+    "BwcPriorityGroupPriorityClass",
     "BwcProbe",
     "BwcTrafficGroup",
     "CloneStats",
@@ -2956,7 +2956,7 @@ __all__ = [
     "DnsValidatingResolver",
     "F5optics",
     "FdbTunnel",
-    "FdbTunnelRecords",
+    "FdbTunnelRecord",
     "FdbVlan",
     "IkeEvtStat",
     "IkeMsgStat",
@@ -2995,16 +2995,16 @@ __all__ = [
     "Route",
     "RouteDomain",
     "RouteDomainFwActive",
-    "RouteDomainFwEnforcedPolicyRules",
-    "RouteDomainFwStagedPolicyRules",
+    "RouteDomainFwEnforcedPolicyRule",
+    "RouteDomainFwStagedPolicyRule",
     "RouteDomainLinks",
-    "RouteDomainSecurityNatRules",
+    "RouteDomainSecurityNatRule",
     "RouterAdvertisement",
-    "RouterAdvertisementPrefixes",
+    "RouterAdvertisementPrefix",
     "RoutingAccessList",
-    "RoutingAccessListEntries",
+    "RoutingAccessListEntry",
     "RoutingAsPath",
-    "RoutingAsPathEntries",
+    "RoutingAsPathEntry",
     "RoutingBfd",
     "RoutingBfdMultihopPeer",
     "RoutingBfdVlan",
@@ -3014,24 +3014,24 @@ __all__ = [
     "RoutingBgpNetwork",
     "RoutingBgpPeerGroup",
     "RoutingCommunityList",
-    "RoutingCommunityListEntries",
+    "RoutingCommunityListEntry",
     "RoutingDebug",
     "RoutingExtcommunityList",
-    "RoutingExtcommunityListEntries",
+    "RoutingExtcommunityListEntry",
     "RoutingPrefixList",
-    "RoutingPrefixListEntries",
+    "RoutingPrefixListEntry",
     "RoutingProfileBgp",
     "RoutingRouteMap",
-    "RoutingRouteMapEntries",
+    "RoutingRouteMapEntry",
     "RstCause",
     "Self",
     "SelfAllow",
     "SelfFwActive",
-    "SelfFwEnforcedPolicyRules",
-    "SelfFwStagedPolicyRules",
+    "SelfFwEnforcedPolicyRule",
+    "SelfFwStagedPolicyRule",
     "ServicePolicy",
     "SfcChain",
-    "SfcChainHops",
+    "SfcChainHop",
     "SfcHop",
     "SfcSf",
     "SfcStats",
@@ -3062,7 +3062,7 @@ __all__ = [
     "VlanAllowed",
     "VlanGroup",
     "VlanGroupLinks",
-    "VlanInterfaces",
+    "VlanInterface",
     "Wccp",
-    "WccpServices",
+    "WccpService",
 ]

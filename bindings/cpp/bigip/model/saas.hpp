@@ -19,13 +19,13 @@ namespace bigip::model::saas {
 
 class Saas;
 class ApAiProfile;
-class ApAiProfileProtectedEndpoints;
+class ApAiProfileProtectedEndpoint;
 class AtiProfile;
 class BdProfile;
-class BdProfileBlockResponses;
-class BdProfileMobileProtectedEndpoints;
-class BdProfileProtectedEndpoints;
-class BdProfileRedirectResponses;
+class BdProfileBlockResponse;
+class BdProfileMobileProtectedEndpoint;
+class BdProfileProtectedEndpoint;
+class BdProfileRedirectResponse;
 class CsdProfile;
 
 /**
@@ -63,15 +63,15 @@ class ApAiProfile : public ::bigip::model::Object {
  *
  * Kind `saas/ap-ai/profile/protected-endpoints`. Access: refer.
  */
-class ApAiProfileProtectedEndpoints : public ::bigip::model::Object {
+class ApAiProfileProtectedEndpoint : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/ap-ai/profile/protected-endpoints";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApAiProfileProtectedEndpoints(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApAiProfileProtectedEndpoints") {}
+    explicit ApAiProfileProtectedEndpoint(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ApAiProfileProtectedEndpoint") {}
 };
 
 /**
@@ -109,15 +109,15 @@ class BdProfile : public ::bigip::model::Object {
  *
  * Kind `saas/bd/profile/block-responses`. Access: refer.
  */
-class BdProfileBlockResponses : public ::bigip::model::Object {
+class BdProfileBlockResponse : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/block-responses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BdProfileBlockResponses(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BdProfileBlockResponses") {}
+    explicit BdProfileBlockResponse(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BdProfileBlockResponse") {}
 };
 
 /**
@@ -125,15 +125,15 @@ class BdProfileBlockResponses : public ::bigip::model::Object {
  *
  * Kind `saas/bd/profile/mobile-protected-endpoints`. Access: refer.
  */
-class BdProfileMobileProtectedEndpoints : public ::bigip::model::Object {
+class BdProfileMobileProtectedEndpoint : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/mobile-protected-endpoints";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BdProfileMobileProtectedEndpoints(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BdProfileMobileProtectedEndpoints") {}
+    explicit BdProfileMobileProtectedEndpoint(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BdProfileMobileProtectedEndpoint") {}
 };
 
 /**
@@ -141,15 +141,15 @@ class BdProfileMobileProtectedEndpoints : public ::bigip::model::Object {
  *
  * Kind `saas/bd/profile/protected-endpoints`. Access: refer.
  */
-class BdProfileProtectedEndpoints : public ::bigip::model::Object {
+class BdProfileProtectedEndpoint : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/protected-endpoints";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BdProfileProtectedEndpoints(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BdProfileProtectedEndpoints") {}
+    explicit BdProfileProtectedEndpoint(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BdProfileProtectedEndpoint") {}
 };
 
 /**
@@ -157,15 +157,15 @@ class BdProfileProtectedEndpoints : public ::bigip::model::Object {
  *
  * Kind `saas/bd/profile/redirect-responses`. Access: refer.
  */
-class BdProfileRedirectResponses : public ::bigip::model::Object {
+class BdProfileRedirectResponse : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/redirect-responses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BdProfileRedirectResponses(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BdProfileRedirectResponses") {}
+    explicit BdProfileRedirectResponse(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BdProfileRedirectResponse") {}
 };
 
 /**

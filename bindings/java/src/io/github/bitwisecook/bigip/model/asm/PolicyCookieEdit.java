@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/cookie</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class PolicyCookieEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyCookieEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyCookieEdit(Draft tx, Named<PolicyCookie> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,142 +41,210 @@ public final class PolicyCookieEdit extends Edit {
     /**
      * Sets: Cookie name. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyCookieEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCookieEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicyCookieEdit setType(PolicyCookie.Type value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCookieEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: Enforcement type. Default: <code>allow</code>.
      *
-     * @param value the value. Null is refused: call <code>clearEnforcementType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEnforcementType(String value) {
-        change("enforcement-type", value, "clearEnforcementType");
+    public PolicyCookieEdit setEnforcementType(PolicyCookie.EnforcementType value) {
+        change("enforcement-type", value);
+        return this;
     }
 
-    /** Clears <code>enforcement-type</code>: the field takes its default. */
-    public void clearEnforcementType() {
+    /**
+     * Clears <code>enforcement-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCookieEdit clearEnforcementType() {
         clearField("enforcement-type");
+        return this;
     }
 
     /**
      * Sets: Staging.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPerformStaging(boolean value) {
-        change("perform-staging", Value.of(value));
+    public PolicyCookieEdit setPerformStaging(boolean value) {
+        change("perform-staging", value);
+        return this;
     }
 
-    /** Clears <code>perform-staging</code>: the field takes its default. */
-    public void clearPerformStaging() {
+    /**
+     * Clears <code>perform-staging</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCookieEdit clearPerformStaging() {
         clearField("perform-staging");
+        return this;
     }
 
     /**
      * Sets: Check attack signatures. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAttackSignaturesCheck(boolean value) {
-        change("attack-signatures-check", Value.of(value));
+    public PolicyCookieEdit setAttackSignaturesCheck(boolean value) {
+        change("attack-signatures-check", value);
+        return this;
     }
 
-    /** Clears <code>attack-signatures-check</code>: the field takes its default. */
-    public void clearAttackSignaturesCheck() {
+    /**
+     * Clears <code>attack-signatures-check</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCookieEdit clearAttackSignaturesCheck() {
         clearField("attack-signatures-check");
+        return this;
     }
 
     /**
      * Sets: Insert SameSite attribute.
      *
-     * @param value the value. Null is refused: call <code>clearInsertSameSiteAttribute</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setInsertSameSiteAttribute(String value) {
-        change("insert-same-site-attribute", value, "clearInsertSameSiteAttribute");
+    public PolicyCookieEdit setInsertSameSiteAttribute(String value) {
+        change("insert-same-site-attribute", value);
+        return this;
     }
 
-    /** Clears <code>insert-same-site-attribute</code>: the field takes its default. */
-    public void clearInsertSameSiteAttribute() {
+    /**
+     * Clears <code>insert-same-site-attribute</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCookieEdit clearInsertSameSiteAttribute() {
         clearField("insert-same-site-attribute");
+        return this;
     }
 
     /**
      * Sets: Secure.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSecuredOverHttpsConnection(boolean value) {
-        change("secured-over-https-connection", Value.of(value));
+    public PolicyCookieEdit setSecuredOverHttpsConnection(boolean value) {
+        change("secured-over-https-connection", value);
+        return this;
     }
 
-    /** Clears <code>secured-over-https-connection</code>: the field takes its default. */
-    public void clearSecuredOverHttpsConnection() {
+    /**
+     * Clears <code>secured-over-https-connection</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCookieEdit clearSecuredOverHttpsConnection() {
         clearField("secured-over-https-connection");
+        return this;
     }
 
     /**
      * Sets: HttpOnly. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAccessibleOnlyThroughTheHttpProtocol(boolean value) {
-        change("accessible-only-through-the-http-protocol", Value.of(value));
+    public PolicyCookieEdit setAccessibleOnlyThroughTheHttpProtocol(boolean value) {
+        change("accessible-only-through-the-http-protocol", value);
+        return this;
     }
 
     /**
      * Clears <code>accessible-only-through-the-http-protocol</code>: the field takes its default.
+     *
+     * @return this edit
      */
-    public void clearAccessibleOnlyThroughTheHttpProtocol() {
+    public PolicyCookieEdit clearAccessibleOnlyThroughTheHttpProtocol() {
         clearField("accessible-only-through-the-http-protocol");
+        return this;
     }
 
     /**
      * Sets: Base64 decoding of the value.
      *
-     * @param value the value. Null is refused: call <code>clearDecodeValueAsBase64</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDecodeValueAsBase64(String value) {
-        change("decode-value-as-base64", value, "clearDecodeValueAsBase64");
+    public PolicyCookieEdit setDecodeValueAsBase64(String value) {
+        change("decode-value-as-base64", value);
+        return this;
     }
 
-    /** Clears <code>decode-value-as-base64</code>: the field takes its default. */
-    public void clearDecodeValueAsBase64() {
+    /**
+     * Clears <code>decode-value-as-base64</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCookieEdit clearDecodeValueAsBase64() {
         clearField("decode-value-as-base64");
+        return this;
     }
 
     /**
      * Sets: Mask value in logs.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaskValueInLogs(boolean value) {
-        change("mask-value-in-logs", Value.of(value));
+    public PolicyCookieEdit setMaskValueInLogs(boolean value) {
+        change("mask-value-in-logs", value);
+        return this;
     }
 
-    /** Clears <code>mask-value-in-logs</code>: the field takes its default. */
-    public void clearMaskValueInLogs() {
+    /**
+     * Clears <code>mask-value-in-logs</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCookieEdit clearMaskValueInLogs() {
         clearField("mask-value-in-logs");
+        return this;
     }
 }

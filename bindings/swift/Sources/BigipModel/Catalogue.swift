@@ -30,12 +30,21 @@ public enum Catalogue {
         "Saas",
         "Security",
         "Sys",
-        "Task",
-        "Transaction",
+        "TaskModule",
+        "TransactionModule",
         "Util",
         "Vcmp",
         "Wam",
         "Wom",
         "Zonerunner",
     ]
+
+    /// The struct of each kind.
+    static let kinds: [any TypedObject.Type] =
+        [
+            Access.kinds, Adc.kinds, Analytics.kinds, ApiProtection.kinds, Apm.kinds, Asm.kinds, Auth.kinds, Cli.kinds,
+            Cloud.kinds, Cm.kinds, File.kinds, Gtm.kinds, Ilx.kinds, LiveUpdate.kinds, Ltm.kinds, Mgmt.kinds, Net.kinds,
+            Pem.kinds, Saas.kinds, Security.kinds, Sys.kinds, TaskModule.kinds, TransactionModule.kinds, Util.kinds,
+            Vcmp.kinds, Wam.kinds, Wom.kinds, Zonerunner.kinds,
+        ].flatMap { $0 }
 }

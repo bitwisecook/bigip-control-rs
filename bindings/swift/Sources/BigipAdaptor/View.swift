@@ -18,9 +18,12 @@ public struct View: Sendable, Hashable, RandomAccessCollection {
     public var endIndex: Int { observations.endIndex }
     public subscript(position: Int) -> Observation { observations[position] }
 
-    /// The observation of a key, or nil if the view does not have it.
+    private let positions: [Key: Int]
+
+    /// The observation of a key, also of a part, or nil if the view does not have it.
     public subscript(key: Key) -> Observation? {
-        observations.first { $0.key == key }
+        guard let parent = key.parent else { return positions[key].map { observations[$0] } }
+        return self[parent]?.parts.first { $0.observation.key == key }?.observation
     }
 
     /// The keys in order.
@@ -60,6 +63,8 @@ public struct View: Sendable, Hashable, RandomAccessCollection {
         observations = (0..<bigip_view_count(view)).compactMap { index in
             bigip_view_at(view, index).map { Observation(borrowing: $0, differences: byKey) }
         }
+        positions = Dictionary(
+            observations.enumerated().map { ($1.key, $0) }, uniquingKeysWith: { first, _ in first })
     }
 }
 

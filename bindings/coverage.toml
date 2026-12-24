@@ -3,7 +3,7 @@
 [languages]
 rust = "Rust 1.101.0+"
 python = "Python 3.11+"
-go = "Go 1.22+"
+go = "Go 1.26+"
 tcl = "Tcl 8.6, 9.0, 9.1"
 c = "C11 on POSIX"
 cpp = "C++17 on POSIX"
@@ -18,7 +18,7 @@ wasm = "wasm-bindgen browser module"
 [rest_https_runtimes]
 rust = ["rust"]
 python = ["python-3.11", "python-3.14"]
-go = ["go-1.22", "go-1.27"]
+go = ["go-1.26", "go-1.27"]
 tcl = ["tclsh8.6", "tclsh9.0", "tclsh9.1"]
 c = ["c"]
 cpp = ["cpp"]

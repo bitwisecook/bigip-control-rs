@@ -36,7 +36,7 @@ read_kind! {
     /// saas/ap-ai/profile/protected-endpoints.
     ///
     /// Kind `saas/ap-ai/profile/protected-endpoints`. Access: refer.
-    ApAiProfileProtectedEndpoints, "saas/ap-ai/profile/protected-endpoints", Refer
+    ApAiProfileProtectedEndpoint, "saas/ap-ai/profile/protected-endpoints", Refer
 }
 
 read_kind! {
@@ -57,28 +57,28 @@ read_kind! {
     /// saas/bd/profile/block-responses.
     ///
     /// Kind `saas/bd/profile/block-responses`. Access: refer.
-    BdProfileBlockResponses, "saas/bd/profile/block-responses", Refer
+    BdProfileBlockResponse, "saas/bd/profile/block-responses", Refer
 }
 
 read_kind! {
     /// saas/bd/profile/mobile-protected-endpoints.
     ///
     /// Kind `saas/bd/profile/mobile-protected-endpoints`. Access: refer.
-    BdProfileMobileProtectedEndpoints, "saas/bd/profile/mobile-protected-endpoints", Refer
+    BdProfileMobileProtectedEndpoint, "saas/bd/profile/mobile-protected-endpoints", Refer
 }
 
 read_kind! {
     /// saas/bd/profile/protected-endpoints.
     ///
     /// Kind `saas/bd/profile/protected-endpoints`. Access: refer.
-    BdProfileProtectedEndpoints, "saas/bd/profile/protected-endpoints", Refer
+    BdProfileProtectedEndpoint, "saas/bd/profile/protected-endpoints", Refer
 }
 
 read_kind! {
     /// saas/bd/profile/redirect-responses.
     ///
     /// Kind `saas/bd/profile/redirect-responses`. Access: refer.
-    BdProfileRedirectResponses, "saas/bd/profile/redirect-responses", Refer
+    BdProfileRedirectResponse, "saas/bd/profile/redirect-responses", Refer
 }
 
 read_kind! {

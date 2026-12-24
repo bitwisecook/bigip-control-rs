@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>apm/aaa/endpoint-management-system</code>. Access: read.
  */
-public final class AaaEndpointManagementSystem extends TypedObject {
+public final class AaaEndpointManagementSystem extends TypedObject
+        implements Named<AaaEndpointManagementSystem> {
     /** The kind. */
     public static final String KIND = "apm/aaa/endpoint-management-system";
 
@@ -27,30 +28,22 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaEndpointManagementSystem(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, AaaEndpointManagementSystem> allIn(View view) {
-        return all(view, KIND, AaaEndpointManagementSystem::new);
+    public AaaEndpointManagementSystem(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * access-key.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> accessKey() {
         return readText("access-key");
@@ -59,8 +52,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -69,8 +63,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * app-version.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appVersion() {
         return readText("app-version");
@@ -79,8 +74,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * application-id.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> applicationId() {
         return readText("application-id");
@@ -89,8 +85,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * billing-id.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> billingId() {
         return readText("billing-id");
@@ -99,8 +96,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -109,8 +107,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * fqdn.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fqdn() {
         return readText("fqdn");
@@ -119,8 +118,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * localdb.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> localdb() {
         return readText("localdb");
@@ -129,8 +129,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * location-specific. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> locationSpecific() {
         return readText("location-specific");
@@ -139,8 +140,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * mdm-token.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> mdmToken() {
         return readText("mdm-token");
@@ -149,8 +151,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -159,8 +162,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * password.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> password() {
         return readText("password");
@@ -169,8 +173,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * platform.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> platform() {
         return readText("platform");
@@ -179,8 +184,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * pool.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> pool() {
         return readText("pool");
@@ -189,8 +195,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * port. Default: <code>443</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong port() {
         return readInteger("port");
@@ -199,8 +206,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * serverssl-profile.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> serversslProfile() {
         return readText("serverssl-profile");
@@ -209,8 +217,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * sync-interval. Default: <code>240</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong syncInterval() {
         return readInteger("sync-interval");
@@ -219,8 +228,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * type. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> type() {
         return readText("type");
@@ -229,8 +239,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
     /**
      * username.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> username() {
         return readText("username");

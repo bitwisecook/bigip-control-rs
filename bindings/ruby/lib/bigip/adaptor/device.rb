@@ -3,32 +3,82 @@
 
 require "json"
 require_relative "native"
+require_relative "../profile/timing"
 
 module BigIP
+  # What the account of a connection can see. Device#access gives it.
+  class AccountAccess
+    # The name of the account.
+    attr_reader :account
+    # The shell of the account, such as "bash", or empty text.
+    attr_reader :shell
+    # A frozen Hash from each partition to the role. "all-partitions" is every partition.
+    attr_reader :roles
+
+    def initialize(record) # :nodoc:
+      @account = record.fetch("account").freeze
+      @shell = record["shell"].to_s.freeze
+      @roles = AdaptorNative.deep_freeze(record.fetch("roles"))
+      @sees_all_partitions = record.fetch("sees_all_partitions")
+      freeze
+    end
+
+    # Whether the account sees every partition.
+    def sees_all_partitions?
+      @sees_all_partitions
+    end
+  end
+
   # One device of an adaptor. Adaptor#device gives it.
   class Device
     attr_reader :authority
 
-    # The Key of an object of a catalogue kind, such as "ltm/pool". No I/O. Raises InvalidError
-    # for a kind that the catalogue does not have.
-    def key(kind, path)
-      native_key(kind, path)
+    # The Key of an object, from its kind or its class and its full name. No I/O. Raises
+    # InvalidError for a kind that the catalogue does not have.
+    #
+    #   device.key("ltm/pool", "/Common/web")
+    def key(kind, name = "")
+      native_key(kind.is_a?(Class) ? kind::KIND : kind, name)
     end
 
-    # Loads objects into a View: every object of the kind, or the keys, or both, and each object
-    # that a link path of +follow+ reaches. With +whole+, the account sees every partition, so a
-    # missing object is absent.
-    def load(kind: nil, keys: [], follow: [], whole: false, timeout: nil)
-      authority, observations, differences, handle = native_load(kind, Array(keys), Array(follow),
-                                                                 whole ? true : false, AdaptorNative.milliseconds(timeout))
+    # Loads objects into a View: every object of each class or kind, and each object of a Key.
+    #
+    #   device.load(BigIP::Model::Ltm::Virtual, follow: ["default_pool.monitor"])
+    #   device.load(pool)     # a Key, or an object to load again
+    #
+    # The view also has each object that a link path of +follow+ reaches: the names of the
+    # methods, with a point between them. With +whole+, the account sees every partition, so a
+    # missing object is absent. With +partial+, a kind that the device refuses does not fail the
+    # load, and View#refused has it.
+    def load(*targets, follow: [], whole: false, partial: false, timeout: nil)
+      kinds, keys = targets.flatten.partition { |target| target.is_a?(Class) || target.is_a?(String) }
+      kinds = kinds.map { |kind| kind.is_a?(Class) ? kind::KIND : kind }
+      keys = keys.map { |target| Model::Kinds.key_of(target) }
+      follow = Array(follow).map { |path| path.to_s.tr("_", "-") }
+      authority, observations, differences, handle =
+        native_load(kinds, keys, follow, whole ? true : false, partial ? true : false,
+                    AdaptorNative.milliseconds(timeout))
       View.__send__(:new, authority, observations, differences, handle)
+    end
+
+    # Reads the version and the build, as a DeviceIdentity with no member. It is one small read, so it also shows if
+    # the device answers. An archive raises an error.
+    def identity(timeout: nil)
+      DeviceIdentity.new(JSON.parse(native_identity(AdaptorNative.milliseconds(timeout))))
+    end
+
+    # Reads what the account of the first connection can see, as an AccountAccess. Nil for a device
+    # without an account, such as an archive.
+    def access(timeout: nil)
+      found = JSON.parse(native_access(AdaptorNative.milliseconds(timeout)))
+      found && AccountAccess.new(found)
     end
 
     # Reads statistics joined to a View from this device. Returns a Hash with samples and diagnostics.
     def statistics(view, kind, timeout: nil)
       raise TypeError, "expected a BigIP::View, not #{view.class}" unless view.is_a?(View)
 
-      JSON.parse(native_statistics(view.native_handle, kind, AdaptorNative.milliseconds(timeout)))
+      JSON.parse(native_statistics(view.native_handle, kind.is_a?(Class) ? kind::KIND : kind, AdaptorNative.milliseconds(timeout)))
     end
 
     # A Transaction on this device. No I/O. The request ID finds the same run again. With an
@@ -53,20 +103,20 @@ module BigIP
         raise TypeError, "expected a BigIP::View, not #{expected.class}"
       end
 
-      native_adopt(Array(keys), owner, Array(managed), actor, approval, expected&.native_handle,
+      native_adopt(refs(keys), owner, Array(managed), actor, approval, expected&.native_handle,
                    AdaptorNative.milliseconds(timeout))
     end
 
     # The Claim of each key, or nil. Reads the journal only.
     def claims(keys)
-      native_claims(Array(keys))
+      native_claims(refs(keys))
     end
 
     # Ends the management of objects by their owner, and leaves the objects in place. Returns the
     # Claim that ended for each key. Raises NotFoundError (bigip.ownership.none) for an object
     # with no claim. Reads and writes the journal only.
     def relinquish(keys, owner:, actor:, approval:)
-      native_relinquish(Array(keys), owner, actor, approval)
+      native_relinquish(refs(keys), owner, actor, approval)
     end
 
     # Drafts a Declarative API workload from JSON. No I/O.
@@ -82,6 +132,12 @@ module BigIP
 
     def inspect
       "#<#{self.class} #{authority}>"
+    end
+
+    private
+
+    def refs(targets)
+      [targets].flatten.map { |target| Model::Kinds.key_of(target) }
     end
   end
 end

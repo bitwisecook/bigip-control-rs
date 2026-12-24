@@ -8,20 +8,33 @@ not export the Java `AsyncAdaptor`. Views, keys, values, previews and errors are
 Java types.
 
 ```kotlin
+// Connect to the device with HTTPS. The connection does not contain the password.
 val https = Connection.https("bigip.example:443", "admin")
+
+// These functions give the password and the other secrets when the library needs them.
 val providers = Providers.inMemory()
     .credentials { _, account -> vault.password(account) }
     .secrets { lookup -> vault.get(lookup.location()) }
+
 Adaptor.open(mapOf("east-a" to RestDriver(https)), providers).use { adaptor ->
     val device = adaptor.device("east-a")
-    val pool = device.key("ltm/pool", "/Common/web")
-    val view = device.load(pool)                    // suspend; no I/O after the load
-    val outcome = device.transaction("change-1") {  // a suspend block; an exception discards the draft
-        set(pool, listOf("members", "/Common/web1:80", "ratio"), 5L)
+
+    // Read one pool. The coroutine suspends here. The view then does no I/O.
+    val pool = ref<Pool>("/Common/web")
+    val view = device.load(pool)
+    println(view.get<Pool>("/Common/web").loadBalancingMode)
+
+    // Change the ratio of one member. An exception in the block discards the change.
+    val outcome = device.transaction("change-1") {
+        edit(pool) { members["web1:80"].ratio = 5 }
+
+        // Read the current state, and show the changes before you send them.
         load()
-        preview().changes().forEach(::println)      // no I/O
+        preview().changes().forEach(::println)
         commit()
     }
+
+    // Set the ratio back to its old value.
     outcome.revert()
 }
 ```
@@ -45,42 +58,116 @@ The packages have the layer names of the Java binding:
 | `io.github.bitwisecook.bigip.kotlin.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` and `TmuiDriver` |
 | `io.github.bitwisecook.bigip.kotlin.secret` | `SecretResolver` |
 | `io.github.bitwisecook.bigip.kotlin.errors` | The fields of an error, and `errorOf` |
-| `io.github.bitwisecook.bigip.kotlin.model` | The generated properties of each kind |
+| `io.github.bitwisecook.bigip.kotlin.model` | `get`, `find`, `all`, `ref` and `ofType`, and the generated properties of each kind |
 
-## Generated classes
+## Objects and links
 
-Kotlin uses the generated Java classes, such as
-`io.github.bitwisecook.bigip.model.ltm.Pool`. The generated packages
-`io.github.bitwisecook.bigip.kotlin.model.ltm` and so on give a `val` for each
-field of a read class, a `var` for each field of an edit class, and
-`edit(target)` in a transaction block for each kind that the library can manage.
-`bigip-control-generate kotlin` writes them. Do not edit them.
+Each kind of object has a class, such as `Virtual`, `Pool` and `FileSslCert`. They are the
+classes of the Java binding. The generated packages, such as
+`io.github.bitwisecook.bigip.kotlin.model.ltm`, give them Kotlin properties: a value of the
+correct type, or null if the field is not set. Only `device.load` reads from the device.
+
+The example
+[`BigipCertificatePath.kt`](examples/adaptor/BigipCertificatePath.kt) goes from a virtual
+server to the certificate and the key of its client SSL profiles. It shows the serial number,
+and compares the two. This is its main part:
 
 ```kotlin
+import io.github.bitwisecook.bigip.kotlin.model.*
 import io.github.bitwisecook.bigip.kotlin.model.ltm.*
-import io.github.bitwisecook.bigip.model.ltm.Pool
+import io.github.bitwisecook.bigip.kotlin.model.sys.*
+import io.github.bitwisecook.bigip.model.ltm.ProfileClientSsl
+import io.github.bitwisecook.bigip.model.ltm.Virtual
 
-val key = device.key(Pool.KIND, "/Common/web")
-val pool = Pool(device.load(key).get(key).orElseThrow())
-pool.loadBalancingMode                      // String?, null when it is not set
-pool.members.getValue("/Common/web1:80").ratio  // Long?
+// Load the virtual servers and all the objects on the two paths.
+val view = device.load(
+    Virtual::class,
+    follow = listOf("profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"),
+)
+
+// Use only the client SSL profiles, because they hold the certificates for clients.
+for (profile in view.get<Virtual>("/Shop/checkout").profiles.ofType<ProfileClientSsl>()) {
+    for (entry in profile.certKeyChain.values) {
+        // A null shows that the profile does not have a certificate or a key.
+        val certificate = entry.cert ?: continue
+        val key = entry.key ?: continue
+
+        // Compare the public key of the certificate with the public key of the key.
+        println("${certificate.serialNumber} ${certificate.matches(key)}")
+    }
+}
+```
+
+| Call | Result |
+|---|---|
+| `view.get<Virtual>(name)` | The object of a name. `NotFoundException` if the device does not have it |
+| `view.find<Virtual>(name)` | The same, or null if the device does not have it |
+| `view.all<Virtual>()` | Each object of a class. An empty list is a proof that the device has none |
+| `ref<Virtual>(name)` | The name of an object. It needs no view, and the object does not have to exist |
+
+`load` takes classes, names from `ref`, keys or `LoadOptions`. The paths of `follow` have the
+catalogue names of the fields. A followed link reads every object of the target's kind.
+
+### Values
+
+The types are those of the [Java binding](../java/docs/index.md#values), with these
+differences:
+
+| Java type | Kotlin type |
+|---|---|
+| `Optional<String>`, `Optional<Pool>` and so on | `String?`, `Pool?` |
+| `OptionalLong` | `Long?` |
+| `Optional<java.time.Instant>` | `kotlin.time.Instant?` |
+
+A null always means that the field is not set on the device. A value that the view does not
+have is an exception, such as `NotLoadedException` for a field that the load did not read.
+
+### Links and parts
+
+- `server.defaultPool` follows the link, and `server.defaultPoolLink` is the link itself. It
+  has the `name` of the target, `isLoaded` and `error`.
+- A field with many links is a `Links`, which is a `List`. `ofType<ProfileClientSsl>()`
+  selects one class. `links` gives each link with its state, and `names` gives only the names.
+- The parts of an object, such as the members of a pool, are a `Map` by name. `parent` gives
+  the object of a part. `server.profilesEntries` gives the profiles with their settings.
+- `certificate.usedBy.users` gives the objects with a link to the certificate. If
+  `usedBy.complete` is false, the load did not read every kind that can have such a link.
+- Each object is a `BigipObject`, thus a `when` with `is Pool` selects a kind. It must have an
+  `else`, because a later version can have more kinds.
+
+### Changes
+
+```kotlin
 device.transaction {
-    val edit = edit(pool)                   // PoolEdit; no I/O
-    edit.description = "checkout"
-    edit.members["/Common/web1:80"].ratio = 5
-    edit.clearSlowRampTime()
+    edit(pool) {
+        // Set some fields. The compiler makes sure that each value has the correct type.
+        description = "checkout"
+        serviceDownAction = Pool.ServiceDownAction.RESET
+
+        // Give one field its default.
+        clearSlowRampTime()
+
+        // Change one member, and remove one. A name without a partition is in the partition
+        // of the pool.
+        members["web1:80"].ratio = 5
+        members.remove("web2:80")
+    }
+
+    // Set the pool of a virtual server. A name is sufficient, and an object is also correct.
+    edit(server) { defaultPool = ref<Pool>("/Common/web") }
+
+    // Send all the changes in one transaction of the device.
     commit()
 }
 ```
 
-- `key.part("ltm/pool/members", "/Common/web1:80")` gives the key of a part, for
-  `add` and `delete`.
-- A `val` is null when the field is not set or is null. A field that the load did
-  not read throws `NotLoadedException`.
-- A `var` of an edit takes a value that is not null: call its `clear` method to
-  clear it. Its getter throws `UnsupportedOperationException`, because an edit holds
-  only changes.
-- `edit(key, ::PoolEdit)` edits by key. The test `test/model/KindsTest.kt` shows each call.
+`edit` also returns the edit. An edit holds only changes, thus the compiler refuses to read a
+property of it: read the object of the view. A property of an edit does not take null: call
+its `clear` method. A secret field takes a `SecretToken`. `add(ref<Pool>(name), fields)`
+creates an object, and `delete(pool)` deletes one.
+
+`bigip-control-generate kotlin` writes the generated packages. Do not edit them. The tests
+`test/model/LinksTest.kt` and `test/model/KindsTest.kt` show each call.
 
 ## Rules
 
@@ -145,8 +232,9 @@ device.transaction {
   `PartialException.outcomes` give the fields of a subtype. `retryable()` stays a
   function: it is the one retry question. `cause` gives the error of the layer below.
   `errorOf(record)` makes the error of a record that you kept.
-- **Null.** A Kotlin type says if a value can be null, such as `Transaction.run` and
-  `Outcome.attempt`. A Java record gives an empty `Optional`.
+- **Null.** A Kotlin type says if a value can be null, such as `Transaction.run`,
+  `Outcome.attempt` and each property of an object. Other Java records, such as `Preview`,
+  give an empty `Optional`.
 - **Streams.** The native library has no scan and no progress stream yet, so the module
   has no `Flow` yet.
 
@@ -164,12 +252,15 @@ kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scra
     bindings/kotlin/test/adaptor/AdaptorTest.kt
 kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-kinds" \
     bindings/kotlin/test/model/KindsTest.kt
+kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-links" \
+    bindings/kotlin/test/model/LinksTest.kt
 java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
     -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-test:/path/to/kotlin-stdlib.jar:$coroutines" AdaptorTestKt
 ```
 
 The tests `test/adaptor/AdaptorTest.kt` and `test/model/KindsTest.kt` show each call. Run
-`KindsTestKt` with the classpath of `kotlin-kinds` in place of `kotlin-test`.
+`KindsTestKt` with the classpath of `kotlin-kinds` in place of `kotlin-test`, and `LinksTestKt`
+with that of `kotlin-links` and the argument `fixtures/tls-path/backup.ucs`.
 `test/errors/ErrorsTest.kt` reads the shared table of error fixtures through
 `bindings/tests/test_errors.py kotlin`. `test/driver/ErrorMatrix.kt` fails an exchange in each
 way for `bindings/tests/test_error_matrix.py kotlin`.

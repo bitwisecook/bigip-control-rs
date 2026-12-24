@@ -18,7 +18,7 @@
 namespace bigip::model::transaction {
 
 class TransactionObject;
-class Commands;
+class Command;
 
 /**
  * transaction.
@@ -41,14 +41,14 @@ class TransactionObject : public ::bigip::model::Object {
  *
  * Kind `transaction/commands`. Access: refer.
  */
-class Commands : public ::bigip::model::Object {
+class Command : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "transaction/commands";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Commands(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Commands") {}
+    explicit Command(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Command") {}
 };
 
 } // namespace bigip::model::transaction

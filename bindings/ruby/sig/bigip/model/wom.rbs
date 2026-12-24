@@ -65,12 +65,14 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # disk-cache-size. Default: <tt>0</tt>.
         def disk_cache_size: () -> Integer?
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # max-endpoint-count. Default: <tt>1</tt>.
         def max_endpoint_count: () -> Integer?

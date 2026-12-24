@@ -1090,7 +1090,7 @@ export class DataGroupInternal extends $kinds.KindObject<
   /** type. */
   get type(): string | null;
   /** records. */
-  get records(): $kinds.Parts<DataGroupInternalRecords>;
+  get records(): $kinds.Parts<DataGroupInternalRecord>;
 }
 
 /**
@@ -1098,7 +1098,7 @@ export class DataGroupInternal extends $kinds.KindObject<
  *
  * Kind `ltm/data-group/internal/records`. Access: read.
  */
-export class DataGroupInternalRecords extends $kinds.KindObject<
+export class DataGroupInternalRecord extends $kinds.KindObject<
   "ltm/data-group/internal/records"
 > {
   static readonly KIND: "ltm/data-group/internal/records";
@@ -1518,7 +1518,7 @@ export class DnsDnssecZone extends $kinds.KindObject<
  *
  * Kind `ltm/dns/dnssec/zone/external-delegations`. Access: refer.
  */
-export class DnsDnssecZoneExternalDelegations extends $kinds.KindObject<
+export class DnsDnssecZoneExternalDelegation extends $kinds.KindObject<
   "ltm/dns/dnssec/zone/external-delegations"
 > {
   static readonly KIND: "ltm/dns/dnssec/zone/external-delegations";
@@ -2106,7 +2106,7 @@ export class MessageRoutingDiameterTransportConfig extends $kinds.KindObject<
  *
  * Kind `ltm/message-routing/diameter/transport-config/profiles`. Access: refer.
  */
-export class MessageRoutingDiameterTransportConfigProfiles
+export class MessageRoutingDiameterTransportConfigProfile
   extends $kinds.KindObject<
     "ltm/message-routing/diameter/transport-config/profiles"
   > {
@@ -2204,7 +2204,7 @@ export class MessageRoutingGenericTransportConfig extends $kinds.KindObject<
  *
  * Kind `ltm/message-routing/generic/transport-config/profiles`. Access: refer.
  */
-export class MessageRoutingGenericTransportConfigProfiles
+export class MessageRoutingGenericTransportConfigProfile
   extends $kinds.KindObject<
     "ltm/message-routing/generic/transport-config/profiles"
   > {
@@ -2301,10 +2301,9 @@ export class MessageRoutingMqttTransportConfig extends $kinds.KindObject<
  *
  * Kind `ltm/message-routing/mqtt/transport-config/profiles`. Access: refer.
  */
-export class MessageRoutingMqttTransportConfigProfiles
-  extends $kinds.KindObject<
-    "ltm/message-routing/mqtt/transport-config/profiles"
-  > {
+export class MessageRoutingMqttTransportConfigProfile extends $kinds.KindObject<
+  "ltm/message-routing/mqtt/transport-config/profiles"
+> {
   static readonly KIND: "ltm/message-routing/mqtt/transport-config/profiles";
   static readonly ACCESS: "refer";
 }
@@ -2398,7 +2397,7 @@ export class MessageRoutingSipTransportConfig extends $kinds.KindObject<
  *
  * Kind `ltm/message-routing/sip/transport-config/profiles`. Access: refer.
  */
-export class MessageRoutingSipTransportConfigProfiles extends $kinds.KindObject<
+export class MessageRoutingSipTransportConfigProfile extends $kinds.KindObject<
   "ltm/message-routing/sip/transport-config/profiles"
 > {
   static readonly KIND: "ltm/message-routing/sip/transport-config/profiles";
@@ -4879,7 +4878,7 @@ export class Policy extends $kinds.KindObject<
   /** strategy. */
   get strategy(): string | null;
   /** rules. */
-  get rules(): $kinds.Parts<PolicyRules>;
+  get rules(): $kinds.Parts<PolicyRule>;
 }
 
 /**
@@ -4907,7 +4906,7 @@ export class PolicyStrategy extends $kinds.KindObject<
  *
  * Kind `ltm/policy-strategy/operands`. Access: read.
  */
-export class PolicyStrategyOperands extends $kinds.KindObject<
+export class PolicyStrategyOperand extends $kinds.KindObject<
   "ltm/policy-strategy/operands"
 > {
   static readonly KIND: "ltm/policy-strategy/operands";
@@ -5071,7 +5070,7 @@ export class PolicyStrategyOperands extends $kinds.KindObject<
  *
  * Kind `ltm/policy/rules`. Access: read.
  */
-export class PolicyRules extends $kinds.KindObject<
+export class PolicyRule extends $kinds.KindObject<
   "ltm/policy/rules"
 > {
   static readonly KIND: "ltm/policy/rules";
@@ -5095,7 +5094,7 @@ export class PolicyRules extends $kinds.KindObject<
  *
  * Kind `ltm/policy/rules/actions`. Access: read.
  */
-export class PolicyRulesActions extends $kinds.KindObject<
+export class PolicyRuleAction extends $kinds.KindObject<
   "ltm/policy/rules/actions"
 > {
   static readonly KIND: "ltm/policy/rules/actions";
@@ -5327,7 +5326,7 @@ export class PolicyRulesActions extends $kinds.KindObject<
  *
  * Kind `ltm/policy/rules/conditions`. Access: read.
  */
-export class PolicyRulesConditions extends $kinds.KindObject<
+export class PolicyRuleCondition extends $kinds.KindObject<
   "ltm/policy/rules/conditions"
 > {
   static readonly KIND: "ltm/policy/rules/conditions";
@@ -5577,7 +5576,7 @@ export class Pool extends $kinds.KindObject<
   /** Autoscale group ID. */
   get autoscaleGroupId(): string | null;
   /** Members. */
-  get members(): $kinds.Parts<PoolMembers>;
+  get members(): $kinds.Parts<PoolMember>;
   /** Gateway failsafe device. */
   get gatewayFailsafeDevice(): $cm.DeviceObject | null;
   /** The full path that `gatewayFailsafeDevice` gives, also if the load did not read the object. */
@@ -5683,7 +5682,7 @@ export interface PoolFields {
 /** The parts of `ltm/pool` that an edit can set, by name. A part that is not here stays as it is. */
 export interface PoolParts {
   /** Members. */
-  members?: Readonly<Record<string, PoolMembersFields>>;
+  members?: Readonly<Record<string, PoolMemberFields>>;
 }
 
 /** The changes to one `ltm/pool` in a transaction. */
@@ -5700,7 +5699,7 @@ export class PoolEdit extends $kinds.KindEdit<
     fields?: PoolFields & PoolParts,
   ): PoolEdit;
   /** Members. */
-  get members(): $kinds.PartsEdit<PoolMembersEdit, PoolMembersFields>;
+  get members(): $kinds.PartsEdit<PoolMemberEdit, PoolMemberFields>;
 }
 
 /**
@@ -5708,7 +5707,7 @@ export class PoolEdit extends $kinds.KindEdit<
  *
  * Kind `ltm/pool/members`. Access: manage.
  */
-export class PoolMembers extends $kinds.KindObject<
+export class PoolMember extends $kinds.KindObject<
   "ltm/pool/members"
 > {
   static readonly KIND: "ltm/pool/members";
@@ -5732,7 +5731,7 @@ export class PoolMembers extends $kinds.KindObject<
   /** Ratio. Default: `1`. */
   get ratio(): number | null;
   /** Health monitors. Default: `default`. */
-  get monitor(): $kinds.MonitorRule<PoolMembersMonitorTarget> | null;
+  get monitor(): $kinds.MonitorRule<PoolMemberMonitorTarget> | null;
   /** Session. Default: `user-enabled`. */
   get session(): string | null;
   /** app-service. */
@@ -5758,7 +5757,7 @@ export class PoolMembers extends $kinds.KindObject<
 }
 
 /** The fields of `ltm/pool/members` that an edit can set. */
-export interface PoolMembersFields {
+export interface PoolMemberFields {
   /** Node. */
   node?: $kinds.LinkInput<"ltm/node">;
   /** Address. Only a replacement of the object changes it. */
@@ -5798,10 +5797,10 @@ export interface PoolMembersFields {
 }
 
 /** The changes to one `ltm/pool/members` in a transaction. */
-export class PoolMembersEdit extends $kinds.KindEdit<
+export class PoolMemberEdit extends $kinds.KindEdit<
   "ltm/pool/members",
-  PoolMembersFields,
-  keyof PoolMembersFields
+  PoolMemberFields,
+  keyof PoolMemberFields
 > {
   static readonly KIND: "ltm/pool/members";
 }
@@ -5905,7 +5904,7 @@ export class ProfileAnalytics extends $kinds.KindObject<
  *
  * Kind `ltm/profile/analytics/alerts`. Access: refer.
  */
-export class ProfileAnalyticsAlerts extends $kinds.KindObject<
+export class ProfileAnalyticsAlert extends $kinds.KindObject<
   "ltm/profile/analytics/alerts"
 > {
   static readonly KIND: "ltm/profile/analytics/alerts";
@@ -8339,7 +8338,7 @@ export class ProfileRewrite extends $kinds.KindObject<
  *
  * Kind `ltm/profile/rewrite/uri-rules`. Access: refer.
  */
-export class ProfileRewriteUriRules extends $kinds.KindObject<
+export class ProfileRewriteUriRule extends $kinds.KindObject<
   "ltm/profile/rewrite/uri-rules"
 > {
   static readonly KIND: "ltm/profile/rewrite/uri-rules";
@@ -9514,7 +9513,7 @@ export class ProfileTdr extends $kinds.KindObject<
  *
  * Kind `ltm/profile/tdr/filters`. Access: refer.
  */
-export class ProfileTdrFilters extends $kinds.KindObject<
+export class ProfileTdrFilter extends $kinds.KindObject<
   "ltm/profile/tdr/filters"
 > {
   static readonly KIND: "ltm/profile/tdr/filters";
@@ -10443,13 +10442,13 @@ export class Virtual extends $kinds.KindObject<
   /** fw-staged-policy-rules. */
   get fwStagedPolicyRules(): string | null;
   /** policies. */
-  get policies(): $kinds.Parts<VirtualPolicies>;
+  get policies(): $kinds.Parts<VirtualPolicy>;
   /**
    * profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
    *
    * `links.profiles` has the settings of each link.
    */
-  get profiles(): $kinds.Links<VirtualProfilesProfileTarget>;
+  get profiles(): $kinds.Links<VirtualProfileProfileTarget>;
   /** security-nat-rules. */
   get securityNatRules(): string | null;
   /** auth. */
@@ -10461,7 +10460,7 @@ export class Virtual extends $kinds.KindObject<
   /** traffic-classes. */
   get trafficClasses(): $kinds.Links<TrafficClass>;
   /** The links that have settings: each entry, by the name of its object. */
-  get links(): { readonly profiles: $kinds.Parts<VirtualProfiles> };
+  get links(): { readonly profiles: $kinds.Parts<VirtualProfile> };
 }
 
 /** The fields of `ltm/virtual` that an edit can set. */
@@ -10616,7 +10615,7 @@ export interface VirtualParts {
   /** policies. */
   policies?: Readonly<Record<string, Record<string, never>>>;
   /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. */
-  profiles?: Readonly<Record<string, VirtualProfilesFields>>;
+  profiles?: Readonly<Record<string, VirtualProfileFields>>;
 }
 
 /** The changes to one `ltm/virtual` in a transaction. */
@@ -10633,9 +10632,9 @@ export class VirtualEdit extends $kinds.KindEdit<
     fields?: VirtualFields & VirtualParts,
   ): VirtualEdit;
   /** policies. */
-  get policies(): $kinds.PartsEdit<VirtualPoliciesEdit, Record<string, never>>;
+  get policies(): $kinds.PartsEdit<VirtualPolicyEdit, Record<string, never>>;
   /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. */
-  get profiles(): $kinds.PartsEdit<VirtualProfilesEdit, VirtualProfilesFields>;
+  get profiles(): $kinds.PartsEdit<VirtualProfileEdit, VirtualProfileFields>;
 }
 
 /**
@@ -10729,7 +10728,7 @@ export class VirtualFwActive extends $kinds.KindObject<
  *
  * Kind `ltm/virtual/fw-enforced-policy-rules`. Access: read.
  */
-export class VirtualFwEnforcedPolicyRules extends $kinds.KindObject<
+export class VirtualFwEnforcedPolicyRule extends $kinds.KindObject<
   "ltm/virtual/fw-enforced-policy-rules"
 > {
   static readonly KIND: "ltm/virtual/fw-enforced-policy-rules";
@@ -10769,7 +10768,7 @@ export class VirtualFwEnforcedPolicyRules extends $kinds.KindObject<
  *
  * Kind `ltm/virtual/fw-staged-policy-rules`. Access: read.
  */
-export class VirtualFwStagedPolicyRules extends $kinds.KindObject<
+export class VirtualFwStagedPolicyRule extends $kinds.KindObject<
   "ltm/virtual/fw-staged-policy-rules"
 > {
   static readonly KIND: "ltm/virtual/fw-staged-policy-rules";
@@ -10809,7 +10808,7 @@ export class VirtualFwStagedPolicyRules extends $kinds.KindObject<
  *
  * Kind `ltm/virtual/policies`. Access: manage.
  */
-export class VirtualPolicies extends $kinds.KindObject<
+export class VirtualPolicy extends $kinds.KindObject<
   "ltm/virtual/policies"
 > {
   static readonly KIND: "ltm/virtual/policies";
@@ -10819,7 +10818,7 @@ export class VirtualPolicies extends $kinds.KindObject<
 }
 
 /** The changes to one `ltm/virtual/policies` in a transaction. */
-export class VirtualPoliciesEdit extends $kinds.KindEdit<
+export class VirtualPolicyEdit extends $kinds.KindEdit<
   "ltm/virtual/policies",
   Record<string, never>,
   never
@@ -10832,7 +10831,7 @@ export class VirtualPoliciesEdit extends $kinds.KindEdit<
  *
  * Kind `ltm/virtual/profiles`. Access: manage.
  */
-export class VirtualProfiles extends $kinds.KindObject<
+export class VirtualProfile extends $kinds.KindObject<
   "ltm/virtual/profiles"
 > {
   static readonly KIND: "ltm/virtual/profiles";
@@ -10840,7 +10839,7 @@ export class VirtualProfiles extends $kinds.KindObject<
   /** The object that has this part. */
   get parent(): Virtual;
   /** Profile. */
-  get profile(): VirtualProfilesProfileTarget | null;
+  get profile(): VirtualProfileProfileTarget | null;
   /** The full path that `profile` gives, also if the load did not read the object. */
   get profileName(): string | null;
   /** Side of the connection. Default: `all`. */
@@ -10848,18 +10847,18 @@ export class VirtualProfiles extends $kinds.KindObject<
 }
 
 /** The fields of `ltm/virtual/profiles` that an edit can set. */
-export interface VirtualProfilesFields {
+export interface VirtualProfileFields {
   /** Profile. */
-  profile?: $kinds.LinkInput<VirtualProfilesProfileTarget["kind"]>;
+  profile?: $kinds.LinkInput<VirtualProfileProfileTarget["kind"]>;
   /** Side of the connection. Default: `all`. */
   context?: "all" | "clientside" | "serverside";
 }
 
 /** The changes to one `ltm/virtual/profiles` in a transaction. */
-export class VirtualProfilesEdit extends $kinds.KindEdit<
+export class VirtualProfileEdit extends $kinds.KindEdit<
   "ltm/virtual/profiles",
-  VirtualProfilesFields,
-  keyof VirtualProfilesFields
+  VirtualProfileFields,
+  keyof VirtualProfileFields
 > {
   static readonly KIND: "ltm/virtual/profiles";
 }
@@ -10869,7 +10868,7 @@ export class VirtualProfilesEdit extends $kinds.KindEdit<
  *
  * Kind `ltm/virtual/security-nat-rules`. Access: read.
  */
-export class VirtualSecurityNatRules extends $kinds.KindObject<
+export class VirtualSecurityNatRule extends $kinds.KindObject<
   "ltm/virtual/security-nat-rules"
 > {
   static readonly KIND: "ltm/virtual/security-nat-rules";
@@ -10936,7 +10935,7 @@ export type NodeMonitorTarget =
   | MonitorWmi;
 
 /** Each class that the link can lead to. `kind` tells them apart. */
-export type PoolMembersMonitorTarget =
+export type PoolMemberMonitorTarget =
   | MonitorArp
   | MonitorDiameter
   | MonitorDns
@@ -11038,7 +11037,7 @@ export type VirtualFallbackPersistenceTarget =
   | PersistenceUniversal;
 
 /** Each class that the link can lead to. `kind` tells them apart. */
-export type VirtualProfilesProfileTarget =
+export type VirtualProfileProfileTarget =
   | ProfileAimcp
   | ProfileAnalytics
   | ProfileCertificateAuthority

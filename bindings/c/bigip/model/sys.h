@@ -117,9 +117,9 @@ typedef struct bigip_sys_application_template {
  *
  * Kind `sys/application/template/actions`. Access: refer.
  */
-typedef struct bigip_sys_application_template_actions {
+typedef struct bigip_sys_application_template_action {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_sys_application_template_actions;
+} bigip_sys_application_template_action;
 
 /**
  * sys/autoscale-group.
@@ -306,9 +306,9 @@ typedef struct bigip_sys_crypto_cert_validator_ocsp {
  *
  * Kind `sys/crypto/cert/cert-validators`. Access: refer.
  */
-typedef struct bigip_sys_crypto_cert_cert_validators {
+typedef struct bigip_sys_crypto_cert_cert_validator {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_sys_crypto_cert_cert_validators;
+} bigip_sys_crypto_cert_cert_validator;
 
 /**
  * sys/crypto/check-cert.
@@ -711,9 +711,9 @@ typedef struct bigip_sys_file_apache_ssl_cert {
  *
  * Kind `sys/file/apache-ssl-cert/bundle-certificates`. Access: refer.
  */
-typedef struct bigip_sys_file_apache_ssl_cert_bundle_certificates {
+typedef struct bigip_sys_file_apache_ssl_cert_bundle_certificate {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_sys_file_apache_ssl_cert_bundle_certificates;
+} bigip_sys_file_apache_ssl_cert_bundle_certificate;
 
 /**
  * sys/file/browser-capabilities-db.
@@ -805,22 +805,22 @@ typedef struct bigip_sys_file_ssl_cert_edit {
  *
  * Kind `sys/file/ssl-cert/bundle-certificates`. Access: manage.
  */
-typedef struct bigip_sys_file_ssl_cert_bundle_certificates {
+typedef struct bigip_sys_file_ssl_cert_bundle_certificate {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_sys_file_ssl_cert_bundle_certificates;
+} bigip_sys_file_ssl_cert_bundle_certificate;
 /** The changes to one `sys/file/ssl-cert/bundle-certificates` in a transaction. */
-typedef struct bigip_sys_file_ssl_cert_bundle_certificates_edit {
+typedef struct bigip_sys_file_ssl_cert_bundle_certificate_edit {
     bigip_edit edit; /**< Where the changes go. */
-} bigip_sys_file_ssl_cert_bundle_certificates_edit;
+} bigip_sys_file_ssl_cert_bundle_certificate_edit;
 
 /**
  * sys/file/ssl-cert/cert-validators.
  *
  * Kind `sys/file/ssl-cert/cert-validators`. Access: refer.
  */
-typedef struct bigip_sys_file_ssl_cert_cert_validators {
+typedef struct bigip_sys_file_ssl_cert_cert_validator {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_sys_file_ssl_cert_cert_validators;
+} bigip_sys_file_ssl_cert_cert_validator;
 
 /**
  * sys/file/ssl-crl.
@@ -881,9 +881,9 @@ typedef struct bigip_sys_file_system_ssl_cert {
  *
  * Kind `sys/file/system-ssl-cert/bundle-certificates`. Access: refer.
  */
-typedef struct bigip_sys_file_system_ssl_cert_bundle_certificates {
+typedef struct bigip_sys_file_system_ssl_cert_bundle_certificate {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_sys_file_system_ssl_cert_bundle_certificates;
+} bigip_sys_file_system_ssl_cert_bundle_certificate;
 
 /**
  * sys/file/system-ssl-key.
@@ -1052,9 +1052,9 @@ typedef struct bigip_sys_icall_handler_perpetual {
  *
  * Kind `sys/icall/handler/perpetual/subscriptions`. Access: refer.
  */
-typedef struct bigip_sys_icall_handler_perpetual_subscriptions {
+typedef struct bigip_sys_icall_handler_perpetual_subscription {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_sys_icall_handler_perpetual_subscriptions;
+} bigip_sys_icall_handler_perpetual_subscription;
 
 /**
  * sys/icall/handler/triggered.
@@ -1070,9 +1070,9 @@ typedef struct bigip_sys_icall_handler_triggered {
  *
  * Kind `sys/icall/handler/triggered/subscriptions`. Access: refer.
  */
-typedef struct bigip_sys_icall_handler_triggered_subscriptions {
+typedef struct bigip_sys_icall_handler_triggered_subscription {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_sys_icall_handler_triggered_subscriptions;
+} bigip_sys_icall_handler_triggered_subscription;
 
 /**
  * sys/icall/istats-trigger.
@@ -1331,9 +1331,9 @@ typedef struct bigip_sys_ltcfg_class {
  *
  * Kind `sys/ltcfg-class/fields`. Access: read.
  */
-typedef struct bigip_sys_ltcfg_class_fields {
+typedef struct bigip_sys_ltcfg_class_field {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_sys_ltcfg_class_fields;
+} bigip_sys_ltcfg_class_field;
 
 /**
  * sys/ltcfg-instance.
@@ -1349,9 +1349,9 @@ typedef struct bigip_sys_ltcfg_instance {
  *
  * Kind `sys/ltcfg-instance/fields`. Access: read.
  */
-typedef struct bigip_sys_ltcfg_instance_fields {
+typedef struct bigip_sys_ltcfg_instance_field {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_sys_ltcfg_instance_fields;
+} bigip_sys_ltcfg_instance_field;
 
 /**
  * sys/mac-address.
@@ -2484,13 +2484,13 @@ bigip_sys_application_template_get_state(bigip_sys_application_template object,
 // sys/application/template/actions
 
 /** The kind `sys/application/template/actions`. */
-#define BIGIP_SYS_APPLICATION_TEMPLATE_ACTIONS_KIND "sys/application/template/actions"
+#define BIGIP_SYS_APPLICATION_TEMPLATE_ACTION_KIND "sys/application/template/actions"
 /** The access to `sys/application/template/actions`: `refer`. */
-#define BIGIP_SYS_APPLICATION_TEMPLATE_ACTIONS_ACCESS "refer"
+#define BIGIP_SYS_APPLICATION_TEMPLATE_ACTION_ACCESS "refer"
 /** True, and the object, if the observation has the kind `sys/application/template/actions`. */
 static inline bool
-bigip_sys_application_template_actions_of(const bigip_observation *observation,
-                                          bigip_sys_application_template_actions *object) {
+bigip_sys_application_template_action_of(const bigip_observation *observation,
+                                         bigip_sys_application_template_action *object) {
     return bigip_model_of(observation, "sys/application/template/actions", &object->observation);
 }
 
@@ -3138,13 +3138,13 @@ static inline bigip_got bigip_sys_crypto_cert_validator_ocsp_get_trusted_respond
 // sys/crypto/cert/cert-validators
 
 /** The kind `sys/crypto/cert/cert-validators`. */
-#define BIGIP_SYS_CRYPTO_CERT_CERT_VALIDATORS_KIND "sys/crypto/cert/cert-validators"
+#define BIGIP_SYS_CRYPTO_CERT_CERT_VALIDATOR_KIND "sys/crypto/cert/cert-validators"
 /** The access to `sys/crypto/cert/cert-validators`: `refer`. */
-#define BIGIP_SYS_CRYPTO_CERT_CERT_VALIDATORS_ACCESS "refer"
+#define BIGIP_SYS_CRYPTO_CERT_CERT_VALIDATOR_ACCESS "refer"
 /** True, and the object, if the observation has the kind `sys/crypto/cert/cert-validators`. */
 static inline bool
-bigip_sys_crypto_cert_cert_validators_of(const bigip_observation *observation,
-                                         bigip_sys_crypto_cert_cert_validators *object) {
+bigip_sys_crypto_cert_cert_validator_of(const bigip_observation *observation,
+                                        bigip_sys_crypto_cert_cert_validator *object) {
     return bigip_model_of(observation, "sys/crypto/cert/cert-validators", &object->observation);
 }
 
@@ -4813,15 +4813,15 @@ bigip_sys_file_apache_ssl_cert_get_bundle_certificates(bigip_sys_file_apache_ssl
 // sys/file/apache-ssl-cert/bundle-certificates
 
 /** The kind `sys/file/apache-ssl-cert/bundle-certificates`. */
-#define BIGIP_SYS_FILE_APACHE_SSL_CERT_BUNDLE_CERTIFICATES_KIND                                    \
+#define BIGIP_SYS_FILE_APACHE_SSL_CERT_BUNDLE_CERTIFICATE_KIND                                     \
     "sys/file/apache-ssl-cert/bundle-certificates"
 /** The access to `sys/file/apache-ssl-cert/bundle-certificates`: `refer`. */
-#define BIGIP_SYS_FILE_APACHE_SSL_CERT_BUNDLE_CERTIFICATES_ACCESS "refer"
+#define BIGIP_SYS_FILE_APACHE_SSL_CERT_BUNDLE_CERTIFICATE_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `sys/file/apache-ssl-cert/bundle-certificates`. */
-static inline bool bigip_sys_file_apache_ssl_cert_bundle_certificates_of(
+static inline bool bigip_sys_file_apache_ssl_cert_bundle_certificate_of(
     const bigip_observation *observation,
-    bigip_sys_file_apache_ssl_cert_bundle_certificates *object) {
+    bigip_sys_file_apache_ssl_cert_bundle_certificate *object) {
     return bigip_model_of(observation, "sys/file/apache-ssl-cert/bundle-certificates",
                           &object->observation);
 }
@@ -5530,15 +5530,16 @@ static inline bigip_got bigip_sys_file_ssl_cert_get_system_path(bigip_sys_file_s
  * BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
 bigip_sys_file_ssl_cert_get_bundle_certificates(bigip_sys_file_ssl_cert object, const char *name,
-                                                bigip_sys_file_ssl_cert_bundle_certificates *part) {
+                                                bigip_sys_file_ssl_cert_bundle_certificate *part) {
     return bigip_model_part(object.observation, "sys/file/ssl-cert/bundle-certificates", name,
                             &part->observation);
 }
 /** The next part of `bundle-certificates` from a cursor that starts at 0, or false after the last.
  */
-static inline bool bigip_sys_file_ssl_cert_next_bundle_certificates(
-    bigip_sys_file_ssl_cert object, size_t *cursor, const char **name,
-    bigip_sys_file_ssl_cert_bundle_certificates *part) {
+static inline bool
+bigip_sys_file_ssl_cert_next_bundle_certificates(bigip_sys_file_ssl_cert object, size_t *cursor,
+                                                 const char **name,
+                                                 bigip_sys_file_ssl_cert_bundle_certificate *part) {
     return bigip_model_next_part(object.observation, "sys/file/ssl-cert/bundle-certificates",
                                  cursor, name, &part->observation);
 }
@@ -5893,90 +5894,91 @@ bigip_sys_file_ssl_cert_clear_cert_validators(bigip_sys_file_ssl_cert_edit edit,
 // sys/file/ssl-cert/bundle-certificates
 
 /** The kind `sys/file/ssl-cert/bundle-certificates`. */
-#define BIGIP_SYS_FILE_SSL_CERT_BUNDLE_CERTIFICATES_KIND "sys/file/ssl-cert/bundle-certificates"
+#define BIGIP_SYS_FILE_SSL_CERT_BUNDLE_CERTIFICATE_KIND "sys/file/ssl-cert/bundle-certificates"
 /** The access to `sys/file/ssl-cert/bundle-certificates`: `manage`. */
-#define BIGIP_SYS_FILE_SSL_CERT_BUNDLE_CERTIFICATES_ACCESS "manage"
+#define BIGIP_SYS_FILE_SSL_CERT_BUNDLE_CERTIFICATE_ACCESS "manage"
 /** True, and the object, if the observation has the kind `sys/file/ssl-cert/bundle-certificates`.
  */
-static inline bool bigip_sys_file_ssl_cert_bundle_certificates_of(
-    const bigip_observation *observation, bigip_sys_file_ssl_cert_bundle_certificates *object) {
+static inline bool
+bigip_sys_file_ssl_cert_bundle_certificate_of(const bigip_observation *observation,
+                                              bigip_sys_file_ssl_cert_bundle_certificate *object) {
     return bigip_model_of(observation, "sys/file/ssl-cert/bundle-certificates",
                           &object->observation);
 }
 /** subject. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_subject(
-    bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificate_get_subject(
+    bigip_sys_file_ssl_cert_bundle_certificate object, const char **value) {
     return bigip_model_text(object.observation, "subject", value);
 }
 /** issuer. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_issuer(
-    bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificate_get_issuer(
+    bigip_sys_file_ssl_cert_bundle_certificate object, const char **value) {
     return bigip_model_text(object.observation, "issuer", value);
 }
 /** not-after. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_not_after(
-    bigip_sys_file_ssl_cert_bundle_certificates object, int64_t *value) {
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificate_get_not_after(
+    bigip_sys_file_ssl_cert_bundle_certificate object, int64_t *value) {
     return bigip_model_integer(object.observation, "expiration-date", value);
 }
 /** key-type. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_key_type(
-    bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificate_get_key_type(
+    bigip_sys_file_ssl_cert_bundle_certificate object, const char **value) {
     return bigip_model_text(object.observation, "key-type", value);
 }
 /** certificate-key-size. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_certificate_key_size(
-    bigip_sys_file_ssl_cert_bundle_certificates object, int64_t *value) {
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificate_get_certificate_key_size(
+    bigip_sys_file_ssl_cert_bundle_certificate object, int64_t *value) {
     return bigip_model_integer(object.observation, "certificate-key-size", value);
 }
 /** certificate-key-curve-name. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_certificate_key_curve_name(
-    bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificate_get_certificate_key_curve_name(
+    bigip_sys_file_ssl_cert_bundle_certificate object, const char **value) {
     return bigip_model_text(object.observation, "certificate-key-curve-name", value);
 }
 /** fingerprint. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_fingerprint(
-    bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificate_get_fingerprint(
+    bigip_sys_file_ssl_cert_bundle_certificate object, const char **value) {
     return bigip_model_text(object.observation, "fingerprint", value);
 }
 /** Serial number. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_serial_number(
-    bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificate_get_serial_number(
+    bigip_sys_file_ssl_cert_bundle_certificate object, const char **value) {
     return bigip_model_text(object.observation, "serial-number", value);
 }
 /** Subject alternative names. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_subject_alternative_name(
-    bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificate_get_subject_alternative_name(
+    bigip_sys_file_ssl_cert_bundle_certificate object, const char **value) {
     return bigip_model_text(object.observation, "subject-alternative-name", value);
 }
 /** Valid from. Unit: seconds since 1970. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_not_before(
-    bigip_sys_file_ssl_cert_bundle_certificates object, int64_t *value) {
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificate_get_not_before(
+    bigip_sys_file_ssl_cert_bundle_certificate object, int64_t *value) {
     return bigip_model_integer(object.observation, "not-before", value);
 }
 /** Digest of the public key. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_public_key(
-    bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificate_get_public_key(
+    bigip_sys_file_ssl_cert_bundle_certificate object, const char **value) {
     return bigip_model_text(object.observation, "public-key", value);
 }
 
 /** True, and the edit, if the key has the kind `sys/file/ssl-cert/bundle-certificates`. The edit
  * borrows the transaction and the key. */
-static inline bool bigip_sys_file_ssl_cert_bundle_certificates_edit_of(
+static inline bool bigip_sys_file_ssl_cert_bundle_certificate_edit_of(
     bigip_transaction *transaction, const bigip_key *key,
-    bigip_sys_file_ssl_cert_bundle_certificates_edit *edit) {
+    bigip_sys_file_ssl_cert_bundle_certificate_edit *edit) {
     return bigip_model_edit(transaction, key, "sys/file/ssl-cert/bundle-certificates", &edit->edit);
 }
 
 // sys/file/ssl-cert/cert-validators
 
 /** The kind `sys/file/ssl-cert/cert-validators`. */
-#define BIGIP_SYS_FILE_SSL_CERT_CERT_VALIDATORS_KIND "sys/file/ssl-cert/cert-validators"
+#define BIGIP_SYS_FILE_SSL_CERT_CERT_VALIDATOR_KIND "sys/file/ssl-cert/cert-validators"
 /** The access to `sys/file/ssl-cert/cert-validators`: `refer`. */
-#define BIGIP_SYS_FILE_SSL_CERT_CERT_VALIDATORS_ACCESS "refer"
+#define BIGIP_SYS_FILE_SSL_CERT_CERT_VALIDATOR_ACCESS "refer"
 /** True, and the object, if the observation has the kind `sys/file/ssl-cert/cert-validators`. */
 static inline bool
-bigip_sys_file_ssl_cert_cert_validators_of(const bigip_observation *observation,
-                                           bigip_sys_file_ssl_cert_cert_validators *object) {
+bigip_sys_file_ssl_cert_cert_validator_of(const bigip_observation *observation,
+                                          bigip_sys_file_ssl_cert_cert_validator *object) {
     return bigip_model_of(observation, "sys/file/ssl-cert/cert-validators", &object->observation);
 }
 
@@ -6507,15 +6509,15 @@ bigip_sys_file_system_ssl_cert_get_bundle_certificates(bigip_sys_file_system_ssl
 // sys/file/system-ssl-cert/bundle-certificates
 
 /** The kind `sys/file/system-ssl-cert/bundle-certificates`. */
-#define BIGIP_SYS_FILE_SYSTEM_SSL_CERT_BUNDLE_CERTIFICATES_KIND                                    \
+#define BIGIP_SYS_FILE_SYSTEM_SSL_CERT_BUNDLE_CERTIFICATE_KIND                                     \
     "sys/file/system-ssl-cert/bundle-certificates"
 /** The access to `sys/file/system-ssl-cert/bundle-certificates`: `refer`. */
-#define BIGIP_SYS_FILE_SYSTEM_SSL_CERT_BUNDLE_CERTIFICATES_ACCESS "refer"
+#define BIGIP_SYS_FILE_SYSTEM_SSL_CERT_BUNDLE_CERTIFICATE_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `sys/file/system-ssl-cert/bundle-certificates`. */
-static inline bool bigip_sys_file_system_ssl_cert_bundle_certificates_of(
+static inline bool bigip_sys_file_system_ssl_cert_bundle_certificate_of(
     const bigip_observation *observation,
-    bigip_sys_file_system_ssl_cert_bundle_certificates *object) {
+    bigip_sys_file_system_ssl_cert_bundle_certificate *object) {
     return bigip_model_of(observation, "sys/file/system-ssl-cert/bundle-certificates",
                           &object->observation);
 }
@@ -7355,14 +7357,14 @@ bigip_sys_icall_handler_perpetual_get_subscriptions(bigip_sys_icall_handler_perp
 // sys/icall/handler/perpetual/subscriptions
 
 /** The kind `sys/icall/handler/perpetual/subscriptions`. */
-#define BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTIONS_KIND                                       \
+#define BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_KIND                                        \
     "sys/icall/handler/perpetual/subscriptions"
 /** The access to `sys/icall/handler/perpetual/subscriptions`: `refer`. */
-#define BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTIONS_ACCESS "refer"
+#define BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `sys/icall/handler/perpetual/subscriptions`. */
-static inline bool bigip_sys_icall_handler_perpetual_subscriptions_of(
-    const bigip_observation *observation, bigip_sys_icall_handler_perpetual_subscriptions *object) {
+static inline bool bigip_sys_icall_handler_perpetual_subscription_of(
+    const bigip_observation *observation, bigip_sys_icall_handler_perpetual_subscription *object) {
     return bigip_model_of(observation, "sys/icall/handler/perpetual/subscriptions",
                           &object->observation);
 }
@@ -7412,14 +7414,14 @@ bigip_sys_icall_handler_triggered_get_subscriptions(bigip_sys_icall_handler_trig
 // sys/icall/handler/triggered/subscriptions
 
 /** The kind `sys/icall/handler/triggered/subscriptions`. */
-#define BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTIONS_KIND                                       \
+#define BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_KIND                                        \
     "sys/icall/handler/triggered/subscriptions"
 /** The access to `sys/icall/handler/triggered/subscriptions`: `refer`. */
-#define BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTIONS_ACCESS "refer"
+#define BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `sys/icall/handler/triggered/subscriptions`. */
-static inline bool bigip_sys_icall_handler_triggered_subscriptions_of(
-    const bigip_observation *observation, bigip_sys_icall_handler_triggered_subscriptions *object) {
+static inline bool bigip_sys_icall_handler_triggered_subscription_of(
+    const bigip_observation *observation, bigip_sys_icall_handler_triggered_subscription *object) {
     return bigip_model_of(observation, "sys/icall/handler/triggered/subscriptions",
                           &object->observation);
 }
@@ -8210,108 +8212,102 @@ static inline bool bigip_sys_ltcfg_class_of(const bigip_observation *observation
 // sys/ltcfg-class/fields
 
 /** The kind `sys/ltcfg-class/fields`. */
-#define BIGIP_SYS_LTCFG_CLASS_FIELDS_KIND "sys/ltcfg-class/fields"
+#define BIGIP_SYS_LTCFG_CLASS_FIELD_KIND "sys/ltcfg-class/fields"
 /** The access to `sys/ltcfg-class/fields`: `read`. */
-#define BIGIP_SYS_LTCFG_CLASS_FIELDS_ACCESS "read"
+#define BIGIP_SYS_LTCFG_CLASS_FIELD_ACCESS "read"
 /** True, and the object, if the observation has the kind `sys/ltcfg-class/fields`. */
-static inline bool bigip_sys_ltcfg_class_fields_of(const bigip_observation *observation,
-                                                   bigip_sys_ltcfg_class_fields *object) {
+static inline bool bigip_sys_ltcfg_class_field_of(const bigip_observation *observation,
+                                                  bigip_sys_ltcfg_class_field *object) {
     return bigip_model_of(observation, "sys/ltcfg-class/fields", &object->observation);
 }
 /** app-service. */
 static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_app_service(bigip_sys_ltcfg_class_fields object,
-                                             const char **value) {
+bigip_sys_ltcfg_class_field_get_app_service(bigip_sys_ltcfg_class_field object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** appdata. */
-static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_appdata(bigip_sys_ltcfg_class_fields object, const char **value) {
+static inline bigip_got bigip_sys_ltcfg_class_field_get_appdata(bigip_sys_ltcfg_class_field object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "appdata", value);
 }
 /** class-name. */
 static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_class_name(bigip_sys_ltcfg_class_fields object,
-                                            const char **value) {
+bigip_sys_ltcfg_class_field_get_class_name(bigip_sys_ltcfg_class_field object, const char **value) {
     return bigip_model_text(object.observation, "class-name", value);
 }
 /** cli-hints. */
 static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_cli_hints(bigip_sys_ltcfg_class_fields object,
-                                           const char **value) {
+bigip_sys_ltcfg_class_field_get_cli_hints(bigip_sys_ltcfg_class_field object, const char **value) {
     return bigip_model_text(object.observation, "cli-hints", value);
 }
 /** clustered. Default: `yes`. */
 static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_clustered(bigip_sys_ltcfg_class_fields object,
-                                           const char **value) {
+bigip_sys_ltcfg_class_field_get_clustered(bigip_sys_ltcfg_class_field object, const char **value) {
     return bigip_model_text(object.observation, "clustered", value);
 }
 /** config-level. Default: `low`. */
 static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_config_level(bigip_sys_ltcfg_class_fields object,
-                                              const char **value) {
+bigip_sys_ltcfg_class_field_get_config_level(bigip_sys_ltcfg_class_field object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "config-level", value);
 }
 /** configsyncd. */
 static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_configsyncd(bigip_sys_ltcfg_class_fields object,
-                                             const char **value) {
+bigip_sys_ltcfg_class_field_get_configsyncd(bigip_sys_ltcfg_class_field object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "configsyncd", value);
 }
 /** dbvar. */
-static inline bigip_got bigip_sys_ltcfg_class_fields_get_dbvar(bigip_sys_ltcfg_class_fields object,
-                                                               const char **value) {
+static inline bigip_got bigip_sys_ltcfg_class_field_get_dbvar(bigip_sys_ltcfg_class_field object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "dbvar", value);
 }
 /** tm-default. */
 static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_tm_default(bigip_sys_ltcfg_class_fields object,
-                                            const char **value) {
+bigip_sys_ltcfg_class_field_get_tm_default(bigip_sys_ltcfg_class_field object, const char **value) {
     return bigip_model_text(object.observation, "tm-default", value);
 }
 /** display-name. */
 static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_display_name(bigip_sys_ltcfg_class_fields object,
-                                              const char **value) {
+bigip_sys_ltcfg_class_field_get_display_name(bigip_sys_ltcfg_class_field object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "display-name", value);
 }
 /** gui-hints. */
 static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_gui_hints(bigip_sys_ltcfg_class_fields object,
-                                           const char **value) {
+bigip_sys_ltcfg_class_field_get_gui_hints(bigip_sys_ltcfg_class_field object, const char **value) {
     return bigip_model_text(object.observation, "gui-hints", value);
 }
 /** hidden. */
-static inline bigip_got bigip_sys_ltcfg_class_fields_get_hidden(bigip_sys_ltcfg_class_fields object,
-                                                                const char **value) {
+static inline bigip_got bigip_sys_ltcfg_class_field_get_hidden(bigip_sys_ltcfg_class_field object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "hidden", value);
 }
 /** icontrol-hints. */
 static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_icontrol_hints(bigip_sys_ltcfg_class_fields object,
-                                                const char **value) {
+bigip_sys_ltcfg_class_field_get_icontrol_hints(bigip_sys_ltcfg_class_field object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "icontrol-hints", value);
 }
 /** required. */
-static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_required(bigip_sys_ltcfg_class_fields object, const char **value) {
+static inline bigip_got bigip_sys_ltcfg_class_field_get_required(bigip_sys_ltcfg_class_field object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "required", value);
 }
 /** sweep. Default: `yes`. */
-static inline bigip_got bigip_sys_ltcfg_class_fields_get_sweep(bigip_sys_ltcfg_class_fields object,
-                                                               const char **value) {
+static inline bigip_got bigip_sys_ltcfg_class_field_get_sweep(bigip_sys_ltcfg_class_field object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "sweep", value);
 }
 /** type. Default: `bool`. */
-static inline bigip_got bigip_sys_ltcfg_class_fields_get_type(bigip_sys_ltcfg_class_fields object,
-                                                              const char **value) {
+static inline bigip_got bigip_sys_ltcfg_class_field_get_type(bigip_sys_ltcfg_class_field object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** type-info. */
 static inline bigip_got
-bigip_sys_ltcfg_class_fields_get_type_info(bigip_sys_ltcfg_class_fields object,
-                                           const char **value) {
+bigip_sys_ltcfg_class_field_get_type_info(bigip_sys_ltcfg_class_field object, const char **value) {
     return bigip_model_text(object.observation, "type-info", value);
 }
 
@@ -8330,48 +8326,48 @@ static inline bool bigip_sys_ltcfg_instance_of(const bigip_observation *observat
 // sys/ltcfg-instance/fields
 
 /** The kind `sys/ltcfg-instance/fields`. */
-#define BIGIP_SYS_LTCFG_INSTANCE_FIELDS_KIND "sys/ltcfg-instance/fields"
+#define BIGIP_SYS_LTCFG_INSTANCE_FIELD_KIND "sys/ltcfg-instance/fields"
 /** The access to `sys/ltcfg-instance/fields`: `read`. */
-#define BIGIP_SYS_LTCFG_INSTANCE_FIELDS_ACCESS "read"
+#define BIGIP_SYS_LTCFG_INSTANCE_FIELD_ACCESS "read"
 /** True, and the object, if the observation has the kind `sys/ltcfg-instance/fields`. */
-static inline bool bigip_sys_ltcfg_instance_fields_of(const bigip_observation *observation,
-                                                      bigip_sys_ltcfg_instance_fields *object) {
+static inline bool bigip_sys_ltcfg_instance_field_of(const bigip_observation *observation,
+                                                     bigip_sys_ltcfg_instance_field *object) {
     return bigip_model_of(observation, "sys/ltcfg-instance/fields", &object->observation);
 }
 /** app-service. */
 static inline bigip_got
-bigip_sys_ltcfg_instance_fields_get_app_service(bigip_sys_ltcfg_instance_fields object,
-                                                const char **value) {
+bigip_sys_ltcfg_instance_field_get_app_service(bigip_sys_ltcfg_instance_field object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** class-name. */
 static inline bigip_got
-bigip_sys_ltcfg_instance_fields_get_class_name(bigip_sys_ltcfg_instance_fields object,
-                                               const char **value) {
+bigip_sys_ltcfg_instance_field_get_class_name(bigip_sys_ltcfg_instance_field object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "class-name", value);
 }
 /** container. */
 static inline bigip_got
-bigip_sys_ltcfg_instance_fields_get_container(bigip_sys_ltcfg_instance_fields object,
-                                              const char **value) {
+bigip_sys_ltcfg_instance_field_get_container(bigip_sys_ltcfg_instance_field object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "container", value);
 }
 /** instance-name. */
 static inline bigip_got
-bigip_sys_ltcfg_instance_fields_get_instance_name(bigip_sys_ltcfg_instance_fields object,
-                                                  const char **value) {
+bigip_sys_ltcfg_instance_field_get_instance_name(bigip_sys_ltcfg_instance_field object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "instance-name", value);
 }
 /** user-spec. Default: `yes`. */
 static inline bigip_got
-bigip_sys_ltcfg_instance_fields_get_user_spec(bigip_sys_ltcfg_instance_fields object,
-                                              const char **value) {
+bigip_sys_ltcfg_instance_field_get_user_spec(bigip_sys_ltcfg_instance_field object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "user-spec", value);
 }
 /** value. */
 static inline bigip_got
-bigip_sys_ltcfg_instance_fields_get_value(bigip_sys_ltcfg_instance_fields object,
-                                          const char **value) {
+bigip_sys_ltcfg_instance_field_get_value(bigip_sys_ltcfg_instance_field object,
+                                         const char **value) {
     return bigip_model_text(object.observation, "value", value);
 }
 

@@ -66,7 +66,7 @@ class CertificatePathTest(unittest.TestCase):
         self.assertEqual(entries["/Common/tcp"].links.profile.reason, Reason.NOT_LOADED)
         ours = entries["/Shop/shop-tls"]
         self.assertIsNone(ours.links.profile.reason)
-        self.assertIs(ours.context, ltm.VirtualProfilesContext.CLIENTSIDE)
+        self.assertIs(ours.context, ltm.VirtualProfileContext.CLIENTSIDE)
         with self.assertRaises(NotLoadedError):
             list(self.servers["/Shop/checkout"].profiles)
 

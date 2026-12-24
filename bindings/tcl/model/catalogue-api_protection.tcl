@@ -17,32 +17,32 @@
         fields {
         }
     }
-    ProfileApiprotectionBlackWhiteLists {
+    ProfileApiprotectionBlackWhiteList {
         kind api-protection/profile/apiprotection/black-white-lists access refer
         fields {
         }
     }
-    ProfileApiprotectionPaths {
+    ProfileApiprotectionPath {
         kind api-protection/profile/apiprotection/paths access refer
         fields {
         }
     }
-    ProfileApiprotectionRateLimitingConfigs {
+    ProfileApiprotectionRateLimitingConfig {
         kind api-protection/profile/apiprotection/rate-limiting-configs access refer
         fields {
         }
     }
-    ProfileApiprotectionRateLimitingKeys {
+    ProfileApiprotectionRateLimitingKey {
         kind api-protection/profile/apiprotection/rate-limiting-keys access refer
         fields {
         }
     }
-    ProfileApiprotectionResponses {
+    ProfileApiprotectionResponse {
         kind api-protection/profile/apiprotection/responses access refer
         fields {
         }
     }
-    ProfileApiprotectionServers {
+    ProfileApiprotectionServer {
         kind api-protection/profile/apiprotection/servers access refer
         fields {
         }
@@ -52,7 +52,7 @@
         fields {
         }
     }
-    RateLimitingConfigKeys {
+    RateLimitingConfigKey {
         kind api-protection/rate-limiting-config/keys access refer
         fields {
         }
@@ -67,7 +67,7 @@
         fields {
         }
     }
-    ResponseHeaders {
+    ResponseHeader {
         kind api-protection/response/headers access refer
         fields {
         }

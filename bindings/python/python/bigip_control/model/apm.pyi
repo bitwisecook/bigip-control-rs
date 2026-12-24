@@ -522,7 +522,7 @@ class AaaOam(Object):
     def accessgates(self) -> str | None:
         """accessgates."""
 
-class AaaOamAccessgates(Object):
+class AaaOamAccessgate(Object):
     """apm/aaa/oam/accessgates.
 
     Kind ``apm/aaa/oam/accessgates``. Access: refer.
@@ -1113,7 +1113,7 @@ class AaaSecurid(Object):
     def config_files(self) -> str | None:
         """config-files."""
 
-class AaaSecuridConfigFiles(Object):
+class AaaSecuridConfigFile(Object):
     """apm/aaa/securid/config-files.
 
     Kind ``apm/aaa/securid/config-files``. Access: refer.
@@ -1413,7 +1413,7 @@ class EphemeralAuthRadiusAuthClient(Object):
     Kind ``apm/ephemeral-auth/radius-auth/client``. Access: refer.
     """
 
-class EphemeralAuthRadiusAuthClientHostGroups(Object):
+class EphemeralAuthRadiusAuthClientHostGroup(Object):
     """apm/ephemeral-auth/radius-auth/client/host-groups.
 
     Kind ``apm/ephemeral-auth/radius-auth/client/host-groups``. Access: refer.
@@ -1425,7 +1425,7 @@ class EphemeralAuthRadiusAuthProfile(Object):
     Kind ``apm/ephemeral-auth/radius-auth/profile``. Access: refer.
     """
 
-class EphemeralAuthRadiusAuthProfileClients(Object):
+class EphemeralAuthRadiusAuthProfileClient(Object):
     """apm/ephemeral-auth/radius-auth/profile/clients.
 
     Kind ``apm/ephemeral-auth/radius-auth/profile/clients``. Access: refer.
@@ -1629,13 +1629,13 @@ class OauthJwtConfig(Object):
     Kind ``apm/oauth/jwt-config``. Access: refer.
     """
 
-class OauthJwtConfigAllowedKeys(Object):
+class OauthJwtConfigAllowedKey(Object):
     """apm/oauth/jwt-config/allowed-keys.
 
     Kind ``apm/oauth/jwt-config/allowed-keys``. Access: refer.
     """
 
-class OauthJwtConfigBlockedKeys(Object):
+class OauthJwtConfigBlockedKey(Object):
     """apm/oauth/jwt-config/blocked-keys.
 
     Kind ``apm/oauth/jwt-config/blocked-keys``. Access: refer.
@@ -1647,7 +1647,7 @@ class OauthJwtProviderList(Object):
     Kind ``apm/oauth/jwt-provider-list``. Access: refer.
     """
 
-class OauthJwtProviderListProviders(Object):
+class OauthJwtProviderListProvider(Object):
     """apm/oauth/jwt-provider-list/providers.
 
     Kind ``apm/oauth/jwt-provider-list/providers``. Access: refer.
@@ -1760,25 +1760,25 @@ class OauthOauthClientApp(Object):
     def scopes(self) -> Links[OauthOauthScope]:
         """scopes."""
 
-class OauthOauthClientAppIdTokenClaims(Object):
+class OauthOauthClientAppIdTokenClaim(Object):
     """apm/oauth/oauth-client-app/id-token-claims.
 
     Kind ``apm/oauth/oauth-client-app/id-token-claims``. Access: refer.
     """
 
-class OauthOauthClientAppJwtAccessTokenClaims(Object):
+class OauthOauthClientAppJwtAccessTokenClaim(Object):
     """apm/oauth/oauth-client-app/jwt-access-token-claims.
 
     Kind ``apm/oauth/oauth-client-app/jwt-access-token-claims``. Access: refer.
     """
 
-class OauthOauthClientAppScopes(Object):
+class OauthOauthClientAppScope(Object):
     """apm/oauth/oauth-client-app/scopes.
 
     Kind ``apm/oauth/oauth-client-app/scopes``. Access: refer.
     """
 
-class OauthOauthClientAppUserinfoClaims(Object):
+class OauthOauthClientAppUserinfoClaim(Object):
     """apm/oauth/oauth-client-app/userinfo-claims.
 
     Kind ``apm/oauth/oauth-client-app/userinfo-claims``. Access: refer.
@@ -2824,7 +2824,7 @@ class PolicyAgentEndpointCheckSoftware(Object):
     def items(self) -> str | None:
         """items."""
 
-class PolicyAgentEndpointCheckSoftwareItems(Object):
+class PolicyAgentEndpointCheckSoftwareItem(Object):
     """apm/policy/agent/endpoint-check-software/items.
 
     Kind ``apm/policy/agent/endpoint-check-software/items``. Access: refer.
@@ -3762,7 +3762,7 @@ class PolicyCustomizationGroupSet(Object):
     Kind ``apm/policy/customization-group-set``. Access: refer.
     """
 
-class PolicyCustomizationGroupTemplates(Object):
+class PolicyCustomizationGroupTemplate(Object):
     """apm/policy/customization-group/templates.
 
     Kind ``apm/policy/customization-group/templates``. Access: refer.
@@ -4520,7 +4520,7 @@ class ProfileAccessEdit(Edit):
     ) -> None: ...
     def clear_log_settings(self) -> None: ...
 
-class ProfileAccessDomainGroups(Object):
+class ProfileAccessDomainGroup(Object):
     """apm/profile/access/domain-groups.
 
     Kind ``apm/profile/access/domain-groups``. Access: refer.
@@ -4765,49 +4765,49 @@ class ProfileOauth(Object):
     def resource_servers(self) -> Links[OauthOauthResourceServer]:
         """resource-servers."""
 
-class ProfileOauthClientApps(Object):
+class ProfileOauthClientApp(Object):
     """apm/profile/oauth/client-apps.
 
     Kind ``apm/profile/oauth/client-apps``. Access: refer.
     """
 
-class ProfileOauthDynamicClientScopes(Object):
+class ProfileOauthDynamicClientScope(Object):
     """apm/profile/oauth/dynamic-client-scopes.
 
     Kind ``apm/profile/oauth/dynamic-client-scopes``. Access: refer.
     """
 
-class ProfileOauthIatClientApps(Object):
+class ProfileOauthIatClientApp(Object):
     """apm/profile/oauth/iat-client-apps.
 
     Kind ``apm/profile/oauth/iat-client-apps``. Access: refer.
     """
 
-class ProfileOauthIdTokenClaims(Object):
+class ProfileOauthIdTokenClaim(Object):
     """apm/profile/oauth/id-token-claims.
 
     Kind ``apm/profile/oauth/id-token-claims``. Access: refer.
     """
 
-class ProfileOauthJwtAccessTokenClaims(Object):
+class ProfileOauthJwtAccessTokenClaim(Object):
     """apm/profile/oauth/jwt-access-token-claims.
 
     Kind ``apm/profile/oauth/jwt-access-token-claims``. Access: refer.
     """
 
-class ProfileOauthResourceServers(Object):
+class ProfileOauthResourceServer(Object):
     """apm/profile/oauth/resource-servers.
 
     Kind ``apm/profile/oauth/resource-servers``. Access: refer.
     """
 
-class ProfileOauthRotationKeys(Object):
+class ProfileOauthRotationKey(Object):
     """apm/profile/oauth/rotation-keys.
 
     Kind ``apm/profile/oauth/rotation-keys``. Access: refer.
     """
 
-class ProfileOauthUserinfoClaims(Object):
+class ProfileOauthUserinfoClaim(Object):
     """apm/profile/oauth/userinfo-claims.
 
     Kind ``apm/profile/oauth/userinfo-claims``. Access: refer.
@@ -5051,7 +5051,7 @@ class ResourceAppTunnel(Object):
     def apps(self) -> str | None:
         """apps."""
 
-class ResourceAppTunnelApps(Object):
+class ResourceAppTunnelApp(Object):
     """apm/resource/app-tunnel/apps.
 
     Kind ``apm/resource/app-tunnel/apps``. Access: refer.
@@ -5113,7 +5113,7 @@ class ResourceClientTrafficClassifier(Object):
     def entries(self) -> str | None:
         """entries."""
 
-class ResourceClientTrafficClassifierEntries(Object):
+class ResourceClientTrafficClassifierEntry(Object):
     """apm/resource/client-traffic-classifier/entries.
 
     Kind ``apm/resource/client-traffic-classifier/entries``. Access: refer.
@@ -5456,7 +5456,7 @@ class ResourcePortalAccess(Object):
     def items(self) -> str | None:
         """items."""
 
-class ResourcePortalAccessItems(Object):
+class ResourcePortalAccessItem(Object):
     """apm/resource/portal-access/items.
 
     Kind ``apm/resource/portal-access/items``. Access: refer.
@@ -5791,7 +5791,7 @@ class ResourceSandbox(Object):
     def files(self) -> str | None:
         """files."""
 
-class ResourceSandboxFiles(Object):
+class ResourceSandboxFile(Object):
     """apm/resource/sandbox/files.
 
     Kind ``apm/resource/sandbox/files``. Access: refer.
@@ -5982,7 +5982,7 @@ class SamlAttributeConsumingService(Object):
     Kind ``apm/saml/attribute-consuming-service``. Access: refer.
     """
 
-class SamlAttributeConsumingServiceAttributes(Object):
+class SamlAttributeConsumingServiceAttribute(Object):
     """apm/saml/attribute-consuming-service/attributes.
 
     Kind ``apm/saml/attribute-consuming-service/attributes``. Access: refer.
@@ -6130,7 +6130,7 @@ class SsoFormBasedv2(Object):
     def forms(self) -> str | None:
         """forms."""
 
-class SsoFormBasedv2Forms(Object):
+class SsoFormBasedv2Form(Object):
     """apm/sso/form-basedv2/forms.
 
     Kind ``apm/sso/form-basedv2/forms``. Access: refer.
@@ -6293,7 +6293,7 @@ class SsoOauthBearer(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
-class SsoOauthBearerJwtAccessTokenClaims(Object):
+class SsoOauthBearerJwtAccessTokenClaim(Object):
     """apm/sso/oauth-bearer/jwt-access-token-claims.
 
     Kind ``apm/sso/oauth-bearer/jwt-access-token-claims``. Access: refer.
@@ -6434,7 +6434,7 @@ class SsoSamlSpAutomation(Object):
     Kind ``apm/sso/saml-sp-automation``. Access: refer.
     """
 
-class SsoSamlSpAutomationMetadataUrls(Object):
+class SsoSamlSpAutomationMetadataUrl(Object):
     """apm/sso/saml-sp-automation/metadata-urls.
 
     Kind ``apm/sso/saml-sp-automation/metadata-urls``. Access: refer.
@@ -6637,7 +6637,7 @@ __all__ = [
     "AaaLdap",
     "AaaLocaldb",
     "AaaOam",
-    "AaaOamAccessgates",
+    "AaaOamAccessgate",
     "AaaOauthProvider",
     "AaaOauthRequest",
     "AaaOauthServer",
@@ -6651,7 +6651,7 @@ __all__ = [
     "AaaSamlIdpAutomation",
     "AaaSamlIdpConnector",
     "AaaSecurid",
-    "AaaSecuridConfigFiles",
+    "AaaSecuridConfigFile",
     "AaaTacacsplus",
     "AccessInfo",
     "Acl",
@@ -6667,9 +6667,9 @@ __all__ = [
     "EphemeralAuthAuthConfig",
     "EphemeralAuthLdapAuthProfile",
     "EphemeralAuthRadiusAuthClient",
-    "EphemeralAuthRadiusAuthClientHostGroups",
+    "EphemeralAuthRadiusAuthClientHostGroup",
     "EphemeralAuthRadiusAuthProfile",
-    "EphemeralAuthRadiusAuthProfileClients",
+    "EphemeralAuthRadiusAuthProfileClient",
     "EphemeralAuthSshSecurityConfig",
     "EpsecEpsecPackage",
     "EpsecSoftwareStatus",
@@ -6681,17 +6681,17 @@ __all__ = [
     "OauthDbInstance",
     "OauthJwkConfig",
     "OauthJwtConfig",
-    "OauthJwtConfigAllowedKeys",
-    "OauthJwtConfigBlockedKeys",
+    "OauthJwtConfigAllowedKey",
+    "OauthJwtConfigBlockedKey",
     "OauthJwtProviderList",
-    "OauthJwtProviderListProviders",
+    "OauthJwtProviderListProvider",
     "OauthOauthClaim",
     "OauthOauthClientApp",
-    "OauthOauthClientAppIdTokenClaims",
-    "OauthOauthClientAppJwtAccessTokenClaims",
+    "OauthOauthClientAppIdTokenClaim",
+    "OauthOauthClientAppJwtAccessTokenClaim",
     "OauthOauthClientAppLinks",
-    "OauthOauthClientAppScopes",
-    "OauthOauthClientAppUserinfoClaims",
+    "OauthOauthClientAppScope",
+    "OauthOauthClientAppUserinfoClaim",
     "OauthOauthResourceServer",
     "OauthOauthScope",
     "OauthPurgedEntries",
@@ -6737,7 +6737,7 @@ __all__ = [
     "PolicyAgentEndingReject",
     "PolicyAgentEndpointCheckMachineCert",
     "PolicyAgentEndpointCheckSoftware",
-    "PolicyAgentEndpointCheckSoftwareItems",
+    "PolicyAgentEndpointCheckSoftwareItem",
     "PolicyAgentEndpointLinuxCheckFile",
     "PolicyAgentEndpointLinuxCheckProcess",
     "PolicyAgentEndpointMacCheckFile",
@@ -6788,7 +6788,7 @@ __all__ = [
     "PolicyAgentVariableAssign",
     "PolicyCustomizationGroup",
     "PolicyCustomizationGroupSet",
-    "PolicyCustomizationGroupTemplates",
+    "PolicyCustomizationGroupTemplate",
     "PolicyCustomizationLanguages",
     "PolicyCustomizationSource",
     "PolicyImageFile",
@@ -6802,7 +6802,7 @@ __all__ = [
     "PolicyPsyncStatus",
     "PolicyWindowsGroupPolicyFile",
     "ProfileAccess",
-    "ProfileAccessDomainGroups",
+    "ProfileAccessDomainGroup",
     "ProfileAccessEdit",
     "ProfileAccessLinks",
     "ProfileConnectivity",
@@ -6810,15 +6810,15 @@ __all__ = [
     "ProfileEca",
     "ProfileExchange",
     "ProfileOauth",
-    "ProfileOauthClientApps",
-    "ProfileOauthDynamicClientScopes",
-    "ProfileOauthIatClientApps",
-    "ProfileOauthIdTokenClaims",
-    "ProfileOauthJwtAccessTokenClaims",
+    "ProfileOauthClientApp",
+    "ProfileOauthDynamicClientScope",
+    "ProfileOauthIatClientApp",
+    "ProfileOauthIdTokenClaim",
+    "ProfileOauthJwtAccessTokenClaim",
     "ProfileOauthLinks",
-    "ProfileOauthResourceServers",
-    "ProfileOauthRotationKeys",
-    "ProfileOauthUserinfoClaims",
+    "ProfileOauthResourceServer",
+    "ProfileOauthRotationKey",
+    "ProfileOauthUserinfoClaim",
     "ProfileOauthplugin",
     "ProfilePingAccess",
     "ProfileRemoteDesktop",
@@ -6831,10 +6831,10 @@ __all__ = [
     "ReportFavoriteReport",
     "ResourceAddressSpace",
     "ResourceAppTunnel",
-    "ResourceAppTunnelApps",
+    "ResourceAppTunnelApp",
     "ResourceClientRateClass",
     "ResourceClientTrafficClassifier",
-    "ResourceClientTrafficClassifierEntries",
+    "ResourceClientTrafficClassifierEntry",
     "ResourceIpv6Leasepool",
     "ResourceLeasepool",
     "ResourceNetworkAccess",
@@ -6842,7 +6842,7 @@ __all__ = [
     "ResourceNetworkAccessAddressSpaceInclude",
     "ResourceNetworkAccessOptimizedApp",
     "ResourcePortalAccess",
-    "ResourcePortalAccessItems",
+    "ResourcePortalAccessItem",
     "ResourceRemoteDesktopCitrix",
     "ResourceRemoteDesktopCitrixClientBundle",
     "ResourceRemoteDesktopCitrixClientPackageFile",
@@ -6850,7 +6850,7 @@ __all__ = [
     "ResourceRemoteDesktopRdp",
     "ResourceRemoteDesktopVmwareView",
     "ResourceSandbox",
-    "ResourceSandboxFiles",
+    "ResourceSandboxFile",
     "ResourceWebsshResource",
     "ResourceWebtop",
     "ResourceWebtopLink",
@@ -6858,23 +6858,23 @@ __all__ = [
     "RiskClass",
     "SamlArtifactResolutionService",
     "SamlAttributeConsumingService",
-    "SamlAttributeConsumingServiceAttributes",
+    "SamlAttributeConsumingServiceAttribute",
     "SamlAuthContextClassList",
     "Session",
     "SsoBasic",
     "SsoFormBased",
     "SsoFormBasedv2",
-    "SsoFormBasedv2Forms",
+    "SsoFormBasedv2Form",
     "SsoKerberos",
     "SsoNtlmv1",
     "SsoNtlmv2",
     "SsoOauthBearer",
-    "SsoOauthBearerJwtAccessTokenClaims",
+    "SsoOauthBearerJwtAccessTokenClaim",
     "SsoSaml",
     "SsoSamlLinks",
     "SsoSamlResource",
     "SsoSamlSpAutomation",
-    "SsoSamlSpAutomationMetadataUrls",
+    "SsoSamlSpAutomationMetadataUrl",
     "SsoSamlSpConnector",
     "SwgContentType",
     "SwgScheme",

@@ -368,9 +368,9 @@ typedef struct bigip_ltm_data_group_internal {
  *
  * Kind `ltm/data-group/internal/records`. Access: read.
  */
-typedef struct bigip_ltm_data_group_internal_records {
+typedef struct bigip_ltm_data_group_internal_record {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_data_group_internal_records;
+} bigip_ltm_data_group_internal_record;
 
 /**
  * ltm/default-node-monitor.
@@ -503,9 +503,9 @@ typedef struct bigip_ltm_dns_dnssec_zone {
  *
  * Kind `ltm/dns/dnssec/zone/external-delegations`. Access: refer.
  */
-typedef struct bigip_ltm_dns_dnssec_zone_external_delegations {
+typedef struct bigip_ltm_dns_dnssec_zone_external_delegation {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_dns_dnssec_zone_external_delegations;
+} bigip_ltm_dns_dnssec_zone_external_delegation;
 
 /**
  * ltm/dns/hpke/key.
@@ -791,9 +791,9 @@ typedef struct bigip_ltm_message_routing_diameter_transport_config {
  *
  * Kind `ltm/message-routing/diameter/transport-config/profiles`. Access: refer.
  */
-typedef struct bigip_ltm_message_routing_diameter_transport_config_profiles {
+typedef struct bigip_ltm_message_routing_diameter_transport_config_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_message_routing_diameter_transport_config_profiles;
+} bigip_ltm_message_routing_diameter_transport_config_profile;
 
 /**
  * ltm/message-routing/generic/peer.
@@ -863,9 +863,9 @@ typedef struct bigip_ltm_message_routing_generic_transport_config {
  *
  * Kind `ltm/message-routing/generic/transport-config/profiles`. Access: refer.
  */
-typedef struct bigip_ltm_message_routing_generic_transport_config_profiles {
+typedef struct bigip_ltm_message_routing_generic_transport_config_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_message_routing_generic_transport_config_profiles;
+} bigip_ltm_message_routing_generic_transport_config_profile;
 
 /**
  * ltm/message-routing/mqtt/peer.
@@ -935,9 +935,9 @@ typedef struct bigip_ltm_message_routing_mqtt_transport_config {
  *
  * Kind `ltm/message-routing/mqtt/transport-config/profiles`. Access: refer.
  */
-typedef struct bigip_ltm_message_routing_mqtt_transport_config_profiles {
+typedef struct bigip_ltm_message_routing_mqtt_transport_config_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_message_routing_mqtt_transport_config_profiles;
+} bigip_ltm_message_routing_mqtt_transport_config_profile;
 
 /**
  * ltm/message-routing/sip/peer.
@@ -1007,9 +1007,9 @@ typedef struct bigip_ltm_message_routing_sip_transport_config {
  *
  * Kind `ltm/message-routing/sip/transport-config/profiles`. Access: refer.
  */
-typedef struct bigip_ltm_message_routing_sip_transport_config_profiles {
+typedef struct bigip_ltm_message_routing_sip_transport_config_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_message_routing_sip_transport_config_profiles;
+} bigip_ltm_message_routing_sip_transport_config_profile;
 
 /**
  * ltm/monitor/arp.
@@ -1551,36 +1551,36 @@ typedef struct bigip_ltm_policy_strategy {
  *
  * Kind `ltm/policy-strategy/operands`. Access: read.
  */
-typedef struct bigip_ltm_policy_strategy_operands {
+typedef struct bigip_ltm_policy_strategy_operand {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_policy_strategy_operands;
+} bigip_ltm_policy_strategy_operand;
 
 /**
  * ltm/policy/rules.
  *
  * Kind `ltm/policy/rules`. Access: read.
  */
-typedef struct bigip_ltm_policy_rules {
+typedef struct bigip_ltm_policy_rule {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_policy_rules;
+} bigip_ltm_policy_rule;
 
 /**
  * ltm/policy/rules/actions.
  *
  * Kind `ltm/policy/rules/actions`. Access: read.
  */
-typedef struct bigip_ltm_policy_rules_actions {
+typedef struct bigip_ltm_policy_rule_action {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_policy_rules_actions;
+} bigip_ltm_policy_rule_action;
 
 /**
  * ltm/policy/rules/conditions.
  *
  * Kind `ltm/policy/rules/conditions`. Access: read.
  */
-typedef struct bigip_ltm_policy_rules_conditions {
+typedef struct bigip_ltm_policy_rule_condition {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_policy_rules_conditions;
+} bigip_ltm_policy_rule_condition;
 
 /**
  * Pool.
@@ -1600,13 +1600,13 @@ typedef struct bigip_ltm_pool_edit {
  *
  * Kind `ltm/pool/members`. Access: manage.
  */
-typedef struct bigip_ltm_pool_members {
+typedef struct bigip_ltm_pool_member {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_pool_members;
+} bigip_ltm_pool_member;
 /** The changes to one `ltm/pool/members` in a transaction. */
-typedef struct bigip_ltm_pool_members_edit {
+typedef struct bigip_ltm_pool_member_edit {
     bigip_edit edit; /**< Where the changes go. */
-} bigip_ltm_pool_members_edit;
+} bigip_ltm_pool_member_edit;
 
 /**
  * ltm/profile/aimcp.
@@ -1631,9 +1631,9 @@ typedef struct bigip_ltm_profile_analytics {
  *
  * Kind `ltm/profile/analytics/alerts`. Access: refer.
  */
-typedef struct bigip_ltm_profile_analytics_alerts {
+typedef struct bigip_ltm_profile_analytics_alert {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_profile_analytics_alerts;
+} bigip_ltm_profile_analytics_alert;
 
 /**
  * ltm/profile/analytics/traffic-capture.
@@ -2181,9 +2181,9 @@ typedef struct bigip_ltm_profile_rewrite {
  *
  * Kind `ltm/profile/rewrite/uri-rules`. Access: refer.
  */
-typedef struct bigip_ltm_profile_rewrite_uri_rules {
+typedef struct bigip_ltm_profile_rewrite_uri_rule {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_profile_rewrite_uri_rules;
+} bigip_ltm_profile_rewrite_uri_rule;
 
 /**
  * ltm/profile/rtsp.
@@ -2355,9 +2355,9 @@ typedef struct bigip_ltm_profile_tdr {
  *
  * Kind `ltm/profile/tdr/filters`. Access: refer.
  */
-typedef struct bigip_ltm_profile_tdr_filters {
+typedef struct bigip_ltm_profile_tdr_filter {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_profile_tdr_filters;
+} bigip_ltm_profile_tdr_filter;
 
 /**
  * ltm/profile/tftp.
@@ -2605,53 +2605,53 @@ typedef struct bigip_ltm_virtual_fw_active {
  *
  * Kind `ltm/virtual/fw-enforced-policy-rules`. Access: read.
  */
-typedef struct bigip_ltm_virtual_fw_enforced_policy_rules {
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_virtual_fw_enforced_policy_rules;
+} bigip_ltm_virtual_fw_enforced_policy_rule;
 
 /**
  * ltm/virtual/fw-staged-policy-rules.
  *
  * Kind `ltm/virtual/fw-staged-policy-rules`. Access: read.
  */
-typedef struct bigip_ltm_virtual_fw_staged_policy_rules {
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_virtual_fw_staged_policy_rules;
+} bigip_ltm_virtual_fw_staged_policy_rule;
 
 /**
  * ltm/virtual/policies.
  *
  * Kind `ltm/virtual/policies`. Access: manage.
  */
-typedef struct bigip_ltm_virtual_policies {
+typedef struct bigip_ltm_virtual_policy {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_virtual_policies;
+} bigip_ltm_virtual_policy;
 /** The changes to one `ltm/virtual/policies` in a transaction. */
-typedef struct bigip_ltm_virtual_policies_edit {
+typedef struct bigip_ltm_virtual_policy_edit {
     bigip_edit edit; /**< Where the changes go. */
-} bigip_ltm_virtual_policies_edit;
+} bigip_ltm_virtual_policy_edit;
 
 /**
  * ltm/virtual/profiles.
  *
  * Kind `ltm/virtual/profiles`. Access: manage.
  */
-typedef struct bigip_ltm_virtual_profiles {
+typedef struct bigip_ltm_virtual_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_virtual_profiles;
+} bigip_ltm_virtual_profile;
 /** The changes to one `ltm/virtual/profiles` in a transaction. */
-typedef struct bigip_ltm_virtual_profiles_edit {
+typedef struct bigip_ltm_virtual_profile_edit {
     bigip_edit edit; /**< Where the changes go. */
-} bigip_ltm_virtual_profiles_edit;
+} bigip_ltm_virtual_profile_edit;
 
 /**
  * ltm/virtual/security-nat-rules.
  *
  * Kind `ltm/virtual/security-nat-rules`. Access: read.
  */
-typedef struct bigip_ltm_virtual_security_nat_rules {
+typedef struct bigip_ltm_virtual_security_nat_rule {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ltm_virtual_security_nat_rules;
+} bigip_ltm_virtual_security_nat_rule;
 
 // ltm
 
@@ -4722,7 +4722,7 @@ static inline bigip_got bigip_ltm_data_group_internal_get_type(bigip_ltm_data_gr
 /** records. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
 bigip_ltm_data_group_internal_get_records(bigip_ltm_data_group_internal object, const char *name,
-                                          bigip_ltm_data_group_internal_records *part) {
+                                          bigip_ltm_data_group_internal_record *part) {
     return bigip_model_part(object.observation, "ltm/data-group/internal/records", name,
                             &part->observation);
 }
@@ -4730,7 +4730,7 @@ bigip_ltm_data_group_internal_get_records(bigip_ltm_data_group_internal object, 
 static inline bool
 bigip_ltm_data_group_internal_next_records(bigip_ltm_data_group_internal object, size_t *cursor,
                                            const char **name,
-                                           bigip_ltm_data_group_internal_records *part) {
+                                           bigip_ltm_data_group_internal_record *part) {
     return bigip_model_next_part(object.observation, "ltm/data-group/internal/records", cursor,
                                  name, &part->observation);
 }
@@ -4738,19 +4738,19 @@ bigip_ltm_data_group_internal_next_records(bigip_ltm_data_group_internal object,
 // ltm/data-group/internal/records
 
 /** The kind `ltm/data-group/internal/records`. */
-#define BIGIP_LTM_DATA_GROUP_INTERNAL_RECORDS_KIND "ltm/data-group/internal/records"
+#define BIGIP_LTM_DATA_GROUP_INTERNAL_RECORD_KIND "ltm/data-group/internal/records"
 /** The access to `ltm/data-group/internal/records`: `read`. */
-#define BIGIP_LTM_DATA_GROUP_INTERNAL_RECORDS_ACCESS "read"
+#define BIGIP_LTM_DATA_GROUP_INTERNAL_RECORD_ACCESS "read"
 /** True, and the object, if the observation has the kind `ltm/data-group/internal/records`. */
 static inline bool
-bigip_ltm_data_group_internal_records_of(const bigip_observation *observation,
-                                         bigip_ltm_data_group_internal_records *object) {
+bigip_ltm_data_group_internal_record_of(const bigip_observation *observation,
+                                        bigip_ltm_data_group_internal_record *object) {
     return bigip_model_of(observation, "ltm/data-group/internal/records", &object->observation);
 }
 /** data. Default: ``. */
 static inline bigip_got
-bigip_ltm_data_group_internal_records_get_data(bigip_ltm_data_group_internal_records object,
-                                               const char **value) {
+bigip_ltm_data_group_internal_record_get_data(bigip_ltm_data_group_internal_record object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "data", value);
 }
 
@@ -5577,14 +5577,14 @@ static inline bigip_got bigip_ltm_dns_dnssec_zone_get_keys(bigip_ltm_dns_dnssec_
 // ltm/dns/dnssec/zone/external-delegations
 
 /** The kind `ltm/dns/dnssec/zone/external-delegations`. */
-#define BIGIP_LTM_DNS_DNSSEC_ZONE_EXTERNAL_DELEGATIONS_KIND                                        \
+#define BIGIP_LTM_DNS_DNSSEC_ZONE_EXTERNAL_DELEGATION_KIND                                         \
     "ltm/dns/dnssec/zone/external-delegations"
 /** The access to `ltm/dns/dnssec/zone/external-delegations`: `refer`. */
-#define BIGIP_LTM_DNS_DNSSEC_ZONE_EXTERNAL_DELEGATIONS_ACCESS "refer"
+#define BIGIP_LTM_DNS_DNSSEC_ZONE_EXTERNAL_DELEGATION_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `ltm/dns/dnssec/zone/external-delegations`. */
-static inline bool bigip_ltm_dns_dnssec_zone_external_delegations_of(
-    const bigip_observation *observation, bigip_ltm_dns_dnssec_zone_external_delegations *object) {
+static inline bool bigip_ltm_dns_dnssec_zone_external_delegation_of(
+    const bigip_observation *observation, bigip_ltm_dns_dnssec_zone_external_delegation *object) {
     return bigip_model_of(observation, "ltm/dns/dnssec/zone/external-delegations",
                           &object->observation);
 }
@@ -6514,15 +6514,15 @@ static inline bool bigip_ltm_message_routing_diameter_transport_config_of(
 // ltm/message-routing/diameter/transport-config/profiles
 
 /** The kind `ltm/message-routing/diameter/transport-config/profiles`. */
-#define BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_PROFILES_KIND                          \
+#define BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_PROFILE_KIND                           \
     "ltm/message-routing/diameter/transport-config/profiles"
 /** The access to `ltm/message-routing/diameter/transport-config/profiles`: `refer`. */
-#define BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_PROFILES_ACCESS "refer"
+#define BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `ltm/message-routing/diameter/transport-config/profiles`. */
-static inline bool bigip_ltm_message_routing_diameter_transport_config_profiles_of(
+static inline bool bigip_ltm_message_routing_diameter_transport_config_profile_of(
     const bigip_observation *observation,
-    bigip_ltm_message_routing_diameter_transport_config_profiles *object) {
+    bigip_ltm_message_routing_diameter_transport_config_profile *object) {
     return bigip_model_of(observation, "ltm/message-routing/diameter/transport-config/profiles",
                           &object->observation);
 }
@@ -6631,15 +6631,15 @@ static inline bool bigip_ltm_message_routing_generic_transport_config_of(
 // ltm/message-routing/generic/transport-config/profiles
 
 /** The kind `ltm/message-routing/generic/transport-config/profiles`. */
-#define BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_PROFILES_KIND                           \
+#define BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_PROFILE_KIND                            \
     "ltm/message-routing/generic/transport-config/profiles"
 /** The access to `ltm/message-routing/generic/transport-config/profiles`: `refer`. */
-#define BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_PROFILES_ACCESS "refer"
+#define BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `ltm/message-routing/generic/transport-config/profiles`. */
-static inline bool bigip_ltm_message_routing_generic_transport_config_profiles_of(
+static inline bool bigip_ltm_message_routing_generic_transport_config_profile_of(
     const bigip_observation *observation,
-    bigip_ltm_message_routing_generic_transport_config_profiles *object) {
+    bigip_ltm_message_routing_generic_transport_config_profile *object) {
     return bigip_model_of(observation, "ltm/message-routing/generic/transport-config/profiles",
                           &object->observation);
 }
@@ -6749,15 +6749,15 @@ static inline bool bigip_ltm_message_routing_mqtt_transport_config_of(
 // ltm/message-routing/mqtt/transport-config/profiles
 
 /** The kind `ltm/message-routing/mqtt/transport-config/profiles`. */
-#define BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_PROFILES_KIND                              \
+#define BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_PROFILE_KIND                               \
     "ltm/message-routing/mqtt/transport-config/profiles"
 /** The access to `ltm/message-routing/mqtt/transport-config/profiles`: `refer`. */
-#define BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_PROFILES_ACCESS "refer"
+#define BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `ltm/message-routing/mqtt/transport-config/profiles`. */
-static inline bool bigip_ltm_message_routing_mqtt_transport_config_profiles_of(
+static inline bool bigip_ltm_message_routing_mqtt_transport_config_profile_of(
     const bigip_observation *observation,
-    bigip_ltm_message_routing_mqtt_transport_config_profiles *object) {
+    bigip_ltm_message_routing_mqtt_transport_config_profile *object) {
     return bigip_model_of(observation, "ltm/message-routing/mqtt/transport-config/profiles",
                           &object->observation);
 }
@@ -6865,15 +6865,15 @@ static inline bool bigip_ltm_message_routing_sip_transport_config_of(
 // ltm/message-routing/sip/transport-config/profiles
 
 /** The kind `ltm/message-routing/sip/transport-config/profiles`. */
-#define BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_PROFILES_KIND                               \
+#define BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_PROFILE_KIND                                \
     "ltm/message-routing/sip/transport-config/profiles"
 /** The access to `ltm/message-routing/sip/transport-config/profiles`: `refer`. */
-#define BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_PROFILES_ACCESS "refer"
+#define BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind
  * `ltm/message-routing/sip/transport-config/profiles`. */
-static inline bool bigip_ltm_message_routing_sip_transport_config_profiles_of(
+static inline bool bigip_ltm_message_routing_sip_transport_config_profile_of(
     const bigip_observation *observation,
-    bigip_ltm_message_routing_sip_transport_config_profiles *object) {
+    bigip_ltm_message_routing_sip_transport_config_profile *object) {
     return bigip_model_of(observation, "ltm/message-routing/sip/transport-config/profiles",
                           &object->observation);
 }
@@ -12054,12 +12054,12 @@ static inline bigip_got bigip_ltm_policy_get_strategy(bigip_ltm_policy object, c
 }
 /** rules. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_ltm_policy_get_rules(bigip_ltm_policy object, const char *name,
-                                                   bigip_ltm_policy_rules *part) {
+                                                   bigip_ltm_policy_rule *part) {
     return bigip_model_part(object.observation, "ltm/policy/rules", name, &part->observation);
 }
 /** The next part of `rules` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_ltm_policy_next_rules(bigip_ltm_policy object, size_t *cursor,
-                                               const char **name, bigip_ltm_policy_rules *part) {
+                                               const char **name, bigip_ltm_policy_rule *part) {
     return bigip_model_next_part(object.observation, "ltm/policy/rules", cursor, name,
                                  &part->observation);
 }
@@ -12099,1729 +12099,1653 @@ static inline bigip_got bigip_ltm_policy_strategy_get_operands(bigip_ltm_policy_
 // ltm/policy-strategy/operands
 
 /** The kind `ltm/policy-strategy/operands`. */
-#define BIGIP_LTM_POLICY_STRATEGY_OPERANDS_KIND "ltm/policy-strategy/operands"
+#define BIGIP_LTM_POLICY_STRATEGY_OPERAND_KIND "ltm/policy-strategy/operands"
 /** The access to `ltm/policy-strategy/operands`: `read`. */
-#define BIGIP_LTM_POLICY_STRATEGY_OPERANDS_ACCESS "read"
+#define BIGIP_LTM_POLICY_STRATEGY_OPERAND_ACCESS "read"
 /** True, and the object, if the observation has the kind `ltm/policy-strategy/operands`. */
-static inline bool
-bigip_ltm_policy_strategy_operands_of(const bigip_observation *observation,
-                                      bigip_ltm_policy_strategy_operands *object) {
+static inline bool bigip_ltm_policy_strategy_operand_of(const bigip_observation *observation,
+                                                        bigip_ltm_policy_strategy_operand *object) {
     return bigip_model_of(observation, "ltm/policy-strategy/operands", &object->observation);
 }
 /** all. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_all(bigip_ltm_policy_strategy_operands object, bool *value) {
+bigip_ltm_policy_strategy_operand_get_all(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "all", value);
 }
 /** alpn. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_alpn(bigip_ltm_policy_strategy_operands object,
-                                            bool *value) {
+bigip_ltm_policy_strategy_operand_get_alpn(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "alpn", value);
 }
 /** app-service. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_app_service(bigip_ltm_policy_strategy_operands object,
-                                                   const char **value) {
+bigip_ltm_policy_strategy_operand_get_app_service(bigip_ltm_policy_strategy_operand object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** application. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_application(bigip_ltm_policy_strategy_operands object,
-                                                   bool *value) {
+bigip_ltm_policy_strategy_operand_get_application(bigip_ltm_policy_strategy_operand object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "application", value);
 }
 /** application-id. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_application_id(bigip_ltm_policy_strategy_operands object,
-                                                      bool *value) {
+bigip_ltm_policy_strategy_operand_get_application_id(bigip_ltm_policy_strategy_operand object,
+                                                     bool *value) {
     return bigip_model_flag(object.observation, "application-id", value);
 }
 /** application-risk. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_application_risk(bigip_ltm_policy_strategy_operands object,
-                                                        bool *value) {
+bigip_ltm_policy_strategy_operand_get_application_risk(bigip_ltm_policy_strategy_operand object,
+                                                       bool *value) {
     return bigip_model_flag(object.observation, "application-risk", value);
 }
 /** browser-type. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_browser_type(bigip_ltm_policy_strategy_operands object,
-                                                    bool *value) {
+bigip_ltm_policy_strategy_operand_get_browser_type(bigip_ltm_policy_strategy_operand object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "browser-type", value);
 }
 /** browser-version. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_browser_version(bigip_ltm_policy_strategy_operands object,
-                                                       bool *value) {
+bigip_ltm_policy_strategy_operand_get_browser_version(bigip_ltm_policy_strategy_operand object,
+                                                      bool *value) {
     return bigip_model_flag(object.observation, "browser-version", value);
 }
 /** category. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_category(bigip_ltm_policy_strategy_operands object,
-                                                bool *value) {
+bigip_ltm_policy_strategy_operand_get_category(bigip_ltm_policy_strategy_operand object,
+                                               bool *value) {
     return bigip_model_flag(object.observation, "category", value);
 }
 /** category-id. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_category_id(bigip_ltm_policy_strategy_operands object,
-                                                   bool *value) {
+bigip_ltm_policy_strategy_operand_get_category_id(bigip_ltm_policy_strategy_operand object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "category-id", value);
 }
 /** cipher. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_cipher(bigip_ltm_policy_strategy_operands object,
-                                              bool *value) {
+bigip_ltm_policy_strategy_operand_get_cipher(bigip_ltm_policy_strategy_operand object,
+                                             bool *value) {
     return bigip_model_flag(object.observation, "cipher", value);
 }
 /** cipher-bits. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_cipher_bits(bigip_ltm_policy_strategy_operands object,
-                                                   bool *value) {
+bigip_ltm_policy_strategy_operand_get_cipher_bits(bigip_ltm_policy_strategy_operand object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "cipher-bits", value);
 }
 /** classification. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_classification(bigip_ltm_policy_strategy_operands object,
-                                                      bool *value) {
+bigip_ltm_policy_strategy_operand_get_classification(bigip_ltm_policy_strategy_operand object,
+                                                     bool *value) {
     return bigip_model_flag(object.observation, "classification", value);
 }
 /** client-ssl. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_client_ssl(bigip_ltm_policy_strategy_operands object,
-                                                  bool *value) {
+bigip_ltm_policy_strategy_operand_get_client_ssl(bigip_ltm_policy_strategy_operand object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "client-ssl", value);
 }
 /** code. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_code(bigip_ltm_policy_strategy_operands object,
-                                            bool *value) {
+bigip_ltm_policy_strategy_operand_get_code(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "code", value);
 }
 /** continent. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_continent(bigip_ltm_policy_strategy_operands object,
-                                                 bool *value) {
+bigip_ltm_policy_strategy_operand_get_continent(bigip_ltm_policy_strategy_operand object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "continent", value);
 }
 /** country-code. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_country_code(bigip_ltm_policy_strategy_operands object,
-                                                    bool *value) {
+bigip_ltm_policy_strategy_operand_get_country_code(bigip_ltm_policy_strategy_operand object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "country-code", value);
 }
 /** country-name. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_country_name(bigip_ltm_policy_strategy_operands object,
-                                                    bool *value) {
+bigip_ltm_policy_strategy_operand_get_country_name(bigip_ltm_policy_strategy_operand object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "country-name", value);
 }
 /** cpu-usage. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_cpu_usage(bigip_ltm_policy_strategy_operands object,
-                                                 bool *value) {
+bigip_ltm_policy_strategy_operand_get_cpu_usage(bigip_ltm_policy_strategy_operand object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "cpu-usage", value);
 }
 /** device-make. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_device_make(bigip_ltm_policy_strategy_operands object,
-                                                   bool *value) {
+bigip_ltm_policy_strategy_operand_get_device_make(bigip_ltm_policy_strategy_operand object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "device-make", value);
 }
 /** device-model. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_device_model(bigip_ltm_policy_strategy_operands object,
-                                                    bool *value) {
+bigip_ltm_policy_strategy_operand_get_device_model(bigip_ltm_policy_strategy_operand object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "device-model", value);
 }
 /** domain. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_domain(bigip_ltm_policy_strategy_operands object,
-                                              bool *value) {
+bigip_ltm_policy_strategy_operand_get_domain(bigip_ltm_policy_strategy_operand object,
+                                             bool *value) {
     return bigip_model_flag(object.observation, "domain", value);
 }
 /** expiry. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_expiry(bigip_ltm_policy_strategy_operands object,
-                                              bool *value) {
+bigip_ltm_policy_strategy_operand_get_expiry(bigip_ltm_policy_strategy_operand object,
+                                             bool *value) {
     return bigip_model_flag(object.observation, "expiry", value);
 }
 /** extension. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_extension(bigip_ltm_policy_strategy_operands object,
-                                                 bool *value) {
+bigip_ltm_policy_strategy_operand_get_extension(bigip_ltm_policy_strategy_operand object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "extension", value);
 }
 /** geoip. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_geoip(bigip_ltm_policy_strategy_operands object,
-                                             bool *value) {
+bigip_ltm_policy_strategy_operand_get_geoip(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "geoip", value);
 }
 /** host. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_host(bigip_ltm_policy_strategy_operands object,
-                                            bool *value) {
+bigip_ltm_policy_strategy_operand_get_host(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "host", value);
 }
 /** http-basic-auth. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_http_basic_auth(bigip_ltm_policy_strategy_operands object,
-                                                       bool *value) {
+bigip_ltm_policy_strategy_operand_get_http_basic_auth(bigip_ltm_policy_strategy_operand object,
+                                                      bool *value) {
     return bigip_model_flag(object.observation, "http-basic-auth", value);
 }
 /** http-cookie. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_http_cookie(bigip_ltm_policy_strategy_operands object,
-                                                   bool *value) {
+bigip_ltm_policy_strategy_operand_get_http_cookie(bigip_ltm_policy_strategy_operand object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "http-cookie", value);
 }
 /** http-header. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_http_header(bigip_ltm_policy_strategy_operands object,
-                                                   bool *value) {
+bigip_ltm_policy_strategy_operand_get_http_header(bigip_ltm_policy_strategy_operand object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "http-header", value);
 }
 /** http-host. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_http_host(bigip_ltm_policy_strategy_operands object,
-                                                 bool *value) {
+bigip_ltm_policy_strategy_operand_get_http_host(bigip_ltm_policy_strategy_operand object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "http-host", value);
 }
 /** http-method. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_http_method(bigip_ltm_policy_strategy_operands object,
-                                                   bool *value) {
+bigip_ltm_policy_strategy_operand_get_http_method(bigip_ltm_policy_strategy_operand object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "http-method", value);
 }
 /** http-referer. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_http_referer(bigip_ltm_policy_strategy_operands object,
-                                                    bool *value) {
+bigip_ltm_policy_strategy_operand_get_http_referer(bigip_ltm_policy_strategy_operand object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "http-referer", value);
 }
 /** http-set-cookie. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_http_set_cookie(bigip_ltm_policy_strategy_operands object,
-                                                       bool *value) {
+bigip_ltm_policy_strategy_operand_get_http_set_cookie(bigip_ltm_policy_strategy_operand object,
+                                                      bool *value) {
     return bigip_model_flag(object.observation, "http-set-cookie", value);
 }
 /** http-status. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_http_status(bigip_ltm_policy_strategy_operands object,
-                                                   bool *value) {
+bigip_ltm_policy_strategy_operand_get_http_status(bigip_ltm_policy_strategy_operand object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "http-status", value);
 }
 /** http-uri. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_http_uri(bigip_ltm_policy_strategy_operands object,
-                                                bool *value) {
+bigip_ltm_policy_strategy_operand_get_http_uri(bigip_ltm_policy_strategy_operand object,
+                                               bool *value) {
     return bigip_model_flag(object.observation, "http-uri", value);
 }
 /** http-user-agent. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_http_user_agent(bigip_ltm_policy_strategy_operands object,
-                                                       bool *value) {
+bigip_ltm_policy_strategy_operand_get_http_user_agent(bigip_ltm_policy_strategy_operand object,
+                                                      bool *value) {
     return bigip_model_flag(object.observation, "http-user-agent", value);
 }
 /** http-version. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_http_version(bigip_ltm_policy_strategy_operands object,
-                                                    bool *value) {
+bigip_ltm_policy_strategy_operand_get_http_version(bigip_ltm_policy_strategy_operand object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "http-version", value);
 }
 /** isp. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_isp(bigip_ltm_policy_strategy_operands object, bool *value) {
+bigip_ltm_policy_strategy_operand_get_isp(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "isp", value);
 }
 /** key. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_key_value(bigip_ltm_policy_strategy_operands object,
-                                                 bool *value) {
+bigip_ltm_policy_strategy_operand_get_key_value(bigip_ltm_policy_strategy_operand object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "key", value);
 }
 /** last-15secs. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_last_15secs(bigip_ltm_policy_strategy_operands object,
-                                                   bool *value) {
+bigip_ltm_policy_strategy_operand_get_last_15secs(bigip_ltm_policy_strategy_operand object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "last-15secs", value);
 }
 /** last-1min. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_last_1min(bigip_ltm_policy_strategy_operands object,
-                                                 bool *value) {
+bigip_ltm_policy_strategy_operand_get_last_1min(bigip_ltm_policy_strategy_operand object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "last-1min", value);
 }
 /** last-5mins. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_last_5mins(bigip_ltm_policy_strategy_operands object,
-                                                  bool *value) {
+bigip_ltm_policy_strategy_operand_get_last_5mins(bigip_ltm_policy_strategy_operand object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "last-5mins", value);
 }
 /** major. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_major(bigip_ltm_policy_strategy_operands object,
-                                             bool *value) {
+bigip_ltm_policy_strategy_operand_get_major(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "major", value);
 }
 /** minor. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_minor(bigip_ltm_policy_strategy_operands object,
-                                             bool *value) {
+bigip_ltm_policy_strategy_operand_get_minor(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "minor", value);
 }
 /** mss. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_mss(bigip_ltm_policy_strategy_operands object, bool *value) {
+bigip_ltm_policy_strategy_operand_get_mss(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "mss", value);
 }
 /** tm-name. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_tm_name(bigip_ltm_policy_strategy_operands object,
-                                               bool *value) {
+bigip_ltm_policy_strategy_operand_get_tm_name(bigip_ltm_policy_strategy_operand object,
+                                              bool *value) {
     return bigip_model_flag(object.observation, "tm-name", value);
 }
 /** npn. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_npn(bigip_ltm_policy_strategy_operands object, bool *value) {
+bigip_ltm_policy_strategy_operand_get_npn(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "npn", value);
 }
 /** org. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_org(bigip_ltm_policy_strategy_operands object, bool *value) {
+bigip_ltm_policy_strategy_operand_get_org(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "org", value);
 }
 /** password. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_password(bigip_ltm_policy_strategy_operands object,
-                                                bool *value) {
+bigip_ltm_policy_strategy_operand_get_password(bigip_ltm_policy_strategy_operand object,
+                                               bool *value) {
     return bigip_model_flag(object.observation, "password", value);
 }
 /** path. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_path(bigip_ltm_policy_strategy_operands object,
-                                            bool *value) {
+bigip_ltm_policy_strategy_operand_get_path(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "path", value);
 }
 /** path-segment. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_path_segment(bigip_ltm_policy_strategy_operands object,
-                                                    bool *value) {
+bigip_ltm_policy_strategy_operand_get_path_segment(bigip_ltm_policy_strategy_operand object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "path-segment", value);
 }
 /** port. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_port(bigip_ltm_policy_strategy_operands object,
-                                            bool *value) {
+bigip_ltm_policy_strategy_operand_get_port(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "port", value);
 }
 /** protocol. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_protocol(bigip_ltm_policy_strategy_operands object,
-                                                bool *value) {
+bigip_ltm_policy_strategy_operand_get_protocol(bigip_ltm_policy_strategy_operand object,
+                                               bool *value) {
     return bigip_model_flag(object.observation, "protocol", value);
 }
 /** query-parameter. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_query_parameter(bigip_ltm_policy_strategy_operands object,
-                                                       bool *value) {
+bigip_ltm_policy_strategy_operand_get_query_parameter(bigip_ltm_policy_strategy_operand object,
+                                                      bool *value) {
     return bigip_model_flag(object.observation, "query-parameter", value);
 }
 /** query-string. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_query_string(bigip_ltm_policy_strategy_operands object,
-                                                    bool *value) {
+bigip_ltm_policy_strategy_operand_get_query_string(bigip_ltm_policy_strategy_operand object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "query-string", value);
 }
 /** region-code. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_region_code(bigip_ltm_policy_strategy_operands object,
-                                                   bool *value) {
+bigip_ltm_policy_strategy_operand_get_region_code(bigip_ltm_policy_strategy_operand object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "region-code", value);
 }
 /** region-name. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_region_name(bigip_ltm_policy_strategy_operands object,
-                                                   bool *value) {
+bigip_ltm_policy_strategy_operand_get_region_name(bigip_ltm_policy_strategy_operand object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "region-name", value);
 }
 /** request. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_request(bigip_ltm_policy_strategy_operands object,
-                                               bool *value) {
+bigip_ltm_policy_strategy_operand_get_request(bigip_ltm_policy_strategy_operand object,
+                                              bool *value) {
     return bigip_model_flag(object.observation, "request", value);
 }
 /** response. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_response(bigip_ltm_policy_strategy_operands object,
-                                                bool *value) {
+bigip_ltm_policy_strategy_operand_get_response(bigip_ltm_policy_strategy_operand object,
+                                               bool *value) {
     return bigip_model_flag(object.observation, "response", value);
 }
 /** route-domain. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_route_domain(bigip_ltm_policy_strategy_operands object,
-                                                    bool *value) {
+bigip_ltm_policy_strategy_operand_get_route_domain(bigip_ltm_policy_strategy_operand object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "route-domain", value);
 }
 /** rtt. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_rtt(bigip_ltm_policy_strategy_operands object, bool *value) {
+bigip_ltm_policy_strategy_operand_get_rtt(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "rtt", value);
 }
 /** scheme. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_scheme(bigip_ltm_policy_strategy_operands object,
-                                              bool *value) {
+bigip_ltm_policy_strategy_operand_get_scheme(bigip_ltm_policy_strategy_operand object,
+                                             bool *value) {
     return bigip_model_flag(object.observation, "scheme", value);
 }
 /** tcp. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_tcp(bigip_ltm_policy_strategy_operands object, bool *value) {
+bigip_ltm_policy_strategy_operand_get_tcp(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "tcp", value);
 }
 /** text. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_text(bigip_ltm_policy_strategy_operands object,
-                                            bool *value) {
+bigip_ltm_policy_strategy_operand_get_text(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "text", value);
 }
 /** unnamed-query-parameter. Default: `all`. */
-static inline bigip_got bigip_ltm_policy_strategy_operands_get_unnamed_query_parameter(
-    bigip_ltm_policy_strategy_operands object, bool *value) {
+static inline bigip_got bigip_ltm_policy_strategy_operand_get_unnamed_query_parameter(
+    bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "unnamed-query-parameter", value);
 }
 /** url-category. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_url_category(bigip_ltm_policy_strategy_operands object,
-                                                    bool *value) {
+bigip_ltm_policy_strategy_operand_get_url_category(bigip_ltm_policy_strategy_operand object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "url-category", value);
 }
 /** url-category-id. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_url_category_id(bigip_ltm_policy_strategy_operands object,
-                                                       bool *value) {
+bigip_ltm_policy_strategy_operand_get_url_category_id(bigip_ltm_policy_strategy_operand object,
+                                                      bool *value) {
     return bigip_model_flag(object.observation, "url-category-id", value);
 }
 /** user-agent-token. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_user_agent_token(bigip_ltm_policy_strategy_operands object,
-                                                        bool *value) {
+bigip_ltm_policy_strategy_operand_get_user_agent_token(bigip_ltm_policy_strategy_operand object,
+                                                       bool *value) {
     return bigip_model_flag(object.observation, "user-agent-token", value);
 }
 /** username. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_username(bigip_ltm_policy_strategy_operands object,
-                                                bool *value) {
+bigip_ltm_policy_strategy_operand_get_username(bigip_ltm_policy_strategy_operand object,
+                                               bool *value) {
     return bigip_model_flag(object.observation, "username", value);
 }
 /** value. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_value(bigip_ltm_policy_strategy_operands object,
-                                             bool *value) {
+bigip_ltm_policy_strategy_operand_get_value(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "value", value);
 }
 /** version. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_version(bigip_ltm_policy_strategy_operands object,
-                                               bool *value) {
+bigip_ltm_policy_strategy_operand_get_version(bigip_ltm_policy_strategy_operand object,
+                                              bool *value) {
     return bigip_model_flag(object.observation, "version", value);
 }
 /** vlan. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_vlan(bigip_ltm_policy_strategy_operands object,
-                                            bool *value) {
+bigip_ltm_policy_strategy_operand_get_vlan(bigip_ltm_policy_strategy_operand object, bool *value) {
     return bigip_model_flag(object.observation, "vlan", value);
 }
 /** vlan-id. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_vlan_id(bigip_ltm_policy_strategy_operands object,
-                                               bool *value) {
+bigip_ltm_policy_strategy_operand_get_vlan_id(bigip_ltm_policy_strategy_operand object,
+                                              bool *value) {
     return bigip_model_flag(object.observation, "vlan-id", value);
 }
 /** websocket. */
 static inline bigip_got
-bigip_ltm_policy_strategy_operands_get_websocket(bigip_ltm_policy_strategy_operands object,
-                                                 bool *value) {
+bigip_ltm_policy_strategy_operand_get_websocket(bigip_ltm_policy_strategy_operand object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "websocket", value);
 }
 
 // ltm/policy/rules
 
 /** The kind `ltm/policy/rules`. */
-#define BIGIP_LTM_POLICY_RULES_KIND "ltm/policy/rules"
+#define BIGIP_LTM_POLICY_RULE_KIND "ltm/policy/rules"
 /** The access to `ltm/policy/rules`: `read`. */
-#define BIGIP_LTM_POLICY_RULES_ACCESS "read"
+#define BIGIP_LTM_POLICY_RULE_ACCESS "read"
 /** True, and the object, if the observation has the kind `ltm/policy/rules`. */
-static inline bool bigip_ltm_policy_rules_of(const bigip_observation *observation,
-                                             bigip_ltm_policy_rules *object) {
+static inline bool bigip_ltm_policy_rule_of(const bigip_observation *observation,
+                                            bigip_ltm_policy_rule *object) {
     return bigip_model_of(observation, "ltm/policy/rules", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_ltm_policy_rules_get_app_service(bigip_ltm_policy_rules object,
-                                                               const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_get_app_service(bigip_ltm_policy_rule object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_ltm_policy_rules_get_description(bigip_ltm_policy_rules object,
-                                                               const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_get_description(bigip_ltm_policy_rule object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** ordinal. */
-static inline bigip_got bigip_ltm_policy_rules_get_ordinal(bigip_ltm_policy_rules object,
-                                                           int64_t *value) {
+static inline bigip_got bigip_ltm_policy_rule_get_ordinal(bigip_ltm_policy_rule object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "ordinal", value);
 }
 /** actions. */
-static inline bigip_got bigip_ltm_policy_rules_get_actions(bigip_ltm_policy_rules object,
-                                                           const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_get_actions(bigip_ltm_policy_rule object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "actions", value);
 }
 /** conditions. */
-static inline bigip_got bigip_ltm_policy_rules_get_conditions(bigip_ltm_policy_rules object,
-                                                              const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_get_conditions(bigip_ltm_policy_rule object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "conditions", value);
 }
 
 // ltm/policy/rules/actions
 
 /** The kind `ltm/policy/rules/actions`. */
-#define BIGIP_LTM_POLICY_RULES_ACTIONS_KIND "ltm/policy/rules/actions"
+#define BIGIP_LTM_POLICY_RULE_ACTION_KIND "ltm/policy/rules/actions"
 /** The access to `ltm/policy/rules/actions`: `read`. */
-#define BIGIP_LTM_POLICY_RULES_ACTIONS_ACCESS "read"
+#define BIGIP_LTM_POLICY_RULE_ACTION_ACCESS "read"
 /** True, and the object, if the observation has the kind `ltm/policy/rules/actions`. */
-static inline bool bigip_ltm_policy_rules_actions_of(const bigip_observation *observation,
-                                                     bigip_ltm_policy_rules_actions *object) {
+static inline bool bigip_ltm_policy_rule_action_of(const bigip_observation *observation,
+                                                   bigip_ltm_policy_rule_action *object) {
     return bigip_model_of(observation, "ltm/policy/rules/actions", &object->observation);
 }
 /** app-service. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_app_service(bigip_ltm_policy_rules_actions object,
-                                               const char **value) {
+bigip_ltm_policy_rule_action_get_app_service(bigip_ltm_policy_rule_action object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** application. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_application(bigip_ltm_policy_rules_actions object,
-                                               const char **value) {
+bigip_ltm_policy_rule_action_get_application(bigip_ltm_policy_rule_action object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "application", value);
 }
 /** asm. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_asm(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_asm(bigip_ltm_policy_rule_action object,
+                                                             bool *value) {
     return bigip_model_flag(object.observation, "asm", value);
 }
 /** avr. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_avr(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_avr(bigip_ltm_policy_rule_action object,
+                                                             bool *value) {
     return bigip_model_flag(object.observation, "avr", value);
 }
 /** cache. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_cache(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_cache(bigip_ltm_policy_rule_action object,
+                                                               bool *value) {
     return bigip_model_flag(object.observation, "cache", value);
 }
 /** carp. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_carp(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_carp(bigip_ltm_policy_rule_action object,
+                                                              bool *value) {
     return bigip_model_flag(object.observation, "carp", value);
 }
 /** category. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_category(bigip_ltm_policy_rules_actions object,
-                                            const char **value) {
+bigip_ltm_policy_rule_action_get_category(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "category", value);
 }
 /** ce. */
-static inline bigip_got bigip_ltm_policy_rules_actions_get_ce(bigip_ltm_policy_rules_actions object,
-                                                              bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_ce(bigip_ltm_policy_rule_action object,
+                                                            bool *value) {
     return bigip_model_flag(object.observation, "ce", value);
 }
 /** classification. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_classification(bigip_ltm_policy_rules_actions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_action_get_classification(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "classification", value);
 }
 /** classification-detected. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_classification_detected(bigip_ltm_policy_rules_actions object,
-                                                           bool *value) {
+bigip_ltm_policy_rule_action_get_classification_detected(bigip_ltm_policy_rule_action object,
+                                                         bool *value) {
     return bigip_model_flag(object.observation, "classification-detected", value);
 }
 /** classify. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_classify(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_classify(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "classify", value);
 }
 /** clone-pool. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_clone_pool(bigip_ltm_policy_rules_actions object,
-                                              const char **value) {
+bigip_ltm_policy_rule_action_get_clone_pool(bigip_ltm_policy_rule_action object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "clone-pool", value);
 }
 /** code. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_code(bigip_ltm_policy_rules_actions object, int64_t *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_code(bigip_ltm_policy_rule_action object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "code", value);
 }
 /** compress. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_compress(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_compress(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "compress", value);
 }
 /** content. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_content(bigip_ltm_policy_rules_actions object,
-                                           const char **value) {
+bigip_ltm_policy_rule_action_get_content(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "content", value);
 }
 /** cookie-hash. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_cookie_hash(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_cookie_hash(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "cookie-hash", value);
 }
 /** cookie-insert. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_cookie_insert(bigip_ltm_policy_rules_actions object,
-                                                 bool *value) {
+bigip_ltm_policy_rule_action_get_cookie_insert(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "cookie-insert", value);
 }
 /** cookie-passive. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_cookie_passive(bigip_ltm_policy_rules_actions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_action_get_cookie_passive(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "cookie-passive", value);
 }
 /** cookie-rewrite. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_cookie_rewrite(bigip_ltm_policy_rules_actions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_action_get_cookie_rewrite(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "cookie-rewrite", value);
 }
 /** decompress. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_decompress(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_decompress(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "decompress", value);
 }
 /** defer. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_defer(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_defer(bigip_ltm_policy_rule_action object,
+                                                               bool *value) {
     return bigip_model_flag(object.observation, "defer", value);
 }
 /** destination-address. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_destination_address(bigip_ltm_policy_rules_actions object,
-                                                       bool *value) {
+bigip_ltm_policy_rule_action_get_destination_address(bigip_ltm_policy_rule_action object,
+                                                     bool *value) {
     return bigip_model_flag(object.observation, "destination-address", value);
 }
 /** disable. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_disable(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_disable(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "disable", value);
 }
 /** domain. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_domain(bigip_ltm_policy_rules_actions object,
-                                          const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_domain(bigip_ltm_policy_rule_action object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "domain", value);
 }
 /** drop. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_drop(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_drop(bigip_ltm_policy_rule_action object,
+                                                              bool *value) {
     return bigip_model_flag(object.observation, "drop", value);
 }
 /** enable. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_enable(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_enable(bigip_ltm_policy_rule_action object,
+                                                                bool *value) {
     return bigip_model_flag(object.observation, "enable", value);
 }
 /** expiry. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_expiry(bigip_ltm_policy_rules_actions object,
-                                          const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_expiry(bigip_ltm_policy_rule_action object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "expiry", value);
 }
 /** expiry-secs. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_expiry_secs(bigip_ltm_policy_rules_actions object,
-                                               int64_t *value) {
+bigip_ltm_policy_rule_action_get_expiry_secs(bigip_ltm_policy_rule_action object, int64_t *value) {
     return bigip_model_integer(object.observation, "expiry-secs", value);
 }
 /** expression. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_expression(bigip_ltm_policy_rules_actions object,
-                                              const char **value) {
+bigip_ltm_policy_rule_action_get_expression(bigip_ltm_policy_rule_action object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "expression", value);
 }
 /** extension. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_extension(bigip_ltm_policy_rules_actions object,
-                                             const char **value) {
+bigip_ltm_policy_rule_action_get_extension(bigip_ltm_policy_rule_action object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "extension", value);
 }
 /** facility. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_facility(bigip_ltm_policy_rules_actions object,
-                                            const char **value) {
+bigip_ltm_policy_rule_action_get_facility(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "facility", value);
 }
 /** forward. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_forward(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_forward(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "forward", value);
 }
 /** from-profile. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_from_profile(bigip_ltm_policy_rules_actions object,
-                                                const char **value) {
+bigip_ltm_policy_rule_action_get_from_profile(bigip_ltm_policy_rule_action object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "from-profile", value);
 }
 /** hash. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_hash(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_hash(bigip_ltm_policy_rule_action object,
+                                                              bool *value) {
     return bigip_model_flag(object.observation, "hash", value);
 }
 /** host. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_host(bigip_ltm_policy_rules_actions object, const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_host(bigip_ltm_policy_rule_action object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "host", value);
 }
 /** http. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_http(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_http(bigip_ltm_policy_rule_action object,
+                                                              bool *value) {
     return bigip_model_flag(object.observation, "http", value);
 }
 /** http-basic-auth. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_http_basic_auth(bigip_ltm_policy_rules_actions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_action_get_http_basic_auth(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "http-basic-auth", value);
 }
 /** http-cookie. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_http_cookie(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_http_cookie(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "http-cookie", value);
 }
 /** http-header. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_http_header(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_http_header(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "http-header", value);
 }
 /** http-host. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_http_host(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_http_host(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "http-host", value);
 }
 /** http-referer. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_http_referer(bigip_ltm_policy_rules_actions object,
-                                                bool *value) {
+bigip_ltm_policy_rule_action_get_http_referer(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "http-referer", value);
 }
 /** http-reply. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_http_reply(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_http_reply(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "http-reply", value);
 }
 /** http-set-cookie. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_http_set_cookie(bigip_ltm_policy_rules_actions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_action_get_http_set_cookie(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "http-set-cookie", value);
 }
 /** http-uri. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_http_uri(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_http_uri(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "http-uri", value);
 }
 /** ifile. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_ifile(bigip_ltm_policy_rules_actions object,
-                                         const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_ifile(bigip_ltm_policy_rule_action object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "ifile", value);
 }
 /** insert. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_insert(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_insert(bigip_ltm_policy_rule_action object,
+                                                                bool *value) {
     return bigip_model_flag(object.observation, "insert", value);
 }
 /** internal-virtual. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_internal_virtual(bigip_ltm_policy_rules_actions object,
-                                                    const char **value) {
+bigip_ltm_policy_rule_action_get_internal_virtual(bigip_ltm_policy_rule_action object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "internal-virtual", value);
 }
 /** ip-address. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_ip_address(bigip_ltm_policy_rules_actions object,
-                                              const char **value) {
+bigip_ltm_policy_rule_action_get_ip_address(bigip_ltm_policy_rule_action object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "ip-address", value);
 }
 /** key. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_key_value(bigip_ltm_policy_rules_actions object,
-                                             const char **value) {
+bigip_ltm_policy_rule_action_get_key_value(bigip_ltm_policy_rule_action object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "key", value);
 }
 /** l7dos. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_l7dos(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_l7dos(bigip_ltm_policy_rule_action object,
+                                                               bool *value) {
     return bigip_model_flag(object.observation, "l7dos", value);
 }
 /** length. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_length(bigip_ltm_policy_rules_actions object, int64_t *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_length(bigip_ltm_policy_rule_action object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "length", value);
 }
 /** location. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_location(bigip_ltm_policy_rules_actions object,
-                                            const char **value) {
+bigip_ltm_policy_rule_action_get_location(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "location", value);
 }
 /** log. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_log(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_log(bigip_ltm_policy_rule_action object,
+                                                             bool *value) {
     return bigip_model_flag(object.observation, "log", value);
 }
 /** ltm-policy. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_ltm_policy(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_ltm_policy(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "ltm-policy", value);
 }
 /** member. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_member(bigip_ltm_policy_rules_actions object,
-                                          const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_member(bigip_ltm_policy_rule_action object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "member", value);
 }
 /** message. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_message(bigip_ltm_policy_rules_actions object,
-                                           const char **value) {
+bigip_ltm_policy_rule_action_get_message(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "message", value);
 }
 /** tm-name. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_tm_name(bigip_ltm_policy_rules_actions object,
-                                           const char **value) {
+bigip_ltm_policy_rule_action_get_tm_name(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "tm-name", value);
 }
 /** netmask. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_netmask(bigip_ltm_policy_rules_actions object,
-                                           const char **value) {
+bigip_ltm_policy_rule_action_get_netmask(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "netmask", value);
 }
 /** nexthop. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_nexthop(bigip_ltm_policy_rules_actions object,
-                                           const char **value) {
+bigip_ltm_policy_rule_action_get_nexthop(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "nexthop", value);
 }
 /** node. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_node(bigip_ltm_policy_rules_actions object, const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_node(bigip_ltm_policy_rule_action object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "node", value);
 }
 /** offset. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_offset(bigip_ltm_policy_rules_actions object, int64_t *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_offset(bigip_ltm_policy_rule_action object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "offset", value);
 }
 /** path. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_path(bigip_ltm_policy_rules_actions object, const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_path(bigip_ltm_policy_rule_action object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "path", value);
 }
 /** pem. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_pem(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_pem(bigip_ltm_policy_rule_action object,
+                                                             bool *value) {
     return bigip_model_flag(object.observation, "pem", value);
 }
 /** persist. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_persist(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_persist(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "persist", value);
 }
 /** pin. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_pin(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_pin(bigip_ltm_policy_rule_action object,
+                                                             bool *value) {
     return bigip_model_flag(object.observation, "pin", value);
 }
 /** policy. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_policy(bigip_ltm_policy_rules_actions object,
-                                          const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_policy(bigip_ltm_policy_rule_action object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "policy", value);
 }
 /** pool. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_pool(bigip_ltm_policy_rules_actions object, const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_pool(bigip_ltm_policy_rule_action object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "pool", value);
 }
 /** port. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_port(bigip_ltm_policy_rules_actions object, int64_t *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_port(bigip_ltm_policy_rule_action object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "port", value);
 }
 /** priority. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_priority(bigip_ltm_policy_rules_actions object,
-                                            const char **value) {
+bigip_ltm_policy_rule_action_get_priority(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "priority", value);
 }
 /** profile. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_profile(bigip_ltm_policy_rules_actions object,
-                                           const char **value) {
+bigip_ltm_policy_rule_action_get_profile(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "profile", value);
 }
 /** protocol. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_protocol(bigip_ltm_policy_rules_actions object,
-                                            const char **value) {
+bigip_ltm_policy_rule_action_get_protocol(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "protocol", value);
 }
 /** query-string. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_query_string(bigip_ltm_policy_rules_actions object,
-                                                const char **value) {
+bigip_ltm_policy_rule_action_get_query_string(bigip_ltm_policy_rule_action object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "query-string", value);
 }
 /** rateclass. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_rateclass(bigip_ltm_policy_rules_actions object,
-                                             const char **value) {
+bigip_ltm_policy_rule_action_get_rateclass(bigip_ltm_policy_rule_action object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "rateclass", value);
 }
 /** redirect. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_redirect(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_redirect(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "redirect", value);
 }
 /** reject. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_reject(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_reject(bigip_ltm_policy_rule_action object,
+                                                                bool *value) {
     return bigip_model_flag(object.observation, "reject", value);
 }
 /** remove. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_remove(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_remove(bigip_ltm_policy_rule_action object,
+                                                                bool *value) {
     return bigip_model_flag(object.observation, "remove", value);
 }
 /** replace. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_replace(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_replace(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "replace", value);
 }
 /** request. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_request(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_request(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "request", value);
 }
 /** request-adapt. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_request_adapt(bigip_ltm_policy_rules_actions object,
-                                                 bool *value) {
+bigip_ltm_policy_rule_action_get_request_adapt(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "request-adapt", value);
 }
 /** reset. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_reset(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_reset(bigip_ltm_policy_rule_action object,
+                                                               bool *value) {
     return bigip_model_flag(object.observation, "reset", value);
 }
 /** response. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_response(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_response(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "response", value);
 }
 /** response-adapt. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_response_adapt(bigip_ltm_policy_rules_actions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_action_get_response_adapt(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "response-adapt", value);
 }
 /** scheme. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_scheme(bigip_ltm_policy_rules_actions object,
-                                          const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_scheme(bigip_ltm_policy_rule_action object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "scheme", value);
 }
 /** script. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_script(bigip_ltm_policy_rules_actions object,
-                                          const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_script(bigip_ltm_policy_rule_action object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "script", value);
 }
 /** select. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_select(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_select(bigip_ltm_policy_rule_action object,
+                                                                bool *value) {
     return bigip_model_flag(object.observation, "select", value);
 }
 /** server-ssl. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_server_ssl(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_server_ssl(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "server-ssl", value);
 }
 /** set-variable. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_set_variable(bigip_ltm_policy_rules_actions object,
-                                                bool *value) {
+bigip_ltm_policy_rule_action_get_set_variable(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "set-variable", value);
 }
 /** snat. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_snat(bigip_ltm_policy_rules_actions object, const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_snat(bigip_ltm_policy_rule_action object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "snat", value);
 }
 /** snatpool. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_snatpool(bigip_ltm_policy_rules_actions object,
-                                            const char **value) {
+bigip_ltm_policy_rule_action_get_snatpool(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "snatpool", value);
 }
 /** source-address. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_source_address(bigip_ltm_policy_rules_actions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_action_get_source_address(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "source-address", value);
 }
 /** ssl-client-hello. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_ssl_client_hello(bigip_ltm_policy_rules_actions object,
-                                                    bool *value) {
+bigip_ltm_policy_rule_action_get_ssl_client_hello(bigip_ltm_policy_rule_action object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "ssl-client-hello", value);
 }
 /** ssl-server-handshake. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_ssl_server_handshake(bigip_ltm_policy_rules_actions object,
-                                                        bool *value) {
+bigip_ltm_policy_rule_action_get_ssl_server_handshake(bigip_ltm_policy_rule_action object,
+                                                      bool *value) {
     return bigip_model_flag(object.observation, "ssl-server-handshake", value);
 }
 /** ssl-server-hello. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_ssl_server_hello(bigip_ltm_policy_rules_actions object,
-                                                    bool *value) {
+bigip_ltm_policy_rule_action_get_ssl_server_hello(bigip_ltm_policy_rule_action object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "ssl-server-hello", value);
 }
 /** ssl-session-id. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_ssl_session_id(bigip_ltm_policy_rules_actions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_action_get_ssl_session_id(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "ssl-session-id", value);
 }
 /** status. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_status(bigip_ltm_policy_rules_actions object, int64_t *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_status(bigip_ltm_policy_rule_action object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "status", value);
 }
 /** tcl. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_tcl(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_tcl(bigip_ltm_policy_rule_action object,
+                                                             bool *value) {
     return bigip_model_flag(object.observation, "tcl", value);
 }
 /** tcp-nagle. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_tcp_nagle(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_tcp_nagle(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "tcp-nagle", value);
 }
 /** text. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_text(bigip_ltm_policy_rules_actions object, const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_text(bigip_ltm_policy_rule_action object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "text", value);
 }
 /** timeout. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_timeout(bigip_ltm_policy_rules_actions object, int64_t *value) {
+bigip_ltm_policy_rule_action_get_timeout(bigip_ltm_policy_rule_action object, int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** uie. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_uie(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_uie(bigip_ltm_policy_rule_action object,
+                                                             bool *value) {
     return bigip_model_flag(object.observation, "uie", value);
 }
 /** universal. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_universal(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_universal(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "universal", value);
 }
 /** value. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_value(bigip_ltm_policy_rules_actions object,
-                                         const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_value(bigip_ltm_policy_rule_action object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "value", value);
 }
 /** virtual. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_virtual(bigip_ltm_policy_rules_actions object,
-                                           const char **value) {
+bigip_ltm_policy_rule_action_get_virtual(bigip_ltm_policy_rule_action object, const char **value) {
     return bigip_model_text(object.observation, "virtual", value);
 }
 /** vlan. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_vlan(bigip_ltm_policy_rules_actions object, const char **value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_vlan(bigip_ltm_policy_rule_action object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "vlan", value);
 }
 /** vlan-id. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_vlan_id(bigip_ltm_policy_rules_actions object, int64_t *value) {
+bigip_ltm_policy_rule_action_get_vlan_id(bigip_ltm_policy_rule_action object, int64_t *value) {
     return bigip_model_integer(object.observation, "vlan-id", value);
 }
 /** wam. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_wam(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_wam(bigip_ltm_policy_rule_action object,
+                                                             bool *value) {
     return bigip_model_flag(object.observation, "wam", value);
 }
 /** websocket. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_websocket(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_websocket(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "websocket", value);
 }
 /** write. */
-static inline bigip_got
-bigip_ltm_policy_rules_actions_get_write(bigip_ltm_policy_rules_actions object, bool *value) {
+static inline bigip_got bigip_ltm_policy_rule_action_get_write(bigip_ltm_policy_rule_action object,
+                                                               bool *value) {
     return bigip_model_flag(object.observation, "write", value);
 }
 /** ws-request. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_ws_request(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_ws_request(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "ws-request", value);
 }
 /** ws-response. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_actions_get_ws_response(bigip_ltm_policy_rules_actions object, bool *value) {
+bigip_ltm_policy_rule_action_get_ws_response(bigip_ltm_policy_rule_action object, bool *value) {
     return bigip_model_flag(object.observation, "ws-response", value);
 }
 
 // ltm/policy/rules/conditions
 
 /** The kind `ltm/policy/rules/conditions`. */
-#define BIGIP_LTM_POLICY_RULES_CONDITIONS_KIND "ltm/policy/rules/conditions"
+#define BIGIP_LTM_POLICY_RULE_CONDITION_KIND "ltm/policy/rules/conditions"
 /** The access to `ltm/policy/rules/conditions`: `read`. */
-#define BIGIP_LTM_POLICY_RULES_CONDITIONS_ACCESS "read"
+#define BIGIP_LTM_POLICY_RULE_CONDITION_ACCESS "read"
 /** True, and the object, if the observation has the kind `ltm/policy/rules/conditions`. */
-static inline bool bigip_ltm_policy_rules_conditions_of(const bigip_observation *observation,
-                                                        bigip_ltm_policy_rules_conditions *object) {
+static inline bool bigip_ltm_policy_rule_condition_of(const bigip_observation *observation,
+                                                      bigip_ltm_policy_rule_condition *object) {
     return bigip_model_of(observation, "ltm/policy/rules/conditions", &object->observation);
 }
 /** address. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_address(bigip_ltm_policy_rules_conditions object,
-                                              bool *value) {
+bigip_ltm_policy_rule_condition_get_address(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "address", value);
 }
 /** all. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_all(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_all(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "all", value);
 }
 /** alpn. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_alpn(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_alpn(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "alpn", value);
 }
 /** app-service. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_app_service(bigip_ltm_policy_rules_conditions object,
-                                                  const char **value) {
+bigip_ltm_policy_rule_condition_get_app_service(bigip_ltm_policy_rule_condition object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** application. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_application(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_application(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "application", value);
 }
 /** application-id. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_application_id(bigip_ltm_policy_rules_conditions object,
-                                                     bool *value) {
+bigip_ltm_policy_rule_condition_get_application_id(bigip_ltm_policy_rule_condition object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "application-id", value);
 }
 /** application-risk. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_application_risk(bigip_ltm_policy_rules_conditions object,
-                                                       bool *value) {
+bigip_ltm_policy_rule_condition_get_application_risk(bigip_ltm_policy_rule_condition object,
+                                                     bool *value) {
     return bigip_model_flag(object.observation, "application-risk", value);
 }
 /** browser-type. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_browser_type(bigip_ltm_policy_rules_conditions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_condition_get_browser_type(bigip_ltm_policy_rule_condition object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "browser-type", value);
 }
 /** browser-version. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_browser_version(bigip_ltm_policy_rules_conditions object,
-                                                      bool *value) {
+bigip_ltm_policy_rule_condition_get_browser_version(bigip_ltm_policy_rule_condition object,
+                                                    bool *value) {
     return bigip_model_flag(object.observation, "browser-version", value);
 }
 /** case-insensitive. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_case_insensitive(bigip_ltm_policy_rules_conditions object,
-                                                       bool *value) {
+bigip_ltm_policy_rule_condition_get_case_insensitive(bigip_ltm_policy_rule_condition object,
+                                                     bool *value) {
     return bigip_model_flag(object.observation, "case-insensitive", value);
 }
 /** case-sensitive. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_case_sensitive(bigip_ltm_policy_rules_conditions object,
-                                                     bool *value) {
+bigip_ltm_policy_rule_condition_get_case_sensitive(bigip_ltm_policy_rule_condition object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "case-sensitive", value);
 }
 /** category. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_category(bigip_ltm_policy_rules_conditions object,
-                                               bool *value) {
+bigip_ltm_policy_rule_condition_get_category(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "category", value);
 }
 /** category-id. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_category_id(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_category_id(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "category-id", value);
 }
 /** cipher. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_cipher(bigip_ltm_policy_rules_conditions object,
-                                             bool *value) {
+bigip_ltm_policy_rule_condition_get_cipher(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "cipher", value);
 }
 /** cipher-bits. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_cipher_bits(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_cipher_bits(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "cipher-bits", value);
 }
 /** classification. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_classification(bigip_ltm_policy_rules_conditions object,
-                                                     bool *value) {
+bigip_ltm_policy_rule_condition_get_classification(bigip_ltm_policy_rule_condition object,
+                                                   bool *value) {
     return bigip_model_flag(object.observation, "classification", value);
 }
 /** classification-detected. Default: `request`. */
-static inline bigip_got bigip_ltm_policy_rules_conditions_get_classification_detected(
-    bigip_ltm_policy_rules_conditions object, bool *value) {
+static inline bigip_got
+bigip_ltm_policy_rule_condition_get_classification_detected(bigip_ltm_policy_rule_condition object,
+                                                            bool *value) {
     return bigip_model_flag(object.observation, "classification-detected", value);
 }
 /** client-ssl. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_client_ssl(bigip_ltm_policy_rules_conditions object,
-                                                 bool *value) {
+bigip_ltm_policy_rule_condition_get_client_ssl(bigip_ltm_policy_rule_condition object,
+                                               bool *value) {
     return bigip_model_flag(object.observation, "client-ssl", value);
 }
 /** code. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_code(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_code(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "code", value);
 }
 /** common-name. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_common_name(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_common_name(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "common-name", value);
 }
 /** contains. Default: `equals`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_contains(bigip_ltm_policy_rules_conditions object,
-                                               bool *value) {
+bigip_ltm_policy_rule_condition_get_contains(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "contains", value);
 }
 /** continent. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_continent(bigip_ltm_policy_rules_conditions object,
-                                                bool *value) {
+bigip_ltm_policy_rule_condition_get_continent(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "continent", value);
 }
 /** country-code. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_country_code(bigip_ltm_policy_rules_conditions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_condition_get_country_code(bigip_ltm_policy_rule_condition object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "country-code", value);
 }
 /** country-name. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_country_name(bigip_ltm_policy_rules_conditions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_condition_get_country_name(bigip_ltm_policy_rule_condition object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "country-name", value);
 }
 /** cpu-usage. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_cpu_usage(bigip_ltm_policy_rules_conditions object,
-                                                bool *value) {
+bigip_ltm_policy_rule_condition_get_cpu_usage(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "cpu-usage", value);
 }
 /** datagroup. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_datagroup(bigip_ltm_policy_rules_conditions object,
-                                                const char **value) {
+bigip_ltm_policy_rule_condition_get_datagroup(bigip_ltm_policy_rule_condition object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "datagroup", value);
 }
 /** device-make. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_device_make(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_device_make(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "device-make", value);
 }
 /** device-model. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_device_model(bigip_ltm_policy_rules_conditions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_condition_get_device_model(bigip_ltm_policy_rule_condition object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "device-model", value);
 }
 /** domain. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_domain(bigip_ltm_policy_rules_conditions object,
-                                             bool *value) {
+bigip_ltm_policy_rule_condition_get_domain(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "domain", value);
 }
 /** ends-with. Default: `equals`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_ends_with(bigip_ltm_policy_rules_conditions object,
-                                                bool *value) {
+bigip_ltm_policy_rule_condition_get_ends_with(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "ends-with", value);
 }
 /** equals. Default: `equals`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_equals(bigip_ltm_policy_rules_conditions object,
-                                             bool *value) {
+bigip_ltm_policy_rule_condition_get_equals(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "equals", value);
 }
 /** expiry. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_expiry(bigip_ltm_policy_rules_conditions object,
-                                             bool *value) {
+bigip_ltm_policy_rule_condition_get_expiry(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "expiry", value);
 }
 /** extension. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_extension(bigip_ltm_policy_rules_conditions object,
-                                                bool *value) {
+bigip_ltm_policy_rule_condition_get_extension(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "extension", value);
 }
 /** external. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_external(bigip_ltm_policy_rules_conditions object,
-                                               bool *value) {
+bigip_ltm_policy_rule_condition_get_external(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "external", value);
 }
 /** geoip. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_geoip(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_geoip(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "geoip", value);
 }
 /** greater. Default: `equals`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_greater(bigip_ltm_policy_rules_conditions object,
-                                              bool *value) {
+bigip_ltm_policy_rule_condition_get_greater(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "greater", value);
 }
 /** greater-or-equal. Default: `equals`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_greater_or_equal(bigip_ltm_policy_rules_conditions object,
-                                                       bool *value) {
+bigip_ltm_policy_rule_condition_get_greater_or_equal(bigip_ltm_policy_rule_condition object,
+                                                     bool *value) {
     return bigip_model_flag(object.observation, "greater-or-equal", value);
 }
 /** host. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_host(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_host(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "host", value);
 }
 /** http-basic-auth. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_http_basic_auth(bigip_ltm_policy_rules_conditions object,
-                                                      bool *value) {
+bigip_ltm_policy_rule_condition_get_http_basic_auth(bigip_ltm_policy_rule_condition object,
+                                                    bool *value) {
     return bigip_model_flag(object.observation, "http-basic-auth", value);
 }
 /** http-cookie. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_http_cookie(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_http_cookie(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "http-cookie", value);
 }
 /** http-header. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_http_header(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_http_header(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "http-header", value);
 }
 /** http-host. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_http_host(bigip_ltm_policy_rules_conditions object,
-                                                bool *value) {
+bigip_ltm_policy_rule_condition_get_http_host(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "http-host", value);
 }
 /** http-method. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_http_method(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_http_method(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "http-method", value);
 }
 /** http-referer. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_http_referer(bigip_ltm_policy_rules_conditions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_condition_get_http_referer(bigip_ltm_policy_rule_condition object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "http-referer", value);
 }
 /** http-set-cookie. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_http_set_cookie(bigip_ltm_policy_rules_conditions object,
-                                                      bool *value) {
+bigip_ltm_policy_rule_condition_get_http_set_cookie(bigip_ltm_policy_rule_condition object,
+                                                    bool *value) {
     return bigip_model_flag(object.observation, "http-set-cookie", value);
 }
 /** http-status. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_http_status(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_http_status(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "http-status", value);
 }
 /** http-uri. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_http_uri(bigip_ltm_policy_rules_conditions object,
-                                               bool *value) {
+bigip_ltm_policy_rule_condition_get_http_uri(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "http-uri", value);
 }
 /** http-user-agent. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_http_user_agent(bigip_ltm_policy_rules_conditions object,
-                                                      bool *value) {
+bigip_ltm_policy_rule_condition_get_http_user_agent(bigip_ltm_policy_rule_condition object,
+                                                    bool *value) {
     return bigip_model_flag(object.observation, "http-user-agent", value);
 }
 /** http-version. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_http_version(bigip_ltm_policy_rules_conditions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_condition_get_http_version(bigip_ltm_policy_rule_condition object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "http-version", value);
 }
 /** index. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_index(bigip_ltm_policy_rules_conditions object,
-                                            int64_t *value) {
+bigip_ltm_policy_rule_condition_get_index(bigip_ltm_policy_rule_condition object, int64_t *value) {
     return bigip_model_integer(object.observation, "index", value);
 }
 /** internal. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_internal(bigip_ltm_policy_rules_conditions object,
-                                               bool *value) {
+bigip_ltm_policy_rule_condition_get_internal(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "internal", value);
 }
 /** isp. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_isp(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_isp(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "isp", value);
 }
 /** key. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_key_value(bigip_ltm_policy_rules_conditions object,
-                                                bool *value) {
+bigip_ltm_policy_rule_condition_get_key_value(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "key", value);
 }
 /** last-15secs. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_last_15secs(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_last_15secs(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "last-15secs", value);
 }
 /** last-1min. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_last_1min(bigip_ltm_policy_rules_conditions object,
-                                                bool *value) {
+bigip_ltm_policy_rule_condition_get_last_1min(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "last-1min", value);
 }
 /** last-5mins. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_last_5mins(bigip_ltm_policy_rules_conditions object,
-                                                 bool *value) {
+bigip_ltm_policy_rule_condition_get_last_5mins(bigip_ltm_policy_rule_condition object,
+                                               bool *value) {
     return bigip_model_flag(object.observation, "last-5mins", value);
 }
 /** less. Default: `equals`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_less(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_less(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "less", value);
 }
 /** less-or-equal. Default: `equals`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_less_or_equal(bigip_ltm_policy_rules_conditions object,
-                                                    bool *value) {
+bigip_ltm_policy_rule_condition_get_less_or_equal(bigip_ltm_policy_rule_condition object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "less-or-equal", value);
 }
 /** local. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_local(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_local(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "local", value);
 }
 /** major. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_major(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_major(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "major", value);
 }
 /** matches. Default: `equals`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_matches_value(bigip_ltm_policy_rules_conditions object,
-                                                    bool *value) {
+bigip_ltm_policy_rule_condition_get_matches_value(bigip_ltm_policy_rule_condition object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "matches", value);
 }
 /** minor. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_minor(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_minor(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "minor", value);
 }
 /** missing. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_missing(bigip_ltm_policy_rules_conditions object,
-                                              bool *value) {
+bigip_ltm_policy_rule_condition_get_missing(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "missing", value);
 }
 /** mss. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_mss(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_mss(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "mss", value);
 }
 /** tm-name. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_tm_name(bigip_ltm_policy_rules_conditions object,
-                                              const char **value) {
+bigip_ltm_policy_rule_condition_get_tm_name(bigip_ltm_policy_rule_condition object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "tm-name", value);
 }
 /** normalized. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_normalized(bigip_ltm_policy_rules_conditions object,
-                                                 bool *value) {
+bigip_ltm_policy_rule_condition_get_normalized(bigip_ltm_policy_rule_condition object,
+                                               bool *value) {
     return bigip_model_flag(object.observation, "normalized", value);
 }
 /** not. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_not(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_not(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "not", value);
 }
 /** npn. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_npn(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_npn(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "npn", value);
 }
 /** org. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_org(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_org(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "org", value);
 }
 /** password. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_password(bigip_ltm_policy_rules_conditions object,
-                                               bool *value) {
+bigip_ltm_policy_rule_condition_get_password(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "password", value);
 }
 /** path. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_path(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_path(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "path", value);
 }
 /** path-segment. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_path_segment(bigip_ltm_policy_rules_conditions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_condition_get_path_segment(bigip_ltm_policy_rule_condition object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "path-segment", value);
 }
 /** port. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_port(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_port(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "port", value);
 }
 /** present. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_present(bigip_ltm_policy_rules_conditions object,
-                                              bool *value) {
+bigip_ltm_policy_rule_condition_get_present(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "present", value);
 }
 /** protocol. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_protocol(bigip_ltm_policy_rules_conditions object,
-                                               bool *value) {
+bigip_ltm_policy_rule_condition_get_protocol(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "protocol", value);
 }
 /** query-parameter. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_query_parameter(bigip_ltm_policy_rules_conditions object,
-                                                      bool *value) {
+bigip_ltm_policy_rule_condition_get_query_parameter(bigip_ltm_policy_rule_condition object,
+                                                    bool *value) {
     return bigip_model_flag(object.observation, "query-parameter", value);
 }
 /** query-string. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_query_string(bigip_ltm_policy_rules_conditions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_condition_get_query_string(bigip_ltm_policy_rule_condition object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "query-string", value);
 }
 /** region-code. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_region_code(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_region_code(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "region-code", value);
 }
 /** region-name. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_region_name(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_region_name(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "region-name", value);
 }
 /** remote. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_remote(bigip_ltm_policy_rules_conditions object,
-                                             bool *value) {
+bigip_ltm_policy_rule_condition_get_remote(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "remote", value);
 }
 /** request. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_request(bigip_ltm_policy_rules_conditions object,
-                                              bool *value) {
+bigip_ltm_policy_rule_condition_get_request(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "request", value);
 }
 /** response. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_response(bigip_ltm_policy_rules_conditions object,
-                                               bool *value) {
+bigip_ltm_policy_rule_condition_get_response(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "response", value);
 }
 /** route-domain. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_route_domain(bigip_ltm_policy_rules_conditions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_condition_get_route_domain(bigip_ltm_policy_rule_condition object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "route-domain", value);
 }
 /** rtt. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_rtt(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_rtt(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "rtt", value);
 }
 /** scheme. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_scheme(bigip_ltm_policy_rules_conditions object,
-                                             bool *value) {
+bigip_ltm_policy_rule_condition_get_scheme(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "scheme", value);
 }
 /** server-name. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_server_name(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_server_name(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "server-name", value);
 }
 /** ssl-cert. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_ssl_cert(bigip_ltm_policy_rules_conditions object,
-                                               bool *value) {
+bigip_ltm_policy_rule_condition_get_ssl_cert(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "ssl-cert", value);
 }
 /** ssl-client-hello. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_ssl_client_hello(bigip_ltm_policy_rules_conditions object,
-                                                       bool *value) {
+bigip_ltm_policy_rule_condition_get_ssl_client_hello(bigip_ltm_policy_rule_condition object,
+                                                     bool *value) {
     return bigip_model_flag(object.observation, "ssl-client-hello", value);
 }
 /** ssl-extension. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_ssl_extension(bigip_ltm_policy_rules_conditions object,
-                                                    bool *value) {
+bigip_ltm_policy_rule_condition_get_ssl_extension(bigip_ltm_policy_rule_condition object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "ssl-extension", value);
 }
 /** ssl-server-handshake. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_ssl_server_handshake(bigip_ltm_policy_rules_conditions object,
-                                                           bool *value) {
+bigip_ltm_policy_rule_condition_get_ssl_server_handshake(bigip_ltm_policy_rule_condition object,
+                                                         bool *value) {
     return bigip_model_flag(object.observation, "ssl-server-handshake", value);
 }
 /** ssl-server-hello. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_ssl_server_hello(bigip_ltm_policy_rules_conditions object,
-                                                       bool *value) {
+bigip_ltm_policy_rule_condition_get_ssl_server_hello(bigip_ltm_policy_rule_condition object,
+                                                     bool *value) {
     return bigip_model_flag(object.observation, "ssl-server-hello", value);
 }
 /** starts-with. Default: `equals`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_starts_with(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_starts_with(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "starts-with", value);
 }
 /** tcp. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_tcp(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_tcp(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "tcp", value);
 }
 /** text. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_text(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_text(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "text", value);
 }
 /** unnamed-query-parameter. Default: `all`. */
-static inline bigip_got bigip_ltm_policy_rules_conditions_get_unnamed_query_parameter(
-    bigip_ltm_policy_rules_conditions object, bool *value) {
+static inline bigip_got
+bigip_ltm_policy_rule_condition_get_unnamed_query_parameter(bigip_ltm_policy_rule_condition object,
+                                                            bool *value) {
     return bigip_model_flag(object.observation, "unnamed-query-parameter", value);
 }
 /** url-category. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_url_category(bigip_ltm_policy_rules_conditions object,
-                                                   bool *value) {
+bigip_ltm_policy_rule_condition_get_url_category(bigip_ltm_policy_rule_condition object,
+                                                 bool *value) {
     return bigip_model_flag(object.observation, "url-category", value);
 }
 /** url-category-id. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_url_category_id(bigip_ltm_policy_rules_conditions object,
-                                                      bool *value) {
+bigip_ltm_policy_rule_condition_get_url_category_id(bigip_ltm_policy_rule_condition object,
+                                                    bool *value) {
     return bigip_model_flag(object.observation, "url-category-id", value);
 }
 /** user-agent-token. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_user_agent_token(bigip_ltm_policy_rules_conditions object,
-                                                       bool *value) {
+bigip_ltm_policy_rule_condition_get_user_agent_token(bigip_ltm_policy_rule_condition object,
+                                                     bool *value) {
     return bigip_model_flag(object.observation, "user-agent-token", value);
 }
 /** username. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_username(bigip_ltm_policy_rules_conditions object,
-                                               bool *value) {
+bigip_ltm_policy_rule_condition_get_username(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "username", value);
 }
 /** value. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_value(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_value(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "value", value);
 }
 /** values. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_values(bigip_ltm_policy_rules_conditions object,
-                                             const char **value) {
+bigip_ltm_policy_rule_condition_get_values(bigip_ltm_policy_rule_condition object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "values", value);
 }
 /** version. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_version(bigip_ltm_policy_rules_conditions object,
-                                              bool *value) {
+bigip_ltm_policy_rule_condition_get_version(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "version", value);
 }
 /** vlan. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_vlan(bigip_ltm_policy_rules_conditions object, bool *value) {
+bigip_ltm_policy_rule_condition_get_vlan(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "vlan", value);
 }
 /** vlan-id. Default: `all`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_vlan_id(bigip_ltm_policy_rules_conditions object,
-                                              bool *value) {
+bigip_ltm_policy_rule_condition_get_vlan_id(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "vlan-id", value);
 }
 /** websocket. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_websocket(bigip_ltm_policy_rules_conditions object,
-                                                bool *value) {
+bigip_ltm_policy_rule_condition_get_websocket(bigip_ltm_policy_rule_condition object, bool *value) {
     return bigip_model_flag(object.observation, "websocket", value);
 }
 /** ws-request. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_ws_request(bigip_ltm_policy_rules_conditions object,
-                                                 bool *value) {
+bigip_ltm_policy_rule_condition_get_ws_request(bigip_ltm_policy_rule_condition object,
+                                               bool *value) {
     return bigip_model_flag(object.observation, "ws-request", value);
 }
 /** ws-response. Default: `request`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_ws_response(bigip_ltm_policy_rules_conditions object,
-                                                  bool *value) {
+bigip_ltm_policy_rule_condition_get_ws_response(bigip_ltm_policy_rule_condition object,
+                                                bool *value) {
     return bigip_model_flag(object.observation, "ws-response", value);
 }
 
@@ -13868,12 +13792,12 @@ static inline bigip_got bigip_ltm_pool_get_autoscale_group_id(bigip_ltm_pool obj
 }
 /** Members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_ltm_pool_get_members(bigip_ltm_pool object, const char *name,
-                                                   bigip_ltm_pool_members *part) {
+                                                   bigip_ltm_pool_member *part) {
     return bigip_model_part(object.observation, "ltm/pool/members", name, &part->observation);
 }
 /** The next part of `members` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_ltm_pool_next_members(bigip_ltm_pool object, size_t *cursor,
-                                               const char **name, bigip_ltm_pool_members *part) {
+                                               const char **name, bigip_ltm_pool_member *part) {
     return bigip_model_next_part(object.observation, "ltm/pool/members", cursor, name,
                                  &part->observation);
 }
@@ -14046,9 +13970,9 @@ static inline bigip_result bigip_ltm_pool_clear_autoscale_group_id(bigip_ltm_poo
     return bigip_model_clear(&edit.edit, "autoscale-group-id", error);
 }
 /** The edit of the part of a name in `members`. The edit borrows the name. */
-static inline bigip_ltm_pool_members_edit bigip_ltm_pool_edit_members(bigip_ltm_pool_edit edit,
-                                                                      const char *name) {
-    bigip_ltm_pool_members_edit part;
+static inline bigip_ltm_pool_member_edit bigip_ltm_pool_edit_members(bigip_ltm_pool_edit edit,
+                                                                     const char *name) {
+    bigip_ltm_pool_member_edit part;
     part.edit = bigip_model_edit_part(edit.edit, "members", name);
     return part;
 }
@@ -14258,315 +14182,312 @@ static inline bigip_result bigip_ltm_pool_clear_profiles(bigip_ltm_pool_edit edi
 // ltm/pool/members
 
 /** The kind `ltm/pool/members`. */
-#define BIGIP_LTM_POOL_MEMBERS_KIND "ltm/pool/members"
+#define BIGIP_LTM_POOL_MEMBER_KIND "ltm/pool/members"
 /** The access to `ltm/pool/members`: `manage`. */
-#define BIGIP_LTM_POOL_MEMBERS_ACCESS "manage"
+#define BIGIP_LTM_POOL_MEMBER_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/pool/members`. */
-static inline bool bigip_ltm_pool_members_of(const bigip_observation *observation,
-                                             bigip_ltm_pool_members *object) {
+static inline bool bigip_ltm_pool_member_of(const bigip_observation *observation,
+                                            bigip_ltm_pool_member *object) {
     return bigip_model_of(observation, "ltm/pool/members", &object->observation);
 }
 /** Node. */
-static inline bigip_got bigip_ltm_pool_members_get_node(bigip_ltm_pool_members object,
-                                                        const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_node(bigip_ltm_pool_member object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "node", value);
 }
 /** Address. Only a replacement of the object changes it. */
-static inline bigip_got bigip_ltm_pool_members_get_address(bigip_ltm_pool_members object,
-                                                           const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_address(bigip_ltm_pool_member object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "address", value);
 }
 /** Connection limit. Default: `0`. */
-static inline bigip_got bigip_ltm_pool_members_get_connection_limit(bigip_ltm_pool_members object,
-                                                                    int64_t *value) {
+static inline bigip_got bigip_ltm_pool_member_get_connection_limit(bigip_ltm_pool_member object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "connection-limit", value);
 }
 /** Description. */
-static inline bigip_got bigip_ltm_pool_members_get_description(bigip_ltm_pool_members object,
-                                                               const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_description(bigip_ltm_pool_member object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** Connection rate limit. Default: `disabled`. */
-static inline bigip_got bigip_ltm_pool_members_get_rate_limit(bigip_ltm_pool_members object,
-                                                              const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_rate_limit(bigip_ltm_pool_member object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "rate-limit", value);
 }
 /** Priority group. Default: `0`. */
-static inline bigip_got bigip_ltm_pool_members_get_priority_group(bigip_ltm_pool_members object,
-                                                                  int64_t *value) {
+static inline bigip_got bigip_ltm_pool_member_get_priority_group(bigip_ltm_pool_member object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "priority-group", value);
 }
 /** Ratio. Default: `1`. */
-static inline bigip_got bigip_ltm_pool_members_get_ratio(bigip_ltm_pool_members object,
-                                                         int64_t *value) {
+static inline bigip_got bigip_ltm_pool_member_get_ratio(bigip_ltm_pool_member object,
+                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 /** Health monitors. Default: `default`. */
-static inline bigip_got bigip_ltm_pool_members_get_monitor(bigip_ltm_pool_members object,
-                                                           const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_monitor(bigip_ltm_pool_member object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "monitor", value);
 }
 /** Session. Default: `user-enabled`. */
-static inline bigip_got bigip_ltm_pool_members_get_session(bigip_ltm_pool_members object,
-                                                           const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_session(bigip_ltm_pool_member object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "session", value);
 }
 /** app-service. */
-static inline bigip_got bigip_ltm_pool_members_get_app_service(bigip_ltm_pool_members object,
-                                                               const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_app_service(bigip_ltm_pool_member object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** dynamic-ratio. Default: `1`. */
-static inline bigip_got bigip_ltm_pool_members_get_dynamic_ratio(bigip_ltm_pool_members object,
-                                                                 int64_t *value) {
+static inline bigip_got bigip_ltm_pool_member_get_dynamic_ratio(bigip_ltm_pool_member object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "dynamic-ratio", value);
 }
 /** ephemeral. Default: `false`. The device sets it. */
-static inline bigip_got bigip_ltm_pool_members_get_ephemeral(bigip_ltm_pool_members object,
-                                                             const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_ephemeral(bigip_ltm_pool_member object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "ephemeral", value);
 }
 /** inherit-profile. Default: `enabled`. */
-static inline bigip_got bigip_ltm_pool_members_get_inherit_profile(bigip_ltm_pool_members object,
-                                                                   const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_inherit_profile(bigip_ltm_pool_member object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "inherit-profile", value);
 }
 /** logging. Default: `disabled`. */
-static inline bigip_got bigip_ltm_pool_members_get_logging(bigip_ltm_pool_members object,
-                                                           const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_logging(bigip_ltm_pool_member object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "logging", value);
 }
 /** state. */
-static inline bigip_got bigip_ltm_pool_members_get_state(bigip_ltm_pool_members object,
-                                                         const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_state(bigip_ltm_pool_member object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "state", value);
 }
 /** traffic-acceleration-status. Default: `none`. */
 static inline bigip_got
-bigip_ltm_pool_members_get_traffic_acceleration_status(bigip_ltm_pool_members object,
-                                                       const char **value) {
+bigip_ltm_pool_member_get_traffic_acceleration_status(bigip_ltm_pool_member object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "traffic-acceleration-status", value);
 }
 /** profiles. */
-static inline bigip_got bigip_ltm_pool_members_get_profiles(bigip_ltm_pool_members object,
-                                                            bigip_names *value) {
+static inline bigip_got bigip_ltm_pool_member_get_profiles(bigip_ltm_pool_member object,
+                                                           bigip_names *value) {
     return bigip_model_links(object.observation, "profiles", value);
 }
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
-static inline bigip_got bigip_ltm_pool_members_get_fqdn(bigip_ltm_pool_members object,
-                                                        const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_fqdn(bigip_ltm_pool_member object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "fqdn", value);
 }
 /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
-static inline bigip_got bigip_ltm_pool_members_get_fqdn_autopopulate(bigip_ltm_pool_members object,
-                                                                     const char **value) {
+static inline bigip_got bigip_ltm_pool_member_get_fqdn_autopopulate(bigip_ltm_pool_member object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "fqdn-autopopulate", value);
 }
 
 /** True, and the edit, if the key has the kind `ltm/pool/members`. The edit borrows the transaction
  * and the key. */
-static inline bool bigip_ltm_pool_members_edit_of(bigip_transaction *transaction,
-                                                  const bigip_key *key,
-                                                  bigip_ltm_pool_members_edit *edit) {
+static inline bool bigip_ltm_pool_member_edit_of(bigip_transaction *transaction,
+                                                 const bigip_key *key,
+                                                 bigip_ltm_pool_member_edit *edit) {
     return bigip_model_edit(transaction, key, "ltm/pool/members", &edit->edit);
 }
 /** Sets `node`. */
-static inline bigip_result bigip_ltm_pool_members_set_node(bigip_ltm_pool_members_edit edit,
-                                                           const char *value, bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_node(bigip_ltm_pool_member_edit edit,
+                                                          const char *value, bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "node", value, error);
 }
 /** Gives `node` back its default. */
-static inline bigip_result bigip_ltm_pool_members_clear_node(bigip_ltm_pool_members_edit edit,
-                                                             bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_node(bigip_ltm_pool_member_edit edit,
+                                                            bigip_error **error) {
     return bigip_model_clear(&edit.edit, "node", error);
 }
 /** Sets `address`. */
-static inline bigip_result bigip_ltm_pool_members_set_address(bigip_ltm_pool_members_edit edit,
-                                                              const char *value,
-                                                              bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_address(bigip_ltm_pool_member_edit edit,
+                                                             const char *value,
+                                                             bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "address", value, error);
 }
 /** Gives `address` back its default. */
-static inline bigip_result bigip_ltm_pool_members_clear_address(bigip_ltm_pool_members_edit edit,
-                                                                bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_address(bigip_ltm_pool_member_edit edit,
+                                                               bigip_error **error) {
     return bigip_model_clear(&edit.edit, "address", error);
 }
 /** Sets `connection-limit`. */
 static inline bigip_result
-bigip_ltm_pool_members_set_connection_limit(bigip_ltm_pool_members_edit edit, int64_t value,
-                                            bigip_error **error) {
+bigip_ltm_pool_member_set_connection_limit(bigip_ltm_pool_member_edit edit, int64_t value,
+                                           bigip_error **error) {
     return bigip_model_set_integer(&edit.edit, "connection-limit", value, error);
 }
 /** Gives `connection-limit` back its default. */
 static inline bigip_result
-bigip_ltm_pool_members_clear_connection_limit(bigip_ltm_pool_members_edit edit,
-                                              bigip_error **error) {
+bigip_ltm_pool_member_clear_connection_limit(bigip_ltm_pool_member_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "connection-limit", error);
 }
 /** Sets `description`. */
-static inline bigip_result bigip_ltm_pool_members_set_description(bigip_ltm_pool_members_edit edit,
-                                                                  const char *value,
-                                                                  bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_description(bigip_ltm_pool_member_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "description", value, error);
 }
 /** Gives `description` back its default. */
-static inline bigip_result
-bigip_ltm_pool_members_clear_description(bigip_ltm_pool_members_edit edit, bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_description(bigip_ltm_pool_member_edit edit,
+                                                                   bigip_error **error) {
     return bigip_model_clear(&edit.edit, "description", error);
 }
 /** Sets `rate-limit`. */
-static inline bigip_result bigip_ltm_pool_members_set_rate_limit(bigip_ltm_pool_members_edit edit,
-                                                                 const char *value,
-                                                                 bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_rate_limit(bigip_ltm_pool_member_edit edit,
+                                                                const char *value,
+                                                                bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "rate-limit", value, error);
 }
 /** Gives `rate-limit` back its default. */
-static inline bigip_result bigip_ltm_pool_members_clear_rate_limit(bigip_ltm_pool_members_edit edit,
-                                                                   bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_rate_limit(bigip_ltm_pool_member_edit edit,
+                                                                  bigip_error **error) {
     return bigip_model_clear(&edit.edit, "rate-limit", error);
 }
 /** Sets `priority-group`. */
-static inline bigip_result
-bigip_ltm_pool_members_set_priority_group(bigip_ltm_pool_members_edit edit, int64_t value,
-                                          bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_priority_group(bigip_ltm_pool_member_edit edit,
+                                                                    int64_t value,
+                                                                    bigip_error **error) {
     return bigip_model_set_integer(&edit.edit, "priority-group", value, error);
 }
 /** Gives `priority-group` back its default. */
 static inline bigip_result
-bigip_ltm_pool_members_clear_priority_group(bigip_ltm_pool_members_edit edit, bigip_error **error) {
+bigip_ltm_pool_member_clear_priority_group(bigip_ltm_pool_member_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "priority-group", error);
 }
 /** Sets `ratio`. */
-static inline bigip_result bigip_ltm_pool_members_set_ratio(bigip_ltm_pool_members_edit edit,
-                                                            int64_t value, bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_ratio(bigip_ltm_pool_member_edit edit,
+                                                           int64_t value, bigip_error **error) {
     return bigip_model_set_integer(&edit.edit, "ratio", value, error);
 }
 /** Gives `ratio` back its default. */
-static inline bigip_result bigip_ltm_pool_members_clear_ratio(bigip_ltm_pool_members_edit edit,
-                                                              bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_ratio(bigip_ltm_pool_member_edit edit,
+                                                             bigip_error **error) {
     return bigip_model_clear(&edit.edit, "ratio", error);
 }
 /** Sets `monitor`. */
-static inline bigip_result bigip_ltm_pool_members_set_monitor(bigip_ltm_pool_members_edit edit,
-                                                              const char *value,
-                                                              bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_monitor(bigip_ltm_pool_member_edit edit,
+                                                             const char *value,
+                                                             bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "monitor", value, error);
 }
 /** Gives `monitor` back its default. */
-static inline bigip_result bigip_ltm_pool_members_clear_monitor(bigip_ltm_pool_members_edit edit,
-                                                                bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_monitor(bigip_ltm_pool_member_edit edit,
+                                                               bigip_error **error) {
     return bigip_model_clear(&edit.edit, "monitor", error);
 }
 /** Sets `session`. */
-static inline bigip_result bigip_ltm_pool_members_set_session(bigip_ltm_pool_members_edit edit,
-                                                              const char *value,
-                                                              bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_session(bigip_ltm_pool_member_edit edit,
+                                                             const char *value,
+                                                             bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "session", value, error);
 }
 /** Gives `session` back its default. */
-static inline bigip_result bigip_ltm_pool_members_clear_session(bigip_ltm_pool_members_edit edit,
-                                                                bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_session(bigip_ltm_pool_member_edit edit,
+                                                               bigip_error **error) {
     return bigip_model_clear(&edit.edit, "session", error);
 }
 /** Sets `app-service`. */
-static inline bigip_result bigip_ltm_pool_members_set_app_service(bigip_ltm_pool_members_edit edit,
-                                                                  const char *value,
-                                                                  bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_app_service(bigip_ltm_pool_member_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "app-service", value, error);
 }
 /** Gives `app-service` back its default. */
-static inline bigip_result
-bigip_ltm_pool_members_clear_app_service(bigip_ltm_pool_members_edit edit, bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_app_service(bigip_ltm_pool_member_edit edit,
+                                                                   bigip_error **error) {
     return bigip_model_clear(&edit.edit, "app-service", error);
 }
 /** Sets `dynamic-ratio`. */
-static inline bigip_result
-bigip_ltm_pool_members_set_dynamic_ratio(bigip_ltm_pool_members_edit edit, int64_t value,
-                                         bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_dynamic_ratio(bigip_ltm_pool_member_edit edit,
+                                                                   int64_t value,
+                                                                   bigip_error **error) {
     return bigip_model_set_integer(&edit.edit, "dynamic-ratio", value, error);
 }
 /** Gives `dynamic-ratio` back its default. */
 static inline bigip_result
-bigip_ltm_pool_members_clear_dynamic_ratio(bigip_ltm_pool_members_edit edit, bigip_error **error) {
+bigip_ltm_pool_member_clear_dynamic_ratio(bigip_ltm_pool_member_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "dynamic-ratio", error);
 }
 /** Sets `inherit-profile`. */
 static inline bigip_result
-bigip_ltm_pool_members_set_inherit_profile(bigip_ltm_pool_members_edit edit, const char *value,
-                                           bigip_error **error) {
+bigip_ltm_pool_member_set_inherit_profile(bigip_ltm_pool_member_edit edit, const char *value,
+                                          bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "inherit-profile", value, error);
 }
 /** Gives `inherit-profile` back its default. */
 static inline bigip_result
-bigip_ltm_pool_members_clear_inherit_profile(bigip_ltm_pool_members_edit edit,
-                                             bigip_error **error) {
+bigip_ltm_pool_member_clear_inherit_profile(bigip_ltm_pool_member_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "inherit-profile", error);
 }
 /** Sets `logging`. */
-static inline bigip_result bigip_ltm_pool_members_set_logging(bigip_ltm_pool_members_edit edit,
-                                                              const char *value,
-                                                              bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_logging(bigip_ltm_pool_member_edit edit,
+                                                             const char *value,
+                                                             bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "logging", value, error);
 }
 /** Gives `logging` back its default. */
-static inline bigip_result bigip_ltm_pool_members_clear_logging(bigip_ltm_pool_members_edit edit,
-                                                                bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_logging(bigip_ltm_pool_member_edit edit,
+                                                               bigip_error **error) {
     return bigip_model_clear(&edit.edit, "logging", error);
 }
 /** Sets `state`. */
-static inline bigip_result bigip_ltm_pool_members_set_state(bigip_ltm_pool_members_edit edit,
-                                                            const char *value,
-                                                            bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_state(bigip_ltm_pool_member_edit edit,
+                                                           const char *value, bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "state", value, error);
 }
 /** Gives `state` back its default. */
-static inline bigip_result bigip_ltm_pool_members_clear_state(bigip_ltm_pool_members_edit edit,
-                                                              bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_state(bigip_ltm_pool_member_edit edit,
+                                                             bigip_error **error) {
     return bigip_model_clear(&edit.edit, "state", error);
 }
 /** Sets `traffic-acceleration-status`. */
 static inline bigip_result
-bigip_ltm_pool_members_set_traffic_acceleration_status(bigip_ltm_pool_members_edit edit,
-                                                       const char *value, bigip_error **error) {
+bigip_ltm_pool_member_set_traffic_acceleration_status(bigip_ltm_pool_member_edit edit,
+                                                      const char *value, bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "traffic-acceleration-status", value, error);
 }
 /** Gives `traffic-acceleration-status` back its default. */
 static inline bigip_result
-bigip_ltm_pool_members_clear_traffic_acceleration_status(bigip_ltm_pool_members_edit edit,
-                                                         bigip_error **error) {
+bigip_ltm_pool_member_clear_traffic_acceleration_status(bigip_ltm_pool_member_edit edit,
+                                                        bigip_error **error) {
     return bigip_model_clear(&edit.edit, "traffic-acceleration-status", error);
 }
 /** Sets `profiles`. */
-static inline bigip_result bigip_ltm_pool_members_set_profiles(bigip_ltm_pool_members_edit edit,
-                                                               const char *const *names,
-                                                               size_t count, bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_profiles(bigip_ltm_pool_member_edit edit,
+                                                              const char *const *names,
+                                                              size_t count, bigip_error **error) {
     return bigip_model_set_links(&edit.edit, "profiles", names, count, error);
 }
 /** Gives `profiles` back its default. */
-static inline bigip_result bigip_ltm_pool_members_clear_profiles(bigip_ltm_pool_members_edit edit,
-                                                                 bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_profiles(bigip_ltm_pool_member_edit edit,
+                                                                bigip_error **error) {
     return bigip_model_clear(&edit.edit, "profiles", error);
 }
 /** Sets `fqdn`. */
-static inline bigip_result bigip_ltm_pool_members_set_fqdn(bigip_ltm_pool_members_edit edit,
-                                                           const char *value, bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_set_fqdn(bigip_ltm_pool_member_edit edit,
+                                                          const char *value, bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "fqdn", value, error);
 }
 /** Gives `fqdn` back its default. */
-static inline bigip_result bigip_ltm_pool_members_clear_fqdn(bigip_ltm_pool_members_edit edit,
-                                                             bigip_error **error) {
+static inline bigip_result bigip_ltm_pool_member_clear_fqdn(bigip_ltm_pool_member_edit edit,
+                                                            bigip_error **error) {
     return bigip_model_clear(&edit.edit, "fqdn", error);
 }
 /** Sets `fqdn-autopopulate`. */
 static inline bigip_result
-bigip_ltm_pool_members_set_fqdn_autopopulate(bigip_ltm_pool_members_edit edit, const char *value,
-                                             bigip_error **error) {
+bigip_ltm_pool_member_set_fqdn_autopopulate(bigip_ltm_pool_member_edit edit, const char *value,
+                                            bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "fqdn-autopopulate", value, error);
 }
 /** Gives `fqdn-autopopulate` back its default. */
 static inline bigip_result
-bigip_ltm_pool_members_clear_fqdn_autopopulate(bigip_ltm_pool_members_edit edit,
-                                               bigip_error **error) {
+bigip_ltm_pool_member_clear_fqdn_autopopulate(bigip_ltm_pool_member_edit edit,
+                                              bigip_error **error) {
     return bigip_model_clear(&edit.edit, "fqdn-autopopulate", error);
 }
 
@@ -14801,13 +14722,12 @@ bigip_ltm_profile_analytics_get_traffic_capture(bigip_ltm_profile_analytics obje
 // ltm/profile/analytics/alerts
 
 /** The kind `ltm/profile/analytics/alerts`. */
-#define BIGIP_LTM_PROFILE_ANALYTICS_ALERTS_KIND "ltm/profile/analytics/alerts"
+#define BIGIP_LTM_PROFILE_ANALYTICS_ALERT_KIND "ltm/profile/analytics/alerts"
 /** The access to `ltm/profile/analytics/alerts`: `refer`. */
-#define BIGIP_LTM_PROFILE_ANALYTICS_ALERTS_ACCESS "refer"
+#define BIGIP_LTM_PROFILE_ANALYTICS_ALERT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `ltm/profile/analytics/alerts`. */
-static inline bool
-bigip_ltm_profile_analytics_alerts_of(const bigip_observation *observation,
-                                      bigip_ltm_profile_analytics_alerts *object) {
+static inline bool bigip_ltm_profile_analytics_alert_of(const bigip_observation *observation,
+                                                        bigip_ltm_profile_analytics_alert *object) {
     return bigip_model_of(observation, "ltm/profile/analytics/alerts", &object->observation);
 }
 
@@ -21042,13 +20962,13 @@ static inline bigip_got bigip_ltm_profile_rewrite_get_uri_rules(bigip_ltm_profil
 // ltm/profile/rewrite/uri-rules
 
 /** The kind `ltm/profile/rewrite/uri-rules`. */
-#define BIGIP_LTM_PROFILE_REWRITE_URI_RULES_KIND "ltm/profile/rewrite/uri-rules"
+#define BIGIP_LTM_PROFILE_REWRITE_URI_RULE_KIND "ltm/profile/rewrite/uri-rules"
 /** The access to `ltm/profile/rewrite/uri-rules`: `refer`. */
-#define BIGIP_LTM_PROFILE_REWRITE_URI_RULES_ACCESS "refer"
+#define BIGIP_LTM_PROFILE_REWRITE_URI_RULE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `ltm/profile/rewrite/uri-rules`. */
 static inline bool
-bigip_ltm_profile_rewrite_uri_rules_of(const bigip_observation *observation,
-                                       bigip_ltm_profile_rewrite_uri_rules *object) {
+bigip_ltm_profile_rewrite_uri_rule_of(const bigip_observation *observation,
+                                      bigip_ltm_profile_rewrite_uri_rule *object) {
     return bigip_model_of(observation, "ltm/profile/rewrite/uri-rules", &object->observation);
 }
 
@@ -24446,12 +24366,12 @@ static inline bool bigip_ltm_profile_tdr_of(const bigip_observation *observation
 // ltm/profile/tdr/filters
 
 /** The kind `ltm/profile/tdr/filters`. */
-#define BIGIP_LTM_PROFILE_TDR_FILTERS_KIND "ltm/profile/tdr/filters"
+#define BIGIP_LTM_PROFILE_TDR_FILTER_KIND "ltm/profile/tdr/filters"
 /** The access to `ltm/profile/tdr/filters`: `refer`. */
-#define BIGIP_LTM_PROFILE_TDR_FILTERS_ACCESS "refer"
+#define BIGIP_LTM_PROFILE_TDR_FILTER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `ltm/profile/tdr/filters`. */
-static inline bool bigip_ltm_profile_tdr_filters_of(const bigip_observation *observation,
-                                                    bigip_ltm_profile_tdr_filters *object) {
+static inline bool bigip_ltm_profile_tdr_filter_of(const bigip_observation *observation,
+                                                   bigip_ltm_profile_tdr_filter *object) {
     return bigip_model_of(observation, "ltm/profile/tdr/filters", &object->observation);
 }
 
@@ -26411,26 +26331,26 @@ static inline bigip_got bigip_ltm_virtual_get_fw_staged_policy_rules(bigip_ltm_v
 }
 /** policies. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_ltm_virtual_get_policies(bigip_ltm_virtual object, const char *name,
-                                                       bigip_ltm_virtual_policies *part) {
+                                                       bigip_ltm_virtual_policy *part) {
     return bigip_model_part(object.observation, "ltm/virtual/policies", name, &part->observation);
 }
 /** The next part of `policies` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_ltm_virtual_next_policies(bigip_ltm_virtual object, size_t *cursor,
                                                    const char **name,
-                                                   bigip_ltm_virtual_policies *part) {
+                                                   bigip_ltm_virtual_policy *part) {
     return bigip_model_next_part(object.observation, "ltm/virtual/policies", cursor, name,
                                  &part->observation);
 }
 /** profiles. Profiles associated with the virtual. REST can return these as a subcollection
  * reference. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_ltm_virtual_get_profiles(bigip_ltm_virtual object, const char *name,
-                                                       bigip_ltm_virtual_profiles *part) {
+                                                       bigip_ltm_virtual_profile *part) {
     return bigip_model_part(object.observation, "ltm/virtual/profiles", name, &part->observation);
 }
 /** The next part of `profiles` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_ltm_virtual_next_profiles(bigip_ltm_virtual object, size_t *cursor,
                                                    const char **name,
-                                                   bigip_ltm_virtual_profiles *part) {
+                                                   bigip_ltm_virtual_profile *part) {
     return bigip_model_next_part(object.observation, "ltm/virtual/profiles", cursor, name,
                                  &part->observation);
 }
@@ -27112,16 +27032,16 @@ bigip_ltm_virtual_clear_fw_staged_policy_rules(bigip_ltm_virtual_edit edit, bigi
     return bigip_model_clear(&edit.edit, "fw-staged-policy-rules", error);
 }
 /** The edit of the part of a name in `policies`. The edit borrows the name. */
-static inline bigip_ltm_virtual_policies_edit
+static inline bigip_ltm_virtual_policy_edit
 bigip_ltm_virtual_edit_policies(bigip_ltm_virtual_edit edit, const char *name) {
-    bigip_ltm_virtual_policies_edit part;
+    bigip_ltm_virtual_policy_edit part;
     part.edit = bigip_model_edit_part(edit.edit, "policies", name);
     return part;
 }
 /** The edit of the part of a name in `profiles`. The edit borrows the name. */
-static inline bigip_ltm_virtual_profiles_edit
+static inline bigip_ltm_virtual_profile_edit
 bigip_ltm_virtual_edit_profiles(bigip_ltm_virtual_edit edit, const char *name) {
-    bigip_ltm_virtual_profiles_edit part;
+    bigip_ltm_virtual_profile_edit part;
     part.edit = bigip_model_edit_part(edit.edit, "profiles", name);
     return part;
 }
@@ -27375,300 +27295,300 @@ bigip_ltm_virtual_fw_active_get_virtual_server(bigip_ltm_virtual_fw_active objec
 // ltm/virtual/fw-enforced-policy-rules
 
 /** The kind `ltm/virtual/fw-enforced-policy-rules`. */
-#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULES_KIND "ltm/virtual/fw-enforced-policy-rules"
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_KIND "ltm/virtual/fw-enforced-policy-rules"
 /** The access to `ltm/virtual/fw-enforced-policy-rules`: `read`. */
-#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULES_ACCESS "read"
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_ACCESS "read"
 /** True, and the object, if the observation has the kind `ltm/virtual/fw-enforced-policy-rules`. */
 static inline bool
-bigip_ltm_virtual_fw_enforced_policy_rules_of(const bigip_observation *observation,
-                                              bigip_ltm_virtual_fw_enforced_policy_rules *object) {
+bigip_ltm_virtual_fw_enforced_policy_rule_of(const bigip_observation *observation,
+                                             bigip_ltm_virtual_fw_enforced_policy_rule *object) {
     return bigip_model_of(observation, "ltm/virtual/fw-enforced-policy-rules",
                           &object->observation);
 }
 /** action. Default: `none`. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_action(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_action(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "action", value);
 }
 /** app-service. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_app_service(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_app_service(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_description(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** ip-protocol. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_ip_protocol(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_ip_protocol(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "ip-protocol", value);
 }
 /** irule. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_irule(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_irule(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "irule", value);
 }
 /** irule-sample-rate. Default: `1`. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_irule_sample_rate(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, int64_t *value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_irule_sample_rate(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, int64_t *value) {
     return bigip_model_integer(object.observation, "irule-sample-rate", value);
 }
 /** log. Default: `no`. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_log(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_get_log(bigip_ltm_virtual_fw_enforced_policy_rule object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "log", value);
 }
 /** place-after. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_place_after(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_place_after(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "place-after", value);
 }
 /** place-before. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_place_before(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_place_before(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "place-before", value);
 }
 /** rule-list. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_rule_list(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_rule_list(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "rule-list", value);
 }
 /** schedule. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_schedule(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_schedule(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "schedule", value);
 }
 /** service-policy. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_service_policy(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_service_policy(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "service-policy", value);
 }
 /** status. Default: `enabled`. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_status(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_status(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "status", value);
 }
 /** virtual-server. */
-static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rules_get_virtual_server(
-    bigip_ltm_virtual_fw_enforced_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_virtual_server(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "virtual-server", value);
 }
 
 // ltm/virtual/fw-staged-policy-rules
 
 /** The kind `ltm/virtual/fw-staged-policy-rules`. */
-#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULES_KIND "ltm/virtual/fw-staged-policy-rules"
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_KIND "ltm/virtual/fw-staged-policy-rules"
 /** The access to `ltm/virtual/fw-staged-policy-rules`: `read`. */
-#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULES_ACCESS "read"
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_ACCESS "read"
 /** True, and the object, if the observation has the kind `ltm/virtual/fw-staged-policy-rules`. */
 static inline bool
-bigip_ltm_virtual_fw_staged_policy_rules_of(const bigip_observation *observation,
-                                            bigip_ltm_virtual_fw_staged_policy_rules *object) {
+bigip_ltm_virtual_fw_staged_policy_rule_of(const bigip_observation *observation,
+                                           bigip_ltm_virtual_fw_staged_policy_rule *object) {
     return bigip_model_of(observation, "ltm/virtual/fw-staged-policy-rules", &object->observation);
 }
 /** action. Default: `none`. */
 static inline bigip_got
-bigip_ltm_virtual_fw_staged_policy_rules_get_action(bigip_ltm_virtual_fw_staged_policy_rules object,
-                                                    const char **value) {
+bigip_ltm_virtual_fw_staged_policy_rule_get_action(bigip_ltm_virtual_fw_staged_policy_rule object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "action", value);
 }
 /** app-service. */
-static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rules_get_app_service(
-    bigip_ltm_virtual_fw_staged_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_app_service(
+    bigip_ltm_virtual_fw_staged_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rules_get_description(
-    bigip_ltm_virtual_fw_staged_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** ip-protocol. */
-static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rules_get_ip_protocol(
-    bigip_ltm_virtual_fw_staged_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_ip_protocol(
+    bigip_ltm_virtual_fw_staged_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "ip-protocol", value);
 }
 /** irule. */
 static inline bigip_got
-bigip_ltm_virtual_fw_staged_policy_rules_get_irule(bigip_ltm_virtual_fw_staged_policy_rules object,
-                                                   const char **value) {
+bigip_ltm_virtual_fw_staged_policy_rule_get_irule(bigip_ltm_virtual_fw_staged_policy_rule object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "irule", value);
 }
 /** irule-sample-rate. Default: `1`. */
-static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rules_get_irule_sample_rate(
-    bigip_ltm_virtual_fw_staged_policy_rules object, int64_t *value) {
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_irule_sample_rate(
+    bigip_ltm_virtual_fw_staged_policy_rule object, int64_t *value) {
     return bigip_model_integer(object.observation, "irule-sample-rate", value);
 }
 /** log. Default: `no`. */
 static inline bigip_got
-bigip_ltm_virtual_fw_staged_policy_rules_get_log(bigip_ltm_virtual_fw_staged_policy_rules object,
-                                                 const char **value) {
+bigip_ltm_virtual_fw_staged_policy_rule_get_log(bigip_ltm_virtual_fw_staged_policy_rule object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "log", value);
 }
 /** place-after. */
-static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rules_get_place_after(
-    bigip_ltm_virtual_fw_staged_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_place_after(
+    bigip_ltm_virtual_fw_staged_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "place-after", value);
 }
 /** place-before. */
-static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rules_get_place_before(
-    bigip_ltm_virtual_fw_staged_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_place_before(
+    bigip_ltm_virtual_fw_staged_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "place-before", value);
 }
 /** rule-list. */
-static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rules_get_rule_list(
-    bigip_ltm_virtual_fw_staged_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_rule_list(
+    bigip_ltm_virtual_fw_staged_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "rule-list", value);
 }
 /** schedule. */
-static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rules_get_schedule(
-    bigip_ltm_virtual_fw_staged_policy_rules object, const char **value) {
+static inline bigip_got
+bigip_ltm_virtual_fw_staged_policy_rule_get_schedule(bigip_ltm_virtual_fw_staged_policy_rule object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "schedule", value);
 }
 /** service-policy. */
-static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rules_get_service_policy(
-    bigip_ltm_virtual_fw_staged_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_service_policy(
+    bigip_ltm_virtual_fw_staged_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "service-policy", value);
 }
 /** status. Default: `enabled`. */
 static inline bigip_got
-bigip_ltm_virtual_fw_staged_policy_rules_get_status(bigip_ltm_virtual_fw_staged_policy_rules object,
-                                                    const char **value) {
+bigip_ltm_virtual_fw_staged_policy_rule_get_status(bigip_ltm_virtual_fw_staged_policy_rule object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "status", value);
 }
 /** virtual-server. */
-static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rules_get_virtual_server(
-    bigip_ltm_virtual_fw_staged_policy_rules object, const char **value) {
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_virtual_server(
+    bigip_ltm_virtual_fw_staged_policy_rule object, const char **value) {
     return bigip_model_text(object.observation, "virtual-server", value);
 }
 
 // ltm/virtual/policies
 
 /** The kind `ltm/virtual/policies`. */
-#define BIGIP_LTM_VIRTUAL_POLICIES_KIND "ltm/virtual/policies"
+#define BIGIP_LTM_VIRTUAL_POLICY_KIND "ltm/virtual/policies"
 /** The access to `ltm/virtual/policies`: `manage`. */
-#define BIGIP_LTM_VIRTUAL_POLICIES_ACCESS "manage"
+#define BIGIP_LTM_VIRTUAL_POLICY_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/virtual/policies`. */
-static inline bool bigip_ltm_virtual_policies_of(const bigip_observation *observation,
-                                                 bigip_ltm_virtual_policies *object) {
+static inline bool bigip_ltm_virtual_policy_of(const bigip_observation *observation,
+                                               bigip_ltm_virtual_policy *object) {
     return bigip_model_of(observation, "ltm/virtual/policies", &object->observation);
 }
 
 /** True, and the edit, if the key has the kind `ltm/virtual/policies`. The edit borrows the
  * transaction and the key. */
-static inline bool bigip_ltm_virtual_policies_edit_of(bigip_transaction *transaction,
-                                                      const bigip_key *key,
-                                                      bigip_ltm_virtual_policies_edit *edit) {
+static inline bool bigip_ltm_virtual_policy_edit_of(bigip_transaction *transaction,
+                                                    const bigip_key *key,
+                                                    bigip_ltm_virtual_policy_edit *edit) {
     return bigip_model_edit(transaction, key, "ltm/virtual/policies", &edit->edit);
 }
 
 // ltm/virtual/profiles
 
 /** The kind `ltm/virtual/profiles`. */
-#define BIGIP_LTM_VIRTUAL_PROFILES_KIND "ltm/virtual/profiles"
+#define BIGIP_LTM_VIRTUAL_PROFILE_KIND "ltm/virtual/profiles"
 /** The access to `ltm/virtual/profiles`: `manage`. */
-#define BIGIP_LTM_VIRTUAL_PROFILES_ACCESS "manage"
+#define BIGIP_LTM_VIRTUAL_PROFILE_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/virtual/profiles`. */
-static inline bool bigip_ltm_virtual_profiles_of(const bigip_observation *observation,
-                                                 bigip_ltm_virtual_profiles *object) {
+static inline bool bigip_ltm_virtual_profile_of(const bigip_observation *observation,
+                                                bigip_ltm_virtual_profile *object) {
     return bigip_model_of(observation, "ltm/virtual/profiles", &object->observation);
 }
 /** Profile. */
-static inline bigip_got bigip_ltm_virtual_profiles_get_profile(bigip_ltm_virtual_profiles object,
-                                                               const char **value) {
+static inline bigip_got bigip_ltm_virtual_profile_get_profile(bigip_ltm_virtual_profile object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "profile", value);
 }
 /** Side of the connection. Default: `all`. */
-static inline bigip_got bigip_ltm_virtual_profiles_get_context(bigip_ltm_virtual_profiles object,
-                                                               const char **value) {
+static inline bigip_got bigip_ltm_virtual_profile_get_context(bigip_ltm_virtual_profile object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "context", value);
 }
 
 /** True, and the edit, if the key has the kind `ltm/virtual/profiles`. The edit borrows the
  * transaction and the key. */
-static inline bool bigip_ltm_virtual_profiles_edit_of(bigip_transaction *transaction,
-                                                      const bigip_key *key,
-                                                      bigip_ltm_virtual_profiles_edit *edit) {
+static inline bool bigip_ltm_virtual_profile_edit_of(bigip_transaction *transaction,
+                                                     const bigip_key *key,
+                                                     bigip_ltm_virtual_profile_edit *edit) {
     return bigip_model_edit(transaction, key, "ltm/virtual/profiles", &edit->edit);
 }
 /** Sets `profile`. */
 static inline bigip_result
-bigip_ltm_virtual_profiles_set_profile(bigip_ltm_virtual_profiles_edit edit, const char *value,
-                                       bigip_error **error) {
+bigip_ltm_virtual_profile_set_profile(bigip_ltm_virtual_profile_edit edit, const char *value,
+                                      bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "profile", value, error);
 }
 /** Gives `profile` back its default. */
 static inline bigip_result
-bigip_ltm_virtual_profiles_clear_profile(bigip_ltm_virtual_profiles_edit edit,
-                                         bigip_error **error) {
+bigip_ltm_virtual_profile_clear_profile(bigip_ltm_virtual_profile_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "profile", error);
 }
 /** Sets `context`. */
 static inline bigip_result
-bigip_ltm_virtual_profiles_set_context(bigip_ltm_virtual_profiles_edit edit, const char *value,
-                                       bigip_error **error) {
+bigip_ltm_virtual_profile_set_context(bigip_ltm_virtual_profile_edit edit, const char *value,
+                                      bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "context", value, error);
 }
 /** Gives `context` back its default. */
 static inline bigip_result
-bigip_ltm_virtual_profiles_clear_context(bigip_ltm_virtual_profiles_edit edit,
-                                         bigip_error **error) {
+bigip_ltm_virtual_profile_clear_context(bigip_ltm_virtual_profile_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "context", error);
 }
 
 // ltm/virtual/security-nat-rules
 
 /** The kind `ltm/virtual/security-nat-rules`. */
-#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULES_KIND "ltm/virtual/security-nat-rules"
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_KIND "ltm/virtual/security-nat-rules"
 /** The access to `ltm/virtual/security-nat-rules`: `read`. */
-#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULES_ACCESS "read"
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_ACCESS "read"
 /** True, and the object, if the observation has the kind `ltm/virtual/security-nat-rules`. */
 static inline bool
-bigip_ltm_virtual_security_nat_rules_of(const bigip_observation *observation,
-                                        bigip_ltm_virtual_security_nat_rules *object) {
+bigip_ltm_virtual_security_nat_rule_of(const bigip_observation *observation,
+                                       bigip_ltm_virtual_security_nat_rule *object) {
     return bigip_model_of(observation, "ltm/virtual/security-nat-rules", &object->observation);
 }
 /** app-service. */
 static inline bigip_got
-bigip_ltm_virtual_security_nat_rules_get_app_service(bigip_ltm_virtual_security_nat_rules object,
-                                                     const char **value) {
+bigip_ltm_virtual_security_nat_rule_get_app_service(bigip_ltm_virtual_security_nat_rule object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
 static inline bigip_got
-bigip_ltm_virtual_security_nat_rules_get_description(bigip_ltm_virtual_security_nat_rules object,
-                                                     const char **value) {
+bigip_ltm_virtual_security_nat_rule_get_description(bigip_ltm_virtual_security_nat_rule object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** ip-protocol. */
 static inline bigip_got
-bigip_ltm_virtual_security_nat_rules_get_ip_protocol(bigip_ltm_virtual_security_nat_rules object,
-                                                     const char **value) {
+bigip_ltm_virtual_security_nat_rule_get_ip_protocol(bigip_ltm_virtual_security_nat_rule object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "ip-protocol", value);
 }
 /** log-profile. */
 static inline bigip_got
-bigip_ltm_virtual_security_nat_rules_get_log_profile(bigip_ltm_virtual_security_nat_rules object,
-                                                     const char **value) {
+bigip_ltm_virtual_security_nat_rule_get_log_profile(bigip_ltm_virtual_security_nat_rule object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "log-profile", value);
 }
 /** place-after. */
 static inline bigip_got
-bigip_ltm_virtual_security_nat_rules_get_place_after(bigip_ltm_virtual_security_nat_rules object,
-                                                     const char **value) {
+bigip_ltm_virtual_security_nat_rule_get_place_after(bigip_ltm_virtual_security_nat_rule object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "place-after", value);
 }
 /** place-before. */
 static inline bigip_got
-bigip_ltm_virtual_security_nat_rules_get_place_before(bigip_ltm_virtual_security_nat_rules object,
-                                                      const char **value) {
+bigip_ltm_virtual_security_nat_rule_get_place_before(bigip_ltm_virtual_security_nat_rule object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "place-before", value);
 }
 /** status. Default: `enabled`. */
 static inline bigip_got
-bigip_ltm_virtual_security_nat_rules_get_status(bigip_ltm_virtual_security_nat_rules object,
-                                                const char **value) {
+bigip_ltm_virtual_security_nat_rule_get_status(bigip_ltm_virtual_security_nat_rule object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "status", value);
 }
 

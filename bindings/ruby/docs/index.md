@@ -14,6 +14,7 @@ and is for one platform and one version of Ruby.
 ```ruby
 require "bigip"
 
+# Read a monitor rule. This step does not connect to a device.
 policy = BigIP::MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }")
 puts policy.mode, policy.minimum
 ```
@@ -34,28 +35,36 @@ to an `Array` of drivers in order.
 ```ruby
 require "bigip"
 
+Pool = BigIP::Model::Ltm::Pool
+
+# Connect through HTTPS. The library asks for the password at each login, and does not keep it.
 https = BigIP::Connection.https("bigip.example:443", "admin")
-# A driver asks the credentials function at each login.
 providers = BigIP::Providers.in_memory(credentials: ->(_authority, account) { vault.password(account) })
 adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::RestDriver.new(https) }, providers: providers)
 device = adaptor.device("east-a")
-pool = device.key("ltm/pool", "/Common/checkout")
 
-view = device.load(keys: [pool], timeout: 30)
-puts view.get(pool).field("load-balancing-mode").value
+# Load one pool with its members. This is the only step that reads.
+view = device.load(Pool.ref("/Common/checkout"), timeout: 30)
+pool = view.fetch(Pool, "/Common/checkout")
+puts pool.load_balancing_mode
 
+# Write the change. Nothing goes to the device before the commit.
 tx = device.transaction(request_id: "checkout-ratio-1")
-tx.set(pool, ["members", "/Common/web1:80", "ratio"], 5)
+tx.edit(pool) { |edit| edit.members["web1:80"].ratio = 5 }
+
+# Read the baseline, and show each change before the commit.
 tx.load
 puts tx.preview.changes.map(&:classification)
+
+# The commit refuses the change if another person changed the pool after the baseline.
 outcome = tx.commit(timeout: 60)
 puts outcome.committed?
 ```
 
-- A load gives an immutable `View`. A `View` is `Enumerable` over each `Observation`.
-  An `Observation` has the key, the source, the presence, the revision, the fields
-  and the parts. Each `Field` has a state (`:known`, `:null`, `:unset`, `:unread` or
-  `:opaque`), a value and a type. Access to a view does no I/O.
+- A load gives an immutable `View`. A `View` is `Enumerable` over its objects, and each kind
+  has [its own class](adaptor.md#typed-classes-for-each-kind). A link leads to the other
+  object. `object.observation` has the facts: the driver, the presence, the revision and the
+  state of each field. Access to a view does no I/O.
 - A `Connection` is the transport to one authority: `https`, `ssh`,
   `shell_over_rest`, `asm_shell`, `file`, `bytes`, `fixture` or `exchange`. It holds
   no password. A driver takes a connection: `RestDriver`, `TmshDriver` or
@@ -69,7 +78,7 @@ puts outcome.committed?
   `secrets:` or a block for the resolver of secrets, and `credentials:` for the
   credentials function. A secret field takes a `SecretToken`. Only an exchange with
   `verifies_tls: true` gets the value.
-- The edits of a transaction are `set`, `clear`, `pending`, `add`, `delete`,
+- The edits of a transaction are `edit`, `set`, `clear`, `pending`, `add`, `delete`,
   `converge` and `secret`. They do no I/O, and each returns the transaction.
   `preview` and `check` do no I/O. `load`, `qualify`, `submit`, `commit` and
   `prepare` wait.
@@ -131,6 +140,14 @@ The RBS signatures are in [sig/bigip/adaptor.rbs](../sig/bigip/adaptor.rbs).
 - [BigIP::BindingError](binding-error.md)
 
 [Operations and error codes](../../protocol/docs/README.md)
+
+## Go from a virtual server to its certificate
+
+The program loads the virtual servers of an archive. Then it goes from a virtual server through
+its client SSL profile to the certificate and the key. It shows the serial number, and tells if
+the two match. Run `ruby certificate_path.rb backup.ucs /Shop/checkout`.
+
+<!-- example: source bindings/ruby/examples/adaptor/certificate_path.rb -->
 
 ## Rehearse a failed DNS publication
 
@@ -206,6 +223,7 @@ A resolver is an object with the method `resolve`, or a `Proc` or `Method`. It r
 Vault with the gem `vault`:
 
 ```ruby
+# This resolver reads each secret from Vault. The location has the path and the field.
 class VaultSecretResolver
   def initialize(client)
     @client = client
@@ -218,6 +236,7 @@ class VaultSecretResolver
   end
 end
 
+# Give the resolver to the providers. The library calls it just before it sends a change.
 providers = BigIP::Providers.journal(journal, secrets: VaultSecretResolver.new(Vault::Client.new))
 ```
 

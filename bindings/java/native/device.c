@@ -128,9 +128,9 @@ JNIEXPORT jobjectArray NATIVE(deviceKey)(JNIEnv *env, jclass type, jlong device,
     return parts;
 }
 
-JNIEXPORT jobjectArray NATIVE(deviceLoad)(JNIEnv *env, jclass type, jlong device, jbyteArray kind,
+JNIEXPORT jobjectArray NATIVE(deviceLoad)(JNIEnv *env, jclass type, jlong device, jobjectArray kinds,
                                           jobjectArray key_texts, jobjectArray follow,
-                                          jboolean whole, jlong call) {
+                                          jboolean whole, jboolean partial, jlong call) {
     (void)type;
     arena a = {0};
     jobject tree = NULL;
@@ -142,17 +142,19 @@ JNIEXPORT jobjectArray NATIVE(deviceLoad)(JNIEnv *env, jclass type, jlong device
         (*env)->DeleteLocalRef(env, texts);
         if (keys[i] == NULL) goto done;
     }
-    size_t follow_count = 0;
+    size_t follow_count = 0, kind_count = 0;
     const char **paths = arena_texts(env, &a, follow, &follow_count);
-    const char *kind_text = arena_text(env, &a, kind);
+    const char **kind_texts = arena_texts(env, &a, kinds, &kind_count);
     if (keys == NULL || (*env)->ExceptionCheck(env)) goto done;
     const bigip_load_options options = {
-        .kind = kind_text,
+        .kinds = kind_texts,
+        .kind_count = kind_count,
         .keys = (const bigip_key *const *)keys,
         .key_count = (size_t)key_count,
         .follow = paths,
         .follow_count = follow_count,
         .whole = whole == JNI_TRUE,
+        .partial = partial == JNI_TRUE,
         .call = CALL(call),
     };
     bigip_view *view = NULL;
@@ -173,6 +175,35 @@ done:
     return tree;
 }
 
+/* The JSON of a read of the device, or the exception of its error. */
+static jbyteArray report(JNIEnv *env, bigip_result result, char *json, bigip_error *error) {
+    if (result != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        return NULL;
+    }
+    jbyteArray bytes = jni_text(env, json);
+    bigip_text_free(json);
+    return bytes;
+}
+
+JNIEXPORT jbyteArray NATIVE(deviceIdentity)(JNIEnv *env, jclass type, jlong device, jlong call) {
+    (void)type;
+    char *json = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result =
+        bigip_device_identity(POINTER(const bigip_device, device), CALL(call), &json, &error);
+    return report(env, result, json, error);
+}
+
+JNIEXPORT jbyteArray NATIVE(deviceAccess)(JNIEnv *env, jclass type, jlong device, jlong call) {
+    (void)type;
+    char *json = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result =
+        bigip_device_access(POINTER(const bigip_device, device), CALL(call), &json, &error);
+    return report(env, result, json, error);
+}
+
 JNIEXPORT jbyteArray NATIVE(deviceStatistics)(JNIEnv *env, jclass type, jlong device, jlong view,
                                               jbyteArray kind, jlong call) {
     (void)type;
@@ -183,13 +214,7 @@ JNIEXPORT jbyteArray NATIVE(deviceStatistics)(JNIEnv *env, jclass type, jlong de
     const bigip_result result = bigip_device_statistics(POINTER(const bigip_device, device),
         POINTER(const bigip_view, view), kind_text, CALL(call), &json, &error);
     free(kind_text);
-    if (result != BIGIP_SUCCEEDED) {
-        throw_error(env, error);
-        return NULL;
-    }
-    jbyteArray bytes = jni_text(env, json);
-    bigip_text_free(json);
-    return bytes;
+    return report(env, result, json, error);
 }
 
 JNIEXPORT jlong NATIVE(deviceTransaction)(JNIEnv *env, jclass type, jlong device, jbyteArray request_id) {

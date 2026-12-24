@@ -1266,10 +1266,10 @@ class DataGroupInternal(Object):
     def type(self) -> str | None:
         """type."""
     @property
-    def records(self) -> Mapping[str, DataGroupInternalRecords]:
+    def records(self) -> Mapping[str, DataGroupInternalRecord]:
         """records."""
 
-class DataGroupInternalRecords(Object):
+class DataGroupInternalRecord(Object):
     """ltm/data-group/internal/records.
 
     Kind ``ltm/data-group/internal/records``. Access: read.
@@ -1739,7 +1739,7 @@ class DnsDnssecZone(Object):
     def keys(self) -> Links[DnsDnssecKey]:
         """keys."""
 
-class DnsDnssecZoneExternalDelegations(Object):
+class DnsDnssecZoneExternalDelegation(Object):
     """ltm/dns/dnssec/zone/external-delegations.
 
     Kind ``ltm/dns/dnssec/zone/external-delegations``. Access: refer.
@@ -2268,7 +2268,7 @@ class MessageRoutingDiameterTransportConfig(Object):
     Kind ``ltm/message-routing/diameter/transport-config``. Access: refer.
     """
 
-class MessageRoutingDiameterTransportConfigProfiles(Object):
+class MessageRoutingDiameterTransportConfigProfile(Object):
     """ltm/message-routing/diameter/transport-config/profiles.
 
     Kind ``ltm/message-routing/diameter/transport-config/profiles``. Access: refer.
@@ -2316,7 +2316,7 @@ class MessageRoutingGenericTransportConfig(Object):
     Kind ``ltm/message-routing/generic/transport-config``. Access: refer.
     """
 
-class MessageRoutingGenericTransportConfigProfiles(Object):
+class MessageRoutingGenericTransportConfigProfile(Object):
     """ltm/message-routing/generic/transport-config/profiles.
 
     Kind ``ltm/message-routing/generic/transport-config/profiles``. Access: refer.
@@ -2364,7 +2364,7 @@ class MessageRoutingMqttTransportConfig(Object):
     Kind ``ltm/message-routing/mqtt/transport-config``. Access: refer.
     """
 
-class MessageRoutingMqttTransportConfigProfiles(Object):
+class MessageRoutingMqttTransportConfigProfile(Object):
     """ltm/message-routing/mqtt/transport-config/profiles.
 
     Kind ``ltm/message-routing/mqtt/transport-config/profiles``. Access: refer.
@@ -2412,7 +2412,7 @@ class MessageRoutingSipTransportConfig(Object):
     Kind ``ltm/message-routing/sip/transport-config``. Access: refer.
     """
 
-class MessageRoutingSipTransportConfigProfiles(Object):
+class MessageRoutingSipTransportConfigProfile(Object):
     """ltm/message-routing/sip/transport-config/profiles.
 
     Kind ``ltm/message-routing/sip/transport-config/profiles``. Access: refer.
@@ -5416,7 +5416,7 @@ class Policy(Object):
     def strategy(self) -> str | None:
         """strategy."""
     @property
-    def rules(self) -> Mapping[str, PolicyRules]:
+    def rules(self) -> Mapping[str, PolicyRule]:
         """rules."""
 
 class PolicyStrategy(Object):
@@ -5438,7 +5438,7 @@ class PolicyStrategy(Object):
     def operands(self) -> str | None:
         """operands."""
 
-class PolicyStrategyOperands(Object):
+class PolicyStrategyOperand(Object):
     """ltm/policy-strategy/operands.
 
     Kind ``ltm/policy-strategy/operands``. Access: read.
@@ -5667,7 +5667,7 @@ class PolicyStrategyOperands(Object):
     def websocket(self) -> bool | None:
         """websocket."""
 
-class PolicyRules(Object):
+class PolicyRule(Object):
     """ltm/policy/rules.
 
     Kind ``ltm/policy/rules``. Access: read.
@@ -5689,7 +5689,7 @@ class PolicyRules(Object):
     def conditions(self) -> str | None:
         """conditions."""
 
-class PolicyRulesActions(Object):
+class PolicyRuleAction(Object):
     """ltm/policy/rules/actions.
 
     Kind ``ltm/policy/rules/actions``. Access: read.
@@ -6026,7 +6026,7 @@ class PolicyRulesActions(Object):
     def ws_response(self) -> bool | None:
         """ws-response. Default: ``request``."""
 
-class PolicyRulesConditions(Object):
+class PolicyRuleCondition(Object):
     """ltm/policy/rules/conditions.
 
     Kind ``ltm/policy/rules/conditions``. Access: read.
@@ -6410,7 +6410,7 @@ class Pool(Object):
     def autoscale_group_id(self) -> str | None:
         """Autoscale group ID."""
     @property
-    def members(self) -> Mapping[str, PoolMembers]:
+    def members(self) -> Mapping[str, PoolMember]:
         """Members."""
     @property
     def gateway_failsafe_device(self) -> _cm.DeviceObject | None:
@@ -6519,7 +6519,7 @@ class PoolEdit(Edit):
     def autoscale_group_id(self, value: str) -> None: ...
     def clear_autoscale_group_id(self) -> None: ...
     @property
-    def members(self) -> PartsEdit[PoolMembersEdit]:
+    def members(self) -> PartsEdit[PoolMemberEdit]:
         """Members."""
     @property
     def gateway_failsafe_device(self) -> str | None:
@@ -6646,7 +6646,7 @@ class PoolEdit(Edit):
     ) -> None: ...
     def clear_profiles(self) -> None: ...
 
-class PoolMembersLinks(ObjectLinks):
+class PoolMemberLinks(ObjectLinks):
     """The state of each link of a ``ltm/pool/members``."""
 
     @property
@@ -6656,14 +6656,14 @@ class PoolMembersLinks(ObjectLinks):
     def profiles(self) -> tuple[Link[_net.TunnelsGre], ...]:
         """profiles."""
 
-class PoolMembers(Object):
+class PoolMember(Object):
     """Pool member.
 
     Kind ``ltm/pool/members``. Access: manage.
     """
 
     @property
-    def links(self) -> PoolMembersLinks:
+    def links(self) -> PoolMemberLinks:
         """Each link of the object with its state."""
     @property
     def node(self) -> Node | None:
@@ -6722,9 +6722,9 @@ class PoolMembers(Object):
     @property
     def fqdn_autopopulate(self) -> bool | None:
         """fqdn-autopopulate. Default: ``disabled``. Only a replacement of the object changes it."""
-    def _edit(self) -> PoolMembersEdit: ...
+    def _edit(self) -> PoolMemberEdit: ...
 
-class PoolMembersEdit(Edit):
+class PoolMemberEdit(Edit):
     """The changes to one ``ltm/pool/members`` in a transaction. Assign a property to set the
     field, and call its ``clear_`` method to give it its default.
     """
@@ -6958,7 +6958,7 @@ class ProfileAnalytics(Object):
     def traffic_capture(self) -> str | None:
         """traffic-capture."""
 
-class ProfileAnalyticsAlerts(Object):
+class ProfileAnalyticsAlert(Object):
     """ltm/profile/analytics/alerts.
 
     Kind ``ltm/profile/analytics/alerts``. Access: refer.
@@ -10431,7 +10431,7 @@ class ProfileRewrite(Object):
     def uri_rules(self) -> str | None:
         """uri-rules."""
 
-class ProfileRewriteUriRules(Object):
+class ProfileRewriteUriRule(Object):
     """ltm/profile/rewrite/uri-rules.
 
     Kind ``ltm/profile/rewrite/uri-rules``. Access: refer.
@@ -12384,7 +12384,7 @@ class ProfileTdr(Object):
     Kind ``ltm/profile/tdr``. Access: refer.
     """
 
-class ProfileTdrFilters(Object):
+class ProfileTdrFilter(Object):
     """ltm/profile/tdr/filters.
 
     Kind ``ltm/profile/tdr/filters``. Access: refer.
@@ -13436,7 +13436,7 @@ class VirtualLinks(ObjectLinks):
     def snatpool(self) -> Link[Snatpool]:
         """snatpool. Legacy SNAT pool name. See the source address translation group."""
     @property
-    def profiles(self) -> Mapping[str, VirtualProfiles]:
+    def profiles(self) -> Mapping[str, VirtualProfile]:
         """profiles. Profiles associated with the virtual. REST can return these as a subcollection reference."""
     @property
     def auth(self) -> tuple[Link[AuthProfile], ...]:
@@ -13646,7 +13646,7 @@ class Virtual(Object):
     def fw_staged_policy_rules(self) -> str | None:
         """fw-staged-policy-rules."""
     @property
-    def policies(self) -> Mapping[str, VirtualPolicies]:
+    def policies(self) -> Mapping[str, VirtualPolicy]:
         """policies."""
     @property
     def profiles(self) -> Links[Object]:
@@ -14084,10 +14084,10 @@ class VirtualEdit(Edit):
     def fw_staged_policy_rules(self, value: str) -> None: ...
     def clear_fw_staged_policy_rules(self) -> None: ...
     @property
-    def policies(self) -> PartsEdit[VirtualPoliciesEdit]:
+    def policies(self) -> PartsEdit[VirtualPolicyEdit]:
         """policies."""
     @property
-    def profiles(self) -> PartsEdit[VirtualProfilesEdit]:
+    def profiles(self) -> PartsEdit[VirtualProfileEdit]:
         """profiles. Profiles associated with the virtual. REST can return these as a subcollection reference."""
     @property
     def security_nat_rules(self) -> str | None:
@@ -14231,7 +14231,7 @@ class VirtualFwActive(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-class VirtualFwEnforcedPolicyRules(Object):
+class VirtualFwEnforcedPolicyRule(Object):
     """ltm/virtual/fw-enforced-policy-rules.
 
     Kind ``ltm/virtual/fw-enforced-policy-rules``. Access: read.
@@ -14280,7 +14280,7 @@ class VirtualFwEnforcedPolicyRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-class VirtualFwStagedPolicyRules(Object):
+class VirtualFwStagedPolicyRule(Object):
     """ltm/virtual/fw-staged-policy-rules.
 
     Kind ``ltm/virtual/fw-staged-policy-rules``. Access: read.
@@ -14329,51 +14329,51 @@ class VirtualFwStagedPolicyRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-class VirtualPolicies(Object):
+class VirtualPolicy(Object):
     """ltm/virtual/policies.
 
     Kind ``ltm/virtual/policies``. Access: manage.
     """
 
-    def _edit(self) -> VirtualPoliciesEdit: ...
+    def _edit(self) -> VirtualPolicyEdit: ...
 
-class VirtualPoliciesEdit(Edit):
+class VirtualPolicyEdit(Edit):
     """The changes to one ``ltm/virtual/policies`` in a transaction. Assign a property to set the
     field, and call its ``clear_`` method to give it its default.
     """
 
-class VirtualProfilesContext(Word):
-    """The words of ``VirtualProfiles.context``."""
+class VirtualProfileContext(Word):
+    """The words of ``VirtualProfile.context``."""
 
     ALL = "all"
     CLIENTSIDE = "clientside"
     SERVERSIDE = "serverside"
 
-class VirtualProfilesLinks(ObjectLinks):
+class VirtualProfileLinks(ObjectLinks):
     """The state of each link of a ``ltm/virtual/profiles``."""
 
     @property
     def profile(self) -> Link[Object]:
         """Profile."""
 
-class VirtualProfiles(Object):
+class VirtualProfile(Object):
     """ltm/virtual/profiles.
 
     Kind ``ltm/virtual/profiles``. Access: manage.
     """
 
     @property
-    def links(self) -> VirtualProfilesLinks:
+    def links(self) -> VirtualProfileLinks:
         """Each link of the object with its state."""
     @property
     def profile(self) -> Object | None:
         """Profile."""
     @property
-    def context(self) -> VirtualProfilesContext | None:
+    def context(self) -> VirtualProfileContext | None:
         """Side of the connection. Default: ``all``."""
-    def _edit(self) -> VirtualProfilesEdit: ...
+    def _edit(self) -> VirtualProfileEdit: ...
 
-class VirtualProfilesEdit(Edit):
+class VirtualProfileEdit(Edit):
     """The changes to one ``ltm/virtual/profiles`` in a transaction. Assign a property to set the
     field, and call its ``clear_`` method to give it its default.
     """
@@ -14385,15 +14385,15 @@ class VirtualProfilesEdit(Edit):
     def profile(self, value: Object | Key[Object] | str) -> None: ...
     def clear_profile(self) -> None: ...
     @property
-    def context(self) -> VirtualProfilesContext | None:
+    def context(self) -> VirtualProfileContext | None:
         """Side of the connection. Default: ``all``."""
     @context.setter
     def context(
-        self, value: VirtualProfilesContext | Literal["all", "clientside", "serverside"]
+        self, value: VirtualProfileContext | Literal["all", "clientside", "serverside"]
     ) -> None: ...
     def clear_context(self) -> None: ...
 
-class VirtualSecurityNatRules(Object):
+class VirtualSecurityNatRule(Object):
     """ltm/virtual/security-nat-rules.
 
     Kind ``ltm/virtual/security-nat-rules``. Access: read.
@@ -14469,7 +14469,7 @@ __all__ = [
     "DataGroupExternalEdit",
     "DataGroupExternalLinks",
     "DataGroupInternal",
-    "DataGroupInternalRecords",
+    "DataGroupInternalRecord",
     "DefaultNodeMonitor",
     "DnsAnalyticsGlobalSettings",
     "DnsCacheGlobalSettings",
@@ -14484,7 +14484,7 @@ __all__ = [
     "DnsDnsExpressDb",
     "DnsDnssecKey",
     "DnsDnssecZone",
-    "DnsDnssecZoneExternalDelegations",
+    "DnsDnssecZoneExternalDelegation",
     "DnsDnssecZoneLinks",
     "DnsHpkeKey",
     "DnsHpkeProfile",
@@ -14520,7 +14520,7 @@ __all__ = [
     "MessageRoutingDiameterProfileSession",
     "MessageRoutingDiameterRoute",
     "MessageRoutingDiameterTransportConfig",
-    "MessageRoutingDiameterTransportConfigProfiles",
+    "MessageRoutingDiameterTransportConfigProfile",
     "MessageRoutingGenericPeer",
     "MessageRoutingGenericPmbrStatsProtocol",
     "MessageRoutingGenericPmbrStatsRouter",
@@ -14528,7 +14528,7 @@ __all__ = [
     "MessageRoutingGenericRoute",
     "MessageRoutingGenericRouter",
     "MessageRoutingGenericTransportConfig",
-    "MessageRoutingGenericTransportConfigProfiles",
+    "MessageRoutingGenericTransportConfigProfile",
     "MessageRoutingMqttPeer",
     "MessageRoutingMqttPmbrStatsRouter",
     "MessageRoutingMqttPmbrStatsSession",
@@ -14536,7 +14536,7 @@ __all__ = [
     "MessageRoutingMqttProfileSession",
     "MessageRoutingMqttRoute",
     "MessageRoutingMqttTransportConfig",
-    "MessageRoutingMqttTransportConfigProfiles",
+    "MessageRoutingMqttTransportConfigProfile",
     "MessageRoutingSipPeer",
     "MessageRoutingSipPmbrStatsRouter",
     "MessageRoutingSipPmbrStatsSession",
@@ -14544,7 +14544,7 @@ __all__ = [
     "MessageRoutingSipProfileSession",
     "MessageRoutingSipRoute",
     "MessageRoutingSipTransportConfig",
-    "MessageRoutingSipTransportConfigProfiles",
+    "MessageRoutingSipTransportConfigProfile",
     "MonitorArp",
     "MonitorDiameter",
     "MonitorDns",
@@ -14606,22 +14606,22 @@ __all__ = [
     "PersistenceSsl",
     "PersistenceUniversal",
     "Policy",
-    "PolicyRules",
-    "PolicyRulesActions",
-    "PolicyRulesConditions",
+    "PolicyRule",
+    "PolicyRuleAction",
+    "PolicyRuleCondition",
     "PolicyStrategy",
-    "PolicyStrategyOperands",
+    "PolicyStrategyOperand",
     "Pool",
     "PoolEdit",
     "PoolLinks",
-    "PoolMembers",
-    "PoolMembersEdit",
-    "PoolMembersLinks",
+    "PoolMember",
+    "PoolMemberEdit",
+    "PoolMemberLinks",
     "PoolMinUpMembersAction",
     "PoolServiceDownAction",
     "ProfileAimcp",
     "ProfileAnalytics",
-    "ProfileAnalyticsAlerts",
+    "ProfileAnalyticsAlert",
     "ProfileAnalyticsTrafficCapture",
     "ProfileCertificateAuthority",
     "ProfileClassification",
@@ -14693,7 +14693,7 @@ __all__ = [
     "ProfileRequestLog",
     "ProfileResponseAdapt",
     "ProfileRewrite",
-    "ProfileRewriteUriRules",
+    "ProfileRewriteUriRule",
     "ProfileRtsp",
     "ProfileSctp",
     "ProfileSctpLinks",
@@ -14720,7 +14720,7 @@ __all__ = [
     "ProfileTcpAnalytics",
     "ProfileTcpEdit",
     "ProfileTdr",
-    "ProfileTdrFilters",
+    "ProfileTdrFilter",
     "ProfileTftp",
     "ProfileTrafficAcceleration",
     "ProfileUdp",
@@ -14753,17 +14753,17 @@ __all__ = [
     "VirtualAutoLasthop",
     "VirtualEdit",
     "VirtualFwActive",
-    "VirtualFwEnforcedPolicyRules",
-    "VirtualFwStagedPolicyRules",
+    "VirtualFwEnforcedPolicyRule",
+    "VirtualFwStagedPolicyRule",
     "VirtualLinks",
-    "VirtualPolicies",
-    "VirtualPoliciesEdit",
-    "VirtualProfiles",
-    "VirtualProfilesContext",
-    "VirtualProfilesEdit",
-    "VirtualProfilesLinks",
+    "VirtualPolicy",
+    "VirtualPolicyEdit",
+    "VirtualProfile",
+    "VirtualProfileContext",
+    "VirtualProfileEdit",
+    "VirtualProfileLinks",
     "VirtualRateLimitMode",
-    "VirtualSecurityNatRules",
+    "VirtualSecurityNatRule",
     "VirtualServiceDownImmediateAction",
     "VirtualSourcePort",
 ]

@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ltm/profile/analytics</code>. Access: read.
  */
-public final class ProfileAnalytics extends TypedObject {
+public final class ProfileAnalytics extends TypedObject implements Named<ProfileAnalytics> {
     /** The kind. */
     public static final String KIND = "ltm/profile/analytics";
 
@@ -27,30 +27,22 @@ public final class ProfileAnalytics extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileAnalytics(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ProfileAnalytics> allIn(View view) {
-        return all(view, KIND, ProfileAnalytics::new);
+    public ProfileAnalytics(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -59,8 +51,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * captured-traffic-external-logging.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> capturedTrafficExternalLogging() {
         return readText("captured-traffic-external-logging");
@@ -69,8 +62,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * captured-traffic-internal-logging.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> capturedTrafficInternalLogging() {
         return readText("captured-traffic-internal-logging");
@@ -79,8 +73,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-geo.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectGeo() {
         return readText("collect-geo");
@@ -89,8 +84,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-http-throughput.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectHttpThroughput() {
         return readText("collect-http-throughput");
@@ -99,8 +95,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-http-timing-metrics. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectHttpTimingMetrics() {
         return readText("collect-http-timing-metrics");
@@ -109,8 +106,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-ip.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectIp() {
         return readText("collect-ip");
@@ -119,8 +117,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-max-tps-and-throughput.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectMaxTpsAndThroughput() {
         return readText("collect-max-tps-and-throughput");
@@ -129,8 +128,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-methods.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectMethods() {
         return readText("collect-methods");
@@ -139,8 +139,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-page-load-time.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectPageLoadTime() {
         return readText("collect-page-load-time");
@@ -149,8 +150,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-response-codes.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectResponseCodes() {
         return readText("collect-response-codes");
@@ -159,8 +161,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-server-latency.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectServerLatency() {
         return readText("collect-server-latency");
@@ -169,8 +172,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-subnets.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectSubnets() {
         return readText("collect-subnets");
@@ -179,8 +183,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-url.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectUrl() {
         return readText("collect-url");
@@ -189,8 +194,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-user-agent.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectUserAgent() {
         return readText("collect-user-agent");
@@ -199,8 +205,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collect-user-sessions.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectUserSessions() {
         return readText("collect-user-sessions");
@@ -209,8 +216,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collected-stats-external-logging.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectedStatsExternalLogging() {
         return readText("collected-stats-external-logging");
@@ -219,8 +227,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * collected-stats-internal-logging.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> collectedStatsInternalLogging() {
         return readText("collected-stats-internal-logging");
@@ -229,8 +238,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> defaultsFrom() {
         return readText("defaults-from");
@@ -239,8 +249,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -249,8 +260,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * external-logging-publisher.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> externalLoggingPublisher() {
         return readText("external-logging-publisher");
@@ -259,8 +271,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * notification-by-email.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> notificationByEmail() {
         return readText("notification-by-email");
@@ -269,8 +282,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * notification-by-snmp.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> notificationBySnmp() {
         return readText("notification-by-snmp");
@@ -279,8 +293,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * notification-by-syslog.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> notificationBySyslog() {
         return readText("notification-by-syslog");
@@ -289,8 +304,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * notification-email-addresses.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> notificationEmailAddresses() {
         return readText("notification-email-addresses");
@@ -299,8 +315,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -309,8 +326,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * publish-irule-statistics. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> publishIruleStatistics() {
         return readText("publish-irule-statistics");
@@ -319,8 +337,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * sampling. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sampling() {
         return readText("sampling");
@@ -329,8 +348,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * sampling-ratio. Default: <code>2</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong samplingRatio() {
         return readInteger("sampling-ratio");
@@ -339,8 +359,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * session-cookie-security. Default: <code>ssl-only</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sessionCookieSecurity() {
         return readText("session-cookie-security");
@@ -349,8 +370,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * session-timeout. Default: <code>1800</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong sessionTimeout() {
         return readInteger("session-timeout");
@@ -359,8 +381,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * session-timeout-minutes. Default: <code>30</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sessionTimeoutMinutes() {
         return readText("session-timeout-minutes");
@@ -369,8 +392,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * smtp-config.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> smtpConfig() {
         return readText("smtp-config");
@@ -379,8 +403,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * alerts.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> alerts() {
         return readText("alerts");
@@ -389,8 +414,9 @@ public final class ProfileAnalytics extends TypedObject {
     /**
      * traffic-capture.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> trafficCapture() {
         return readText("traffic-capture");

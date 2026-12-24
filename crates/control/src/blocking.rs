@@ -726,26 +726,9 @@ impl Device {
     /// kind uses its own key function, such as [`crate::pool`].
     ///
     /// # Errors
-    /// `invalid` for a kind that is not catalogued or a name that is not a
-    /// full path. A `sys/provision` object is in no partition: its name is the
-    /// module, such as `ltm`, and the old form `/ltm` gives the same key.
+    /// The errors of [`object_key`].
     pub fn key(&self, kind: &str, path: &str) -> Result<ObjectRef, Error> {
-        let kind = bigip_object::Kind::new(kind);
-        if kind.path() == bigip_planner::baseline::PROVISION {
-            let key = ObjectRef::new(kind.clone(), path);
-            let module = bigip_planner::baseline::module(&key)
-                .ok_or_else(|| bigip_adaptor::no_module(&key))?;
-            return Ok(ObjectRef::new(kind, module));
-        }
-        if bigip_adaptor::schema().get(&kind).is_none() || !path.starts_with('/') {
-            return Err(Problem::new(
-                Class::Invalid,
-                "bigip.key.invalid",
-                format!("{} {path} is not a key of a catalogued kind", kind.path()),
-            )
-            .into());
-        }
-        Ok(ObjectRef::new(kind, path))
+        object_key(kind, path)
     }
 
     /// A transaction from the stored form of its preview, made by
@@ -2323,6 +2306,44 @@ fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Pro
             ));
         }
     })
+}
+
+/// The modules whose objects are all in a partition. Of the WAF kinds, only
+/// the policy is: a signature and a signature set have a bare name.
+const PARTITIONED: [&str; 5] = ["apm", "gtm", "ltm", "pem", "security"];
+
+/// The key of an object of a kind that the program does not know. The only
+/// object of its kind has an empty name. No I/O.
+///
+/// # Errors
+/// `invalid` for a kind that is not catalogued, and for the name of an object
+/// in a partition that is not a full path. A `sys/provision` object is in no
+/// partition: its name is the module, such as `ltm`, and the old form `/ltm`
+/// gives the same key.
+pub fn object_key(kind: &str, name: &str) -> Result<ObjectRef, Error> {
+    let kind = bigip_object::Kind::new(kind);
+    if kind.path() == bigip_planner::baseline::PROVISION {
+        let key = ObjectRef::new(kind.clone(), name);
+        let module =
+            bigip_planner::baseline::module(&key).ok_or_else(|| bigip_adaptor::no_module(&key))?;
+        return Ok(ObjectRef::new(kind, module));
+    }
+    let path = kind.path();
+    let module = path.split('/').next().unwrap_or_default();
+    let partitioned = PARTITIONED.contains(&module) || path == "asm/policy";
+    let short = partitioned && !name.is_empty() && !name.starts_with('/');
+    if bigip_adaptor::schema().get(&kind).is_none() || short {
+        let text = format!("{path} {name} is not a key of a catalogued kind");
+        return Err(Problem::new(Class::Invalid, "bigip.key.invalid", text).into());
+    }
+    if name.is_empty() {
+        return Ok(ObjectRef {
+            parent: None,
+            kind,
+            name: None,
+        });
+    }
+    Ok(ObjectRef::new(kind, name))
 }
 
 /// The full name of a member: a short name resolves in the partition of the

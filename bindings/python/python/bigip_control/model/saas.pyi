@@ -33,7 +33,7 @@ class ApAiProfile(Object):
     Kind ``saas/ap-ai/profile``. Access: refer.
     """
 
-class ApAiProfileProtectedEndpoints(Object):
+class ApAiProfileProtectedEndpoint(Object):
     """saas/ap-ai/profile/protected-endpoints.
 
     Kind ``saas/ap-ai/profile/protected-endpoints``. Access: refer.
@@ -51,25 +51,25 @@ class BdProfile(Object):
     Kind ``saas/bd/profile``. Access: refer.
     """
 
-class BdProfileBlockResponses(Object):
+class BdProfileBlockResponse(Object):
     """saas/bd/profile/block-responses.
 
     Kind ``saas/bd/profile/block-responses``. Access: refer.
     """
 
-class BdProfileMobileProtectedEndpoints(Object):
+class BdProfileMobileProtectedEndpoint(Object):
     """saas/bd/profile/mobile-protected-endpoints.
 
     Kind ``saas/bd/profile/mobile-protected-endpoints``. Access: refer.
     """
 
-class BdProfileProtectedEndpoints(Object):
+class BdProfileProtectedEndpoint(Object):
     """saas/bd/profile/protected-endpoints.
 
     Kind ``saas/bd/profile/protected-endpoints``. Access: refer.
     """
 
-class BdProfileRedirectResponses(Object):
+class BdProfileRedirectResponse(Object):
     """saas/bd/profile/redirect-responses.
 
     Kind ``saas/bd/profile/redirect-responses``. Access: refer.
@@ -83,13 +83,13 @@ class CsdProfile(Object):
 
 __all__ = [
     "ApAiProfile",
-    "ApAiProfileProtectedEndpoints",
+    "ApAiProfileProtectedEndpoint",
     "AtiProfile",
     "BdProfile",
-    "BdProfileBlockResponses",
-    "BdProfileMobileProtectedEndpoints",
-    "BdProfileProtectedEndpoints",
-    "BdProfileRedirectResponses",
+    "BdProfileBlockResponse",
+    "BdProfileMobileProtectedEndpoint",
+    "BdProfileProtectedEndpoint",
+    "BdProfileRedirectResponse",
     "CsdProfile",
     "Saas",
 ]

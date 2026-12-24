@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>apm/aaa/saml-idp-connector</code>. Access: read.
  */
-public final class AaaSamlIdpConnector extends TypedObject {
+public final class AaaSamlIdpConnector extends TypedObject implements Named<AaaSamlIdpConnector> {
     /** The kind. */
     public static final String KIND = "apm/aaa/saml-idp-connector";
 
@@ -27,30 +27,22 @@ public final class AaaSamlIdpConnector extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaSamlIdpConnector(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, AaaSamlIdpConnector> allIn(View view) {
-        return all(view, KIND, AaaSamlIdpConnector::new);
+    public AaaSamlIdpConnector(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -59,8 +51,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * artifact-resolution-service-addr.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> artifactResolutionServiceAddr() {
         return readText("artifact-resolution-service-addr");
@@ -69,8 +62,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * artifact-resolution-service-port.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong artifactResolutionServicePort() {
         return readInteger("artifact-resolution-service-port");
@@ -79,8 +73,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * artifact-resolution-service-url.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> artifactResolutionServiceUrl() {
         return readText("artifact-resolution-service-url");
@@ -89,8 +84,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * automation-object.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> automationObject() {
         return readText("automation-object");
@@ -99,8 +95,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * basic-auth-password.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> basicAuthPassword() {
         return readText("basic-auth-password");
@@ -109,8 +106,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * basic-auth-username.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> basicAuthUsername() {
         return readText("basic-auth-username");
@@ -119,8 +117,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -129,8 +128,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * encrypt-artifact-resolution-rq. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> encryptArtifactResolutionRq() {
         return readText("encrypt-artifact-resolution-rq");
@@ -139,8 +139,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * entity-id.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> entityId() {
         return readText("entity-id");
@@ -149,8 +150,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * identity-location. Default: <code>subject</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> identityLocation() {
         return readText("identity-location");
@@ -159,8 +161,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * identity-location-attribute.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> identityLocationAttribute() {
         return readText("identity-location-attribute");
@@ -169,8 +172,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * idp-certificate.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> idpCertificate() {
         return readText("idp-certificate");
@@ -179,8 +183,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * import-metadata.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> importMetadata() {
         return readText("import-metadata");
@@ -189,8 +194,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * location-specific. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> locationSpecific() {
         return readText("location-specific");
@@ -199,8 +205,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * metadata-cert.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> metadataCert() {
         return readText("metadata-cert");
@@ -209,8 +216,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -219,8 +227,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * secondary-idp-certificate.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> secondaryIdpCertificate() {
         return readText("secondary-idp-certificate");
@@ -229,8 +238,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * serverssl-profile-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> serversslProfileName() {
         return readText("serverssl-profile-name");
@@ -239,8 +249,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * sign-artifact-resolution-rq. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> signArtifactResolutionRq() {
         return readText("sign-artifact-resolution-rq");
@@ -249,8 +260,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * signature-type. Default: <code>rsa-sha1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> signatureType() {
         return readText("signature-type");
@@ -259,8 +271,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * single-logout-binding. Default: <code>http-post</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> singleLogoutBinding() {
         return readText("single-logout-binding");
@@ -269,8 +282,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * single-logout-response-uri.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> singleLogoutResponseUri() {
         return readText("single-logout-response-uri");
@@ -279,8 +293,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * single-logout-uri.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> singleLogoutUri() {
         return readText("single-logout-uri");
@@ -289,8 +304,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * sso-binding. Default: <code>http-post</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ssoBinding() {
         return readText("sso-binding");
@@ -299,8 +315,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * sso-uri.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ssoUri() {
         return readText("sso-uri");
@@ -309,8 +326,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * want-authn-request-signed. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> wantAuthnRequestSigned() {
         return readText("want-authn-request-signed");
@@ -319,8 +337,9 @@ public final class AaaSamlIdpConnector extends TypedObject {
     /**
      * want-detached-signature. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> wantDetachedSignature() {
         return readText("want-detached-signature");

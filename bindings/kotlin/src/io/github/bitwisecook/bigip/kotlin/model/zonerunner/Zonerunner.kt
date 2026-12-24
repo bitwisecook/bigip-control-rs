@@ -11,9 +11,11 @@
 package io.github.bitwisecook.bigip.kotlin.model.zonerunner
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
-import io.github.bitwisecook.bigip.model.Endpoint
+import io.github.bitwisecook.bigip.model.Address
+import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.zonerunner.Options
 import io.github.bitwisecook.bigip.model.zonerunner.OptionsEdit
 import io.github.bitwisecook.bigip.model.zonerunner.RecordObject
@@ -39,28 +41,40 @@ val Options.maxJournalSize: String?
 val Options.checkIntegrity: Boolean?
     get() = checkIntegrity().orElse(null)
 
-/** Returns the edit of a `zonerunner/options` in this transaction. No I/O. */
-fun Transaction.edit(target: Options): OptionsEdit = edit(target.key(), ::OptionsEdit)
+/**
+ * Edits a `zonerunner/options` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(target: Named<Options>, block: OptionsEdit.() -> Unit = {}): OptionsEdit =
+    OptionsEdit(draft, target).apply(block)
 
 /** Recursion. */
 var OptionsEdit.recursion: Boolean
-    get() = writeOnly("recursion")
-    set(value) = setRecursion(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("recursion")
+    set(value) {
+        setRecursion(value)
+    }
 
 /** Version answer. */
 var OptionsEdit.version: String
-    get() = writeOnly("version")
-    set(value) = setVersion(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("version")
+    set(value) {
+        setVersion(value)
+    }
 
 /** Maximum journal size. */
 var OptionsEdit.maxJournalSize: String
-    get() = writeOnly("max-journal-size")
-    set(value) = setMaxJournalSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("max-journal-size")
+    set(value) {
+        setMaxJournalSize(value)
+    }
 
 /** Check integrity. */
 var OptionsEdit.checkIntegrity: Boolean
-    get() = writeOnly("check-integrity")
-    set(value) = setCheckIntegrity(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("check-integrity")
+    set(value) {
+        setCheckIntegrity(value)
+    }
 
 /** TTL. */
 val RecordObject.ttl: Long?
@@ -70,35 +84,52 @@ val RecordObject.ttl: Long?
 val RecordObject.data: String?
     get() = data().orElse(null)
 
-/** Returns the edit of a `zonerunner/record` in this transaction. No I/O. */
-fun Transaction.edit(target: RecordObject): RecordObjectEdit =
-    edit(target.key(), ::RecordObjectEdit)
+/**
+ * Edits a `zonerunner/record` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<RecordObject>,
+    block: RecordObjectEdit.() -> Unit = {},
+): RecordObjectEdit = RecordObjectEdit(draft, target).apply(block)
 
 /** TTL. */
 var RecordObjectEdit.ttl: Long
-    get() = writeOnly("ttl")
-    set(value) = setTtl(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ttl")
+    set(value) {
+        setTtl(value)
+    }
 
 /** Data of each record, one on each line, in sorted order. */
 var RecordObjectEdit.data: String
-    get() = writeOnly("data")
-    set(value) = setData(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("data")
+    set(value) {
+        setData(value)
+    }
 
 /** Clients that the view matches, after its own address. */
 val ViewObject.matchClients: String?
     get() = matchClients().orElse(null)
 
 /** Loopback address of the view. The device sets it. */
-val ViewObject.address: Endpoint?
+val ViewObject.address: Address?
     get() = address().orElse(null)
 
-/** Returns the edit of a `zonerunner/view` in this transaction. No I/O. */
-fun Transaction.edit(target: ViewObject): ViewObjectEdit = edit(target.key(), ::ViewObjectEdit)
+/**
+ * Edits a `zonerunner/view` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<ViewObject>,
+    block: ViewObjectEdit.() -> Unit = {},
+): ViewObjectEdit = ViewObjectEdit(draft, target).apply(block)
 
 /** Clients that the view matches, after its own address. */
 var ViewObjectEdit.matchClients: String
-    get() = writeOnly("match-clients")
-    set(value) = setMatchClients(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("match-clients")
+    set(value) {
+        setMatchClients(value)
+    }
 
 /** Zone type. Default: `master`. Only a replacement of the object changes it. */
 val Zone.type: String?
@@ -126,31 +157,43 @@ val Zone.nameServers: String?
 val Zone.file: String?
     get() = file().orElse(null)
 
-/** Returns the edit of a `zonerunner/zone` in this transaction. No I/O. */
-fun Transaction.edit(target: Zone): ZoneEdit = edit(target.key(), ::ZoneEdit)
+/**
+ * Edits a `zonerunner/zone` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(target: Named<Zone>, block: ZoneEdit.() -> Unit = {}): ZoneEdit =
+    ZoneEdit(draft, target).apply(block)
 
 /** Zone type. Default: `master`. Only a replacement of the object changes it. */
 var ZoneEdit.type: String
-    get() = writeOnly("type")
-    set(value) = setType(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
 
 /** Clients that can send a dynamic update. */
 var ZoneEdit.allowUpdate: String
-    get() = writeOnly("allow-update")
-    set(value) = setAllowUpdate(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-update")
+    set(value) {
+        setAllowUpdate(value)
+    }
 
 /**
  * SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a
  * replacement of the object changes it.
  */
 var ZoneEdit.soa: String
-    get() = writeOnly("soa")
-    set(value) = setSoa(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("soa")
+    set(value) {
+        setSoa(value)
+    }
 
 /**
  * Name servers of the zone apex, with a space between them. Only a replacement of the object
  * changes it.
  */
 var ZoneEdit.nameServers: String
-    get() = writeOnly("name-servers")
-    set(value) = setNameServers(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name-servers")
+    set(value) {
+        setNameServers(value)
+    }

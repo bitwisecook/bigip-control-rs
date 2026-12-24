@@ -3,6 +3,7 @@
 [Python adaptor](index.md) · [REST method reference](../../../../../reference/python/rest/index.html)
 
 ```python
+# The connection has no password. The function "credentials" gives it at each login.
 driver = RestDriver(Connection.https(authority, account))
 providers = Providers(credentials=credentials)
 ```

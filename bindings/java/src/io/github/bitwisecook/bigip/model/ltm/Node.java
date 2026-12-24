@@ -8,10 +8,12 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
-import io.github.bitwisecook.bigip.model.Endpoint;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.MonitorRule;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -20,7 +22,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ltm/node</code>. Access: manage.
  */
-public final class Node extends TypedObject {
+public final class Node extends TypedObject implements Named<Node> {
     /** The kind. */
     public static final String KIND = "ltm/node";
 
@@ -28,40 +30,33 @@ public final class Node extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Node(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, Node> allIn(View view) {
-        return all(view, KIND, Node::new);
+    public Node(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Address. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<Endpoint> address() {
-        return readEndpoint("address");
+    public Optional<Address> address() {
+        return readAddress("address");
     }
 
     /**
      * Connection limit. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong connectionLimit() {
         return readInteger("connection-limit");
@@ -70,8 +65,9 @@ public final class Node extends TypedObject {
     /**
      * Description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -80,8 +76,9 @@ public final class Node extends TypedObject {
     /**
      * Connection rate limit. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rateLimit() {
         return readText("rate-limit");
@@ -90,8 +87,9 @@ public final class Node extends TypedObject {
     /**
      * Dynamic ratio. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong dynamicRatio() {
         return readInteger("dynamic-ratio");
@@ -100,18 +98,20 @@ public final class Node extends TypedObject {
     /**
      * Health monitors. Default: <code>default</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> monitor() {
-        return readText("monitor");
+    public Optional<MonitorRule> monitor() {
+        return readMonitors("monitor");
     }
 
     /**
      * Delay timeout. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong delayTimeout() {
         return readInteger("delay-timeout");
@@ -120,8 +120,9 @@ public final class Node extends TypedObject {
     /**
      * Ratio. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong ratio() {
         return readInteger("ratio");
@@ -130,18 +131,20 @@ public final class Node extends TypedObject {
     /**
      * Log of monitor actions. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> logging() {
-        return readText("logging");
+    public Optional<Boolean> logging() {
+        return readFlag("logging");
     }
 
     /**
      * Session. Default: <code>user-enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> session() {
         return readText("session");
@@ -150,8 +153,9 @@ public final class Node extends TypedObject {
     /**
      * State. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> state() {
         return readText("state");
@@ -160,8 +164,9 @@ public final class Node extends TypedObject {
     /**
      * Made from a domain name. Default: <code>false</code>. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ephemeral() {
         return readText("ephemeral");
@@ -170,8 +175,9 @@ public final class Node extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -180,8 +186,9 @@ public final class Node extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -190,8 +197,9 @@ public final class Node extends TypedObject {
     /**
      * fqdn. Default: <code>none</code>. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fqdn() {
         return readText("fqdn");
@@ -200,29 +208,32 @@ public final class Node extends TypedObject {
     /**
      * fqdn-address-family. Default: <code>ipv4</code>. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fqdnAddressFamily() {
-        return readText("fqdn-address-family");
+    public Optional<FqdnAddressFamily> fqdnAddressFamily() {
+        return readWord("fqdn-address-family", FqdnAddressFamily.values());
     }
 
     /**
      * fqdn-autopopulate. Default: <code>disabled</code>. Only a replacement of the object changes
      * it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fqdnAutopopulate() {
-        return readText("fqdn-autopopulate");
+    public Optional<Boolean> fqdnAutopopulate() {
+        return readFlag("fqdn-autopopulate");
     }
 
     /**
      * fqdn-down-interval. Default: <code>5</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong fqdnDownInterval() {
         return readInteger("fqdn-down-interval");
@@ -231,10 +242,34 @@ public final class Node extends TypedObject {
     /**
      * fqdn-interval. Default: <code>3600</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fqdnInterval() {
         return readText("fqdn-interval");
+    }
+
+    /** The words of <code>fqdn-address-family</code>. */
+    public enum FqdnAddressFamily implements Word {
+        /** <code>ipv4</code>. */
+        IPV4("ipv4"),
+        /** <code>ipv6</code>. */
+        IPV6("ipv6"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FqdnAddressFamily(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.apm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 import java.util.List;
 
@@ -24,11 +23,10 @@ public final class PolicyAccessPolicyEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyAccessPolicyEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyAccessPolicyEdit(Draft tx, Named<PolicyAccessPolicy> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -45,126 +43,189 @@ public final class PolicyAccessPolicyEdit extends Edit {
     /**
      * Sets: Items.
      *
-     * @param value the value. Null is refused: call <code>clearItems</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setItems(List<String> value) {
-        change("items", value, "clearItems");
+    public PolicyAccessPolicyEdit setItems(List<? extends Named<PolicyPolicyItem>> value) {
+        change("items", value);
+        return this;
     }
 
-    /** Clears <code>items</code>: the field takes its default. */
-    public void clearItems() {
+    /**
+     * Clears <code>items</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessPolicyEdit clearItems() {
         clearField("items");
+        return this;
     }
 
     /**
      * Sets: Start item.
      *
-     * @param value the value. Null is refused: call <code>clearStartItem</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setStartItem(String value) {
-        change("start-item", value, "clearStartItem");
+    public PolicyAccessPolicyEdit setStartItem(Named<PolicyPolicyItem> value) {
+        change("start-item", value);
+        return this;
     }
 
-    /** Clears <code>start-item</code>: the field takes its default. */
-    public void clearStartItem() {
+    /**
+     * Clears <code>start-item</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessPolicyEdit clearStartItem() {
         clearField("start-item");
+        return this;
     }
 
     /**
      * Sets: Default ending.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultEnding</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultEnding(String value) {
-        change("default-ending", value, "clearDefaultEnding");
+    public PolicyAccessPolicyEdit setDefaultEnding(Named<PolicyPolicyItem> value) {
+        change("default-ending", value);
+        return this;
     }
 
-    /** Clears <code>default-ending</code>: the field takes its default. */
-    public void clearDefaultEnding() {
+    /**
+     * Clears <code>default-ending</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessPolicyEdit clearDefaultEnding() {
         clearField("default-ending");
+        return this;
     }
 
     /**
      * Sets: Caption.
      *
-     * @param value the value. Null is refused: call <code>clearCaption</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCaption(String value) {
-        change("caption", value, "clearCaption");
+    public PolicyAccessPolicyEdit setCaption(String value) {
+        change("caption", value);
+        return this;
     }
 
-    /** Clears <code>caption</code>: the field takes its default. */
-    public void clearCaption() {
+    /**
+     * Clears <code>caption</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessPolicyEdit clearCaption() {
         clearField("caption");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public PolicyAccessPolicyEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessPolicyEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: macros.
      *
-     * @param value the value. Null is refused: call <code>clearMacros</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMacros(String value) {
-        change("macros", value, "clearMacros");
+    public PolicyAccessPolicyEdit setMacros(String value) {
+        change("macros", value);
+        return this;
     }
 
-    /** Clears <code>macros</code>: the field takes its default. */
-    public void clearMacros() {
+    /**
+     * Clears <code>macros</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessPolicyEdit clearMacros() {
         clearField("macros");
+        return this;
     }
 
     /**
      * Sets: max-macro-loop-count. Default: <code>1</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaxMacroLoopCount(long value) {
-        change("max-macro-loop-count", Value.of(value));
+    public PolicyAccessPolicyEdit setMaxMacroLoopCount(long value) {
+        change("max-macro-loop-count", value);
+        return this;
     }
 
-    /** Clears <code>max-macro-loop-count</code>: the field takes its default. */
-    public void clearMaxMacroLoopCount() {
+    /**
+     * Clears <code>max-macro-loop-count</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessPolicyEdit clearMaxMacroLoopCount() {
         clearField("max-macro-loop-count");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public PolicyAccessPolicyEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessPolicyEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: type. Default: <code>access-policy</code>.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicyAccessPolicyEdit setType(String value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessPolicyEdit clearType() {
         clearField("type");
+        return this;
     }
 }

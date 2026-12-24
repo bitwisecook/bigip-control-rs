@@ -11,8 +11,11 @@
 package io.github.bitwisecook.bigip.kotlin.model.gtm
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.gtm.Datacenter
 import io.github.bitwisecook.bigip.model.gtm.DistributedApp
 import io.github.bitwisecook.bigip.model.gtm.GlobalSettingsGeneral
@@ -21,7 +24,7 @@ import io.github.bitwisecook.bigip.model.gtm.GlobalSettingsMetrics
 import io.github.bitwisecook.bigip.model.gtm.GlobalSettingsMetricsExclusions
 import io.github.bitwisecook.bigip.model.gtm.LinkObject
 import io.github.bitwisecook.bigip.model.gtm.Listener
-import io.github.bitwisecook.bigip.model.gtm.ListenerProfiles
+import io.github.bitwisecook.bigip.model.gtm.ListenerProfile
 import io.github.bitwisecook.bigip.model.gtm.MonitorBigip
 import io.github.bitwisecook.bigip.model.gtm.MonitorBigipLink
 import io.github.bitwisecook.bigip.model.gtm.MonitorExternal
@@ -56,46 +59,46 @@ import io.github.bitwisecook.bigip.model.gtm.MonitorWap
 import io.github.bitwisecook.bigip.model.gtm.MonitorWmi
 import io.github.bitwisecook.bigip.model.gtm.Persist
 import io.github.bitwisecook.bigip.model.gtm.PoolA
-import io.github.bitwisecook.bigip.model.gtm.PoolAMembers
+import io.github.bitwisecook.bigip.model.gtm.PoolAMember
 import io.github.bitwisecook.bigip.model.gtm.PoolAaaa
-import io.github.bitwisecook.bigip.model.gtm.PoolAaaaMembers
+import io.github.bitwisecook.bigip.model.gtm.PoolAaaaMember
 import io.github.bitwisecook.bigip.model.gtm.PoolCname
-import io.github.bitwisecook.bigip.model.gtm.PoolCnameMembers
+import io.github.bitwisecook.bigip.model.gtm.PoolCnameMember
 import io.github.bitwisecook.bigip.model.gtm.PoolHttps
-import io.github.bitwisecook.bigip.model.gtm.PoolHttpsMembers
+import io.github.bitwisecook.bigip.model.gtm.PoolHttpsMember
 import io.github.bitwisecook.bigip.model.gtm.PoolMx
-import io.github.bitwisecook.bigip.model.gtm.PoolMxMembers
+import io.github.bitwisecook.bigip.model.gtm.PoolMxMember
 import io.github.bitwisecook.bigip.model.gtm.PoolNaptr
-import io.github.bitwisecook.bigip.model.gtm.PoolNaptrMembers
+import io.github.bitwisecook.bigip.model.gtm.PoolNaptrMember
 import io.github.bitwisecook.bigip.model.gtm.PoolSrv
-import io.github.bitwisecook.bigip.model.gtm.PoolSrvMembers
+import io.github.bitwisecook.bigip.model.gtm.PoolSrvMember
 import io.github.bitwisecook.bigip.model.gtm.PoolSvcb
-import io.github.bitwisecook.bigip.model.gtm.PoolSvcbMembers
+import io.github.bitwisecook.bigip.model.gtm.PoolSvcbMember
 import io.github.bitwisecook.bigip.model.gtm.ProberPool
-import io.github.bitwisecook.bigip.model.gtm.ProberPoolMembers
+import io.github.bitwisecook.bigip.model.gtm.ProberPoolMember
 import io.github.bitwisecook.bigip.model.gtm.Region
 import io.github.bitwisecook.bigip.model.gtm.Rule
 import io.github.bitwisecook.bigip.model.gtm.RuleEdit
 import io.github.bitwisecook.bigip.model.gtm.Server
-import io.github.bitwisecook.bigip.model.gtm.ServerDevices
-import io.github.bitwisecook.bigip.model.gtm.ServerVirtualServers
+import io.github.bitwisecook.bigip.model.gtm.ServerDevice
+import io.github.bitwisecook.bigip.model.gtm.ServerVirtualServer
 import io.github.bitwisecook.bigip.model.gtm.Topology
 import io.github.bitwisecook.bigip.model.gtm.WideipA
-import io.github.bitwisecook.bigip.model.gtm.WideipAPools
+import io.github.bitwisecook.bigip.model.gtm.WideipAPool
 import io.github.bitwisecook.bigip.model.gtm.WideipAaaa
-import io.github.bitwisecook.bigip.model.gtm.WideipAaaaPools
+import io.github.bitwisecook.bigip.model.gtm.WideipAaaaPool
 import io.github.bitwisecook.bigip.model.gtm.WideipCname
-import io.github.bitwisecook.bigip.model.gtm.WideipCnamePools
+import io.github.bitwisecook.bigip.model.gtm.WideipCnamePool
 import io.github.bitwisecook.bigip.model.gtm.WideipHttps
-import io.github.bitwisecook.bigip.model.gtm.WideipHttpsPools
+import io.github.bitwisecook.bigip.model.gtm.WideipHttpsPool
 import io.github.bitwisecook.bigip.model.gtm.WideipMx
-import io.github.bitwisecook.bigip.model.gtm.WideipMxPools
+import io.github.bitwisecook.bigip.model.gtm.WideipMxPool
 import io.github.bitwisecook.bigip.model.gtm.WideipNaptr
-import io.github.bitwisecook.bigip.model.gtm.WideipNaptrPools
+import io.github.bitwisecook.bigip.model.gtm.WideipNaptrPool
 import io.github.bitwisecook.bigip.model.gtm.WideipSrv
-import io.github.bitwisecook.bigip.model.gtm.WideipSrvPools
+import io.github.bitwisecook.bigip.model.gtm.WideipSrvPool
 import io.github.bitwisecook.bigip.model.gtm.WideipSvcb
-import io.github.bitwisecook.bigip.model.gtm.WideipSvcbPools
+import io.github.bitwisecook.bigip.model.gtm.WideipSvcbPool
 
 /** app-service. */
 val Datacenter.appService: String?
@@ -534,15 +537,15 @@ val Listener.profiles: String?
     get() = profiles().orElse(null)
 
 /** rules. */
-val Listener.rules: List<String>?
-    get() = rules().orElse(null)
+val Listener.rules: Links<io.github.bitwisecook.bigip.model.ltm.Rule>
+    get() = rules()
 
 /** vlans. */
-val Listener.vlans: List<String>?
-    get() = vlans().orElse(null)
+val Listener.vlans: Links<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>
+    get() = vlans()
 
 /** context. Default: `all`. */
-val ListenerProfiles.context: String?
+val ListenerProfile.context: String?
     get() = context().orElse(null)
 
 /** aggregate-dynamic-ratios. Default: `none`. */
@@ -966,8 +969,8 @@ val MonitorHttps.interval: Long?
     get() = interval().orNull()
 
 /** key. */
-val MonitorHttps.keyValue: String?
-    get() = keyValue().orElse(null)
+val MonitorHttps.key: String?
+    get() = key().orElse(null)
 
 /** tm-partition. */
 val MonitorHttps.tmPartition: String?
@@ -1810,8 +1813,8 @@ val MonitorSip.interval: Long?
     get() = interval().orNull()
 
 /** key. */
-val MonitorSip.keyValue: String?
-    get() = keyValue().orElse(null)
+val MonitorSip.key: String?
+    get() = key().orElse(null)
 
 /** mode. */
 val MonitorSip.mode: String?
@@ -2390,8 +2393,8 @@ val Persist.destination: String?
     get() = destination().orElse(null)
 
 /** key. */
-val Persist.keyValue: String?
-    get() = keyValue().orElse(null)
+val Persist.key: String?
+    get() = key().orElse(null)
 
 /** level. Default: `datacenter`. */
 val Persist.level: String?
@@ -2534,27 +2537,27 @@ val PoolA.verifyMemberAvailability: String?
     get() = verifyMemberAvailability().orElse(null)
 
 /** members. */
-val PoolA.members: Map<String, PoolAMembers>
+val PoolA.members: Map<String, PoolAMember>
     get() = members()
 
 /** member-order. */
-val PoolAMembers.memberOrder: Long?
+val PoolAMember.memberOrder: Long?
     get() = memberOrder().orNull()
 
 /** ratio. Default: `1`. */
-val PoolAMembers.ratio: Long?
+val PoolAMember.ratio: Long?
     get() = ratio().orNull()
 
 /** enabled. Default: `true`. */
-val PoolAMembers.enabled: Boolean?
+val PoolAMember.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** description. */
-val PoolAMembers.description: String?
+val PoolAMember.description: String?
     get() = description().orElse(null)
 
 /** monitor. Default: `default`. */
-val PoolAMembers.monitor: String?
+val PoolAMember.monitor: String?
     get() = monitor().orElse(null)
 
 /** alternate-mode. Default: `round-robin`. */
@@ -2682,27 +2685,27 @@ val PoolAaaa.verifyMemberAvailability: String?
     get() = verifyMemberAvailability().orElse(null)
 
 /** members. */
-val PoolAaaa.members: Map<String, PoolAaaaMembers>
+val PoolAaaa.members: Map<String, PoolAaaaMember>
     get() = members()
 
 /** member-order. */
-val PoolAaaaMembers.memberOrder: Long?
+val PoolAaaaMember.memberOrder: Long?
     get() = memberOrder().orNull()
 
 /** ratio. Default: `1`. */
-val PoolAaaaMembers.ratio: Long?
+val PoolAaaaMember.ratio: Long?
     get() = ratio().orNull()
 
 /** enabled. Default: `true`. */
-val PoolAaaaMembers.enabled: Boolean?
+val PoolAaaaMember.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** description. */
-val PoolAaaaMembers.description: String?
+val PoolAaaaMember.description: String?
     get() = description().orElse(null)
 
 /** monitor. Default: `default`. */
-val PoolAaaaMembers.monitor: String?
+val PoolAaaaMember.monitor: String?
     get() = monitor().orElse(null)
 
 /** alternate-mode. Default: `round-robin`. */
@@ -2794,43 +2797,43 @@ val PoolCname.verifyMemberAvailability: String?
     get() = verifyMemberAvailability().orElse(null)
 
 /** members. */
-val PoolCname.members: Map<String, PoolCnameMembers>
+val PoolCname.members: Map<String, PoolCnameMember>
     get() = members()
 
 /** member-order. */
-val PoolCnameMembers.memberOrder: Long?
+val PoolCnameMember.memberOrder: Long?
     get() = memberOrder().orNull()
 
 /** ratio. Default: `1`. */
-val PoolCnameMembers.ratio: Long?
+val PoolCnameMember.ratio: Long?
     get() = ratio().orNull()
 
 /** enabled. Default: `true`. */
-val PoolCnameMembers.enabled: Boolean?
+val PoolCnameMember.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** description. */
-val PoolCnameMembers.description: String?
+val PoolCnameMember.description: String?
     get() = description().orElse(null)
 
 /** members. */
-val PoolHttps.members: Map<String, PoolHttpsMembers>
+val PoolHttps.members: Map<String, PoolHttpsMember>
     get() = members()
 
 /** member-order. */
-val PoolHttpsMembers.memberOrder: Long?
+val PoolHttpsMember.memberOrder: Long?
     get() = memberOrder().orNull()
 
 /** ratio. Default: `1`. */
-val PoolHttpsMembers.ratio: Long?
+val PoolHttpsMember.ratio: Long?
     get() = ratio().orNull()
 
 /** enabled. Default: `true`. */
-val PoolHttpsMembers.enabled: Boolean?
+val PoolHttpsMember.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** description. */
-val PoolHttpsMembers.description: String?
+val PoolHttpsMember.description: String?
     get() = description().orElse(null)
 
 /** alternate-mode. Default: `round-robin`. */
@@ -2926,23 +2929,23 @@ val PoolMx.verifyMemberAvailability: String?
     get() = verifyMemberAvailability().orElse(null)
 
 /** members. */
-val PoolMx.members: Map<String, PoolMxMembers>
+val PoolMx.members: Map<String, PoolMxMember>
     get() = members()
 
 /** member-order. */
-val PoolMxMembers.memberOrder: Long?
+val PoolMxMember.memberOrder: Long?
     get() = memberOrder().orNull()
 
 /** ratio. Default: `1`. */
-val PoolMxMembers.ratio: Long?
+val PoolMxMember.ratio: Long?
     get() = ratio().orNull()
 
 /** enabled. Default: `true`. */
-val PoolMxMembers.enabled: Boolean?
+val PoolMxMember.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** description. */
-val PoolMxMembers.description: String?
+val PoolMxMember.description: String?
     get() = description().orElse(null)
 
 /** alternate-mode. Default: `round-robin`. */
@@ -3038,23 +3041,23 @@ val PoolNaptr.verifyMemberAvailability: String?
     get() = verifyMemberAvailability().orElse(null)
 
 /** members. */
-val PoolNaptr.members: Map<String, PoolNaptrMembers>
+val PoolNaptr.members: Map<String, PoolNaptrMember>
     get() = members()
 
 /** member-order. */
-val PoolNaptrMembers.memberOrder: Long?
+val PoolNaptrMember.memberOrder: Long?
     get() = memberOrder().orNull()
 
 /** ratio. Default: `1`. */
-val PoolNaptrMembers.ratio: Long?
+val PoolNaptrMember.ratio: Long?
     get() = ratio().orNull()
 
 /** enabled. Default: `true`. */
-val PoolNaptrMembers.enabled: Boolean?
+val PoolNaptrMember.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** description. */
-val PoolNaptrMembers.description: String?
+val PoolNaptrMember.description: String?
     get() = description().orElse(null)
 
 /** alternate-mode. Default: `round-robin`. */
@@ -3150,43 +3153,43 @@ val PoolSrv.verifyMemberAvailability: String?
     get() = verifyMemberAvailability().orElse(null)
 
 /** members. */
-val PoolSrv.members: Map<String, PoolSrvMembers>
+val PoolSrv.members: Map<String, PoolSrvMember>
     get() = members()
 
 /** member-order. */
-val PoolSrvMembers.memberOrder: Long?
+val PoolSrvMember.memberOrder: Long?
     get() = memberOrder().orNull()
 
 /** ratio. Default: `1`. */
-val PoolSrvMembers.ratio: Long?
+val PoolSrvMember.ratio: Long?
     get() = ratio().orNull()
 
 /** enabled. Default: `true`. */
-val PoolSrvMembers.enabled: Boolean?
+val PoolSrvMember.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** description. */
-val PoolSrvMembers.description: String?
+val PoolSrvMember.description: String?
     get() = description().orElse(null)
 
 /** members. */
-val PoolSvcb.members: Map<String, PoolSvcbMembers>
+val PoolSvcb.members: Map<String, PoolSvcbMember>
     get() = members()
 
 /** member-order. */
-val PoolSvcbMembers.memberOrder: Long?
+val PoolSvcbMember.memberOrder: Long?
     get() = memberOrder().orNull()
 
 /** ratio. Default: `1`. */
-val PoolSvcbMembers.ratio: Long?
+val PoolSvcbMember.ratio: Long?
     get() = ratio().orNull()
 
 /** enabled. Default: `true`. */
-val PoolSvcbMembers.enabled: Boolean?
+val PoolSvcbMember.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** description. */
-val PoolSvcbMembers.description: String?
+val PoolSvcbMember.description: String?
     get() = description().orElse(null)
 
 /** app-service. */
@@ -3214,23 +3217,23 @@ val ProberPool.members: String?
     get() = members().orElse(null)
 
 /** app-service. */
-val ProberPoolMembers.appService: String?
+val ProberPoolMember.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val ProberPoolMembers.description: String?
+val ProberPoolMember.description: String?
     get() = description().orElse(null)
 
 /** disabled. Default: `true`. */
-val ProberPoolMembers.disabled: Boolean?
+val ProberPoolMember.disabled: Boolean?
     get() = disabled().orElse(null)
 
 /** enabled. Default: `true`. */
-val ProberPoolMembers.enabled: Boolean?
+val ProberPoolMember.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** order. */
-val ProberPoolMembers.order: Long?
+val ProberPoolMember.order: Long?
     get() = order().orNull()
 
 /** app-service. */
@@ -3265,33 +3268,44 @@ val Rule.tmPartition: String?
 val Rule.when_: String?
     get() = `when`().orElse(null)
 
-/** Returns the edit of a `gtm/rule` in this transaction. No I/O. */
-fun Transaction.edit(target: Rule): RuleEdit = edit(target.key(), ::RuleEdit)
+/** Edits a `gtm/rule` in this transaction, in a block or with the edit that it returns. No I/O. */
+fun Transaction.edit(target: Named<Rule>, block: RuleEdit.() -> Unit = {}): RuleEdit =
+    RuleEdit(draft, target).apply(block)
 
 /** Definition. */
 var RuleEdit.definition: String
-    get() = writeOnly("definition")
-    set(value) = setDefinition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("definition")
+    set(value) {
+        setDefinition(value)
+    }
 
 /** app-service. */
 var RuleEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** check. */
 var RuleEdit.check: String
-    get() = writeOnly("check")
-    set(value) = setCheck(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("check")
+    set(value) {
+        setCheck(value)
+    }
 
 /** tm-partition. */
 var RuleEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** when. */
 var RuleEdit.when_: String
-    get() = writeOnly("when")
-    set(value) = setWhen(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("when")
+    set(value) {
+        setWhen(value)
+    }
 
 /** app-service. */
 val Server.appService: String?
@@ -3398,83 +3412,83 @@ val Server.virtualServerDiscovery: String?
     get() = virtualServerDiscovery().orElse(null)
 
 /** devices. */
-val Server.devices: Map<String, ServerDevices>
+val Server.devices: Map<String, ServerDevice>
     get() = devices()
 
 /** virtual-servers. */
-val Server.virtualServers: Map<String, ServerVirtualServers>
+val Server.virtualServers: Map<String, ServerVirtualServer>
     get() = virtualServers()
 
 /** addresses. */
-val ServerDevices.addresses: String?
+val ServerDevice.addresses: String?
     get() = addresses().orElse(null)
 
 /** description. */
-val ServerDevices.description: String?
+val ServerDevice.description: String?
     get() = description().orElse(null)
 
 /** app-service. */
-val ServerVirtualServers.appService: String?
+val ServerVirtualServer.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val ServerVirtualServers.description: String?
+val ServerVirtualServer.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val ServerVirtualServers.destination: String?
+val ServerVirtualServer.destination: String?
     get() = destination().orElse(null)
 
 /** disabled. Default: `true`. */
-val ServerVirtualServers.disabled: Boolean?
+val ServerVirtualServer.disabled: Boolean?
     get() = disabled().orElse(null)
 
 /** enabled. Default: `true`. */
-val ServerVirtualServers.enabled: Boolean?
+val ServerVirtualServer.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** explicit-link-name. */
-val ServerVirtualServers.explicitLinkName: String?
+val ServerVirtualServer.explicitLinkName: String?
     get() = explicitLinkName().orElse(null)
 
 /** limit-max-bps. */
-val ServerVirtualServers.limitMaxBps: Long?
+val ServerVirtualServer.limitMaxBps: Long?
     get() = limitMaxBps().orNull()
 
 /** limit-max-bps-status. Default: `disabled`. */
-val ServerVirtualServers.limitMaxBpsStatus: String?
+val ServerVirtualServer.limitMaxBpsStatus: String?
     get() = limitMaxBpsStatus().orElse(null)
 
 /** limit-max-connections. */
-val ServerVirtualServers.limitMaxConnections: Long?
+val ServerVirtualServer.limitMaxConnections: Long?
     get() = limitMaxConnections().orNull()
 
 /** limit-max-connections-status. Default: `disabled`. */
-val ServerVirtualServers.limitMaxConnectionsStatus: String?
+val ServerVirtualServer.limitMaxConnectionsStatus: String?
     get() = limitMaxConnectionsStatus().orElse(null)
 
 /** limit-max-pps. */
-val ServerVirtualServers.limitMaxPps: Long?
+val ServerVirtualServer.limitMaxPps: Long?
     get() = limitMaxPps().orNull()
 
 /** limit-max-pps-status. Default: `disabled`. */
-val ServerVirtualServers.limitMaxPpsStatus: String?
+val ServerVirtualServer.limitMaxPpsStatus: String?
     get() = limitMaxPpsStatus().orElse(null)
 
 /** ltm-name. */
-val ServerVirtualServers.ltmName: String?
+val ServerVirtualServer.ltmName: String?
     get() = ltmName().orElse(null)
 
 /** monitor. */
-val ServerVirtualServers.monitor: String?
+val ServerVirtualServer.monitor: String?
     get() = monitor().orElse(null)
 
 /** translation-address. */
-val ServerVirtualServers.translationAddress: String?
+val ServerVirtualServer.translationAddress: String?
     get() = translationAddress().orElse(null)
 
 /** translation-port. Default: `0`. */
-val ServerVirtualServers.translationPort: Long?
+val ServerVirtualServer.translationPort: Long?
     get() = translationPort().orNull()
 
 /** app-service. */
@@ -3566,19 +3580,19 @@ val WideipA.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipA.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipA.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
-val WideipA.pools: Map<String, WideipAPools>
+val WideipA.pools: Map<String, WideipAPool>
     get() = pools()
 
 /** order. */
-val WideipAPools.order: Long?
+val WideipAPool.order: Long?
     get() = order().orNull()
 
 /** ratio. */
-val WideipAPools.ratio: Long?
+val WideipAPool.ratio: Long?
     get() = ratio().orNull()
 
 /** app-service. */
@@ -3654,19 +3668,19 @@ val WideipAaaa.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipAaaa.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipAaaa.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
-val WideipAaaa.pools: Map<String, WideipAaaaPools>
+val WideipAaaa.pools: Map<String, WideipAaaaPool>
     get() = pools()
 
 /** order. */
-val WideipAaaaPools.order: Long?
+val WideipAaaaPool.order: Long?
     get() = order().orNull()
 
 /** ratio. */
-val WideipAaaaPools.ratio: Long?
+val WideipAaaaPool.ratio: Long?
     get() = ratio().orNull()
 
 /** app-service. */
@@ -3742,31 +3756,31 @@ val WideipCname.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipCname.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipCname.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
-val WideipCname.pools: Map<String, WideipCnamePools>
+val WideipCname.pools: Map<String, WideipCnamePool>
     get() = pools()
 
 /** order. */
-val WideipCnamePools.order: Long?
+val WideipCnamePool.order: Long?
     get() = order().orNull()
 
 /** ratio. */
-val WideipCnamePools.ratio: Long?
+val WideipCnamePool.ratio: Long?
     get() = ratio().orNull()
 
 /** pools. */
-val WideipHttps.pools: Map<String, WideipHttpsPools>
+val WideipHttps.pools: Map<String, WideipHttpsPool>
     get() = pools()
 
 /** order. */
-val WideipHttpsPools.order: Long?
+val WideipHttpsPool.order: Long?
     get() = order().orNull()
 
 /** ratio. */
-val WideipHttpsPools.ratio: Long?
+val WideipHttpsPool.ratio: Long?
     get() = ratio().orNull()
 
 /** app-service. */
@@ -3842,19 +3856,19 @@ val WideipMx.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipMx.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipMx.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
-val WideipMx.pools: Map<String, WideipMxPools>
+val WideipMx.pools: Map<String, WideipMxPool>
     get() = pools()
 
 /** order. */
-val WideipMxPools.order: Long?
+val WideipMxPool.order: Long?
     get() = order().orNull()
 
 /** ratio. */
-val WideipMxPools.ratio: Long?
+val WideipMxPool.ratio: Long?
     get() = ratio().orNull()
 
 /** app-service. */
@@ -3930,19 +3944,19 @@ val WideipNaptr.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipNaptr.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipNaptr.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
-val WideipNaptr.pools: Map<String, WideipNaptrPools>
+val WideipNaptr.pools: Map<String, WideipNaptrPool>
     get() = pools()
 
 /** order. */
-val WideipNaptrPools.order: Long?
+val WideipNaptrPool.order: Long?
     get() = order().orNull()
 
 /** ratio. */
-val WideipNaptrPools.ratio: Long?
+val WideipNaptrPool.ratio: Long?
     get() = ratio().orNull()
 
 /** app-service. */
@@ -4018,29 +4032,29 @@ val WideipSrv.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipSrv.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipSrv.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
-val WideipSrv.pools: Map<String, WideipSrvPools>
+val WideipSrv.pools: Map<String, WideipSrvPool>
     get() = pools()
 
 /** order. */
-val WideipSrvPools.order: Long?
+val WideipSrvPool.order: Long?
     get() = order().orNull()
 
 /** ratio. */
-val WideipSrvPools.ratio: Long?
+val WideipSrvPool.ratio: Long?
     get() = ratio().orNull()
 
 /** pools. */
-val WideipSvcb.pools: Map<String, WideipSvcbPools>
+val WideipSvcb.pools: Map<String, WideipSvcbPool>
     get() = pools()
 
 /** order. */
-val WideipSvcbPools.order: Long?
+val WideipSvcbPool.order: Long?
     get() = order().orNull()
 
 /** ratio. */
-val WideipSvcbPools.ratio: Long?
+val WideipSvcbPool.ratio: Long?
     get() = ratio().orNull()

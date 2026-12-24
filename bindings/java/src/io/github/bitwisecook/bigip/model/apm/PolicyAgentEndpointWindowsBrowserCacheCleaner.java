@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>apm/policy/agent/endpoint-windows-browser-cache-cleaner</code>. Access: read.
  */
-public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedObject {
+public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedObject
+        implements Named<PolicyAgentEndpointWindowsBrowserCacheCleaner> {
     /** The kind. */
     public static final String KIND = "apm/policy/agent/endpoint-windows-browser-cache-cleaner";
 
@@ -27,30 +28,22 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentEndpointWindowsBrowserCacheCleaner(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyAgentEndpointWindowsBrowserCacheCleaner> allIn(View view) {
-        return all(view, KIND, PolicyAgentEndpointWindowsBrowserCacheCleaner::new);
+    public PolicyAgentEndpointWindowsBrowserCacheCleaner(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -59,8 +52,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
     /**
      * cache-clean-type. Default: <code>all</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> cacheCleanType() {
         return readText("cache-clean-type");
@@ -69,8 +63,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
     /**
      * clean-passwords. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> cleanPasswords() {
         return readText("clean-passwords");
@@ -79,8 +74,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
     /**
      * empty-recycle-bin. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> emptyRecycleBin() {
         return readText("empty-recycle-bin");
@@ -89,8 +85,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
     /**
      * empty-temp-folder. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> emptyTempFolder() {
         return readText("empty-temp-folder");
@@ -99,8 +96,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
     /**
      * idle-timeout. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong idleTimeout() {
         return readInteger("idle-timeout");
@@ -109,8 +107,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
     /**
      * idle-timeout-screen-lock. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong idleTimeoutScreenLock() {
         return readInteger("idle-timeout-screen-lock");
@@ -119,8 +118,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
     /**
      * monitor-webtop. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> monitorWebtop() {
         return readText("monitor-webtop");
@@ -129,8 +129,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -139,8 +140,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
     /**
      * remove-connection-entry. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> removeConnectionEntry() {
         return readText("remove-connection-entry");

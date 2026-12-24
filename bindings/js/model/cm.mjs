@@ -19,7 +19,7 @@ export const {
   Cm,
   ConfigSync,
   DeviceGroup,
-  DeviceGroupDevices,
+  DeviceGroupDevice,
   DeviceObject,
   FailoverStatus,
   KeyObject,
@@ -127,7 +127,7 @@ export const {
     ["type", "type", "text"],
     ["devices", "devices", "structure"],
   ]],
-  ["DeviceGroupDevices", "cm/device-group/devices", "read", [
+  ["DeviceGroupDevice", "cm/device-group/devices", "read", [
     ["setSyncLeader", "set-sync-leader", "flag"],
   ]],
   ["FailoverStatus", "cm/failover-status", "refer", []],

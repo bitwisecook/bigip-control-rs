@@ -59,9 +59,9 @@ typedef struct bigip_ilx_plugin {
  *
  * Kind `ilx/plugin/extensions`. Access: read.
  */
-typedef struct bigip_ilx_plugin_extensions {
+typedef struct bigip_ilx_plugin_extension {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ilx_plugin_extensions;
+} bigip_ilx_plugin_extension;
 
 /**
  * ilx/workspace.
@@ -188,112 +188,107 @@ static inline bigip_got bigip_ilx_plugin_get_extensions(bigip_ilx_plugin object,
 // ilx/plugin/extensions
 
 /** The kind `ilx/plugin/extensions`. */
-#define BIGIP_ILX_PLUGIN_EXTENSIONS_KIND "ilx/plugin/extensions"
+#define BIGIP_ILX_PLUGIN_EXTENSION_KIND "ilx/plugin/extensions"
 /** The access to `ilx/plugin/extensions`: `read`. */
-#define BIGIP_ILX_PLUGIN_EXTENSIONS_ACCESS "read"
+#define BIGIP_ILX_PLUGIN_EXTENSION_ACCESS "read"
 /** True, and the object, if the observation has the kind `ilx/plugin/extensions`. */
-static inline bool bigip_ilx_plugin_extensions_of(const bigip_observation *observation,
-                                                  bigip_ilx_plugin_extensions *object) {
+static inline bool bigip_ilx_plugin_extension_of(const bigip_observation *observation,
+                                                 bigip_ilx_plugin_extension *object) {
     return bigip_model_of(observation, "ilx/plugin/extensions", &object->observation);
 }
 /** allowed-route-domains. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_allowed_route_domains(bigip_ilx_plugin_extensions object,
-                                                      const char **value) {
+bigip_ilx_plugin_extension_get_allowed_route_domains(bigip_ilx_plugin_extension object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "allowed-route-domains", value);
 }
 /** app-service. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_app_service(bigip_ilx_plugin_extensions object,
-                                            const char **value) {
+bigip_ilx_plugin_extension_get_app_service(bigip_ilx_plugin_extension object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** command-arguments. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_command_arguments(bigip_ilx_plugin_extensions object,
-                                                  const char **value) {
+bigip_ilx_plugin_extension_get_command_arguments(bigip_ilx_plugin_extension object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "command-arguments", value);
 }
 /** command-options. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_command_options(bigip_ilx_plugin_extensions object,
-                                                const char **value) {
+bigip_ilx_plugin_extension_get_command_options(bigip_ilx_plugin_extension object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "command-options", value);
 }
 /** concurrency-mode. Default: `dedicated`. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_concurrency_mode(bigip_ilx_plugin_extensions object,
-                                                 const char **value) {
+bigip_ilx_plugin_extension_get_concurrency_mode(bigip_ilx_plugin_extension object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "concurrency-mode", value);
 }
 /** data-groups. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_data_groups(bigip_ilx_plugin_extensions object,
-                                            const char **value) {
+bigip_ilx_plugin_extension_get_data_groups(bigip_ilx_plugin_extension object, const char **value) {
     return bigip_model_text(object.observation, "data-groups", value);
 }
 /** debug-port-range-high. Default: `65535`. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_debug_port_range_high(bigip_ilx_plugin_extensions object,
-                                                      int64_t *value) {
+bigip_ilx_plugin_extension_get_debug_port_range_high(bigip_ilx_plugin_extension object,
+                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "debug-port-range-high", value);
 }
 /** debug-port-range-low. Default: `20000`. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_debug_port_range_low(bigip_ilx_plugin_extensions object,
-                                                     int64_t *value) {
+bigip_ilx_plugin_extension_get_debug_port_range_low(bigip_ilx_plugin_extension object,
+                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "debug-port-range-low", value);
 }
 /** default-route-domain. Default: `/Common/0`. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_default_route_domain(bigip_ilx_plugin_extensions object,
-                                                     const char **value) {
+bigip_ilx_plugin_extension_get_default_route_domain(bigip_ilx_plugin_extension object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "default-route-domain", value);
 }
 /** default-route-domain-id. Default: `0`. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_default_route_domain_id(bigip_ilx_plugin_extensions object,
-                                                        int64_t *value) {
+bigip_ilx_plugin_extension_get_default_route_domain_id(bigip_ilx_plugin_extension object,
+                                                       int64_t *value) {
     return bigip_model_integer(object.observation, "default-route-domain-id", value);
 }
 /** description. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_description(bigip_ilx_plugin_extensions object,
-                                            const char **value) {
+bigip_ilx_plugin_extension_get_description(bigip_ilx_plugin_extension object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** ext-cache-path. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_ext_cache_path(bigip_ilx_plugin_extensions object,
-                                               const char **value) {
+bigip_ilx_plugin_extension_get_ext_cache_path(bigip_ilx_plugin_extension object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "ext-cache-path", value);
 }
 /** heartbeat-interval. Default: `15`. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_heartbeat_interval(bigip_ilx_plugin_extensions object,
-                                                   int64_t *value) {
+bigip_ilx_plugin_extension_get_heartbeat_interval(bigip_ilx_plugin_extension object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "heartbeat-interval", value);
 }
 /** ilx-logging. Default: `disabled`. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_ilx_logging(bigip_ilx_plugin_extensions object,
-                                            const char **value) {
+bigip_ilx_plugin_extension_get_ilx_logging(bigip_ilx_plugin_extension object, const char **value) {
     return bigip_model_text(object.observation, "ilx-logging", value);
 }
 /** max-restarts. Default: `5`. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_max_restarts(bigip_ilx_plugin_extensions object, int64_t *value) {
+bigip_ilx_plugin_extension_get_max_restarts(bigip_ilx_plugin_extension object, int64_t *value) {
     return bigip_model_integer(object.observation, "max-restarts", value);
 }
 /** restart-interval. Default: `60`. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_restart_interval(bigip_ilx_plugin_extensions object,
-                                                 int64_t *value) {
+bigip_ilx_plugin_extension_get_restart_interval(bigip_ilx_plugin_extension object, int64_t *value) {
     return bigip_model_integer(object.observation, "restart-interval", value);
 }
 /** trace-level. Default: `0`. */
 static inline bigip_got
-bigip_ilx_plugin_extensions_get_trace_level(bigip_ilx_plugin_extensions object, int64_t *value) {
+bigip_ilx_plugin_extension_get_trace_level(bigip_ilx_plugin_extension object, int64_t *value) {
     return bigip_model_integer(object.observation, "trace-level", value);
 }
 

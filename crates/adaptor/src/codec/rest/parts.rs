@@ -32,6 +32,14 @@ enum Place {
     Inline(&'static str),
 }
 
+/// Whether REST has the entries of a kind in a subcollection. A reply always has
+/// the reference to it, also when it is empty.
+#[must_use]
+pub fn is_subcollection(kind: &Kind) -> bool {
+    let owner = ObjectRef::new(kind.clone(), "");
+    matches!(place(&owner, kind), Ok(Place::Subcollection(..)))
+}
+
 fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
     let path = kind.path();
     match path.split('/').collect::<Vec<_>>()[..] {

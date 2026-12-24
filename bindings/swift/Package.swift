@@ -61,7 +61,7 @@ let package = Package(
             name: "BigipAdaptor",
             dependencies: ["CBigip", "BigipErrors", "BigipTransport", "BigipSecret", "BigipDriver"]
         ),
-        .target(name: "BigipModel", dependencies: ["BigipErrors", "BigipAdaptor"]),
+        .target(name: "BigipModel", dependencies: ["CBigip", "BigipErrors", "BigipSecret", "BigipAdaptor"]),
         .testTarget(name: "BigipErrorsTests", dependencies: ["BigipErrors"]),
         .testTarget(
             name: "BigipAdaptorTests",
@@ -69,7 +69,7 @@ let package = Package(
         ),
         .testTarget(
             name: "BigipModelTests",
-            dependencies: ["BigipErrors", "BigipTransport", "BigipDriver", "BigipAdaptor", "BigipModel"]
+            dependencies: ["BigipErrors", "BigipTransport", "BigipSecret", "BigipDriver", "BigipAdaptor", "BigipModel"]
         ),
     ],
     swiftLanguageModes: [.v6]

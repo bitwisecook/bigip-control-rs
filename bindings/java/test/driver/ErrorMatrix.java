@@ -88,7 +88,7 @@ public final class ErrorMatrix {
         var pool = device.key("ltm/pool", POOL);
         var out = new LinkedHashMap<String, Object>();
         out.put("result", result(() ->
-            device.load(pool).get(pool).orElseThrow().presence().name().toLowerCase(Locale.ROOT)));
+            device.load(pool).observation(pool).orElseThrow().presence().name().toLowerCase(Locale.ROOT)));
         return out;
     }
 

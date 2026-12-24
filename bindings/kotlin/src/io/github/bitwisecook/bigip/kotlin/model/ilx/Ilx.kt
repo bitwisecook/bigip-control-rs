@@ -13,7 +13,7 @@ package io.github.bitwisecook.bigip.kotlin.model.ilx
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.ilx.GlobalSettings
 import io.github.bitwisecook.bigip.model.ilx.Plugin
-import io.github.bitwisecook.bigip.model.ilx.PluginExtensions
+import io.github.bitwisecook.bigip.model.ilx.PluginExtension
 import io.github.bitwisecook.bigip.model.ilx.Workspace
 
 /** debug-port-blacklist. */
@@ -73,71 +73,71 @@ val Plugin.extensions: String?
     get() = extensions().orElse(null)
 
 /** allowed-route-domains. */
-val PluginExtensions.allowedRouteDomains: String?
+val PluginExtension.allowedRouteDomains: String?
     get() = allowedRouteDomains().orElse(null)
 
 /** app-service. */
-val PluginExtensions.appService: String?
+val PluginExtension.appService: String?
     get() = appService().orElse(null)
 
 /** command-arguments. */
-val PluginExtensions.commandArguments: String?
+val PluginExtension.commandArguments: String?
     get() = commandArguments().orElse(null)
 
 /** command-options. */
-val PluginExtensions.commandOptions: String?
+val PluginExtension.commandOptions: String?
     get() = commandOptions().orElse(null)
 
 /** concurrency-mode. Default: `dedicated`. */
-val PluginExtensions.concurrencyMode: String?
+val PluginExtension.concurrencyMode: String?
     get() = concurrencyMode().orElse(null)
 
 /** data-groups. */
-val PluginExtensions.dataGroups: String?
+val PluginExtension.dataGroups: String?
     get() = dataGroups().orElse(null)
 
 /** debug-port-range-high. Default: `65535`. */
-val PluginExtensions.debugPortRangeHigh: Long?
+val PluginExtension.debugPortRangeHigh: Long?
     get() = debugPortRangeHigh().orNull()
 
 /** debug-port-range-low. Default: `20000`. */
-val PluginExtensions.debugPortRangeLow: Long?
+val PluginExtension.debugPortRangeLow: Long?
     get() = debugPortRangeLow().orNull()
 
 /** default-route-domain. Default: `/Common/0`. */
-val PluginExtensions.defaultRouteDomain: String?
+val PluginExtension.defaultRouteDomain: String?
     get() = defaultRouteDomain().orElse(null)
 
 /** default-route-domain-id. Default: `0`. */
-val PluginExtensions.defaultRouteDomainId: Long?
+val PluginExtension.defaultRouteDomainId: Long?
     get() = defaultRouteDomainId().orNull()
 
 /** description. */
-val PluginExtensions.description: String?
+val PluginExtension.description: String?
     get() = description().orElse(null)
 
 /** ext-cache-path. */
-val PluginExtensions.extCachePath: String?
+val PluginExtension.extCachePath: String?
     get() = extCachePath().orElse(null)
 
 /** heartbeat-interval. Default: `15`. */
-val PluginExtensions.heartbeatInterval: Long?
+val PluginExtension.heartbeatInterval: Long?
     get() = heartbeatInterval().orNull()
 
 /** ilx-logging. Default: `disabled`. */
-val PluginExtensions.ilxLogging: String?
+val PluginExtension.ilxLogging: String?
     get() = ilxLogging().orElse(null)
 
 /** max-restarts. Default: `5`. */
-val PluginExtensions.maxRestarts: Long?
+val PluginExtension.maxRestarts: Long?
     get() = maxRestarts().orNull()
 
 /** restart-interval. Default: `60`. */
-val PluginExtensions.restartInterval: Long?
+val PluginExtension.restartInterval: Long?
     get() = restartInterval().orNull()
 
 /** trace-level. Default: `0`. */
-val PluginExtensions.traceLevel: Long?
+val PluginExtension.traceLevel: Long?
     get() = traceLevel().orNull()
 
 /** tm-partition. */

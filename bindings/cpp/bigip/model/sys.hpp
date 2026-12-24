@@ -28,7 +28,7 @@ class ApplicationAplScript;
 class ApplicationCustomStat;
 class ApplicationService;
 class ApplicationTemplate;
-class ApplicationTemplateActions;
+class ApplicationTemplateAction;
 class AutoscaleGroup;
 class Availability;
 class ClassificationSignature;
@@ -49,7 +49,7 @@ class CryptoCertOrderManager;
 class CryptoCertValidationResponseOcsp;
 class CryptoCertValidatorCrl;
 class CryptoCertValidatorOcsp;
-class CryptoCertCertValidators;
+class CryptoCertCertValidator;
 class CryptoCheckCert;
 class CryptoClient;
 class CryptoCrl;
@@ -94,7 +94,7 @@ class EcmRegister;
 class Failover;
 class FeatureModule;
 class FileApacheSslCert;
-class FileApacheSslCertBundleCertificates;
+class FileApacheSslCertBundleCertificate;
 class FileBrowserCapabilitiesDb;
 class FileDashboardViewset;
 class FileDataGroup;
@@ -105,16 +105,16 @@ class FileLwtunneltbl;
 class FileRewriteRule;
 class FileSslCert;
 class FileSslCertEdit;
-class FileSslCertBundleCertificates;
-class FileSslCertBundleCertificatesEdit;
-class FileSslCertCertValidators;
+class FileSslCertBundleCertificate;
+class FileSslCertBundleCertificateEdit;
+class FileSslCertCertValidator;
 class FileSslCrl;
 class FileSslCsr;
 class FileSslKey;
 class FileSslKeyAcmeProvider;
 class FileSslKeyCertOrderManager;
 class FileSystemSslCert;
-class FileSystemSslCertBundleCertificates;
+class FileSystemSslCertBundleCertificate;
 class FileSystemSslKey;
 class FixConnection;
 class Folder;
@@ -133,9 +133,9 @@ class IappRestrictedKey;
 class IcallEvent;
 class IcallHandlerPeriodic;
 class IcallHandlerPerpetual;
-class IcallHandlerPerpetualSubscriptions;
+class IcallHandlerPerpetualSubscription;
 class IcallHandlerTriggered;
-class IcallHandlerTriggeredSubscriptions;
+class IcallHandlerTriggeredSubscription;
 class IcallIstatsTrigger;
 class IcallPublisher;
 class IcallScript;
@@ -164,9 +164,9 @@ class LogConfigFilter;
 class LogConfigPublisher;
 class LogRotate;
 class LtcfgClass;
-class LtcfgClassFields;
+class LtcfgClassField;
 class LtcfgInstance;
-class LtcfgInstanceFields;
+class LtcfgInstanceField;
 class MacAddress;
 class ManagementDhcp;
 class ManagementIp;
@@ -535,15 +535,15 @@ class ApplicationTemplate : public ::bigip::model::Object {
  *
  * Kind `sys/application/template/actions`. Access: refer.
  */
-class ApplicationTemplateActions : public ::bigip::model::Object {
+class ApplicationTemplateAction : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/application/template/actions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApplicationTemplateActions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApplicationTemplateActions") {}
+    explicit ApplicationTemplateAction(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ApplicationTemplateAction") {}
 };
 
 /**
@@ -1010,15 +1010,15 @@ class CryptoCertValidatorOcsp : public ::bigip::model::Object {
  *
  * Kind `sys/crypto/cert/cert-validators`. Access: refer.
  */
-class CryptoCertCertValidators : public ::bigip::model::Object {
+class CryptoCertCertValidator : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/crypto/cert/cert-validators";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CryptoCertCertValidators(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "CryptoCertCertValidators") {}
+    explicit CryptoCertCertValidator(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "CryptoCertCertValidator") {}
 };
 
 /**
@@ -2148,15 +2148,15 @@ class FileApacheSslCert : public ::bigip::model::Object {
  *
  * Kind `sys/file/apache-ssl-cert/bundle-certificates`. Access: refer.
  */
-class FileApacheSslCertBundleCertificates : public ::bigip::model::Object {
+class FileApacheSslCertBundleCertificate : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/file/apache-ssl-cert/bundle-certificates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileApacheSslCertBundleCertificates(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FileApacheSslCertBundleCertificates") {}
+    explicit FileApacheSslCertBundleCertificate(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FileApacheSslCertBundleCertificate") {}
 };
 
 /**
@@ -2520,7 +2520,7 @@ class FileSslCert : public ::bigip::model::Object {
     /** System path. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
     /** Certificates in the bundle. The device sets it. Each part, by name. */
-    ::std::map<::std::string, FileSslCertBundleCertificates> bundle_certificates() const;
+    ::std::map<::std::string, FileSslCertBundleCertificate> bundle_certificates() const;
     /** Serial number. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> serial_number() const { return text_("serial-number"); }
     /** Subject alternative names. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2675,15 +2675,15 @@ class FileSslCertEdit : public ::bigip::model::Edit {
  *
  * Kind `sys/file/ssl-cert/bundle-certificates`. Access: manage.
  */
-class FileSslCertBundleCertificates : public ::bigip::model::Object {
+class FileSslCertBundleCertificate : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/file/ssl-cert/bundle-certificates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileSslCertBundleCertificates(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FileSslCertBundleCertificates") {}
+    explicit FileSslCertBundleCertificate(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FileSslCertBundleCertificate") {}
     /** subject. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> subject() const { return text_("subject"); }
     /** issuer. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2713,7 +2713,7 @@ class FileSslCertBundleCertificates : public ::bigip::model::Object {
  * The changes to one `sys/file/ssl-cert/bundle-certificates` in a transaction. Call a field to set it, and its `clear_`
  * function to give it back its default. It borrows the transaction and the key.
  */
-class FileSslCertBundleCertificatesEdit : public ::bigip::model::Edit {
+class FileSslCertBundleCertificateEdit : public ::bigip::model::Edit {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/file/ssl-cert/bundle-certificates";
@@ -2721,9 +2721,9 @@ class FileSslCertBundleCertificatesEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    FileSslCertBundleCertificatesEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                                      ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "FileSslCertBundleCertificatesEdit", ::std::move(path)) {}
+    FileSslCertBundleCertificateEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
+                                     ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "FileSslCertBundleCertificateEdit", ::std::move(path)) {}
 };
 
 /**
@@ -2731,15 +2731,15 @@ class FileSslCertBundleCertificatesEdit : public ::bigip::model::Edit {
  *
  * Kind `sys/file/ssl-cert/cert-validators`. Access: refer.
  */
-class FileSslCertCertValidators : public ::bigip::model::Object {
+class FileSslCertCertValidator : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/file/ssl-cert/cert-validators";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileSslCertCertValidators(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FileSslCertCertValidators") {}
+    explicit FileSslCertCertValidator(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FileSslCertCertValidator") {}
 };
 
 /**
@@ -3011,15 +3011,15 @@ class FileSystemSslCert : public ::bigip::model::Object {
  *
  * Kind `sys/file/system-ssl-cert/bundle-certificates`. Access: refer.
  */
-class FileSystemSslCertBundleCertificates : public ::bigip::model::Object {
+class FileSystemSslCertBundleCertificate : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/file/system-ssl-cert/bundle-certificates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileSystemSslCertBundleCertificates(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FileSystemSslCertBundleCertificates") {}
+    explicit FileSystemSslCertBundleCertificate(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FileSystemSslCertBundleCertificate") {}
 };
 
 /**
@@ -3550,15 +3550,15 @@ class IcallHandlerPerpetual : public ::bigip::model::Object {
  *
  * Kind `sys/icall/handler/perpetual/subscriptions`. Access: refer.
  */
-class IcallHandlerPerpetualSubscriptions : public ::bigip::model::Object {
+class IcallHandlerPerpetualSubscription : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/icall/handler/perpetual/subscriptions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IcallHandlerPerpetualSubscriptions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "IcallHandlerPerpetualSubscriptions") {}
+    explicit IcallHandlerPerpetualSubscription(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "IcallHandlerPerpetualSubscription") {}
 };
 
 /**
@@ -3592,15 +3592,15 @@ class IcallHandlerTriggered : public ::bigip::model::Object {
  *
  * Kind `sys/icall/handler/triggered/subscriptions`. Access: refer.
  */
-class IcallHandlerTriggeredSubscriptions : public ::bigip::model::Object {
+class IcallHandlerTriggeredSubscription : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/icall/handler/triggered/subscriptions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IcallHandlerTriggeredSubscriptions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "IcallHandlerTriggeredSubscriptions") {}
+    explicit IcallHandlerTriggeredSubscription(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "IcallHandlerTriggeredSubscription") {}
 };
 
 /**
@@ -4216,15 +4216,15 @@ class LtcfgClass : public ::bigip::model::Object {
  *
  * Kind `sys/ltcfg-class/fields`. Access: read.
  */
-class LtcfgClassFields : public ::bigip::model::Object {
+class LtcfgClassField : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/ltcfg-class/fields";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LtcfgClassFields(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "LtcfgClassFields") {}
+    explicit LtcfgClassField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LtcfgClassField") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** appdata. @throws bigip::not_loaded_error If the load did not read it. */
@@ -4282,15 +4282,15 @@ class LtcfgInstance : public ::bigip::model::Object {
  *
  * Kind `sys/ltcfg-instance/fields`. Access: read.
  */
-class LtcfgInstanceFields : public ::bigip::model::Object {
+class LtcfgInstanceField : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/ltcfg-instance/fields";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LtcfgInstanceFields(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "LtcfgInstanceFields") {}
+    explicit LtcfgInstanceField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LtcfgInstanceField") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** class-name. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6123,8 +6123,8 @@ class Version : public ::bigip::model::Object {
     explicit Version(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Version") {}
 };
 
-inline ::std::map<::std::string, FileSslCertBundleCertificates> FileSslCert::bundle_certificates() const {
-    return parts_<FileSslCertBundleCertificates>();
+inline ::std::map<::std::string, FileSslCertBundleCertificate> FileSslCert::bundle_certificates() const {
+    return parts_<FileSslCertBundleCertificate>();
 }
 } // namespace bigip::model::sys
 

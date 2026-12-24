@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>ltm/profile/http-compression</code> in a transaction. A setter sets a
@@ -22,11 +21,10 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ProfileHttpCompressionEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ProfileHttpCompressionEdit(Draft tx, Named<ProfileHttpCompression> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,308 +41,462 @@ public final class ProfileHttpCompressionEdit extends Edit {
     /**
      * Sets: allow-http-10.
      *
-     * @param value the value. Null is refused: call <code>clearAllowHttp10</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAllowHttp10(String value) {
-        change("allow-http-10", value, "clearAllowHttp10");
+    public ProfileHttpCompressionEdit setAllowHttp10(String value) {
+        change("allow-http-10", value);
+        return this;
     }
 
-    /** Clears <code>allow-http-10</code>: the field takes its default. */
-    public void clearAllowHttp10() {
+    /**
+     * Clears <code>allow-http-10</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearAllowHttp10() {
         clearField("allow-http-10");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public ProfileHttpCompressionEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: browser-workarounds.
      *
-     * @param value the value. Null is refused: call <code>clearBrowserWorkarounds</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setBrowserWorkarounds(String value) {
-        change("browser-workarounds", value, "clearBrowserWorkarounds");
+    public ProfileHttpCompressionEdit setBrowserWorkarounds(String value) {
+        change("browser-workarounds", value);
+        return this;
     }
 
-    /** Clears <code>browser-workarounds</code>: the field takes its default. */
-    public void clearBrowserWorkarounds() {
+    /**
+     * Clears <code>browser-workarounds</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearBrowserWorkarounds() {
         clearField("browser-workarounds");
+        return this;
     }
 
     /**
      * Sets: buffer-size.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setBufferSize(long value) {
-        change("buffer-size", Value.of(value));
+    public ProfileHttpCompressionEdit setBufferSize(long value) {
+        change("buffer-size", value);
+        return this;
     }
 
-    /** Clears <code>buffer-size</code>: the field takes its default. */
-    public void clearBufferSize() {
+    /**
+     * Clears <code>buffer-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearBufferSize() {
         clearField("buffer-size");
+        return this;
     }
 
     /**
      * Sets: content-type-exclude.
      *
-     * @param value the value. Null is refused: call <code>clearContentTypeExclude</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setContentTypeExclude(String value) {
-        change("content-type-exclude", value, "clearContentTypeExclude");
+    public ProfileHttpCompressionEdit setContentTypeExclude(String value) {
+        change("content-type-exclude", value);
+        return this;
     }
 
-    /** Clears <code>content-type-exclude</code>: the field takes its default. */
-    public void clearContentTypeExclude() {
+    /**
+     * Clears <code>content-type-exclude</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearContentTypeExclude() {
         clearField("content-type-exclude");
+        return this;
     }
 
     /**
      * Sets: content-type-include.
      *
-     * @param value the value. Null is refused: call <code>clearContentTypeInclude</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setContentTypeInclude(String value) {
-        change("content-type-include", value, "clearContentTypeInclude");
+    public ProfileHttpCompressionEdit setContentTypeInclude(String value) {
+        change("content-type-include", value);
+        return this;
     }
 
-    /** Clears <code>content-type-include</code>: the field takes its default. */
-    public void clearContentTypeInclude() {
+    /**
+     * Clears <code>content-type-include</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearContentTypeInclude() {
         clearField("content-type-include");
+        return this;
     }
 
     /**
      * Sets: cpu-saver.
      *
-     * @param value the value. Null is refused: call <code>clearCpuSaver</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCpuSaver(String value) {
-        change("cpu-saver", value, "clearCpuSaver");
+    public ProfileHttpCompressionEdit setCpuSaver(String value) {
+        change("cpu-saver", value);
+        return this;
     }
 
-    /** Clears <code>cpu-saver</code>: the field takes its default. */
-    public void clearCpuSaver() {
+    /**
+     * Clears <code>cpu-saver</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearCpuSaver() {
         clearField("cpu-saver");
+        return this;
     }
 
     /**
      * Sets: cpu-saver-high. Default: <code>90</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCpuSaverHigh(long value) {
-        change("cpu-saver-high", Value.of(value));
+    public ProfileHttpCompressionEdit setCpuSaverHigh(long value) {
+        change("cpu-saver-high", value);
+        return this;
     }
 
-    /** Clears <code>cpu-saver-high</code>: the field takes its default. */
-    public void clearCpuSaverHigh() {
+    /**
+     * Clears <code>cpu-saver-high</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearCpuSaverHigh() {
         clearField("cpu-saver-high");
+        return this;
     }
 
     /**
      * Sets: cpu-saver-low. Default: <code>75</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCpuSaverLow(long value) {
-        change("cpu-saver-low", Value.of(value));
+    public ProfileHttpCompressionEdit setCpuSaverLow(long value) {
+        change("cpu-saver-low", value);
+        return this;
     }
 
-    /** Clears <code>cpu-saver-low</code>: the field takes its default. */
-    public void clearCpuSaverLow() {
+    /**
+     * Clears <code>cpu-saver-low</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearCpuSaverLow() {
         clearField("cpu-saver-low");
+        return this;
     }
 
     /**
      * Sets: defaults-from.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultsFrom(String value) {
-        change("defaults-from", value, "clearDefaultsFrom");
+    public ProfileHttpCompressionEdit setDefaultsFrom(String value) {
+        change("defaults-from", value);
+        return this;
     }
 
-    /** Clears <code>defaults-from</code>: the field takes its default. */
-    public void clearDefaultsFrom() {
+    /**
+     * Clears <code>defaults-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearDefaultsFrom() {
         clearField("defaults-from");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public ProfileHttpCompressionEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: gzip-level.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setGzipLevel(long value) {
-        change("gzip-level", Value.of(value));
+    public ProfileHttpCompressionEdit setGzipLevel(long value) {
+        change("gzip-level", value);
+        return this;
     }
 
-    /** Clears <code>gzip-level</code>: the field takes its default. */
-    public void clearGzipLevel() {
+    /**
+     * Clears <code>gzip-level</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearGzipLevel() {
         clearField("gzip-level");
+        return this;
     }
 
     /**
      * Sets: gzip-memory-level.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setGzipMemoryLevel(long value) {
-        change("gzip-memory-level", Value.of(value));
+    public ProfileHttpCompressionEdit setGzipMemoryLevel(long value) {
+        change("gzip-memory-level", value);
+        return this;
     }
 
-    /** Clears <code>gzip-memory-level</code>: the field takes its default. */
-    public void clearGzipMemoryLevel() {
+    /**
+     * Clears <code>gzip-memory-level</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearGzipMemoryLevel() {
         clearField("gzip-memory-level");
+        return this;
     }
 
     /**
      * Sets: gzip-window-size.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setGzipWindowSize(long value) {
-        change("gzip-window-size", Value.of(value));
+    public ProfileHttpCompressionEdit setGzipWindowSize(long value) {
+        change("gzip-window-size", value);
+        return this;
     }
 
-    /** Clears <code>gzip-window-size</code>: the field takes its default. */
-    public void clearGzipWindowSize() {
+    /**
+     * Clears <code>gzip-window-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearGzipWindowSize() {
         clearField("gzip-window-size");
+        return this;
     }
 
     /**
      * Sets: keep-accept-encoding.
      *
-     * @param value the value. Null is refused: call <code>clearKeepAcceptEncoding</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setKeepAcceptEncoding(String value) {
-        change("keep-accept-encoding", value, "clearKeepAcceptEncoding");
+    public ProfileHttpCompressionEdit setKeepAcceptEncoding(String value) {
+        change("keep-accept-encoding", value);
+        return this;
     }
 
-    /** Clears <code>keep-accept-encoding</code>: the field takes its default. */
-    public void clearKeepAcceptEncoding() {
+    /**
+     * Clears <code>keep-accept-encoding</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearKeepAcceptEncoding() {
         clearField("keep-accept-encoding");
+        return this;
     }
 
     /**
      * Sets: method-prefer. Default: <code>deflate</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMethodPrefer</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMethodPrefer(String value) {
-        change("method-prefer", value, "clearMethodPrefer");
+    public ProfileHttpCompressionEdit setMethodPrefer(String value) {
+        change("method-prefer", value);
+        return this;
     }
 
-    /** Clears <code>method-prefer</code>: the field takes its default. */
-    public void clearMethodPrefer() {
+    /**
+     * Clears <code>method-prefer</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearMethodPrefer() {
         clearField("method-prefer");
+        return this;
     }
 
     /**
      * Sets: min-size.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMinSize(long value) {
-        change("min-size", Value.of(value));
+    public ProfileHttpCompressionEdit setMinSize(long value) {
+        change("min-size", value);
+        return this;
     }
 
-    /** Clears <code>min-size</code>: the field takes its default. */
-    public void clearMinSize() {
+    /**
+     * Clears <code>min-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearMinSize() {
         clearField("min-size");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public ProfileHttpCompressionEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: selective.
      *
-     * @param value the value. Null is refused: call <code>clearSelective</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSelective(String value) {
-        change("selective", value, "clearSelective");
+    public ProfileHttpCompressionEdit setSelective(String value) {
+        change("selective", value);
+        return this;
     }
 
-    /** Clears <code>selective</code>: the field takes its default. */
-    public void clearSelective() {
+    /**
+     * Clears <code>selective</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearSelective() {
         clearField("selective");
+        return this;
     }
 
     /**
      * Sets: uri-exclude.
      *
-     * @param value the value. Null is refused: call <code>clearUriExclude</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUriExclude(String value) {
-        change("uri-exclude", value, "clearUriExclude");
+    public ProfileHttpCompressionEdit setUriExclude(String value) {
+        change("uri-exclude", value);
+        return this;
     }
 
-    /** Clears <code>uri-exclude</code>: the field takes its default. */
-    public void clearUriExclude() {
+    /**
+     * Clears <code>uri-exclude</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearUriExclude() {
         clearField("uri-exclude");
+        return this;
     }
 
     /**
      * Sets: uri-include.
      *
-     * @param value the value. Null is refused: call <code>clearUriInclude</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUriInclude(String value) {
-        change("uri-include", value, "clearUriInclude");
+    public ProfileHttpCompressionEdit setUriInclude(String value) {
+        change("uri-include", value);
+        return this;
     }
 
-    /** Clears <code>uri-include</code>: the field takes its default. */
-    public void clearUriInclude() {
+    /**
+     * Clears <code>uri-include</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearUriInclude() {
         clearField("uri-include");
+        return this;
     }
 
     /**
      * Sets: vary-header.
      *
-     * @param value the value. Null is refused: call <code>clearVaryHeader</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setVaryHeader(String value) {
-        change("vary-header", value, "clearVaryHeader");
+    public ProfileHttpCompressionEdit setVaryHeader(String value) {
+        change("vary-header", value);
+        return this;
     }
 
-    /** Clears <code>vary-header</code>: the field takes its default. */
-    public void clearVaryHeader() {
+    /**
+     * Clears <code>vary-header</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpCompressionEdit clearVaryHeader() {
         clearField("vary-header");
+        return this;
     }
 }

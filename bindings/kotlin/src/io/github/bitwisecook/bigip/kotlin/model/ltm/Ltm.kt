@@ -11,10 +11,20 @@
 package io.github.bitwisecook.bigip.kotlin.model.ltm
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Address
+import io.github.bitwisecook.bigip.model.BigipObject
 import io.github.bitwisecook.bigip.model.Endpoint
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.LinkOrWord
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.MonitorRule
+import io.github.bitwisecook.bigip.model.Named
+import io.github.bitwisecook.bigip.model.Network
 import io.github.bitwisecook.bigip.model.PartsEdit
+import io.github.bitwisecook.bigip.model.Target
 import io.github.bitwisecook.bigip.model.ltm.AlgLogProfile
 import io.github.bitwisecook.bigip.model.ltm.AuthCrldpServer
 import io.github.bitwisecook.bigip.model.ltm.AuthKerberosDelegation
@@ -47,7 +57,7 @@ import io.github.bitwisecook.bigip.model.ltm.ClientsslProxyCachedCerts
 import io.github.bitwisecook.bigip.model.ltm.DataGroupExternal
 import io.github.bitwisecook.bigip.model.ltm.DataGroupExternalEdit
 import io.github.bitwisecook.bigip.model.ltm.DataGroupInternal
-import io.github.bitwisecook.bigip.model.ltm.DataGroupInternalRecords
+import io.github.bitwisecook.bigip.model.ltm.DataGroupInternalRecord
 import io.github.bitwisecook.bigip.model.ltm.DefaultNodeMonitor
 import io.github.bitwisecook.bigip.model.ltm.DnsAnalyticsGlobalSettings
 import io.github.bitwisecook.bigip.model.ltm.DnsCacheGlobalSettings
@@ -131,15 +141,15 @@ import io.github.bitwisecook.bigip.model.ltm.PersistenceSourceAddr
 import io.github.bitwisecook.bigip.model.ltm.PersistenceSsl
 import io.github.bitwisecook.bigip.model.ltm.PersistenceUniversal
 import io.github.bitwisecook.bigip.model.ltm.Policy
-import io.github.bitwisecook.bigip.model.ltm.PolicyRules
-import io.github.bitwisecook.bigip.model.ltm.PolicyRulesActions
-import io.github.bitwisecook.bigip.model.ltm.PolicyRulesConditions
+import io.github.bitwisecook.bigip.model.ltm.PolicyRule
+import io.github.bitwisecook.bigip.model.ltm.PolicyRuleAction
+import io.github.bitwisecook.bigip.model.ltm.PolicyRuleCondition
 import io.github.bitwisecook.bigip.model.ltm.PolicyStrategy
-import io.github.bitwisecook.bigip.model.ltm.PolicyStrategyOperands
+import io.github.bitwisecook.bigip.model.ltm.PolicyStrategyOperand
 import io.github.bitwisecook.bigip.model.ltm.Pool
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit
-import io.github.bitwisecook.bigip.model.ltm.PoolMembers
-import io.github.bitwisecook.bigip.model.ltm.PoolMembersEdit
+import io.github.bitwisecook.bigip.model.ltm.PoolMember
+import io.github.bitwisecook.bigip.model.ltm.PoolMemberEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileAnalytics
 import io.github.bitwisecook.bigip.model.ltm.ProfileCertificateAuthority
 import io.github.bitwisecook.bigip.model.ltm.ProfileClassification
@@ -224,18 +234,20 @@ import io.github.bitwisecook.bigip.model.ltm.TacdbCustomdbFile
 import io.github.bitwisecook.bigip.model.ltm.TacdbLicenseddb
 import io.github.bitwisecook.bigip.model.ltm.TacdbLicenseddbFile
 import io.github.bitwisecook.bigip.model.ltm.TrafficClass
+import io.github.bitwisecook.bigip.model.ltm.TrafficMatchingCriteria
 import io.github.bitwisecook.bigip.model.ltm.UrlcatCloudCache
 import io.github.bitwisecook.bigip.model.ltm.Virtual
 import io.github.bitwisecook.bigip.model.ltm.VirtualAddress
 import io.github.bitwisecook.bigip.model.ltm.VirtualEdit
 import io.github.bitwisecook.bigip.model.ltm.VirtualFwActive
-import io.github.bitwisecook.bigip.model.ltm.VirtualFwEnforcedPolicyRules
-import io.github.bitwisecook.bigip.model.ltm.VirtualFwStagedPolicyRules
-import io.github.bitwisecook.bigip.model.ltm.VirtualPolicies
-import io.github.bitwisecook.bigip.model.ltm.VirtualPoliciesEdit
-import io.github.bitwisecook.bigip.model.ltm.VirtualProfiles
-import io.github.bitwisecook.bigip.model.ltm.VirtualProfilesEdit
-import io.github.bitwisecook.bigip.model.ltm.VirtualSecurityNatRules
+import io.github.bitwisecook.bigip.model.ltm.VirtualFwEnforcedPolicyRule
+import io.github.bitwisecook.bigip.model.ltm.VirtualFwStagedPolicyRule
+import io.github.bitwisecook.bigip.model.ltm.VirtualPolicy
+import io.github.bitwisecook.bigip.model.ltm.VirtualPolicyEdit
+import io.github.bitwisecook.bigip.model.ltm.VirtualProfile
+import io.github.bitwisecook.bigip.model.ltm.VirtualProfileEdit
+import io.github.bitwisecook.bigip.model.ltm.VirtualSecurityNatRule
+import io.github.bitwisecook.bigip.secret.SecretToken
 
 /** app-service. */
 val AlgLogProfile.appService: String?
@@ -626,8 +638,8 @@ val AuthRadius.serviceType: String?
     get() = serviceType().orElse(null)
 
 /** servers. */
-val AuthRadius.servers: List<String>?
-    get() = servers().orElse(null)
+val AuthRadius.servers: Links<io.github.bitwisecook.bigip.model.auth.RadiusServer>
+    get() = servers()
 
 /** app-service. */
 val AuthRadiusServer.appService: String?
@@ -774,8 +786,8 @@ val AuthSslCrldp.useIssuer: String?
     get() = useIssuer().orElse(null)
 
 /** servers. */
-val AuthSslCrldp.servers: List<String>?
-    get() = servers().orElse(null)
+val AuthSslCrldp.servers: Links<AuthCrldpServer>
+    get() = servers()
 
 /** app-service. */
 val AuthSslOcsp.appService: String?
@@ -790,8 +802,8 @@ val AuthSslOcsp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** responders. */
-val AuthSslOcsp.responders: List<String>?
-    get() = responders().orElse(null)
+val AuthSslOcsp.responders: Links<AuthOcspResponder>
+    get() = responders()
 
 /** accounting. Default: `send-to-first-server`. */
 val AuthTacacs.accounting: String?
@@ -842,24 +854,24 @@ val AuthTacacs.timeout: Long?
     get() = timeout().orNull()
 
 /** Allow. */
-val CipherGroup.allow: List<String>?
-    get() = allow().orElse(null)
+val CipherGroup.allow: Links<CipherRule>
+    get() = allow()
 
 /** Description. */
 val CipherGroup.description: String?
     get() = description().orElse(null)
 
 /** Order of the ciphers. Default: `default`. */
-val CipherGroup.ordering: String?
+val CipherGroup.ordering: CipherGroup.Ordering?
     get() = ordering().orElse(null)
 
 /** Require. */
-val CipherGroup.require: List<String>?
-    get() = require().orElse(null)
+val CipherGroup.require: Links<CipherRule>
+    get() = require()
 
 /** Exclude. */
-val CipherGroup.exclude: List<String>?
-    get() = exclude().orElse(null)
+val CipherGroup.exclude: Links<CipherRule>
+    get() = exclude()
 
 /** app-service. */
 val CipherGroup.appService: String?
@@ -869,43 +881,63 @@ val CipherGroup.appService: String?
 val CipherGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
-/** Returns the edit of a `ltm/cipher/group` in this transaction. No I/O. */
-fun Transaction.edit(target: CipherGroup): CipherGroupEdit = edit(target.key(), ::CipherGroupEdit)
+/**
+ * Edits a `ltm/cipher/group` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<CipherGroup>,
+    block: CipherGroupEdit.() -> Unit = {},
+): CipherGroupEdit = CipherGroupEdit(draft, target).apply(block)
 
 /** Allow. */
-var CipherGroupEdit.allow: List<String>
-    get() = writeOnly("allow")
-    set(value) = setAllow(value)
+var CipherGroupEdit.allow: List<Named<CipherRule>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow")
+    set(value) {
+        setAllow(value)
+    }
 
 /** Description. */
 var CipherGroupEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** Order of the ciphers. Default: `default`. */
-var CipherGroupEdit.ordering: String
-    get() = writeOnly("ordering")
-    set(value) = setOrdering(value)
+var CipherGroupEdit.ordering: CipherGroup.Ordering
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ordering")
+    set(value) {
+        setOrdering(value)
+    }
 
 /** Require. */
-var CipherGroupEdit.require: List<String>
-    get() = writeOnly("require")
-    set(value) = setRequire(value)
+var CipherGroupEdit.require: List<Named<CipherRule>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("require")
+    set(value) {
+        setRequire(value)
+    }
 
 /** Exclude. */
-var CipherGroupEdit.exclude: List<String>
-    get() = writeOnly("exclude")
-    set(value) = setExclude(value)
+var CipherGroupEdit.exclude: List<Named<CipherRule>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("exclude")
+    set(value) {
+        setExclude(value)
+    }
 
 /** app-service. */
 var CipherGroupEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** tm-partition. */
 var CipherGroupEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** Cipher suites. */
 val CipherRule.cipher: String?
@@ -927,33 +959,49 @@ val CipherRule.appService: String?
 val CipherRule.tmPartition: String?
     get() = tmPartition().orElse(null)
 
-/** Returns the edit of a `ltm/cipher/rule` in this transaction. No I/O. */
-fun Transaction.edit(target: CipherRule): CipherRuleEdit = edit(target.key(), ::CipherRuleEdit)
+/**
+ * Edits a `ltm/cipher/rule` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<CipherRule>,
+    block: CipherRuleEdit.() -> Unit = {},
+): CipherRuleEdit = CipherRuleEdit(draft, target).apply(block)
 
 /** Cipher suites. */
 var CipherRuleEdit.cipher: String
-    get() = writeOnly("cipher")
-    set(value) = setCipher(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cipher")
+    set(value) {
+        setCipher(value)
+    }
 
 /** Description. */
 var CipherRuleEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** Key exchange groups. Default: `DEFAULT`. */
 var CipherRuleEdit.dhGroups: String
-    get() = writeOnly("dh-groups")
-    set(value) = setDhGroups(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("dh-groups")
+    set(value) {
+        setDhGroups(value)
+    }
 
 /** app-service. */
 var CipherRuleEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** tm-partition. */
 var CipherRuleEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** app-service. */
 val ClassificationApplication.appService: String?
@@ -1048,8 +1096,8 @@ val ClassificationCe.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** policies. */
-val ClassificationCe.policies: List<String>?
-    get() = policies().orElse(null)
+val ClassificationCe.policies: Links<Policy>
+    get() = policies()
 
 /** last-attempt-automatic-mode. */
 val ClassificationSignatureDefinition.lastAttemptAutomaticMode: String?
@@ -1160,8 +1208,8 @@ val ClassificationUrlCatPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** feed-lists. */
-val ClassificationUrlCatPolicy.feedLists: List<String>?
-    get() = feedLists().orElse(null)
+val ClassificationUrlCatPolicy.feedLists: Links<ClassificationUrldbFeedList>
+    get() = feedLists()
 
 /** app-service. */
 val ClassificationUrlCategory.appService: String?
@@ -1300,8 +1348,13 @@ val ClientsslOcspStaplingResponses.virtual: String?
     get() = virtual().orElse(null)
 
 /** File. Only a replacement of the object changes it. */
-val DataGroupExternal.externalFileName: String?
+val DataGroupExternal.externalFileName: io.github.bitwisecook.bigip.model.sys.FileDataGroup?
     get() = externalFileName().orElse(null)
+
+/** The link of [externalFileName], with the name of its target. It does not follow the link. */
+val DataGroupExternal.externalFileNameLink:
+    Link<io.github.bitwisecook.bigip.model.sys.FileDataGroup>?
+    get() = externalFileNameLink().orElse(null)
 
 /** app-service. */
 val DataGroupExternal.appService: String?
@@ -1319,34 +1372,50 @@ val DataGroupExternal.tmPartition: String?
 val DataGroupExternal.type: String?
     get() = type().orElse(null)
 
-/** Returns the edit of a `ltm/data-group/external` in this transaction. No I/O. */
-fun Transaction.edit(target: DataGroupExternal): DataGroupExternalEdit =
-    edit(target.key(), ::DataGroupExternalEdit)
+/**
+ * Edits a `ltm/data-group/external` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<DataGroupExternal>,
+    block: DataGroupExternalEdit.() -> Unit = {},
+): DataGroupExternalEdit = DataGroupExternalEdit(draft, target).apply(block)
 
 /** File. Only a replacement of the object changes it. */
-var DataGroupExternalEdit.externalFileName: String
-    get() = writeOnly("external-file-name")
-    set(value) = setExternalFileName(value)
+var DataGroupExternalEdit.externalFileName:
+    Named<io.github.bitwisecook.bigip.model.sys.FileDataGroup>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("external-file-name")
+    set(value) {
+        setExternalFileName(value)
+    }
 
 /** app-service. */
 var DataGroupExternalEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** description. */
 var DataGroupExternalEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** tm-partition. */
 var DataGroupExternalEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** type. */
 var DataGroupExternalEdit.type: String
-    get() = writeOnly("type")
-    set(value) = setType(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
 
 /** app-service. */
 val DataGroupInternal.appService: String?
@@ -1365,11 +1434,11 @@ val DataGroupInternal.type: String?
     get() = type().orElse(null)
 
 /** records. */
-val DataGroupInternal.records: Map<String, DataGroupInternalRecords>
+val DataGroupInternal.records: Map<String, DataGroupInternalRecord>
     get() = records()
 
 /** data. Default: ``. */
-val DataGroupInternalRecords.data: String?
+val DataGroupInternalRecord.data: String?
     get() = data().orElse(null)
 
 /** rule. */
@@ -1841,8 +1910,8 @@ val DnsDnssecZone.xfrSoaSerial: Long?
     get() = xfrSoaSerial().orNull()
 
 /** keys. */
-val DnsDnssecZone.keys: List<String>?
-    get() = keys().orElse(null)
+val DnsDnssecZone.keys: Links<DnsDnssecKey>
+    get() = keys()
 
 /** address. Default: `127.0.0.1`. */
 val DnsNameserver.address: String?
@@ -1921,8 +1990,8 @@ val DnsZone.serverTsigKey: String?
     get() = serverTsigKey().orElse(null)
 
 /** transfer-clients. */
-val DnsZone.transferClients: List<String>?
-    get() = transferClients().orElse(null)
+val DnsZone.transferClients: Links<DnsNameserver>
+    get() = transferClients()
 
 /** app-service. */
 val EvictionPolicy.appService: String?
@@ -2241,8 +2310,8 @@ val LsnPool.undefined: String?
     get() = undefined().orElse(null)
 
 /** egress-interfaces. */
-val LsnPool.egressInterfaces: List<String>?
-    get() = egressInterfaces().orElse(null)
+val LsnPool.egressInterfaces: Links<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>
+    get() = egressInterfaces()
 
 /** acct-application-id. */
 val MonitorDiameter.acctApplicationId: String?
@@ -2813,8 +2882,8 @@ val MonitorHttps.ipDscp: Long?
     get() = ipDscp().orNull()
 
 /** key. */
-val MonitorHttps.keyValue: String?
-    get() = keyValue().orElse(null)
+val MonitorHttps.key: String?
+    get() = key().orElse(null)
 
 /** manual-resume. */
 val MonitorHttps.manualResume: String?
@@ -3977,8 +4046,8 @@ val MonitorSip.interval: Long?
     get() = interval().orNull()
 
 /** key. */
-val MonitorSip.keyValue: String?
-    get() = keyValue().orElse(null)
+val MonitorSip.key: String?
+    get() = key().orElse(null)
 
 /** manual-resume. */
 val MonitorSip.manualResume: String?
@@ -4853,11 +4922,11 @@ val Nat.vlansEnabled: Boolean?
     get() = vlansEnabled().orElse(null)
 
 /** vlans. */
-val Nat.vlans: List<String>?
-    get() = vlans().orElse(null)
+val Nat.vlans: Links<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>
+    get() = vlans()
 
 /** Address. Only a replacement of the object changes it. */
-val Node.address: Endpoint?
+val Node.address: Address?
     get() = address().orElse(null)
 
 /** Connection limit. Default: `0`. */
@@ -4877,7 +4946,7 @@ val Node.dynamicRatio: Long?
     get() = dynamicRatio().orNull()
 
 /** Health monitors. Default: `default`. */
-val Node.monitor: String?
+val Node.monitor: MonitorRule?
     get() = monitor().orElse(null)
 
 /** Delay timeout. Default: `0`. */
@@ -4889,7 +4958,7 @@ val Node.ratio: Long?
     get() = ratio().orNull()
 
 /** Log of monitor actions. Default: `disabled`. */
-val Node.logging: String?
+val Node.logging: Boolean?
     get() = logging().orElse(null)
 
 /** Session. Default: `user-enabled`. */
@@ -4917,11 +4986,11 @@ val Node.fqdn: String?
     get() = fqdn().orElse(null)
 
 /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
-val Node.fqdnAddressFamily: String?
+val Node.fqdnAddressFamily: Node.FqdnAddressFamily?
     get() = fqdnAddressFamily().orElse(null)
 
 /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
-val Node.fqdnAutopopulate: String?
+val Node.fqdnAutopopulate: Boolean?
     get() = fqdnAutopopulate().orElse(null)
 
 /** fqdn-down-interval. Default: `5`. */
@@ -4932,93 +5001,128 @@ val Node.fqdnDownInterval: Long?
 val Node.fqdnInterval: String?
     get() = fqdnInterval().orElse(null)
 
-/** Returns the edit of a `ltm/node` in this transaction. No I/O. */
-fun Transaction.edit(target: Node): NodeEdit = edit(target.key(), ::NodeEdit)
+/** Edits a `ltm/node` in this transaction, in a block or with the edit that it returns. No I/O. */
+fun Transaction.edit(target: Named<Node>, block: NodeEdit.() -> Unit = {}): NodeEdit =
+    NodeEdit(draft, target).apply(block)
 
 /** Address. Only a replacement of the object changes it. */
-var NodeEdit.address: String
-    get() = writeOnly("address")
-    set(value) = setAddress(value)
+var NodeEdit.address: Address
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("address")
+    set(value) {
+        setAddress(value)
+    }
 
 /** Connection limit. Default: `0`. */
 var NodeEdit.connectionLimit: Long
-    get() = writeOnly("connection-limit")
-    set(value) = setConnectionLimit(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("connection-limit")
+    set(value) {
+        setConnectionLimit(value)
+    }
 
 /** Description. */
 var NodeEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** Connection rate limit. Default: `disabled`. */
 var NodeEdit.rateLimit: String
-    get() = writeOnly("rate-limit")
-    set(value) = setRateLimit(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-limit")
+    set(value) {
+        setRateLimit(value)
+    }
 
 /** Dynamic ratio. Default: `1`. */
 var NodeEdit.dynamicRatio: Long
-    get() = writeOnly("dynamic-ratio")
-    set(value) = setDynamicRatio(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("dynamic-ratio")
+    set(value) {
+        setDynamicRatio(value)
+    }
 
 /** Health monitors. Default: `default`. */
-var NodeEdit.monitor: String
-    get() = writeOnly("monitor")
-    set(value) = setMonitor(value)
+var NodeEdit.monitor: MonitorRule
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("monitor")
+    set(value) {
+        setMonitor(value)
+    }
 
 /** Delay timeout. Default: `0`. */
 var NodeEdit.delayTimeout: Long
-    get() = writeOnly("delay-timeout")
-    set(value) = setDelayTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("delay-timeout")
+    set(value) {
+        setDelayTimeout(value)
+    }
 
 /** Ratio. Default: `1`. */
 var NodeEdit.ratio: Long
-    get() = writeOnly("ratio")
-    set(value) = setRatio(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ratio")
+    set(value) {
+        setRatio(value)
+    }
 
 /** Log of monitor actions. Default: `disabled`. */
-var NodeEdit.logging: String
-    get() = writeOnly("logging")
-    set(value) = setLogging(value)
+var NodeEdit.logging: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("logging")
+    set(value) {
+        setLogging(value)
+    }
 
 /** Session. Default: `user-enabled`. */
 var NodeEdit.session: String
-    get() = writeOnly("session")
-    set(value) = setSession(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("session")
+    set(value) {
+        setSession(value)
+    }
 
 /** app-service. */
 var NodeEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** tm-partition. */
 var NodeEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
 var NodeEdit.fqdn: String
-    get() = writeOnly("fqdn")
-    set(value) = setFqdn(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fqdn")
+    set(value) {
+        setFqdn(value)
+    }
 
 /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
-var NodeEdit.fqdnAddressFamily: String
-    get() = writeOnly("fqdn-address-family")
-    set(value) = setFqdnAddressFamily(value)
+var NodeEdit.fqdnAddressFamily: Node.FqdnAddressFamily
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fqdn-address-family")
+    set(value) {
+        setFqdnAddressFamily(value)
+    }
 
 /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
-var NodeEdit.fqdnAutopopulate: String
-    get() = writeOnly("fqdn-autopopulate")
-    set(value) = setFqdnAutopopulate(value)
+var NodeEdit.fqdnAutopopulate: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fqdn-autopopulate")
+    set(value) {
+        setFqdnAutopopulate(value)
+    }
 
 /** fqdn-down-interval. Default: `5`. */
 var NodeEdit.fqdnDownInterval: Long
-    get() = writeOnly("fqdn-down-interval")
-    set(value) = setFqdnDownInterval(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fqdn-down-interval")
+    set(value) {
+        setFqdnDownInterval(value)
+    }
 
 /** fqdn-interval. Default: `3600`. */
 var NodeEdit.fqdnInterval: String
-    get() = writeOnly("fqdn-interval")
-    set(value) = setFqdnInterval(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fqdn-interval")
+    set(value) {
+        setFqdnInterval(value)
+    }
 
 /** always-send. Default: `disabled`. */
 val PersistenceCookie.alwaysSend: String?
@@ -5341,8 +5445,8 @@ val PersistencePersistRecords.clientAddr: String?
     get() = clientAddr().orElse(null)
 
 /** key. */
-val PersistencePersistRecords.keyValue: String?
-    get() = keyValue().orElse(null)
+val PersistencePersistRecords.key: String?
+    get() = key().orElse(null)
 
 /** mode. */
 val PersistencePersistRecords.mode: String?
@@ -5625,7 +5729,7 @@ val Policy.strategy: String?
     get() = strategy().orElse(null)
 
 /** rules. */
-val Policy.rules: Map<String, PolicyRules>
+val Policy.rules: Map<String, PolicyRule>
     get() = rules()
 
 /** app-service. */
@@ -5645,1191 +5749,1191 @@ val PolicyStrategy.operands: String?
     get() = operands().orElse(null)
 
 /** all. Default: `all`. */
-val PolicyStrategyOperands.all: Boolean?
+val PolicyStrategyOperand.all: Boolean?
     get() = all().orElse(null)
 
 /** alpn. Default: `all`. */
-val PolicyStrategyOperands.alpn: Boolean?
+val PolicyStrategyOperand.alpn: Boolean?
     get() = alpn().orElse(null)
 
 /** app-service. */
-val PolicyStrategyOperands.appService: String?
+val PolicyStrategyOperand.appService: String?
     get() = appService().orElse(null)
 
 /** application. Default: `all`. */
-val PolicyStrategyOperands.application: Boolean?
+val PolicyStrategyOperand.application: Boolean?
     get() = application().orElse(null)
 
 /** application-id. Default: `all`. */
-val PolicyStrategyOperands.applicationId: Boolean?
+val PolicyStrategyOperand.applicationId: Boolean?
     get() = applicationId().orElse(null)
 
 /** application-risk. Default: `all`. */
-val PolicyStrategyOperands.applicationRisk: Boolean?
+val PolicyStrategyOperand.applicationRisk: Boolean?
     get() = applicationRisk().orElse(null)
 
 /** browser-type. Default: `all`. */
-val PolicyStrategyOperands.browserType: Boolean?
+val PolicyStrategyOperand.browserType: Boolean?
     get() = browserType().orElse(null)
 
 /** browser-version. Default: `all`. */
-val PolicyStrategyOperands.browserVersion: Boolean?
+val PolicyStrategyOperand.browserVersion: Boolean?
     get() = browserVersion().orElse(null)
 
 /** category. Default: `all`. */
-val PolicyStrategyOperands.category: Boolean?
+val PolicyStrategyOperand.category: Boolean?
     get() = category().orElse(null)
 
 /** category-id. Default: `all`. */
-val PolicyStrategyOperands.categoryId: Boolean?
+val PolicyStrategyOperand.categoryId: Boolean?
     get() = categoryId().orElse(null)
 
 /** cipher. Default: `all`. */
-val PolicyStrategyOperands.cipher: Boolean?
+val PolicyStrategyOperand.cipher: Boolean?
     get() = cipher().orElse(null)
 
 /** cipher-bits. Default: `all`. */
-val PolicyStrategyOperands.cipherBits: Boolean?
+val PolicyStrategyOperand.cipherBits: Boolean?
     get() = cipherBits().orElse(null)
 
 /** classification. */
-val PolicyStrategyOperands.classification: Boolean?
+val PolicyStrategyOperand.classification: Boolean?
     get() = classification().orElse(null)
 
 /** client-ssl. */
-val PolicyStrategyOperands.clientSsl: Boolean?
+val PolicyStrategyOperand.clientSsl: Boolean?
     get() = clientSsl().orElse(null)
 
 /** code. Default: `all`. */
-val PolicyStrategyOperands.code: Boolean?
+val PolicyStrategyOperand.code: Boolean?
     get() = code().orElse(null)
 
 /** continent. Default: `all`. */
-val PolicyStrategyOperands.continent: Boolean?
+val PolicyStrategyOperand.continent: Boolean?
     get() = continent().orElse(null)
 
 /** country-code. Default: `all`. */
-val PolicyStrategyOperands.countryCode: Boolean?
+val PolicyStrategyOperand.countryCode: Boolean?
     get() = countryCode().orElse(null)
 
 /** country-name. Default: `all`. */
-val PolicyStrategyOperands.countryName: Boolean?
+val PolicyStrategyOperand.countryName: Boolean?
     get() = countryName().orElse(null)
 
 /** cpu-usage. */
-val PolicyStrategyOperands.cpuUsage: Boolean?
+val PolicyStrategyOperand.cpuUsage: Boolean?
     get() = cpuUsage().orElse(null)
 
 /** device-make. Default: `all`. */
-val PolicyStrategyOperands.deviceMake: Boolean?
+val PolicyStrategyOperand.deviceMake: Boolean?
     get() = deviceMake().orElse(null)
 
 /** device-model. Default: `all`. */
-val PolicyStrategyOperands.deviceModel: Boolean?
+val PolicyStrategyOperand.deviceModel: Boolean?
     get() = deviceModel().orElse(null)
 
 /** domain. Default: `all`. */
-val PolicyStrategyOperands.domain: Boolean?
+val PolicyStrategyOperand.domain: Boolean?
     get() = domain().orElse(null)
 
 /** expiry. Default: `all`. */
-val PolicyStrategyOperands.expiry: Boolean?
+val PolicyStrategyOperand.expiry: Boolean?
     get() = expiry().orElse(null)
 
 /** extension. Default: `all`. */
-val PolicyStrategyOperands.extension: Boolean?
+val PolicyStrategyOperand.extension: Boolean?
     get() = extension().orElse(null)
 
 /** geoip. */
-val PolicyStrategyOperands.geoip: Boolean?
+val PolicyStrategyOperand.geoip: Boolean?
     get() = geoip().orElse(null)
 
 /** host. Default: `all`. */
-val PolicyStrategyOperands.host: Boolean?
+val PolicyStrategyOperand.host: Boolean?
     get() = host().orElse(null)
 
 /** http-basic-auth. */
-val PolicyStrategyOperands.httpBasicAuth: Boolean?
+val PolicyStrategyOperand.httpBasicAuth: Boolean?
     get() = httpBasicAuth().orElse(null)
 
 /** http-cookie. */
-val PolicyStrategyOperands.httpCookie: Boolean?
+val PolicyStrategyOperand.httpCookie: Boolean?
     get() = httpCookie().orElse(null)
 
 /** http-header. */
-val PolicyStrategyOperands.httpHeader: Boolean?
+val PolicyStrategyOperand.httpHeader: Boolean?
     get() = httpHeader().orElse(null)
 
 /** http-host. */
-val PolicyStrategyOperands.httpHost: Boolean?
+val PolicyStrategyOperand.httpHost: Boolean?
     get() = httpHost().orElse(null)
 
 /** http-method. */
-val PolicyStrategyOperands.httpMethod: Boolean?
+val PolicyStrategyOperand.httpMethod: Boolean?
     get() = httpMethod().orElse(null)
 
 /** http-referer. */
-val PolicyStrategyOperands.httpReferer: Boolean?
+val PolicyStrategyOperand.httpReferer: Boolean?
     get() = httpReferer().orElse(null)
 
 /** http-set-cookie. */
-val PolicyStrategyOperands.httpSetCookie: Boolean?
+val PolicyStrategyOperand.httpSetCookie: Boolean?
     get() = httpSetCookie().orElse(null)
 
 /** http-status. */
-val PolicyStrategyOperands.httpStatus: Boolean?
+val PolicyStrategyOperand.httpStatus: Boolean?
     get() = httpStatus().orElse(null)
 
 /** http-uri. */
-val PolicyStrategyOperands.httpUri: Boolean?
+val PolicyStrategyOperand.httpUri: Boolean?
     get() = httpUri().orElse(null)
 
 /** http-user-agent. */
-val PolicyStrategyOperands.httpUserAgent: Boolean?
+val PolicyStrategyOperand.httpUserAgent: Boolean?
     get() = httpUserAgent().orElse(null)
 
 /** http-version. */
-val PolicyStrategyOperands.httpVersion: Boolean?
+val PolicyStrategyOperand.httpVersion: Boolean?
     get() = httpVersion().orElse(null)
 
 /** isp. Default: `all`. */
-val PolicyStrategyOperands.isp: Boolean?
+val PolicyStrategyOperand.isp: Boolean?
     get() = isp().orElse(null)
 
 /** key. Default: `all`. */
-val PolicyStrategyOperands.keyValue: Boolean?
-    get() = keyValue().orElse(null)
+val PolicyStrategyOperand.key: Boolean?
+    get() = key().orElse(null)
 
 /** last-15secs. Default: `all`. */
-val PolicyStrategyOperands.last15secs: Boolean?
+val PolicyStrategyOperand.last15secs: Boolean?
     get() = last15secs().orElse(null)
 
 /** last-1min. Default: `all`. */
-val PolicyStrategyOperands.last1min: Boolean?
+val PolicyStrategyOperand.last1min: Boolean?
     get() = last1min().orElse(null)
 
 /** last-5mins. Default: `all`. */
-val PolicyStrategyOperands.last5mins: Boolean?
+val PolicyStrategyOperand.last5mins: Boolean?
     get() = last5mins().orElse(null)
 
 /** major. Default: `all`. */
-val PolicyStrategyOperands.major: Boolean?
+val PolicyStrategyOperand.major: Boolean?
     get() = major().orElse(null)
 
 /** minor. Default: `all`. */
-val PolicyStrategyOperands.minor: Boolean?
+val PolicyStrategyOperand.minor: Boolean?
     get() = minor().orElse(null)
 
 /** mss. Default: `all`. */
-val PolicyStrategyOperands.mss: Boolean?
+val PolicyStrategyOperand.mss: Boolean?
     get() = mss().orElse(null)
 
 /** tm-name. Default: `all`. */
-val PolicyStrategyOperands.tmName: Boolean?
+val PolicyStrategyOperand.tmName: Boolean?
     get() = tmName().orElse(null)
 
 /** npn. Default: `all`. */
-val PolicyStrategyOperands.npn: Boolean?
+val PolicyStrategyOperand.npn: Boolean?
     get() = npn().orElse(null)
 
 /** org. Default: `all`. */
-val PolicyStrategyOperands.org: Boolean?
+val PolicyStrategyOperand.org: Boolean?
     get() = org().orElse(null)
 
 /** password. Default: `all`. */
-val PolicyStrategyOperands.password: Boolean?
+val PolicyStrategyOperand.password: Boolean?
     get() = password().orElse(null)
 
 /** path. Default: `all`. */
-val PolicyStrategyOperands.path: Boolean?
+val PolicyStrategyOperand.path: Boolean?
     get() = path().orElse(null)
 
 /** path-segment. Default: `all`. */
-val PolicyStrategyOperands.pathSegment: Boolean?
+val PolicyStrategyOperand.pathSegment: Boolean?
     get() = pathSegment().orElse(null)
 
 /** port. Default: `all`. */
-val PolicyStrategyOperands.port: Boolean?
+val PolicyStrategyOperand.port: Boolean?
     get() = port().orElse(null)
 
 /** protocol. Default: `all`. */
-val PolicyStrategyOperands.protocol: Boolean?
+val PolicyStrategyOperand.protocol: Boolean?
     get() = protocol().orElse(null)
 
 /** query-parameter. Default: `all`. */
-val PolicyStrategyOperands.queryParameter: Boolean?
+val PolicyStrategyOperand.queryParameter: Boolean?
     get() = queryParameter().orElse(null)
 
 /** query-string. Default: `all`. */
-val PolicyStrategyOperands.queryString: Boolean?
+val PolicyStrategyOperand.queryString: Boolean?
     get() = queryString().orElse(null)
 
 /** region-code. Default: `all`. */
-val PolicyStrategyOperands.regionCode: Boolean?
+val PolicyStrategyOperand.regionCode: Boolean?
     get() = regionCode().orElse(null)
 
 /** region-name. Default: `all`. */
-val PolicyStrategyOperands.regionName: Boolean?
+val PolicyStrategyOperand.regionName: Boolean?
     get() = regionName().orElse(null)
 
 /** request. Default: `request`. */
-val PolicyStrategyOperands.request: Boolean?
+val PolicyStrategyOperand.request: Boolean?
     get() = request().orElse(null)
 
 /** response. Default: `request`. */
-val PolicyStrategyOperands.response: Boolean?
+val PolicyStrategyOperand.response: Boolean?
     get() = response().orElse(null)
 
 /** route-domain. Default: `all`. */
-val PolicyStrategyOperands.routeDomain: Boolean?
+val PolicyStrategyOperand.routeDomain: Boolean?
     get() = routeDomain().orElse(null)
 
 /** rtt. Default: `all`. */
-val PolicyStrategyOperands.rtt: Boolean?
+val PolicyStrategyOperand.rtt: Boolean?
     get() = rtt().orElse(null)
 
 /** scheme. Default: `all`. */
-val PolicyStrategyOperands.scheme: Boolean?
+val PolicyStrategyOperand.scheme: Boolean?
     get() = scheme().orElse(null)
 
 /** tcp. */
-val PolicyStrategyOperands.tcp: Boolean?
+val PolicyStrategyOperand.tcp: Boolean?
     get() = tcp().orElse(null)
 
 /** text. Default: `all`. */
-val PolicyStrategyOperands.text: Boolean?
+val PolicyStrategyOperand.text: Boolean?
     get() = text().orElse(null)
 
 /** unnamed-query-parameter. Default: `all`. */
-val PolicyStrategyOperands.unnamedQueryParameter: Boolean?
+val PolicyStrategyOperand.unnamedQueryParameter: Boolean?
     get() = unnamedQueryParameter().orElse(null)
 
 /** url-category. Default: `all`. */
-val PolicyStrategyOperands.urlCategory: Boolean?
+val PolicyStrategyOperand.urlCategory: Boolean?
     get() = urlCategory().orElse(null)
 
 /** url-category-id. Default: `all`. */
-val PolicyStrategyOperands.urlCategoryId: Boolean?
+val PolicyStrategyOperand.urlCategoryId: Boolean?
     get() = urlCategoryId().orElse(null)
 
 /** user-agent-token. Default: `all`. */
-val PolicyStrategyOperands.userAgentToken: Boolean?
+val PolicyStrategyOperand.userAgentToken: Boolean?
     get() = userAgentToken().orElse(null)
 
 /** username. Default: `all`. */
-val PolicyStrategyOperands.username: Boolean?
+val PolicyStrategyOperand.username: Boolean?
     get() = username().orElse(null)
 
 /** value. Default: `all`. */
-val PolicyStrategyOperands.value: Boolean?
+val PolicyStrategyOperand.value: Boolean?
     get() = value().orElse(null)
 
 /** version. Default: `all`. */
-val PolicyStrategyOperands.version: Boolean?
+val PolicyStrategyOperand.version: Boolean?
     get() = version().orElse(null)
 
 /** vlan. Default: `all`. */
-val PolicyStrategyOperands.vlan: Boolean?
+val PolicyStrategyOperand.vlan: Boolean?
     get() = vlan().orElse(null)
 
 /** vlan-id. Default: `all`. */
-val PolicyStrategyOperands.vlanId: Boolean?
+val PolicyStrategyOperand.vlanId: Boolean?
     get() = vlanId().orElse(null)
 
 /** websocket. */
-val PolicyStrategyOperands.websocket: Boolean?
+val PolicyStrategyOperand.websocket: Boolean?
     get() = websocket().orElse(null)
 
 /** app-service. */
-val PolicyRules.appService: String?
+val PolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val PolicyRules.description: String?
+val PolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ordinal. */
-val PolicyRules.ordinal: Long?
+val PolicyRule.ordinal: Long?
     get() = ordinal().orNull()
 
 /** actions. */
-val PolicyRules.actions: String?
+val PolicyRule.actions: String?
     get() = actions().orElse(null)
 
 /** conditions. */
-val PolicyRules.conditions: String?
+val PolicyRule.conditions: String?
     get() = conditions().orElse(null)
 
 /** app-service. */
-val PolicyRulesActions.appService: String?
+val PolicyRuleAction.appService: String?
     get() = appService().orElse(null)
 
 /** application. */
-val PolicyRulesActions.application: String?
+val PolicyRuleAction.application: String?
     get() = application().orElse(null)
 
 /** asm. */
-val PolicyRulesActions.asm: Boolean?
+val PolicyRuleAction.asm: Boolean?
     get() = asm().orElse(null)
 
 /** avr. */
-val PolicyRulesActions.avr: Boolean?
+val PolicyRuleAction.avr: Boolean?
     get() = avr().orElse(null)
 
 /** cache. */
-val PolicyRulesActions.cache: Boolean?
+val PolicyRuleAction.cache: Boolean?
     get() = cache().orElse(null)
 
 /** carp. */
-val PolicyRulesActions.carp: Boolean?
+val PolicyRuleAction.carp: Boolean?
     get() = carp().orElse(null)
 
 /** category. */
-val PolicyRulesActions.category: String?
+val PolicyRuleAction.category: String?
     get() = category().orElse(null)
 
 /** ce. */
-val PolicyRulesActions.ce: Boolean?
+val PolicyRuleAction.ce: Boolean?
     get() = ce().orElse(null)
 
 /** classification. */
-val PolicyRulesActions.classification: Boolean?
+val PolicyRuleAction.classification: Boolean?
     get() = classification().orElse(null)
 
 /** classification-detected. Default: `request`. */
-val PolicyRulesActions.classificationDetected: Boolean?
+val PolicyRuleAction.classificationDetected: Boolean?
     get() = classificationDetected().orElse(null)
 
 /** classify. */
-val PolicyRulesActions.classify: Boolean?
+val PolicyRuleAction.classify: Boolean?
     get() = classify().orElse(null)
 
 /** clone-pool. */
-val PolicyRulesActions.clonePool: String?
+val PolicyRuleAction.clonePool: String?
     get() = clonePool().orElse(null)
 
 /** code. */
-val PolicyRulesActions.code: Long?
+val PolicyRuleAction.code: Long?
     get() = code().orNull()
 
 /** compress. */
-val PolicyRulesActions.compress: Boolean?
+val PolicyRuleAction.compress: Boolean?
     get() = compress().orElse(null)
 
 /** content. */
-val PolicyRulesActions.content: String?
+val PolicyRuleAction.content: String?
     get() = content().orElse(null)
 
 /** cookie-hash. */
-val PolicyRulesActions.cookieHash: Boolean?
+val PolicyRuleAction.cookieHash: Boolean?
     get() = cookieHash().orElse(null)
 
 /** cookie-insert. */
-val PolicyRulesActions.cookieInsert: Boolean?
+val PolicyRuleAction.cookieInsert: Boolean?
     get() = cookieInsert().orElse(null)
 
 /** cookie-passive. */
-val PolicyRulesActions.cookiePassive: Boolean?
+val PolicyRuleAction.cookiePassive: Boolean?
     get() = cookiePassive().orElse(null)
 
 /** cookie-rewrite. */
-val PolicyRulesActions.cookieRewrite: Boolean?
+val PolicyRuleAction.cookieRewrite: Boolean?
     get() = cookieRewrite().orElse(null)
 
 /** decompress. */
-val PolicyRulesActions.decompress: Boolean?
+val PolicyRuleAction.decompress: Boolean?
     get() = decompress().orElse(null)
 
 /** defer. */
-val PolicyRulesActions.defer: Boolean?
+val PolicyRuleAction.defer: Boolean?
     get() = defer().orElse(null)
 
 /** destination-address. */
-val PolicyRulesActions.destinationAddress: Boolean?
+val PolicyRuleAction.destinationAddress: Boolean?
     get() = destinationAddress().orElse(null)
 
 /** disable. */
-val PolicyRulesActions.disable: Boolean?
+val PolicyRuleAction.disable: Boolean?
     get() = disable().orElse(null)
 
 /** domain. */
-val PolicyRulesActions.domain: String?
+val PolicyRuleAction.domain: String?
     get() = domain().orElse(null)
 
 /** drop. */
-val PolicyRulesActions.drop: Boolean?
+val PolicyRuleAction.drop: Boolean?
     get() = drop().orElse(null)
 
 /** enable. */
-val PolicyRulesActions.enable: Boolean?
+val PolicyRuleAction.enable: Boolean?
     get() = enable().orElse(null)
 
 /** expiry. */
-val PolicyRulesActions.expiry: String?
+val PolicyRuleAction.expiry: String?
     get() = expiry().orElse(null)
 
 /** expiry-secs. */
-val PolicyRulesActions.expirySecs: Long?
+val PolicyRuleAction.expirySecs: Long?
     get() = expirySecs().orNull()
 
 /** expression. */
-val PolicyRulesActions.expression: String?
+val PolicyRuleAction.expression: String?
     get() = expression().orElse(null)
 
 /** extension. */
-val PolicyRulesActions.extension: String?
+val PolicyRuleAction.extension: String?
     get() = extension().orElse(null)
 
 /** facility. */
-val PolicyRulesActions.facility: String?
+val PolicyRuleAction.facility: String?
     get() = facility().orElse(null)
 
 /** forward. */
-val PolicyRulesActions.forward: Boolean?
+val PolicyRuleAction.forward: Boolean?
     get() = forward().orElse(null)
 
 /** from-profile. */
-val PolicyRulesActions.fromProfile: String?
+val PolicyRuleAction.fromProfile: String?
     get() = fromProfile().orElse(null)
 
 /** hash. */
-val PolicyRulesActions.hash: Boolean?
+val PolicyRuleAction.hash: Boolean?
     get() = hash().orElse(null)
 
 /** host. */
-val PolicyRulesActions.host: String?
+val PolicyRuleAction.host: String?
     get() = host().orElse(null)
 
 /** http. */
-val PolicyRulesActions.http: Boolean?
+val PolicyRuleAction.http: Boolean?
     get() = http().orElse(null)
 
 /** http-basic-auth. */
-val PolicyRulesActions.httpBasicAuth: Boolean?
+val PolicyRuleAction.httpBasicAuth: Boolean?
     get() = httpBasicAuth().orElse(null)
 
 /** http-cookie. */
-val PolicyRulesActions.httpCookie: Boolean?
+val PolicyRuleAction.httpCookie: Boolean?
     get() = httpCookie().orElse(null)
 
 /** http-header. */
-val PolicyRulesActions.httpHeader: Boolean?
+val PolicyRuleAction.httpHeader: Boolean?
     get() = httpHeader().orElse(null)
 
 /** http-host. */
-val PolicyRulesActions.httpHost: Boolean?
+val PolicyRuleAction.httpHost: Boolean?
     get() = httpHost().orElse(null)
 
 /** http-referer. */
-val PolicyRulesActions.httpReferer: Boolean?
+val PolicyRuleAction.httpReferer: Boolean?
     get() = httpReferer().orElse(null)
 
 /** http-reply. */
-val PolicyRulesActions.httpReply: Boolean?
+val PolicyRuleAction.httpReply: Boolean?
     get() = httpReply().orElse(null)
 
 /** http-set-cookie. */
-val PolicyRulesActions.httpSetCookie: Boolean?
+val PolicyRuleAction.httpSetCookie: Boolean?
     get() = httpSetCookie().orElse(null)
 
 /** http-uri. */
-val PolicyRulesActions.httpUri: Boolean?
+val PolicyRuleAction.httpUri: Boolean?
     get() = httpUri().orElse(null)
 
 /** ifile. */
-val PolicyRulesActions.ifile: String?
+val PolicyRuleAction.ifile: String?
     get() = ifile().orElse(null)
 
 /** insert. */
-val PolicyRulesActions.insert: Boolean?
+val PolicyRuleAction.insert: Boolean?
     get() = insert().orElse(null)
 
 /** internal-virtual. */
-val PolicyRulesActions.internalVirtual: String?
+val PolicyRuleAction.internalVirtual: String?
     get() = internalVirtual().orElse(null)
 
 /** ip-address. */
-val PolicyRulesActions.ipAddress: String?
+val PolicyRuleAction.ipAddress: String?
     get() = ipAddress().orElse(null)
 
 /** key. */
-val PolicyRulesActions.keyValue: String?
-    get() = keyValue().orElse(null)
+val PolicyRuleAction.key: String?
+    get() = key().orElse(null)
 
 /** l7dos. */
-val PolicyRulesActions.l7dos: Boolean?
+val PolicyRuleAction.l7dos: Boolean?
     get() = l7dos().orElse(null)
 
 /** length. */
-val PolicyRulesActions.length: Long?
+val PolicyRuleAction.length: Long?
     get() = length().orNull()
 
 /** location. */
-val PolicyRulesActions.location: String?
+val PolicyRuleAction.location: String?
     get() = location().orElse(null)
 
 /** log. */
-val PolicyRulesActions.log: Boolean?
+val PolicyRuleAction.log: Boolean?
     get() = log().orElse(null)
 
 /** ltm-policy. */
-val PolicyRulesActions.ltmPolicy: Boolean?
+val PolicyRuleAction.ltmPolicy: Boolean?
     get() = ltmPolicy().orElse(null)
 
 /** member. */
-val PolicyRulesActions.member: String?
+val PolicyRuleAction.member: String?
     get() = member().orElse(null)
 
 /** message. */
-val PolicyRulesActions.message: String?
+val PolicyRuleAction.message: String?
     get() = message().orElse(null)
 
 /** tm-name. */
-val PolicyRulesActions.tmName: String?
+val PolicyRuleAction.tmName: String?
     get() = tmName().orElse(null)
 
 /** netmask. */
-val PolicyRulesActions.netmask: String?
+val PolicyRuleAction.netmask: String?
     get() = netmask().orElse(null)
 
 /** nexthop. */
-val PolicyRulesActions.nexthop: String?
+val PolicyRuleAction.nexthop: String?
     get() = nexthop().orElse(null)
 
 /** node. */
-val PolicyRulesActions.node: String?
+val PolicyRuleAction.node: String?
     get() = node().orElse(null)
 
 /** offset. */
-val PolicyRulesActions.offset: Long?
+val PolicyRuleAction.offset: Long?
     get() = offset().orNull()
 
 /** path. */
-val PolicyRulesActions.path: String?
+val PolicyRuleAction.path: String?
     get() = path().orElse(null)
 
 /** pem. */
-val PolicyRulesActions.pem: Boolean?
+val PolicyRuleAction.pem: Boolean?
     get() = pem().orElse(null)
 
 /** persist. */
-val PolicyRulesActions.persist: Boolean?
+val PolicyRuleAction.persist: Boolean?
     get() = persist().orElse(null)
 
 /** pin. */
-val PolicyRulesActions.pin: Boolean?
+val PolicyRuleAction.pin: Boolean?
     get() = pin().orElse(null)
 
 /** policy. */
-val PolicyRulesActions.policy: String?
+val PolicyRuleAction.policy: String?
     get() = policy().orElse(null)
 
 /** pool. */
-val PolicyRulesActions.pool: String?
+val PolicyRuleAction.pool: String?
     get() = pool().orElse(null)
 
 /** port. */
-val PolicyRulesActions.port: Long?
+val PolicyRuleAction.port: Long?
     get() = port().orNull()
 
 /** priority. */
-val PolicyRulesActions.priority: String?
+val PolicyRuleAction.priority: String?
     get() = priority().orElse(null)
 
 /** profile. */
-val PolicyRulesActions.profile: String?
+val PolicyRuleAction.profile: String?
     get() = profile().orElse(null)
 
 /** protocol. */
-val PolicyRulesActions.protocol: String?
+val PolicyRuleAction.protocol: String?
     get() = protocol().orElse(null)
 
 /** query-string. */
-val PolicyRulesActions.queryString: String?
+val PolicyRuleAction.queryString: String?
     get() = queryString().orElse(null)
 
 /** rateclass. */
-val PolicyRulesActions.rateclass: String?
+val PolicyRuleAction.rateclass: String?
     get() = rateclass().orElse(null)
 
 /** redirect. */
-val PolicyRulesActions.redirect: Boolean?
+val PolicyRuleAction.redirect: Boolean?
     get() = redirect().orElse(null)
 
 /** reject. */
-val PolicyRulesActions.reject: Boolean?
+val PolicyRuleAction.reject: Boolean?
     get() = reject().orElse(null)
 
 /** remove. */
-val PolicyRulesActions.remove: Boolean?
+val PolicyRuleAction.remove: Boolean?
     get() = remove().orElse(null)
 
 /** replace. */
-val PolicyRulesActions.replace: Boolean?
+val PolicyRuleAction.replace: Boolean?
     get() = replace().orElse(null)
 
 /** request. Default: `request`. */
-val PolicyRulesActions.request: Boolean?
+val PolicyRuleAction.request: Boolean?
     get() = request().orElse(null)
 
 /** request-adapt. */
-val PolicyRulesActions.requestAdapt: Boolean?
+val PolicyRuleAction.requestAdapt: Boolean?
     get() = requestAdapt().orElse(null)
 
 /** reset. */
-val PolicyRulesActions.reset: Boolean?
+val PolicyRuleAction.reset: Boolean?
     get() = reset().orElse(null)
 
 /** response. Default: `request`. */
-val PolicyRulesActions.response: Boolean?
+val PolicyRuleAction.response: Boolean?
     get() = response().orElse(null)
 
 /** response-adapt. */
-val PolicyRulesActions.responseAdapt: Boolean?
+val PolicyRuleAction.responseAdapt: Boolean?
     get() = responseAdapt().orElse(null)
 
 /** scheme. */
-val PolicyRulesActions.scheme: String?
+val PolicyRuleAction.scheme: String?
     get() = scheme().orElse(null)
 
 /** script. */
-val PolicyRulesActions.script: String?
+val PolicyRuleAction.script: String?
     get() = script().orElse(null)
 
 /** select. */
-val PolicyRulesActions.select: Boolean?
+val PolicyRuleAction.select: Boolean?
     get() = select().orElse(null)
 
 /** server-ssl. */
-val PolicyRulesActions.serverSsl: Boolean?
+val PolicyRuleAction.serverSsl: Boolean?
     get() = serverSsl().orElse(null)
 
 /** set-variable. */
-val PolicyRulesActions.setVariable: Boolean?
+val PolicyRuleAction.setVariable: Boolean?
     get() = setVariable().orElse(null)
 
 /** snat. */
-val PolicyRulesActions.snat: String?
+val PolicyRuleAction.snat: String?
     get() = snat().orElse(null)
 
 /** snatpool. */
-val PolicyRulesActions.snatpool: String?
+val PolicyRuleAction.snatpool: String?
     get() = snatpool().orElse(null)
 
 /** source-address. */
-val PolicyRulesActions.sourceAddress: Boolean?
+val PolicyRuleAction.sourceAddress: Boolean?
     get() = sourceAddress().orElse(null)
 
 /** ssl-client-hello. Default: `request`. */
-val PolicyRulesActions.sslClientHello: Boolean?
+val PolicyRuleAction.sslClientHello: Boolean?
     get() = sslClientHello().orElse(null)
 
 /** ssl-server-handshake. Default: `request`. */
-val PolicyRulesActions.sslServerHandshake: Boolean?
+val PolicyRuleAction.sslServerHandshake: Boolean?
     get() = sslServerHandshake().orElse(null)
 
 /** ssl-server-hello. Default: `request`. */
-val PolicyRulesActions.sslServerHello: Boolean?
+val PolicyRuleAction.sslServerHello: Boolean?
     get() = sslServerHello().orElse(null)
 
 /** ssl-session-id. */
-val PolicyRulesActions.sslSessionId: Boolean?
+val PolicyRuleAction.sslSessionId: Boolean?
     get() = sslSessionId().orElse(null)
 
 /** status. */
-val PolicyRulesActions.status: Long?
+val PolicyRuleAction.status: Long?
     get() = status().orNull()
 
 /** tcl. */
-val PolicyRulesActions.tcl: Boolean?
+val PolicyRuleAction.tcl: Boolean?
     get() = tcl().orElse(null)
 
 /** tcp-nagle. */
-val PolicyRulesActions.tcpNagle: Boolean?
+val PolicyRuleAction.tcpNagle: Boolean?
     get() = tcpNagle().orElse(null)
 
 /** text. */
-val PolicyRulesActions.text: String?
+val PolicyRuleAction.text: String?
     get() = text().orElse(null)
 
 /** timeout. */
-val PolicyRulesActions.timeout: Long?
+val PolicyRuleAction.timeout: Long?
     get() = timeout().orNull()
 
 /** uie. */
-val PolicyRulesActions.uie: Boolean?
+val PolicyRuleAction.uie: Boolean?
     get() = uie().orElse(null)
 
 /** universal. */
-val PolicyRulesActions.universal: Boolean?
+val PolicyRuleAction.universal: Boolean?
     get() = universal().orElse(null)
 
 /** value. */
-val PolicyRulesActions.value: String?
+val PolicyRuleAction.value: String?
     get() = value().orElse(null)
 
 /** virtual. */
-val PolicyRulesActions.virtual: String?
+val PolicyRuleAction.virtual: String?
     get() = virtual().orElse(null)
 
 /** vlan. */
-val PolicyRulesActions.vlan: String?
+val PolicyRuleAction.vlan: String?
     get() = vlan().orElse(null)
 
 /** vlan-id. */
-val PolicyRulesActions.vlanId: Long?
+val PolicyRuleAction.vlanId: Long?
     get() = vlanId().orNull()
 
 /** wam. */
-val PolicyRulesActions.wam: Boolean?
+val PolicyRuleAction.wam: Boolean?
     get() = wam().orElse(null)
 
 /** websocket. */
-val PolicyRulesActions.websocket: Boolean?
+val PolicyRuleAction.websocket: Boolean?
     get() = websocket().orElse(null)
 
 /** write. */
-val PolicyRulesActions.write: Boolean?
+val PolicyRuleAction.write: Boolean?
     get() = write().orElse(null)
 
 /** ws-request. Default: `request`. */
-val PolicyRulesActions.wsRequest: Boolean?
+val PolicyRuleAction.wsRequest: Boolean?
     get() = wsRequest().orElse(null)
 
 /** ws-response. Default: `request`. */
-val PolicyRulesActions.wsResponse: Boolean?
+val PolicyRuleAction.wsResponse: Boolean?
     get() = wsResponse().orElse(null)
 
 /** address. Default: `all`. */
-val PolicyRulesConditions.address: Boolean?
+val PolicyRuleCondition.address: Boolean?
     get() = address().orElse(null)
 
 /** all. Default: `all`. */
-val PolicyRulesConditions.all: Boolean?
+val PolicyRuleCondition.all: Boolean?
     get() = all().orElse(null)
 
 /** alpn. Default: `all`. */
-val PolicyRulesConditions.alpn: Boolean?
+val PolicyRuleCondition.alpn: Boolean?
     get() = alpn().orElse(null)
 
 /** app-service. */
-val PolicyRulesConditions.appService: String?
+val PolicyRuleCondition.appService: String?
     get() = appService().orElse(null)
 
 /** application. Default: `all`. */
-val PolicyRulesConditions.application: Boolean?
+val PolicyRuleCondition.application: Boolean?
     get() = application().orElse(null)
 
 /** application-id. Default: `all`. */
-val PolicyRulesConditions.applicationId: Boolean?
+val PolicyRuleCondition.applicationId: Boolean?
     get() = applicationId().orElse(null)
 
 /** application-risk. Default: `all`. */
-val PolicyRulesConditions.applicationRisk: Boolean?
+val PolicyRuleCondition.applicationRisk: Boolean?
     get() = applicationRisk().orElse(null)
 
 /** browser-type. Default: `all`. */
-val PolicyRulesConditions.browserType: Boolean?
+val PolicyRuleCondition.browserType: Boolean?
     get() = browserType().orElse(null)
 
 /** browser-version. Default: `all`. */
-val PolicyRulesConditions.browserVersion: Boolean?
+val PolicyRuleCondition.browserVersion: Boolean?
     get() = browserVersion().orElse(null)
 
 /** case-insensitive. */
-val PolicyRulesConditions.caseInsensitive: Boolean?
+val PolicyRuleCondition.caseInsensitive: Boolean?
     get() = caseInsensitive().orElse(null)
 
 /** case-sensitive. */
-val PolicyRulesConditions.caseSensitive: Boolean?
+val PolicyRuleCondition.caseSensitive: Boolean?
     get() = caseSensitive().orElse(null)
 
 /** category. Default: `all`. */
-val PolicyRulesConditions.category: Boolean?
+val PolicyRuleCondition.category: Boolean?
     get() = category().orElse(null)
 
 /** category-id. Default: `all`. */
-val PolicyRulesConditions.categoryId: Boolean?
+val PolicyRuleCondition.categoryId: Boolean?
     get() = categoryId().orElse(null)
 
 /** cipher. Default: `all`. */
-val PolicyRulesConditions.cipher: Boolean?
+val PolicyRuleCondition.cipher: Boolean?
     get() = cipher().orElse(null)
 
 /** cipher-bits. Default: `all`. */
-val PolicyRulesConditions.cipherBits: Boolean?
+val PolicyRuleCondition.cipherBits: Boolean?
     get() = cipherBits().orElse(null)
 
 /** classification. */
-val PolicyRulesConditions.classification: Boolean?
+val PolicyRuleCondition.classification: Boolean?
     get() = classification().orElse(null)
 
 /** classification-detected. Default: `request`. */
-val PolicyRulesConditions.classificationDetected: Boolean?
+val PolicyRuleCondition.classificationDetected: Boolean?
     get() = classificationDetected().orElse(null)
 
 /** client-ssl. */
-val PolicyRulesConditions.clientSsl: Boolean?
+val PolicyRuleCondition.clientSsl: Boolean?
     get() = clientSsl().orElse(null)
 
 /** code. Default: `all`. */
-val PolicyRulesConditions.code: Boolean?
+val PolicyRuleCondition.code: Boolean?
     get() = code().orElse(null)
 
 /** common-name. Default: `all`. */
-val PolicyRulesConditions.commonName: Boolean?
+val PolicyRuleCondition.commonName: Boolean?
     get() = commonName().orElse(null)
 
 /** contains. Default: `equals`. */
-val PolicyRulesConditions.contains: Boolean?
+val PolicyRuleCondition.contains: Boolean?
     get() = contains().orElse(null)
 
 /** continent. Default: `all`. */
-val PolicyRulesConditions.continent: Boolean?
+val PolicyRuleCondition.continent: Boolean?
     get() = continent().orElse(null)
 
 /** country-code. Default: `all`. */
-val PolicyRulesConditions.countryCode: Boolean?
+val PolicyRuleCondition.countryCode: Boolean?
     get() = countryCode().orElse(null)
 
 /** country-name. Default: `all`. */
-val PolicyRulesConditions.countryName: Boolean?
+val PolicyRuleCondition.countryName: Boolean?
     get() = countryName().orElse(null)
 
 /** cpu-usage. */
-val PolicyRulesConditions.cpuUsage: Boolean?
+val PolicyRuleCondition.cpuUsage: Boolean?
     get() = cpuUsage().orElse(null)
 
 /** datagroup. */
-val PolicyRulesConditions.datagroup: String?
+val PolicyRuleCondition.datagroup: String?
     get() = datagroup().orElse(null)
 
 /** device-make. Default: `all`. */
-val PolicyRulesConditions.deviceMake: Boolean?
+val PolicyRuleCondition.deviceMake: Boolean?
     get() = deviceMake().orElse(null)
 
 /** device-model. Default: `all`. */
-val PolicyRulesConditions.deviceModel: Boolean?
+val PolicyRuleCondition.deviceModel: Boolean?
     get() = deviceModel().orElse(null)
 
 /** domain. Default: `all`. */
-val PolicyRulesConditions.domain: Boolean?
+val PolicyRuleCondition.domain: Boolean?
     get() = domain().orElse(null)
 
 /** ends-with. Default: `equals`. */
-val PolicyRulesConditions.endsWith: Boolean?
+val PolicyRuleCondition.endsWith: Boolean?
     get() = endsWith().orElse(null)
 
 /** equals. Default: `equals`. */
-val PolicyRulesConditions.equalsValue: Boolean?
+val PolicyRuleCondition.equalsValue: Boolean?
     get() = equalsValue().orElse(null)
 
 /** expiry. Default: `all`. */
-val PolicyRulesConditions.expiry: Boolean?
+val PolicyRuleCondition.expiry: Boolean?
     get() = expiry().orElse(null)
 
 /** extension. Default: `all`. */
-val PolicyRulesConditions.extension: Boolean?
+val PolicyRuleCondition.extension: Boolean?
     get() = extension().orElse(null)
 
 /** external. */
-val PolicyRulesConditions.external: Boolean?
+val PolicyRuleCondition.external: Boolean?
     get() = external().orElse(null)
 
 /** geoip. */
-val PolicyRulesConditions.geoip: Boolean?
+val PolicyRuleCondition.geoip: Boolean?
     get() = geoip().orElse(null)
 
 /** greater. Default: `equals`. */
-val PolicyRulesConditions.greater: Boolean?
+val PolicyRuleCondition.greater: Boolean?
     get() = greater().orElse(null)
 
 /** greater-or-equal. Default: `equals`. */
-val PolicyRulesConditions.greaterOrEqual: Boolean?
+val PolicyRuleCondition.greaterOrEqual: Boolean?
     get() = greaterOrEqual().orElse(null)
 
 /** host. Default: `all`. */
-val PolicyRulesConditions.host: Boolean?
+val PolicyRuleCondition.host: Boolean?
     get() = host().orElse(null)
 
 /** http-basic-auth. */
-val PolicyRulesConditions.httpBasicAuth: Boolean?
+val PolicyRuleCondition.httpBasicAuth: Boolean?
     get() = httpBasicAuth().orElse(null)
 
 /** http-cookie. */
-val PolicyRulesConditions.httpCookie: Boolean?
+val PolicyRuleCondition.httpCookie: Boolean?
     get() = httpCookie().orElse(null)
 
 /** http-header. */
-val PolicyRulesConditions.httpHeader: Boolean?
+val PolicyRuleCondition.httpHeader: Boolean?
     get() = httpHeader().orElse(null)
 
 /** http-host. */
-val PolicyRulesConditions.httpHost: Boolean?
+val PolicyRuleCondition.httpHost: Boolean?
     get() = httpHost().orElse(null)
 
 /** http-method. */
-val PolicyRulesConditions.httpMethod: Boolean?
+val PolicyRuleCondition.httpMethod: Boolean?
     get() = httpMethod().orElse(null)
 
 /** http-referer. */
-val PolicyRulesConditions.httpReferer: Boolean?
+val PolicyRuleCondition.httpReferer: Boolean?
     get() = httpReferer().orElse(null)
 
 /** http-set-cookie. */
-val PolicyRulesConditions.httpSetCookie: Boolean?
+val PolicyRuleCondition.httpSetCookie: Boolean?
     get() = httpSetCookie().orElse(null)
 
 /** http-status. */
-val PolicyRulesConditions.httpStatus: Boolean?
+val PolicyRuleCondition.httpStatus: Boolean?
     get() = httpStatus().orElse(null)
 
 /** http-uri. */
-val PolicyRulesConditions.httpUri: Boolean?
+val PolicyRuleCondition.httpUri: Boolean?
     get() = httpUri().orElse(null)
 
 /** http-user-agent. */
-val PolicyRulesConditions.httpUserAgent: Boolean?
+val PolicyRuleCondition.httpUserAgent: Boolean?
     get() = httpUserAgent().orElse(null)
 
 /** http-version. */
-val PolicyRulesConditions.httpVersion: Boolean?
+val PolicyRuleCondition.httpVersion: Boolean?
     get() = httpVersion().orElse(null)
 
 /** index. */
-val PolicyRulesConditions.index: Long?
+val PolicyRuleCondition.index: Long?
     get() = index().orNull()
 
 /** internal. */
-val PolicyRulesConditions.internal: Boolean?
+val PolicyRuleCondition.internal: Boolean?
     get() = internal().orElse(null)
 
 /** isp. Default: `all`. */
-val PolicyRulesConditions.isp: Boolean?
+val PolicyRuleCondition.isp: Boolean?
     get() = isp().orElse(null)
 
 /** key. Default: `all`. */
-val PolicyRulesConditions.keyValue: Boolean?
-    get() = keyValue().orElse(null)
+val PolicyRuleCondition.key: Boolean?
+    get() = key().orElse(null)
 
 /** last-15secs. Default: `all`. */
-val PolicyRulesConditions.last15secs: Boolean?
+val PolicyRuleCondition.last15secs: Boolean?
     get() = last15secs().orElse(null)
 
 /** last-1min. Default: `all`. */
-val PolicyRulesConditions.last1min: Boolean?
+val PolicyRuleCondition.last1min: Boolean?
     get() = last1min().orElse(null)
 
 /** last-5mins. Default: `all`. */
-val PolicyRulesConditions.last5mins: Boolean?
+val PolicyRuleCondition.last5mins: Boolean?
     get() = last5mins().orElse(null)
 
 /** less. Default: `equals`. */
-val PolicyRulesConditions.less: Boolean?
+val PolicyRuleCondition.less: Boolean?
     get() = less().orElse(null)
 
 /** less-or-equal. Default: `equals`. */
-val PolicyRulesConditions.lessOrEqual: Boolean?
+val PolicyRuleCondition.lessOrEqual: Boolean?
     get() = lessOrEqual().orElse(null)
 
 /** local. */
-val PolicyRulesConditions.local: Boolean?
+val PolicyRuleCondition.local: Boolean?
     get() = local().orElse(null)
 
 /** major. Default: `all`. */
-val PolicyRulesConditions.major: Boolean?
+val PolicyRuleCondition.major: Boolean?
     get() = major().orElse(null)
 
 /** matches. Default: `equals`. */
-val PolicyRulesConditions.matchesValue: Boolean?
+val PolicyRuleCondition.matchesValue: Boolean?
     get() = matchesValue().orElse(null)
 
 /** minor. Default: `all`. */
-val PolicyRulesConditions.minor: Boolean?
+val PolicyRuleCondition.minor: Boolean?
     get() = minor().orElse(null)
 
 /** missing. */
-val PolicyRulesConditions.missing: Boolean?
+val PolicyRuleCondition.missing: Boolean?
     get() = missing().orElse(null)
 
 /** mss. Default: `all`. */
-val PolicyRulesConditions.mss: Boolean?
+val PolicyRuleCondition.mss: Boolean?
     get() = mss().orElse(null)
 
 /** tm-name. */
-val PolicyRulesConditions.tmName: String?
+val PolicyRuleCondition.tmName: String?
     get() = tmName().orElse(null)
 
 /** normalized. */
-val PolicyRulesConditions.normalized: Boolean?
+val PolicyRuleCondition.normalized: Boolean?
     get() = normalized().orElse(null)
 
 /** not. */
-val PolicyRulesConditions.not: Boolean?
+val PolicyRuleCondition.not: Boolean?
     get() = not().orElse(null)
 
 /** npn. Default: `all`. */
-val PolicyRulesConditions.npn: Boolean?
+val PolicyRuleCondition.npn: Boolean?
     get() = npn().orElse(null)
 
 /** org. Default: `all`. */
-val PolicyRulesConditions.org: Boolean?
+val PolicyRuleCondition.org: Boolean?
     get() = org().orElse(null)
 
 /** password. Default: `all`. */
-val PolicyRulesConditions.password: Boolean?
+val PolicyRuleCondition.password: Boolean?
     get() = password().orElse(null)
 
 /** path. Default: `all`. */
-val PolicyRulesConditions.path: Boolean?
+val PolicyRuleCondition.path: Boolean?
     get() = path().orElse(null)
 
 /** path-segment. Default: `all`. */
-val PolicyRulesConditions.pathSegment: Boolean?
+val PolicyRuleCondition.pathSegment: Boolean?
     get() = pathSegment().orElse(null)
 
 /** port. Default: `all`. */
-val PolicyRulesConditions.port: Boolean?
+val PolicyRuleCondition.port: Boolean?
     get() = port().orElse(null)
 
 /** present. */
-val PolicyRulesConditions.present: Boolean?
+val PolicyRuleCondition.present: Boolean?
     get() = present().orElse(null)
 
 /** protocol. Default: `all`. */
-val PolicyRulesConditions.protocol: Boolean?
+val PolicyRuleCondition.protocol: Boolean?
     get() = protocol().orElse(null)
 
 /** query-parameter. Default: `all`. */
-val PolicyRulesConditions.queryParameter: Boolean?
+val PolicyRuleCondition.queryParameter: Boolean?
     get() = queryParameter().orElse(null)
 
 /** query-string. Default: `all`. */
-val PolicyRulesConditions.queryString: Boolean?
+val PolicyRuleCondition.queryString: Boolean?
     get() = queryString().orElse(null)
 
 /** region-code. Default: `all`. */
-val PolicyRulesConditions.regionCode: Boolean?
+val PolicyRuleCondition.regionCode: Boolean?
     get() = regionCode().orElse(null)
 
 /** region-name. Default: `all`. */
-val PolicyRulesConditions.regionName: Boolean?
+val PolicyRuleCondition.regionName: Boolean?
     get() = regionName().orElse(null)
 
 /** remote. */
-val PolicyRulesConditions.remote: Boolean?
+val PolicyRuleCondition.remote: Boolean?
     get() = remote().orElse(null)
 
 /** request. Default: `request`. */
-val PolicyRulesConditions.request: Boolean?
+val PolicyRuleCondition.request: Boolean?
     get() = request().orElse(null)
 
 /** response. Default: `request`. */
-val PolicyRulesConditions.response: Boolean?
+val PolicyRuleCondition.response: Boolean?
     get() = response().orElse(null)
 
 /** route-domain. Default: `all`. */
-val PolicyRulesConditions.routeDomain: Boolean?
+val PolicyRuleCondition.routeDomain: Boolean?
     get() = routeDomain().orElse(null)
 
 /** rtt. Default: `all`. */
-val PolicyRulesConditions.rtt: Boolean?
+val PolicyRuleCondition.rtt: Boolean?
     get() = rtt().orElse(null)
 
 /** scheme. Default: `all`. */
-val PolicyRulesConditions.scheme: Boolean?
+val PolicyRuleCondition.scheme: Boolean?
     get() = scheme().orElse(null)
 
 /** server-name. Default: `all`. */
-val PolicyRulesConditions.serverName: Boolean?
+val PolicyRuleCondition.serverName: Boolean?
     get() = serverName().orElse(null)
 
 /** ssl-cert. */
-val PolicyRulesConditions.sslCert: Boolean?
+val PolicyRuleCondition.sslCert: Boolean?
     get() = sslCert().orElse(null)
 
 /** ssl-client-hello. Default: `request`. */
-val PolicyRulesConditions.sslClientHello: Boolean?
+val PolicyRuleCondition.sslClientHello: Boolean?
     get() = sslClientHello().orElse(null)
 
 /** ssl-extension. */
-val PolicyRulesConditions.sslExtension: Boolean?
+val PolicyRuleCondition.sslExtension: Boolean?
     get() = sslExtension().orElse(null)
 
 /** ssl-server-handshake. Default: `request`. */
-val PolicyRulesConditions.sslServerHandshake: Boolean?
+val PolicyRuleCondition.sslServerHandshake: Boolean?
     get() = sslServerHandshake().orElse(null)
 
 /** ssl-server-hello. Default: `request`. */
-val PolicyRulesConditions.sslServerHello: Boolean?
+val PolicyRuleCondition.sslServerHello: Boolean?
     get() = sslServerHello().orElse(null)
 
 /** starts-with. Default: `equals`. */
-val PolicyRulesConditions.startsWith: Boolean?
+val PolicyRuleCondition.startsWith: Boolean?
     get() = startsWith().orElse(null)
 
 /** tcp. */
-val PolicyRulesConditions.tcp: Boolean?
+val PolicyRuleCondition.tcp: Boolean?
     get() = tcp().orElse(null)
 
 /** text. Default: `all`. */
-val PolicyRulesConditions.text: Boolean?
+val PolicyRuleCondition.text: Boolean?
     get() = text().orElse(null)
 
 /** unnamed-query-parameter. Default: `all`. */
-val PolicyRulesConditions.unnamedQueryParameter: Boolean?
+val PolicyRuleCondition.unnamedQueryParameter: Boolean?
     get() = unnamedQueryParameter().orElse(null)
 
 /** url-category. Default: `all`. */
-val PolicyRulesConditions.urlCategory: Boolean?
+val PolicyRuleCondition.urlCategory: Boolean?
     get() = urlCategory().orElse(null)
 
 /** url-category-id. Default: `all`. */
-val PolicyRulesConditions.urlCategoryId: Boolean?
+val PolicyRuleCondition.urlCategoryId: Boolean?
     get() = urlCategoryId().orElse(null)
 
 /** user-agent-token. Default: `all`. */
-val PolicyRulesConditions.userAgentToken: Boolean?
+val PolicyRuleCondition.userAgentToken: Boolean?
     get() = userAgentToken().orElse(null)
 
 /** username. Default: `all`. */
-val PolicyRulesConditions.username: Boolean?
+val PolicyRuleCondition.username: Boolean?
     get() = username().orElse(null)
 
 /** value. Default: `all`. */
-val PolicyRulesConditions.value: Boolean?
+val PolicyRuleCondition.value: Boolean?
     get() = value().orElse(null)
 
 /** values. */
-val PolicyRulesConditions.values: String?
+val PolicyRuleCondition.values: String?
     get() = values().orElse(null)
 
 /** version. Default: `all`. */
-val PolicyRulesConditions.version: Boolean?
+val PolicyRuleCondition.version: Boolean?
     get() = version().orElse(null)
 
 /** vlan. Default: `all`. */
-val PolicyRulesConditions.vlan: Boolean?
+val PolicyRuleCondition.vlan: Boolean?
     get() = vlan().orElse(null)
 
 /** vlan-id. Default: `all`. */
-val PolicyRulesConditions.vlanId: Boolean?
+val PolicyRuleCondition.vlanId: Boolean?
     get() = vlanId().orElse(null)
 
 /** websocket. */
-val PolicyRulesConditions.websocket: Boolean?
+val PolicyRuleCondition.websocket: Boolean?
     get() = websocket().orElse(null)
 
 /** ws-request. Default: `request`. */
-val PolicyRulesConditions.wsRequest: Boolean?
+val PolicyRuleCondition.wsRequest: Boolean?
     get() = wsRequest().orElse(null)
 
 /** ws-response. Default: `request`. */
-val PolicyRulesConditions.wsResponse: Boolean?
+val PolicyRuleCondition.wsResponse: Boolean?
     get() = wsResponse().orElse(null)
 
 /** Allow NAT. Default: `yes`. */
-val Pool.allowNat: String?
+val Pool.allowNat: Boolean?
     get() = allowNat().orElse(null)
 
 /** Description. */
@@ -6845,11 +6949,11 @@ val Pool.minActiveMembers: Long?
     get() = minActiveMembers().orNull()
 
 /** Allow SNAT. Default: `yes`. */
-val Pool.allowSnat: String?
+val Pool.allowSnat: Boolean?
     get() = allowSnat().orElse(null)
 
 /** Health monitors. */
-val Pool.monitor: String?
+val Pool.monitor: MonitorRule?
     get() = monitor().orElse(null)
 
 /** Autoscale group ID. */
@@ -6857,15 +6961,21 @@ val Pool.autoscaleGroupId: String?
     get() = autoscaleGroupId().orElse(null)
 
 /** Members. */
-val Pool.members: Map<String, PoolMembers>
+val Pool.members: Map<String, PoolMember>
     get() = members()
 
 /** Gateway failsafe device. */
-val Pool.gatewayFailsafeDevice: String?
+val Pool.gatewayFailsafeDevice: io.github.bitwisecook.bigip.model.cm.DeviceObject?
     get() = gatewayFailsafeDevice().orElse(null)
 
+/**
+ * The link of [gatewayFailsafeDevice], with the name of its target. It does not follow the link.
+ */
+val Pool.gatewayFailsafeDeviceLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceObject>?
+    get() = gatewayFailsafeDeviceLink().orElse(null)
+
 /** Ignore persisted weight. Default: `disabled`. */
-val Pool.ignorePersistedWeight: String?
+val Pool.ignorePersistedWeight: Boolean?
     get() = ignorePersistedWeight().orElse(null)
 
 /** IP ToS to client. Default: `pass-through`. */
@@ -6889,11 +6999,11 @@ val Pool.minUpMembers: Long?
     get() = minUpMembers().orNull()
 
 /** Minimum up members action. Default: `failover`. */
-val Pool.minUpMembersAction: String?
+val Pool.minUpMembersAction: Pool.MinUpMembersAction?
     get() = minUpMembersAction().orElse(null)
 
 /** Minimum up members checking. Default: `disabled`. */
-val Pool.minUpMembersChecking: String?
+val Pool.minUpMembersChecking: Boolean?
     get() = minUpMembersChecking().orElse(null)
 
 /** Queue depth limit. Default: `0`. */
@@ -6901,7 +7011,7 @@ val Pool.queueDepthLimit: Long?
     get() = queueDepthLimit().orNull()
 
 /** Queue on connection limit. Default: `disabled`. */
-val Pool.queueOnConnectionLimit: String?
+val Pool.queueOnConnectionLimit: Boolean?
     get() = queueOnConnectionLimit().orElse(null)
 
 /** Queue time limit. Default: `0`. */
@@ -6913,7 +7023,7 @@ val Pool.reselectTries: Long?
     get() = reselectTries().orNull()
 
 /** Service down action. Default: `none`. */
-val Pool.serviceDownAction: String?
+val Pool.serviceDownAction: Pool.ServiceDownAction?
     get() = serviceDownAction().orElse(null)
 
 /** Slow ramp time. Default: `10`. */
@@ -6933,311 +7043,415 @@ val Pool.trafficAccelerationStatus: String?
     get() = trafficAccelerationStatus().orElse(null)
 
 /** profiles. */
-val Pool.profiles: List<String>?
-    get() = profiles().orElse(null)
+val Pool.profiles: Links<io.github.bitwisecook.bigip.model.net.TunnelsGre>
+    get() = profiles()
 
-/** Returns the edit of a `ltm/pool` in this transaction. No I/O. */
-fun Transaction.edit(target: Pool): PoolEdit = edit(target.key(), ::PoolEdit)
+/** Edits a `ltm/pool` in this transaction, in a block or with the edit that it returns. No I/O. */
+fun Transaction.edit(target: Named<Pool>, block: PoolEdit.() -> Unit = {}): PoolEdit =
+    PoolEdit(draft, target).apply(block)
 
 /** Allow NAT. Default: `yes`. */
-var PoolEdit.allowNat: String
-    get() = writeOnly("allow-nat")
-    set(value) = setAllowNat(value)
+var PoolEdit.allowNat: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-nat")
+    set(value) {
+        setAllowNat(value)
+    }
 
 /** Description. */
 var PoolEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** Load balancing method. Default: `round-robin`. */
 var PoolEdit.loadBalancingMode: String
-    get() = writeOnly("load-balancing-mode")
-    set(value) = setLoadBalancingMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("load-balancing-mode")
+    set(value) {
+        setLoadBalancingMode(value)
+    }
 
 /** Priority group activation. Default: `0`. */
 var PoolEdit.minActiveMembers: Long
-    get() = writeOnly("min-active-members")
-    set(value) = setMinActiveMembers(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("min-active-members")
+    set(value) {
+        setMinActiveMembers(value)
+    }
 
 /** Allow SNAT. Default: `yes`. */
-var PoolEdit.allowSnat: String
-    get() = writeOnly("allow-snat")
-    set(value) = setAllowSnat(value)
+var PoolEdit.allowSnat: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-snat")
+    set(value) {
+        setAllowSnat(value)
+    }
 
 /** Health monitors. */
-var PoolEdit.monitor: String
-    get() = writeOnly("monitor")
-    set(value) = setMonitor(value)
+var PoolEdit.monitor: MonitorRule
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("monitor")
+    set(value) {
+        setMonitor(value)
+    }
 
 /** Autoscale group ID. */
 var PoolEdit.autoscaleGroupId: String
-    get() = writeOnly("autoscale-group-id")
-    set(value) = setAutoscaleGroupId(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("autoscale-group-id")
+    set(value) {
+        setAutoscaleGroupId(value)
+    }
 
 /** Members. */
-val PoolEdit.members: PartsEdit<PoolMembersEdit>
+val PoolEdit.members: PartsEdit<PoolMemberEdit>
     get() = members()
 
 /** Gateway failsafe device. */
-var PoolEdit.gatewayFailsafeDevice: String
+var PoolEdit.gatewayFailsafeDevice: Named<io.github.bitwisecook.bigip.model.cm.DeviceObject>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("gateway-failsafe-device")
-    set(value) = setGatewayFailsafeDevice(value)
+    set(value) {
+        setGatewayFailsafeDevice(value)
+    }
 
 /** Ignore persisted weight. Default: `disabled`. */
-var PoolEdit.ignorePersistedWeight: String
+var PoolEdit.ignorePersistedWeight: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("ignore-persisted-weight")
-    set(value) = setIgnorePersistedWeight(value)
+    set(value) {
+        setIgnorePersistedWeight(value)
+    }
 
 /** IP ToS to client. Default: `pass-through`. */
 var PoolEdit.ipTosToClient: String
-    get() = writeOnly("ip-tos-to-client")
-    set(value) = setIpTosToClient(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-tos-to-client")
+    set(value) {
+        setIpTosToClient(value)
+    }
 
 /** IP ToS to server. Default: `pass-through`. */
 var PoolEdit.ipTosToServer: String
-    get() = writeOnly("ip-tos-to-server")
-    set(value) = setIpTosToServer(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-tos-to-server")
+    set(value) {
+        setIpTosToServer(value)
+    }
 
 /** Link QoS to client. Default: `pass-through`. */
 var PoolEdit.linkQosToClient: String
-    get() = writeOnly("link-qos-to-client")
-    set(value) = setLinkQosToClient(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("link-qos-to-client")
+    set(value) {
+        setLinkQosToClient(value)
+    }
 
 /** Link QoS to server. Default: `pass-through`. */
 var PoolEdit.linkQosToServer: String
-    get() = writeOnly("link-qos-to-server")
-    set(value) = setLinkQosToServer(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("link-qos-to-server")
+    set(value) {
+        setLinkQosToServer(value)
+    }
 
 /** Minimum up members. Default: `0`. */
 var PoolEdit.minUpMembers: Long
-    get() = writeOnly("min-up-members")
-    set(value) = setMinUpMembers(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("min-up-members")
+    set(value) {
+        setMinUpMembers(value)
+    }
 
 /** Minimum up members action. Default: `failover`. */
-var PoolEdit.minUpMembersAction: String
+var PoolEdit.minUpMembersAction: Pool.MinUpMembersAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("min-up-members-action")
-    set(value) = setMinUpMembersAction(value)
+    set(value) {
+        setMinUpMembersAction(value)
+    }
 
 /** Minimum up members checking. Default: `disabled`. */
-var PoolEdit.minUpMembersChecking: String
+var PoolEdit.minUpMembersChecking: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("min-up-members-checking")
-    set(value) = setMinUpMembersChecking(value)
+    set(value) {
+        setMinUpMembersChecking(value)
+    }
 
 /** Queue depth limit. Default: `0`. */
 var PoolEdit.queueDepthLimit: Long
-    get() = writeOnly("queue-depth-limit")
-    set(value) = setQueueDepthLimit(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("queue-depth-limit")
+    set(value) {
+        setQueueDepthLimit(value)
+    }
 
 /** Queue on connection limit. Default: `disabled`. */
-var PoolEdit.queueOnConnectionLimit: String
+var PoolEdit.queueOnConnectionLimit: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("queue-on-connection-limit")
-    set(value) = setQueueOnConnectionLimit(value)
+    set(value) {
+        setQueueOnConnectionLimit(value)
+    }
 
 /** Queue time limit. Default: `0`. */
 var PoolEdit.queueTimeLimit: Long
-    get() = writeOnly("queue-time-limit")
-    set(value) = setQueueTimeLimit(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("queue-time-limit")
+    set(value) {
+        setQueueTimeLimit(value)
+    }
 
 /** Reselect tries. Default: `0`. */
 var PoolEdit.reselectTries: Long
-    get() = writeOnly("reselect-tries")
-    set(value) = setReselectTries(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("reselect-tries")
+    set(value) {
+        setReselectTries(value)
+    }
 
 /** Service down action. Default: `none`. */
-var PoolEdit.serviceDownAction: String
-    get() = writeOnly("service-down-action")
-    set(value) = setServiceDownAction(value)
+var PoolEdit.serviceDownAction: Pool.ServiceDownAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("service-down-action")
+    set(value) {
+        setServiceDownAction(value)
+    }
 
 /** Slow ramp time. Default: `10`. */
 var PoolEdit.slowRampTime: Long
-    get() = writeOnly("slow-ramp-time")
-    set(value) = setSlowRampTime(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("slow-ramp-time")
+    set(value) {
+        setSlowRampTime(value)
+    }
 
 /** app-service. */
 var PoolEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** tm-partition. */
 var PoolEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** traffic-acceleration-status. Default: `none`. */
 var PoolEdit.trafficAccelerationStatus: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("traffic-acceleration-status")
-    set(value) = setTrafficAccelerationStatus(value)
+    set(value) {
+        setTrafficAccelerationStatus(value)
+    }
 
 /** profiles. */
-var PoolEdit.profiles: List<String>
-    get() = writeOnly("profiles")
-    set(value) = setProfiles(value)
+var PoolEdit.profiles: List<Named<io.github.bitwisecook.bigip.model.net.TunnelsGre>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("profiles")
+    set(value) {
+        setProfiles(value)
+    }
 
 /** Node. */
-val PoolMembers.node: String?
+val PoolMember.node: Node?
     get() = node().orElse(null)
 
+/** The link of [node], with the name of its target. It does not follow the link. */
+val PoolMember.nodeLink: Link<Node>?
+    get() = nodeLink().orElse(null)
+
 /** Address. Only a replacement of the object changes it. */
-val PoolMembers.address: Endpoint?
+val PoolMember.address: Address?
     get() = address().orElse(null)
 
 /** Connection limit. Default: `0`. */
-val PoolMembers.connectionLimit: Long?
+val PoolMember.connectionLimit: Long?
     get() = connectionLimit().orNull()
 
 /** Description. */
-val PoolMembers.description: String?
+val PoolMember.description: String?
     get() = description().orElse(null)
 
 /** Connection rate limit. Default: `disabled`. */
-val PoolMembers.rateLimit: String?
+val PoolMember.rateLimit: String?
     get() = rateLimit().orElse(null)
 
 /** Priority group. Default: `0`. */
-val PoolMembers.priorityGroup: Long?
+val PoolMember.priorityGroup: Long?
     get() = priorityGroup().orNull()
 
 /** Ratio. Default: `1`. */
-val PoolMembers.ratio: Long?
+val PoolMember.ratio: Long?
     get() = ratio().orNull()
 
 /** Health monitors. Default: `default`. */
-val PoolMembers.monitor: String?
+val PoolMember.monitor: MonitorRule?
     get() = monitor().orElse(null)
 
 /** Session. Default: `user-enabled`. */
-val PoolMembers.session: String?
+val PoolMember.session: String?
     get() = session().orElse(null)
 
 /** app-service. */
-val PoolMembers.appService: String?
+val PoolMember.appService: String?
     get() = appService().orElse(null)
 
 /** dynamic-ratio. Default: `1`. */
-val PoolMembers.dynamicRatio: Long?
+val PoolMember.dynamicRatio: Long?
     get() = dynamicRatio().orNull()
 
 /** ephemeral. Default: `false`. The device sets it. */
-val PoolMembers.ephemeral: String?
+val PoolMember.ephemeral: String?
     get() = ephemeral().orElse(null)
 
 /** inherit-profile. Default: `enabled`. */
-val PoolMembers.inheritProfile: String?
+val PoolMember.inheritProfile: String?
     get() = inheritProfile().orElse(null)
 
 /** logging. Default: `disabled`. */
-val PoolMembers.logging: String?
+val PoolMember.logging: String?
     get() = logging().orElse(null)
 
 /** state. */
-val PoolMembers.state: String?
+val PoolMember.state: String?
     get() = state().orElse(null)
 
 /** traffic-acceleration-status. Default: `none`. */
-val PoolMembers.trafficAccelerationStatus: String?
+val PoolMember.trafficAccelerationStatus: String?
     get() = trafficAccelerationStatus().orElse(null)
 
 /** profiles. */
-val PoolMembers.profiles: List<String>?
-    get() = profiles().orElse(null)
+val PoolMember.profiles: Links<io.github.bitwisecook.bigip.model.net.TunnelsGre>
+    get() = profiles()
 
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
-val PoolMembers.fqdn: String?
+val PoolMember.fqdn: String?
     get() = fqdn().orElse(null)
 
 /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
-val PoolMembers.fqdnAutopopulate: String?
+val PoolMember.fqdnAutopopulate: Boolean?
     get() = fqdnAutopopulate().orElse(null)
 
+/** The address and the port of the member, or null if the source does not give its address. */
+val PoolMember.endpoint: Endpoint?
+    get() = endpoint().orElse(null)
+
 /** Node. */
-var PoolMembersEdit.node: String
-    get() = writeOnly("node")
-    set(value) = setNode(value)
+var PoolMemberEdit.node: Named<Node>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("node")
+    set(value) {
+        setNode(value)
+    }
 
 /** Address. Only a replacement of the object changes it. */
-var PoolMembersEdit.address: String
-    get() = writeOnly("address")
-    set(value) = setAddress(value)
+var PoolMemberEdit.address: Address
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("address")
+    set(value) {
+        setAddress(value)
+    }
 
 /** Connection limit. Default: `0`. */
-var PoolMembersEdit.connectionLimit: Long
-    get() = writeOnly("connection-limit")
-    set(value) = setConnectionLimit(value)
+var PoolMemberEdit.connectionLimit: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("connection-limit")
+    set(value) {
+        setConnectionLimit(value)
+    }
 
 /** Description. */
-var PoolMembersEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+var PoolMemberEdit.description: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** Connection rate limit. Default: `disabled`. */
-var PoolMembersEdit.rateLimit: String
-    get() = writeOnly("rate-limit")
-    set(value) = setRateLimit(value)
+var PoolMemberEdit.rateLimit: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-limit")
+    set(value) {
+        setRateLimit(value)
+    }
 
 /** Priority group. Default: `0`. */
-var PoolMembersEdit.priorityGroup: Long
-    get() = writeOnly("priority-group")
-    set(value) = setPriorityGroup(value)
+var PoolMemberEdit.priorityGroup: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("priority-group")
+    set(value) {
+        setPriorityGroup(value)
+    }
 
 /** Ratio. Default: `1`. */
-var PoolMembersEdit.ratio: Long
-    get() = writeOnly("ratio")
-    set(value) = setRatio(value)
+var PoolMemberEdit.ratio: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ratio")
+    set(value) {
+        setRatio(value)
+    }
 
 /** Health monitors. Default: `default`. */
-var PoolMembersEdit.monitor: String
-    get() = writeOnly("monitor")
-    set(value) = setMonitor(value)
+var PoolMemberEdit.monitor: MonitorRule
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("monitor")
+    set(value) {
+        setMonitor(value)
+    }
 
 /** Session. Default: `user-enabled`. */
-var PoolMembersEdit.session: String
-    get() = writeOnly("session")
-    set(value) = setSession(value)
+var PoolMemberEdit.session: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("session")
+    set(value) {
+        setSession(value)
+    }
 
 /** app-service. */
-var PoolMembersEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+var PoolMemberEdit.appService: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** dynamic-ratio. Default: `1`. */
-var PoolMembersEdit.dynamicRatio: Long
-    get() = writeOnly("dynamic-ratio")
-    set(value) = setDynamicRatio(value)
+var PoolMemberEdit.dynamicRatio: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("dynamic-ratio")
+    set(value) {
+        setDynamicRatio(value)
+    }
 
 /** inherit-profile. Default: `enabled`. */
-var PoolMembersEdit.inheritProfile: String
-    get() = writeOnly("inherit-profile")
-    set(value) = setInheritProfile(value)
+var PoolMemberEdit.inheritProfile: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("inherit-profile")
+    set(value) {
+        setInheritProfile(value)
+    }
 
 /** logging. Default: `disabled`. */
-var PoolMembersEdit.logging: String
-    get() = writeOnly("logging")
-    set(value) = setLogging(value)
+var PoolMemberEdit.logging: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("logging")
+    set(value) {
+        setLogging(value)
+    }
 
 /** state. */
-var PoolMembersEdit.state: String
-    get() = writeOnly("state")
-    set(value) = setState(value)
+var PoolMemberEdit.state: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("state")
+    set(value) {
+        setState(value)
+    }
 
 /** traffic-acceleration-status. Default: `none`. */
-var PoolMembersEdit.trafficAccelerationStatus: String
+var PoolMemberEdit.trafficAccelerationStatus: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("traffic-acceleration-status")
-    set(value) = setTrafficAccelerationStatus(value)
+    set(value) {
+        setTrafficAccelerationStatus(value)
+    }
 
 /** profiles. */
-var PoolMembersEdit.profiles: List<String>
-    get() = writeOnly("profiles")
-    set(value) = setProfiles(value)
+var PoolMemberEdit.profiles: List<Named<io.github.bitwisecook.bigip.model.net.TunnelsGre>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("profiles")
+    set(value) {
+        setProfiles(value)
+    }
 
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
-var PoolMembersEdit.fqdn: String
-    get() = writeOnly("fqdn")
-    set(value) = setFqdn(value)
+var PoolMemberEdit.fqdn: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fqdn")
+    set(value) {
+        setFqdn(value)
+    }
 
 /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
-var PoolMembersEdit.fqdnAutopopulate: String
-    get() = writeOnly("fqdn-autopopulate")
-    set(value) = setFqdnAutopopulate(value)
+var PoolMemberEdit.fqdnAutopopulate: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fqdn-autopopulate")
+    set(value) {
+        setFqdnAutopopulate(value)
+    }
 
 /** app-service. */
 val ProfileAnalytics.appService: String?
@@ -7484,31 +7698,51 @@ val ProfileClientLdap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** Certificate. */
-val ProfileClientSsl.cert: String?
+val ProfileClientSsl.cert: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = cert().orElse(null)
 
+/** The link of [cert], with the name of its target. It does not follow the link. */
+val ProfileClientSsl.certLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = certLink().orElse(null)
+
 /** Parent profile. */
-val ProfileClientSsl.defaultsFrom: String?
+val ProfileClientSsl.defaultsFrom: ProfileClientSsl?
     get() = defaultsFrom().orElse(null)
 
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileClientSsl.defaultsFromLink: Link<ProfileClientSsl>?
+    get() = defaultsFromLink().orElse(null)
+
 /** Cipher group. */
-val ProfileClientSsl.cipherGroup: String?
+val ProfileClientSsl.cipherGroup: CipherGroup?
     get() = cipherGroup().orElse(null)
 
+/** The link of [cipherGroup], with the name of its target. It does not follow the link. */
+val ProfileClientSsl.cipherGroupLink: Link<CipherGroup>?
+    get() = cipherGroupLink().orElse(null)
+
 /** Key. */
-val ProfileClientSsl.keyValue: String?
-    get() = keyValue().orElse(null)
+val ProfileClientSsl.key: io.github.bitwisecook.bigip.model.sys.FileSslKey?
+    get() = key().orElse(null)
+
+/** The link of [key], with the name of its target. It does not follow the link. */
+val ProfileClientSsl.keyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = keyLink().orElse(null)
 
 /** Chain. */
-val ProfileClientSsl.chain: String?
+val ProfileClientSsl.chain: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = chain().orElse(null)
+
+/** The link of [chain], with the name of its target. It does not follow the link. */
+val ProfileClientSsl.chainLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = chainLink().orElse(null)
 
 /** Ciphers. */
 val ProfileClientSsl.ciphers: String?
     get() = ciphers().orElse(null)
 
 /** Dynamic record sizing. */
-val ProfileClientSsl.allowDynamicRecordSizing: String?
+val ProfileClientSsl.allowDynamicRecordSizing: Boolean?
     get() = allowDynamicRecordSizing().orElse(null)
 
 /** Options. */
@@ -7516,15 +7750,15 @@ val ProfileClientSsl.options: String?
     get() = options().orElse(null)
 
 /** Expired CRL allowed. */
-val ProfileClientSsl.allowExpiredCrl: String?
+val ProfileClientSsl.allowExpiredCrl: Boolean?
     get() = allowExpiredCrl().orElse(null)
 
 /** Non-SSL connections. */
-val ProfileClientSsl.allowNonSsl: String?
+val ProfileClientSsl.allowNonSsl: Boolean?
     get() = allowNonSsl().orElse(null)
 
 /** Frequency of client authentication. */
-val ProfileClientSsl.authenticate: String?
+val ProfileClientSsl.authenticate: ProfileClientSsl.Authenticate?
     get() = authenticate().orElse(null)
 
 /** Certificate chain depth. */
@@ -7532,11 +7766,11 @@ val ProfileClientSsl.authenticateDepth: Long?
     get() = authenticateDepth().orNull()
 
 /** Bypass on a client certificate failure. Default: `disabled`. */
-val ProfileClientSsl.bypassOnClientCertFail: String?
+val ProfileClientSsl.bypassOnClientCertFail: Boolean?
     get() = bypassOnClientCertFail().orElse(null)
 
 /** Bypass on a handshake alert. Default: `disabled`. */
-val ProfileClientSsl.bypassOnHandshakeAlert: String?
+val ProfileClientSsl.bypassOnHandshakeAlert: Boolean?
     get() = bypassOnHandshakeAlert().orElse(null)
 
 /** Unknown OCSP status of a delegated certificate. */
@@ -7544,8 +7778,12 @@ val ProfileClientSsl.c3dDropUnknownOcspStatus: String?
     get() = c3dDropUnknownOcspStatus().orElse(null)
 
 /** Trusted certificate authorities. */
-val ProfileClientSsl.caFile: String?
+val ProfileClientSsl.caFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = caFile().orElse(null)
+
+/** The link of [caFile], with the name of its target. It does not follow the link. */
+val ProfileClientSsl.caFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = caFileLink().orElse(null)
 
 /** Session cache size. */
 val ProfileClientSsl.cacheSize: Long?
@@ -7560,23 +7798,28 @@ val ProfileClientSsl.certLifespan: Long?
     get() = certLifespan().orNull()
 
 /** Certificate lookup by address and port. Default: `disabled`. */
-val ProfileClientSsl.certLookupByIpaddrPort: String?
+val ProfileClientSsl.certLookupByIpaddrPort: Boolean?
     get() = certLookupByIpaddrPort().orElse(null)
 
 /** Advertised certificate authorities. */
-val ProfileClientSsl.clientCertCa: String?
+val ProfileClientSsl.clientCertCa: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = clientCertCa().orElse(null)
+
+/** The link of [clientCertCa], with the name of its target. It does not follow the link. */
+val ProfileClientSsl.clientCertCaLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = clientCertCaLink().orElse(null)
 
 /** TLS 1.3 early data. */
 val ProfileClientSsl.data0rtt: String?
     get() = data0rtt().orElse(null)
 
 /** Default action of the forward proxy bypass. Default: `intercept`. */
-val ProfileClientSsl.forwardProxyBypassDefaultAction: String?
+val ProfileClientSsl.forwardProxyBypassDefaultAction:
+    ProfileClientSsl.ForwardProxyBypassDefaultAction?
     get() = forwardProxyBypassDefaultAction().orElse(null)
 
 /** Generic alert. Default: `enabled`. */
-val ProfileClientSsl.genericAlert: String?
+val ProfileClientSsl.genericAlert: Boolean?
     get() = genericAlert().orElse(null)
 
 /** Handshake timeout. */
@@ -7592,8 +7835,13 @@ val ProfileClientSsl.inheritCertkeychain: String?
     get() = inheritCertkeychain().orElse(null)
 
 /** Log publisher. */
-val ProfileClientSsl.logPublisher: String?
+val ProfileClientSsl.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = logPublisher().orElse(null)
+
+/** The link of [logPublisher], with the name of its target. It does not follow the link. */
+val ProfileClientSsl.logPublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = logPublisherLink().orElse(null)
 
 /** Log level of delegation events. */
 val ProfileClientSsl.logSslC3dEvents: String?
@@ -7628,23 +7876,23 @@ val ProfileClientSsl.maximumRecordSize: Long?
     get() = maximumRecordSize().orNull()
 
 /** ModSSL methods. */
-val ProfileClientSsl.modSslMethods: String?
+val ProfileClientSsl.modSslMethods: Boolean?
     get() = modSslMethods().orElse(null)
 
 /** State. Default: `disabled`. */
-val ProfileClientSsl.mode: String?
+val ProfileClientSsl.mode: Boolean?
     get() = mode().orElse(null)
 
 /** Certificate status goes to the virtual server. Default: `disabled`. */
-val ProfileClientSsl.notifyCertStatusToVirtualServer: String?
+val ProfileClientSsl.notifyCertStatusToVirtualServer: Boolean?
     get() = notifyCertStatusToVirtualServer().orElse(null)
 
 /** OCSP stapling. Default: `disabled`. */
-val ProfileClientSsl.ocspStapling: String?
+val ProfileClientSsl.ocspStapling: Boolean?
     get() = ocspStapling().orElse(null)
 
 /** Client certificate. Default: `ignore`. */
-val ProfileClientSsl.peerCertMode: String?
+val ProfileClientSsl.peerCertMode: ProfileClientSsl.PeerCertMode?
     get() = peerCertMode().orElse(null)
 
 /** Timeout when the peer does not renegotiate. Default: `10`. */
@@ -7652,11 +7900,11 @@ val ProfileClientSsl.peerNoRenegotiateTimeout: String?
     get() = peerNoRenegotiateTimeout().orElse(null)
 
 /** Proxy SSL. Default: `disabled`. */
-val ProfileClientSsl.proxySsl: String?
+val ProfileClientSsl.proxySsl: Boolean?
     get() = proxySsl().orElse(null)
 
 /** Proxy SSL passthrough. Default: `disabled`. */
-val ProfileClientSsl.proxySslPassthrough: String?
+val ProfileClientSsl.proxySslPassthrough: Boolean?
     get() = proxySslPassthrough().orElse(null)
 
 /** Maximum record delay of a renegotiation. */
@@ -7672,15 +7920,15 @@ val ProfileClientSsl.renegotiateSize: String?
     get() = renegotiateSize().orElse(null)
 
 /** Renegotiation. */
-val ProfileClientSsl.renegotiation: String?
+val ProfileClientSsl.renegotiation: Boolean?
     get() = renegotiation().orElse(null)
 
 /** Client certificate stays in the session. Default: `true`. */
-val ProfileClientSsl.retainCertificate: String?
+val ProfileClientSsl.retainCertificate: Boolean?
     get() = retainCertificate().orElse(null)
 
 /** Secure renegotiation. Default: `request`. */
-val ProfileClientSsl.secureRenegotiation: String?
+val ProfileClientSsl.secureRenegotiation: ProfileClientSsl.SecureRenegotiation?
     get() = secureRenegotiation().orElse(null)
 
 /** Server name. */
@@ -7688,11 +7936,11 @@ val ProfileClientSsl.serverName: String?
     get() = serverName().orElse(null)
 
 /** Session mirroring. Default: `disabled`. */
-val ProfileClientSsl.sessionMirroring: String?
+val ProfileClientSsl.sessionMirroring: Boolean?
     get() = sessionMirroring().orElse(null)
 
 /** Session ticket. */
-val ProfileClientSsl.sessionTicket: String?
+val ProfileClientSsl.sessionTicket: Boolean?
     get() = sessionTicket().orElse(null)
 
 /** Session ticket timeout. Default: `0`. */
@@ -7700,11 +7948,11 @@ val ProfileClientSsl.sessionTicketTimeout: Long?
     get() = sessionTicketTimeout().orNull()
 
 /** Default profile for SNI. Default: `false`. */
-val ProfileClientSsl.sniDefault: String?
+val ProfileClientSsl.sniDefault: Boolean?
     get() = sniDefault().orElse(null)
 
 /** SNI is required. Default: `false`. */
-val ProfileClientSsl.sniRequire: String?
+val ProfileClientSsl.sniRequire: Boolean?
     get() = sniRequire().orElse(null)
 
 /** Client certificate constrained delegation. */
@@ -7712,11 +7960,11 @@ val ProfileClientSsl.sslC3d: String?
     get() = sslC3d().orElse(null)
 
 /** Forward proxy. Default: `disabled`. */
-val ProfileClientSsl.sslForwardProxy: String?
+val ProfileClientSsl.sslForwardProxy: Boolean?
     get() = sslForwardProxy().orElse(null)
 
 /** Forward proxy bypass. Default: `disabled`. */
-val ProfileClientSsl.sslForwardProxyBypass: String?
+val ProfileClientSsl.sslForwardProxyBypass: Boolean?
     get() = sslForwardProxyBypass().orElse(null)
 
 /** Verified handshake of the forward proxy. */
@@ -7728,11 +7976,11 @@ val ProfileClientSsl.sslSignHash: String?
     get() = sslSignHash().orElse(null)
 
 /** Strict resume. */
-val ProfileClientSsl.strictResume: String?
+val ProfileClientSsl.strictResume: Boolean?
     get() = strictResume().orElse(null)
 
 /** Unclean shutdown. */
-val ProfileClientSsl.uncleanShutdown: String?
+val ProfileClientSsl.uncleanShutdown: Boolean?
     get() = uncleanShutdown().orElse(null)
 
 /** alert-timeout. */
@@ -7803,410 +8051,606 @@ val ProfileClientSsl.sourceIpWhitelist: String?
 val ProfileClientSsl.certKeyChain: Map<String, ProfileClientSslCertKeyChain>
     get() = certKeyChain()
 
-/** Returns the edit of a `ltm/profile/client-ssl` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileClientSsl): ProfileClientSslEdit =
-    edit(target.key(), ::ProfileClientSslEdit)
+/**
+ * Edits a `ltm/profile/client-ssl` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileClientSsl>,
+    block: ProfileClientSslEdit.() -> Unit = {},
+): ProfileClientSslEdit = ProfileClientSslEdit(draft, target).apply(block)
 
 /** Certificate. */
-var ProfileClientSslEdit.cert: String
-    get() = writeOnly("cert")
-    set(value) = setCert(value)
+var ProfileClientSslEdit.cert: Named<io.github.bitwisecook.bigip.model.sys.FileSslCert>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cert")
+    set(value) {
+        setCert(value)
+    }
 
 /** Parent profile. */
-var ProfileClientSslEdit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+var ProfileClientSslEdit.defaultsFrom: Named<ProfileClientSsl>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** Cipher group. */
-var ProfileClientSslEdit.cipherGroup: String
-    get() = writeOnly("cipher-group")
-    set(value) = setCipherGroup(value)
+var ProfileClientSslEdit.cipherGroup: Named<CipherGroup>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cipher-group")
+    set(value) {
+        setCipherGroup(value)
+    }
 
 /** Key. */
-var ProfileClientSslEdit.keyValue: String
-    get() = writeOnly("key")
-    set(value) = setKeyValue(value)
+var ProfileClientSslEdit.key: Named<io.github.bitwisecook.bigip.model.sys.FileSslKey>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("key")
+    set(value) {
+        setKey(value)
+    }
 
 /** Chain. */
-var ProfileClientSslEdit.chain: String
-    get() = writeOnly("chain")
-    set(value) = setChain(value)
+var ProfileClientSslEdit.chain: Named<io.github.bitwisecook.bigip.model.sys.FileSslCert>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("chain")
+    set(value) {
+        setChain(value)
+    }
 
 /** Ciphers. */
 var ProfileClientSslEdit.ciphers: String
-    get() = writeOnly("ciphers")
-    set(value) = setCiphers(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ciphers")
+    set(value) {
+        setCiphers(value)
+    }
 
 /** Dynamic record sizing. */
-var ProfileClientSslEdit.allowDynamicRecordSizing: String
+var ProfileClientSslEdit.allowDynamicRecordSizing: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("allow-dynamic-record-sizing")
-    set(value) = setAllowDynamicRecordSizing(value)
+    set(value) {
+        setAllowDynamicRecordSizing(value)
+    }
 
 /** Options. */
 var ProfileClientSslEdit.options: String
-    get() = writeOnly("options")
-    set(value) = setOptions(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("options")
+    set(value) {
+        setOptions(value)
+    }
 
 /** Expired CRL allowed. */
-var ProfileClientSslEdit.allowExpiredCrl: String
-    get() = writeOnly("allow-expired-crl")
-    set(value) = setAllowExpiredCrl(value)
+var ProfileClientSslEdit.allowExpiredCrl: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-expired-crl")
+    set(value) {
+        setAllowExpiredCrl(value)
+    }
 
 /** Non-SSL connections. */
-var ProfileClientSslEdit.allowNonSsl: String
-    get() = writeOnly("allow-non-ssl")
-    set(value) = setAllowNonSsl(value)
+var ProfileClientSslEdit.allowNonSsl: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-non-ssl")
+    set(value) {
+        setAllowNonSsl(value)
+    }
 
 /** Frequency of client authentication. */
-var ProfileClientSslEdit.authenticate: String
-    get() = writeOnly("authenticate")
-    set(value) = setAuthenticate(value)
+var ProfileClientSslEdit.authenticate: ProfileClientSsl.Authenticate
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate")
+    set(value) {
+        setAuthenticate(value)
+    }
 
 /** Certificate chain depth. */
 var ProfileClientSslEdit.authenticateDepth: Long
-    get() = writeOnly("authenticate-depth")
-    set(value) = setAuthenticateDepth(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate-depth")
+    set(value) {
+        setAuthenticateDepth(value)
+    }
 
 /** Bypass on a client certificate failure. Default: `disabled`. */
-var ProfileClientSslEdit.bypassOnClientCertFail: String
+var ProfileClientSslEdit.bypassOnClientCertFail: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("bypass-on-client-cert-fail")
-    set(value) = setBypassOnClientCertFail(value)
+    set(value) {
+        setBypassOnClientCertFail(value)
+    }
 
 /** Bypass on a handshake alert. Default: `disabled`. */
-var ProfileClientSslEdit.bypassOnHandshakeAlert: String
+var ProfileClientSslEdit.bypassOnHandshakeAlert: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("bypass-on-handshake-alert")
-    set(value) = setBypassOnHandshakeAlert(value)
+    set(value) {
+        setBypassOnHandshakeAlert(value)
+    }
 
 /** Unknown OCSP status of a delegated certificate. */
 var ProfileClientSslEdit.c3dDropUnknownOcspStatus: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("c3d-drop-unknown-ocsp-status")
-    set(value) = setC3dDropUnknownOcspStatus(value)
+    set(value) {
+        setC3dDropUnknownOcspStatus(value)
+    }
 
 /** Trusted certificate authorities. */
-var ProfileClientSslEdit.caFile: String
-    get() = writeOnly("ca-file")
-    set(value) = setCaFile(value)
+var ProfileClientSslEdit.caFile: Named<io.github.bitwisecook.bigip.model.sys.FileSslCert>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ca-file")
+    set(value) {
+        setCaFile(value)
+    }
 
 /** Session cache size. */
 var ProfileClientSslEdit.cacheSize: Long
-    get() = writeOnly("cache-size")
-    set(value) = setCacheSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-size")
+    set(value) {
+        setCacheSize(value)
+    }
 
 /** Session cache timeout. */
 var ProfileClientSslEdit.cacheTimeout: Long
-    get() = writeOnly("cache-timeout")
-    set(value) = setCacheTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-timeout")
+    set(value) {
+        setCacheTimeout(value)
+    }
 
 /** Lifespan of a made certificate. Default: `30`. */
 var ProfileClientSslEdit.certLifespan: Long
-    get() = writeOnly("cert-lifespan")
-    set(value) = setCertLifespan(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cert-lifespan")
+    set(value) {
+        setCertLifespan(value)
+    }
 
 /** Certificate lookup by address and port. Default: `disabled`. */
-var ProfileClientSslEdit.certLookupByIpaddrPort: String
+var ProfileClientSslEdit.certLookupByIpaddrPort: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("cert-lookup-by-ipaddr-port")
-    set(value) = setCertLookupByIpaddrPort(value)
+    set(value) {
+        setCertLookupByIpaddrPort(value)
+    }
 
 /** Advertised certificate authorities. */
-var ProfileClientSslEdit.clientCertCa: String
-    get() = writeOnly("client-cert-ca")
-    set(value) = setClientCertCa(value)
+var ProfileClientSslEdit.clientCertCa: Named<io.github.bitwisecook.bigip.model.sys.FileSslCert>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("client-cert-ca")
+    set(value) {
+        setClientCertCa(value)
+    }
 
 /** TLS 1.3 early data. */
 var ProfileClientSslEdit.data0rtt: String
-    get() = writeOnly("data-0rtt")
-    set(value) = setData0rtt(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("data-0rtt")
+    set(value) {
+        setData0rtt(value)
+    }
 
 /** Default action of the forward proxy bypass. Default: `intercept`. */
-var ProfileClientSslEdit.forwardProxyBypassDefaultAction: String
+var ProfileClientSslEdit.forwardProxyBypassDefaultAction:
+    ProfileClientSsl.ForwardProxyBypassDefaultAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("forward-proxy-bypass-default-action")
-    set(value) = setForwardProxyBypassDefaultAction(value)
+    set(value) {
+        setForwardProxyBypassDefaultAction(value)
+    }
 
 /** Generic alert. Default: `enabled`. */
-var ProfileClientSslEdit.genericAlert: String
-    get() = writeOnly("generic-alert")
-    set(value) = setGenericAlert(value)
+var ProfileClientSslEdit.genericAlert: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("generic-alert")
+    set(value) {
+        setGenericAlert(value)
+    }
 
 /** Handshake timeout. */
 var ProfileClientSslEdit.handshakeTimeout: String
-    get() = writeOnly("handshake-timeout")
-    set(value) = setHandshakeTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("handshake-timeout")
+    set(value) {
+        setHandshakeTimeout(value)
+    }
 
 /** Log publisher. */
-var ProfileClientSslEdit.logPublisher: String
-    get() = writeOnly("log-publisher")
-    set(value) = setLogPublisher(value)
+var ProfileClientSslEdit.logPublisher:
+    Named<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("log-publisher")
+    set(value) {
+        setLogPublisher(value)
+    }
 
 /** Log level of delegation events. */
 var ProfileClientSslEdit.logSslC3dEvents: String
-    get() = writeOnly("log-ssl-c3d-events")
-    set(value) = setLogSslC3dEvents(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("log-ssl-c3d-events")
+    set(value) {
+        setLogSslC3dEvents(value)
+    }
 
 /** Log level of client authentication events. */
 var ProfileClientSslEdit.logSslClientAuthenticationEvents: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("log-ssl-client-authentication-events")
-    set(value) = setLogSslClientAuthenticationEvents(value)
+    set(value) {
+        setLogSslClientAuthenticationEvents(value)
+    }
 
 /** Log level of forward proxy events. */
 var ProfileClientSslEdit.logSslForwardProxyEvents: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("log-ssl-forward-proxy-events")
-    set(value) = setLogSslForwardProxyEvents(value)
+    set(value) {
+        setLogSslForwardProxyEvents(value)
+    }
 
 /** Log level of handshake events. */
 var ProfileClientSslEdit.logSslHandshakeEvents: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("log-ssl-handshake-events")
-    set(value) = setLogSslHandshakeEvents(value)
+    set(value) {
+        setLogSslHandshakeEvents(value)
+    }
 
 /** Maximum active handshakes. Default: `0`. */
 var ProfileClientSslEdit.maxActiveHandshakes: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("max-active-handshakes")
-    set(value) = setMaxActiveHandshakes(value)
+    set(value) {
+        setMaxActiveHandshakes(value)
+    }
 
 /** Maximum renegotiations of the profile each minute. Default: `0`. */
 var ProfileClientSslEdit.maxAggregateRenegotiationPerMinute: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("max-aggregate-renegotiation-per-minute")
-    set(value) = setMaxAggregateRenegotiationPerMinute(value)
+    set(value) {
+        setMaxAggregateRenegotiationPerMinute(value)
+    }
 
 /** Maximum renegotiations of a connection each minute. Default: `5`. */
 var ProfileClientSslEdit.maxRenegotiationsPerMinute: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("max-renegotiations-per-minute")
-    set(value) = setMaxRenegotiationsPerMinute(value)
+    set(value) {
+        setMaxRenegotiationsPerMinute(value)
+    }
 
 /** Maximum record size. */
 var ProfileClientSslEdit.maximumRecordSize: Long
-    get() = writeOnly("maximum-record-size")
-    set(value) = setMaximumRecordSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("maximum-record-size")
+    set(value) {
+        setMaximumRecordSize(value)
+    }
 
 /** ModSSL methods. */
-var ProfileClientSslEdit.modSslMethods: String
-    get() = writeOnly("mod-ssl-methods")
-    set(value) = setModSslMethods(value)
+var ProfileClientSslEdit.modSslMethods: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mod-ssl-methods")
+    set(value) {
+        setModSslMethods(value)
+    }
 
 /** State. Default: `disabled`. */
-var ProfileClientSslEdit.mode: String
-    get() = writeOnly("mode")
-    set(value) = setMode(value)
+var ProfileClientSslEdit.mode: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mode")
+    set(value) {
+        setMode(value)
+    }
 
 /** Certificate status goes to the virtual server. Default: `disabled`. */
-var ProfileClientSslEdit.notifyCertStatusToVirtualServer: String
+var ProfileClientSslEdit.notifyCertStatusToVirtualServer: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("notify-cert-status-to-virtual-server")
-    set(value) = setNotifyCertStatusToVirtualServer(value)
+    set(value) {
+        setNotifyCertStatusToVirtualServer(value)
+    }
 
 /** OCSP stapling. Default: `disabled`. */
-var ProfileClientSslEdit.ocspStapling: String
-    get() = writeOnly("ocsp-stapling")
-    set(value) = setOcspStapling(value)
+var ProfileClientSslEdit.ocspStapling: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ocsp-stapling")
+    set(value) {
+        setOcspStapling(value)
+    }
 
 /** Client certificate. Default: `ignore`. */
-var ProfileClientSslEdit.peerCertMode: String
-    get() = writeOnly("peer-cert-mode")
-    set(value) = setPeerCertMode(value)
+var ProfileClientSslEdit.peerCertMode: ProfileClientSsl.PeerCertMode
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("peer-cert-mode")
+    set(value) {
+        setPeerCertMode(value)
+    }
 
 /** Timeout when the peer does not renegotiate. Default: `10`. */
 var ProfileClientSslEdit.peerNoRenegotiateTimeout: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("peer-no-renegotiate-timeout")
-    set(value) = setPeerNoRenegotiateTimeout(value)
+    set(value) {
+        setPeerNoRenegotiateTimeout(value)
+    }
 
 /** Proxy SSL. Default: `disabled`. */
-var ProfileClientSslEdit.proxySsl: String
-    get() = writeOnly("proxy-ssl")
-    set(value) = setProxySsl(value)
+var ProfileClientSslEdit.proxySsl: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-ssl")
+    set(value) {
+        setProxySsl(value)
+    }
 
 /** Proxy SSL passthrough. Default: `disabled`. */
-var ProfileClientSslEdit.proxySslPassthrough: String
+var ProfileClientSslEdit.proxySslPassthrough: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("proxy-ssl-passthrough")
-    set(value) = setProxySslPassthrough(value)
+    set(value) {
+        setProxySslPassthrough(value)
+    }
 
 /** Maximum record delay of a renegotiation. */
 var ProfileClientSslEdit.renegotiateMaxRecordDelay: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("renegotiate-max-record-delay")
-    set(value) = setRenegotiateMaxRecordDelay(value)
+    set(value) {
+        setRenegotiateMaxRecordDelay(value)
+    }
 
 /** Renegotiation period. */
 var ProfileClientSslEdit.renegotiatePeriod: String
-    get() = writeOnly("renegotiate-period")
-    set(value) = setRenegotiatePeriod(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("renegotiate-period")
+    set(value) {
+        setRenegotiatePeriod(value)
+    }
 
 /** Renegotiation size in megabytes. */
 var ProfileClientSslEdit.renegotiateSize: String
-    get() = writeOnly("renegotiate-size")
-    set(value) = setRenegotiateSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("renegotiate-size")
+    set(value) {
+        setRenegotiateSize(value)
+    }
 
 /** Renegotiation. */
-var ProfileClientSslEdit.renegotiation: String
-    get() = writeOnly("renegotiation")
-    set(value) = setRenegotiation(value)
+var ProfileClientSslEdit.renegotiation: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("renegotiation")
+    set(value) {
+        setRenegotiation(value)
+    }
 
 /** Client certificate stays in the session. Default: `true`. */
-var ProfileClientSslEdit.retainCertificate: String
-    get() = writeOnly("retain-certificate")
-    set(value) = setRetainCertificate(value)
+var ProfileClientSslEdit.retainCertificate: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("retain-certificate")
+    set(value) {
+        setRetainCertificate(value)
+    }
 
 /** Secure renegotiation. Default: `request`. */
-var ProfileClientSslEdit.secureRenegotiation: String
+var ProfileClientSslEdit.secureRenegotiation: ProfileClientSsl.SecureRenegotiation
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("secure-renegotiation")
-    set(value) = setSecureRenegotiation(value)
+    set(value) {
+        setSecureRenegotiation(value)
+    }
 
 /** Server name. */
 var ProfileClientSslEdit.serverName: String
-    get() = writeOnly("server-name")
-    set(value) = setServerName(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("server-name")
+    set(value) {
+        setServerName(value)
+    }
 
 /** Session mirroring. Default: `disabled`. */
-var ProfileClientSslEdit.sessionMirroring: String
-    get() = writeOnly("session-mirroring")
-    set(value) = setSessionMirroring(value)
+var ProfileClientSslEdit.sessionMirroring: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("session-mirroring")
+    set(value) {
+        setSessionMirroring(value)
+    }
 
 /** Session ticket. */
-var ProfileClientSslEdit.sessionTicket: String
-    get() = writeOnly("session-ticket")
-    set(value) = setSessionTicket(value)
+var ProfileClientSslEdit.sessionTicket: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("session-ticket")
+    set(value) {
+        setSessionTicket(value)
+    }
 
 /** Session ticket timeout. Default: `0`. */
 var ProfileClientSslEdit.sessionTicketTimeout: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("session-ticket-timeout")
-    set(value) = setSessionTicketTimeout(value)
+    set(value) {
+        setSessionTicketTimeout(value)
+    }
 
 /** Default profile for SNI. Default: `false`. */
-var ProfileClientSslEdit.sniDefault: String
-    get() = writeOnly("sni-default")
-    set(value) = setSniDefault(value)
+var ProfileClientSslEdit.sniDefault: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("sni-default")
+    set(value) {
+        setSniDefault(value)
+    }
 
 /** SNI is required. Default: `false`. */
-var ProfileClientSslEdit.sniRequire: String
-    get() = writeOnly("sni-require")
-    set(value) = setSniRequire(value)
+var ProfileClientSslEdit.sniRequire: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("sni-require")
+    set(value) {
+        setSniRequire(value)
+    }
 
 /** Client certificate constrained delegation. */
 var ProfileClientSslEdit.sslC3d: String
-    get() = writeOnly("ssl-c3d")
-    set(value) = setSslC3d(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ssl-c3d")
+    set(value) {
+        setSslC3d(value)
+    }
 
 /** Forward proxy. Default: `disabled`. */
-var ProfileClientSslEdit.sslForwardProxy: String
-    get() = writeOnly("ssl-forward-proxy")
-    set(value) = setSslForwardProxy(value)
+var ProfileClientSslEdit.sslForwardProxy: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ssl-forward-proxy")
+    set(value) {
+        setSslForwardProxy(value)
+    }
 
 /** Forward proxy bypass. Default: `disabled`. */
-var ProfileClientSslEdit.sslForwardProxyBypass: String
+var ProfileClientSslEdit.sslForwardProxyBypass: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("ssl-forward-proxy-bypass")
-    set(value) = setSslForwardProxyBypass(value)
+    set(value) {
+        setSslForwardProxyBypass(value)
+    }
 
 /** Verified handshake of the forward proxy. */
 var ProfileClientSslEdit.sslForwardProxyVerifiedHandshake: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("ssl-forward-proxy-verified-handshake")
-    set(value) = setSslForwardProxyVerifiedHandshake(value)
+    set(value) {
+        setSslForwardProxyVerifiedHandshake(value)
+    }
 
 /** Signature hash. Default: `any`. */
 var ProfileClientSslEdit.sslSignHash: String
-    get() = writeOnly("ssl-sign-hash")
-    set(value) = setSslSignHash(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ssl-sign-hash")
+    set(value) {
+        setSslSignHash(value)
+    }
 
 /** Strict resume. */
-var ProfileClientSslEdit.strictResume: String
-    get() = writeOnly("strict-resume")
-    set(value) = setStrictResume(value)
+var ProfileClientSslEdit.strictResume: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("strict-resume")
+    set(value) {
+        setStrictResume(value)
+    }
 
 /** Unclean shutdown. */
-var ProfileClientSslEdit.uncleanShutdown: String
-    get() = writeOnly("unclean-shutdown")
-    set(value) = setUncleanShutdown(value)
+var ProfileClientSslEdit.uncleanShutdown: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("unclean-shutdown")
+    set(value) {
+        setUncleanShutdown(value)
+    }
 
 /** alert-timeout. */
 var ProfileClientSslEdit.alertTimeout: String
-    get() = writeOnly("alert-timeout")
-    set(value) = setAlertTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("alert-timeout")
+    set(value) {
+        setAlertTimeout(value)
+    }
 
 /** app-service. */
 var ProfileClientSslEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** cert-extension-includes. */
 var ProfileClientSslEdit.certExtensionIncludes: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("cert-extension-includes")
-    set(value) = setCertExtensionIncludes(value)
+    set(value) {
+        setCertExtensionIncludes(value)
+    }
 
 /** crl-file. */
 var ProfileClientSslEdit.crlFile: String
-    get() = writeOnly("crl-file")
-    set(value) = setCrlFile(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("crl-file")
+    set(value) {
+        setCrlFile(value)
+    }
 
 /** description. */
 var ProfileClientSslEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** destination-ip-blacklist. */
 var ProfileClientSslEdit.destinationIpBlacklist: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("destination-ip-blacklist")
-    set(value) = setDestinationIpBlacklist(value)
+    set(value) {
+        setDestinationIpBlacklist(value)
+    }
 
 /** destination-ip-whitelist. */
 var ProfileClientSslEdit.destinationIpWhitelist: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("destination-ip-whitelist")
-    set(value) = setDestinationIpWhitelist(value)
+    set(value) {
+        setDestinationIpWhitelist(value)
+    }
 
 /** hostname-blacklist. */
 var ProfileClientSslEdit.hostnameBlacklist: String
-    get() = writeOnly("hostname-blacklist")
-    set(value) = setHostnameBlacklist(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("hostname-blacklist")
+    set(value) {
+        setHostnameBlacklist(value)
+    }
 
 /** hostname-whitelist. */
 var ProfileClientSslEdit.hostnameWhitelist: String
-    get() = writeOnly("hostname-whitelist")
-    set(value) = setHostnameWhitelist(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("hostname-whitelist")
+    set(value) {
+        setHostnameWhitelist(value)
+    }
 
 /** tm-partition. */
 var ProfileClientSslEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** passphrase. */
-var ProfileClientSslEdit.passphrase: String
-    get() = writeOnly("passphrase")
-    set(value) = setPassphrase(value)
+var ProfileClientSslEdit.passphrase: SecretToken
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("passphrase")
+    set(value) {
+        setPassphrase(value)
+    }
 
 /** proxy-ca-cert. */
 var ProfileClientSslEdit.proxyCaCert: String
-    get() = writeOnly("proxy-ca-cert")
-    set(value) = setProxyCaCert(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-ca-cert")
+    set(value) {
+        setProxyCaCert(value)
+    }
 
 /** proxy-ca-key. */
 var ProfileClientSslEdit.proxyCaKey: String
-    get() = writeOnly("proxy-ca-key")
-    set(value) = setProxyCaKey(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-ca-key")
+    set(value) {
+        setProxyCaKey(value)
+    }
 
 /** proxy-ca-passphrase. */
-var ProfileClientSslEdit.proxyCaPassphrase: String
-    get() = writeOnly("proxy-ca-passphrase")
-    set(value) = setProxyCaPassphrase(value)
+var ProfileClientSslEdit.proxyCaPassphrase: SecretToken
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-ca-passphrase")
+    set(value) {
+        setProxyCaPassphrase(value)
+    }
 
 /** source-ip-blacklist. */
 var ProfileClientSslEdit.sourceIpBlacklist: String
-    get() = writeOnly("source-ip-blacklist")
-    set(value) = setSourceIpBlacklist(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("source-ip-blacklist")
+    set(value) {
+        setSourceIpBlacklist(value)
+    }
 
 /** source-ip-whitelist. */
 var ProfileClientSslEdit.sourceIpWhitelist: String
-    get() = writeOnly("source-ip-whitelist")
-    set(value) = setSourceIpWhitelist(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("source-ip-whitelist")
+    set(value) {
+        setSourceIpWhitelist(value)
+    }
 
 /** cert-key-chain. */
 val ProfileClientSslEdit.certKeyChain: PartsEdit<ProfileClientSslCertKeyChainEdit>
     get() = certKeyChain()
 
 /** cert. */
-val ProfileClientSslCertKeyChain.cert: String?
+val ProfileClientSslCertKeyChain.cert: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = cert().orElse(null)
 
+/** The link of [cert], with the name of its target. It does not follow the link. */
+val ProfileClientSslCertKeyChain.certLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = certLink().orElse(null)
+
 /** key. */
-val ProfileClientSslCertKeyChain.keyValue: String?
-    get() = keyValue().orElse(null)
+val ProfileClientSslCertKeyChain.key: io.github.bitwisecook.bigip.model.sys.FileSslKey?
+    get() = key().orElse(null)
+
+/** The link of [key], with the name of its target. It does not follow the link. */
+val ProfileClientSslCertKeyChain.keyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = keyLink().orElse(null)
 
 /** chain. Default: `none`. */
-val ProfileClientSslCertKeyChain.chain: String?
+val ProfileClientSslCertKeyChain.chain: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = chain().orElse(null)
+
+/** The link of [chain], with the name of its target. It does not follow the link. */
+val ProfileClientSslCertKeyChain.chainLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = chainLink().orElse(null)
 
 /** passphrase. */
 val ProfileClientSslCertKeyChain.passphrase: String?
@@ -8217,29 +8661,39 @@ val ProfileClientSslCertKeyChain.usage: String?
     get() = usage().orElse(null)
 
 /** cert. */
-var ProfileClientSslCertKeyChainEdit.cert: String
-    get() = writeOnly("cert")
-    set(value) = setCert(value)
+var ProfileClientSslCertKeyChainEdit.cert: Named<io.github.bitwisecook.bigip.model.sys.FileSslCert>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cert")
+    set(value) {
+        setCert(value)
+    }
 
 /** key. */
-var ProfileClientSslCertKeyChainEdit.keyValue: String
-    get() = writeOnly("key")
-    set(value) = setKeyValue(value)
+var ProfileClientSslCertKeyChainEdit.key: Named<io.github.bitwisecook.bigip.model.sys.FileSslKey>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("key")
+    set(value) {
+        setKey(value)
+    }
 
 /** chain. Default: `none`. */
-var ProfileClientSslCertKeyChainEdit.chain: String
-    get() = writeOnly("chain")
-    set(value) = setChain(value)
+var ProfileClientSslCertKeyChainEdit.chain: Named<io.github.bitwisecook.bigip.model.sys.FileSslCert>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("chain")
+    set(value) {
+        setChain(value)
+    }
 
 /** passphrase. */
-var ProfileClientSslCertKeyChainEdit.passphrase: String
-    get() = writeOnly("passphrase")
-    set(value) = setPassphrase(value)
+var ProfileClientSslCertKeyChainEdit.passphrase: SecretToken
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("passphrase")
+    set(value) {
+        setPassphrase(value)
+    }
 
 /** usage. Default: `SERVER`. Only a replacement of the object changes it. */
 var ProfileClientSslCertKeyChainEdit.usage: String
-    get() = writeOnly("usage")
-    set(value) = setUsage(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("usage")
+    set(value) {
+        setUsage(value)
+    }
 
 /** app-service. */
 val ProfileDhcpv4.appService: String?
@@ -8837,249 +9291,358 @@ val ProfileFastl4.tcpWscaleMode: String?
 val ProfileFastl4.timeoutRecovery: String?
     get() = timeoutRecovery().orElse(null)
 
-/** Returns the edit of a `ltm/profile/fastl4` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileFastl4): ProfileFastl4Edit =
-    edit(target.key(), ::ProfileFastl4Edit)
+/**
+ * Edits a `ltm/profile/fastl4` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileFastl4>,
+    block: ProfileFastl4Edit.() -> Unit = {},
+): ProfileFastl4Edit = ProfileFastl4Edit(draft, target).apply(block)
 
 /** app-service. */
 var ProfileFastl4Edit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** client-timeout. Default: `30`. */
 var ProfileFastl4Edit.clientTimeout: Long
-    get() = writeOnly("client-timeout")
-    set(value) = setClientTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("client-timeout")
+    set(value) {
+        setClientTimeout(value)
+    }
 
 /** defaults-from. */
 var ProfileFastl4Edit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** description. */
 var ProfileFastl4Edit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** explicit-flow-migration. Default: `disabled`. */
 var ProfileFastl4Edit.explicitFlowMigration: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("explicit-flow-migration")
-    set(value) = setExplicitFlowMigration(value)
+    set(value) {
+        setExplicitFlowMigration(value)
+    }
 
 /** hardware-syn-cookie. Default: `disabled`. */
 var ProfileFastl4Edit.hardwareSynCookie: String
-    get() = writeOnly("hardware-syn-cookie")
-    set(value) = setHardwareSynCookie(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("hardware-syn-cookie")
+    set(value) {
+        setHardwareSynCookie(value)
+    }
 
 /** idle-timeout. Default: `300`. */
 var ProfileFastl4Edit.idleTimeout: String
-    get() = writeOnly("idle-timeout")
-    set(value) = setIdleTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("idle-timeout")
+    set(value) {
+        setIdleTimeout(value)
+    }
 
 /** ip-df-mode. Default: `preserve`. */
 var ProfileFastl4Edit.ipDfMode: String
-    get() = writeOnly("ip-df-mode")
-    set(value) = setIpDfMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-df-mode")
+    set(value) {
+        setIpDfMode(value)
+    }
 
 /** ip-tos-to-client. Default: `65535`. */
 var ProfileFastl4Edit.ipTosToClient: String
-    get() = writeOnly("ip-tos-to-client")
-    set(value) = setIpTosToClient(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-tos-to-client")
+    set(value) {
+        setIpTosToClient(value)
+    }
 
 /** ip-tos-to-server. Default: `65535`. */
 var ProfileFastl4Edit.ipTosToServer: String
-    get() = writeOnly("ip-tos-to-server")
-    set(value) = setIpTosToServer(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-tos-to-server")
+    set(value) {
+        setIpTosToServer(value)
+    }
 
 /** ip-ttl-mode. Default: `decrement`. */
 var ProfileFastl4Edit.ipTtlMode: String
-    get() = writeOnly("ip-ttl-mode")
-    set(value) = setIpTtlMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-ttl-mode")
+    set(value) {
+        setIpTtlMode(value)
+    }
 
 /** ip-ttl-v4. Default: `255`. */
 var ProfileFastl4Edit.ipTtlV4: Long
-    get() = writeOnly("ip-ttl-v4")
-    set(value) = setIpTtlV4(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-ttl-v4")
+    set(value) {
+        setIpTtlV4(value)
+    }
 
 /** ip-ttl-v6. Default: `64`. */
 var ProfileFastl4Edit.ipTtlV6: Long
-    get() = writeOnly("ip-ttl-v6")
-    set(value) = setIpTtlV6(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-ttl-v6")
+    set(value) {
+        setIpTtlV6(value)
+    }
 
 /** keep-alive-interval. Default: `0`. */
 var ProfileFastl4Edit.keepAliveInterval: String
-    get() = writeOnly("keep-alive-interval")
-    set(value) = setKeepAliveInterval(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("keep-alive-interval")
+    set(value) {
+        setKeepAliveInterval(value)
+    }
 
 /** late-binding. Default: `disabled`. */
 var ProfileFastl4Edit.lateBinding: String
-    get() = writeOnly("late-binding")
-    set(value) = setLateBinding(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("late-binding")
+    set(value) {
+        setLateBinding(value)
+    }
 
 /** link-qos-to-client. Default: `65535`. */
 var ProfileFastl4Edit.linkQosToClient: String
-    get() = writeOnly("link-qos-to-client")
-    set(value) = setLinkQosToClient(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("link-qos-to-client")
+    set(value) {
+        setLinkQosToClient(value)
+    }
 
 /** link-qos-to-server. Default: `65535`. */
 var ProfileFastl4Edit.linkQosToServer: String
-    get() = writeOnly("link-qos-to-server")
-    set(value) = setLinkQosToServer(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("link-qos-to-server")
+    set(value) {
+        setLinkQosToServer(value)
+    }
 
 /** loose-close. Default: `disabled`. */
 var ProfileFastl4Edit.looseClose: String
-    get() = writeOnly("loose-close")
-    set(value) = setLooseClose(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("loose-close")
+    set(value) {
+        setLooseClose(value)
+    }
 
 /** loose-initialization. Default: `disabled`. */
 var ProfileFastl4Edit.looseInitialization: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("loose-initialization")
-    set(value) = setLooseInitialization(value)
+    set(value) {
+        setLooseInitialization(value)
+    }
 
 /** mss-override. Default: `0`. */
 var ProfileFastl4Edit.mssOverride: Long
-    get() = writeOnly("mss-override")
-    set(value) = setMssOverride(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mss-override")
+    set(value) {
+        setMssOverride(value)
+    }
 
 /** tm-partition. */
 var ProfileFastl4Edit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** priority-to-client. Default: `65535`. */
 var ProfileFastl4Edit.priorityToClient: String
-    get() = writeOnly("priority-to-client")
-    set(value) = setPriorityToClient(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("priority-to-client")
+    set(value) {
+        setPriorityToClient(value)
+    }
 
 /** priority-to-server. Default: `65535`. */
 var ProfileFastl4Edit.priorityToServer: String
-    get() = writeOnly("priority-to-server")
-    set(value) = setPriorityToServer(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("priority-to-server")
+    set(value) {
+        setPriorityToServer(value)
+    }
 
 /** pva-acceleration. Default: `full`. */
 var ProfileFastl4Edit.pvaAcceleration: String
-    get() = writeOnly("pva-acceleration")
-    set(value) = setPvaAcceleration(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("pva-acceleration")
+    set(value) {
+        setPvaAcceleration(value)
+    }
 
 /** pva-dynamic-client-packets. Default: `1`. */
 var ProfileFastl4Edit.pvaDynamicClientPackets: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("pva-dynamic-client-packets")
-    set(value) = setPvaDynamicClientPackets(value)
+    set(value) {
+        setPvaDynamicClientPackets(value)
+    }
 
 /** pva-dynamic-server-packets. Default: `0`. */
 var ProfileFastl4Edit.pvaDynamicServerPackets: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("pva-dynamic-server-packets")
-    set(value) = setPvaDynamicServerPackets(value)
+    set(value) {
+        setPvaDynamicServerPackets(value)
+    }
 
 /** pva-flow-aging. Default: `enabled`. */
 var ProfileFastl4Edit.pvaFlowAging: String
-    get() = writeOnly("pva-flow-aging")
-    set(value) = setPvaFlowAging(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("pva-flow-aging")
+    set(value) {
+        setPvaFlowAging(value)
+    }
 
 /** pva-flow-evict. Default: `enabled`. */
 var ProfileFastl4Edit.pvaFlowEvict: String
-    get() = writeOnly("pva-flow-evict")
-    set(value) = setPvaFlowEvict(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("pva-flow-evict")
+    set(value) {
+        setPvaFlowEvict(value)
+    }
 
 /** pva-offload-dynamic. Default: `enabled`. */
 var ProfileFastl4Edit.pvaOffloadDynamic: String
-    get() = writeOnly("pva-offload-dynamic")
-    set(value) = setPvaOffloadDynamic(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("pva-offload-dynamic")
+    set(value) {
+        setPvaOffloadDynamic(value)
+    }
 
 /** pva-offload-state. Default: `embryonic`. */
 var ProfileFastl4Edit.pvaOffloadState: String
-    get() = writeOnly("pva-offload-state")
-    set(value) = setPvaOffloadState(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("pva-offload-state")
+    set(value) {
+        setPvaOffloadState(value)
+    }
 
 /** reassemble-fragments. Default: `enabled`. */
 var ProfileFastl4Edit.reassembleFragments: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("reassemble-fragments")
-    set(value) = setReassembleFragments(value)
+    set(value) {
+        setReassembleFragments(value)
+    }
 
 /** receive-window-size. */
 var ProfileFastl4Edit.receiveWindowSize: Long
-    get() = writeOnly("receive-window-size")
-    set(value) = setReceiveWindowSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("receive-window-size")
+    set(value) {
+        setReceiveWindowSize(value)
+    }
 
 /** reset-on-timeout. */
 var ProfileFastl4Edit.resetOnTimeout: String
-    get() = writeOnly("reset-on-timeout")
-    set(value) = setResetOnTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("reset-on-timeout")
+    set(value) {
+        setResetOnTimeout(value)
+    }
 
 /** rtt-from-client. Default: `disabled`. */
 var ProfileFastl4Edit.rttFromClient: String
-    get() = writeOnly("rtt-from-client")
-    set(value) = setRttFromClient(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rtt-from-client")
+    set(value) {
+        setRttFromClient(value)
+    }
 
 /** rtt-from-server. Default: `disabled`. */
 var ProfileFastl4Edit.rttFromServer: String
-    get() = writeOnly("rtt-from-server")
-    set(value) = setRttFromServer(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rtt-from-server")
+    set(value) {
+        setRttFromServer(value)
+    }
 
 /** server-sack. Default: `disabled`. */
 var ProfileFastl4Edit.serverSack: String
-    get() = writeOnly("server-sack")
-    set(value) = setServerSack(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("server-sack")
+    set(value) {
+        setServerSack(value)
+    }
 
 /** server-timestamp. Default: `disabled`. */
 var ProfileFastl4Edit.serverTimestamp: String
-    get() = writeOnly("server-timestamp")
-    set(value) = setServerTimestamp(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("server-timestamp")
+    set(value) {
+        setServerTimestamp(value)
+    }
 
 /** software-syn-cookie. Default: `disabled`. */
 var ProfileFastl4Edit.softwareSynCookie: String
-    get() = writeOnly("software-syn-cookie")
-    set(value) = setSoftwareSynCookie(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("software-syn-cookie")
+    set(value) {
+        setSoftwareSynCookie(value)
+    }
 
 /** syn-cookie-enable. Default: `enabled`. */
 var ProfileFastl4Edit.synCookieEnable: String
-    get() = writeOnly("syn-cookie-enable")
-    set(value) = setSynCookieEnable(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("syn-cookie-enable")
+    set(value) {
+        setSynCookieEnable(value)
+    }
 
 /** syn-cookie-whitelist. Default: `disabled`. */
 var ProfileFastl4Edit.synCookieWhitelist: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("syn-cookie-whitelist")
-    set(value) = setSynCookieWhitelist(value)
+    set(value) {
+        setSynCookieWhitelist(value)
+    }
 
 /** tcp-close-timeout. Default: `5`. */
 var ProfileFastl4Edit.tcpCloseTimeout: String
-    get() = writeOnly("tcp-close-timeout")
-    set(value) = setTcpCloseTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tcp-close-timeout")
+    set(value) {
+        setTcpCloseTimeout(value)
+    }
 
 /** tcp-generate-isn. */
 var ProfileFastl4Edit.tcpGenerateIsn: String
-    get() = writeOnly("tcp-generate-isn")
-    set(value) = setTcpGenerateIsn(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tcp-generate-isn")
+    set(value) {
+        setTcpGenerateIsn(value)
+    }
 
 /** tcp-handshake-timeout. Default: `5`. */
 var ProfileFastl4Edit.tcpHandshakeTimeout: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("tcp-handshake-timeout")
-    set(value) = setTcpHandshakeTimeout(value)
+    set(value) {
+        setTcpHandshakeTimeout(value)
+    }
 
 /** tcp-strip-sack. */
 var ProfileFastl4Edit.tcpStripSack: String
-    get() = writeOnly("tcp-strip-sack")
-    set(value) = setTcpStripSack(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tcp-strip-sack")
+    set(value) {
+        setTcpStripSack(value)
+    }
 
 /** tcp-time-wait-timeout. Default: `0`. */
 var ProfileFastl4Edit.tcpTimeWaitTimeout: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("tcp-time-wait-timeout")
-    set(value) = setTcpTimeWaitTimeout(value)
+    set(value) {
+        setTcpTimeWaitTimeout(value)
+    }
 
 /** tcp-timestamp-mode. Default: `preserve`. */
 var ProfileFastl4Edit.tcpTimestampMode: String
-    get() = writeOnly("tcp-timestamp-mode")
-    set(value) = setTcpTimestampMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tcp-timestamp-mode")
+    set(value) {
+        setTcpTimestampMode(value)
+    }
 
 /** tcp-wscale-mode. Default: `preserve`. */
 var ProfileFastl4Edit.tcpWscaleMode: String
-    get() = writeOnly("tcp-wscale-mode")
-    set(value) = setTcpWscaleMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tcp-wscale-mode")
+    set(value) {
+        setTcpWscaleMode(value)
+    }
 
 /** timeout-recovery. Default: `disconnect`. */
 var ProfileFastl4Edit.timeoutRecovery: String
-    get() = writeOnly("timeout-recovery")
-    set(value) = setTimeoutRecovery(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("timeout-recovery")
+    set(value) {
+        setTimeoutRecovery(value)
+    }
 
 /** app-service. */
 val ProfileFix.appService: String?
@@ -9222,8 +9785,8 @@ val ProfileHtml.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** rules. */
-val ProfileHtml.rules: List<String>?
-    get() = rules().orElse(null)
+val ProfileHtml.rules: Links<HtmlRuleCommentRaiseEvent>
+    get() = rules()
 
 /** accept-xff. Default: `disabled`. */
 val ProfileHttp.acceptXff: String?
@@ -9329,138 +9892,202 @@ val ProfileHttp.viaResponse: String?
 val ProfileHttp.xffAlternativeNames: String?
     get() = xffAlternativeNames().orElse(null)
 
-/** Returns the edit of a `ltm/profile/http` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileHttp): ProfileHttpEdit = edit(target.key(), ::ProfileHttpEdit)
+/**
+ * Edits a `ltm/profile/http` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileHttp>,
+    block: ProfileHttpEdit.() -> Unit = {},
+): ProfileHttpEdit = ProfileHttpEdit(draft, target).apply(block)
 
 /** accept-xff. Default: `disabled`. */
 var ProfileHttpEdit.acceptXff: String
-    get() = writeOnly("accept-xff")
-    set(value) = setAcceptXff(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("accept-xff")
+    set(value) {
+        setAcceptXff(value)
+    }
 
 /** app-service. */
 var ProfileHttpEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** basic-auth-realm. */
 var ProfileHttpEdit.basicAuthRealm: String
-    get() = writeOnly("basic-auth-realm")
-    set(value) = setBasicAuthRealm(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("basic-auth-realm")
+    set(value) {
+        setBasicAuthRealm(value)
+    }
 
 /** defaults-from. */
 var ProfileHttpEdit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** description. */
 var ProfileHttpEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** encrypt-cookie-secret. */
-var ProfileHttpEdit.encryptCookieSecret: String
+var ProfileHttpEdit.encryptCookieSecret: SecretToken
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("encrypt-cookie-secret")
-    set(value) = setEncryptCookieSecret(value)
+    set(value) {
+        setEncryptCookieSecret(value)
+    }
 
 /** encrypt-cookies. */
 var ProfileHttpEdit.encryptCookies: String
-    get() = writeOnly("encrypt-cookies")
-    set(value) = setEncryptCookies(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("encrypt-cookies")
+    set(value) {
+        setEncryptCookies(value)
+    }
 
 /** fallback-host. */
 var ProfileHttpEdit.fallbackHost: String
-    get() = writeOnly("fallback-host")
-    set(value) = setFallbackHost(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fallback-host")
+    set(value) {
+        setFallbackHost(value)
+    }
 
 /** fallback-status-codes. */
 var ProfileHttpEdit.fallbackStatusCodes: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("fallback-status-codes")
-    set(value) = setFallbackStatusCodes(value)
+    set(value) {
+        setFallbackStatusCodes(value)
+    }
 
 /** header-erase. */
 var ProfileHttpEdit.headerErase: String
-    get() = writeOnly("header-erase")
-    set(value) = setHeaderErase(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("header-erase")
+    set(value) {
+        setHeaderErase(value)
+    }
 
 /** header-insert. */
 var ProfileHttpEdit.headerInsert: String
-    get() = writeOnly("header-insert")
-    set(value) = setHeaderInsert(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("header-insert")
+    set(value) {
+        setHeaderInsert(value)
+    }
 
 /** insert-xforwarded-for. Default: `disabled`. */
 var ProfileHttpEdit.insertXforwardedFor: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("insert-xforwarded-for")
-    set(value) = setInsertXforwardedFor(value)
+    set(value) {
+        setInsertXforwardedFor(value)
+    }
 
 /** lws-separator. */
 var ProfileHttpEdit.lwsSeparator: String
-    get() = writeOnly("lws-separator")
-    set(value) = setLwsSeparator(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("lws-separator")
+    set(value) {
+        setLwsSeparator(value)
+    }
 
 /** lws-width. Default: `80`. */
 var ProfileHttpEdit.lwsWidth: Long
-    get() = writeOnly("lws-width")
-    set(value) = setLwsWidth(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("lws-width")
+    set(value) {
+        setLwsWidth(value)
+    }
 
 /** oneconnect-transformations. */
 var ProfileHttpEdit.oneconnectTransformations: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("oneconnect-transformations")
-    set(value) = setOneconnectTransformations(value)
+    set(value) {
+        setOneconnectTransformations(value)
+    }
 
 /** tm-partition. */
 var ProfileHttpEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** proxy-type. Default: `reverse`. */
 var ProfileHttpEdit.proxyType: String
-    get() = writeOnly("proxy-type")
-    set(value) = setProxyType(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-type")
+    set(value) {
+        setProxyType(value)
+    }
 
 /** redirect-rewrite. Default: `none`. */
 var ProfileHttpEdit.redirectRewrite: String
-    get() = writeOnly("redirect-rewrite")
-    set(value) = setRedirectRewrite(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("redirect-rewrite")
+    set(value) {
+        setRedirectRewrite(value)
+    }
 
 /** request-chunking. Default: `preserve`. */
 var ProfileHttpEdit.requestChunking: String
-    get() = writeOnly("request-chunking")
-    set(value) = setRequestChunking(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("request-chunking")
+    set(value) {
+        setRequestChunking(value)
+    }
 
 /** response-chunking. Default: `preserve`. */
 var ProfileHttpEdit.responseChunking: String
-    get() = writeOnly("response-chunking")
-    set(value) = setResponseChunking(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("response-chunking")
+    set(value) {
+        setResponseChunking(value)
+    }
 
 /** response-headers-permitted. */
 var ProfileHttpEdit.responseHeadersPermitted: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("response-headers-permitted")
-    set(value) = setResponseHeadersPermitted(value)
+    set(value) {
+        setResponseHeadersPermitted(value)
+    }
 
 /** server-agent-name. Default: `BigIP`. */
 var ProfileHttpEdit.serverAgentName: String
-    get() = writeOnly("server-agent-name")
-    set(value) = setServerAgentName(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("server-agent-name")
+    set(value) {
+        setServerAgentName(value)
+    }
 
 /** via-host-name. */
 var ProfileHttpEdit.viaHostName: String
-    get() = writeOnly("via-host-name")
-    set(value) = setViaHostName(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("via-host-name")
+    set(value) {
+        setViaHostName(value)
+    }
 
 /** via-request. Default: `preserve`. */
 var ProfileHttpEdit.viaRequest: String
-    get() = writeOnly("via-request")
-    set(value) = setViaRequest(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("via-request")
+    set(value) {
+        setViaRequest(value)
+    }
 
 /** via-response. Default: `preserve`. */
 var ProfileHttpEdit.viaResponse: String
-    get() = writeOnly("via-response")
-    set(value) = setViaResponse(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("via-response")
+    set(value) {
+        setViaResponse(value)
+    }
 
 /** xff-alternative-names. */
 var ProfileHttpEdit.xffAlternativeNames: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("xff-alternative-names")
-    set(value) = setXffAlternativeNames(value)
+    set(value) {
+        setXffAlternativeNames(value)
+    }
 
 /** allow-http-10. */
 val ProfileHttpCompression.allowHttp10: String?
@@ -9550,119 +10177,171 @@ val ProfileHttpCompression.uriInclude: String?
 val ProfileHttpCompression.varyHeader: String?
     get() = varyHeader().orElse(null)
 
-/** Returns the edit of a `ltm/profile/http-compression` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileHttpCompression): ProfileHttpCompressionEdit =
-    edit(target.key(), ::ProfileHttpCompressionEdit)
+/**
+ * Edits a `ltm/profile/http-compression` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileHttpCompression>,
+    block: ProfileHttpCompressionEdit.() -> Unit = {},
+): ProfileHttpCompressionEdit = ProfileHttpCompressionEdit(draft, target).apply(block)
 
 /** allow-http-10. */
 var ProfileHttpCompressionEdit.allowHttp10: String
-    get() = writeOnly("allow-http-10")
-    set(value) = setAllowHttp10(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-http-10")
+    set(value) {
+        setAllowHttp10(value)
+    }
 
 /** app-service. */
 var ProfileHttpCompressionEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** browser-workarounds. */
 var ProfileHttpCompressionEdit.browserWorkarounds: String
-    get() = writeOnly("browser-workarounds")
-    set(value) = setBrowserWorkarounds(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("browser-workarounds")
+    set(value) {
+        setBrowserWorkarounds(value)
+    }
 
 /** buffer-size. */
 var ProfileHttpCompressionEdit.bufferSize: Long
-    get() = writeOnly("buffer-size")
-    set(value) = setBufferSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("buffer-size")
+    set(value) {
+        setBufferSize(value)
+    }
 
 /** content-type-exclude. */
 var ProfileHttpCompressionEdit.contentTypeExclude: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("content-type-exclude")
-    set(value) = setContentTypeExclude(value)
+    set(value) {
+        setContentTypeExclude(value)
+    }
 
 /** content-type-include. */
 var ProfileHttpCompressionEdit.contentTypeInclude: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("content-type-include")
-    set(value) = setContentTypeInclude(value)
+    set(value) {
+        setContentTypeInclude(value)
+    }
 
 /** cpu-saver. */
 var ProfileHttpCompressionEdit.cpuSaver: String
-    get() = writeOnly("cpu-saver")
-    set(value) = setCpuSaver(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cpu-saver")
+    set(value) {
+        setCpuSaver(value)
+    }
 
 /** cpu-saver-high. Default: `90`. */
 var ProfileHttpCompressionEdit.cpuSaverHigh: Long
-    get() = writeOnly("cpu-saver-high")
-    set(value) = setCpuSaverHigh(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cpu-saver-high")
+    set(value) {
+        setCpuSaverHigh(value)
+    }
 
 /** cpu-saver-low. Default: `75`. */
 var ProfileHttpCompressionEdit.cpuSaverLow: Long
-    get() = writeOnly("cpu-saver-low")
-    set(value) = setCpuSaverLow(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cpu-saver-low")
+    set(value) {
+        setCpuSaverLow(value)
+    }
 
 /** defaults-from. */
 var ProfileHttpCompressionEdit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** description. */
 var ProfileHttpCompressionEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** gzip-level. */
 var ProfileHttpCompressionEdit.gzipLevel: Long
-    get() = writeOnly("gzip-level")
-    set(value) = setGzipLevel(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("gzip-level")
+    set(value) {
+        setGzipLevel(value)
+    }
 
 /** gzip-memory-level. */
 var ProfileHttpCompressionEdit.gzipMemoryLevel: Long
-    get() = writeOnly("gzip-memory-level")
-    set(value) = setGzipMemoryLevel(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("gzip-memory-level")
+    set(value) {
+        setGzipMemoryLevel(value)
+    }
 
 /** gzip-window-size. */
 var ProfileHttpCompressionEdit.gzipWindowSize: Long
-    get() = writeOnly("gzip-window-size")
-    set(value) = setGzipWindowSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("gzip-window-size")
+    set(value) {
+        setGzipWindowSize(value)
+    }
 
 /** keep-accept-encoding. */
 var ProfileHttpCompressionEdit.keepAcceptEncoding: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("keep-accept-encoding")
-    set(value) = setKeepAcceptEncoding(value)
+    set(value) {
+        setKeepAcceptEncoding(value)
+    }
 
 /** method-prefer. Default: `deflate`. */
 var ProfileHttpCompressionEdit.methodPrefer: String
-    get() = writeOnly("method-prefer")
-    set(value) = setMethodPrefer(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("method-prefer")
+    set(value) {
+        setMethodPrefer(value)
+    }
 
 /** min-size. */
 var ProfileHttpCompressionEdit.minSize: Long
-    get() = writeOnly("min-size")
-    set(value) = setMinSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("min-size")
+    set(value) {
+        setMinSize(value)
+    }
 
 /** tm-partition. */
 var ProfileHttpCompressionEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** selective. */
 var ProfileHttpCompressionEdit.selective: String
-    get() = writeOnly("selective")
-    set(value) = setSelective(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("selective")
+    set(value) {
+        setSelective(value)
+    }
 
 /** uri-exclude. */
 var ProfileHttpCompressionEdit.uriExclude: String
-    get() = writeOnly("uri-exclude")
-    set(value) = setUriExclude(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("uri-exclude")
+    set(value) {
+        setUriExclude(value)
+    }
 
 /** uri-include. */
 var ProfileHttpCompressionEdit.uriInclude: String
-    get() = writeOnly("uri-include")
-    set(value) = setUriInclude(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("uri-include")
+    set(value) {
+        setUriInclude(value)
+    }
 
 /** vary-header. */
 var ProfileHttpCompressionEdit.varyHeader: String
-    get() = writeOnly("vary-header")
-    set(value) = setVaryHeader(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("vary-header")
+    set(value) {
+        setVaryHeader(value)
+    }
 
 /** app-service. */
 val ProfileHttpProxyConnect.appService: String?
@@ -9740,79 +10419,115 @@ val ProfileHttp2.receiveWindow: Long?
 val ProfileHttp2.writeSize: Long?
     get() = writeSize().orNull()
 
-/** Returns the edit of a `ltm/profile/http2` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileHttp2): ProfileHttp2Edit =
-    edit(target.key(), ::ProfileHttp2Edit)
+/**
+ * Edits a `ltm/profile/http2` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileHttp2>,
+    block: ProfileHttp2Edit.() -> Unit = {},
+): ProfileHttp2Edit = ProfileHttp2Edit(draft, target).apply(block)
 
 /** activation-modes. Default: `alpn npn`. */
 var ProfileHttp2Edit.activationModes: String
-    get() = writeOnly("activation-modes")
-    set(value) = setActivationModes(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("activation-modes")
+    set(value) {
+        setActivationModes(value)
+    }
 
 /** app-service. */
 var ProfileHttp2Edit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** concurrent-streams-per-connection. Default: `10`. */
 var ProfileHttp2Edit.concurrentStreamsPerConnection: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("concurrent-streams-per-connection")
-    set(value) = setConcurrentStreamsPerConnection(value)
+    set(value) {
+        setConcurrentStreamsPerConnection(value)
+    }
 
 /** connection-idle-timeout. Default: `300`. */
 var ProfileHttp2Edit.connectionIdleTimeout: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("connection-idle-timeout")
-    set(value) = setConnectionIdleTimeout(value)
+    set(value) {
+        setConnectionIdleTimeout(value)
+    }
 
 /** defaults-from. */
 var ProfileHttp2Edit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** description. */
 var ProfileHttp2Edit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** enforce-tls-requirements. Default: `enabled`. */
 var ProfileHttp2Edit.enforceTlsRequirements: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("enforce-tls-requirements")
-    set(value) = setEnforceTlsRequirements(value)
+    set(value) {
+        setEnforceTlsRequirements(value)
+    }
 
 /** frame-size. Default: `2048`. */
 var ProfileHttp2Edit.frameSize: Long
-    get() = writeOnly("frame-size")
-    set(value) = setFrameSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("frame-size")
+    set(value) {
+        setFrameSize(value)
+    }
 
 /** header-table-size. Default: `4096`. */
 var ProfileHttp2Edit.headerTableSize: Long
-    get() = writeOnly("header-table-size")
-    set(value) = setHeaderTableSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("header-table-size")
+    set(value) {
+        setHeaderTableSize(value)
+    }
 
 /** insert-header. Default: `disabled`. */
 var ProfileHttp2Edit.insertHeader: String
-    get() = writeOnly("insert-header")
-    set(value) = setInsertHeader(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("insert-header")
+    set(value) {
+        setInsertHeader(value)
+    }
 
 /** insert-header-name. Default: `X-HTTP2-Enabled`. */
 var ProfileHttp2Edit.insertHeaderName: String
-    get() = writeOnly("insert-header-name")
-    set(value) = setInsertHeaderName(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("insert-header-name")
+    set(value) {
+        setInsertHeaderName(value)
+    }
 
 /** tm-partition. */
 var ProfileHttp2Edit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** receive-window. Default: `32`. */
 var ProfileHttp2Edit.receiveWindow: Long
-    get() = writeOnly("receive-window")
-    set(value) = setReceiveWindow(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("receive-window")
+    set(value) {
+        setReceiveWindow(value)
+    }
 
 /** write-size. Default: `16384`. */
 var ProfileHttp2Edit.writeSize: Long
-    get() = writeOnly("write-size")
-    set(value) = setWriteSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("write-size")
+    set(value) {
+        setWriteSize(value)
+    }
 
 /** app-service. */
 val ProfileIcap.appService: String?
@@ -10242,64 +10957,92 @@ val ProfileOneConnect.sharePools: String?
 val ProfileOneConnect.sourceMask: String?
     get() = sourceMask().orElse(null)
 
-/** Returns the edit of a `ltm/profile/one-connect` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileOneConnect): ProfileOneConnectEdit =
-    edit(target.key(), ::ProfileOneConnectEdit)
+/**
+ * Edits a `ltm/profile/one-connect` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileOneConnect>,
+    block: ProfileOneConnectEdit.() -> Unit = {},
+): ProfileOneConnectEdit = ProfileOneConnectEdit(draft, target).apply(block)
 
 /** app-service. */
 var ProfileOneConnectEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** defaults-from. */
 var ProfileOneConnectEdit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** description. */
 var ProfileOneConnectEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** idle-timeout-override. Default: `0`. */
 var ProfileOneConnectEdit.idleTimeoutOverride: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("idle-timeout-override")
-    set(value) = setIdleTimeoutOverride(value)
+    set(value) {
+        setIdleTimeoutOverride(value)
+    }
 
 /** limit-type. Default: `none`. */
 var ProfileOneConnectEdit.limitType: String
-    get() = writeOnly("limit-type")
-    set(value) = setLimitType(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("limit-type")
+    set(value) {
+        setLimitType(value)
+    }
 
 /** max-age. Default: `-1`. */
 var ProfileOneConnectEdit.maxAge: Long
-    get() = writeOnly("max-age")
-    set(value) = setMaxAge(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("max-age")
+    set(value) {
+        setMaxAge(value)
+    }
 
 /** max-reuse. Default: `-1`. */
 var ProfileOneConnectEdit.maxReuse: Long
-    get() = writeOnly("max-reuse")
-    set(value) = setMaxReuse(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("max-reuse")
+    set(value) {
+        setMaxReuse(value)
+    }
 
 /** max-size. Default: `-1`. */
 var ProfileOneConnectEdit.maxSize: Long
-    get() = writeOnly("max-size")
-    set(value) = setMaxSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("max-size")
+    set(value) {
+        setMaxSize(value)
+    }
 
 /** tm-partition. */
 var ProfileOneConnectEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** share-pools. Default: `disabled`. */
 var ProfileOneConnectEdit.sharePools: String
-    get() = writeOnly("share-pools")
-    set(value) = setSharePools(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("share-pools")
+    set(value) {
+        setSharePools(value)
+    }
 
 /** source-mask. */
 var ProfileOneConnectEdit.sourceMask: String
-    get() = writeOnly("source-mask")
-    set(value) = setSourceMask(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("source-mask")
+    set(value) {
+        setSourceMask(value)
+    }
 
 /** announce-after-failover. Default: `disabled`. */
 val ProfilePcp.announceAfterFailover: String?
@@ -10890,8 +11633,8 @@ val ProfileSctp.transmitChunks: Long?
     get() = transmitChunks().orNull()
 
 /** alternate-addresses. */
-val ProfileSctp.alternateAddresses: List<String>?
-    get() = alternateAddresses().orElse(null)
+val ProfileSctp.alternateAddresses: Links<VirtualAddress>
+    get() = alternateAddresses()
 
 /** activation-mode. Default: `none`. */
 val ProfileServerLdap.activationMode: String?
@@ -10914,31 +11657,51 @@ val ProfileServerLdap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** Certificate. */
-val ProfileServerSsl.cert: String?
+val ProfileServerSsl.cert: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = cert().orElse(null)
 
+/** The link of [cert], with the name of its target. It does not follow the link. */
+val ProfileServerSsl.certLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = certLink().orElse(null)
+
 /** Parent profile. */
-val ProfileServerSsl.defaultsFrom: String?
+val ProfileServerSsl.defaultsFrom: ProfileServerSsl?
     get() = defaultsFrom().orElse(null)
 
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileServerSsl.defaultsFromLink: Link<ProfileServerSsl>?
+    get() = defaultsFromLink().orElse(null)
+
 /** Cipher group. */
-val ProfileServerSsl.cipherGroup: String?
+val ProfileServerSsl.cipherGroup: CipherGroup?
     get() = cipherGroup().orElse(null)
 
+/** The link of [cipherGroup], with the name of its target. It does not follow the link. */
+val ProfileServerSsl.cipherGroupLink: Link<CipherGroup>?
+    get() = cipherGroupLink().orElse(null)
+
 /** Key. */
-val ProfileServerSsl.keyValue: String?
-    get() = keyValue().orElse(null)
+val ProfileServerSsl.key: io.github.bitwisecook.bigip.model.sys.FileSslKey?
+    get() = key().orElse(null)
+
+/** The link of [key], with the name of its target. It does not follow the link. */
+val ProfileServerSsl.keyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = keyLink().orElse(null)
 
 /** Chain. */
-val ProfileServerSsl.chain: String?
+val ProfileServerSsl.chain: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = chain().orElse(null)
+
+/** The link of [chain], with the name of its target. It does not follow the link. */
+val ProfileServerSsl.chainLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = chainLink().orElse(null)
 
 /** Ciphers. */
 val ProfileServerSsl.ciphers: String?
     get() = ciphers().orElse(null)
 
 /** Frequency of server authentication. */
-val ProfileServerSsl.authenticate: String?
+val ProfileServerSsl.authenticate: ProfileServerSsl.Authenticate?
     get() = authenticate().orElse(null)
 
 /** Options. */
@@ -10954,15 +11717,19 @@ val ProfileServerSsl.authenticateName: String?
     get() = authenticateName().orElse(null)
 
 /** Trusted certificate authorities. */
-val ProfileServerSsl.caFile: String?
+val ProfileServerSsl.caFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = caFile().orElse(null)
 
+/** The link of [caFile], with the name of its target. It does not follow the link. */
+val ProfileServerSsl.caFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = caFileLink().orElse(null)
+
 /** Expired server certificate. Default: `drop`. */
-val ProfileServerSsl.expireCertResponseControl: String?
+val ProfileServerSsl.expireCertResponseControl: ProfileServerSsl.ExpireCertResponseControl?
     get() = expireCertResponseControl().orElse(null)
 
 /** Server certificate. Default: `ignore`. */
-val ProfileServerSsl.peerCertMode: String?
+val ProfileServerSsl.peerCertMode: ProfileServerSsl.PeerCertMode?
     get() = peerCertMode().orElse(null)
 
 /** Server name. */
@@ -10970,7 +11737,7 @@ val ProfileServerSsl.serverName: String?
     get() = serverName().orElse(null)
 
 /** Untrusted server certificate. Default: `drop`. */
-val ProfileServerSsl.untrustedCertResponseControl: String?
+val ProfileServerSsl.untrustedCertResponseControl: ProfileServerSsl.UntrustedCertResponseControl?
     get() = untrustedCertResponseControl().orElse(null)
 
 /** alert-timeout. */
@@ -11105,249 +11872,358 @@ val ProfileServerSsl.strictResume: String?
 val ProfileServerSsl.uncleanShutdown: String?
     get() = uncleanShutdown().orElse(null)
 
-/** Returns the edit of a `ltm/profile/server-ssl` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileServerSsl): ProfileServerSslEdit =
-    edit(target.key(), ::ProfileServerSslEdit)
+/**
+ * Edits a `ltm/profile/server-ssl` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileServerSsl>,
+    block: ProfileServerSslEdit.() -> Unit = {},
+): ProfileServerSslEdit = ProfileServerSslEdit(draft, target).apply(block)
 
 /** Certificate. */
-var ProfileServerSslEdit.cert: String
-    get() = writeOnly("cert")
-    set(value) = setCert(value)
+var ProfileServerSslEdit.cert: Named<io.github.bitwisecook.bigip.model.sys.FileSslCert>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cert")
+    set(value) {
+        setCert(value)
+    }
 
 /** Parent profile. */
-var ProfileServerSslEdit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+var ProfileServerSslEdit.defaultsFrom: Named<ProfileServerSsl>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** Cipher group. */
-var ProfileServerSslEdit.cipherGroup: String
-    get() = writeOnly("cipher-group")
-    set(value) = setCipherGroup(value)
+var ProfileServerSslEdit.cipherGroup: Named<CipherGroup>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cipher-group")
+    set(value) {
+        setCipherGroup(value)
+    }
 
 /** Key. */
-var ProfileServerSslEdit.keyValue: String
-    get() = writeOnly("key")
-    set(value) = setKeyValue(value)
+var ProfileServerSslEdit.key: Named<io.github.bitwisecook.bigip.model.sys.FileSslKey>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("key")
+    set(value) {
+        setKey(value)
+    }
 
 /** Chain. */
-var ProfileServerSslEdit.chain: String
-    get() = writeOnly("chain")
-    set(value) = setChain(value)
+var ProfileServerSslEdit.chain: Named<io.github.bitwisecook.bigip.model.sys.FileSslCert>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("chain")
+    set(value) {
+        setChain(value)
+    }
 
 /** Ciphers. */
 var ProfileServerSslEdit.ciphers: String
-    get() = writeOnly("ciphers")
-    set(value) = setCiphers(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ciphers")
+    set(value) {
+        setCiphers(value)
+    }
 
 /** Frequency of server authentication. */
-var ProfileServerSslEdit.authenticate: String
-    get() = writeOnly("authenticate")
-    set(value) = setAuthenticate(value)
+var ProfileServerSslEdit.authenticate: ProfileServerSsl.Authenticate
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate")
+    set(value) {
+        setAuthenticate(value)
+    }
 
 /** Options. */
 var ProfileServerSslEdit.options: String
-    get() = writeOnly("options")
-    set(value) = setOptions(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("options")
+    set(value) {
+        setOptions(value)
+    }
 
 /** Certificate chain depth. */
 var ProfileServerSslEdit.authenticateDepth: Long
-    get() = writeOnly("authenticate-depth")
-    set(value) = setAuthenticateDepth(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate-depth")
+    set(value) {
+        setAuthenticateDepth(value)
+    }
 
 /** Name in the certificate of the server. */
 var ProfileServerSslEdit.authenticateName: String
-    get() = writeOnly("authenticate-name")
-    set(value) = setAuthenticateName(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate-name")
+    set(value) {
+        setAuthenticateName(value)
+    }
 
 /** Trusted certificate authorities. */
-var ProfileServerSslEdit.caFile: String
-    get() = writeOnly("ca-file")
-    set(value) = setCaFile(value)
+var ProfileServerSslEdit.caFile: Named<io.github.bitwisecook.bigip.model.sys.FileSslCert>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ca-file")
+    set(value) {
+        setCaFile(value)
+    }
 
 /** Expired server certificate. Default: `drop`. */
-var ProfileServerSslEdit.expireCertResponseControl: String
+var ProfileServerSslEdit.expireCertResponseControl: ProfileServerSsl.ExpireCertResponseControl
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("expire-cert-response-control")
-    set(value) = setExpireCertResponseControl(value)
+    set(value) {
+        setExpireCertResponseControl(value)
+    }
 
 /** Server certificate. Default: `ignore`. */
-var ProfileServerSslEdit.peerCertMode: String
-    get() = writeOnly("peer-cert-mode")
-    set(value) = setPeerCertMode(value)
+var ProfileServerSslEdit.peerCertMode: ProfileServerSsl.PeerCertMode
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("peer-cert-mode")
+    set(value) {
+        setPeerCertMode(value)
+    }
 
 /** Server name. */
 var ProfileServerSslEdit.serverName: String
-    get() = writeOnly("server-name")
-    set(value) = setServerName(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("server-name")
+    set(value) {
+        setServerName(value)
+    }
 
 /** Untrusted server certificate. Default: `drop`. */
-var ProfileServerSslEdit.untrustedCertResponseControl: String
+var ProfileServerSslEdit.untrustedCertResponseControl: ProfileServerSsl.UntrustedCertResponseControl
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("untrusted-cert-response-control")
-    set(value) = setUntrustedCertResponseControl(value)
+    set(value) {
+        setUntrustedCertResponseControl(value)
+    }
 
 /** alert-timeout. */
 var ProfileServerSslEdit.alertTimeout: String
-    get() = writeOnly("alert-timeout")
-    set(value) = setAlertTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("alert-timeout")
+    set(value) {
+        setAlertTimeout(value)
+    }
 
 /** allow-expired-crl. */
 var ProfileServerSslEdit.allowExpiredCrl: String
-    get() = writeOnly("allow-expired-crl")
-    set(value) = setAllowExpiredCrl(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-expired-crl")
+    set(value) {
+        setAllowExpiredCrl(value)
+    }
 
 /** app-service. */
 var ProfileServerSslEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** bypass-on-client-cert-fail. Default: `disabled`. */
 var ProfileServerSslEdit.bypassOnClientCertFail: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("bypass-on-client-cert-fail")
-    set(value) = setBypassOnClientCertFail(value)
+    set(value) {
+        setBypassOnClientCertFail(value)
+    }
 
 /** bypass-on-handshake-alert. Default: `disabled`. */
 var ProfileServerSslEdit.bypassOnHandshakeAlert: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("bypass-on-handshake-alert")
-    set(value) = setBypassOnHandshakeAlert(value)
+    set(value) {
+        setBypassOnHandshakeAlert(value)
+    }
 
 /** cache-size. */
 var ProfileServerSslEdit.cacheSize: Long
-    get() = writeOnly("cache-size")
-    set(value) = setCacheSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-size")
+    set(value) {
+        setCacheSize(value)
+    }
 
 /** cache-timeout. */
 var ProfileServerSslEdit.cacheTimeout: Long
-    get() = writeOnly("cache-timeout")
-    set(value) = setCacheTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-timeout")
+    set(value) {
+        setCacheTimeout(value)
+    }
 
 /** crl-file. */
 var ProfileServerSslEdit.crlFile: String
-    get() = writeOnly("crl-file")
-    set(value) = setCrlFile(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("crl-file")
+    set(value) {
+        setCrlFile(value)
+    }
 
 /** description. */
 var ProfileServerSslEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** generic-alert. Default: `enabled`. */
 var ProfileServerSslEdit.genericAlert: String
-    get() = writeOnly("generic-alert")
-    set(value) = setGenericAlert(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("generic-alert")
+    set(value) {
+        setGenericAlert(value)
+    }
 
 /** handshake-timeout. */
 var ProfileServerSslEdit.handshakeTimeout: String
-    get() = writeOnly("handshake-timeout")
-    set(value) = setHandshakeTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("handshake-timeout")
+    set(value) {
+        setHandshakeTimeout(value)
+    }
 
 /** max-active-handshakes. Default: `0`. */
 var ProfileServerSslEdit.maxActiveHandshakes: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("max-active-handshakes")
-    set(value) = setMaxActiveHandshakes(value)
+    set(value) {
+        setMaxActiveHandshakes(value)
+    }
 
 /** mod-ssl-methods. */
 var ProfileServerSslEdit.modSslMethods: String
-    get() = writeOnly("mod-ssl-methods")
-    set(value) = setModSslMethods(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mod-ssl-methods")
+    set(value) {
+        setModSslMethods(value)
+    }
 
 /** mode. Default: `disabled`. */
 var ProfileServerSslEdit.mode: String
-    get() = writeOnly("mode")
-    set(value) = setMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mode")
+    set(value) {
+        setMode(value)
+    }
 
 /** ocsp. */
 var ProfileServerSslEdit.ocsp: String
-    get() = writeOnly("ocsp")
-    set(value) = setOcsp(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ocsp")
+    set(value) {
+        setOcsp(value)
+    }
 
 /** tm-partition. */
 var ProfileServerSslEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** passphrase. */
-var ProfileServerSslEdit.passphrase: String
-    get() = writeOnly("passphrase")
-    set(value) = setPassphrase(value)
+var ProfileServerSslEdit.passphrase: SecretToken
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("passphrase")
+    set(value) {
+        setPassphrase(value)
+    }
 
 /** proxy-ssl. Default: `disabled`. */
 var ProfileServerSslEdit.proxySsl: String
-    get() = writeOnly("proxy-ssl")
-    set(value) = setProxySsl(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-ssl")
+    set(value) {
+        setProxySsl(value)
+    }
 
 /** proxy-ssl-passthrough. Default: `disabled`. */
 var ProfileServerSslEdit.proxySslPassthrough: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("proxy-ssl-passthrough")
-    set(value) = setProxySslPassthrough(value)
+    set(value) {
+        setProxySslPassthrough(value)
+    }
 
 /** renegotiate-period. */
 var ProfileServerSslEdit.renegotiatePeriod: String
-    get() = writeOnly("renegotiate-period")
-    set(value) = setRenegotiatePeriod(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("renegotiate-period")
+    set(value) {
+        setRenegotiatePeriod(value)
+    }
 
 /** renegotiate-size. */
 var ProfileServerSslEdit.renegotiateSize: String
-    get() = writeOnly("renegotiate-size")
-    set(value) = setRenegotiateSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("renegotiate-size")
+    set(value) {
+        setRenegotiateSize(value)
+    }
 
 /** renegotiation. */
 var ProfileServerSslEdit.renegotiation: String
-    get() = writeOnly("renegotiation")
-    set(value) = setRenegotiation(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("renegotiation")
+    set(value) {
+        setRenegotiation(value)
+    }
 
 /** retain-certificate. Default: `true`. */
 var ProfileServerSslEdit.retainCertificate: String
-    get() = writeOnly("retain-certificate")
-    set(value) = setRetainCertificate(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("retain-certificate")
+    set(value) {
+        setRetainCertificate(value)
+    }
 
 /** secure-renegotiation. Default: `request`. */
 var ProfileServerSslEdit.secureRenegotiation: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("secure-renegotiation")
-    set(value) = setSecureRenegotiation(value)
+    set(value) {
+        setSecureRenegotiation(value)
+    }
 
 /** session-mirroring. Default: `disabled`. */
 var ProfileServerSslEdit.sessionMirroring: String
-    get() = writeOnly("session-mirroring")
-    set(value) = setSessionMirroring(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("session-mirroring")
+    set(value) {
+        setSessionMirroring(value)
+    }
 
 /** session-ticket. */
 var ProfileServerSslEdit.sessionTicket: String
-    get() = writeOnly("session-ticket")
-    set(value) = setSessionTicket(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("session-ticket")
+    set(value) {
+        setSessionTicket(value)
+    }
 
 /** sni-default. Default: `false`. */
 var ProfileServerSslEdit.sniDefault: String
-    get() = writeOnly("sni-default")
-    set(value) = setSniDefault(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("sni-default")
+    set(value) {
+        setSniDefault(value)
+    }
 
 /** sni-require. Default: `false`. */
 var ProfileServerSslEdit.sniRequire: String
-    get() = writeOnly("sni-require")
-    set(value) = setSniRequire(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("sni-require")
+    set(value) {
+        setSniRequire(value)
+    }
 
 /** ssl-forward-proxy. Default: `disabled`. */
 var ProfileServerSslEdit.sslForwardProxy: String
-    get() = writeOnly("ssl-forward-proxy")
-    set(value) = setSslForwardProxy(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ssl-forward-proxy")
+    set(value) {
+        setSslForwardProxy(value)
+    }
 
 /** ssl-forward-proxy-bypass. Default: `disabled`. */
 var ProfileServerSslEdit.sslForwardProxyBypass: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("ssl-forward-proxy-bypass")
-    set(value) = setSslForwardProxyBypass(value)
+    set(value) {
+        setSslForwardProxyBypass(value)
+    }
 
 /** ssl-sign-hash. Default: `any`. */
 var ProfileServerSslEdit.sslSignHash: String
-    get() = writeOnly("ssl-sign-hash")
-    set(value) = setSslSignHash(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ssl-sign-hash")
+    set(value) {
+        setSslSignHash(value)
+    }
 
 /** strict-resume. */
 var ProfileServerSslEdit.strictResume: String
-    get() = writeOnly("strict-resume")
-    set(value) = setStrictResume(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("strict-resume")
+    set(value) {
+        setStrictResume(value)
+    }
 
 /** unclean-shutdown. */
 var ProfileServerSslEdit.uncleanShutdown: String
-    get() = writeOnly("unclean-shutdown")
-    set(value) = setUncleanShutdown(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("unclean-shutdown")
+    set(value) {
+        setUncleanShutdown(value)
+    }
 
 /** alg-enable. Default: `disabled`. */
 val ProfileSip.algEnable: String?
@@ -11741,49 +12617,70 @@ val ProfileStream.source: String?
 val ProfileStream.tmTarget: String?
     get() = tmTarget().orElse(null)
 
-/** Returns the edit of a `ltm/profile/stream` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileStream): ProfileStreamEdit =
-    edit(target.key(), ::ProfileStreamEdit)
+/**
+ * Edits a `ltm/profile/stream` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileStream>,
+    block: ProfileStreamEdit.() -> Unit = {},
+): ProfileStreamEdit = ProfileStreamEdit(draft, target).apply(block)
 
 /** app-service. */
 var ProfileStreamEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** chunk-size. Default: `4096`. */
 var ProfileStreamEdit.chunkSize: Long
-    get() = writeOnly("chunk-size")
-    set(value) = setChunkSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("chunk-size")
+    set(value) {
+        setChunkSize(value)
+    }
 
 /** chunking. Default: `disabled`. */
 var ProfileStreamEdit.chunking: String
-    get() = writeOnly("chunking")
-    set(value) = setChunking(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("chunking")
+    set(value) {
+        setChunking(value)
+    }
 
 /** defaults-from. */
 var ProfileStreamEdit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** description. */
 var ProfileStreamEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** tm-partition. */
 var ProfileStreamEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** source. */
 var ProfileStreamEdit.source: String
-    get() = writeOnly("source")
-    set(value) = setSource(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("source")
+    set(value) {
+        setSource(value)
+    }
 
 /** tm-target. */
 var ProfileStreamEdit.tmTarget: String
-    get() = writeOnly("tm-target")
-    set(value) = setTmTarget(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-target")
+    set(value) {
+        setTmTarget(value)
+    }
 
 /** abc. Default: `enabled`. */
 val ProfileTcp.abc: String?
@@ -12113,418 +13010,600 @@ val ProfileTcp.verifiedAccept: String?
 val ProfileTcp.zeroWindowTimeout: Long?
     get() = zeroWindowTimeout().orNull()
 
-/** Returns the edit of a `ltm/profile/tcp` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileTcp): ProfileTcpEdit = edit(target.key(), ::ProfileTcpEdit)
+/**
+ * Edits a `ltm/profile/tcp` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileTcp>,
+    block: ProfileTcpEdit.() -> Unit = {},
+): ProfileTcpEdit = ProfileTcpEdit(draft, target).apply(block)
 
 /** abc. Default: `enabled`. */
 var ProfileTcpEdit.abc: String
-    get() = writeOnly("abc")
-    set(value) = setAbc(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("abc")
+    set(value) {
+        setAbc(value)
+    }
 
 /** ack-on-push. Default: `disabled`. */
 var ProfileTcpEdit.ackOnPush: String
-    get() = writeOnly("ack-on-push")
-    set(value) = setAckOnPush(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ack-on-push")
+    set(value) {
+        setAckOnPush(value)
+    }
 
 /** app-service. */
 var ProfileTcpEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** auto-proxy-buffer-size. Default: `disabled`. */
 var ProfileTcpEdit.autoProxyBufferSize: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("auto-proxy-buffer-size")
-    set(value) = setAutoProxyBufferSize(value)
+    set(value) {
+        setAutoProxyBufferSize(value)
+    }
 
 /** auto-receive-window-size. Default: `disabled`. */
 var ProfileTcpEdit.autoReceiveWindowSize: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("auto-receive-window-size")
-    set(value) = setAutoReceiveWindowSize(value)
+    set(value) {
+        setAutoReceiveWindowSize(value)
+    }
 
 /** auto-send-buffer-size. Default: `disabled`. */
 var ProfileTcpEdit.autoSendBufferSize: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("auto-send-buffer-size")
-    set(value) = setAutoSendBufferSize(value)
+    set(value) {
+        setAutoSendBufferSize(value)
+    }
 
 /** close-wait-timeout. */
 var ProfileTcpEdit.closeWaitTimeout: Long
-    get() = writeOnly("close-wait-timeout")
-    set(value) = setCloseWaitTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("close-wait-timeout")
+    set(value) {
+        setCloseWaitTimeout(value)
+    }
 
 /** cmetrics-cache. Default: `enabled`. */
 var ProfileTcpEdit.cmetricsCache: String
-    get() = writeOnly("cmetrics-cache")
-    set(value) = setCmetricsCache(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cmetrics-cache")
+    set(value) {
+        setCmetricsCache(value)
+    }
 
 /** cmetrics-cache-timeout. Default: `0`. */
 var ProfileTcpEdit.cmetricsCacheTimeout: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("cmetrics-cache-timeout")
-    set(value) = setCmetricsCacheTimeout(value)
+    set(value) {
+        setCmetricsCacheTimeout(value)
+    }
 
 /** congestion-control. Default: `new-reno`. */
 var ProfileTcpEdit.congestionControl: String
-    get() = writeOnly("congestion-control")
-    set(value) = setCongestionControl(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("congestion-control")
+    set(value) {
+        setCongestionControl(value)
+    }
 
 /** defaults-from. */
 var ProfileTcpEdit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** deferred-accept. */
 var ProfileTcpEdit.deferredAccept: String
-    get() = writeOnly("deferred-accept")
-    set(value) = setDeferredAccept(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("deferred-accept")
+    set(value) {
+        setDeferredAccept(value)
+    }
 
 /** delay-window-control. Default: `disabled`. */
 var ProfileTcpEdit.delayWindowControl: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("delay-window-control")
-    set(value) = setDelayWindowControl(value)
+    set(value) {
+        setDelayWindowControl(value)
+    }
 
 /** delayed-acks. */
 var ProfileTcpEdit.delayedAcks: String
-    get() = writeOnly("delayed-acks")
-    set(value) = setDelayedAcks(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("delayed-acks")
+    set(value) {
+        setDelayedAcks(value)
+    }
 
 /** description. */
 var ProfileTcpEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** dsack. */
 var ProfileTcpEdit.dsack: String
-    get() = writeOnly("dsack")
-    set(value) = setDsack(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("dsack")
+    set(value) {
+        setDsack(value)
+    }
 
 /** early-retransmit. Default: `disabled`. */
 var ProfileTcpEdit.earlyRetransmit: String
-    get() = writeOnly("early-retransmit")
-    set(value) = setEarlyRetransmit(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("early-retransmit")
+    set(value) {
+        setEarlyRetransmit(value)
+    }
 
 /** ecn. */
 var ProfileTcpEdit.ecn: String
-    get() = writeOnly("ecn")
-    set(value) = setEcn(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ecn")
+    set(value) {
+        setEcn(value)
+    }
 
 /** enhanced-loss-recovery. Default: `disabled`. */
 var ProfileTcpEdit.enhancedLossRecovery: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("enhanced-loss-recovery")
-    set(value) = setEnhancedLossRecovery(value)
+    set(value) {
+        setEnhancedLossRecovery(value)
+    }
 
 /** fast-open. Default: `disabled`. */
 var ProfileTcpEdit.fastOpen: String
-    get() = writeOnly("fast-open")
-    set(value) = setFastOpen(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fast-open")
+    set(value) {
+        setFastOpen(value)
+    }
 
 /** fast-open-cookie-expiration. Default: `21600`. */
 var ProfileTcpEdit.fastOpenCookieExpiration: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("fast-open-cookie-expiration")
-    set(value) = setFastOpenCookieExpiration(value)
+    set(value) {
+        setFastOpenCookieExpiration(value)
+    }
 
 /** fin-wait-2-timeout. Default: `300`. */
 var ProfileTcpEdit.finWait2Timeout: Long
-    get() = writeOnly("fin-wait-2-timeout")
-    set(value) = setFinWait2Timeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fin-wait-2-timeout")
+    set(value) {
+        setFinWait2Timeout(value)
+    }
 
 /** fin-wait-timeout. */
 var ProfileTcpEdit.finWaitTimeout: Long
-    get() = writeOnly("fin-wait-timeout")
-    set(value) = setFinWaitTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fin-wait-timeout")
+    set(value) {
+        setFinWaitTimeout(value)
+    }
 
 /** hardware-syn-cookie. Default: `enabled`. */
 var ProfileTcpEdit.hardwareSynCookie: String
-    get() = writeOnly("hardware-syn-cookie")
-    set(value) = setHardwareSynCookie(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("hardware-syn-cookie")
+    set(value) {
+        setHardwareSynCookie(value)
+    }
 
 /** idle-timeout. Default: `300`. */
 var ProfileTcpEdit.idleTimeout: Long
-    get() = writeOnly("idle-timeout")
-    set(value) = setIdleTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("idle-timeout")
+    set(value) {
+        setIdleTimeout(value)
+    }
 
 /** init-cwnd. Default: `0`. */
 var ProfileTcpEdit.initCwnd: Long
-    get() = writeOnly("init-cwnd")
-    set(value) = setInitCwnd(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("init-cwnd")
+    set(value) {
+        setInitCwnd(value)
+    }
 
 /** init-rwnd. Default: `0`. */
 var ProfileTcpEdit.initRwnd: Long
-    get() = writeOnly("init-rwnd")
-    set(value) = setInitRwnd(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("init-rwnd")
+    set(value) {
+        setInitRwnd(value)
+    }
 
 /** ip-df-mode. Default: `pmtu`. */
 var ProfileTcpEdit.ipDfMode: String
-    get() = writeOnly("ip-df-mode")
-    set(value) = setIpDfMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-df-mode")
+    set(value) {
+        setIpDfMode(value)
+    }
 
 /** ip-tos-to-client. Default: `0`. */
 var ProfileTcpEdit.ipTosToClient: String
-    get() = writeOnly("ip-tos-to-client")
-    set(value) = setIpTosToClient(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-tos-to-client")
+    set(value) {
+        setIpTosToClient(value)
+    }
 
 /** ip-ttl-mode. Default: `proxy`. */
 var ProfileTcpEdit.ipTtlMode: String
-    get() = writeOnly("ip-ttl-mode")
-    set(value) = setIpTtlMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-ttl-mode")
+    set(value) {
+        setIpTtlMode(value)
+    }
 
 /** ip-ttl-v4. Default: `255`. */
 var ProfileTcpEdit.ipTtlV4: Long
-    get() = writeOnly("ip-ttl-v4")
-    set(value) = setIpTtlV4(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-ttl-v4")
+    set(value) {
+        setIpTtlV4(value)
+    }
 
 /** ip-ttl-v6. Default: `64`. */
 var ProfileTcpEdit.ipTtlV6: Long
-    get() = writeOnly("ip-ttl-v6")
-    set(value) = setIpTtlV6(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-ttl-v6")
+    set(value) {
+        setIpTtlV6(value)
+    }
 
 /** keep-alive-interval. */
 var ProfileTcpEdit.keepAliveInterval: Long
-    get() = writeOnly("keep-alive-interval")
-    set(value) = setKeepAliveInterval(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("keep-alive-interval")
+    set(value) {
+        setKeepAliveInterval(value)
+    }
 
 /** limited-transmit. Default: `enabled`. */
 var ProfileTcpEdit.limitedTransmit: String
-    get() = writeOnly("limited-transmit")
-    set(value) = setLimitedTransmit(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("limited-transmit")
+    set(value) {
+        setLimitedTransmit(value)
+    }
 
 /** link-qos-to-client. Default: `0`. */
 var ProfileTcpEdit.linkQosToClient: String
-    get() = writeOnly("link-qos-to-client")
-    set(value) = setLinkQosToClient(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("link-qos-to-client")
+    set(value) {
+        setLinkQosToClient(value)
+    }
 
 /** max-retrans. */
 var ProfileTcpEdit.maxRetrans: Long
-    get() = writeOnly("max-retrans")
-    set(value) = setMaxRetrans(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("max-retrans")
+    set(value) {
+        setMaxRetrans(value)
+    }
 
 /** max-segment-size. Default: `1460`. */
 var ProfileTcpEdit.maxSegmentSize: Long
-    get() = writeOnly("max-segment-size")
-    set(value) = setMaxSegmentSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("max-segment-size")
+    set(value) {
+        setMaxSegmentSize(value)
+    }
 
 /** md5-signature. Default: `disabled`. */
 var ProfileTcpEdit.md5Signature: String
-    get() = writeOnly("md5-signature")
-    set(value) = setMd5Signature(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("md5-signature")
+    set(value) {
+        setMd5Signature(value)
+    }
 
 /** md5-signature-passphrase. */
-var ProfileTcpEdit.md5SignaturePassphrase: String
+var ProfileTcpEdit.md5SignaturePassphrase: SecretToken
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("md5-signature-passphrase")
-    set(value) = setMd5SignaturePassphrase(value)
+    set(value) {
+        setMd5SignaturePassphrase(value)
+    }
 
 /** minimum-rto. Default: `0`. */
 var ProfileTcpEdit.minimumRto: Long
-    get() = writeOnly("minimum-rto")
-    set(value) = setMinimumRto(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("minimum-rto")
+    set(value) {
+        setMinimumRto(value)
+    }
 
 /** mptcp. Default: `disabled`. */
 var ProfileTcpEdit.mptcp: String
-    get() = writeOnly("mptcp")
-    set(value) = setMptcp(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp")
+    set(value) {
+        setMptcp(value)
+    }
 
 /** mptcp-csum. Default: `disabled`. */
 var ProfileTcpEdit.mptcpCsum: String
-    get() = writeOnly("mptcp-csum")
-    set(value) = setMptcpCsum(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-csum")
+    set(value) {
+        setMptcpCsum(value)
+    }
 
 /** mptcp-csum-verify. Default: `disabled`. */
 var ProfileTcpEdit.mptcpCsumVerify: String
-    get() = writeOnly("mptcp-csum-verify")
-    set(value) = setMptcpCsumVerify(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-csum-verify")
+    set(value) {
+        setMptcpCsumVerify(value)
+    }
 
 /** mptcp-debug. Default: `disabled`. */
 var ProfileTcpEdit.mptcpDebug: String
-    get() = writeOnly("mptcp-debug")
-    set(value) = setMptcpDebug(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-debug")
+    set(value) {
+        setMptcpDebug(value)
+    }
 
 /** mptcp-fallback. Default: `reset`. */
 var ProfileTcpEdit.mptcpFallback: String
-    get() = writeOnly("mptcp-fallback")
-    set(value) = setMptcpFallback(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-fallback")
+    set(value) {
+        setMptcpFallback(value)
+    }
 
 /** mptcp-fastjoin. Default: `disabled`. */
 var ProfileTcpEdit.mptcpFastjoin: String
-    get() = writeOnly("mptcp-fastjoin")
-    set(value) = setMptcpFastjoin(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-fastjoin")
+    set(value) {
+        setMptcpFastjoin(value)
+    }
 
 /** mptcp-idle-timeout. Default: `300`. */
 var ProfileTcpEdit.mptcpIdleTimeout: Long
-    get() = writeOnly("mptcp-idle-timeout")
-    set(value) = setMptcpIdleTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-idle-timeout")
+    set(value) {
+        setMptcpIdleTimeout(value)
+    }
 
 /** mptcp-join-max. Default: `5`. */
 var ProfileTcpEdit.mptcpJoinMax: Long
-    get() = writeOnly("mptcp-join-max")
-    set(value) = setMptcpJoinMax(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-join-max")
+    set(value) {
+        setMptcpJoinMax(value)
+    }
 
 /** mptcp-makeafterbreak. Default: `disabled`. */
 var ProfileTcpEdit.mptcpMakeafterbreak: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("mptcp-makeafterbreak")
-    set(value) = setMptcpMakeafterbreak(value)
+    set(value) {
+        setMptcpMakeafterbreak(value)
+    }
 
 /** mptcp-nojoindssack. Default: `disabled`. */
 var ProfileTcpEdit.mptcpNojoindssack: String
-    get() = writeOnly("mptcp-nojoindssack")
-    set(value) = setMptcpNojoindssack(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-nojoindssack")
+    set(value) {
+        setMptcpNojoindssack(value)
+    }
 
 /** mptcp-rtomax. Default: `5`. */
 var ProfileTcpEdit.mptcpRtomax: Long
-    get() = writeOnly("mptcp-rtomax")
-    set(value) = setMptcpRtomax(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-rtomax")
+    set(value) {
+        setMptcpRtomax(value)
+    }
 
 /** mptcp-rxmitmin. Default: `1000`. */
 var ProfileTcpEdit.mptcpRxmitmin: Long
-    get() = writeOnly("mptcp-rxmitmin")
-    set(value) = setMptcpRxmitmin(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-rxmitmin")
+    set(value) {
+        setMptcpRxmitmin(value)
+    }
 
 /** mptcp-subflowmax. Default: `6`. */
 var ProfileTcpEdit.mptcpSubflowmax: Long
-    get() = writeOnly("mptcp-subflowmax")
-    set(value) = setMptcpSubflowmax(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-subflowmax")
+    set(value) {
+        setMptcpSubflowmax(value)
+    }
 
 /** mptcp-timeout. Default: `3600`. */
 var ProfileTcpEdit.mptcpTimeout: Long
-    get() = writeOnly("mptcp-timeout")
-    set(value) = setMptcpTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mptcp-timeout")
+    set(value) {
+        setMptcpTimeout(value)
+    }
 
 /** nagle. Default: `disabled`. */
 var ProfileTcpEdit.nagle: String
-    get() = writeOnly("nagle")
-    set(value) = setNagle(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("nagle")
+    set(value) {
+        setNagle(value)
+    }
 
 /** tm-partition. */
 var ProfileTcpEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** pkt-loss-ignore-burst. Default: `0`. */
 var ProfileTcpEdit.pktLossIgnoreBurst: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("pkt-loss-ignore-burst")
-    set(value) = setPktLossIgnoreBurst(value)
+    set(value) {
+        setPktLossIgnoreBurst(value)
+    }
 
 /** pkt-loss-ignore-rate. Default: `0`. */
 var ProfileTcpEdit.pktLossIgnoreRate: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("pkt-loss-ignore-rate")
-    set(value) = setPktLossIgnoreRate(value)
+    set(value) {
+        setPktLossIgnoreRate(value)
+    }
 
 /** proxy-buffer-high. Default: `16384`. */
 var ProfileTcpEdit.proxyBufferHigh: Long
-    get() = writeOnly("proxy-buffer-high")
-    set(value) = setProxyBufferHigh(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-buffer-high")
+    set(value) {
+        setProxyBufferHigh(value)
+    }
 
 /** proxy-buffer-low. Default: `4096`. */
 var ProfileTcpEdit.proxyBufferLow: Long
-    get() = writeOnly("proxy-buffer-low")
-    set(value) = setProxyBufferLow(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-buffer-low")
+    set(value) {
+        setProxyBufferLow(value)
+    }
 
 /** proxy-mss. Default: `enabled`. */
 var ProfileTcpEdit.proxyMss: String
-    get() = writeOnly("proxy-mss")
-    set(value) = setProxyMss(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-mss")
+    set(value) {
+        setProxyMss(value)
+    }
 
 /** proxy-options. Default: `enabled`. */
 var ProfileTcpEdit.proxyOptions: String
-    get() = writeOnly("proxy-options")
-    set(value) = setProxyOptions(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-options")
+    set(value) {
+        setProxyOptions(value)
+    }
 
 /** rate-pace. Default: `disabled`. */
 var ProfileTcpEdit.ratePace: String
-    get() = writeOnly("rate-pace")
-    set(value) = setRatePace(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-pace")
+    set(value) {
+        setRatePace(value)
+    }
 
 /** rate-pace-max-rate. Default: `0`. */
 var ProfileTcpEdit.ratePaceMaxRate: Long
-    get() = writeOnly("rate-pace-max-rate")
-    set(value) = setRatePaceMaxRate(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-pace-max-rate")
+    set(value) {
+        setRatePaceMaxRate(value)
+    }
 
 /** receive-window-size. Default: `65535`. */
 var ProfileTcpEdit.receiveWindowSize: Long
-    get() = writeOnly("receive-window-size")
-    set(value) = setReceiveWindowSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("receive-window-size")
+    set(value) {
+        setReceiveWindowSize(value)
+    }
 
 /** reset-on-timeout. */
 var ProfileTcpEdit.resetOnTimeout: String
-    get() = writeOnly("reset-on-timeout")
-    set(value) = setResetOnTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("reset-on-timeout")
+    set(value) {
+        setResetOnTimeout(value)
+    }
 
 /** rexmt-thresh. Default: `3`. */
 var ProfileTcpEdit.rexmtThresh: Long
-    get() = writeOnly("rexmt-thresh")
-    set(value) = setRexmtThresh(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rexmt-thresh")
+    set(value) {
+        setRexmtThresh(value)
+    }
 
 /** selective-acks. */
 var ProfileTcpEdit.selectiveAcks: String
-    get() = writeOnly("selective-acks")
-    set(value) = setSelectiveAcks(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("selective-acks")
+    set(value) {
+        setSelectiveAcks(value)
+    }
 
 /** selective-nack. Default: `disabled`. */
 var ProfileTcpEdit.selectiveNack: String
-    get() = writeOnly("selective-nack")
-    set(value) = setSelectiveNack(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("selective-nack")
+    set(value) {
+        setSelectiveNack(value)
+    }
 
 /** send-buffer-size. Default: `65535`. */
 var ProfileTcpEdit.sendBufferSize: Long
-    get() = writeOnly("send-buffer-size")
-    set(value) = setSendBufferSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("send-buffer-size")
+    set(value) {
+        setSendBufferSize(value)
+    }
 
 /** slow-start. Default: `enabled`. */
 var ProfileTcpEdit.slowStart: String
-    get() = writeOnly("slow-start")
-    set(value) = setSlowStart(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("slow-start")
+    set(value) {
+        setSlowStart(value)
+    }
 
 /** syn-cookie-enable. Default: `enabled`. */
 var ProfileTcpEdit.synCookieEnable: String
-    get() = writeOnly("syn-cookie-enable")
-    set(value) = setSynCookieEnable(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("syn-cookie-enable")
+    set(value) {
+        setSynCookieEnable(value)
+    }
 
 /** syn-cookie-whitelist. Default: `disabled`. */
 var ProfileTcpEdit.synCookieWhitelist: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("syn-cookie-whitelist")
-    set(value) = setSynCookieWhitelist(value)
+    set(value) {
+        setSynCookieWhitelist(value)
+    }
 
 /** syn-max-retrans. */
 var ProfileTcpEdit.synMaxRetrans: Long
-    get() = writeOnly("syn-max-retrans")
-    set(value) = setSynMaxRetrans(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("syn-max-retrans")
+    set(value) {
+        setSynMaxRetrans(value)
+    }
 
 /** syn-rto-base. Default: `0`. */
 var ProfileTcpEdit.synRtoBase: Long
-    get() = writeOnly("syn-rto-base")
-    set(value) = setSynRtoBase(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("syn-rto-base")
+    set(value) {
+        setSynRtoBase(value)
+    }
 
 /** tail-loss-probe. Default: `disabled`. */
 var ProfileTcpEdit.tailLossProbe: String
-    get() = writeOnly("tail-loss-probe")
-    set(value) = setTailLossProbe(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tail-loss-probe")
+    set(value) {
+        setTailLossProbe(value)
+    }
 
 /** tcp-options. */
 var ProfileTcpEdit.tcpOptions: String
-    get() = writeOnly("tcp-options")
-    set(value) = setTcpOptions(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tcp-options")
+    set(value) {
+        setTcpOptions(value)
+    }
 
 /** time-wait-recycle. */
 var ProfileTcpEdit.timeWaitRecycle: String
-    get() = writeOnly("time-wait-recycle")
-    set(value) = setTimeWaitRecycle(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("time-wait-recycle")
+    set(value) {
+        setTimeWaitRecycle(value)
+    }
 
 /** time-wait-timeout. Default: `2000`. */
 var ProfileTcpEdit.timeWaitTimeout: String
-    get() = writeOnly("time-wait-timeout")
-    set(value) = setTimeWaitTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("time-wait-timeout")
+    set(value) {
+        setTimeWaitTimeout(value)
+    }
 
 /** timestamps. Default: `enabled`. */
 var ProfileTcpEdit.timestamps: String
-    get() = writeOnly("timestamps")
-    set(value) = setTimestamps(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("timestamps")
+    set(value) {
+        setTimestamps(value)
+    }
 
 /** verified-accept. Default: `disabled`. */
 var ProfileTcpEdit.verifiedAccept: String
-    get() = writeOnly("verified-accept")
-    set(value) = setVerifiedAccept(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("verified-accept")
+    set(value) {
+        setVerifiedAccept(value)
+    }
 
 /** zero-window-timeout. Default: `20000`. */
 var ProfileTcpEdit.zeroWindowTimeout: Long
-    get() = writeOnly("zero-window-timeout")
-    set(value) = setZeroWindowTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("zero-window-timeout")
+    set(value) {
+        setZeroWindowTimeout(value)
+    }
 
 /** app-service. */
 val ProfileTcpAnalytics.appService: String?
@@ -12718,93 +13797,134 @@ val ProfileUdp.tmPartition: String?
 val ProfileUdp.proxyMss: String?
     get() = proxyMss().orElse(null)
 
-/** Returns the edit of a `ltm/profile/udp` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileUdp): ProfileUdpEdit = edit(target.key(), ::ProfileUdpEdit)
+/**
+ * Edits a `ltm/profile/udp` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileUdp>,
+    block: ProfileUdpEdit.() -> Unit = {},
+): ProfileUdpEdit = ProfileUdpEdit(draft, target).apply(block)
 
 /** allow-no-payload. Default: `disabled`. */
 var ProfileUdpEdit.allowNoPayload: String
-    get() = writeOnly("allow-no-payload")
-    set(value) = setAllowNoPayload(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-no-payload")
+    set(value) {
+        setAllowNoPayload(value)
+    }
 
 /** app-service. */
 var ProfileUdpEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** buffer-max-bytes. Default: `655350`. */
 var ProfileUdpEdit.bufferMaxBytes: Long
-    get() = writeOnly("buffer-max-bytes")
-    set(value) = setBufferMaxBytes(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("buffer-max-bytes")
+    set(value) {
+        setBufferMaxBytes(value)
+    }
 
 /** buffer-max-packets. Default: `0`. */
 var ProfileUdpEdit.bufferMaxPackets: Long
-    get() = writeOnly("buffer-max-packets")
-    set(value) = setBufferMaxPackets(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("buffer-max-packets")
+    set(value) {
+        setBufferMaxPackets(value)
+    }
 
 /** datagram-load-balancing. Default: `disabled`. */
 var ProfileUdpEdit.datagramLoadBalancing: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("datagram-load-balancing")
-    set(value) = setDatagramLoadBalancing(value)
+    set(value) {
+        setDatagramLoadBalancing(value)
+    }
 
 /** defaults-from. */
 var ProfileUdpEdit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** description. */
 var ProfileUdpEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** idle-timeout. Default: `60`. */
 var ProfileUdpEdit.idleTimeout: String
-    get() = writeOnly("idle-timeout")
-    set(value) = setIdleTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("idle-timeout")
+    set(value) {
+        setIdleTimeout(value)
+    }
 
 /** ip-df-mode. Default: `pmtu`. */
 var ProfileUdpEdit.ipDfMode: String
-    get() = writeOnly("ip-df-mode")
-    set(value) = setIpDfMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-df-mode")
+    set(value) {
+        setIpDfMode(value)
+    }
 
 /** ip-tos-to-client. Default: `0`. */
 var ProfileUdpEdit.ipTosToClient: String
-    get() = writeOnly("ip-tos-to-client")
-    set(value) = setIpTosToClient(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-tos-to-client")
+    set(value) {
+        setIpTosToClient(value)
+    }
 
 /** ip-ttl-mode. Default: `proxy`. */
 var ProfileUdpEdit.ipTtlMode: String
-    get() = writeOnly("ip-ttl-mode")
-    set(value) = setIpTtlMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-ttl-mode")
+    set(value) {
+        setIpTtlMode(value)
+    }
 
 /** ip-ttl-v4. Default: `255`. */
 var ProfileUdpEdit.ipTtlV4: Long
-    get() = writeOnly("ip-ttl-v4")
-    set(value) = setIpTtlV4(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-ttl-v4")
+    set(value) {
+        setIpTtlV4(value)
+    }
 
 /** ip-ttl-v6. Default: `64`. */
 var ProfileUdpEdit.ipTtlV6: Long
-    get() = writeOnly("ip-ttl-v6")
-    set(value) = setIpTtlV6(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-ttl-v6")
+    set(value) {
+        setIpTtlV6(value)
+    }
 
 /** link-qos-to-client. Default: `0`. */
 var ProfileUdpEdit.linkQosToClient: String
-    get() = writeOnly("link-qos-to-client")
-    set(value) = setLinkQosToClient(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("link-qos-to-client")
+    set(value) {
+        setLinkQosToClient(value)
+    }
 
 /** no-checksum. Default: `disabled`. */
 var ProfileUdpEdit.noChecksum: String
-    get() = writeOnly("no-checksum")
-    set(value) = setNoChecksum(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("no-checksum")
+    set(value) {
+        setNoChecksum(value)
+    }
 
 /** tm-partition. */
 var ProfileUdpEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** proxy-mss. */
 var ProfileUdpEdit.proxyMss: String
-    get() = writeOnly("proxy-mss")
-    set(value) = setProxyMss(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-mss")
+    set(value) {
+        setProxyMss(value)
+    }
 
 /** app-service. */
 val ProfileWebAcceleration.appService: String?
@@ -12874,94 +13994,139 @@ val ProfileWebAcceleration.metadataCacheMaxSize: Long?
 val ProfileWebAcceleration.tmPartition: String?
     get() = tmPartition().orElse(null)
 
-/** Returns the edit of a `ltm/profile/web-acceleration` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileWebAcceleration): ProfileWebAccelerationEdit =
-    edit(target.key(), ::ProfileWebAccelerationEdit)
+/**
+ * Edits a `ltm/profile/web-acceleration` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileWebAcceleration>,
+    block: ProfileWebAccelerationEdit.() -> Unit = {},
+): ProfileWebAccelerationEdit = ProfileWebAccelerationEdit(draft, target).apply(block)
 
 /** app-service. */
 var ProfileWebAccelerationEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** applications. */
 var ProfileWebAccelerationEdit.applications: String
-    get() = writeOnly("applications")
-    set(value) = setApplications(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("applications")
+    set(value) {
+        setApplications(value)
+    }
 
 /** cache-aging-rate. */
 var ProfileWebAccelerationEdit.cacheAgingRate: Long
-    get() = writeOnly("cache-aging-rate")
-    set(value) = setCacheAgingRate(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-aging-rate")
+    set(value) {
+        setCacheAgingRate(value)
+    }
 
 /** cache-client-cache-control-mode. Default: `none`. */
 var ProfileWebAccelerationEdit.cacheClientCacheControlMode: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("cache-client-cache-control-mode")
-    set(value) = setCacheClientCacheControlMode(value)
+    set(value) {
+        setCacheClientCacheControlMode(value)
+    }
 
 /** cache-insert-age-header. Default: `disabled`. */
 var ProfileWebAccelerationEdit.cacheInsertAgeHeader: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("cache-insert-age-header")
-    set(value) = setCacheInsertAgeHeader(value)
+    set(value) {
+        setCacheInsertAgeHeader(value)
+    }
 
 /** cache-max-age. */
 var ProfileWebAccelerationEdit.cacheMaxAge: Long
-    get() = writeOnly("cache-max-age")
-    set(value) = setCacheMaxAge(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-max-age")
+    set(value) {
+        setCacheMaxAge(value)
+    }
 
 /** cache-max-entries. */
 var ProfileWebAccelerationEdit.cacheMaxEntries: Long
-    get() = writeOnly("cache-max-entries")
-    set(value) = setCacheMaxEntries(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-max-entries")
+    set(value) {
+        setCacheMaxEntries(value)
+    }
 
 /** cache-object-max-size. */
 var ProfileWebAccelerationEdit.cacheObjectMaxSize: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("cache-object-max-size")
-    set(value) = setCacheObjectMaxSize(value)
+    set(value) {
+        setCacheObjectMaxSize(value)
+    }
 
 /** cache-object-min-size. */
 var ProfileWebAccelerationEdit.cacheObjectMinSize: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("cache-object-min-size")
-    set(value) = setCacheObjectMinSize(value)
+    set(value) {
+        setCacheObjectMinSize(value)
+    }
 
 /** cache-size. */
 var ProfileWebAccelerationEdit.cacheSize: Long
-    get() = writeOnly("cache-size")
-    set(value) = setCacheSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-size")
+    set(value) {
+        setCacheSize(value)
+    }
 
 /** cache-uri-exclude. */
 var ProfileWebAccelerationEdit.cacheUriExclude: String
-    get() = writeOnly("cache-uri-exclude")
-    set(value) = setCacheUriExclude(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-uri-exclude")
+    set(value) {
+        setCacheUriExclude(value)
+    }
 
 /** cache-uri-include. */
 var ProfileWebAccelerationEdit.cacheUriInclude: String
-    get() = writeOnly("cache-uri-include")
-    set(value) = setCacheUriInclude(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-uri-include")
+    set(value) {
+        setCacheUriInclude(value)
+    }
 
 /** cache-uri-include-override. */
 var ProfileWebAccelerationEdit.cacheUriIncludeOverride: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("cache-uri-include-override")
-    set(value) = setCacheUriIncludeOverride(value)
+    set(value) {
+        setCacheUriIncludeOverride(value)
+    }
 
 /** cache-uri-pinned. */
 var ProfileWebAccelerationEdit.cacheUriPinned: String
-    get() = writeOnly("cache-uri-pinned")
-    set(value) = setCacheUriPinned(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-uri-pinned")
+    set(value) {
+        setCacheUriPinned(value)
+    }
 
 /** defaults-from. */
 var ProfileWebAccelerationEdit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** metadata-cache-max-size. Default: `25`. */
 var ProfileWebAccelerationEdit.metadataCacheMaxSize: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("metadata-cache-max-size")
-    set(value) = setMetadataCacheMaxSize(value)
+    set(value) {
+        setMetadataCacheMaxSize(value)
+    }
 
 /** tm-partition. */
 var ProfileWebAccelerationEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** defaults-from. */
 val ProfileWebSecurity.defaultsFrom: String?
@@ -13024,7 +14189,7 @@ val Rule.definition: String?
     get() = definition().orElse(null)
 
 /** Signature is not checked. Default: `false`. */
-val Rule.ignoreVerification: String?
+val Rule.ignoreVerification: Boolean?
     get() = ignoreVerification().orElse(null)
 
 /** action. Default: `none`. */
@@ -13071,73 +14236,101 @@ val Rule.publicCert: String?
 val Rule.signingKey: String?
     get() = signingKey().orElse(null)
 
-/** Returns the edit of a `ltm/rule` in this transaction. No I/O. */
-fun Transaction.edit(target: Rule): RuleEdit = edit(target.key(), ::RuleEdit)
+/** Edits a `ltm/rule` in this transaction, in a block or with the edit that it returns. No I/O. */
+fun Transaction.edit(target: Named<Rule>, block: RuleEdit.() -> Unit = {}): RuleEdit =
+    RuleEdit(draft, target).apply(block)
 
 /** Definition. */
 var RuleEdit.definition: String
-    get() = writeOnly("definition")
-    set(value) = setDefinition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("definition")
+    set(value) {
+        setDefinition(value)
+    }
 
 /** Signature is not checked. Default: `false`. */
-var RuleEdit.ignoreVerification: String
-    get() = writeOnly("ignore-verification")
-    set(value) = setIgnoreVerification(value)
+var RuleEdit.ignoreVerification: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ignore-verification")
+    set(value) {
+        setIgnoreVerification(value)
+    }
 
 /** action. Default: `none`. */
 var RuleEdit.action: String
-    get() = writeOnly("action")
-    set(value) = setAction(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("action")
+    set(value) {
+        setAction(value)
+    }
 
 /** app-service. */
 var RuleEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** definition-checksum. */
 var RuleEdit.definitionChecksum: String
-    get() = writeOnly("definition-checksum")
-    set(value) = setDefinitionChecksum(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("definition-checksum")
+    set(value) {
+        setDefinitionChecksum(value)
+    }
 
 /** definition-signature. */
 var RuleEdit.definitionSignature: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("definition-signature")
-    set(value) = setDefinitionSignature(value)
+    set(value) {
+        setDefinitionSignature(value)
+    }
 
 /** hidden. */
 var RuleEdit.hidden: Boolean
-    get() = writeOnly("hidden")
-    set(value) = setHidden(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("hidden")
+    set(value) {
+        setHidden(value)
+    }
 
 /** nodelete. */
 var RuleEdit.nodelete: Boolean
-    get() = writeOnly("nodelete")
-    set(value) = setNodelete(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("nodelete")
+    set(value) {
+        setNodelete(value)
+    }
 
 /** nowrite. */
 var RuleEdit.nowrite: Boolean
-    get() = writeOnly("nowrite")
-    set(value) = setNowrite(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("nowrite")
+    set(value) {
+        setNowrite(value)
+    }
 
 /** tm-partition. */
 var RuleEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** plugin. */
 var RuleEdit.plugin: String
-    get() = writeOnly("plugin")
-    set(value) = setPlugin(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("plugin")
+    set(value) {
+        setPlugin(value)
+    }
 
 /** public-cert. */
 var RuleEdit.publicCert: String
-    get() = writeOnly("public-cert")
-    set(value) = setPublicCert(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("public-cert")
+    set(value) {
+        setPublicCert(value)
+    }
 
 /** signing-key. */
 var RuleEdit.signingKey: String
-    get() = writeOnly("signing-key")
-    set(value) = setSigningKey(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("signing-key")
+    set(value) {
+        setSigningKey(value)
+    }
 
 /** app-service. */
 val Snat.appService: String?
@@ -13184,8 +14377,8 @@ val Snat.vlansEnabled: Boolean?
     get() = vlansEnabled().orElse(null)
 
 /** vlans. */
-val Snat.vlans: List<String>?
-    get() = vlans().orElse(null)
+val Snat.vlans: Links<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>
+    get() = vlans()
 
 /** address. */
 val SnatTranslation.address: String?
@@ -13264,8 +14457,8 @@ val Snatpool.trafficAccelerationStatus: String?
     get() = trafficAccelerationStatus().orElse(null)
 
 /** members. */
-val Snatpool.members: List<String>?
-    get() = members().orElse(null)
+val Snatpool.members: Links<SnatTranslation>
+    get() = members()
 
 /** app-service. */
 val TacdbCustomdb.appService: String?
@@ -13495,7 +14688,7 @@ val UrlcatCloudCache.url: String?
  * Address status. Controls whether this virtual contributes to the health shown for its virtual
  * address. Default: `yes`.
  */
-val Virtual.addressStatus: String?
+val Virtual.addressStatus: Boolean?
     get() = addressStatus().orElse(null)
 
 /** Description. Operator-supplied description. */
@@ -13503,7 +14696,7 @@ val Virtual.description: String?
     get() = description().orElse(null)
 
 /** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-val Virtual.autoLasthop: String?
+val Virtual.autoLasthop: Virtual.AutoLasthop?
     get() = autoLasthop().orElse(null)
 
 /**
@@ -13517,7 +14710,7 @@ val Virtual.destination: Endpoint?
  * CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
  * `yes`.
  */
-val Virtual.cmpEnabled: String?
+val Virtual.cmpEnabled: Boolean?
     get() = cmpEnabled().orElse(null)
 
 /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
@@ -13529,7 +14722,7 @@ val Virtual.connectionLimit: Long?
     get() = connectionLimit().orNull()
 
 /** Source address. Source address or network allowed to match this virtual. */
-val Virtual.source: String?
+val Virtual.source: Network?
     get() = source().orElse(null)
 
 /** State. Allows this listener to accept new connections. Default: `true`. */
@@ -13537,42 +14730,62 @@ val Virtual.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** Eviction protected. Default: `disabled`. */
-val Virtual.evictionProtected: String?
+val Virtual.evictionProtected: Boolean?
     get() = evictionProtected().orElse(null)
 
 /**
  * Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it
  * elsewhere.
  */
-val Virtual.defaultPool: String?
+val Virtual.defaultPool: Pool?
     get() = defaultPool().orElse(null)
+
+/** The link of [defaultPool], with the name of its target. It does not follow the link. */
+val Virtual.defaultPoolLink: Link<Pool>?
+    get() = defaultPoolLink().orElse(null)
 
 /**
  * Fallback persistence profile. Persistence profile used when the default persistence profile is
  * unavailable.
  */
-val Virtual.fallbackPersistence: String?
+val Virtual.fallbackPersistence: BigipObject?
     get() = fallbackPersistence().orElse(null)
 
+/** The link of [fallbackPersistence], with the name of its target. It does not follow the link. */
+val Virtual.fallbackPersistenceLink: Link<BigipObject>?
+    get() = fallbackPersistenceLink().orElse(null)
+
 /** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. */
-val Virtual.flowEvictionPolicy: String?
+val Virtual.flowEvictionPolicy: EvictionPolicy?
     get() = flowEvictionPolicy().orElse(null)
 
+/** The link of [flowEvictionPolicy], with the name of its target. It does not follow the link. */
+val Virtual.flowEvictionPolicyLink: Link<EvictionPolicy>?
+    get() = flowEvictionPolicyLink().orElse(null)
+
 /** iRules. */
-val Virtual.rules: List<String>?
-    get() = rules().orElse(null)
+val Virtual.rules: Links<Rule>
+    get() = rules()
 
 /** Enforced firewall policy. Firewall policy actively applied to traffic. */
-val Virtual.fwEnforcedPolicy: String?
+val Virtual.fwEnforcedPolicy: io.github.bitwisecook.bigip.model.security.FirewallPolicy?
     get() = fwEnforcedPolicy().orElse(null)
 
+/** The link of [fwEnforcedPolicy], with the name of its target. It does not follow the link. */
+val Virtual.fwEnforcedPolicyLink: Link<io.github.bitwisecook.bigip.model.security.FirewallPolicy>?
+    get() = fwEnforcedPolicyLink().orElse(null)
+
 /** VLANs and tunnels. */
-val Virtual.vlans: List<String>?
-    get() = vlans().orElse(null)
+val Virtual.vlans: Links<BigipObject>
+    get() = vlans()
 
 /** Staged firewall policy. Firewall policy evaluated in staged mode. */
-val Virtual.fwStagedPolicy: String?
+val Virtual.fwStagedPolicy: io.github.bitwisecook.bigip.model.security.FirewallPolicy?
     get() = fwStagedPolicy().orElse(null)
+
+/** The link of [fwStagedPolicy], with the name of its target. It does not follow the link. */
+val Virtual.fwStagedPolicyLink: Link<io.github.bitwisecook.bigip.model.security.FirewallPolicy>?
+    get() = fwStagedPolicyLink().orElse(null)
 
 /**
  * VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual.
@@ -13586,16 +14799,26 @@ val Virtual.gtmScore: Long?
     get() = gtmScore().orNull()
 
 /** Traffic matching criteria. */
-val Virtual.trafficMatchingCriteria: String?
+val Virtual.trafficMatchingCriteria: TrafficMatchingCriteria?
     get() = trafficMatchingCriteria().orElse(null)
 
+/**
+ * The link of [trafficMatchingCriteria], with the name of its target. It does not follow the link.
+ */
+val Virtual.trafficMatchingCriteriaLink: Link<TrafficMatchingCriteria>?
+    get() = trafficMatchingCriteriaLink().orElse(null)
+
 /** ACME HTTP-01 challenge. Default: `disabled`. */
-val Virtual.acmev2Challenge: String?
+val Virtual.acmev2Challenge: Boolean?
     get() = acmev2Challenge().orElse(null)
 
 /** Last hop pool. Pool of last-hop routers used for reply traffic. */
-val Virtual.lastHopPool: String?
+val Virtual.lastHopPool: Pool?
     get() = lastHopPool().orElse(null)
+
+/** The link of [lastHopPool], with the name of its target. It does not follow the link. */
+val Virtual.lastHopPoolLink: Link<Pool>?
+    get() = lastHopPoolLink().orElse(null)
 
 /** Mask. Address mask for matching a network virtual destination. */
 val Virtual.mask: String?
@@ -13605,20 +14828,32 @@ val Virtual.mask: String?
  * Connection mirroring. Controls connection state mirroring to the standby member. Default:
  * `disabled`.
  */
-val Virtual.mirror: String?
+val Virtual.mirror: Boolean?
     get() = mirror().orElse(null)
 
 /** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-val Virtual.nat64: String?
+val Virtual.nat64: Boolean?
     get() = nat64().orElse(null)
 
 /** Per flow request access policy. Per-flow request access policy reference. */
-val Virtual.perFlowRequestAccessPolicy: String?
+val Virtual.perFlowRequestAccessPolicy: io.github.bitwisecook.bigip.model.apm.PolicyAccessPolicy?
     get() = perFlowRequestAccessPolicy().orElse(null)
 
+/**
+ * The link of [perFlowRequestAccessPolicy], with the name of its target. It does not follow the
+ * link.
+ */
+val Virtual.perFlowRequestAccessPolicyLink:
+    Link<io.github.bitwisecook.bigip.model.apm.PolicyAccessPolicy>?
+    get() = perFlowRequestAccessPolicyLink().orElse(null)
+
 /** Rate class. Name of the configured traffic rate class. */
-val Virtual.rateClass: String?
+val Virtual.rateClass: io.github.bitwisecook.bigip.model.net.RateShapingClass?
     get() = rateClass().orElse(null)
+
+/** The link of [rateClass], with the name of its target. It does not follow the link. */
+val Virtual.rateClassLink: Link<io.github.bitwisecook.bigip.model.net.RateShapingClass>?
+    get() = rateClassLink().orElse(null)
 
 /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
 val Virtual.rateLimit: String?
@@ -13635,7 +14870,7 @@ val Virtual.rateLimitDstMask: Long?
  * Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination
  * address, or a combination. Default: `object`.
  */
-val Virtual.rateLimitMode: String?
+val Virtual.rateLimitMode: Virtual.RateLimitMode?
     get() = rateLimitMode().orElse(null)
 
 /**
@@ -13646,38 +14881,46 @@ val Virtual.rateLimitSrcMask: Long?
     get() = rateLimitSrcMask().orNull()
 
 /** Server SSL uses SNI. Default: `disabled`. */
-val Virtual.serversslUseSni: String?
+val Virtual.serversslUseSni: Boolean?
     get() = serversslUseSni().orElse(null)
 
 /**
  * Service down immediate action. Action on a new client SYN while the virtual is unavailable.
  * Default: `none`.
  */
-val Virtual.serviceDownImmediateAction: String?
+val Virtual.serviceDownImmediateAction: Virtual.ServiceDownImmediateAction?
     get() = serviceDownImmediateAction().orElse(null)
 
 /** Service policy. Attached service policy name. */
-val Virtual.servicePolicy: String?
+val Virtual.servicePolicy: io.github.bitwisecook.bigip.model.net.ServicePolicy?
     get() = servicePolicy().orElse(null)
 
+/** The link of [servicePolicy], with the name of its target. It does not follow the link. */
+val Virtual.servicePolicyLink: Link<io.github.bitwisecook.bigip.model.net.ServicePolicy>?
+    get() = servicePolicyLink().orElse(null)
+
 /** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-val Virtual.sourcePort: String?
+val Virtual.sourcePort: Virtual.SourcePort?
     get() = sourcePort().orElse(null)
 
 /** Translate address. Controls destination address translation to a pool member. */
-val Virtual.translateAddress: String?
+val Virtual.translateAddress: Boolean?
     get() = translateAddress().orElse(null)
 
 /** Translate port. Controls destination port translation to a pool member. */
-val Virtual.translatePort: String?
+val Virtual.translatePort: Boolean?
     get() = translatePort().orElse(null)
 
 /**
  * Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and
  * thus disables Layer 3 address translation.
  */
-val Virtual.transparentNexthop: String?
+val Virtual.transparentNexthop: BigipObject?
     get() = transparentNexthop().orElse(null)
+
+/** The link of [transparentNexthop], with the name of its target. It does not follow the link. */
+val Virtual.transparentNexthopLink: Link<BigipObject>?
+    get() = transparentNexthopLink().orElse(null)
 
 /**
  * DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a
@@ -13744,12 +14987,16 @@ val Virtual.tmPartition: String?
 /**
  * snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
  */
-val Virtual.snat: String?
+val Virtual.snat: LinkOrWord<Snatpool>?
     get() = snat().orElse(null)
 
 /** snatpool. Legacy SNAT pool name. See the source address translation group. */
-val Virtual.snatpool: String?
+val Virtual.snatpool: Snatpool?
     get() = snatpool().orElse(null)
+
+/** The link of [snatpool], with the name of its target. It does not follow the link. */
+val Virtual.snatpoolLink: Link<Snatpool>?
+    get() = snatpoolLink().orElse(null)
 
 /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
 val Virtual.stateless: Boolean?
@@ -13795,433 +15042,582 @@ val Virtual.fwStagedPolicyRules: String?
     get() = fwStagedPolicyRules().orElse(null)
 
 /** policies. */
-val Virtual.policies: Map<String, VirtualPolicies>
+val Virtual.policies: Map<String, VirtualPolicy>
     get() = policies()
 
 /**
  * profiles. Profiles associated with the virtual. REST can return these as a subcollection
  * reference.
  */
-val Virtual.profiles: Map<String, VirtualProfiles>
+val Virtual.profiles: Links<BigipObject>
     get() = profiles()
+
+/** The links of [profiles] with the settings of each. */
+val Virtual.profilesEntries: Map<String, VirtualProfile>
+    get() = profilesEntries()
 
 /** security-nat-rules. */
 val Virtual.securityNatRules: String?
     get() = securityNatRules().orElse(null)
 
 /** auth. */
-val Virtual.auth: List<String>?
-    get() = auth().orElse(null)
+val Virtual.auth: Links<AuthProfile>
+    get() = auth()
 
 /** related-rules. */
-val Virtual.relatedRules: List<String>?
-    get() = relatedRules().orElse(null)
+val Virtual.relatedRules: Links<Rule>
+    get() = relatedRules()
 
 /** security-log-profiles. */
-val Virtual.securityLogProfiles: List<String>?
-    get() = securityLogProfiles().orElse(null)
+val Virtual.securityLogProfiles: Links<io.github.bitwisecook.bigip.model.security.LogProfile>
+    get() = securityLogProfiles()
 
 /** traffic-classes. */
-val Virtual.trafficClasses: List<String>?
-    get() = trafficClasses().orElse(null)
+val Virtual.trafficClasses: Links<TrafficClass>
+    get() = trafficClasses()
 
-/** Returns the edit of a `ltm/virtual` in this transaction. No I/O. */
-fun Transaction.edit(target: Virtual): VirtualEdit = edit(target.key(), ::VirtualEdit)
+/**
+ * Edits a `ltm/virtual` in this transaction, in a block or with the edit that it returns. No I/O.
+ */
+fun Transaction.edit(target: Named<Virtual>, block: VirtualEdit.() -> Unit = {}): VirtualEdit =
+    VirtualEdit(draft, target).apply(block)
 
 /**
  * Address status. Controls whether this virtual contributes to the health shown for its virtual
  * address. Default: `yes`.
  */
-var VirtualEdit.addressStatus: String
-    get() = writeOnly("address-status")
-    set(value) = setAddressStatus(value)
+var VirtualEdit.addressStatus: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("address-status")
+    set(value) {
+        setAddressStatus(value)
+    }
 
 /** Description. Operator-supplied description. */
 var VirtualEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-var VirtualEdit.autoLasthop: String
-    get() = writeOnly("auto-lasthop")
-    set(value) = setAutoLasthop(value)
+var VirtualEdit.autoLasthop: Virtual.AutoLasthop
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("auto-lasthop")
+    set(value) {
+        setAutoLasthop(value)
+    }
 
 /**
  * Destination. Listener address and service port. A BIG-IP address can include a route-domain
  * suffix.
  */
-var VirtualEdit.destination: String
-    get() = writeOnly("destination")
-    set(value) = setDestination(value)
+var VirtualEdit.destination: Endpoint
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("destination")
+    set(value) {
+        setDestination(value)
+    }
 
 /**
  * CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
  * `yes`.
  */
-var VirtualEdit.cmpEnabled: String
-    get() = writeOnly("cmp-enabled")
-    set(value) = setCmpEnabled(value)
+var VirtualEdit.cmpEnabled: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cmp-enabled")
+    set(value) {
+        setCmpEnabled(value)
+    }
 
 /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
 var VirtualEdit.ipProtocol: String
-    get() = writeOnly("ip-protocol")
-    set(value) = setIpProtocol(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-protocol")
+    set(value) {
+        setIpProtocol(value)
+    }
 
 /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
 var VirtualEdit.connectionLimit: Long
-    get() = writeOnly("connection-limit")
-    set(value) = setConnectionLimit(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("connection-limit")
+    set(value) {
+        setConnectionLimit(value)
+    }
 
 /** Source address. Source address or network allowed to match this virtual. */
-var VirtualEdit.source: String
-    get() = writeOnly("source")
-    set(value) = setSource(value)
+var VirtualEdit.source: Network
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("source")
+    set(value) {
+        setSource(value)
+    }
 
 /** State. Allows this listener to accept new connections. Default: `true`. */
 var VirtualEdit.enabled: Boolean
-    get() = writeOnly("enabled")
-    set(value) = setEnabled(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("enabled")
+    set(value) {
+        setEnabled(value)
+    }
 
 /** Eviction protected. Default: `disabled`. */
-var VirtualEdit.evictionProtected: String
-    get() = writeOnly("eviction-protected")
-    set(value) = setEvictionProtected(value)
+var VirtualEdit.evictionProtected: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("eviction-protected")
+    set(value) {
+        setEvictionProtected(value)
+    }
 
 /**
  * Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it
  * elsewhere.
  */
-var VirtualEdit.defaultPool: String
-    get() = writeOnly("default-pool")
-    set(value) = setDefaultPool(value)
+var VirtualEdit.defaultPool: Named<Pool>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("default-pool")
+    set(value) {
+        setDefaultPool(value)
+    }
 
 /**
  * Fallback persistence profile. Persistence profile used when the default persistence profile is
  * unavailable.
  */
-var VirtualEdit.fallbackPersistence: String
+var VirtualEdit.fallbackPersistence: Target
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("fallback-persistence")
-    set(value) = setFallbackPersistence(value)
+    set(value) {
+        setFallbackPersistence(value)
+    }
 
 /** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. */
-var VirtualEdit.flowEvictionPolicy: String
+var VirtualEdit.flowEvictionPolicy: Named<EvictionPolicy>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("flow-eviction-policy")
-    set(value) = setFlowEvictionPolicy(value)
+    set(value) {
+        setFlowEvictionPolicy(value)
+    }
 
 /** iRules. */
-var VirtualEdit.rules: List<String>
-    get() = writeOnly("rules")
-    set(value) = setRules(value)
+var VirtualEdit.rules: List<Named<Rule>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rules")
+    set(value) {
+        setRules(value)
+    }
 
 /** Enforced firewall policy. Firewall policy actively applied to traffic. */
-var VirtualEdit.fwEnforcedPolicy: String
-    get() = writeOnly("fw-enforced-policy")
-    set(value) = setFwEnforcedPolicy(value)
+var VirtualEdit.fwEnforcedPolicy: Named<io.github.bitwisecook.bigip.model.security.FirewallPolicy>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fw-enforced-policy")
+    set(value) {
+        setFwEnforcedPolicy(value)
+    }
 
 /** VLANs and tunnels. */
-var VirtualEdit.vlans: List<String>
-    get() = writeOnly("vlans")
-    set(value) = setVlans(value)
+var VirtualEdit.vlans: List<Target>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("vlans")
+    set(value) {
+        setVlans(value)
+    }
 
 /** Staged firewall policy. Firewall policy evaluated in staged mode. */
-var VirtualEdit.fwStagedPolicy: String
-    get() = writeOnly("fw-staged-policy")
-    set(value) = setFwStagedPolicy(value)
+var VirtualEdit.fwStagedPolicy: Named<io.github.bitwisecook.bigip.model.security.FirewallPolicy>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("fw-staged-policy")
+    set(value) {
+        setFwStagedPolicy(value)
+    }
 
 /**
  * VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual.
  * Default: `false`.
  */
 var VirtualEdit.vlansEnabled: Boolean
-    get() = writeOnly("vlans-enabled")
-    set(value) = setVlansEnabled(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("vlans-enabled")
+    set(value) {
+        setVlansEnabled(value)
+    }
 
 /** GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`. */
 var VirtualEdit.gtmScore: Long
-    get() = writeOnly("gtm-score")
-    set(value) = setGtmScore(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("gtm-score")
+    set(value) {
+        setGtmScore(value)
+    }
 
 /** Traffic matching criteria. */
-var VirtualEdit.trafficMatchingCriteria: String
+var VirtualEdit.trafficMatchingCriteria: Named<TrafficMatchingCriteria>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("traffic-matching-criteria")
-    set(value) = setTrafficMatchingCriteria(value)
+    set(value) {
+        setTrafficMatchingCriteria(value)
+    }
 
 /** ACME HTTP-01 challenge. Default: `disabled`. */
-var VirtualEdit.acmev2Challenge: String
-    get() = writeOnly("acmev2-challenge")
-    set(value) = setAcmev2Challenge(value)
+var VirtualEdit.acmev2Challenge: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("acmev2-challenge")
+    set(value) {
+        setAcmev2Challenge(value)
+    }
 
 /** Last hop pool. Pool of last-hop routers used for reply traffic. */
-var VirtualEdit.lastHopPool: String
-    get() = writeOnly("last-hop-pool")
-    set(value) = setLastHopPool(value)
+var VirtualEdit.lastHopPool: Named<Pool>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("last-hop-pool")
+    set(value) {
+        setLastHopPool(value)
+    }
 
 /** Mask. Address mask for matching a network virtual destination. */
 var VirtualEdit.mask: String
-    get() = writeOnly("mask")
-    set(value) = setMask(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mask")
+    set(value) {
+        setMask(value)
+    }
 
 /**
  * Connection mirroring. Controls connection state mirroring to the standby member. Default:
  * `disabled`.
  */
-var VirtualEdit.mirror: String
-    get() = writeOnly("mirror")
-    set(value) = setMirror(value)
+var VirtualEdit.mirror: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mirror")
+    set(value) {
+        setMirror(value)
+    }
 
 /** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-var VirtualEdit.nat64: String
-    get() = writeOnly("nat64")
-    set(value) = setNat64(value)
+var VirtualEdit.nat64: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("nat64")
+    set(value) {
+        setNat64(value)
+    }
 
 /** Per flow request access policy. Per-flow request access policy reference. */
-var VirtualEdit.perFlowRequestAccessPolicy: String
+var VirtualEdit.perFlowRequestAccessPolicy:
+    Named<io.github.bitwisecook.bigip.model.apm.PolicyAccessPolicy>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("per-flow-request-access-policy")
-    set(value) = setPerFlowRequestAccessPolicy(value)
+    set(value) {
+        setPerFlowRequestAccessPolicy(value)
+    }
 
 /** Rate class. Name of the configured traffic rate class. */
-var VirtualEdit.rateClass: String
-    get() = writeOnly("rate-class")
-    set(value) = setRateClass(value)
+var VirtualEdit.rateClass: Named<io.github.bitwisecook.bigip.model.net.RateShapingClass>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-class")
+    set(value) {
+        setRateClass(value)
+    }
 
 /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
 var VirtualEdit.rateLimit: String
-    get() = writeOnly("rate-limit")
-    set(value) = setRateLimit(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-limit")
+    set(value) {
+        setRateLimit(value)
+    }
 
 /**
  * Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets.
  * The value 0 means the full address. Default: `0`.
  */
 var VirtualEdit.rateLimitDstMask: Long
-    get() = writeOnly("rate-limit-dst-mask")
-    set(value) = setRateLimitDstMask(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-limit-dst-mask")
+    set(value) {
+        setRateLimitDstMask(value)
+    }
 
 /**
  * Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination
  * address, or a combination. Default: `object`.
  */
-var VirtualEdit.rateLimitMode: String
-    get() = writeOnly("rate-limit-mode")
-    set(value) = setRateLimitMode(value)
+var VirtualEdit.rateLimitMode: Virtual.RateLimitMode
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-limit-mode")
+    set(value) {
+        setRateLimitMode(value)
+    }
 
 /**
  * Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value
  * 0 means the full address. Default: `0`.
  */
 var VirtualEdit.rateLimitSrcMask: Long
-    get() = writeOnly("rate-limit-src-mask")
-    set(value) = setRateLimitSrcMask(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-limit-src-mask")
+    set(value) {
+        setRateLimitSrcMask(value)
+    }
 
 /** Server SSL uses SNI. Default: `disabled`. */
-var VirtualEdit.serversslUseSni: String
-    get() = writeOnly("serverssl-use-sni")
-    set(value) = setServersslUseSni(value)
+var VirtualEdit.serversslUseSni: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("serverssl-use-sni")
+    set(value) {
+        setServersslUseSni(value)
+    }
 
 /**
  * Service down immediate action. Action on a new client SYN while the virtual is unavailable.
  * Default: `none`.
  */
-var VirtualEdit.serviceDownImmediateAction: String
+var VirtualEdit.serviceDownImmediateAction: Virtual.ServiceDownImmediateAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("service-down-immediate-action")
-    set(value) = setServiceDownImmediateAction(value)
+    set(value) {
+        setServiceDownImmediateAction(value)
+    }
 
 /** Service policy. Attached service policy name. */
-var VirtualEdit.servicePolicy: String
-    get() = writeOnly("service-policy")
-    set(value) = setServicePolicy(value)
+var VirtualEdit.servicePolicy: Named<io.github.bitwisecook.bigip.model.net.ServicePolicy>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("service-policy")
+    set(value) {
+        setServicePolicy(value)
+    }
 
 /** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-var VirtualEdit.sourcePort: String
-    get() = writeOnly("source-port")
-    set(value) = setSourcePort(value)
+var VirtualEdit.sourcePort: Virtual.SourcePort
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("source-port")
+    set(value) {
+        setSourcePort(value)
+    }
 
 /** Translate address. Controls destination address translation to a pool member. */
-var VirtualEdit.translateAddress: String
-    get() = writeOnly("translate-address")
-    set(value) = setTranslateAddress(value)
+var VirtualEdit.translateAddress: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("translate-address")
+    set(value) {
+        setTranslateAddress(value)
+    }
 
 /** Translate port. Controls destination port translation to a pool member. */
-var VirtualEdit.translatePort: String
-    get() = writeOnly("translate-port")
-    set(value) = setTranslatePort(value)
+var VirtualEdit.translatePort: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("translate-port")
+    set(value) {
+        setTranslatePort(value)
+    }
 
 /**
  * Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and
  * thus disables Layer 3 address translation.
  */
-var VirtualEdit.transparentNexthop: String
-    get() = writeOnly("transparent-nexthop")
-    set(value) = setTransparentNexthop(value)
+var VirtualEdit.transparentNexthop: Target
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("transparent-nexthop")
+    set(value) {
+        setTransparentNexthop(value)
+    }
 
 /**
  * DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a
  * replacement of the object changes it.
  */
 var VirtualEdit.dhcpRelay: Boolean
-    get() = writeOnly("dhcp-relay")
-    set(value) = setDhcpRelay(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("dhcp-relay")
+    set(value) {
+        setDhcpRelay(value)
+    }
 
 /**
  * Internal. Identifies a virtual used internally by another virtual, such as for content
  * adaptation. Default: `false`. Only a replacement of the object changes it.
  */
 var VirtualEdit.internal: Boolean
-    get() = writeOnly("internal")
-    set(value) = setInternal(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("internal")
+    set(value) {
+        setInternal(value)
+    }
 
 /**
  * IP forwarding. Forwards packets to the original destination without selecting a pool member.
  * Default: `false`. Only a replacement of the object changes it.
  */
 var VirtualEdit.ipForward: Boolean
-    get() = writeOnly("ip-forward")
-    set(value) = setIpForward(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-forward")
+    set(value) {
+        setIpForward(value)
+    }
 
 /**
  * Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a
  * replacement of the object changes it.
  */
 var VirtualEdit.l2Forward: Boolean
-    get() = writeOnly("l2-forward")
-    set(value) = setL2Forward(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("l2-forward")
+    set(value) {
+        setL2Forward(value)
+    }
 
 /**
  * Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the
  * object changes it.
  */
 var VirtualEdit.reject: Boolean
-    get() = writeOnly("reject")
-    set(value) = setReject(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("reject")
+    set(value) {
+        setReject(value)
+    }
 
 /** app-service. Application service that owns the object. */
 var VirtualEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** bwc-policy. Bandwidth controller policy for inbound traffic. */
 var VirtualEdit.bwcPolicy: String
-    get() = writeOnly("bwc-policy")
-    set(value) = setBwcPolicy(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("bwc-policy")
+    set(value) {
+        setBwcPolicy(value)
+    }
 
 /**
  * disabled. Stops accepting new connections while allowing existing connections to finish. Default:
  * `true`.
  */
 var VirtualEdit.disabled: Boolean
-    get() = writeOnly("disabled")
-    set(value) = setDisabled(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("disabled")
+    set(value) {
+        setDisabled(value)
+    }
 
 /** ip-intelligence-policy. Attached IP Intelligence policy. */
 var VirtualEdit.ipIntelligencePolicy: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("ip-intelligence-policy")
-    set(value) = setIpIntelligencePolicy(value)
+    set(value) {
+        setIpIntelligencePolicy(value)
+    }
 
 /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
 var VirtualEdit.mobileAppTunnel: String
-    get() = writeOnly("mobile-app-tunnel")
-    set(value) = setMobileAppTunnel(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mobile-app-tunnel")
+    set(value) {
+        setMobileAppTunnel(value)
+    }
 
 /** tm-partition. Administrative partition indicated by this property. */
 var VirtualEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /**
  * snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
  */
-var VirtualEdit.snat: String
-    get() = writeOnly("snat")
-    set(value) = setSnat(value)
+var VirtualEdit.snat: Named<Snatpool>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("snat")
+    set(value) {
+        setSnat(value)
+    }
 
 /** snatpool. Legacy SNAT pool name. See the source address translation group. */
-var VirtualEdit.snatpool: String
-    get() = writeOnly("snatpool")
-    set(value) = setSnatpool(value)
+var VirtualEdit.snatpool: Named<Snatpool>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("snatpool")
+    set(value) {
+        setSnatpool(value)
+    }
 
 /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
 var VirtualEdit.stateless: Boolean
-    get() = writeOnly("stateless")
-    set(value) = setStateless(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("stateless")
+    set(value) {
+        setStateless(value)
+    }
 
 /** syn-cookie-status. TMM-reported SYN cookie status. Default: `not-activated`. */
 var VirtualEdit.synCookieStatus: String
-    get() = writeOnly("syn-cookie-status")
-    set(value) = setSynCookieStatus(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("syn-cookie-status")
+    set(value) {
+        setSynCookieStatus(value)
+    }
 
 /** throughput-capacity. Virtual-server throughput capacity, expressed in Mbps. */
 var VirtualEdit.throughputCapacity: Long
-    get() = writeOnly("throughput-capacity")
-    set(value) = setThroughputCapacity(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("throughput-capacity")
+    set(value) {
+        setThroughputCapacity(value)
+    }
 
 /**
  * traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The
  * system sets this value. Default: `none`.
  */
 var VirtualEdit.trafficAccelerationStatus: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("traffic-acceleration-status")
-    set(value) = setTrafficAccelerationStatus(value)
+    set(value) {
+        setTrafficAccelerationStatus(value)
+    }
 
 /** urldb-feed-policy. Legacy attached URL database feed policy. */
 var VirtualEdit.urldbFeedPolicy: String
-    get() = writeOnly("urldb-feed-policy")
-    set(value) = setUrldbFeedPolicy(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("urldb-feed-policy")
+    set(value) {
+        setUrldbFeedPolicy(value)
+    }
 
 /** vlans-disabled. Interprets the selected VLAN list as a deny list for this virtual. */
 var VirtualEdit.vlansDisabled: Boolean
-    get() = writeOnly("vlans-disabled")
-    set(value) = setVlansDisabled(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("vlans-disabled")
+    set(value) {
+        setVlansDisabled(value)
+    }
 
 /** vs-index. Unique index that the system gives to the virtual. Default: `0`. */
 var VirtualEdit.vsIndex: Long
-    get() = writeOnly("vs-index")
-    set(value) = setVsIndex(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("vs-index")
+    set(value) {
+        setVsIndex(value)
+    }
 
 /** fw-enforced-policy-rules. */
 var VirtualEdit.fwEnforcedPolicyRules: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("fw-enforced-policy-rules")
-    set(value) = setFwEnforcedPolicyRules(value)
+    set(value) {
+        setFwEnforcedPolicyRules(value)
+    }
 
 /** fw-staged-policy-rules. */
 var VirtualEdit.fwStagedPolicyRules: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("fw-staged-policy-rules")
-    set(value) = setFwStagedPolicyRules(value)
+    set(value) {
+        setFwStagedPolicyRules(value)
+    }
 
 /** policies. */
-val VirtualEdit.policies: PartsEdit<VirtualPoliciesEdit>
+val VirtualEdit.policies: PartsEdit<VirtualPolicyEdit>
     get() = policies()
 
 /**
  * profiles. Profiles associated with the virtual. REST can return these as a subcollection
  * reference.
  */
-val VirtualEdit.profiles: PartsEdit<VirtualProfilesEdit>
+val VirtualEdit.profiles: PartsEdit<VirtualProfileEdit>
     get() = profiles()
 
 /** security-nat-rules. */
 var VirtualEdit.securityNatRules: String
-    get() = writeOnly("security-nat-rules")
-    set(value) = setSecurityNatRules(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("security-nat-rules")
+    set(value) {
+        setSecurityNatRules(value)
+    }
 
 /** auth. */
-var VirtualEdit.auth: List<String>
-    get() = writeOnly("auth")
-    set(value) = setAuth(value)
+var VirtualEdit.auth: List<Named<AuthProfile>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("auth")
+    set(value) {
+        setAuth(value)
+    }
 
 /** related-rules. */
-var VirtualEdit.relatedRules: List<String>
-    get() = writeOnly("related-rules")
-    set(value) = setRelatedRules(value)
+var VirtualEdit.relatedRules: List<Named<Rule>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("related-rules")
+    set(value) {
+        setRelatedRules(value)
+    }
 
 /** security-log-profiles. */
-var VirtualEdit.securityLogProfiles: List<String>
+var VirtualEdit.securityLogProfiles:
+    List<Named<io.github.bitwisecook.bigip.model.security.LogProfile>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("security-log-profiles")
-    set(value) = setSecurityLogProfiles(value)
+    set(value) {
+        setSecurityLogProfiles(value)
+    }
 
 /** traffic-classes. */
-var VirtualEdit.trafficClasses: List<String>
-    get() = writeOnly("traffic-classes")
-    set(value) = setTrafficClasses(value)
+var VirtualEdit.trafficClasses: List<Named<TrafficClass>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("traffic-classes")
+    set(value) {
+        setTrafficClasses(value)
+    }
 
 /** address. */
 val VirtualAddress.address: String?
@@ -14348,159 +15744,167 @@ val VirtualFwActive.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** action. Default: `none`. */
-val VirtualFwEnforcedPolicyRules.action: String?
+val VirtualFwEnforcedPolicyRule.action: String?
     get() = action().orElse(null)
 
 /** app-service. */
-val VirtualFwEnforcedPolicyRules.appService: String?
+val VirtualFwEnforcedPolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val VirtualFwEnforcedPolicyRules.description: String?
+val VirtualFwEnforcedPolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val VirtualFwEnforcedPolicyRules.ipProtocol: String?
+val VirtualFwEnforcedPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val VirtualFwEnforcedPolicyRules.irule: String?
+val VirtualFwEnforcedPolicyRule.irule: String?
     get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val VirtualFwEnforcedPolicyRules.iruleSampleRate: Long?
+val VirtualFwEnforcedPolicyRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val VirtualFwEnforcedPolicyRules.log: String?
+val VirtualFwEnforcedPolicyRule.log: String?
     get() = log().orElse(null)
 
 /** place-after. */
-val VirtualFwEnforcedPolicyRules.placeAfter: String?
+val VirtualFwEnforcedPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val VirtualFwEnforcedPolicyRules.placeBefore: String?
+val VirtualFwEnforcedPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val VirtualFwEnforcedPolicyRules.ruleList: String?
+val VirtualFwEnforcedPolicyRule.ruleList: String?
     get() = ruleList().orElse(null)
 
 /** schedule. */
-val VirtualFwEnforcedPolicyRules.schedule: String?
+val VirtualFwEnforcedPolicyRule.schedule: String?
     get() = schedule().orElse(null)
 
 /** service-policy. */
-val VirtualFwEnforcedPolicyRules.servicePolicy: String?
+val VirtualFwEnforcedPolicyRule.servicePolicy: String?
     get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val VirtualFwEnforcedPolicyRules.status: String?
+val VirtualFwEnforcedPolicyRule.status: String?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val VirtualFwEnforcedPolicyRules.virtualServer: String?
+val VirtualFwEnforcedPolicyRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** action. Default: `none`. */
-val VirtualFwStagedPolicyRules.action: String?
+val VirtualFwStagedPolicyRule.action: String?
     get() = action().orElse(null)
 
 /** app-service. */
-val VirtualFwStagedPolicyRules.appService: String?
+val VirtualFwStagedPolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val VirtualFwStagedPolicyRules.description: String?
+val VirtualFwStagedPolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val VirtualFwStagedPolicyRules.ipProtocol: String?
+val VirtualFwStagedPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val VirtualFwStagedPolicyRules.irule: String?
+val VirtualFwStagedPolicyRule.irule: String?
     get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val VirtualFwStagedPolicyRules.iruleSampleRate: Long?
+val VirtualFwStagedPolicyRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val VirtualFwStagedPolicyRules.log: String?
+val VirtualFwStagedPolicyRule.log: String?
     get() = log().orElse(null)
 
 /** place-after. */
-val VirtualFwStagedPolicyRules.placeAfter: String?
+val VirtualFwStagedPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val VirtualFwStagedPolicyRules.placeBefore: String?
+val VirtualFwStagedPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val VirtualFwStagedPolicyRules.ruleList: String?
+val VirtualFwStagedPolicyRule.ruleList: String?
     get() = ruleList().orElse(null)
 
 /** schedule. */
-val VirtualFwStagedPolicyRules.schedule: String?
+val VirtualFwStagedPolicyRule.schedule: String?
     get() = schedule().orElse(null)
 
 /** service-policy. */
-val VirtualFwStagedPolicyRules.servicePolicy: String?
+val VirtualFwStagedPolicyRule.servicePolicy: String?
     get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val VirtualFwStagedPolicyRules.status: String?
+val VirtualFwStagedPolicyRule.status: String?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val VirtualFwStagedPolicyRules.virtualServer: String?
+val VirtualFwStagedPolicyRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** Profile. */
-val VirtualProfiles.profile: String?
+val VirtualProfile.profile: BigipObject?
     get() = profile().orElse(null)
 
+/** The link of [profile], with the name of its target. It does not follow the link. */
+val VirtualProfile.profileLink: Link<BigipObject>?
+    get() = profileLink().orElse(null)
+
 /** Side of the connection. Default: `all`. */
-val VirtualProfiles.context: String?
+val VirtualProfile.context: VirtualProfile.Context?
     get() = context().orElse(null)
 
 /** Profile. */
-var VirtualProfilesEdit.profile: String
-    get() = writeOnly("profile")
-    set(value) = setProfile(value)
+var VirtualProfileEdit.profile: Target
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("profile")
+    set(value) {
+        setProfile(value)
+    }
 
 /** Side of the connection. Default: `all`. */
-var VirtualProfilesEdit.context: String
-    get() = writeOnly("context")
-    set(value) = setContext(value)
+var VirtualProfileEdit.context: VirtualProfile.Context
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("context")
+    set(value) {
+        setContext(value)
+    }
 
 /** app-service. */
-val VirtualSecurityNatRules.appService: String?
+val VirtualSecurityNatRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val VirtualSecurityNatRules.description: String?
+val VirtualSecurityNatRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val VirtualSecurityNatRules.ipProtocol: String?
+val VirtualSecurityNatRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** log-profile. */
-val VirtualSecurityNatRules.logProfile: String?
+val VirtualSecurityNatRule.logProfile: String?
     get() = logProfile().orElse(null)
 
 /** place-after. */
-val VirtualSecurityNatRules.placeAfter: String?
+val VirtualSecurityNatRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val VirtualSecurityNatRules.placeBefore: String?
+val VirtualSecurityNatRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** status. Default: `enabled`. */
-val VirtualSecurityNatRules.status: String?
+val VirtualSecurityNatRule.status: String?
     get() = status().orElse(null)

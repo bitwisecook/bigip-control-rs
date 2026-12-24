@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>ltm/profile/udp</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class ProfileUdpEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ProfileUdpEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ProfileUdpEdit(Draft tx, Named<ProfileUdp> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,238 +41,357 @@ public final class ProfileUdpEdit extends Edit {
     /**
      * Sets: allow-no-payload. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAllowNoPayload</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAllowNoPayload(String value) {
-        change("allow-no-payload", value, "clearAllowNoPayload");
+    public ProfileUdpEdit setAllowNoPayload(String value) {
+        change("allow-no-payload", value);
+        return this;
     }
 
-    /** Clears <code>allow-no-payload</code>: the field takes its default. */
-    public void clearAllowNoPayload() {
+    /**
+     * Clears <code>allow-no-payload</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearAllowNoPayload() {
         clearField("allow-no-payload");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public ProfileUdpEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: buffer-max-bytes. Default: <code>655350</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setBufferMaxBytes(long value) {
-        change("buffer-max-bytes", Value.of(value));
+    public ProfileUdpEdit setBufferMaxBytes(long value) {
+        change("buffer-max-bytes", value);
+        return this;
     }
 
-    /** Clears <code>buffer-max-bytes</code>: the field takes its default. */
-    public void clearBufferMaxBytes() {
+    /**
+     * Clears <code>buffer-max-bytes</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearBufferMaxBytes() {
         clearField("buffer-max-bytes");
+        return this;
     }
 
     /**
      * Sets: buffer-max-packets. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setBufferMaxPackets(long value) {
-        change("buffer-max-packets", Value.of(value));
+    public ProfileUdpEdit setBufferMaxPackets(long value) {
+        change("buffer-max-packets", value);
+        return this;
     }
 
-    /** Clears <code>buffer-max-packets</code>: the field takes its default. */
-    public void clearBufferMaxPackets() {
+    /**
+     * Clears <code>buffer-max-packets</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearBufferMaxPackets() {
         clearField("buffer-max-packets");
+        return this;
     }
 
     /**
      * Sets: datagram-load-balancing. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearDatagramLoadBalancing</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDatagramLoadBalancing(String value) {
-        change("datagram-load-balancing", value, "clearDatagramLoadBalancing");
+    public ProfileUdpEdit setDatagramLoadBalancing(String value) {
+        change("datagram-load-balancing", value);
+        return this;
     }
 
-    /** Clears <code>datagram-load-balancing</code>: the field takes its default. */
-    public void clearDatagramLoadBalancing() {
+    /**
+     * Clears <code>datagram-load-balancing</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearDatagramLoadBalancing() {
         clearField("datagram-load-balancing");
+        return this;
     }
 
     /**
      * Sets: defaults-from.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultsFrom(String value) {
-        change("defaults-from", value, "clearDefaultsFrom");
+    public ProfileUdpEdit setDefaultsFrom(String value) {
+        change("defaults-from", value);
+        return this;
     }
 
-    /** Clears <code>defaults-from</code>: the field takes its default. */
-    public void clearDefaultsFrom() {
+    /**
+     * Clears <code>defaults-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearDefaultsFrom() {
         clearField("defaults-from");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public ProfileUdpEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: idle-timeout. Default: <code>60</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIdleTimeout</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIdleTimeout(String value) {
-        change("idle-timeout", value, "clearIdleTimeout");
+    public ProfileUdpEdit setIdleTimeout(String value) {
+        change("idle-timeout", value);
+        return this;
     }
 
-    /** Clears <code>idle-timeout</code>: the field takes its default. */
-    public void clearIdleTimeout() {
+    /**
+     * Clears <code>idle-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearIdleTimeout() {
         clearField("idle-timeout");
+        return this;
     }
 
     /**
      * Sets: ip-df-mode. Default: <code>pmtu</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpDfMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpDfMode(String value) {
-        change("ip-df-mode", value, "clearIpDfMode");
+    public ProfileUdpEdit setIpDfMode(String value) {
+        change("ip-df-mode", value);
+        return this;
     }
 
-    /** Clears <code>ip-df-mode</code>: the field takes its default. */
-    public void clearIpDfMode() {
+    /**
+     * Clears <code>ip-df-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearIpDfMode() {
         clearField("ip-df-mode");
+        return this;
     }
 
     /**
      * Sets: ip-tos-to-client. Default: <code>0</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpTosToClient</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpTosToClient(String value) {
-        change("ip-tos-to-client", value, "clearIpTosToClient");
+    public ProfileUdpEdit setIpTosToClient(String value) {
+        change("ip-tos-to-client", value);
+        return this;
     }
 
-    /** Clears <code>ip-tos-to-client</code>: the field takes its default. */
-    public void clearIpTosToClient() {
+    /**
+     * Clears <code>ip-tos-to-client</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearIpTosToClient() {
         clearField("ip-tos-to-client");
+        return this;
     }
 
     /**
      * Sets: ip-ttl-mode. Default: <code>proxy</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpTtlMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpTtlMode(String value) {
-        change("ip-ttl-mode", value, "clearIpTtlMode");
+    public ProfileUdpEdit setIpTtlMode(String value) {
+        change("ip-ttl-mode", value);
+        return this;
     }
 
-    /** Clears <code>ip-ttl-mode</code>: the field takes its default. */
-    public void clearIpTtlMode() {
+    /**
+     * Clears <code>ip-ttl-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearIpTtlMode() {
         clearField("ip-ttl-mode");
+        return this;
     }
 
     /**
      * Sets: ip-ttl-v4. Default: <code>255</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIpTtlV4(long value) {
-        change("ip-ttl-v4", Value.of(value));
+    public ProfileUdpEdit setIpTtlV4(long value) {
+        change("ip-ttl-v4", value);
+        return this;
     }
 
-    /** Clears <code>ip-ttl-v4</code>: the field takes its default. */
-    public void clearIpTtlV4() {
+    /**
+     * Clears <code>ip-ttl-v4</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearIpTtlV4() {
         clearField("ip-ttl-v4");
+        return this;
     }
 
     /**
      * Sets: ip-ttl-v6. Default: <code>64</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIpTtlV6(long value) {
-        change("ip-ttl-v6", Value.of(value));
+    public ProfileUdpEdit setIpTtlV6(long value) {
+        change("ip-ttl-v6", value);
+        return this;
     }
 
-    /** Clears <code>ip-ttl-v6</code>: the field takes its default. */
-    public void clearIpTtlV6() {
+    /**
+     * Clears <code>ip-ttl-v6</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearIpTtlV6() {
         clearField("ip-ttl-v6");
+        return this;
     }
 
     /**
      * Sets: link-qos-to-client. Default: <code>0</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLinkQosToClient</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLinkQosToClient(String value) {
-        change("link-qos-to-client", value, "clearLinkQosToClient");
+    public ProfileUdpEdit setLinkQosToClient(String value) {
+        change("link-qos-to-client", value);
+        return this;
     }
 
-    /** Clears <code>link-qos-to-client</code>: the field takes its default. */
-    public void clearLinkQosToClient() {
+    /**
+     * Clears <code>link-qos-to-client</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearLinkQosToClient() {
         clearField("link-qos-to-client");
+        return this;
     }
 
     /**
      * Sets: no-checksum. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearNoChecksum</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNoChecksum(String value) {
-        change("no-checksum", value, "clearNoChecksum");
+    public ProfileUdpEdit setNoChecksum(String value) {
+        change("no-checksum", value);
+        return this;
     }
 
-    /** Clears <code>no-checksum</code>: the field takes its default. */
-    public void clearNoChecksum() {
+    /**
+     * Clears <code>no-checksum</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearNoChecksum() {
         clearField("no-checksum");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public ProfileUdpEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: proxy-mss.
      *
-     * @param value the value. Null is refused: call <code>clearProxyMss</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setProxyMss(String value) {
-        change("proxy-mss", value, "clearProxyMss");
+    public ProfileUdpEdit setProxyMss(String value) {
+        change("proxy-mss", value);
+        return this;
     }
 
-    /** Clears <code>proxy-mss</code>: the field takes its default. */
-    public void clearProxyMss() {
+    /**
+     * Clears <code>proxy-mss</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileUdpEdit clearProxyMss() {
         clearField("proxy-mss");
+        return this;
     }
 }

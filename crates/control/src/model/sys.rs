@@ -546,7 +546,7 @@ read_kind! {
     /// sys/application/template/actions.
     ///
     /// Kind `sys/application/template/actions`. Access: refer.
-    ApplicationTemplateActions, "sys/application/template/actions", Refer
+    ApplicationTemplateAction, "sys/application/template/actions", Refer
 }
 
 read_kind! {
@@ -1297,7 +1297,7 @@ read_kind! {
     /// sys/crypto/cert/cert-validators.
     ///
     /// Kind `sys/crypto/cert/cert-validators`. Access: refer.
-    CryptoCertCertValidators, "sys/crypto/cert/cert-validators", Refer
+    CryptoCertCertValidator, "sys/crypto/cert/cert-validators", Refer
 }
 
 read_kind! {
@@ -3378,7 +3378,7 @@ read_kind! {
     /// sys/file/apache-ssl-cert/bundle-certificates.
     ///
     /// Kind `sys/file/apache-ssl-cert/bundle-certificates`. Access: refer.
-    FileApacheSslCertBundleCertificates, "sys/file/apache-ssl-cert/bundle-certificates", Refer
+    FileApacheSslCertBundleCertificate, "sys/file/apache-ssl-cert/bundle-certificates", Refer
 }
 
 read_kind! {
@@ -4333,7 +4333,7 @@ impl<'v> FileSslCert<'v> {
 
     /// Certificates in the bundle. The device sets it.
     #[must_use]
-    pub fn bundle_certificates(&self) -> BTreeMap<&'v str, FileSslCertBundleCertificates<'v>> {
+    pub fn bundle_certificates(&self) -> BTreeMap<&'v str, FileSslCertBundleCertificate<'v>> {
         self.0.parts()
     }
 
@@ -4821,10 +4821,10 @@ read_kind! {
     /// Certificate in a bundle.
     ///
     /// Kind `sys/file/ssl-cert/bundle-certificates`. Access: manage.
-    FileSslCertBundleCertificates, "sys/file/ssl-cert/bundle-certificates", Manage
+    FileSslCertBundleCertificate, "sys/file/ssl-cert/bundle-certificates", Manage
 }
 
-impl<'v> FileSslCertBundleCertificates<'v> {
+impl<'v> FileSslCertBundleCertificate<'v> {
     /// subject. The device sets it.
     ///
     /// # Errors
@@ -4917,14 +4917,14 @@ impl<'v> FileSslCertBundleCertificates<'v> {
 edit_kind! {
     /// The changes to one `sys/file/ssl-cert/bundle-certificates` in a transaction. A `set_` method sets a field,
     /// and a `clear_` method clears it.
-    FileSslCertBundleCertificatesEdit, "sys/file/ssl-cert/bundle-certificates"
+    FileSslCertBundleCertificateEdit, "sys/file/ssl-cert/bundle-certificates"
 }
 
 read_kind! {
     /// sys/file/ssl-cert/cert-validators.
     ///
     /// Kind `sys/file/ssl-cert/cert-validators`. Access: refer.
-    FileSslCertCertValidators, "sys/file/ssl-cert/cert-validators", Refer
+    FileSslCertCertValidator, "sys/file/ssl-cert/cert-validators", Refer
 }
 
 read_kind! {
@@ -5661,7 +5661,7 @@ read_kind! {
     /// sys/file/system-ssl-cert/bundle-certificates.
     ///
     /// Kind `sys/file/system-ssl-cert/bundle-certificates`. Access: refer.
-    FileSystemSslCertBundleCertificates, "sys/file/system-ssl-cert/bundle-certificates", Refer
+    FileSystemSslCertBundleCertificate, "sys/file/system-ssl-cert/bundle-certificates", Refer
 }
 
 read_kind! {
@@ -6752,7 +6752,7 @@ read_kind! {
     /// sys/icall/handler/perpetual/subscriptions.
     ///
     /// Kind `sys/icall/handler/perpetual/subscriptions`. Access: refer.
-    IcallHandlerPerpetualSubscriptions, "sys/icall/handler/perpetual/subscriptions", Refer
+    IcallHandlerPerpetualSubscription, "sys/icall/handler/perpetual/subscriptions", Refer
 }
 
 read_kind! {
@@ -6808,7 +6808,7 @@ read_kind! {
     /// sys/icall/handler/triggered/subscriptions.
     ///
     /// Kind `sys/icall/handler/triggered/subscriptions`. Access: refer.
-    IcallHandlerTriggeredSubscriptions, "sys/icall/handler/triggered/subscriptions", Refer
+    IcallHandlerTriggeredSubscription, "sys/icall/handler/triggered/subscriptions", Refer
 }
 
 read_kind! {
@@ -7721,10 +7721,10 @@ read_kind! {
     /// sys/ltcfg-class/fields.
     ///
     /// Kind `sys/ltcfg-class/fields`. Access: read.
-    LtcfgClassFields, "sys/ltcfg-class/fields", Read
+    LtcfgClassField, "sys/ltcfg-class/fields", Read
 }
 
-impl<'v> LtcfgClassFields<'v> {
+impl<'v> LtcfgClassField<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -7873,10 +7873,10 @@ read_kind! {
     /// sys/ltcfg-instance/fields.
     ///
     /// Kind `sys/ltcfg-instance/fields`. Access: read.
-    LtcfgInstanceFields, "sys/ltcfg-instance/fields", Read
+    LtcfgInstanceField, "sys/ltcfg-instance/fields", Read
 }
 
-impl<'v> LtcfgInstanceFields<'v> {
+impl<'v> LtcfgInstanceField<'v> {
     /// app-service.
     ///
     /// # Errors

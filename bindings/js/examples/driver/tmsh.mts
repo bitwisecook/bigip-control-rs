@@ -9,7 +9,7 @@
 //     node tmsh.mts /Common/checkout
 
 import { Adaptor, Connection, TmshDriver } from "bigip-control";
-import { MonitorTcp, Pool, Rule, Virtual, type PoolMembers } from "bigip-control/model/ltm";
+import { MonitorTcp, Pool, Rule, Virtual, type PoolMember } from "bigip-control/model/ltm";
 
 const { env } = process;
 const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password } = env;
@@ -29,7 +29,7 @@ function shell(host: string, account: string): Connection {
 }
 
 /** The address and the port of a member. If tmsh does not give the address, the name of the node has it. */
-function memberFields(name: string, member: PoolMembers) {
+function memberFields(name: string, member: PoolMember) {
   return {
     name, address: member.address ?? member.nodeName?.split("/").at(-1) ?? null,
     port: Number(/\d+$/.exec(name)?.[0]),

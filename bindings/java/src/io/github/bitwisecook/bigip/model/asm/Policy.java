@@ -8,7 +8,10 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
 import java.util.Optional;
@@ -19,7 +22,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>asm/policy</code>. Access: manage.
  */
-public final class Policy extends TypedObject {
+public final class Policy extends TypedObject implements Named<Policy> {
     /** The kind. */
     public static final String KIND = "asm/policy";
 
@@ -27,30 +30,22 @@ public final class Policy extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Policy(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, Policy> allIn(View view) {
-        return all(view, KIND, Policy::new);
+    public Policy(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -59,18 +54,20 @@ public final class Policy extends TypedObject {
     /**
      * Enforcement mode.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> enforcementMode() {
-        return readText("enforcement-mode");
+    public Optional<EnforcementMode> enforcementMode() {
+        return readWord("enforcement-mode", EnforcementMode.values());
     }
 
     /**
      * Application language. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> applicationLanguage() {
         return readText("application-language");
@@ -79,8 +76,9 @@ public final class Policy extends TypedObject {
     /**
      * Case-insensitive. Default: <code>false</code>. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> caseInsensitive() {
         return readFlag("case-insensitive");
@@ -89,8 +87,9 @@ public final class Policy extends TypedObject {
     /**
      * Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> protocolIndependent() {
         return readFlag("protocol-independent");
@@ -99,8 +98,9 @@ public final class Policy extends TypedObject {
     /**
      * Passive mode. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> enablePassiveMode() {
         return readFlag("enable-passive-mode");
@@ -109,8 +109,9 @@ public final class Policy extends TypedObject {
     /**
      * Policy type. Default: <code>security</code>. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> type() {
         return readText("type");
@@ -119,8 +120,9 @@ public final class Policy extends TypedObject {
     /**
      * Active. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> active() {
         return readFlag("active");
@@ -129,8 +131,9 @@ public final class Policy extends TypedObject {
     /**
      * Changes not applied. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> isModified() {
         return readFlag("is-modified");
@@ -139,8 +142,9 @@ public final class Policy extends TypedObject {
     /**
      * Enforcement readiness period, in days.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong enforcementReadinessPeriod() {
         return readInteger("enforcement-readiness-period");
@@ -149,8 +153,9 @@ public final class Policy extends TypedObject {
     /**
      * Mask credit card numbers in the request log.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> maskCreditCardNumbersInRequest() {
         return readFlag("mask-credit-card-numbers-in-request");
@@ -159,18 +164,20 @@ public final class Policy extends TypedObject {
     /**
      * Handling of path parameters.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> pathParameterHandling() {
-        return readText("path-parameter-handling");
+    public Optional<PathParameterHandling> pathParameterHandling() {
+        return readWord("path-parameter-handling", PathParameterHandling.values());
     }
 
     /**
      * Trigger WAF iRule events.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> triggerAsmIruleEvent() {
         return readText("trigger-asm-irule-event");
@@ -179,8 +186,9 @@ public final class Policy extends TypedObject {
     /**
      * Trust the XFF header.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> trustXff() {
         return readFlag("trust-xff");
@@ -189,8 +197,9 @@ public final class Policy extends TypedObject {
     /**
      * Event correlation.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> enableEventCorrelation() {
         return readFlag("enable-event-correlation");
@@ -199,8 +208,9 @@ public final class Policy extends TypedObject {
     /**
      * Behavioural enforcement.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> enableBehavioralEnforcement() {
         return readFlag("enable-behavioral-enforcement");
@@ -209,8 +219,9 @@ public final class Policy extends TypedObject {
     /**
      * Maximum cookie header length.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> maximumCookieHeaderLength() {
         return readText("maximum-cookie-header-length");
@@ -219,8 +230,9 @@ public final class Policy extends TypedObject {
     /**
      * Maximum HTTP header length.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> maximumHttpHeaderLength() {
         return readText("maximum-http-header-length");
@@ -229,8 +241,9 @@ public final class Policy extends TypedObject {
     /**
      * Database protection.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> databaseProtectionEnabled() {
         return readFlag("database-protection-enabled");
@@ -239,18 +252,20 @@ public final class Policy extends TypedObject {
     /**
      * Source of the user for database protection.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> databaseProtectionUserSource() {
-        return readText("database-protection-user-source");
+    public Optional<DatabaseProtectionUserSource> databaseProtectionUserSource() {
+        return readWord("database-protection-user-source", DatabaseProtectionUserSource.values());
     }
 
     /**
      * Inspect file uploads for viruses.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> inspectHttpUploads() {
         return readFlag("inspect-http-uploads");
@@ -259,8 +274,9 @@ public final class Policy extends TypedObject {
     /**
      * Fully automatic policy building.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> fullyAutomaticLearning() {
         return readFlag("fully-automatic-learning");
@@ -269,8 +285,9 @@ public final class Policy extends TypedObject {
     /**
      * Learning mode.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> learningMode() {
         return readText("learning-mode");
@@ -279,8 +296,9 @@ public final class Policy extends TypedObject {
     /**
      * Minimum accuracy of signatures that are added automatically.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> minimumAccuracyForAutoAddedSignatures() {
         return readText("minimum-accuracy-for-auto-added-signatures");
@@ -289,8 +307,9 @@ public final class Policy extends TypedObject {
     /**
      * Signature staging.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> signatureStaging() {
         return readFlag("signature-staging");
@@ -299,8 +318,9 @@ public final class Policy extends TypedObject {
     /**
      * Data guard.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> dataGuardEnabled() {
         return readFlag("data-guard-enabled");
@@ -309,8 +329,9 @@ public final class Policy extends TypedObject {
     /**
      * Data guard: credit card numbers.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> dataGuardCreditCardNumbers() {
         return readFlag("data-guard-credit-card-numbers");
@@ -319,8 +340,9 @@ public final class Policy extends TypedObject {
     /**
      * Data guard: US social security numbers.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> dataGuardUsSocialSecurityNumbers() {
         return readFlag("data-guard-us-social-security-numbers");
@@ -329,8 +351,9 @@ public final class Policy extends TypedObject {
     /**
      * Data guard: custom patterns.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> dataGuardCustomPatterns() {
         return readFlag("data-guard-custom-patterns");
@@ -339,8 +362,9 @@ public final class Policy extends TypedObject {
     /**
      * Data guard: exception patterns.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> dataGuardExceptionPatterns() {
         return readFlag("data-guard-exception-patterns");
@@ -349,8 +373,9 @@ public final class Policy extends TypedObject {
     /**
      * Data guard: file content detection.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> dataGuardFileContentDetection() {
         return readFlag("data-guard-file-content-detection");
@@ -359,8 +384,9 @@ public final class Policy extends TypedObject {
     /**
      * Data guard: mask the data.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> dataGuardMaskData() {
         return readFlag("data-guard-mask-data");
@@ -369,18 +395,20 @@ public final class Policy extends TypedObject {
     /**
      * Data guard: URLs that it applies to.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dataGuardEnforcementMode() {
-        return readText("data-guard-enforcement-mode");
+    public Optional<DataGuardEnforcementMode> dataGuardEnforcementMode() {
+        return readWord("data-guard-enforcement-mode", DataGuardEnforcementMode.values());
     }
 
     /**
      * Data guard: last digits of a card number to show.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong dataGuardLastCcnDigitsToExpose() {
         return readInteger("data-guard-last-ccn-digits-to-expose");
@@ -389,8 +417,9 @@ public final class Policy extends TypedObject {
     /**
      * Data guard: last digits of a social security number to show.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong dataGuardLastSsnDigitsToExpose() {
         return readInteger("data-guard-last-ssn-digits-to-expose");
@@ -399,8 +428,9 @@ public final class Policy extends TypedObject {
     /**
      * CSRF protection.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> csrfProtectionEnabled() {
         return readFlag("csrf-protection-enabled");
@@ -409,18 +439,20 @@ public final class Policy extends TypedObject {
     /**
      * CSRF token expiration, in seconds.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public OptionalLong csrfExpirationTime() {
-        return readInteger("csrf-expiration-time");
+    public Optional<NumberOrWord> csrfExpirationTime() {
+        return readNumberOrWord("csrf-expiration-time");
     }
 
     /**
      * CSRF protection for HTTPS only.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> csrfSslOnly() {
         return readFlag("csrf-ssl-only");
@@ -430,71 +462,173 @@ public final class Policy extends TypedObject {
      * URLs.
      *
      * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Map<String, PolicyUrl> urls() {
-        return readParts(PolicyUrl.KIND, PolicyUrl::new);
+        return readParts("urls", PolicyUrl.class);
     }
 
     /**
      * Parameters.
      *
      * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Map<String, PolicyParameter> parameters() {
-        return readParts(PolicyParameter.KIND, PolicyParameter::new);
+        return readParts("parameters", PolicyParameter.class);
     }
 
     /**
      * Headers.
      *
      * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Map<String, PolicyHeader> headers() {
-        return readParts(PolicyHeader.KIND, PolicyHeader::new);
+        return readParts("headers", PolicyHeader.class);
     }
 
     /**
      * Cookies.
      *
      * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Map<String, PolicyCookie> cookies() {
-        return readParts(PolicyCookie.KIND, PolicyCookie::new);
+        return readParts("cookies", PolicyCookie.class);
     }
 
     /**
      * File types.
      *
      * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Map<String, PolicyFiletype> filetypes() {
-        return readParts(PolicyFiletype.KIND, PolicyFiletype::new);
+        return readParts("filetypes", PolicyFiletype.class);
     }
 
     /**
      * Methods.
      *
      * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Map<String, PolicyMethod> methods() {
-        return readParts(PolicyMethod.KIND, PolicyMethod::new);
+        return readParts("methods", PolicyMethod.class);
     }
 
     /**
      * Signature sets.
      *
      * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Map<String, PolicySignatureSet> signatureSets() {
-        return readParts(PolicySignatureSet.KIND, PolicySignatureSet::new);
+        return readParts("signature-sets", PolicySignatureSet.class);
     }
 
     /**
      * Host names.
      *
      * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Map<String, PolicyHostName> hostNames() {
-        return readParts(PolicyHostName.KIND, PolicyHostName::new);
+        return readParts("host-names", PolicyHostName.class);
+    }
+
+    /** The words of <code>enforcement-mode</code>. */
+    public enum EnforcementMode implements Word {
+        /** <code>blocking</code>. */
+        BLOCKING("blocking"),
+        /** <code>transparent</code>. */
+        TRANSPARENT("transparent"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        EnforcementMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>path-parameter-handling</code>. */
+    public enum PathParameterHandling implements Word {
+        /** <code>as-parameters</code>. */
+        AS_PARAMETERS("as-parameters"),
+        /** <code>as-url</code>. */
+        AS_URL("as-url"),
+        /** <code>ignore</code>. */
+        IGNORE("ignore"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PathParameterHandling(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>database-protection-user-source</code>. */
+    public enum DatabaseProtectionUserSource implements Word {
+        /** <code>apm</code>. */
+        APM("apm"),
+        /** <code>login-pages</code>. */
+        LOGIN_PAGES("login-pages"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DatabaseProtectionUserSource(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>data-guard-enforcement-mode</code>. */
+    public enum DataGuardEnforcementMode implements Word {
+        /** <code>ignore-urls-in-list</code>. */
+        IGNORE_URLS_IN_LIST("ignore-urls-in-list"),
+        /** <code>enforce-urls-in-list</code>. */
+        ENFORCE_URLS_IN_LIST("enforce-urls-in-list"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DataGuardEnforcementMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

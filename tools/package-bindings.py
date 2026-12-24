@@ -75,7 +75,7 @@ def requirements():
         version = subprocess.run(["go", "version"], capture_output=True, text=True, check=False)
         release = re.match(r"go version go(\d+)\.(\d+)", version.stdout)
         if not release or tuple(map(int, release.groups())) < (1, 22):
-            result["go"].append("Go 1.22+ toolchain")
+            result["go"].append("Go 1.26+ toolchain")
     if platform.system() not in ("Linux", "Darwin"):
         for name in result.keys() - {"cargo", "python", "wasm"}:
             result[name].append("Linux or macOS bridge host")
@@ -320,7 +320,7 @@ def go_package(package, scratch, env):
     consumer.mkdir()
     shutil.copy(BINDING / "go/examples/main.go", consumer)
     shutil.copytree(BINDING / "go/examples/transport/driver", consumer / "driver")
-    (consumer / "go.mod").write_text(f"module smoke\ngo 1.22\nrequire {GO_MODULE} {version}\n")
+    (consumer / "go.mod").write_text(f"module smoke\ngo 1.26\nrequire {GO_MODULE} {version}\n")
     go_env = dict(env, GOPROXY=proxy.as_uri(), GOSUMDB="off", GOWORK="off",
                   GOMODCACHE=str(scratch / "go-cache"), GOCACHE=str(scratch / "go-build-cache"),
                   BIGIP_ARCHIVE_FIXTURES=str(ROOT.parent / "bigip-archive-rs" / "fixtures"))
@@ -388,6 +388,7 @@ def java_package(package, scratch, env):
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
+        BINDING / "java/test/model/LinksTest.java",
         BINDING / "java/test/errors/ErrorsTest.java", BINDING / "java/test/driver/ErrorMatrix.java")
     java = ("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
             "-cp", f"{jar}{os.pathsep}{example}")
@@ -398,6 +399,7 @@ def java_package(package, scratch, env):
                       loader, package, jar, BINDING / "java/examples/model/BigipEndpoint.java", env=env)
     run(*java, "AdaptorTest", env=env)
     run(*java, "KindsTest", env=env)
+    run(*java, "LinksTest", ROOT / "fixtures/tls-path/backup.ucs", env=env)
     check_error_table("java", *java, "ErrorsTest", env=env)
     check_fault_table("java", *java, "ErrorMatrix", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", "--typed", "--", *java, "BigipInspectRest", env=env)
@@ -484,6 +486,7 @@ def kotlin_package(package, scratch, env):
                       loader, runtime, *options, "KindsTestKt", env=env)
     run(*java, "AdaptorTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
+    run(*java, "LinksTestKt", ROOT / "fixtures/tls-path/backup.ucs", env=env)
     check_error_table("kotlin", *java, "ErrorsTestKt", env=env)
     check_fault_table("kotlin", *java, "ErrorMatrixKt", env=env)
 
@@ -518,14 +521,14 @@ def swift_package(package, scratch, env):
     swift_env["BIGIP_ARCHIVE_FIXTURES"] = str(ROOT.parent / "bigip-archive-rs/fixtures")
     run("swift", "test", cwd=root / "swift", env=swift_env)
     consumer = root / "swift/Examples/Consumer"
-    output = run("swift", "run", "-q", cwd=consumer, env=swift_env, capture=True)
+    output = run("swift", "run", "-q", "Consumer", cwd=consumer, env=swift_env, capture=True)
     assert "committed: true" in output and "reverted: true" in output, output
     client = root / "swift/Tests/ErrorMatrix"
     run("swift", "build", cwd=client, env=swift_env)
     check_fault_table("swift", client / ".build/debug/ErrorMatrix", env=swift_env)
     # SwiftPM does not see a change of a system header, so each run is a new build.
     check_old_library(old / root.name, "c/bigip/call.h", "sh", "-c",
-                      'rm -rf "$0/.build" && swift run -q --package-path "$0"', "swift/Examples/Consumer", env=swift_env)
+                      'rm -rf "$0/.build" && swift run -q --package-path "$0" Consumer', "swift/Examples/Consumer", env=swift_env)
 
 
 def module_files(root, *entries):

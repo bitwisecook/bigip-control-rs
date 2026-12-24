@@ -1012,7 +1012,7 @@ read_kind! {
     /// gtm/listener-doh-proxy/profiles.
     ///
     /// Kind `gtm/listener-doh-proxy/profiles`. Access: refer.
-    ListenerDohProxyProfiles, "gtm/listener-doh-proxy/profiles", Refer
+    ListenerDohProxyProfile, "gtm/listener-doh-proxy/profiles", Refer
 }
 
 read_kind! {
@@ -1026,17 +1026,17 @@ read_kind! {
     /// gtm/listener-doh-server/profiles.
     ///
     /// Kind `gtm/listener-doh-server/profiles`. Access: refer.
-    ListenerDohServerProfiles, "gtm/listener-doh-server/profiles", Refer
+    ListenerDohServerProfile, "gtm/listener-doh-server/profiles", Refer
 }
 
 read_kind! {
     /// gtm/listener/profiles.
     ///
     /// Kind `gtm/listener/profiles`. Access: read.
-    ListenerProfiles, "gtm/listener/profiles", Read
+    ListenerProfile, "gtm/listener/profiles", Read
 }
 
-impl<'v> ListenerProfiles<'v> {
+impl<'v> ListenerProfile<'v> {
     /// context. Default: `all`.
     ///
     /// # Errors
@@ -5336,7 +5336,7 @@ impl<'v> PoolA<'v> {
 
     /// members.
     #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolAMembers<'v>> {
+    pub fn members(&self) -> BTreeMap<&'v str, PoolAMember<'v>> {
         self.0.parts()
     }
 }
@@ -5345,10 +5345,10 @@ read_kind! {
     /// gtm/pool/a/members.
     ///
     /// Kind `gtm/pool/a/members`. Access: read.
-    PoolAMembers, "gtm/pool/a/members", Read
+    PoolAMember, "gtm/pool/a/members", Read
 }
 
-impl<'v> PoolAMembers<'v> {
+impl<'v> PoolAMember<'v> {
     /// member-order.
     ///
     /// # Errors
@@ -5648,7 +5648,7 @@ impl<'v> PoolAaaa<'v> {
 
     /// members.
     #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolAaaaMembers<'v>> {
+    pub fn members(&self) -> BTreeMap<&'v str, PoolAaaaMember<'v>> {
         self.0.parts()
     }
 }
@@ -5657,10 +5657,10 @@ read_kind! {
     /// gtm/pool/aaaa/members.
     ///
     /// Kind `gtm/pool/aaaa/members`. Access: read.
-    PoolAaaaMembers, "gtm/pool/aaaa/members", Read
+    PoolAaaaMember, "gtm/pool/aaaa/members", Read
 }
 
-impl<'v> PoolAaaaMembers<'v> {
+impl<'v> PoolAaaaMember<'v> {
     /// member-order.
     ///
     /// # Errors
@@ -5888,7 +5888,7 @@ impl<'v> PoolCname<'v> {
 
     /// members.
     #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolCnameMembers<'v>> {
+    pub fn members(&self) -> BTreeMap<&'v str, PoolCnameMember<'v>> {
         self.0.parts()
     }
 }
@@ -5897,10 +5897,10 @@ read_kind! {
     /// gtm/pool/cname/members.
     ///
     /// Kind `gtm/pool/cname/members`. Access: read.
-    PoolCnameMembers, "gtm/pool/cname/members", Read
+    PoolCnameMember, "gtm/pool/cname/members", Read
 }
 
-impl<'v> PoolCnameMembers<'v> {
+impl<'v> PoolCnameMember<'v> {
     /// member-order.
     ///
     /// # Errors
@@ -5944,7 +5944,7 @@ read_kind! {
 impl<'v> PoolHttps<'v> {
     /// members.
     #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolHttpsMembers<'v>> {
+    pub fn members(&self) -> BTreeMap<&'v str, PoolHttpsMember<'v>> {
         self.0.parts()
     }
 }
@@ -5953,10 +5953,10 @@ read_kind! {
     /// gtm/pool/https/members.
     ///
     /// Kind `gtm/pool/https/members`. Access: read.
-    PoolHttpsMembers, "gtm/pool/https/members", Read
+    PoolHttpsMember, "gtm/pool/https/members", Read
 }
 
-impl<'v> PoolHttpsMembers<'v> {
+impl<'v> PoolHttpsMember<'v> {
     /// member-order.
     ///
     /// # Errors
@@ -6184,7 +6184,7 @@ impl<'v> PoolMx<'v> {
 
     /// members.
     #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolMxMembers<'v>> {
+    pub fn members(&self) -> BTreeMap<&'v str, PoolMxMember<'v>> {
         self.0.parts()
     }
 }
@@ -6193,10 +6193,10 @@ read_kind! {
     /// gtm/pool/mx/members.
     ///
     /// Kind `gtm/pool/mx/members`. Access: read.
-    PoolMxMembers, "gtm/pool/mx/members", Read
+    PoolMxMember, "gtm/pool/mx/members", Read
 }
 
-impl<'v> PoolMxMembers<'v> {
+impl<'v> PoolMxMember<'v> {
     /// member-order.
     ///
     /// # Errors
@@ -6424,7 +6424,7 @@ impl<'v> PoolNaptr<'v> {
 
     /// members.
     #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolNaptrMembers<'v>> {
+    pub fn members(&self) -> BTreeMap<&'v str, PoolNaptrMember<'v>> {
         self.0.parts()
     }
 }
@@ -6433,10 +6433,10 @@ read_kind! {
     /// gtm/pool/naptr/members.
     ///
     /// Kind `gtm/pool/naptr/members`. Access: read.
-    PoolNaptrMembers, "gtm/pool/naptr/members", Read
+    PoolNaptrMember, "gtm/pool/naptr/members", Read
 }
 
-impl<'v> PoolNaptrMembers<'v> {
+impl<'v> PoolNaptrMember<'v> {
     /// member-order.
     ///
     /// # Errors
@@ -6664,7 +6664,7 @@ impl<'v> PoolSrv<'v> {
 
     /// members.
     #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolSrvMembers<'v>> {
+    pub fn members(&self) -> BTreeMap<&'v str, PoolSrvMember<'v>> {
         self.0.parts()
     }
 }
@@ -6673,10 +6673,10 @@ read_kind! {
     /// gtm/pool/srv/members.
     ///
     /// Kind `gtm/pool/srv/members`. Access: read.
-    PoolSrvMembers, "gtm/pool/srv/members", Read
+    PoolSrvMember, "gtm/pool/srv/members", Read
 }
 
-impl<'v> PoolSrvMembers<'v> {
+impl<'v> PoolSrvMember<'v> {
     /// member-order.
     ///
     /// # Errors
@@ -6720,7 +6720,7 @@ read_kind! {
 impl<'v> PoolSvcb<'v> {
     /// members.
     #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolSvcbMembers<'v>> {
+    pub fn members(&self) -> BTreeMap<&'v str, PoolSvcbMember<'v>> {
         self.0.parts()
     }
 }
@@ -6729,10 +6729,10 @@ read_kind! {
     /// gtm/pool/svcb/members.
     ///
     /// Kind `gtm/pool/svcb/members`. Access: read.
-    PoolSvcbMembers, "gtm/pool/svcb/members", Read
+    PoolSvcbMember, "gtm/pool/svcb/members", Read
 }
 
-impl<'v> PoolSvcbMembers<'v> {
+impl<'v> PoolSvcbMember<'v> {
     /// member-order.
     ///
     /// # Errors
@@ -6827,10 +6827,10 @@ read_kind! {
     /// gtm/prober-pool/members.
     ///
     /// Kind `gtm/prober-pool/members`. Access: read.
-    ProberPoolMembers, "gtm/prober-pool/members", Read
+    ProberPoolMember, "gtm/prober-pool/members", Read
 }
 
-impl<'v> ProberPoolMembers<'v> {
+impl<'v> ProberPoolMember<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -7250,13 +7250,13 @@ impl<'v> Server<'v> {
 
     /// devices.
     #[must_use]
-    pub fn devices(&self) -> BTreeMap<&'v str, ServerDevices<'v>> {
+    pub fn devices(&self) -> BTreeMap<&'v str, ServerDevice<'v>> {
         self.0.parts()
     }
 
     /// virtual-servers.
     #[must_use]
-    pub fn virtual_servers(&self) -> BTreeMap<&'v str, ServerVirtualServers<'v>> {
+    pub fn virtual_servers(&self) -> BTreeMap<&'v str, ServerVirtualServer<'v>> {
         self.0.parts()
     }
 }
@@ -7265,10 +7265,10 @@ read_kind! {
     /// gtm/server/devices.
     ///
     /// Kind `gtm/server/devices`. Access: read.
-    ServerDevices, "gtm/server/devices", Read
+    ServerDevice, "gtm/server/devices", Read
 }
 
-impl<'v> ServerDevices<'v> {
+impl<'v> ServerDevice<'v> {
     /// addresses.
     ///
     /// # Errors
@@ -7290,10 +7290,10 @@ read_kind! {
     /// gtm/server/virtual-servers.
     ///
     /// Kind `gtm/server/virtual-servers`. Access: read.
-    ServerVirtualServers, "gtm/server/virtual-servers", Read
+    ServerVirtualServer, "gtm/server/virtual-servers", Read
 }
 
-impl<'v> ServerVirtualServers<'v> {
+impl<'v> ServerVirtualServer<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -7633,7 +7633,7 @@ impl<'v> WideipA<'v> {
 
     /// pools.
     #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipAPools<'v>> {
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipAPool<'v>> {
         self.0.parts()
     }
 }
@@ -7642,10 +7642,10 @@ read_kind! {
     /// gtm/wideip/a/pools.
     ///
     /// Kind `gtm/wideip/a/pools`. Access: read.
-    WideipAPools, "gtm/wideip/a/pools", Read
+    WideipAPool, "gtm/wideip/a/pools", Read
 }
 
-impl WideipAPools<'_> {
+impl WideipAPool<'_> {
     /// order.
     ///
     /// # Errors
@@ -7825,7 +7825,7 @@ impl<'v> WideipAaaa<'v> {
 
     /// pools.
     #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipAaaaPools<'v>> {
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipAaaaPool<'v>> {
         self.0.parts()
     }
 }
@@ -7834,10 +7834,10 @@ read_kind! {
     /// gtm/wideip/aaaa/pools.
     ///
     /// Kind `gtm/wideip/aaaa/pools`. Access: read.
-    WideipAaaaPools, "gtm/wideip/aaaa/pools", Read
+    WideipAaaaPool, "gtm/wideip/aaaa/pools", Read
 }
 
-impl WideipAaaaPools<'_> {
+impl WideipAaaaPool<'_> {
     /// order.
     ///
     /// # Errors
@@ -8017,7 +8017,7 @@ impl<'v> WideipCname<'v> {
 
     /// pools.
     #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipCnamePools<'v>> {
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipCnamePool<'v>> {
         self.0.parts()
     }
 }
@@ -8026,10 +8026,10 @@ read_kind! {
     /// gtm/wideip/cname/pools.
     ///
     /// Kind `gtm/wideip/cname/pools`. Access: read.
-    WideipCnamePools, "gtm/wideip/cname/pools", Read
+    WideipCnamePool, "gtm/wideip/cname/pools", Read
 }
 
-impl WideipCnamePools<'_> {
+impl WideipCnamePool<'_> {
     /// order.
     ///
     /// # Errors
@@ -8057,7 +8057,7 @@ read_kind! {
 impl<'v> WideipHttps<'v> {
     /// pools.
     #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipHttpsPools<'v>> {
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipHttpsPool<'v>> {
         self.0.parts()
     }
 }
@@ -8066,10 +8066,10 @@ read_kind! {
     /// gtm/wideip/https/pools.
     ///
     /// Kind `gtm/wideip/https/pools`. Access: read.
-    WideipHttpsPools, "gtm/wideip/https/pools", Read
+    WideipHttpsPool, "gtm/wideip/https/pools", Read
 }
 
-impl WideipHttpsPools<'_> {
+impl WideipHttpsPool<'_> {
     /// order.
     ///
     /// # Errors
@@ -8249,7 +8249,7 @@ impl<'v> WideipMx<'v> {
 
     /// pools.
     #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipMxPools<'v>> {
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipMxPool<'v>> {
         self.0.parts()
     }
 }
@@ -8258,10 +8258,10 @@ read_kind! {
     /// gtm/wideip/mx/pools.
     ///
     /// Kind `gtm/wideip/mx/pools`. Access: read.
-    WideipMxPools, "gtm/wideip/mx/pools", Read
+    WideipMxPool, "gtm/wideip/mx/pools", Read
 }
 
-impl WideipMxPools<'_> {
+impl WideipMxPool<'_> {
     /// order.
     ///
     /// # Errors
@@ -8441,7 +8441,7 @@ impl<'v> WideipNaptr<'v> {
 
     /// pools.
     #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipNaptrPools<'v>> {
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipNaptrPool<'v>> {
         self.0.parts()
     }
 }
@@ -8450,10 +8450,10 @@ read_kind! {
     /// gtm/wideip/naptr/pools.
     ///
     /// Kind `gtm/wideip/naptr/pools`. Access: read.
-    WideipNaptrPools, "gtm/wideip/naptr/pools", Read
+    WideipNaptrPool, "gtm/wideip/naptr/pools", Read
 }
 
-impl WideipNaptrPools<'_> {
+impl WideipNaptrPool<'_> {
     /// order.
     ///
     /// # Errors
@@ -8633,7 +8633,7 @@ impl<'v> WideipSrv<'v> {
 
     /// pools.
     #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipSrvPools<'v>> {
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipSrvPool<'v>> {
         self.0.parts()
     }
 }
@@ -8642,10 +8642,10 @@ read_kind! {
     /// gtm/wideip/srv/pools.
     ///
     /// Kind `gtm/wideip/srv/pools`. Access: read.
-    WideipSrvPools, "gtm/wideip/srv/pools", Read
+    WideipSrvPool, "gtm/wideip/srv/pools", Read
 }
 
-impl WideipSrvPools<'_> {
+impl WideipSrvPool<'_> {
     /// order.
     ///
     /// # Errors
@@ -8673,7 +8673,7 @@ read_kind! {
 impl<'v> WideipSvcb<'v> {
     /// pools.
     #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipSvcbPools<'v>> {
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipSvcbPool<'v>> {
         self.0.parts()
     }
 }
@@ -8682,10 +8682,10 @@ read_kind! {
     /// gtm/wideip/svcb/pools.
     ///
     /// Kind `gtm/wideip/svcb/pools`. Access: read.
-    WideipSvcbPools, "gtm/wideip/svcb/pools", Read
+    WideipSvcbPool, "gtm/wideip/svcb/pools", Read
 }
 
-impl WideipSvcbPools<'_> {
+impl WideipSvcbPool<'_> {
     /// order.
     ///
     /// # Errors

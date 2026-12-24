@@ -1,46 +1,59 @@
 # SPDX-License-Identifier: MIT
 
-# Reads a virtual server with its pool, monitors and iRules from an archive.
+# Read a virtual server with its pool, its monitors and its iRules from an archive.
+#
+# The program does not connect to a device, and it changes nothing. The archive must have the
+# objects of the example in one folder. The default folder is /Tenant/App.
+#
+#   ruby archive.rb scf|ucs|qkview PATH [FOLDER]
 
 require "bigip"
-require "bigip/model/gtm"
-require "bigip/model/ltm"
+
+Ltm = BigIP::Model::Ltm
+Gtm = BigIP::Model::Gtm
 
 format, path, folder = ARGV
 abort "usage: archive.rb scf|ucs|qkview PATH [FOLDER]" unless format && path
-
 folder ||= "/Tenant/App"
+
+# Open the archive as a device. The steps after this one are the same for a live device.
 driver = BigIP::ArchiveDriver.new(BigIP::Connection.file(path), format: format.to_sym)
 device = BigIP::Adaptor.open({ "archive" => driver }).device("archive")
-view = device.load(kind: "ltm/virtual", follow: ["default-pool.monitor", "rules"])
 
-ltm = BigIP::Model::Ltm
-virtual = ltm::Virtual.new(view.fetch(device.key("ltm/virtual", "#{folder}/checkout")))
+# Load the virtual servers. Follow the links to the pools, the monitors and the iRules.
+# The steps after this one use the view, and do not read the archive.
+view = device.load(Ltm::Virtual, follow: ["default_pool.monitor", "rules"])
+virtual = view.fetch(Ltm::Virtual, "#{folder}/checkout")
+
+# The destination is a BigIP::Endpoint, with an address, a port and a route domain.
 puts virtual.destination
-abort "#{virtual.name} has no default pool" unless virtual.default_pool
 
-pool = ltm::Pool.new(view.fetch(device.key("ltm/pool", virtual.default_pool)))
+# Follow the link to the default pool. The method gives nil if the server has no pool.
+pool = virtual.default_pool or abort "#{virtual.name} has no default pool"
 puts pool.name
-virtual.rules.each do |name|
-  puts name, view.fetch(device.key("ltm/rule", name))["code"].value
-end
-pool.members.each { |name, member| puts "#{name} #{member.node}" }
-policy = BigIP::MonitorPolicy.parse(pool.monitor || "default")
-puts policy.mode
-monitors = policy.monitors.map(&:to_s)
-# A monitor name does not tell its kind.
-view.select { |object| object.key.kind.start_with?("ltm/monitor/") && monitors.include?(object.key.name) }
-    .each { |object| puts [object.key.kind.split("/").last, object["interval"].value, object["timeout"].value].join(" ") }
 
-wide_ip = device.key("gtm/wideip/a", "#{folder}/checkout.example.test")
-found = device.load(keys: [wide_ip]).fetch(wide_ip)
-pools = found.parts.values.map { |pool| pool.key.name }
-puts [wide_ip.kind, BigIP::Model::Gtm::WideipA.new(found).pool_lb_mode, *pools].join(" ")
-BigIP::Model::Gtm::PoolA.all_in(device.load(kind: "gtm/pool/a")).each_value do |dns|
-  members = dns.observation.parts.values.map { |member| member.key.name }
-  puts [dns.key.kind, dns.load_balancing_mode, *members].join(" ")
+# Show each iRule and its code, in the order in which BIG-IP runs them.
+virtual.rules.each { |rule| puts rule.name, rule.definition }
+
+# Show the node of each member. The program did not load the nodes, so it uses only their names.
+pool.members.each { |name, member| puts "#{name} #{member.links.node.name}" }
+
+# The monitor rule tells how many monitors must succeed. It also has a link to each monitor.
+puts pool.monitor ? pool.monitor.mode : "default"
+# A monitor can have one of many kinds. This example shows only the timing of TCP monitors.
+pool.monitor&.monitors&.grep(Ltm::MonitorTcp) do |monitor|
+  puts "tcp #{monitor.interval} #{monitor.timeout}"
 end
 
-# A QKView can leave data out. Then the field is unread, and Virtual#rules raises.
-omitted = view.fetch(device.key("ltm/virtual", "#{folder}/without-rules"))["rules"]
+# Load the DNS objects of the archive. A wide IP has pools, and a DNS pool has members.
+dns = device.load(Gtm::WideipA, Gtm::PoolA)
+wide_ip = dns.fetch(Gtm::WideipA, "#{folder}/checkout.example.test")
+puts [wide_ip.kind, wide_ip.pool_lb_mode, *wide_ip.pools.keys].join(" ")
+dns.all(Gtm::PoolA).each_value do |found|
+  puts [found.kind, found.load_balancing_mode, *found.members.keys].join(" ")
+end
+
+# A QKView can leave data out. The method rules then raises an error, and gives no empty list.
+# The state of the field tells the difference between no iRules and iRules that are not known.
+omitted = view.fetch(Ltm::Virtual, "#{folder}/without-rules").field_state("rules")
 puts omitted.state == :unset ? "no rules" : "rules are #{omitted.state}"

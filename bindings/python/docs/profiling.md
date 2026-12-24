@@ -34,8 +34,11 @@ from pathlib import Path
 from bigip_control import profile
 
 virtual, rule, event, filename = sys.argv[1:]
+# Read the output of the profiler for one event of an iRule.
 capture = profile.Capture(virtual, rule, event, Path(filename).read_text(encoding="utf-8"))
+# Run the output again in memory. This step does not use a device.
 replay = profile.replay(capture)
+# Show each stack of calls, and how many instructions ran in it.
 for row in replay.opcode_stacks:
     print(" → ".join(row.stack), row.count)
 ```
@@ -53,8 +56,10 @@ from pathlib import Path
 
 from bigip_control import profile
 
+# Read the first record of the file. Each line is one JSON object.
 line = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()[0]
 row = json.loads(line)
+# Make the record from the bytes and the map between commands and source text.
 record = profile.BytecodeRecord(
     code_hex=row["code_hex"],
     source_hex=row["source_hex"],
@@ -63,6 +68,7 @@ record = profile.BytecodeRecord(
     command_map_offsets=tuple(row["command_map_offsets"]),
     literal_hex=tuple(row["literal_hex"]) if row.get("literal_hex") else None,
 )
+# Show each instruction with its line in the source of the iRule.
 listing = profile.disassemble(record)
 for instruction in listing.instructions:
     location = instruction.source.start_line if instruction.source is not None else "?"

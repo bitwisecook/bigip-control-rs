@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.auth;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>auth/password-policy</code>. Access: read.
  */
-public final class PasswordPolicy extends TypedObject {
+public final class PasswordPolicy extends TypedObject implements Named<PasswordPolicy> {
     /** The kind. */
     public static final String KIND = "auth/password-policy";
 
@@ -27,30 +27,22 @@ public final class PasswordPolicy extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PasswordPolicy(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PasswordPolicy> allIn(View view) {
-        return all(view, KIND, PasswordPolicy::new);
+    public PasswordPolicy(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -59,8 +51,9 @@ public final class PasswordPolicy extends TypedObject {
     /**
      * expiration-warning.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong expirationWarning() {
         return readInteger("expiration-warning");
@@ -69,8 +62,9 @@ public final class PasswordPolicy extends TypedObject {
     /**
      * max-duration.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxDuration() {
         return readInteger("max-duration");
@@ -79,8 +73,9 @@ public final class PasswordPolicy extends TypedObject {
     /**
      * max-login-failures.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxLoginFailures() {
         return readInteger("max-login-failures");
@@ -89,8 +84,9 @@ public final class PasswordPolicy extends TypedObject {
     /**
      * min-duration.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong minDuration() {
         return readInteger("min-duration");
@@ -99,8 +95,9 @@ public final class PasswordPolicy extends TypedObject {
     /**
      * minimum-length.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong minimumLength() {
         return readInteger("minimum-length");
@@ -109,8 +106,9 @@ public final class PasswordPolicy extends TypedObject {
     /**
      * password-memory.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong passwordMemory() {
         return readInteger("password-memory");
@@ -119,8 +117,9 @@ public final class PasswordPolicy extends TypedObject {
     /**
      * policy-enforcement.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> policyEnforcement() {
         return readText("policy-enforcement");
@@ -129,8 +128,9 @@ public final class PasswordPolicy extends TypedObject {
     /**
      * required-lowercase.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong requiredLowercase() {
         return readInteger("required-lowercase");
@@ -139,8 +139,9 @@ public final class PasswordPolicy extends TypedObject {
     /**
      * required-numeric.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong requiredNumeric() {
         return readInteger("required-numeric");
@@ -149,8 +150,9 @@ public final class PasswordPolicy extends TypedObject {
     /**
      * required-special.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong requiredSpecial() {
         return readInteger("required-special");
@@ -159,8 +161,9 @@ public final class PasswordPolicy extends TypedObject {
     /**
      * required-uppercase.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong requiredUppercase() {
         return readInteger("required-uppercase");

@@ -3,8 +3,6 @@
 
 package io.github.bitwisecook.bigip.model;
 
-import java.util.Objects;
-
 /**
  * The edits of the parts of an object, by name, such as the members of a pool:
  * {@code edit.members().get("/Common/web1:80").setRatio(5)}.
@@ -32,19 +30,29 @@ public final class PartsEdit<E extends Edit> {
 
     private final Edit owner;
     private final String field;
+    private final String kind;
     private final Part<E> part;
 
-    PartsEdit(Edit owner, String field, Part<E> part) {
+    PartsEdit(Edit owner, String field, String kind, Part<E> part) {
         this.owner = owner;
         this.field = field;
+        this.kind = kind;
         this.part = part;
     }
 
     /**
      * Returns the edit of one part. No I/O.
      *
-     * @param name name of the part, such as {@code /Common/web1:80}
+     * @param name name of the part, such as {@code /Common/web1:80}. A pool member without a partition
+     *     is in the partition of its pool
      * @return the edit
      */
-    public E get(String name) { return part.of(owner, field, Objects.requireNonNull(name, "name")); }
+    public E get(String name) { return part.of(owner, field, owner.full(kind, name)); }
+
+    /**
+     * Removes one part, and leaves the others. No I/O.
+     *
+     * @param name name of the part, as for {@link #get}
+     */
+    public void remove(String name) { owner.remove(kind, name); }
 }

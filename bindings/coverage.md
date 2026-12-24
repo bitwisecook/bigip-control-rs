@@ -18,7 +18,7 @@ that you use.
 
 | Rust name | Role | Available through other bindings |
 | --- | --- | --- |
-| [access](../crates/adaptor/src/access.rs) | The roles of an account, and what they let it see and change | Rust and Python. |
+| [access](../crates/adaptor/src/access.rs) | The roles of an account, and what they let it see and change | Rust, Python, Go, Java, Kotlin, Swift, Ruby and C. |
 | [allocation](../crates/execution/src/allocation.rs) | Reservations of an external allocator, such as an address, with a commit and a release | Rust and Python. |
 | [application](../crates/orchestrator/src/application.rs) | Blue/green and canary stages, and the state of a rollout | All bindings can plan stages. |
 | [driver::archive](../crates/drivers/archive/src/lib.rs) | Read-only SCF, UCS and QKView | All bindings give observations from an archive. |
@@ -39,7 +39,7 @@ that you use.
 | [model](../crates/control/src/model/mod.rs) | Typed keys and fields for BIG-IP objects | Native bindings use these types to read views and stage edits. |
 | [LTM endpoint projection](../crates/adaptor/src/projection.rs) | Resolves pool member destinations from their address or linked node and their port | Shared by protocol views and drafts and the Rust object example. |
 | [projection](../crates/adaptor/src/projection.rs) | Observations that do not depend on a driver, monitor policies and connection reads | All bindings can parse a monitor policy. All native bindings give observations, and you select the driver. |
-| [Linked objects](../docs/design/object-model.md) | Linked objects, views and drafts | Python and Go have native classes for these. |
+| [Linked objects](../docs/design/object-model.md) | Linked objects, views and drafts | Python, Go and TypeScript have a class or type for each kind, with typed fields and links. |
 | [ObservationSource](../crates/adaptor/src/projection.rs) | The interface through which a planner reads any source | Estate previews read sessions and archives through it. |
 | [order](../crates/planner/src/order.rs) | Changes a draft to steps that are each valid when they run | Python and Go expose offline draft previews. |
 | [profile](../crates/profiler/src/lib.rs) | Timing and connection statistics, log replay and bytecode with its source lines | All native bindings read rule timing and sample the two sides of live connections. All bindings decode saved timing responses. The binding protocol also has replay and bytecode disassembly. |

@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Map;
@@ -17,7 +18,7 @@ import java.util.Map;
  *
  * <p>Kind <code>gtm/pool/svcb</code>. Access: read.
  */
-public final class PoolSvcb extends TypedObject {
+public final class PoolSvcb extends TypedObject implements Named<PoolSvcb> {
     /** The kind. */
     public static final String KIND = "gtm/pool/svcb";
 
@@ -25,31 +26,24 @@ public final class PoolSvcb extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PoolSvcb(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PoolSvcb> allIn(View view) {
-        return all(view, KIND, PoolSvcb::new);
+    public PoolSvcb(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * members.
      *
      * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Map<String, PoolSvcbMembers> members() {
-        return readParts(PoolSvcbMembers.KIND, PoolSvcbMembers::new);
+    public Map<String, PoolSvcbMember> members() {
+        return readParts("members", PoolSvcbMember.class);
     }
 }

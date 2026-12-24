@@ -285,10 +285,10 @@ if (bigip_ltm_pool_of(bigip_view_get(view, key), &pool) &&
 }
 size_t cursor = 0;
 const char *name;
-bigip_ltm_pool_members member;
+bigip_ltm_pool_member member;
 while (bigip_ltm_pool_next_members(pool, &cursor, &name, &member)) {
     int64_t ratio;
-    if (bigip_ltm_pool_members_get_ratio(member, &ratio) == BIGIP_GOT_VALUE) {
+    if (bigip_ltm_pool_member_get_ratio(member, &ratio) == BIGIP_GOT_VALUE) {
         printf("%s %lld\n", name, (long long) ratio);
     }
 }
@@ -296,7 +296,7 @@ while (bigip_ltm_pool_next_members(pool, &cursor, &name, &member)) {
 bigip_ltm_pool_edit edit;
 bigip_ltm_pool_edit_of(tx, key, &edit);
 bigip_ltm_pool_set_description(edit, "checkout", &error);
-bigip_ltm_pool_members_set_ratio(bigip_ltm_pool_edit_members(edit, "/Common/web1:80"), 5, &error);
+bigip_ltm_pool_member_set_ratio(bigip_ltm_pool_edit_members(edit, "/Common/web1:80"), 5, &error);
 bigip_ltm_pool_clear_description(edit, &error);
 ```
 

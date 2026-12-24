@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +18,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>net/cos/global-settings</code>. Access: read.
  */
-public final class CosGlobalSettings extends TypedObject {
+public final class CosGlobalSettings extends TypedObject implements Named<CosGlobalSettings> {
     /** The kind. */
     public static final String KIND = "net/cos/global-settings";
 
@@ -26,30 +26,22 @@ public final class CosGlobalSettings extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public CosGlobalSettings(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, CosGlobalSettings> allIn(View view) {
-        return all(view, KIND, CosGlobalSettings::new);
+    public CosGlobalSettings(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * default-map-8021p.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> defaultMap8021p() {
         return readText("default-map-8021p");
@@ -58,8 +50,9 @@ public final class CosGlobalSettings extends TypedObject {
     /**
      * default-map-dscp.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> defaultMapDscp() {
         return readText("default-map-dscp");
@@ -68,8 +61,9 @@ public final class CosGlobalSettings extends TypedObject {
     /**
      * default-traffic-priority.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> defaultTrafficPriority() {
         return readText("default-traffic-priority");
@@ -78,8 +72,9 @@ public final class CosGlobalSettings extends TypedObject {
     /**
      * feature-disabled. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> featureDisabled() {
         return readFlag("feature-disabled");
@@ -88,8 +83,9 @@ public final class CosGlobalSettings extends TypedObject {
     /**
      * feature-enabled. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> featureEnabled() {
         return readFlag("feature-enabled");
@@ -98,8 +94,9 @@ public final class CosGlobalSettings extends TypedObject {
     /**
      * precedence. Default: <code>8021p-only</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> precedence() {
         return readText("precedence");

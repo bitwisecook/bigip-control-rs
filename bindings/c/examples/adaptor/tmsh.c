@@ -52,10 +52,10 @@ static void print_pool(const bigip_device *device, const char *name) {
     if (!bigip_ltm_pool_of(object(device, view, BIGIP_LTM_POOL_KIND, name), &pool)) stop(name);
     printf("pool %s\n", name);
     const char *member_name;
-    bigip_ltm_pool_members member;
+    bigip_ltm_pool_member member;
     for (size_t cursor = 0; bigip_ltm_pool_next_members(pool, &cursor, &member_name, &member);) {
         const char *address = NULL;
-        bigip_ltm_pool_members_get_address(member, &address);
+        bigip_ltm_pool_member_get_address(member, &address);
         const bigip_endpoint *endpoint = bigip_pool_member_endpoint(member_name, address);
         printf("member %s\n", member_name);
         if (endpoint) printf("member address %s port %u\n", endpoint->address, (unsigned)endpoint->port);

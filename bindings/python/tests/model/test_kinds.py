@@ -34,7 +34,7 @@ class GeneratedClassesTest(unittest.TestCase):
         self.assertIsNone(checkout.description)
         self.assertEqual(sorted(checkout.members), [WEB1, WEB2])
         member = checkout.members[WEB1]
-        self.assertIsInstance(member, ltm.PoolMembers)
+        self.assertIsInstance(member, ltm.PoolMember)
         self.assertEqual(member.ratio, 2)
         self.assertEqual(checkout.members[WEB2].ratio, 3)
         self.assertEqual(member.links.node.name, "/P/web1")
@@ -59,7 +59,7 @@ class GeneratedClassesTest(unittest.TestCase):
             checkout.load_balancing_mode = "ratio-member"  # type: ignore[misc]
         with self.assertRaises(AttributeError):
             checkout.no_such_field = 1  # type: ignore[attr-defined]
-        for cls in (ltm.Pool, ltm.PoolEdit, ltm.PoolMembers):
+        for cls in (ltm.Pool, ltm.PoolEdit, ltm.PoolMember):
             self.assertFalse(hasattr(cls, "__getattr__"), cls)
             self.assertNotIn("__dict__", dir(cls), cls)
 

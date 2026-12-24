@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ltm/global-settings/connection</code>. Access: read.
  */
-public final class GlobalSettingsConnection extends TypedObject {
+public final class GlobalSettingsConnection extends TypedObject
+        implements Named<GlobalSettingsConnection> {
     /** The kind. */
     public static final String KIND = "ltm/global-settings/connection";
 
@@ -27,30 +28,22 @@ public final class GlobalSettingsConnection extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettingsConnection(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, GlobalSettingsConnection> allIn(View view) {
-        return all(view, KIND, GlobalSettingsConnection::new);
+    public GlobalSettingsConnection(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * adaptive-reaper-hiwater.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong adaptiveReaperHiwater() {
         return readInteger("adaptive-reaper-hiwater");
@@ -59,8 +52,9 @@ public final class GlobalSettingsConnection extends TypedObject {
     /**
      * adaptive-reaper-lowater.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong adaptiveReaperLowater() {
         return readInteger("adaptive-reaper-lowater");
@@ -69,8 +63,9 @@ public final class GlobalSettingsConnection extends TypedObject {
     /**
      * auto-last-hop.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> autoLastHop() {
         return readText("auto-last-hop");
@@ -79,8 +74,9 @@ public final class GlobalSettingsConnection extends TypedObject {
     /**
      * default-vs-syn-challenge-threshold.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> defaultVsSynChallengeThreshold() {
         return readText("default-vs-syn-challenge-threshold");
@@ -89,8 +85,9 @@ public final class GlobalSettingsConnection extends TypedObject {
     /**
      * global-flow-eviction-policy.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> globalFlowEvictionPolicy() {
         return readText("global-flow-eviction-policy");
@@ -99,8 +96,9 @@ public final class GlobalSettingsConnection extends TypedObject {
     /**
      * global-syn-challenge-threshold.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> globalSynChallengeThreshold() {
         return readText("global-syn-challenge-threshold");
@@ -109,8 +107,9 @@ public final class GlobalSettingsConnection extends TypedObject {
     /**
      * syncookies-threshold.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong syncookiesThreshold() {
         return readInteger("syncookies-threshold");
@@ -119,8 +118,9 @@ public final class GlobalSettingsConnection extends TypedObject {
     /**
      * vlan-keyed-conn.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> vlanKeyedConn() {
         return readText("vlan-keyed-conn");
@@ -129,8 +129,9 @@ public final class GlobalSettingsConnection extends TypedObject {
     /**
      * vlan-syn-cookie.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> vlanSynCookie() {
         return readText("vlan-syn-cookie");

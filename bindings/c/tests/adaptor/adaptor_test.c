@@ -1644,6 +1644,61 @@ static void the_library_refuses_headers_of_another_version(void) {
     expect_code(error, "bigip.abi.version");
 }
 
+static void an_estate_load_has_a_result_for_each_device(void) {
+    bigip_connection *file = NULL;
+    assert(bigip_connection_file("fixtures/tls-path/backup.ucs", &file, NULL) == BIGIP_SUCCEEDED);
+    bigip_driver *driver = NULL;
+    assert(bigip_driver_of(file, &driver, NULL) == BIGIP_SUCCEEDED);
+    bigip_connection *missing = NULL;
+    assert(bigip_connection_file("fixtures/no-such-file.ucs", &missing, NULL) == BIGIP_SUCCEEDED);
+    bigip_driver *bad = NULL;
+    assert(bigip_driver_of(missing, &bad, NULL) == BIGIP_SUCCEEDED);
+    bigip_drivers *drivers = bigip_drivers_new();
+    assert(bigip_drivers_add(drivers, "east", driver, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_drivers_add(drivers, "west", bad, NULL) == BIGIP_SUCCEEDED);
+    bigip_providers *providers = bigip_providers_in_memory();
+    bigip_adaptor *adaptor = NULL;
+    assert(bigip_adaptor_open(drivers, providers, NULL, &adaptor, NULL) == BIGIP_SUCCEEDED);
+    bigip_estate *estate = NULL;
+    assert(bigip_estate_open(adaptor, NULL, 0, &estate, NULL) == BIGIP_SUCCEEDED);
+
+    const char *const kinds[] = {"ltm/virtual", "sys/file/ssl-cert"};
+    const bigip_load_options options = {.kinds = kinds, .kind_count = 2, .partial = true};
+    bigip_estate_views *views = NULL;
+    assert(bigip_estate_load(estate, &options, &views, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_estate_views_count(views) == 2);
+    assert(strcmp(bigip_estate_views_authority_at(views, 0), "east") == 0);
+    bigip_view *view = bigip_estate_views_take(views, 0);
+    assert(view != NULL && bigip_estate_views_take(views, 0) == NULL);
+    assert(bigip_estate_views_error_at(views, 0) == NULL);
+    assert(bigip_estate_views_take(views, 1) == NULL);
+    assert(bigip_estate_views_error_at(views, 1) != NULL);
+    bigip_estate_views_free(views);
+    assert(bigip_view_refused_count(view) == 0 && bigip_view_refused_at(view, 0) == NULL);
+    assert(bigip_view_check_kind(view, "sys/file/ssl-cert", NULL) == BIGIP_SUCCEEDED);
+    bigip_view_free(view);
+
+    bigip_device *device = NULL;
+    assert(bigip_adaptor_device(adaptor, "east", &device, NULL) == BIGIP_SUCCEEDED);
+    char *json = NULL;
+    assert(bigip_device_access(device, NULL, &json, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(json, "null") == 0);
+    bigip_text_free(json);
+    bigip_error *error = NULL;
+    assert(bigip_device_identity(device, NULL, &json, &error) == BIGIP_FAILED);
+    bigip_error_free(error);
+
+    bigip_device_free(device);
+    bigip_estate_free(estate);
+    bigip_adaptor_free(adaptor);
+    bigip_providers_free(providers);
+    bigip_drivers_free(drivers);
+    bigip_driver_free(driver);
+    bigip_driver_free(bad);
+    bigip_connection_free(file);
+    bigip_connection_free(missing);
+}
+
 static void links_go_from_a_virtual_server_to_a_certificate_and_back(void) {
     static const char text[] =
         "sys file ssl-cert /Shop/shop.crt {\n"
@@ -1742,6 +1797,7 @@ int main(void) {
     the_library_refuses_headers_of_another_version();
     private_authorities_need_a_certificate_and_verification();
     a_load_gives_a_typed_view();
+    an_estate_load_has_a_result_for_each_device();
     links_go_from_a_virtual_server_to_a_certificate_and_back();
     a_workload_status_names_the_unknown_and_the_absent();
     an_onboarding_error_gives_no_report_and_shows_no_document();

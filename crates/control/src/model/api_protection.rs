@@ -36,42 +36,42 @@ read_kind! {
     /// api-protection/profile/apiprotection/black-white-lists.
     ///
     /// Kind `api-protection/profile/apiprotection/black-white-lists`. Access: refer.
-    ProfileApiprotectionBlackWhiteLists, "api-protection/profile/apiprotection/black-white-lists", Refer
+    ProfileApiprotectionBlackWhiteList, "api-protection/profile/apiprotection/black-white-lists", Refer
 }
 
 read_kind! {
     /// api-protection/profile/apiprotection/paths.
     ///
     /// Kind `api-protection/profile/apiprotection/paths`. Access: refer.
-    ProfileApiprotectionPaths, "api-protection/profile/apiprotection/paths", Refer
+    ProfileApiprotectionPath, "api-protection/profile/apiprotection/paths", Refer
 }
 
 read_kind! {
     /// api-protection/profile/apiprotection/rate-limiting-configs.
     ///
     /// Kind `api-protection/profile/apiprotection/rate-limiting-configs`. Access: refer.
-    ProfileApiprotectionRateLimitingConfigs, "api-protection/profile/apiprotection/rate-limiting-configs", Refer
+    ProfileApiprotectionRateLimitingConfig, "api-protection/profile/apiprotection/rate-limiting-configs", Refer
 }
 
 read_kind! {
     /// api-protection/profile/apiprotection/rate-limiting-keys.
     ///
     /// Kind `api-protection/profile/apiprotection/rate-limiting-keys`. Access: refer.
-    ProfileApiprotectionRateLimitingKeys, "api-protection/profile/apiprotection/rate-limiting-keys", Refer
+    ProfileApiprotectionRateLimitingKey, "api-protection/profile/apiprotection/rate-limiting-keys", Refer
 }
 
 read_kind! {
     /// api-protection/profile/apiprotection/responses.
     ///
     /// Kind `api-protection/profile/apiprotection/responses`. Access: refer.
-    ProfileApiprotectionResponses, "api-protection/profile/apiprotection/responses", Refer
+    ProfileApiprotectionResponse, "api-protection/profile/apiprotection/responses", Refer
 }
 
 read_kind! {
     /// api-protection/profile/apiprotection/servers.
     ///
     /// Kind `api-protection/profile/apiprotection/servers`. Access: refer.
-    ProfileApiprotectionServers, "api-protection/profile/apiprotection/servers", Refer
+    ProfileApiprotectionServer, "api-protection/profile/apiprotection/servers", Refer
 }
 
 read_kind! {
@@ -85,7 +85,7 @@ read_kind! {
     /// api-protection/rate-limiting-config/keys.
     ///
     /// Kind `api-protection/rate-limiting-config/keys`. Access: refer.
-    RateLimitingConfigKeys, "api-protection/rate-limiting-config/keys", Refer
+    RateLimitingConfigKey, "api-protection/rate-limiting-config/keys", Refer
 }
 
 read_kind! {
@@ -106,7 +106,7 @@ read_kind! {
     /// api-protection/response/headers.
     ///
     /// Kind `api-protection/response/headers`. Access: refer.
-    ResponseHeaders, "api-protection/response/headers", Refer
+    ResponseHeader, "api-protection/response/headers", Refer
 }
 
 read_kind! {

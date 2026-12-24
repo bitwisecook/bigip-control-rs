@@ -57,7 +57,7 @@ MANUALS = {
 }
 EXAMPLE_FILES = {
     "java": ("bindings/java/examples/BigipConnect.java", "bindings/java/examples/estate/BigipEstateReaders.java", "bindings/java/examples/estate-readers.svg",
-             "bindings/java/examples/estate/BigipEstate.java", "bindings/java/examples/estate.svg", "bindings/java/examples/orchestrator/BigipRollout.java", "bindings/java/examples/canary.svg", "bindings/java/examples/adaptor/BigipArchive.java", "bindings/java/examples/driver/BigipTmsh.java", "bindings/java/examples/driver/BigipRest.java", "bindings/java/examples/driver/BigipInspectRest.java", "bindings/java/examples/driver/BigipRestTarget.java",
+             "bindings/java/examples/estate/BigipEstate.java", "bindings/java/examples/estate.svg", "bindings/java/examples/orchestrator/BigipRollout.java", "bindings/java/examples/canary.svg", "bindings/java/examples/adaptor/BigipArchive.java", "bindings/java/examples/adaptor/BigipCertificatePath.java", "bindings/java/examples/driver/BigipTmsh.java", "bindings/java/examples/driver/BigipRest.java", "bindings/java/examples/driver/BigipInspectRest.java", "bindings/java/examples/driver/BigipRestTarget.java",
              "bindings/java/examples/profile/BigipRuleTiming.java", "bindings/java/examples/profile/BigipSampleTiming.java", "bindings/java/examples/profile/BigipSampleConnections.java", "bindings/java/examples/driver/BigipDeclared.java", "bindings/java/examples/secret/BigipSecrets.java", "bindings/java/examples/secret/BigipWriteSecret.java", "bindings/java/examples/driver/BigipTmshChange.java", "bindings/java/examples/transport/BigipDriver.java", "bindings/java/examples/adaptor/BigipPoolMembers.java", "bindings/java/examples/adaptor/BigipMonitorTiming.java", "bindings/java/examples/adaptor/BigipVirtualConfiguration.java", "fixtures/profiler/rule-timing.json",
              "fixtures/archive-objects.scf"),
     "c": ("bindings/c/examples/estate/estate_readers.c", "bindings/c/examples/estate/estate-readers.svg",
@@ -84,7 +84,7 @@ EXAMPLE_FILES = {
     "ruby": ("bindings/ruby/examples/model/endpoint.rb", "bindings/ruby/examples/model/monitor_policy.rb",
              "bindings/ruby/examples/estate/estate.rb", "bindings/ruby/examples/estate.svg",
              "bindings/ruby/examples/orchestrator/rollout.rb", "bindings/ruby/examples/canary.svg", "bindings/ruby/examples/driver/rest.rb", "bindings/ruby/examples/driver/inspect_rest.rb", "bindings/ruby/examples/driver/rest_target.rb",
-             "bindings/ruby/examples/adaptor/archive.rb", "bindings/ruby/examples/driver/tmsh.rb",
+             "bindings/ruby/examples/adaptor/certificate_path.rb", "bindings/ruby/examples/adaptor/archive.rb", "bindings/ruby/examples/driver/tmsh.rb",
              "bindings/ruby/examples/profile/timing.rb", "fixtures/profiler/rule-timing.json",
              "bindings/ruby/examples/profile/sample_timing.rb",
              "bindings/ruby/examples/profile/sample_connections.rb",
@@ -136,7 +136,7 @@ EXAMPLE_FILES = {
             "bindings/tcl/examples/estate/estate.tcl", "bindings/tcl/examples/estate/plan.tcl",
             "bindings/tcl/examples/orchestrator/rollout.tcl", "bindings/tcl/examples/adaptor/monitor_policy.tcl",
             "bindings/tcl/examples/estate.svg", "bindings/tcl/examples/canary.svg"),
-    "go": ("bindings/go/examples/connect/connect.go", "bindings/go/examples/adaptor/object/main.go",
+    "go": ("bindings/go/examples/connect/connect.go", "bindings/go/examples/adaptor/certificate-path/main.go", "bindings/go/examples/adaptor/object/main.go",
         "bindings/go/examples/driver/inspect-rest/main.go", "bindings/go/examples/adaptor/archive/main.go", "bindings/go/examples/driver/rest-target/main.go", "fixtures/archive-objects.scf",
         "bindings/go/examples/profile/timing/main.go", "fixtures/profiler/rule-timing.json",
         "bindings/go/examples/profile/sample-timing/main.go",

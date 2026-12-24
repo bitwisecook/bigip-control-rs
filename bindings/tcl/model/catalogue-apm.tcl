@@ -212,7 +212,7 @@
             accessgates {accessgates structure 1 clear_accessgates {} {}}
         }
     }
-    AaaOamAccessgates {
+    AaaOamAccessgate {
         kind apm/aaa/oam/accessgates access refer
         fields {
         }
@@ -441,7 +441,7 @@
             config_files {config-files structure 1 clear_config_files {} {}}
         }
     }
-    AaaSecuridConfigFiles {
+    AaaSecuridConfigFile {
         kind apm/aaa/securid/config-files access refer
         fields {
         }
@@ -583,7 +583,7 @@
         fields {
         }
     }
-    EphemeralAuthRadiusAuthClientHostGroups {
+    EphemeralAuthRadiusAuthClientHostGroup {
         kind apm/ephemeral-auth/radius-auth/client/host-groups access refer
         fields {
         }
@@ -593,7 +593,7 @@
         fields {
         }
     }
-    EphemeralAuthRadiusAuthProfileClients {
+    EphemeralAuthRadiusAuthProfileClient {
         kind apm/ephemeral-auth/radius-auth/profile/clients access refer
         fields {
         }
@@ -695,12 +695,12 @@
         fields {
         }
     }
-    OauthJwtConfigAllowedKeys {
+    OauthJwtConfigAllowedKey {
         kind apm/oauth/jwt-config/allowed-keys access refer
         fields {
         }
     }
-    OauthJwtConfigBlockedKeys {
+    OauthJwtConfigBlockedKey {
         kind apm/oauth/jwt-config/blocked-keys access refer
         fields {
         }
@@ -710,7 +710,7 @@
         fields {
         }
     }
-    OauthJwtProviderListProviders {
+    OauthJwtProviderListProvider {
         kind apm/oauth/jwt-provider-list/providers access refer
         fields {
         }
@@ -753,22 +753,22 @@
             scopes {scopes links 1 clear_scopes {} {}}
         }
     }
-    OauthOauthClientAppIdTokenClaims {
+    OauthOauthClientAppIdTokenClaim {
         kind apm/oauth/oauth-client-app/id-token-claims access refer
         fields {
         }
     }
-    OauthOauthClientAppJwtAccessTokenClaims {
+    OauthOauthClientAppJwtAccessTokenClaim {
         kind apm/oauth/oauth-client-app/jwt-access-token-claims access refer
         fields {
         }
     }
-    OauthOauthClientAppScopes {
+    OauthOauthClientAppScope {
         kind apm/oauth/oauth-client-app/scopes access refer
         fields {
         }
     }
-    OauthOauthClientAppUserinfoClaims {
+    OauthOauthClientAppUserinfoClaim {
         kind apm/oauth/oauth-client-app/userinfo-claims access refer
         fields {
         }
@@ -1209,7 +1209,7 @@
             items {items structure 1 clear_items {} {}}
         }
     }
-    PolicyAgentEndpointCheckSoftwareItems {
+    PolicyAgentEndpointCheckSoftwareItem {
         kind apm/policy/agent/endpoint-check-software/items access refer
         fields {
         }
@@ -1663,7 +1663,7 @@
         fields {
         }
     }
-    PolicyCustomizationGroupTemplates {
+    PolicyCustomizationGroupTemplate {
         kind apm/policy/customization-group/templates access refer
         fields {
         }
@@ -1837,7 +1837,7 @@
             log_settings {log-settings links 1 clear_log_settings {} {}}
         }
     }
-    ProfileAccessDomainGroups {
+    ProfileAccessDomainGroup {
         kind apm/profile/access/domain-groups access refer
         fields {
         }
@@ -1931,42 +1931,42 @@
             resource_servers {resource-servers links 1 clear_resource_servers {} {}}
         }
     }
-    ProfileOauthClientApps {
+    ProfileOauthClientApp {
         kind apm/profile/oauth/client-apps access refer
         fields {
         }
     }
-    ProfileOauthDynamicClientScopes {
+    ProfileOauthDynamicClientScope {
         kind apm/profile/oauth/dynamic-client-scopes access refer
         fields {
         }
     }
-    ProfileOauthIatClientApps {
+    ProfileOauthIatClientApp {
         kind apm/profile/oauth/iat-client-apps access refer
         fields {
         }
     }
-    ProfileOauthIdTokenClaims {
+    ProfileOauthIdTokenClaim {
         kind apm/profile/oauth/id-token-claims access refer
         fields {
         }
     }
-    ProfileOauthJwtAccessTokenClaims {
+    ProfileOauthJwtAccessTokenClaim {
         kind apm/profile/oauth/jwt-access-token-claims access refer
         fields {
         }
     }
-    ProfileOauthResourceServers {
+    ProfileOauthResourceServer {
         kind apm/profile/oauth/resource-servers access refer
         fields {
         }
     }
-    ProfileOauthRotationKeys {
+    ProfileOauthRotationKey {
         kind apm/profile/oauth/rotation-keys access refer
         fields {
         }
     }
-    ProfileOauthUserinfoClaims {
+    ProfileOauthUserinfoClaim {
         kind apm/profile/oauth/userinfo-claims access refer
         fields {
         }
@@ -2083,7 +2083,7 @@
             apps {apps structure 1 clear_apps {} {}}
         }
     }
-    ResourceAppTunnelApps {
+    ResourceAppTunnelApp {
         kind apm/resource/app-tunnel/apps access refer
         fields {
         }
@@ -2112,7 +2112,7 @@
             entries {entries structure 1 clear_entries {} {}}
         }
     }
-    ResourceClientTrafficClassifierEntries {
+    ResourceClientTrafficClassifierEntry {
         kind apm/resource/client-traffic-classifier/entries access refer
         fields {
         }
@@ -2249,7 +2249,7 @@
             items {items structure 1 clear_items {} {}}
         }
     }
-    ResourcePortalAccessItems {
+    ResourcePortalAccessItem {
         kind apm/resource/portal-access/items access refer
         fields {
         }
@@ -2383,7 +2383,7 @@
             files {files structure 1 clear_files {} {}}
         }
     }
-    ResourceSandboxFiles {
+    ResourceSandboxFile {
         kind apm/resource/sandbox/files access refer
         fields {
         }
@@ -2469,7 +2469,7 @@
         fields {
         }
     }
-    SamlAttributeConsumingServiceAttributes {
+    SamlAttributeConsumingServiceAttribute {
         kind apm/saml/attribute-consuming-service/attributes access refer
         fields {
         }
@@ -2535,7 +2535,7 @@
             forms {forms structure 1 clear_forms {} {}}
         }
     }
-    SsoFormBasedv2Forms {
+    SsoFormBasedv2Form {
         kind apm/sso/form-basedv2/forms access refer
         fields {
         }
@@ -2603,7 +2603,7 @@
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
         }
     }
-    SsoOauthBearerJwtAccessTokenClaims {
+    SsoOauthBearerJwtAccessTokenClaim {
         kind apm/sso/oauth-bearer/jwt-access-token-claims access refer
         fields {
         }
@@ -2658,7 +2658,7 @@
         fields {
         }
     }
-    SsoSamlSpAutomationMetadataUrls {
+    SsoSamlSpAutomationMetadataUrl {
         kind apm/sso/saml-sp-automation/metadata-urls access refer
         fields {
         }

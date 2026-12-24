@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.gtm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>gtm/rule</code> in a transaction. A setter sets a field, and a <code>
@@ -21,11 +21,10 @@ public final class RuleEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public RuleEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public RuleEdit(Draft tx, Named<Rule> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,70 +41,105 @@ public final class RuleEdit extends Edit {
     /**
      * Sets: Definition.
      *
-     * @param value the value. Null is refused: call <code>clearDefinition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefinition(String value) {
-        change("code", value, "clearDefinition");
+    public RuleEdit setDefinition(String value) {
+        change("code", value);
+        return this;
     }
 
-    /** Clears <code>definition</code>: the field takes its default. */
-    public void clearDefinition() {
+    /**
+     * Clears <code>definition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public RuleEdit clearDefinition() {
         clearField("code");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public RuleEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public RuleEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: check.
      *
-     * @param value the value. Null is refused: call <code>clearCheck</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCheck(String value) {
-        change("check", value, "clearCheck");
+    public RuleEdit setCheck(String value) {
+        change("check", value);
+        return this;
     }
 
-    /** Clears <code>check</code>: the field takes its default. */
-    public void clearCheck() {
+    /**
+     * Clears <code>check</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public RuleEdit clearCheck() {
         clearField("check");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public RuleEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public RuleEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: when.
      *
-     * @param value the value. Null is refused: call <code>clearWhen</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setWhen(String value) {
-        change("when", value, "clearWhen");
+    public RuleEdit setWhen(String value) {
+        change("when", value);
+        return this;
     }
 
-    /** Clears <code>when</code>: the field takes its default. */
-    public void clearWhen() {
+    /**
+     * Clears <code>when</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public RuleEdit clearWhen() {
         clearField("when");
+        return this;
     }
 }

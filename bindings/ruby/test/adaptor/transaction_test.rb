@@ -66,7 +66,7 @@ class TransactionTest < AdaptorCase
     assert_raises(TypeError) { pool.part(members, nil) }
 
     # The key of a part from a view names the same member.
-    web1 = device.load(keys: [pool]).fetch(pool).parts.fetch(WEB1).key
+    web1 = device.load(pool).observation(pool).parts.fetch(WEB1).key
     assert_equal pool.part(members, WEB1), web1
     tx = device.transaction(request_id: "members-1")
     tx.add(web3, { "ratio" => 5 })
@@ -77,7 +77,7 @@ class TransactionTest < AdaptorCase
     assert_equal [web3, web1], preview.changes.map(&:key)
     assert tx.commit.committed?
     assert_equal [5, 1], [lab.ratio(POOL, web3.name), lab.ratio(POOL, WEB2)]
-    assert_equal [WEB2, web3.name], device.load(keys: [pool]).fetch(pool).parts.keys.sort
+    assert_equal [WEB2, web3.name], device.load(pool).observation(pool).parts.keys.sort
   end
 
   def test_edits_converge_pending_and_a_stored_preview

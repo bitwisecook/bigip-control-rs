@@ -14,9 +14,9 @@
 import { define } from "./_kinds.mjs";
 
 export const {
-  Commands,
+  Command,
   TransactionObject,
 } = define([
   ["TransactionObject", "transaction", "refer", []],
-  ["Commands", "transaction/commands", "refer", []],
+  ["Command", "transaction/commands", "refer", []],
 ]);

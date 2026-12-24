@@ -448,10 +448,10 @@
             description {description text 1 clear_description {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
-            records {records parts 1 clear_records ::bigip::model::ltm::DataGroupInternalRecords {}}
+            records {records parts 1 clear_records ::bigip::model::ltm::DataGroupInternalRecord {}}
         }
     }
-    DataGroupInternalRecords {
+    DataGroupInternalRecord {
         kind ltm/data-group/internal/records access read
         fields {
             data {data text 1 clear_data {} {}}
@@ -645,7 +645,7 @@
             keys {keys links 1 clear_keys {} {}}
         }
     }
-    DnsDnssecZoneExternalDelegations {
+    DnsDnssecZoneExternalDelegation {
         kind ltm/dns/dnssec/zone/external-delegations access refer
         fields {
         }
@@ -905,7 +905,7 @@
         fields {
         }
     }
-    MessageRoutingDiameterTransportConfigProfiles {
+    MessageRoutingDiameterTransportConfigProfile {
         kind ltm/message-routing/diameter/transport-config/profiles access refer
         fields {
         }
@@ -945,7 +945,7 @@
         fields {
         }
     }
-    MessageRoutingGenericTransportConfigProfiles {
+    MessageRoutingGenericTransportConfigProfile {
         kind ltm/message-routing/generic/transport-config/profiles access refer
         fields {
         }
@@ -985,7 +985,7 @@
         fields {
         }
     }
-    MessageRoutingMqttTransportConfigProfiles {
+    MessageRoutingMqttTransportConfigProfile {
         kind ltm/message-routing/mqtt/transport-config/profiles access refer
         fields {
         }
@@ -1025,7 +1025,7 @@
         fields {
         }
     }
-    MessageRoutingSipTransportConfigProfiles {
+    MessageRoutingSipTransportConfigProfile {
         kind ltm/message-routing/sip/transport-config/profiles access refer
         fields {
         }
@@ -2141,7 +2141,7 @@
             requires {requires text 1 clear_requires {} {}}
             status {status text 1 clear_status {} {}}
             strategy {strategy text 1 clear_strategy {} {}}
-            rules {rules parts 1 clear_rules ::bigip::model::ltm::PolicyRules {}}
+            rules {rules parts 1 clear_rules ::bigip::model::ltm::PolicyRule {}}
         }
     }
     PolicyStrategy {
@@ -2153,7 +2153,7 @@
             operands {operands structure 1 clear_operands {} {}}
         }
     }
-    PolicyStrategyOperands {
+    PolicyStrategyOperand {
         kind ltm/policy-strategy/operands access read
         fields {
             all {all flag 1 clear_all {} {}}
@@ -2232,7 +2232,7 @@
             websocket {websocket flag 1 clear_websocket {} {}}
         }
     }
-    PolicyRules {
+    PolicyRule {
         kind ltm/policy/rules access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -2242,7 +2242,7 @@
             conditions {conditions structure 1 clear_conditions {} {}}
         }
     }
-    PolicyRulesActions {
+    PolicyRuleAction {
         kind ltm/policy/rules/actions access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -2357,7 +2357,7 @@
             ws_response {ws-response flag 1 clear_ws_response {} {}}
         }
     }
-    PolicyRulesConditions {
+    PolicyRuleCondition {
         kind ltm/policy/rules/conditions access read
         fields {
             address {address flag 1 clear_address {} {}}
@@ -2479,7 +2479,7 @@
             allow_snat {allow-snat text 1 clear_allow_snat {} {}}
             monitor {monitor monitors 1 clear_monitor {} {}}
             autoscale_group_id {autoscale-group-id text 1 clear_autoscale_group_id {} {}}
-            members {members parts 1 clear_members ::bigip::model::ltm::PoolMembers ::bigip::model::ltm::PoolMembersEdit}
+            members {members parts 1 clear_members ::bigip::model::ltm::PoolMember ::bigip::model::ltm::PoolMemberEdit}
             gateway_failsafe_device {gateway-failsafe-device link 1 clear_gateway_failsafe_device {} {}}
             ignore_persisted_weight {ignore-persisted-weight text 1 clear_ignore_persisted_weight {} {}}
             ip_tos_to_client {ip-tos-to-client text 1 clear_ip_tos_to_client {} {}}
@@ -2501,7 +2501,7 @@
             profiles {profiles links 1 clear_profiles {} {}}
         }
     }
-    PoolMembers {
+    PoolMember {
         kind ltm/pool/members access manage
         fields {
             node {node link 1 clear_node {} {}}
@@ -2570,7 +2570,7 @@
             traffic_capture {traffic-capture structure 1 clear_traffic_capture {} {}}
         }
     }
-    ProfileAnalyticsAlerts {
+    ProfileAnalyticsAlert {
         kind ltm/profile/analytics/alerts access refer
         fields {
         }
@@ -3429,7 +3429,7 @@
             uri_rules {uri-rules structure 1 clear_uri_rules {} {}}
         }
     }
-    ProfileRewriteUriRules {
+    ProfileRewriteUriRule {
         kind ltm/profile/rewrite/uri-rules access refer
         fields {
         }
@@ -3818,7 +3818,7 @@
         fields {
         }
     }
-    ProfileTdrFilters {
+    ProfileTdrFilter {
         kind ltm/profile/tdr/filters access refer
         fields {
         }
@@ -4160,8 +4160,8 @@
             fw_active {fw-active structure 0 clear_fw_active {} {}}
             fw_enforced_policy_rules {fw-enforced-policy-rules structure 1 clear_fw_enforced_policy_rules {} {}}
             fw_staged_policy_rules {fw-staged-policy-rules structure 1 clear_fw_staged_policy_rules {} {}}
-            policies {policies parts 1 clear_policies ::bigip::model::ltm::VirtualPolicies ::bigip::model::ltm::VirtualPoliciesEdit}
-            profiles {profiles parts 1 clear_profiles ::bigip::model::ltm::VirtualProfiles ::bigip::model::ltm::VirtualProfilesEdit}
+            policies {policies parts 1 clear_policies ::bigip::model::ltm::VirtualPolicy ::bigip::model::ltm::VirtualPolicyEdit}
+            profiles {profiles parts 1 clear_profiles ::bigip::model::ltm::VirtualProfile ::bigip::model::ltm::VirtualProfileEdit}
             security_nat_rules {security-nat-rules structure 1 clear_security_nat_rules {} {}}
             auth {auth links 1 clear_auth {} {}}
             related_rules {related-rules links 1 clear_related_rules {} {}}
@@ -4210,7 +4210,7 @@
             virtual_server {virtual-server text 1 clear_virtual_server {} {}}
         }
     }
-    VirtualFwEnforcedPolicyRules {
+    VirtualFwEnforcedPolicyRule {
         kind ltm/virtual/fw-enforced-policy-rules access read
         fields {
             action {action text 1 clear_action {} {}}
@@ -4229,7 +4229,7 @@
             virtual_server {virtual-server text 1 clear_virtual_server {} {}}
         }
     }
-    VirtualFwStagedPolicyRules {
+    VirtualFwStagedPolicyRule {
         kind ltm/virtual/fw-staged-policy-rules access read
         fields {
             action {action text 1 clear_action {} {}}
@@ -4248,19 +4248,19 @@
             virtual_server {virtual-server text 1 clear_virtual_server {} {}}
         }
     }
-    VirtualPolicies {
+    VirtualPolicy {
         kind ltm/virtual/policies access manage
         fields {
         }
     }
-    VirtualProfiles {
+    VirtualProfile {
         kind ltm/virtual/profiles access manage
         fields {
             profile {profile link 1 clear_profile {} {}}
             context {context text 1 clear_context {} {}}
         }
     }
-    VirtualSecurityNatRules {
+    VirtualSecurityNatRule {
         kind ltm/virtual/security-nat-rules access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
