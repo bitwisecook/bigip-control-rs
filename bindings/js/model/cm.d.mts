@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `cm`. Access: refer.
  */
-export class Cm extends $kinds.KindObject<"cm"> {
+export class Cm extends $kinds.KindObject<
+  "cm"
+> {
   static readonly KIND: "cm";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +27,9 @@ export class Cm extends $kinds.KindObject<"cm"> {
  *
  * Kind `cm/add-to-trust`. Access: read.
  */
-export class AddToTrust extends $kinds.KindObject<"cm/add-to-trust"> {
+export class AddToTrust extends $kinds.KindObject<
+  "cm/add-to-trust"
+> {
   static readonly KIND: "cm/add-to-trust";
   static readonly ACCESS: "read";
   /** ca-device. */
@@ -61,7 +65,9 @@ export class AddToTrust extends $kinds.KindObject<"cm/add-to-trust"> {
  *
  * Kind `cm/cert`. Access: read.
  */
-export class Cert extends $kinds.KindObject<"cm/cert"> {
+export class Cert extends $kinds.KindObject<
+  "cm/cert"
+> {
   static readonly KIND: "cm/cert";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -125,7 +131,9 @@ export class Cert extends $kinds.KindObject<"cm/cert"> {
  *
  * Kind `cm/config-sync`. Access: refer.
  */
-export class ConfigSync extends $kinds.KindObject<"cm/config-sync"> {
+export class ConfigSync extends $kinds.KindObject<
+  "cm/config-sync"
+> {
   static readonly KIND: "cm/config-sync";
   static readonly ACCESS: "refer";
 }
@@ -135,7 +143,9 @@ export class ConfigSync extends $kinds.KindObject<"cm/config-sync"> {
  *
  * Kind `cm/device`. Access: read.
  */
-export class DeviceObject extends $kinds.KindObject<"cm/device"> {
+export class DeviceObject extends $kinds.KindObject<
+  "cm/device"
+> {
   static readonly KIND: "cm/device";
   static readonly ACCESS: "read";
   /** active-modules. */
@@ -213,7 +223,9 @@ export class DeviceObject extends $kinds.KindObject<"cm/device"> {
  *
  * Kind `cm/device-group`. Access: read.
  */
-export class DeviceGroup extends $kinds.KindObject<"cm/device-group"> {
+export class DeviceGroup extends $kinds.KindObject<
+  "cm/device-group"
+> {
   static readonly KIND: "cm/device-group";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -247,8 +259,9 @@ export class DeviceGroup extends $kinds.KindObject<"cm/device-group"> {
  *
  * Kind `cm/device-group/devices`. Access: read.
  */
-export class DeviceGroupDevice
-  extends $kinds.KindObject<"cm/device-group/devices"> {
+export class DeviceGroupDevice extends $kinds.KindObject<
+  "cm/device-group/devices"
+> {
   static readonly KIND: "cm/device-group/devices";
   static readonly ACCESS: "read";
   /** set-sync-leader. Default: `false`. */
@@ -260,7 +273,9 @@ export class DeviceGroupDevice
  *
  * Kind `cm/failover-status`. Access: refer.
  */
-export class FailoverStatus extends $kinds.KindObject<"cm/failover-status"> {
+export class FailoverStatus extends $kinds.KindObject<
+  "cm/failover-status"
+> {
   static readonly KIND: "cm/failover-status";
   static readonly ACCESS: "refer";
 }
@@ -270,7 +285,9 @@ export class FailoverStatus extends $kinds.KindObject<"cm/failover-status"> {
  *
  * Kind `cm/key`. Access: read.
  */
-export class KeyObject extends $kinds.KindObject<"cm/key"> {
+export class KeyObject extends $kinds.KindObject<
+  "cm/key"
+> {
   static readonly KIND: "cm/key";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -316,7 +333,9 @@ export class KeyObject extends $kinds.KindObject<"cm/key"> {
  *
  * Kind `cm/remove-from-trust`. Access: read.
  */
-export class RemoveFromTrust extends $kinds.KindObject<"cm/remove-from-trust"> {
+export class RemoveFromTrust extends $kinds.KindObject<
+  "cm/remove-from-trust"
+> {
   static readonly KIND: "cm/remove-from-trust";
   static readonly ACCESS: "read";
   /** ca-device. */
@@ -332,7 +351,9 @@ export class RemoveFromTrust extends $kinds.KindObject<"cm/remove-from-trust"> {
  *
  * Kind `cm/sha1-fingerprint`. Access: refer.
  */
-export class Sha1Fingerprint extends $kinds.KindObject<"cm/sha1-fingerprint"> {
+export class Sha1Fingerprint extends $kinds.KindObject<
+  "cm/sha1-fingerprint"
+> {
   static readonly KIND: "cm/sha1-fingerprint";
   static readonly ACCESS: "refer";
 }
@@ -342,7 +363,9 @@ export class Sha1Fingerprint extends $kinds.KindObject<"cm/sha1-fingerprint"> {
  *
  * Kind `cm/sniff-updates`. Access: refer.
  */
-export class SniffUpdates extends $kinds.KindObject<"cm/sniff-updates"> {
+export class SniffUpdates extends $kinds.KindObject<
+  "cm/sniff-updates"
+> {
   static readonly KIND: "cm/sniff-updates";
   static readonly ACCESS: "refer";
 }
@@ -352,7 +375,9 @@ export class SniffUpdates extends $kinds.KindObject<"cm/sniff-updates"> {
  *
  * Kind `cm/sync-status`. Access: refer.
  */
-export class SyncStatus extends $kinds.KindObject<"cm/sync-status"> {
+export class SyncStatus extends $kinds.KindObject<
+  "cm/sync-status"
+> {
   static readonly KIND: "cm/sync-status";
   static readonly ACCESS: "refer";
 }
@@ -362,7 +387,9 @@ export class SyncStatus extends $kinds.KindObject<"cm/sync-status"> {
  *
  * Kind `cm/traffic-group`. Access: read.
  */
-export class TrafficGroup extends $kinds.KindObject<"cm/traffic-group"> {
+export class TrafficGroup extends $kinds.KindObject<
+  "cm/traffic-group"
+> {
   static readonly KIND: "cm/traffic-group";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -398,7 +425,9 @@ export class TrafficGroup extends $kinds.KindObject<"cm/traffic-group"> {
  *
  * Kind `cm/trust-domain`. Access: read.
  */
-export class TrustDomain extends $kinds.KindObject<"cm/trust-domain"> {
+export class TrustDomain extends $kinds.KindObject<
+  "cm/trust-domain"
+> {
   static readonly KIND: "cm/trust-domain";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -450,8 +479,9 @@ export class TrustDomain extends $kinds.KindObject<"cm/trust-domain"> {
  *
  * Kind `cm/watch-devicegroup-device`. Access: refer.
  */
-export class WatchDevicegroupDevice
-  extends $kinds.KindObject<"cm/watch-devicegroup-device"> {
+export class WatchDevicegroupDevice extends $kinds.KindObject<
+  "cm/watch-devicegroup-device"
+> {
   static readonly KIND: "cm/watch-devicegroup-device";
   static readonly ACCESS: "refer";
 }
@@ -461,7 +491,9 @@ export class WatchDevicegroupDevice
  *
  * Kind `cm/watch-sys-device`. Access: refer.
  */
-export class WatchSysDevice extends $kinds.KindObject<"cm/watch-sys-device"> {
+export class WatchSysDevice extends $kinds.KindObject<
+  "cm/watch-sys-device"
+> {
   static readonly KIND: "cm/watch-sys-device";
   static readonly ACCESS: "refer";
 }
@@ -471,8 +503,9 @@ export class WatchSysDevice extends $kinds.KindObject<"cm/watch-sys-device"> {
  *
  * Kind `cm/watch-trafficgroup-device`. Access: refer.
  */
-export class WatchTrafficgroupDevice
-  extends $kinds.KindObject<"cm/watch-trafficgroup-device"> {
+export class WatchTrafficgroupDevice extends $kinds.KindObject<
+  "cm/watch-trafficgroup-device"
+> {
   static readonly KIND: "cm/watch-trafficgroup-device";
   static readonly ACCESS: "refer";
 }
