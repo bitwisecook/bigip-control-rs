@@ -512,6 +512,47 @@ pub(crate) fn needed_by_rules(
     Some(known)
 }
 
+/// Whether a profile of a virtual server is the `ASM_<policy>` that BIG-IP adds for
+/// the WAF policy of an attached LTM policy. It comes back with the LTM policy. Only
+/// a read of that LTM policy proves it, because a user can give a profile this name.
+pub(crate) fn is_waf_profile(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    server: &Observation,
+    part: &Observation,
+) -> bool {
+    use crate::policy_text::{ACTIONS, RULE, parse};
+    let Some((folder, waf)) = (part.key.kind.path() == "ltm/virtual/profiles")
+        .then_some(part.key.name.as_deref())
+        .flatten()
+        .and_then(|name| name.rsplit_once("/ASM_"))
+    else {
+        return false;
+    };
+    let waf = format!("{folder}/{waf}");
+    server
+        .parts
+        .values()
+        .filter(|entry| entry.key.kind.path() == "ltm/virtual/policies")
+        .filter_map(|entry| {
+            let name = entry.key.name.as_deref()?;
+            baselines.get(&ObjectRef::new("ltm/policy", name))
+        })
+        .flat_map(|policy| policy.parts.values())
+        .filter(|rule| rule.key.kind.path() == RULE)
+        .filter_map(|rule| match rule.field(ACTIONS).value() {
+            Some(Value::Text(text)) => parse(ACTIONS, text).ok(),
+            _ => None,
+        })
+        .flatten()
+        .any(|action| {
+            action.flags().contains(&"asm".into())
+                && action
+                    .settings()
+                    .get("policy")
+                    .is_some_and(|names| names.contains(&waf))
+        })
+}
+
 /// Whether BIG-IP made the node or the pool member from the answer of DNS for a
 /// domain name. It belongs to the device, and no write can change, delete or
 /// create it.

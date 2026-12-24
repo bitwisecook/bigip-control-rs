@@ -1198,6 +1198,7 @@ impl Planner<'_> {
                     let covered = baseline.parts.values().all(|part| {
                         parts::is_made(part)
                             || parts::is_in_text(&part.key.kind)
+                            || parts::is_waf_profile(self.baselines, baseline, part)
                             || self
                                 .plan
                                 .operations

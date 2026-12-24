@@ -10,6 +10,7 @@ use std::iter::Peekable;
 use bigip_conf_tree::objects::quote;
 use serde_json::{Map, Value, json};
 
+use crate::State;
 use crate::traffic::{rest_name, tmsh_name};
 
 type Refusal = (u16, String);
@@ -46,6 +47,50 @@ pub(crate) fn controls(rules: &Value) -> Vec<&'static str> {
         .filter(|(word, _)| actions.iter().any(|action| action[*word] == true))
         .map(|(_, control)| control)
         .collect()
+}
+
+/// What the device does at the commit for each virtual server with an LTM policy
+/// that enables a WAF policy: it needs the web security profile, and the profile
+/// `ASM_<policy>` comes and goes with the WAF policy.
+pub(crate) fn settle_waf(state: &mut State) -> Result<(), String> {
+    for (server, profiles) in &mut state.virtuals {
+        let Some(fields) = state.virtual_fields.get(server) else {
+            continue;
+        };
+        let Some(attached) = fields.get("policiesReference") else {
+            continue;
+        };
+        let attached = attached["items"].as_array().into_iter().flatten();
+        let mut own = Vec::new();
+        for name in attached.filter_map(|item| item["fullPath"].as_str()) {
+            let Some(policy) = state.ltm_policies.get(name) else {
+                continue;
+            };
+            let rules = &policy["rulesReference"];
+            if !controls(rules).contains(&"asm") {
+                continue;
+            }
+            if !profiles.iter().any(|one| one == "/Common/websecurity") {
+                return Err(format!(
+                    "010716d9:3: Virtual server {server} requires a profile of type websecurity for ltm policy {name}"
+                ));
+            }
+            let rules = rules["items"].as_array().into_iter().flatten();
+            let actions = rules
+                .filter_map(|rule| rule["actionsReference"]["items"].as_array())
+                .flatten();
+            for waf in actions.filter_map(|action| action["policy"].as_str()) {
+                let (folder, short) = waf.rsplit_once('/').unwrap_or(("/Common", waf));
+                let profile = format!("{folder}/ASM_{short}");
+                if !own.contains(&profile) {
+                    own.push(profile);
+                }
+            }
+        }
+        profiles.retain(|one| !one.contains("/ASM_"));
+        profiles.extend(own);
+    }
+    Ok(())
 }
 
 /// A rule after a write of these properties.
