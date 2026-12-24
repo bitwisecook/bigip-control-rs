@@ -11,8 +11,11 @@
 package io.github.bitwisecook.bigip.kotlin.model.net
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.net.Arp
 import io.github.bitwisecook.bigip.model.net.BwcPolicy
 import io.github.bitwisecook.bigip.model.net.BwcPriorityGroup
@@ -1032,8 +1035,8 @@ val PortMirror.appService: String?
     get() = appService().orElse(null)
 
 /** interfaces. */
-val PortMirror.interfaces: List<String>?
-    get() = interfaces().orElse(null)
+val PortMirror.interfaces: Links<Interface>
+    get() = interfaces()
 
 /** app-service. */
 val RateShapingClass.appService: String?
@@ -1332,8 +1335,8 @@ val RouteDomain.undefined: String?
     get() = undefined().orElse(null)
 
 /** vlans. */
-val RouteDomain.vlans: List<String>?
-    get() = vlans().orElse(null)
+val RouteDomain.vlans: Links<TunnelsTunnel>
+    get() = vlans()
 
 /** action. Default: `none`. */
 val RouteDomainFwActive.action: String?
@@ -1920,8 +1923,8 @@ val Stp.priority: Long?
     get() = priority().orNull()
 
 /** vlans. */
-val Stp.vlans: List<String>?
-    get() = vlans().orElse(null)
+val Stp.vlans: Links<Vlan>
+    get() = vlans()
 
 /** config-name. */
 val StpGlobals.configName: String?
@@ -2040,8 +2043,8 @@ val Trunk.workingMbrCount: Long?
     get() = workingMbrCount().orNull()
 
 /** interfaces. */
-val Trunk.interfaces: List<String>?
-    get() = interfaces().orElse(null)
+val Trunk.interfaces: Links<Interface>
+    get() = interfaces()
 
 /** app-service. */
 val TunnelsEtherip.appService: String?
@@ -2352,8 +2355,8 @@ val TunnelsTunnel.ifIndex: Long?
     get() = ifIndex().orNull()
 
 /** key. Default: `0`. */
-val TunnelsTunnel.keyValue: Long?
-    get() = keyValue().orNull()
+val TunnelsTunnel.key: Long?
+    get() = key().orNull()
 
 /** local-address. */
 val TunnelsTunnel.localAddress: String?
@@ -2399,94 +2402,133 @@ val TunnelsTunnel.transparent: String?
 val TunnelsTunnel.usePmtu: String?
     get() = usePmtu().orElse(null)
 
-/** Returns the edit of a `net/tunnels/tunnel` in this transaction. No I/O. */
-fun Transaction.edit(target: TunnelsTunnel): TunnelsTunnelEdit =
-    edit(target.key(), ::TunnelsTunnelEdit)
+/**
+ * Edits a `net/tunnels/tunnel` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<TunnelsTunnel>,
+    block: TunnelsTunnelEdit.() -> Unit = {},
+): TunnelsTunnelEdit = TunnelsTunnelEdit(draft, target).apply(block)
 
 /** app-service. */
 var TunnelsTunnelEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** auto-lasthop. Default: `default`. */
 var TunnelsTunnelEdit.autoLasthop: String
-    get() = writeOnly("auto-lasthop")
-    set(value) = setAutoLasthop(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("auto-lasthop")
+    set(value) {
+        setAutoLasthop(value)
+    }
 
 /** description. */
 var TunnelsTunnelEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** idle-timeout. Default: `300`. */
 var TunnelsTunnelEdit.idleTimeout: Long
-    get() = writeOnly("idle-timeout")
-    set(value) = setIdleTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("idle-timeout")
+    set(value) {
+        setIdleTimeout(value)
+    }
 
 /** if-index. Default: `0`. */
 var TunnelsTunnelEdit.ifIndex: Long
-    get() = writeOnly("if-index")
-    set(value) = setIfIndex(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("if-index")
+    set(value) {
+        setIfIndex(value)
+    }
 
 /** key. Default: `0`. */
-var TunnelsTunnelEdit.keyValue: Long
-    get() = writeOnly("key")
-    set(value) = setKeyValue(value)
+var TunnelsTunnelEdit.key: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("key")
+    set(value) {
+        setKey(value)
+    }
 
 /** local-address. */
 var TunnelsTunnelEdit.localAddress: String
-    get() = writeOnly("local-address")
-    set(value) = setLocalAddress(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("local-address")
+    set(value) {
+        setLocalAddress(value)
+    }
 
 /** mode. Default: `bidirectional`. */
 var TunnelsTunnelEdit.mode: String
-    get() = writeOnly("mode")
-    set(value) = setMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mode")
+    set(value) {
+        setMode(value)
+    }
 
 /** mtu. Default: `0`. */
 var TunnelsTunnelEdit.mtu: Long
-    get() = writeOnly("mtu")
-    set(value) = setMtu(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mtu")
+    set(value) {
+        setMtu(value)
+    }
 
 /** tm-partition. */
 var TunnelsTunnelEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** profile. */
 var TunnelsTunnelEdit.profile: String
-    get() = writeOnly("profile")
-    set(value) = setProfile(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("profile")
+    set(value) {
+        setProfile(value)
+    }
 
 /** remote-address. */
 var TunnelsTunnelEdit.remoteAddress: String
-    get() = writeOnly("remote-address")
-    set(value) = setRemoteAddress(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("remote-address")
+    set(value) {
+        setRemoteAddress(value)
+    }
 
 /** secondary-address. */
 var TunnelsTunnelEdit.secondaryAddress: String
-    get() = writeOnly("secondary-address")
-    set(value) = setSecondaryAddress(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("secondary-address")
+    set(value) {
+        setSecondaryAddress(value)
+    }
 
 /** tos. Default: `65535`. */
 var TunnelsTunnelEdit.tos: String
-    get() = writeOnly("tos")
-    set(value) = setTos(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tos")
+    set(value) {
+        setTos(value)
+    }
 
 /** traffic-group. */
 var TunnelsTunnelEdit.trafficGroup: String
-    get() = writeOnly("traffic-group")
-    set(value) = setTrafficGroup(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("traffic-group")
+    set(value) {
+        setTrafficGroup(value)
+    }
 
 /** transparent. Default: `disabled`. */
 var TunnelsTunnelEdit.transparent: String
-    get() = writeOnly("transparent")
-    set(value) = setTransparent(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("transparent")
+    set(value) {
+        setTransparent(value)
+    }
 
 /** use-pmtu. Default: `enabled`. */
 var TunnelsTunnelEdit.usePmtu: String
-    get() = writeOnly("use-pmtu")
-    set(value) = setUsePmtu(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("use-pmtu")
+    set(value) {
+        setUsePmtu(value)
+    }
 
 /** app-service. */
 val TunnelsV6rd.appService: String?
@@ -2697,8 +2739,8 @@ val VlanGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** members. */
-val VlanGroup.members: List<String>?
-    get() = members().orElse(null)
+val VlanGroup.members: Links<TunnelsTunnel>
+    get() = members()
 
 /** app-service. */
 val VlanInterface.appService: String?

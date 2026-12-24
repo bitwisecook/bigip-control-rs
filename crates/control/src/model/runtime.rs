@@ -101,7 +101,9 @@ pub(crate) fn check_kind(view: &View, kind: &str) -> Result<(), Error> {
     let known = Kind::new(kind);
     let entry = bigip_adaptor::catalogue().kind(kind);
     if entry.is_some_and(|entry| entry.part_of.is_some())
-        || view.objects().any(|o| *o.kind() == known && o.parent().is_some())
+        || view
+            .objects()
+            .any(|o| *o.kind() == known && o.parent().is_some())
     {
         let text = format!("{kind} is a part: read it from its object");
         return Err(Problem::new(Class::Invalid, "bigip.view.part", text).into());

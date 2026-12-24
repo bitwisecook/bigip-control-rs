@@ -212,11 +212,33 @@ fn runtime(language: Language, name: &str) -> bool {
         "Kind",
     ];
     const JAVA: &[&str] = &[
-        "Object", "String", "Class", "Integer", "Long", "Boolean", "Record", "Enum", "Void",
-        "Thread", "System", "Override", "Optional", "List", "Map", "Set", "Connection",
+        "Object",
+        "String",
+        "Class",
+        "Integer",
+        "Long",
+        "Boolean",
+        "Record",
+        "Enum",
+        "Void",
+        "Thread",
+        "System",
+        "Override",
+        "Optional",
+        "List",
+        "Map",
+        "Set",
+        "Connection",
     ];
     const KOTLIN: &[&str] = &[
-        "Any", "Unit", "Nothing", "String", "Int", "Long", "Boolean", "Connection",
+        "Any",
+        "Unit",
+        "Nothing",
+        "String",
+        "Int",
+        "Long",
+        "Boolean",
+        "Connection",
     ];
     const SWIFT: &[&str] = &[
         "Type", "Protocol", "Self", "String", "Int", "Bool", "Optional",

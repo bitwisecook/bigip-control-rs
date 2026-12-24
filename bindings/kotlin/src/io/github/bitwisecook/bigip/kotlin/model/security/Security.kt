@@ -11,8 +11,11 @@
 package io.github.bitwisecook.bigip.kotlin.model.security
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.PartsEdit
 import io.github.bitwisecook.bigip.model.security.AnalyticsSettings
 import io.github.bitwisecook.bigip.model.security.AntiFraudEngineUpdate
@@ -348,8 +351,8 @@ val BlacklistPublisherCategory.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** profile-names. */
-val BlacklistPublisherCategory.profileNames: List<String>?
-    get() = profileNames().orElse(null)
+val BlacklistPublisherCategory.profileNames: Links<BlacklistPublisherProfile>
+    get() = profileNames()
 
 /** app-service. */
 val BlacklistPublisherProfile.appService: String?
@@ -1039,9 +1042,14 @@ val FirewallPolicy.description: String?
 val FirewallPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
-/** Returns the edit of a `security/firewall/policy` in this transaction. No I/O. */
-fun Transaction.edit(target: FirewallPolicy): FirewallPolicyEdit =
-    edit(target.key(), ::FirewallPolicyEdit)
+/**
+ * Edits a `security/firewall/policy` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<FirewallPolicy>,
+    block: FirewallPolicyEdit.() -> Unit = {},
+): FirewallPolicyEdit = FirewallPolicyEdit(draft, target).apply(block)
 
 /** Rules. */
 val FirewallPolicyEdit.rules: PartsEdit<FirewallPolicyRuleEdit>
@@ -1049,27 +1057,35 @@ val FirewallPolicyEdit.rules: PartsEdit<FirewallPolicyRuleEdit>
 
 /** app-service. */
 var FirewallPolicyEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** copy-from. */
 var FirewallPolicyEdit.copyFrom: String
-    get() = writeOnly("copy-from")
-    set(value) = setCopyFrom(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("copy-from")
+    set(value) {
+        setCopyFrom(value)
+    }
 
 /** description. */
 var FirewallPolicyEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** tm-partition. */
 var FirewallPolicyEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** Source address lists. */
-val FirewallPolicyRule.sourceAddressLists: List<String>?
-    get() = sourceAddressLists().orElse(null)
+val FirewallPolicyRule.sourceAddressLists: Links<FirewallAddressList>
+    get() = sourceAddressLists()
 
 /** action. Default: `none`. */
 val FirewallPolicyRule.action: String?
@@ -1128,79 +1144,110 @@ val FirewallPolicyRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** Source address lists. */
-var FirewallPolicyRuleEdit.sourceAddressLists: List<String>
+var FirewallPolicyRuleEdit.sourceAddressLists: List<Named<FirewallAddressList>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("source-address-lists")
-    set(value) = setSourceAddressLists(value)
+    set(value) {
+        setSourceAddressLists(value)
+    }
 
 /** action. Default: `none`. */
 var FirewallPolicyRuleEdit.action: String
-    get() = writeOnly("action")
-    set(value) = setAction(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("action")
+    set(value) {
+        setAction(value)
+    }
 
 /** app-service. */
 var FirewallPolicyRuleEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** description. */
 var FirewallPolicyRuleEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** ip-protocol. */
 var FirewallPolicyRuleEdit.ipProtocol: String
-    get() = writeOnly("ip-protocol")
-    set(value) = setIpProtocol(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-protocol")
+    set(value) {
+        setIpProtocol(value)
+    }
 
 /** irule. */
 var FirewallPolicyRuleEdit.irule: String
-    get() = writeOnly("irule")
-    set(value) = setIrule(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("irule")
+    set(value) {
+        setIrule(value)
+    }
 
 /** irule-sample-rate. Default: `1`. */
 var FirewallPolicyRuleEdit.iruleSampleRate: Long
-    get() = writeOnly("irule-sample-rate")
-    set(value) = setIruleSampleRate(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("irule-sample-rate")
+    set(value) {
+        setIruleSampleRate(value)
+    }
 
 /** log. Default: `no`. */
 var FirewallPolicyRuleEdit.log: String
-    get() = writeOnly("log")
-    set(value) = setLog(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("log")
+    set(value) {
+        setLog(value)
+    }
 
 /** place-after. */
 var FirewallPolicyRuleEdit.placeAfter: String
-    get() = writeOnly("place-after")
-    set(value) = setPlaceAfter(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("place-after")
+    set(value) {
+        setPlaceAfter(value)
+    }
 
 /** place-before. */
 var FirewallPolicyRuleEdit.placeBefore: String
-    get() = writeOnly("place-before")
-    set(value) = setPlaceBefore(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("place-before")
+    set(value) {
+        setPlaceBefore(value)
+    }
 
 /** rule-list. */
 var FirewallPolicyRuleEdit.ruleList: String
-    get() = writeOnly("rule-list")
-    set(value) = setRuleList(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rule-list")
+    set(value) {
+        setRuleList(value)
+    }
 
 /** schedule. */
 var FirewallPolicyRuleEdit.schedule: String
-    get() = writeOnly("schedule")
-    set(value) = setSchedule(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("schedule")
+    set(value) {
+        setSchedule(value)
+    }
 
 /** service-policy. */
 var FirewallPolicyRuleEdit.servicePolicy: String
-    get() = writeOnly("service-policy")
-    set(value) = setServicePolicy(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("service-policy")
+    set(value) {
+        setServicePolicy(value)
+    }
 
 /** status. Default: `enabled`. */
 var FirewallPolicyRuleEdit.status: String
-    get() = writeOnly("status")
-    set(value) = setStatus(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("status")
+    set(value) {
+        setStatus(value)
+    }
 
 /** virtual-server. */
 var FirewallPolicyRuleEdit.virtualServer: String
-    get() = writeOnly("virtual-server")
-    set(value) = setVirtualServer(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("virtual-server")
+    set(value) {
+        setVirtualServer(value)
+    }
 
 /** app-service. */
 val FirewallPortList.appService: String?
@@ -1495,8 +1542,8 @@ val IpIntelligencePolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** feed-lists. */
-val IpIntelligencePolicy.feedLists: List<String>?
-    get() = feedLists().orElse(null)
+val IpIntelligencePolicy.feedLists: Links<IpIntelligenceFeedList>
+    get() = feedLists()
 
 /** app-service. */
 val LogNetworkStorageField.appService: String?
@@ -1767,8 +1814,9 @@ val NatSourceTranslation.type: String?
     get() = type().orElse(null)
 
 /** egress-interfaces. */
-val NatSourceTranslation.egressInterfaces: List<String>?
-    get() = egressInterfaces().orElse(null)
+val NatSourceTranslation.egressInterfaces:
+    Links<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>
+    get() = egressInterfaces()
 
 /** app-service. */
 val SshProfile.appService: String?

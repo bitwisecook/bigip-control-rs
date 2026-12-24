@@ -11,6 +11,7 @@
 package io.github.bitwisecook.bigip.kotlin.model.cm
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.cm.AddToTrust
 import io.github.bitwisecook.bigip.model.cm.Cert
 import io.github.bitwisecook.bigip.model.cm.DeviceGroup
@@ -238,8 +239,8 @@ val DeviceObject.inactiveModules: String?
     get() = inactiveModules().orElse(null)
 
 /** key. */
-val DeviceObject.keyValue: String?
-    get() = keyValue().orElse(null)
+val DeviceObject.key: String?
+    get() = key().orElse(null)
 
 /** location. */
 val DeviceObject.location: String?
@@ -494,8 +495,8 @@ val TrafficGroup.unitId: Long?
     get() = unitId().orNull()
 
 /** ha-order. */
-val TrafficGroup.haOrder: List<String>?
-    get() = haOrder().orElse(null)
+val TrafficGroup.haOrder: Links<DeviceObject>
+    get() = haOrder()
 
 /** app-service. */
 val TrustDomain.appService: String?

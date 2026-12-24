@@ -12,7 +12,9 @@ use std::{
     path::PathBuf,
 };
 
-use bigip_control_generator::{Access, Field, Interface, Kind, Language, Module, Shape, constant_name};
+use bigip_control_generator::{
+    Access, Field, Interface, Kind, Language, Module, Shape, constant_name,
+};
 
 use crate::Files;
 
@@ -432,6 +434,7 @@ struct Getter {
 }
 
 /// The getters of one field of a read class.
+#[expect(clippy::too_many_lines, reason = "one case for each shape")]
 fn getters(
     interface: &Interface,
     module: &Module,

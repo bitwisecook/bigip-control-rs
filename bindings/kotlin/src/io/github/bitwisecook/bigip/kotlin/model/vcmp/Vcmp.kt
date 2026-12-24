@@ -11,6 +11,7 @@
 package io.github.bitwisecook.bigip.kotlin.model.vcmp
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.vcmp.Guest
 import io.github.bitwisecook.bigip.model.vcmp.TrafficProfile
 import io.github.bitwisecook.bigip.model.vcmp.VirtualDisk
@@ -93,8 +94,8 @@ val Guest.virtualDisk: String?
     get() = virtualDisk().orElse(null)
 
 /** vlans. */
-val Guest.vlans: List<String>?
-    get() = vlans().orElse(null)
+val Guest.vlans: Links<io.github.bitwisecook.bigip.model.net.Vlan>
+    get() = vlans()
 
 /** app-service. */
 val TrafficProfile.appService: String?

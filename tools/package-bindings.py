@@ -388,6 +388,7 @@ def java_package(package, scratch, env):
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
+        BINDING / "java/test/model/LinksTest.java",
         BINDING / "java/test/errors/ErrorsTest.java", BINDING / "java/test/driver/ErrorMatrix.java")
     java = ("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
             "-cp", f"{jar}{os.pathsep}{example}")
@@ -398,6 +399,7 @@ def java_package(package, scratch, env):
                       loader, package, jar, BINDING / "java/examples/model/BigipEndpoint.java", env=env)
     run(*java, "AdaptorTest", env=env)
     run(*java, "KindsTest", env=env)
+    run(*java, "LinksTest", ROOT / "fixtures/tls-path/backup.ucs", env=env)
     check_error_table("java", *java, "ErrorsTest", env=env)
     check_fault_table("java", *java, "ErrorMatrix", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", "--typed", "--", *java, "BigipInspectRest", env=env)
@@ -484,6 +486,7 @@ def kotlin_package(package, scratch, env):
                       loader, runtime, *options, "KindsTestKt", env=env)
     run(*java, "AdaptorTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
+    run(*java, "LinksTestKt", ROOT / "fixtures/tls-path/backup.ucs", env=env)
     check_error_table("kotlin", *java, "ErrorsTestKt", env=env)
     check_fault_table("kotlin", *java, "ErrorMatrixKt", env=env)
 

@@ -273,6 +273,16 @@ for language in "$@"; do
                 bindings/kotlin/test/model/KindsTest.kt >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-kinds:$kotlin_lib/kotlin-stdlib.jar:$coroutines" KindsTestKt >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-links" \
+                bindings/kotlin/test/model/LinksTest.kt >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-links:$kotlin_lib/kotlin-stdlib.jar:$coroutines" \
+                LinksTestKt fixtures/tls-path/backup.ucs >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-examples" \
+                bindings/kotlin/examples/adaptor/BigipCertificatePath.kt >&2
+            java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-examples:$kotlin_lib/kotlin-stdlib.jar:$coroutines" \
+                BigipCertificatePathKt fixtures/tls-path/backup.ucs /Shop/checkout | grep -Fxq 'the pair matches'
             kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin" -d "$scratch/kotlin-errors" \
                 bindings/kotlin/test/errors/ErrorsTest.kt >&2
             python3 bindings/tests/test_errors.py kotlin -- java -Xcheck:jni -ea \
