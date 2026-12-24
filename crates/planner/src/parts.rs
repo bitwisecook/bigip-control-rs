@@ -7,7 +7,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
-use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
+use bigip_object::{
+    FieldState, Form, Kind, ObjectRef, Observation, Presence, Schema, UnreadReason, Value,
+};
 
 use crate::{Change, Edit, Operation, Plan, blocker, root};
 
@@ -449,6 +451,33 @@ pub(crate) fn hidden<'k>(
         if text.trim_start().starts_with('{') && text.contains(|c: char| c.is_alphanumeric()));
     let shown = owner.parts.values().any(|part| part.key.kind == key.kind);
     (text && !shown).then_some(field)
+}
+
+/// The blocker for an entry that the read does not show, when the read did not
+/// give the list of these entries. Then a missing entry is not an absent one.
+pub(crate) fn unlisted(owner: &Observation, schema: &Schema, key: &ObjectRef) -> Option<Problem> {
+    let mut fields = schema.get(&owner.key.kind)?.fields.iter();
+    let field =
+        fields.find(|field| matches!(&field.form, Form::Parts(kind) if *kind == key.kind))?;
+    let Some(FieldState::Unread(reason)) = owner.fields.get(&*field.name) else {
+        return None;
+    };
+    if owner.presence != Presence::Present || owner.parts.values().any(|part| part.key == *key) {
+        return None;
+    }
+    let why = match reason {
+        UnreadReason::Unsupported => "no driver of the read gives it".into(),
+        reason => reason.to_string(),
+    };
+    Some(blocker(
+        Class::Stale,
+        "bigip.preview.incomplete-baseline",
+        format!(
+            "the read did not prove if {key} is present or absent, because {} {} was not read: {why}",
+            owner.key, field.name
+        ),
+        key,
+    ))
 }
 
 /// The blocker for an entry of an object that is absent and that no edit
