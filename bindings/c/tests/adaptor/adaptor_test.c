@@ -439,6 +439,27 @@ static bool resolve(void *context, const bigip_secret_lookup *lookup, bigip_secr
     return bigip_secret_answer_set(answer, dummy, strlen(dummy));
 }
 
+static void release_password(void *context) {
+    ++*(int *)context;
+}
+
+static bool no_password(void *context, const char *authority, const char *account, bigip_secret_answer *answer) {
+    (void)context, (void)authority, (void)account, (void)answer;
+    return false;
+}
+
+static void refused_credentials_stay_with_the_caller(void) {
+    int releases = 0;
+    bigip_providers *providers = bigip_providers_in_memory();
+    assert(!bigip_providers_set_credentials(providers, NULL, &releases, release_password));
+    assert(!bigip_providers_set_credentials(NULL, no_password, &releases, release_password));
+    assert(releases == 0);
+    assert(bigip_providers_set_credentials(providers, no_password, &releases, release_password));
+    assert(releases == 0);
+    bigip_providers_free(providers);
+    assert(releases == 1);
+}
+
 static void a_driver_of_the_program_carries_a_secret(void) {
     bigip_fixture_device *plain = fixture();
     bigip_fixture_device *lab = bigip_fixture_device_verified(plain);
@@ -1237,12 +1258,23 @@ static void release_stage_rule(void *context) {
 static void estate_rules_run_before_any_prepare_write(void) {
     bigip_fixture_device *lab = fixture();
     bigip_adaptor *adaptor = open_fixture(lab);
-    stage_rule_state failed = {0};
     bigip_estate_rule *rule = NULL;
     bigip_error *error = NULL;
-    assert(bigip_estate_rule_new("", true, reject_stage, &failed, release_stage_rule, &rule, &error)
-           == BIGIP_FAILED && rule == NULL && failed.releases == 1);
-    expect_code(error, "bigip.c.argument");
+    const struct {
+        const char *name;
+        bigip_estate_rule_function check;
+    } refused[] = {{"", reject_stage}, {NULL, reject_stage}, {"\xff", reject_stage}, {"no callback", NULL}};
+    for (size_t i = 0; i < sizeof refused / sizeof *refused; ++i) {
+        stage_rule_state failed = {0};
+        assert(bigip_estate_rule_new(refused[i].name, true, refused[i].check, &failed, release_stage_rule,
+                                     &rule, &error) == BIGIP_FAILED);
+        assert(rule == NULL && failed.releases == 1 && failed.checks == 0);
+        expect_code(error, "bigip.c.argument");
+        error = NULL;
+    }
+    stage_rule_state unused = {0};
+    assert(bigip_estate_rule_new("no output", true, reject_stage, &unused, release_stage_rule, NULL, &error)
+           == BIGIP_SUCCEEDED && error == NULL && unused.releases == 1);
 
     for (unsigned caller = 0; caller <= 1; ++caller) {
         stage_rule_state state = {.main = pthread_self(), .caller_thread = caller != 0};
@@ -1541,6 +1573,7 @@ int main(void) {
     a_transaction_commits_and_reverts();
     a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();
+    refused_credentials_stay_with_the_caller();
     a_driver_of_the_program_carries_a_secret();
     the_inputs_of_an_iapp_give_a_warning();
     a_limit_ends_the_wait_and_not_the_run();
