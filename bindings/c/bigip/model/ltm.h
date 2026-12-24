@@ -4747,7 +4747,7 @@ bigip_ltm_data_group_internal_record_of(const bigip_observation *observation,
                                         bigip_ltm_data_group_internal_record *object) {
     return bigip_model_of(observation, "ltm/data-group/internal/records", &object->observation);
 }
-/** data. */
+/** data. Default: ``. */
 static inline bigip_got
 bigip_ltm_data_group_internal_record_get_data(bigip_ltm_data_group_internal_record object,
                                               const char **value) {

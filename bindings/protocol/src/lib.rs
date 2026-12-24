@@ -38,6 +38,7 @@ pub mod driver;
 pub mod model;
 mod read_error;
 pub use read_error::ReadError;
+pub mod run_review;
 pub mod secret;
 pub mod statistics;
 pub mod workload_status;
