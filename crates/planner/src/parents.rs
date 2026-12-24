@@ -90,6 +90,17 @@ pub fn has_parent(object: &Observation) -> bool {
     text(&object.field(PARENT)).is_some()
 }
 
+/// Whether the object follows its parent after its create. The lab saw it for each
+/// profile and persistence profile that it tried, and for no monitor.
+#[must_use]
+pub fn follows(object: &Observation) -> bool {
+    let path = object.key.kind.path();
+    let is_follower = ["ltm/profile/", "ltm/persistence/"]
+        .iter()
+        .any(|start| path.starts_with(start));
+    is_follower && has_parent(object)
+}
+
 /// Each of these fields of a profile that can follow its parent now, because both
 /// have the same value. BIG-IP does not show which value is the own one of the
 /// profile, and it makes a value that a write gives an own one. A monitor takes
@@ -100,7 +111,7 @@ pub fn followed<'f>(
     parent: Option<&Observation>,
     fields: impl IntoIterator<Item = &'f str>,
 ) -> Vec<&'f str> {
-    if !child.key.kind.path().starts_with("ltm/profile/") || !has_parent(child) {
+    if !follows(child) {
         return vec![];
     }
     let same = |name: &str| {
@@ -245,6 +256,11 @@ mod tests {
         assert_eq!(followed(&child, Some(&parent), names), ["via-request"]);
         assert_eq!(followed(&child, None, names), names[1..]);
         assert_eq!(followed(&profile("/P/x", &[]), None, names), [""; 0]);
+        let mut other = child.clone();
+        other.key = ObjectRef::new("ltm/persistence/cookie", "/P/web");
+        assert!(follows(&other));
+        other.key = ObjectRef::new("ltm/monitor/http", "/P/web");
+        assert!(!follows(&other));
         let created = BTreeMap::from([("server-agent-name".into(), "own".into())]);
         assert!(can_inherit(&child, &created));
         let found = inherited(&child, &parent, &created, None);
