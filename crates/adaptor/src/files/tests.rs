@@ -200,10 +200,6 @@ impl Disk {
                 files.remove(path);
             }
             ok("")
-        } else if command.starts_with("[ ! -S ") {
-            assert_eq!(command, end_agent(SOCKET));
-            files.remove(SOCKET);
-            ok("")
         } else if command.starts_with("[ -e ") {
             let mut absent = String::new();
             for path in command.split('\'').skip(1).step_by(4) {
@@ -821,16 +817,6 @@ fn the_shell_reads_a_file_as_reads_in_the_parts_of_the_carrier() {
 }
 
 #[test]
-fn the_agent_ends_through_its_own_socket_only() {
-    assert_eq!(
-        end_agent(SOCKET),
-        "[ ! -S '/home/u/.gnupg/S.gpg-agent' ] || timeout 5 env -u GPG_AGENT_INFO \
-         gpg-connect-agent --homedir '/home/u/.gnupg' killagent /bye >/dev/null 2>&1; \
-         rm -f -- '/home/u/.gnupg/S.gpg-agent'"
-    );
-}
-
-#[test]
 fn an_encrypted_save_removes_only_the_socket_that_it_left() {
     let call = Call::default();
     let admin = admin_tmsh();
@@ -864,7 +850,7 @@ fn an_encrypted_save_removes_only_the_socket_that_it_left() {
         assert_eq!(disk.files.lock().unwrap().contains_key(SOCKET), after);
     }
     for (account, socket) in [
-        ("root", None),
+        ("root", Some("/root/.gnupg/S.gpg-agent")),
         ("ops.1", Some("/home/ops.1/.gnupg/S.gpg-agent")),
         ("../etc", None),
         ("", None),

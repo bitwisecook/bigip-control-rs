@@ -605,25 +605,17 @@ impl fmt::Debug for Transfer {
 }
 
 /// The socket that `gpg-agent` leaves in the home folder of an account after
-/// an encrypted save over tmsh. It stops later UCS saves over REST. None for
-/// `root`, because a save over REST makes and uses that one itself.
+/// an encrypted save over tmsh. It stops later UCS saves over REST.
 fn agent_socket(account: &str) -> Option<String> {
     let plain = account.starts_with(|c: char| c.is_ascii_alphanumeric())
         && account
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
-    (plain && account != "root").then(|| format!("/home/{account}/.gnupg/S.gpg-agent"))
-}
-
-/// The shell command that ends the `gpg-agent` behind its socket, and removes
-/// the socket. Without the socket, the process would stay and the next save
-/// would start one more. The agent of another folder is not touched.
-fn end_agent(socket: &str) -> String {
-    let home = quote(socket.trim_end_matches("/S.gpg-agent"));
-    let socket = quote(socket);
-    format!(
-        "[ ! -S {socket} ] || timeout 5 env -u GPG_AGENT_INFO gpg-connect-agent --homedir {home} killagent /bye >/dev/null 2>&1; rm -f -- {socket}"
-    )
+    let home = match account {
+        "root" => "/root".into(),
+        _ => format!("/home/{account}"),
+    };
+    plain.then(|| format!("{home}/.gnupg/S.gpg-agent"))
 }
 
 fn quote(path: &str) -> String {
@@ -1162,14 +1154,6 @@ impl Transfer {
         let out = Self::read_shell(&**shell, call, tests.join("; "))?;
         let absent = |path: &&String| out.lines().any(|line| line == path.as_str());
         Ok(Some(paths.iter().filter(absent).cloned().collect()))
-    }
-
-    /// Ends the `gpg-agent` that a save of this session started.
-    fn end_agent(&self, call: &Call, socket: &str) -> Result<(), FileError> {
-        let Some(shell) = self.shell() else {
-            return Ok(());
-        };
-        Self::run_shell(&**shell, call, &ShellRequest::new(end_agent(socket))).map(drop)
     }
 
     /// Removes files that a command of this session made.

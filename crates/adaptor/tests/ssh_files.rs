@@ -110,11 +110,6 @@ impl Device {
                 }
                 (status, bytes)
             }
-            "[" if command.starts_with("[ ! -S ") => {
-                assert!(command.contains(" --homedir '/home/admin/.gnupg' killagent "));
-                self.state().files.remove(SOCKET);
-                (0, Vec::new())
-            }
             "[" => {
                 let state = self.state();
                 let found = paths.iter().filter(|path| state.files.contains_key(**path));
