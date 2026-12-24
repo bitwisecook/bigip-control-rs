@@ -319,8 +319,7 @@ driver = "rest"
 route = "route:rest-object:1"
 version = "21.1.0.4"
 
-# A change of one field of these objects, with its revert (WB-059). No record
-# shows that the device clears a field of a client SSL profile.
+# A change of one field of these objects, with its revert (WB-059).
 [[capability]]
 id = "ltm/monitor/http#set-field@rest-object"
 operation = "set-field"
@@ -1460,7 +1459,7 @@ route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
 build = "0.0.3"
 
-# The records of an internal data group (LAB-124). No run has a clear of the data.
+# The records of an internal data group (LAB-124).
 [[capability]]
 id = "ltm/data-group/internal#add-part@rest-part"
 operation = "add-part"
@@ -1704,5 +1703,34 @@ operation = "delete"
 kind = "ltm/data-group/internal"
 driver = "tmsh"
 route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# The data of a data group record, and a field of a client SSL profile. BIG-IP shows
+# each one as empty or as `none` after its clear.
+[[capability]]
+id = "ltm/data-group/internal#clear-member-field@rest-part"
+operation = "clear-member-field"
+kind = "ltm/data-group/internal"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/data-group/internal#clear-member-field@tmsh-transaction"
+operation = "clear-member-field"
+kind = "ltm/data-group/internal"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/profile/client-ssl"
+driver = "rest"
+route = "route:rest-object:1"
 version = "21.1.0.4"
 build = "0.0.3"
