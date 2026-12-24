@@ -1,0 +1,318 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The fields that hold a point in time and that the device sets. REST gives UTC.
+# tmsh and a saved file give the local time of the device without a zone, so
+# from them the field keeps its text and is no point in time.
+
+[source]
+name = "times"
+origin = "Lab reads of 21.1.0.4 over REST and tmsh on a device with the zone America/Los_Angeles; the public tmsh reference names the times of a file object"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/kerberos-keytab-file#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/kerberos-keytab-file#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/ping-access-properties-file#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/ping-access-properties-file#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/epsec/epsec-package#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/epsec/epsec-package#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/customization-group#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/customization-group#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/image-file#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/image-file#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/psync-data-file#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/psync-data-file#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/classification/urldb-file#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/classification/urldb-file#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy#last-modified"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/tacdb/customdb-file#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/tacdb/customdb-file#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/tacdb/licenseddb-file#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/tacdb/licenseddb-file#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/datasync/update-file#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/datasync/update-file#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/apache-ssl-cert#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/apache-ssl-cert#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/browser-capabilities-db#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/browser-capabilities-db#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/dashboard-viewset#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/dashboard-viewset#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/data-group#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/data-group#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/device-capabilities-db#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/device-capabilities-db#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/external-monitor#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/external-monitor#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ifile#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ifile#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/lwtunneltbl#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/lwtunneltbl#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-crl#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-crl#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-csr#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-csr#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-key#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-key#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/system-ssl-cert#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/system-ssl-cert#last-update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/system-ssl-key#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/system-ssl-key#last-update-time"
+facts = { form = "time", device = "true" }

@@ -101,7 +101,7 @@ impl Form {
     fn of(form: &str) -> Option<Self> {
         Some(match form {
             "text" => Self::Text,
-            "integer" => Self::Integer,
+            "integer" | "time" => Self::Integer,
             "flag" => Self::Flag,
             "address" => Self::Address,
             "endpoint" => Self::Endpoint,
@@ -237,7 +237,7 @@ impl Field {
     fn planned(field: &bigip_object::Field, kinds: &BTreeSet<&str>) -> Option<Self> {
         let (form, to): (_, &[bigip_object::Kind]) = match &field.form {
             Planned::Text => (Form::Text, &[]),
-            Planned::Integer => (Form::Integer, &[]),
+            Planned::Integer | Planned::Time => (Form::Integer, &[]),
             Planned::Flag => (Form::Flag, &[]),
             Planned::Address => (Form::Address, &[]),
             Planned::Endpoint(to) => (Form::Endpoint, to),
@@ -266,6 +266,7 @@ impl Field {
             device: field.device,
             unproven_write: field.unproven_write,
             replace_only: field.fixed,
+            unit: (field.form == Planned::Time).then(|| shape::SINCE_1970.into()),
             ..Self::new(&field.name, form)
         })
     }
@@ -297,7 +298,10 @@ impl Field {
             default: entry.default.clone(),
             display: entry.display.clone(),
             summary: entry.summary.clone(),
-            unit: entry.unit.clone(),
+            unit: match &*entry.form {
+                "time" => Some(shape::SINCE_1970.into()),
+                _ => entry.unit.clone(),
+            },
             device: entry.device,
             unproven_write: entry.unproven_write,
             replace_only: entry.replace_only,

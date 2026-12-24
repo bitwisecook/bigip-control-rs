@@ -1055,7 +1055,7 @@ fn fits(form: &Form, value: &Value) -> bool {
         (
             Form::Text | Form::Network | Form::Link(_) | Form::Monitors(_),
             Value::Text(_)
-        ) | (Form::Integer, Value::Integer(_))
+        ) | (Form::Integer | Form::Time, Value::Integer(_))
             | (Form::Flag, Value::Flag(_))
             | (Form::Address, Value::Address(_))
             | (Form::Endpoint(_), Value::Endpoint(_))

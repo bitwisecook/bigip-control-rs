@@ -147,7 +147,7 @@ order = 112
 
 [[kind.field]]
 name = "create-time"
-form = "text"
+form = "time"
 device = true
 rest = "createTime"
 display = "Created"
@@ -163,7 +163,7 @@ order = 114
 
 [[kind.field]]
 name = "last-update-time"
-form = "text"
+form = "time"
 device = true
 rest = "lastUpdateTime"
 display = "Last change"
