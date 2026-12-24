@@ -3079,6 +3079,9 @@ impl CommitOutcome {
     /// A new transaction that restores the values before the run, with its own
     /// request ID. A `Satisfied` run owns nothing, so it has no revert.
     ///
+    /// A revert that ended and changed nothing, such as for a change of another
+    /// writer, can run again when its reason is gone.
+    ///
     /// # Errors
     /// `invalid` for a run that did not commit, or the error of the new
     /// commit.
@@ -3107,7 +3110,18 @@ impl CommitOutcome {
             )
             .into());
         }
-        self.inverse_draft()?.commit(call)
+        let store = self.run.adaptor.0.store.as_ref();
+        let (request, earlier) = bigip_execution::next_revert(store, &self.run.id.0)?;
+        let mut tx = self.inverse_draft()?;
+        tx.request_id = request;
+        tx.commit(call).map_err(|error| match earlier {
+            Some(run) if error.problem().code == "bigip.request.reused" => {
+                let mut problem = error.problem().clone();
+                problem.message = reverted_before(&run);
+                problem.into()
+            }
+            _ => error,
+        })
     }
 
     /// The owner of the units that a run committed before it ended without its
@@ -3215,6 +3229,22 @@ impl CommitOutcome {
             tx.bind_intent();
         }
         Ok(tx)
+    }
+}
+
+/// Why a run has no other revert, and what the program can do.
+fn reverted_before(run: &bigip_execution::RunRecord) -> String {
+    let id = &run.id;
+    match run.state {
+        RunState::Committed | RunState::Satisfied => {
+            format!("the run was reverted before, by {id}")
+        }
+        state if !state.is_final() => {
+            format!("an earlier revert, {id}, has no result yet: recover it first")
+        }
+        _ => format!(
+            "an earlier revert, {id}, was refused by the device, which is different now: change it back with a new transaction"
+        ),
     }
 }
 

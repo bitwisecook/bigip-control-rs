@@ -207,6 +207,18 @@ impl RunRecord {
             .collect()
     }
 
+    /// Whether the run ended with the proof that it changed nothing, so a new run can
+    /// make the same change. A refusal of the device stays the answer.
+    #[must_use]
+    pub fn changed_nothing(&self) -> bool {
+        self.done == 0
+            && match self.state {
+                RunState::NotCommitted => true,
+                RunState::Refused => self.attempts.is_empty(),
+                _ => false,
+            }
+    }
+
     /// The unit whose result is not known: the run sent it, or possibly sent
     /// it, and nothing settled it yet.
     ///
@@ -820,6 +832,47 @@ impl Store for MemoryStore {
 #[must_use]
 pub fn run_id(request_id: &str) -> String {
     format!("run-{}", &hex::encode(Sha256::digest(request_id))[..16])
+}
+
+/// How often one run can be reverted, with each refused revert.
+const REVERTS: usize = 100;
+
+/// The request IDs of the reverts of a run, in order. A revert that changed nothing
+/// ends its run, so the next try has an ID of its own.
+fn revert_requests(run: &str) -> impl Iterator<Item = String> {
+    let first = format!("revert-{run}");
+    let later = (2..=REVERTS).map({
+        let first = first.clone();
+        move |count| format!("{first}/{count}")
+    });
+    std::iter::once(first).chain(later)
+}
+
+/// The run that a request reverts, for each ID of [`revert_requests`].
+fn reverted_run(request: &str) -> Option<&str> {
+    let run = request.strip_prefix("revert-")?;
+    Some(match run.rsplit_once('/') {
+        Some((run, count)) if count.parse::<usize>().is_ok() => run,
+        _ => run,
+    })
+}
+
+/// The request ID for a revert of this run now, and the run that already has it.
+/// An earlier revert keeps its ID, unless it ended and changed nothing.
+///
+/// # Errors
+/// The problem of the store.
+pub fn next_revert(store: &dyn Store, run: &str) -> Result<(String, Option<RunRecord>), Problem> {
+    let mut last = (format!("revert-{run}"), None);
+    for request in revert_requests(run) {
+        let earlier = store.get(&run_id(&request))?;
+        let again = earlier.as_ref().is_some_and(RunRecord::changed_nothing);
+        last = (request, earlier);
+        if !again {
+            break;
+        }
+    }
+    Ok(last)
 }
 
 /// Binds the edits of a typed plan to its owner. Earlier secret observations
@@ -1837,7 +1890,7 @@ impl<'a> Executor<'a> {
             Problem::new(Class::Stale, "bigip.preview.changed", message)
                 .device(self.appliance.authority())
         };
-        if let Some(source) = request.strip_prefix("revert-") {
+        if let Some(source) = reverted_run(&request) {
             let Some(source) = earlier(source)?.filter(|run| run.state.is_final()) else {
                 return Ok(None);
             };
