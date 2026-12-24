@@ -49,6 +49,19 @@ removes `no-tlsv1.3` from a profile without a cipher group. The run is then
 `refused`, with the message `01b40001:3`, and nothing changes. Set
 `cipher-group` in the same transaction, or keep `no-tlsv1.3`.
 
+A new server SSL profile encrypts, but it does not check the certificate of the
+server, because `peer-cert-mode` is `ignore`. For the check, set these fields in one
+transaction:
+
+- `peer-cert-mode` to `require`
+- `ca-file` to the file with the certificate authorities that you trust
+- `authenticate-name` to the name that the certificate of the server must have
+- `server-name` to the name that the BIG-IP sends to the server, if the server
+  selects its certificate by name
+
+Keep `untrusted-cert-response-control` and `expire-cert-response-control` at `drop`.
+With `ignore`, the BIG-IP continues with an untrusted or an expired certificate.
+
 ## Fences and before-images
 
 `cooperative_fence()` derives an identity from the object and its
