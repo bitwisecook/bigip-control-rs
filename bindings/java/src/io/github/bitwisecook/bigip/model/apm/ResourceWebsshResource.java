@@ -126,8 +126,8 @@ public final class ResourceWebsshResource extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> locationSpecific() {
-        return readText("location-specific");
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
     }
 
     /**
@@ -144,12 +144,23 @@ public final class ResourceWebsshResource extends TypedObject
     /**
      * pua-auth-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> puaAuthName() {
-        return readText("pua-auth-name");
+    public Optional<EphemeralAuthAuthConfig> puaAuthName() {
+        return puaAuthNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #puaAuthName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<EphemeralAuthAuthConfig>> puaAuthNameLink() {
+        return readLink("pua-auth-name", EphemeralAuthAuthConfig.class);
     }
 
     /**
@@ -159,7 +170,7 @@ public final class ResourceWebsshResource extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> publishOnWebtop() {
-        return readText("publish-on-webtop");
+    public Optional<Boolean> publishOnWebtop() {
+        return readFlag("publish-on-webtop");
     }
 }

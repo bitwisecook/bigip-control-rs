@@ -417,11 +417,27 @@ public final class RouteDomain extends TypedObject implements Named<RouteDomain>
     /**
      * security-packet-filter-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> securityPacketFilterPolicy() {
-        return readText("security-packet-filter-policy");
+    public Optional<io.github.bitwisecook.bigip.model.security.PacketFilterPolicy>
+            securityPacketFilterPolicy() {
+        return securityPacketFilterPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #securityPacketFilterPolicy}, with the name of its target. It does not
+     * follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.security.PacketFilterPolicy>>
+            securityPacketFilterPolicyLink() {
+        return readLink(
+                "security-packet-filter-policy",
+                io.github.bitwisecook.bigip.model.security.PacketFilterPolicy.class);
     }
 }

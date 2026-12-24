@@ -355,23 +355,50 @@ public final class AaaSaml extends TypedObject implements Named<AaaSaml> {
     /**
      * sp-decryption-cert.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> spDecryptionCert() {
-        return readText("sp-decryption-cert");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> spDecryptionCert() {
+        return spDecryptionCertLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #spDecryptionCert}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>>
+            spDecryptionCertLink() {
+        return readLink(
+                "sp-decryption-cert", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
      * sp-decryption-key.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> spDecryptionKey() {
-        return readText("sp-decryption-key");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> spDecryptionKey() {
+        return spDecryptionKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #spDecryptionKey}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> spDecryptionKeyLink() {
+        return readLink(
+                "sp-decryption-key", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
     }
 
     /**

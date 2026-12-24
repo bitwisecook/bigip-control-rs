@@ -23,6 +23,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -460,6 +461,12 @@ class DagGlobals(Object):
     def icmp_monitor_priority(self) -> DagGlobalsIcmpMonitorPriority | None:
         """icmp-monitor-priority. Default: ``normal``."""
 
+class DnsResolverQnameMinimisation(Word):
+    """The words of ``DnsResolver.qname_minimisation``."""
+
+    NO = "no"
+    YES = "yes"
+
 class DnsResolverLinks(ObjectLinks):
     """The state of each link of a ``net/dns-resolver``."""
 
@@ -540,8 +547,62 @@ class DnsResolver(Object):
     def prefetch(self) -> str | None:
         """prefetch. Default: ``no``."""
     @property
-    def qname_minimisation(self) -> str | None:
+    def qname_minimisation(self) -> DnsResolverQnameMinimisation | None:
         """qname-minimisation. Default: ``no``."""
+
+class DnsValidatingResolverAnswerDefaultZones(Word):
+    """The words of ``DnsValidatingResolver.answer_default_zones``."""
+
+    NO = "no"
+    YES = "yes"
+
+class DnsValidatingResolverPrefetch(Word):
+    """The words of ``DnsValidatingResolver.prefetch``."""
+
+    NO = "no"
+    YES = "yes"
+
+class DnsValidatingResolverPrefetchKey(Word):
+    """The words of ``DnsValidatingResolver.prefetch_key``."""
+
+    NO = "no"
+    YES = "yes"
+
+class DnsValidatingResolverQnameMinimisation(Word):
+    """The words of ``DnsValidatingResolver.qname_minimisation``."""
+
+    NO = "no"
+    YES = "yes"
+
+class DnsValidatingResolverRandomizeQueryNameCase(Word):
+    """The words of ``DnsValidatingResolver.randomize_query_name_case``."""
+
+    NO = "no"
+    YES = "yes"
+
+class DnsValidatingResolverUseIpv4(Word):
+    """The words of ``DnsValidatingResolver.use_ipv4``."""
+
+    NO = "no"
+    YES = "yes"
+
+class DnsValidatingResolverUseIpv6(Word):
+    """The words of ``DnsValidatingResolver.use_ipv6``."""
+
+    NO = "no"
+    YES = "yes"
+
+class DnsValidatingResolverUseTcp(Word):
+    """The words of ``DnsValidatingResolver.use_tcp``."""
+
+    NO = "no"
+    YES = "yes"
+
+class DnsValidatingResolverUseUdp(Word):
+    """The words of ``DnsValidatingResolver.use_udp``."""
+
+    NO = "no"
+    YES = "yes"
 
 class DnsValidatingResolverLinks(ObjectLinks):
     """The state of each link of a ``net/dns-validating-resolver``."""
@@ -549,6 +610,9 @@ class DnsValidatingResolverLinks(ObjectLinks):
     @property
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
+    @property
+    def route_domain(self) -> Link[RouteDomain]:
+        """route-domain."""
 
 class DnsValidatingResolver(Object):
     """net/dns-validating-resolver.
@@ -560,7 +624,7 @@ class DnsValidatingResolver(Object):
     def links(self) -> DnsValidatingResolverLinks:
         """Each link of the object with its state."""
     @property
-    def answer_default_zones(self) -> str | None:
+    def answer_default_zones(self) -> DnsValidatingResolverAnswerDefaultZones | None:
         """answer-default-zones. Default: ``no``."""
     @property
     def app_service(self) -> _sys.ApplicationService | None:
@@ -584,34 +648,36 @@ class DnsValidatingResolver(Object):
     def outbound_msg_retry(self) -> int | None:
         """outbound-msg-retry. Default: ``5``."""
     @property
-    def prefetch(self) -> str | None:
+    def prefetch(self) -> DnsValidatingResolverPrefetch | None:
         """prefetch. Default: ``no``."""
     @property
-    def prefetch_key(self) -> str | None:
+    def prefetch_key(self) -> DnsValidatingResolverPrefetchKey | None:
         """prefetch-key. Default: ``yes``."""
     @property
-    def qname_minimisation(self) -> str | None:
+    def qname_minimisation(self) -> DnsValidatingResolverQnameMinimisation | None:
         """qname-minimisation. Default: ``no``."""
     @property
-    def randomize_query_name_case(self) -> str | None:
+    def randomize_query_name_case(
+        self,
+    ) -> DnsValidatingResolverRandomizeQueryNameCase | None:
         """randomize-query-name-case. Default: ``yes``."""
     @property
-    def route_domain(self) -> str | None:
+    def route_domain(self) -> RouteDomain | None:
         """route-domain."""
     @property
     def trust_anchors(self) -> tuple[str, ...] | None:
         """trust-anchors."""
     @property
-    def use_ipv4(self) -> str | None:
+    def use_ipv4(self) -> DnsValidatingResolverUseIpv4 | None:
         """use-ipv4. Default: ``yes``."""
     @property
-    def use_ipv6(self) -> str | None:
+    def use_ipv6(self) -> DnsValidatingResolverUseIpv6 | None:
         """use-ipv6. Default: ``yes``."""
     @property
-    def use_tcp(self) -> str | None:
+    def use_tcp(self) -> DnsValidatingResolverUseTcp | None:
         """use-tcp. Default: ``yes``."""
     @property
-    def use_udp(self) -> str | None:
+    def use_udp(self) -> DnsValidatingResolverUseUdp | None:
         """use-udp. Default: ``yes``."""
 
 class F5opticsLinks(ObjectLinks):
@@ -1108,6 +1174,12 @@ class IpsecIkePeerPhase1EncryptAlgorithm(Word):
 
     N3DES = "3des"
     AES = "aes"
+    AES_GCM128 = "aes-gcm128"
+    AES_GCM192 = "aes-gcm192"
+    AES_GCM256 = "aes-gcm256"
+    AES128 = "aes128"
+    AES192 = "aes192"
+    AES256 = "aes256"
     BLOWFISH = "blowfish"
     CAMELLIA = "camellia"
     CAST128 = "cast128"
@@ -1116,6 +1188,9 @@ class IpsecIkePeerPhase1EncryptAlgorithm(Word):
 class IpsecIkePeerPhase1HashAlgorithm(Word):
     """The words of ``IpsecIkePeer.phase1_hash_algorithm``."""
 
+    AES_GCM128 = "aes-gcm128"
+    AES_GCM192 = "aes-gcm192"
+    AES_GCM256 = "aes-gcm256"
     MD5 = "md5"
     SHA1 = "sha1"
     SHA256 = "sha256"
@@ -1151,6 +1226,12 @@ class IpsecIkePeerVersion(Word):
     V1 = "v1"
     V2 = "v2"
 
+class IpsecIkePeerIsAccessIpsec(Word):
+    """The words of ``IpsecIkePeer.is_access_ipsec``."""
+
+    FALSE = "false"
+    TRUE = "true"
+
 class IpsecIkePeerLinks(ObjectLinks):
     """The state of each link of a ``net/ipsec/ike-peer``."""
 
@@ -1175,6 +1256,11 @@ class IpsecIkePeerLinks(ObjectLinks):
     @property
     def traffic_selector(self) -> tuple[Link[IpsecTrafficSelector], ...]:
         """traffic-selector."""
+    @property
+    def ocsp_cert_validator(
+        self,
+    ) -> Link[_ltm.ProfileOcspStaplingParams | _sys.CryptoCertValidatorOcsp]:
+        """ocsp-cert-validator."""
 
 class IpsecIkePeer(Object):
     """net/ipsec/ike-peer.
@@ -1311,13 +1397,15 @@ class IpsecIkePeer(Object):
     def ip6_dns(self) -> addresses.Address | None:
         """ip6-dns."""
     @property
-    def is_access_ipsec(self) -> str | None:
+    def is_access_ipsec(self) -> IpsecIkePeerIsAccessIpsec | None:
         """is-access-ipsec. Default: ``false``."""
     @property
     def local_port(self) -> int | None:
         """local-port. Default: ``0``."""
     @property
-    def ocsp_cert_validator(self) -> str | None:
+    def ocsp_cert_validator(
+        self,
+    ) -> _ltm.ProfileOcspStaplingParams | _sys.CryptoCertValidatorOcsp | None:
         """ocsp-cert-validator."""
     @property
     def ocsp_ha_reauth(self) -> int | None:
@@ -1435,6 +1523,18 @@ class IpsecIpsecPolicyMode(Word):
     TUNNEL = "tunnel"
     INTERFACE = "interface"
 
+class IpsecIpsecPolicyProtocol(Word):
+    """The words of ``IpsecIpsecPolicy.protocol``."""
+
+    AH = "ah"
+    ESP = "esp"
+
+class IpsecIpsecPolicyIsAccessIpsec(Word):
+    """The words of ``IpsecIpsecPolicy.is_access_ipsec``."""
+
+    FALSE = "false"
+    TRUE = "true"
+
 class IpsecIpsecPolicyLinks(ObjectLinks):
     """The state of each link of a ``net/ipsec/ipsec-policy``."""
 
@@ -1491,7 +1591,7 @@ class IpsecIpsecPolicy(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def protocol(self) -> str | None:
+    def protocol(self) -> IpsecIpsecPolicyProtocol | None:
         """protocol. Default: ``esp``."""
     @property
     def tunnel_local_address(self) -> addresses.Address | None:
@@ -1509,7 +1609,7 @@ class IpsecIpsecPolicy(Object):
     def ike_phase2_perfect_forward_secrecies(self) -> tuple[str, ...] | None:
         """ike-phase2-perfect-forward-secrecies."""
     @property
-    def is_access_ipsec(self) -> str | None:
+    def is_access_ipsec(self) -> IpsecIpsecPolicyIsAccessIpsec | None:
         """is-access-ipsec. Default: ``false``."""
 
 class IpsecIpsecSaLinks(ObjectLinks):
@@ -1614,12 +1714,24 @@ class IpsecManualSecurityAssociation(Object):
     def spi(self) -> int | None:
         """spi."""
 
+class IpsecTrafficSelectorAction(Word):
+    """The words of ``IpsecTrafficSelector.action``."""
+
+    DISCARD = "discard"
+    PROTECT = "protect"
+
 class IpsecTrafficSelectorDirection(Word):
     """The words of ``IpsecTrafficSelector.direction``."""
 
     BOTH = "both"
     IN = "in"
     OUT = "out"
+
+class IpsecTrafficSelectorIsAccessIpsec(Word):
+    """The words of ``IpsecTrafficSelector.is_access_ipsec``."""
+
+    FALSE = "false"
+    TRUE = "true"
 
 class IpsecTrafficSelectorLinks(ObjectLinks):
     """The state of each link of a ``net/ipsec/traffic-selector``."""
@@ -1644,7 +1756,7 @@ class IpsecTrafficSelector(Object):
     def links(self) -> IpsecTrafficSelectorLinks:
         """Each link of the object with its state."""
     @property
-    def action(self) -> str | None:
+    def action(self) -> IpsecTrafficSelectorAction | None:
         """action. Default: ``protect``."""
     @property
     def app_service(self) -> _sys.ApplicationService | None:
@@ -1680,7 +1792,7 @@ class IpsecTrafficSelector(Object):
     def source_port(self) -> int | None:
         """source-port."""
     @property
-    def is_access_ipsec(self) -> str | None:
+    def is_access_ipsec(self) -> IpsecTrafficSelectorIsAccessIpsec | None:
         """is-access-ipsec. Default: ``false``."""
 
 class Ipv6SubscriberPrefix(Object):
@@ -2365,6 +2477,9 @@ class RouteDomainLinks(ObjectLinks):
     @property
     def vlans(self) -> tuple[Link[TunnelsTunnel | Vlan], ...]:
         """vlans."""
+    @property
+    def security_packet_filter_policy(self) -> Link[_security.PacketFilterPolicy]:
+        """security-packet-filter-policy."""
 
 class RouteDomain(Object):
     """net/route-domain.
@@ -2442,7 +2557,7 @@ class RouteDomain(Object):
     def routing_protocol(self) -> tuple[str, ...] | None:
         """routing-protocol."""
     @property
-    def security_packet_filter_policy(self) -> str | None:
+    def security_packet_filter_policy(self) -> _security.PacketFilterPolicy | None:
         """security-packet-filter-policy."""
 
 class RouteDomainFwActiveLinks(ObjectLinks):
@@ -2841,6 +2956,9 @@ class RoutingAsPathLinks(ObjectLinks):
     @property
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
+    @property
+    def route_domain(self) -> Link[RouteDomain]:
+        """route-domain."""
 
 class RoutingAsPath(Object):
     """net/routing/as-path.
@@ -2861,7 +2979,7 @@ class RoutingAsPath(Object):
     def entries(self) -> Mapping[str, RoutingAsPathEntry]:
         """entries."""
     @property
-    def route_domain(self) -> str | None:
+    def route_domain(self) -> RouteDomain | None:
         """route-domain."""
 
 class RoutingAsPathEntry(Object):
@@ -2963,6 +3081,9 @@ class RoutingBgpLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def profile(self) -> Link[RoutingProfileBgp]:
+        """profile."""
+    @property
     def route_domain(self) -> Link[RouteDomain]:
         """route-domain."""
 
@@ -3033,7 +3154,7 @@ class RoutingBgp(Object):
     def peer_group(self) -> Mapping[str, RoutingBgpPeerGroup]:
         """peer-group."""
     @property
-    def profile(self) -> str | None:
+    def profile(self) -> RoutingProfileBgp | None:
         """profile."""
     @property
     def route_domain(self) -> RouteDomain | None:
@@ -3180,6 +3301,13 @@ class RoutingBgpNetwork(Object):
     def route_map(self) -> RoutingRouteMap | None:
         """route-map."""
 
+class RoutingBgpPeerGroupFallOver(Word):
+    """The words of ``RoutingBgpPeerGroup.fall_over``."""
+
+    BFD = "bfd"
+    BFD_MULTIHOP = "bfd-multihop"
+    NONE = "none"
+
 class RoutingBgpPeerGroup(Object):
     """net/routing/bgp/peer-group.
 
@@ -3214,7 +3342,7 @@ class RoutingBgpPeerGroup(Object):
     def enforce_multihop(self) -> bool | None:
         """enforce-multihop."""
     @property
-    def fall_over(self) -> str | None:
+    def fall_over(self) -> RoutingBgpPeerGroupFallOver | None:
         """fall-over."""
     @property
     def hold_time(self) -> int | None:
@@ -3243,6 +3371,12 @@ class RoutingBgpPeerGroup(Object):
     @property
     def version(self) -> int | None:
         """version."""
+
+class RoutingCommunityListType(Word):
+    """The words of ``RoutingCommunityList.type``."""
+
+    EXPANDED = "expanded"
+    STANDARD = "standard"
 
 class RoutingCommunityListLinks(ObjectLinks):
     """The state of each link of a ``net/routing/community-list``."""
@@ -3276,7 +3410,7 @@ class RoutingCommunityList(Object):
     def route_domain(self) -> RouteDomain | None:
         """route-domain."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> RoutingCommunityListType | None:
         """type. Default: ``standard``."""
 
 class RoutingCommunityListEntry(Object):
@@ -3368,6 +3502,12 @@ class RoutingDebug(Object):
     def route_domain(self) -> RouteDomain | None:
         """route-domain."""
 
+class RoutingExtcommunityListType(Word):
+    """The words of ``RoutingExtcommunityList.type``."""
+
+    EXPANDED = "expanded"
+    STANDARD = "standard"
+
 class RoutingExtcommunityListLinks(ObjectLinks):
     """The state of each link of a ``net/routing/extcommunity-list``."""
 
@@ -3400,7 +3540,7 @@ class RoutingExtcommunityList(Object):
     def route_domain(self) -> RouteDomain | None:
         """route-domain."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> RoutingExtcommunityListType | None:
         """type. Default: ``standard``."""
 
 class RoutingExtcommunityListEntry(Object):
@@ -3899,6 +4039,12 @@ class SfcStats(Object):
     Kind ``net/sfc-stats``. Access: refer.
     """
 
+class SfcChainChainType(Word):
+    """The words of ``SfcChain.chain_type``."""
+
+    ASYMMETRIC = "asymmetric"
+    SYMMETRIC = "symmetric"
+
 class SfcChainLinks(ObjectLinks):
     """The state of each link of a ``net/sfc/chain``."""
 
@@ -3919,7 +4065,7 @@ class SfcChain(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def chain_type(self) -> str | None:
+    def chain_type(self) -> SfcChainChainType | None:
         """chain-type. Default: ``symmetric``."""
     @property
     def description(self) -> str | None:
@@ -3987,6 +4133,12 @@ class SfcChainHop(Object):
     def source_interface(self) -> Vlan | None:
         """source-interface."""
 
+class SfcHopHopkey(Word):
+    """The words of ``SfcHop.hopkey``."""
+
+    INTERFACE = "interface"
+    SERVICE_INDEX = "service-index"
+
 class SfcHopLinks(ObjectLinks):
     """The state of each link of a ``net/sfc/hop``."""
 
@@ -4010,7 +4162,7 @@ class SfcHop(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def hopkey(self) -> str | None:
+    def hopkey(self) -> SfcHopHopkey | None:
         """hopkey. Default: ``service-index``."""
     @property
     def nexthop_endpoint_ip(self) -> str | None:
@@ -4451,8 +4603,9 @@ class TunnelsGeneve(Object):
 class TunnelsGreEncapsulation(Word):
     """The words of ``TunnelsGre.encapsulation``."""
 
-    STANDARD = "standard"
     NVGRE = "nvgre"
+    STANDARD = "standard"
+    TRANSPARENT_ETHERNET_BRIDGING = "transparent-ethernet-bridging"
 
 class TunnelsGreFloodingType(Word):
     """The words of ``TunnelsGre.flooding_type``."""
@@ -4695,6 +4848,18 @@ class TunnelsMap(Object):
     def port_offset(self) -> int | None:
         """port-offset. Default: ``6``."""
 
+class TunnelsPppIpcp(Word):
+    """The words of ``TunnelsPpp.ipcp``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class TunnelsPppIpv6cp(Word):
+    """The words of ``TunnelsPpp.ipv6cp``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
 class TunnelsPppLinks(ObjectLinks):
     """The state of each link of a ``net/tunnels/ppp``."""
 
@@ -4727,10 +4892,10 @@ class TunnelsPpp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def ipcp(self) -> str | None:
+    def ipcp(self) -> TunnelsPppIpcp | None:
         """ipcp. Default: ``enabled``."""
     @property
-    def ipv6cp(self) -> str | None:
+    def ipv6cp(self) -> TunnelsPppIpv6cp | None:
         """ipv6cp. Default: ``enabled``."""
     @property
     def lcp_echo_failure(self) -> int | None:
@@ -5227,8 +5392,8 @@ class Vlan(Object):
     def cmp_hash(self) -> VlanCmpHash | None:
         """cmp-hash. Default: ``default``."""
     @property
-    def customer_tag(self) -> str | None:
-        """customer-tag."""
+    def customer_tag(self) -> int | str | None:
+        """customer-tag. Default: ``none``."""
     @property
     def dag_round_robin(self) -> bool | None:
         """dag-round-robin. Default: ``disabled``."""
@@ -5311,6 +5476,12 @@ class VlanGroupMode(Word):
     TRANSPARENT = "transparent"
     VIRTUAL_WIRE = "virtual-wire"
 
+class VlanGroupVwirePropagateLinkstatus(Word):
+    """The words of ``VlanGroup.vwire_propagate_linkstatus``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
 class VlanGroupLinks(ObjectLinks):
     """The state of each link of a ``net/vlan-group``."""
 
@@ -5370,7 +5541,7 @@ class VlanGroup(Object):
     def proxy_excludes(self) -> tuple[str, ...] | None:
         """proxy-excludes."""
     @property
-    def vwire_propagate_linkstatus(self) -> str | None:
+    def vwire_propagate_linkstatus(self) -> VlanGroupVwirePropagateLinkstatus | None:
         """vwire-propagate-linkstatus. Default: ``disabled``."""
 
 class VlanInterfaceTagMode(Word):
@@ -5583,8 +5754,18 @@ __all__ = [
     "DagGlobalsRoundRobinMode",
     "DnsResolver",
     "DnsResolverLinks",
+    "DnsResolverQnameMinimisation",
     "DnsValidatingResolver",
+    "DnsValidatingResolverAnswerDefaultZones",
     "DnsValidatingResolverLinks",
+    "DnsValidatingResolverPrefetch",
+    "DnsValidatingResolverPrefetchKey",
+    "DnsValidatingResolverQnameMinimisation",
+    "DnsValidatingResolverRandomizeQueryNameCase",
+    "DnsValidatingResolverUseIpv4",
+    "DnsValidatingResolverUseIpv6",
+    "DnsValidatingResolverUseTcp",
+    "DnsValidatingResolverUseUdp",
     "F5optics",
     "F5opticsLinks",
     "FdbTunnel",
@@ -5615,6 +5796,7 @@ __all__ = [
     "IpsecIkeDaemonLogLevel",
     "IpsecIkePeer",
     "IpsecIkePeerGeneratePolicy",
+    "IpsecIkePeerIsAccessIpsec",
     "IpsecIkePeerLinks",
     "IpsecIkePeerMode",
     "IpsecIkePeerMyIdType",
@@ -5634,8 +5816,10 @@ __all__ = [
     "IpsecIpsecPolicyIkePhase2EncryptAlgorithm",
     "IpsecIpsecPolicyIkePhase2PerfectForwardSecrecy",
     "IpsecIpsecPolicyIpcomp",
+    "IpsecIpsecPolicyIsAccessIpsec",
     "IpsecIpsecPolicyLinks",
     "IpsecIpsecPolicyMode",
+    "IpsecIpsecPolicyProtocol",
     "IpsecIpsecSa",
     "IpsecIpsecSaLinks",
     "IpsecManualSecurityAssociation",
@@ -5643,7 +5827,9 @@ __all__ = [
     "IpsecManualSecurityAssociationLinks",
     "IpsecStat",
     "IpsecTrafficSelector",
+    "IpsecTrafficSelectorAction",
     "IpsecTrafficSelectorDirection",
+    "IpsecTrafficSelectorIsAccessIpsec",
     "IpsecTrafficSelectorLinks",
     "Ipv6SubscriberPrefix",
     "Ipv6SubscriberPrefixLength",
@@ -5716,9 +5902,11 @@ __all__ = [
     "RoutingBgpNetwork",
     "RoutingBgpNetworkLinks",
     "RoutingBgpPeerGroup",
+    "RoutingBgpPeerGroupFallOver",
     "RoutingCommunityList",
     "RoutingCommunityListEntry",
     "RoutingCommunityListLinks",
+    "RoutingCommunityListType",
     "RoutingDebug",
     "RoutingDebugBfd",
     "RoutingDebugBgp",
@@ -5727,6 +5915,7 @@ __all__ = [
     "RoutingExtcommunityList",
     "RoutingExtcommunityListEntry",
     "RoutingExtcommunityListLinks",
+    "RoutingExtcommunityListType",
     "RoutingPrefixList",
     "RoutingPrefixListEntry",
     "RoutingPrefixListLinks",
@@ -5750,11 +5939,13 @@ __all__ = [
     "ServicePolicy",
     "ServicePolicyLinks",
     "SfcChain",
+    "SfcChainChainType",
     "SfcChainHop",
     "SfcChainHopHopkey",
     "SfcChainHopLinks",
     "SfcChainLinks",
     "SfcHop",
+    "SfcHopHopkey",
     "SfcHopLinks",
     "SfcSf",
     "SfcSfLinks",
@@ -5795,6 +5986,8 @@ __all__ = [
     "TunnelsMap",
     "TunnelsMapLinks",
     "TunnelsPpp",
+    "TunnelsPppIpcp",
+    "TunnelsPppIpv6cp",
     "TunnelsPppLinks",
     "TunnelsTcpForward",
     "TunnelsTcpForwardLinks",
@@ -5824,6 +6017,7 @@ __all__ = [
     "VlanGroupAutoLasthop",
     "VlanGroupLinks",
     "VlanGroupMode",
+    "VlanGroupVwirePropagateLinkstatus",
     "VlanInterface",
     "VlanInterfaceLinks",
     "VlanInterfaceTagMode",

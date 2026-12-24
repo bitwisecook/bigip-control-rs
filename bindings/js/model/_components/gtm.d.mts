@@ -1044,7 +1044,7 @@ export type MonitorNoneSpec<S extends $.Scope = $.Scope> = {
   /** destination. */
   readonly "destination"?: $.Value<S, string>;
   /** ignore-down-response. */
-  readonly "ignore-down-response"?: $.Value<S, string>;
+  readonly "ignore-down-response"?: $.Value<S, $.Word<"enabled" | "disabled">>;
   /** interval. */
   readonly "interval"?: $.Value<S, number>;
   /** tm-partition. */
@@ -3068,7 +3068,7 @@ export type ServerSpec<S extends $.Scope = $.Scope> = {
   /** virtual-server-discovery. Default: `disabled`. */
   readonly "virtual-server-discovery"?: $.Value<
     S,
-    $.Word<"disabled" | "enabled">
+    $.Word<"disabled" | "enabled" | "enabled-no-delete">
   >;
   /** from. */
   readonly "from"?: $.Value<S, readonly string[]>;

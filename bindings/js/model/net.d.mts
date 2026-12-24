@@ -404,7 +404,7 @@ export class DnsResolver extends $kinds.KindObject<
   /** prefetch. Default: `no`. */
   get prefetch(): $kinds.Word<"no"> | null;
   /** qname-minimisation. Default: `no`. */
-  get qnameMinimisation(): $kinds.Word<"no"> | null;
+  get qnameMinimisation(): $kinds.Word<"no" | "yes"> | null;
 }
 
 /**
@@ -418,7 +418,7 @@ export class DnsValidatingResolver extends $kinds.KindObject<
   static readonly KIND: "net/dns-validating-resolver";
   static readonly ACCESS: "read";
   /** answer-default-zones. Default: `no`. */
-  get answerDefaultZones(): string | null;
+  get answerDefaultZones(): $kinds.Word<"no" | "yes"> | null;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -436,25 +436,27 @@ export class DnsValidatingResolver extends $kinds.KindObject<
   /** outbound-msg-retry. Default: `5`. */
   get outboundMsgRetry(): number | null;
   /** prefetch. Default: `no`. */
-  get prefetch(): string | null;
+  get prefetch(): $kinds.Word<"no" | "yes"> | null;
   /** prefetch-key. Default: `yes`. */
-  get prefetchKey(): string | null;
+  get prefetchKey(): $kinds.Word<"no" | "yes"> | null;
   /** qname-minimisation. Default: `no`. */
-  get qnameMinimisation(): string | null;
+  get qnameMinimisation(): $kinds.Word<"no" | "yes"> | null;
   /** randomize-query-name-case. Default: `yes`. */
-  get randomizeQueryNameCase(): string | null;
+  get randomizeQueryNameCase(): $kinds.Word<"no" | "yes"> | null;
   /** route-domain. */
-  get routeDomain(): string | null;
+  get routeDomain(): RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
   /** trust-anchors. */
   get trustAnchors(): readonly string[] | null;
   /** use-ipv4. Default: `yes`. */
-  get useIpv4(): string | null;
+  get useIpv4(): $kinds.Word<"no" | "yes"> | null;
   /** use-ipv6. Default: `yes`. */
-  get useIpv6(): string | null;
+  get useIpv6(): $kinds.Word<"no" | "yes"> | null;
   /** use-tcp. Default: `yes`. */
-  get useTcp(): string | null;
+  get useTcp(): $kinds.Word<"no" | "yes"> | null;
   /** use-udp. Default: `yes`. */
-  get useUdp(): string | null;
+  get useUdp(): $kinds.Word<"no" | "yes"> | null;
 }
 
 /**
@@ -842,11 +844,33 @@ export class IpsecIkePeer extends $kinds.KindObject<
     | null;
   /** phase1-encrypt-algorithm. Default: `3des`. */
   get phase1EncryptAlgorithm():
-    | $kinds.Word<"3des" | "aes" | "blowfish" | "camellia" | "cast128" | "des">
+    | $kinds.Word<
+      | "3des"
+      | "aes"
+      | "aes-gcm128"
+      | "aes-gcm192"
+      | "aes-gcm256"
+      | "aes128"
+      | "aes192"
+      | "aes256"
+      | "blowfish"
+      | "camellia"
+      | "cast128"
+      | "des"
+    >
     | null;
   /** phase1-hash-algorithm. Default: `sha256`. */
   get phase1HashAlgorithm():
-    | $kinds.Word<"md5" | "sha1" | "sha256" | "sha384" | "sha512">
+    | $kinds.Word<
+      | "aes-gcm128"
+      | "aes-gcm192"
+      | "aes-gcm256"
+      | "md5"
+      | "sha1"
+      | "sha256"
+      | "sha384"
+      | "sha512"
+    >
     | null;
   /** phase1-perfect-forward-secrecy. Default: `modp1024`. */
   get phase1PerfectForwardSecrecy():
@@ -909,11 +933,16 @@ export class IpsecIkePeer extends $kinds.KindObject<
   /** ip6-dns. */
   get ip6Dns(): $kinds.Word<"any6"> | null;
   /** is-access-ipsec. Default: `false`. */
-  get isAccessIpsec(): $kinds.Word<"false"> | null;
+  get isAccessIpsec(): $kinds.Word<"false" | "true"> | null;
   /** local-port. Default: `0`. */
   get localPort(): number | null;
   /** ocsp-cert-validator. */
-  get ocspCertValidator(): string | null;
+  get ocspCertValidator():
+    | $ltm.ProfileOcspStaplingParams
+    | $sys.CryptoCertValidatorOcsp
+    | null;
+  /** The full path that `ocspCertValidator` gives, also if the load did not read the object. */
+  get ocspCertValidatorName(): string | null;
   /** ocsp-ha-reauth. Unit: minutes. Default: `0`. */
   get ocspHaReauth(): number | null;
   /** ocsp-jitter-percent. Unit: percent. Default: `10`. */
@@ -1031,7 +1060,7 @@ export class IpsecIpsecPolicy extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** protocol. Default: `esp`. */
-  get protocol(): $kinds.Word<"esp"> | null;
+  get protocol(): $kinds.Word<"ah" | "esp"> | null;
   /** tunnel-local-address. */
   get tunnelLocalAddress(): $kinds.Word<"any6"> | null;
   /** tunnel-remote-address. */
@@ -1043,7 +1072,7 @@ export class IpsecIpsecPolicy extends $kinds.KindObject<
   /** ike-phase2-perfect-forward-secrecies. */
   get ikePhase2PerfectForwardSecrecies(): readonly string[] | null;
   /** is-access-ipsec. Default: `false`. */
-  get isAccessIpsec(): $kinds.Word<"false"> | null;
+  get isAccessIpsec(): $kinds.Word<"false" | "true"> | null;
 }
 
 /**
@@ -1123,7 +1152,7 @@ export class IpsecManualSecurityAssociation extends $kinds.KindObject<
   /** The full path that `ipsecPolicy` gives, also if the load did not read the object. */
   get ipsecPolicyName(): string | null;
   /** protocol. Default: `esp`. */
-  get protocol(): string | null;
+  get protocol(): $kinds.Word<"ah"> | null;
   /** source-address. */
   get sourceAddress(): $kinds.Word<"any6"> | null;
   /** spi. */
@@ -1141,7 +1170,7 @@ export class IpsecTrafficSelector extends $kinds.KindObject<
   static readonly KIND: "net/ipsec/traffic-selector";
   static readonly ACCESS: "read";
   /** action. Default: `protect`. */
-  get action(): $kinds.Word<"protect"> | null;
+  get action(): $kinds.Word<"discard" | "protect"> | null;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -1171,7 +1200,7 @@ export class IpsecTrafficSelector extends $kinds.KindObject<
   /** source-port. */
   get sourcePort(): number | null;
   /** is-access-ipsec. Default: `false`. */
-  get isAccessIpsec(): $kinds.Word<"false"> | null;
+  get isAccessIpsec(): $kinds.Word<"false" | "true"> | null;
 }
 
 /**
@@ -1505,7 +1534,7 @@ export class RateShapingColorPolicer extends $kinds.KindObject<
   static readonly KIND: "net/rate-shaping/color-policer";
   static readonly ACCESS: "read";
   /** action. Default: `drop-red`. */
-  get action(): string | null;
+  get action(): $kinds.Word<"default"> | null;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -1737,7 +1766,9 @@ export class RouteDomain extends $kinds.KindObject<
   /** routing-protocol. */
   get routingProtocol(): readonly string[] | null;
   /** security-packet-filter-policy. */
-  get securityPacketFilterPolicy(): string | null;
+  get securityPacketFilterPolicy(): $security.PacketFilterPolicy | null;
+  /** The full path that `securityPacketFilterPolicy` gives, also if the load did not read the object. */
+  get securityPacketFilterPolicyName(): string | null;
 }
 
 /**
@@ -2047,7 +2078,9 @@ export class RoutingAsPath extends $kinds.KindObject<
   /** entries. */
   get entries(): $kinds.Parts<RoutingAsPathEntry>;
   /** route-domain. */
-  get routeDomain(): string | null;
+  get routeDomain(): RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
 }
 
 /**
@@ -2193,7 +2226,9 @@ export class RoutingBgp extends $kinds.KindObject<
   /** peer-group. */
   get peerGroup(): $kinds.Parts<RoutingBgpPeerGroup>;
   /** profile. */
-  get profile(): string | null;
+  get profile(): RoutingProfileBgp | null;
+  /** The full path that `profile` gives, also if the load did not read the object. */
+  get profileName(): string | null;
   /** route-domain. */
   get routeDomain(): RouteDomain | null;
   /** The full path that `routeDomain` gives, also if the load did not read the object. */
@@ -2339,7 +2374,7 @@ export class RoutingBgpPeerGroup extends $kinds.KindObject<
   /** enforce-multihop. */
   get enforceMultihop(): boolean | null;
   /** fall-over. */
-  get fallOver(): string | null;
+  get fallOver(): $kinds.Word<"bfd" | "bfd-multihop"> | null;
   /** hold-time. */
   get holdTime(): number | null;
   /** keep-alive. */
@@ -2383,7 +2418,7 @@ export class RoutingCommunityList extends $kinds.KindObject<
   /** The full path that `routeDomain` gives, also if the load did not read the object. */
   get routeDomainName(): string | null;
   /** type. Default: `standard`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"expanded" | "standard"> | null;
 }
 
 /**
@@ -2485,7 +2520,7 @@ export class RoutingExtcommunityList extends $kinds.KindObject<
   /** The full path that `routeDomain` gives, also if the load did not read the object. */
   get routeDomainName(): string | null;
   /** type. Default: `standard`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"expanded" | "standard"> | null;
 }
 
 /**
@@ -2899,7 +2934,7 @@ export class SfcChain extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** chain-type. Default: `symmetric`. */
-  get chainType(): string | null;
+  get chainType(): $kinds.Word<"asymmetric" | "symmetric"> | null;
   /** description. */
   get description(): string | null;
   /** enabled. Default: `true`. */
@@ -2963,7 +2998,7 @@ export class SfcHop extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** hopkey. Default: `service-index`. */
-  get hopkey(): string | null;
+  get hopkey(): $kinds.Word<"interface" | "service-index"> | null;
   /** nexthop-endpoint-ip. Default: `any6`. */
   get nexthopEndpointIp(): string | null;
   /** nexthop-service. */
@@ -3291,7 +3326,9 @@ export class TunnelsGre extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** encapsulation. Default: `standard`. */
-  get encapsulation(): $kinds.Word<"standard" | "nvgre"> | null;
+  get encapsulation():
+    | $kinds.Word<"nvgre" | "standard" | "transparent-ethernet-bridging">
+    | null;
   /** flooding-type. Default: `none`. */
   get floodingType(): $kinds.Word<"none" | "multipoint"> | null;
   /** tm-partition. */
@@ -3453,9 +3490,9 @@ export class TunnelsPpp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** ipcp. Default: `enabled`. */
-  get ipcp(): $kinds.Word<"enabled"> | null;
+  get ipcp(): $kinds.Word<"disabled" | "enabled"> | null;
   /** ipv6cp. Default: `enabled`. */
-  get ipv6cp(): $kinds.Word<"enabled"> | null;
+  get ipv6cp(): $kinds.Word<"disabled" | "enabled"> | null;
   /** lcp-echo-failure. Default: `4`. */
   get lcpEchoFailure(): number | null;
   /** lcp-echo-interval. Default: `30`. */
@@ -3719,8 +3756,8 @@ export class Vlan extends $kinds.KindObject<
   get autoLasthop(): $kinds.Word<"default" | "enabled" | "disabled"> | null;
   /** cmp-hash. Default: `default`. */
   get cmpHash(): $kinds.Word<"default" | "dst-ip" | "src-ip" | "ipport"> | null;
-  /** customer-tag. */
-  get customerTag(): string | null;
+  /** customer-tag. Default: `none`. */
+  get customerTag(): number | "none" | null;
   /** dag-round-robin. Default: `disabled`. */
   get dagRoundRobin(): boolean | null;
   /** dag-tunnel. Default: `outer`. */
@@ -3824,7 +3861,7 @@ export class VlanGroup extends $kinds.KindObject<
   /** proxy-excludes. */
   get proxyExcludes(): readonly string[] | null;
   /** vwire-propagate-linkstatus. Default: `disabled`. */
-  get vwirePropagateLinkstatus(): string | null;
+  get vwirePropagateLinkstatus(): $kinds.Word<"disabled" | "enabled"> | null;
 }
 
 /**

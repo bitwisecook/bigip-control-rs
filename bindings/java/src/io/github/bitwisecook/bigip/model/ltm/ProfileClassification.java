@@ -81,8 +81,8 @@ public final class ProfileClassification extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> avrStatCollect() {
-        return readText("avr-stat-collect");
+    public Optional<AvrStatCollect> avrStatCollect() {
+        return readWord("avr-stat-collect", AvrStatCollect.values());
     }
 
     /**
@@ -160,8 +160,8 @@ public final class ProfileClassification extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logUnclassifiedDomain() {
-        return readText("log-unclassified-domain");
+    public Optional<LogUnclassifiedDomain> logUnclassifiedDomain() {
+        return readWord("log-unclassified-domain", LogUnclassifiedDomain.values());
     }
 
     /**
@@ -262,6 +262,27 @@ public final class ProfileClassification extends TypedObject
         }
     }
 
+    /** The words of <code>avr-stat-collect</code>. */
+    public enum AvrStatCollect implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AvrStatCollect(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
     /** The words of <code>irule-event</code>. */
     public enum IruleEventWord implements Word {
         /** <code>on</code>. */
@@ -274,6 +295,27 @@ public final class ProfileClassification extends TypedObject
         private final String text;
 
         IruleEventWord(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>log-unclassified-domain</code>. */
+    public enum LogUnclassifiedDomain implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LogUnclassifiedDomain(String text) {
             this.text = text;
         }
 

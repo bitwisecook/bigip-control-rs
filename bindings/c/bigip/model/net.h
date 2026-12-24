@@ -118,6 +118,263 @@ bigip_net_dag_globals_icmp_monitor_priority_from(const char *text) {
         text, bigip_net_dag_globals_icmp_monitor_priority_words, 2);
 }
 
+/** The words of `qname-minimisation` of `net/dns-resolver`. */
+typedef enum bigip_net_dns_resolver_qname_minimisation {
+    BIGIP_NET_DNS_RESOLVER_QNAME_MINIMISATION_UNRECOGNISED =
+        0,                                         /**< A word that this version does not know. */
+    BIGIP_NET_DNS_RESOLVER_QNAME_MINIMISATION_NO,  /**< `no` */
+    BIGIP_NET_DNS_RESOLVER_QNAME_MINIMISATION_YES, /**< `yes` */
+} bigip_net_dns_resolver_qname_minimisation;
+
+static const char *const bigip_net_dns_resolver_qname_minimisation_words[] = {"no", "yes"};
+
+/** The word of a value, or NULL for BIGIP_NET_DNS_RESOLVER_QNAME_MINIMISATION_UNRECOGNISED. */
+static inline const char *
+bigip_net_dns_resolver_qname_minimisation_text(bigip_net_dns_resolver_qname_minimisation value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_dns_resolver_qname_minimisation_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_DNS_RESOLVER_QNAME_MINIMISATION_UNRECOGNISED. */
+static inline bigip_net_dns_resolver_qname_minimisation
+bigip_net_dns_resolver_qname_minimisation_from(const char *text) {
+    return (bigip_net_dns_resolver_qname_minimisation)bigip_model_word(
+        text, bigip_net_dns_resolver_qname_minimisation_words, 2);
+}
+
+/** The words of `answer-default-zones` of `net/dns-validating-resolver`. */
+typedef enum bigip_net_dns_validating_resolver_answer_default_zones {
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_ANSWER_DEFAULT_ZONES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_ANSWER_DEFAULT_ZONES_NO,  /**< `no` */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_ANSWER_DEFAULT_ZONES_YES, /**< `yes` */
+} bigip_net_dns_validating_resolver_answer_default_zones;
+
+static const char *const bigip_net_dns_validating_resolver_answer_default_zones_words[] = {"no",
+                                                                                           "yes"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_DNS_VALIDATING_RESOLVER_ANSWER_DEFAULT_ZONES_UNRECOGNISED. */
+static inline const char *bigip_net_dns_validating_resolver_answer_default_zones_text(
+    bigip_net_dns_validating_resolver_answer_default_zones value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_dns_validating_resolver_answer_default_zones_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_DNS_VALIDATING_RESOLVER_ANSWER_DEFAULT_ZONES_UNRECOGNISED. */
+static inline bigip_net_dns_validating_resolver_answer_default_zones
+bigip_net_dns_validating_resolver_answer_default_zones_from(const char *text) {
+    return (bigip_net_dns_validating_resolver_answer_default_zones)bigip_model_word(
+        text, bigip_net_dns_validating_resolver_answer_default_zones_words, 2);
+}
+
+/** The words of `prefetch` of `net/dns-validating-resolver`. */
+typedef enum bigip_net_dns_validating_resolver_prefetch {
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_PREFETCH_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_PREFETCH_NO,  /**< `no` */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_PREFETCH_YES, /**< `yes` */
+} bigip_net_dns_validating_resolver_prefetch;
+
+static const char *const bigip_net_dns_validating_resolver_prefetch_words[] = {"no", "yes"};
+
+/** The word of a value, or NULL for BIGIP_NET_DNS_VALIDATING_RESOLVER_PREFETCH_UNRECOGNISED. */
+static inline const char *
+bigip_net_dns_validating_resolver_prefetch_text(bigip_net_dns_validating_resolver_prefetch value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_dns_validating_resolver_prefetch_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_DNS_VALIDATING_RESOLVER_PREFETCH_UNRECOGNISED. */
+static inline bigip_net_dns_validating_resolver_prefetch
+bigip_net_dns_validating_resolver_prefetch_from(const char *text) {
+    return (bigip_net_dns_validating_resolver_prefetch)bigip_model_word(
+        text, bigip_net_dns_validating_resolver_prefetch_words, 2);
+}
+
+/** The words of `prefetch-key` of `net/dns-validating-resolver`. */
+typedef enum bigip_net_dns_validating_resolver_prefetch_key {
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_PREFETCH_KEY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_PREFETCH_KEY_NO,  /**< `no` */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_PREFETCH_KEY_YES, /**< `yes` */
+} bigip_net_dns_validating_resolver_prefetch_key;
+
+static const char *const bigip_net_dns_validating_resolver_prefetch_key_words[] = {"no", "yes"};
+
+/** The word of a value, or NULL for BIGIP_NET_DNS_VALIDATING_RESOLVER_PREFETCH_KEY_UNRECOGNISED. */
+static inline const char *bigip_net_dns_validating_resolver_prefetch_key_text(
+    bigip_net_dns_validating_resolver_prefetch_key value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_dns_validating_resolver_prefetch_key_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_DNS_VALIDATING_RESOLVER_PREFETCH_KEY_UNRECOGNISED. */
+static inline bigip_net_dns_validating_resolver_prefetch_key
+bigip_net_dns_validating_resolver_prefetch_key_from(const char *text) {
+    return (bigip_net_dns_validating_resolver_prefetch_key)bigip_model_word(
+        text, bigip_net_dns_validating_resolver_prefetch_key_words, 2);
+}
+
+/** The words of `qname-minimisation` of `net/dns-validating-resolver`. */
+typedef enum bigip_net_dns_validating_resolver_qname_minimisation {
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_QNAME_MINIMISATION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_QNAME_MINIMISATION_NO,  /**< `no` */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_QNAME_MINIMISATION_YES, /**< `yes` */
+} bigip_net_dns_validating_resolver_qname_minimisation;
+
+static const char *const bigip_net_dns_validating_resolver_qname_minimisation_words[] = {"no",
+                                                                                         "yes"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_DNS_VALIDATING_RESOLVER_QNAME_MINIMISATION_UNRECOGNISED. */
+static inline const char *bigip_net_dns_validating_resolver_qname_minimisation_text(
+    bigip_net_dns_validating_resolver_qname_minimisation value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_dns_validating_resolver_qname_minimisation_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_DNS_VALIDATING_RESOLVER_QNAME_MINIMISATION_UNRECOGNISED. */
+static inline bigip_net_dns_validating_resolver_qname_minimisation
+bigip_net_dns_validating_resolver_qname_minimisation_from(const char *text) {
+    return (bigip_net_dns_validating_resolver_qname_minimisation)bigip_model_word(
+        text, bigip_net_dns_validating_resolver_qname_minimisation_words, 2);
+}
+
+/** The words of `randomize-query-name-case` of `net/dns-validating-resolver`. */
+typedef enum bigip_net_dns_validating_resolver_randomize_query_name_case {
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_RANDOMIZE_QUERY_NAME_CASE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_RANDOMIZE_QUERY_NAME_CASE_NO,  /**< `no` */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_RANDOMIZE_QUERY_NAME_CASE_YES, /**< `yes` */
+} bigip_net_dns_validating_resolver_randomize_query_name_case;
+
+static const char *const bigip_net_dns_validating_resolver_randomize_query_name_case_words[] = {
+    "no", "yes"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_DNS_VALIDATING_RESOLVER_RANDOMIZE_QUERY_NAME_CASE_UNRECOGNISED. */
+static inline const char *bigip_net_dns_validating_resolver_randomize_query_name_case_text(
+    bigip_net_dns_validating_resolver_randomize_query_name_case value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_dns_validating_resolver_randomize_query_name_case_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_NET_DNS_VALIDATING_RESOLVER_RANDOMIZE_QUERY_NAME_CASE_UNRECOGNISED. */
+static inline bigip_net_dns_validating_resolver_randomize_query_name_case
+bigip_net_dns_validating_resolver_randomize_query_name_case_from(const char *text) {
+    return (bigip_net_dns_validating_resolver_randomize_query_name_case)bigip_model_word(
+        text, bigip_net_dns_validating_resolver_randomize_query_name_case_words, 2);
+}
+
+/** The words of `use-ipv4` of `net/dns-validating-resolver`. */
+typedef enum bigip_net_dns_validating_resolver_use_ipv4 {
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_IPV4_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_IPV4_NO,  /**< `no` */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_IPV4_YES, /**< `yes` */
+} bigip_net_dns_validating_resolver_use_ipv4;
+
+static const char *const bigip_net_dns_validating_resolver_use_ipv4_words[] = {"no", "yes"};
+
+/** The word of a value, or NULL for BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_IPV4_UNRECOGNISED. */
+static inline const char *
+bigip_net_dns_validating_resolver_use_ipv4_text(bigip_net_dns_validating_resolver_use_ipv4 value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_dns_validating_resolver_use_ipv4_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_IPV4_UNRECOGNISED. */
+static inline bigip_net_dns_validating_resolver_use_ipv4
+bigip_net_dns_validating_resolver_use_ipv4_from(const char *text) {
+    return (bigip_net_dns_validating_resolver_use_ipv4)bigip_model_word(
+        text, bigip_net_dns_validating_resolver_use_ipv4_words, 2);
+}
+
+/** The words of `use-ipv6` of `net/dns-validating-resolver`. */
+typedef enum bigip_net_dns_validating_resolver_use_ipv6 {
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_IPV6_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_IPV6_NO,  /**< `no` */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_IPV6_YES, /**< `yes` */
+} bigip_net_dns_validating_resolver_use_ipv6;
+
+static const char *const bigip_net_dns_validating_resolver_use_ipv6_words[] = {"no", "yes"};
+
+/** The word of a value, or NULL for BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_IPV6_UNRECOGNISED. */
+static inline const char *
+bigip_net_dns_validating_resolver_use_ipv6_text(bigip_net_dns_validating_resolver_use_ipv6 value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_dns_validating_resolver_use_ipv6_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_IPV6_UNRECOGNISED. */
+static inline bigip_net_dns_validating_resolver_use_ipv6
+bigip_net_dns_validating_resolver_use_ipv6_from(const char *text) {
+    return (bigip_net_dns_validating_resolver_use_ipv6)bigip_model_word(
+        text, bigip_net_dns_validating_resolver_use_ipv6_words, 2);
+}
+
+/** The words of `use-tcp` of `net/dns-validating-resolver`. */
+typedef enum bigip_net_dns_validating_resolver_use_tcp {
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_TCP_UNRECOGNISED =
+        0,                                         /**< A word that this version does not know. */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_TCP_NO,  /**< `no` */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_TCP_YES, /**< `yes` */
+} bigip_net_dns_validating_resolver_use_tcp;
+
+static const char *const bigip_net_dns_validating_resolver_use_tcp_words[] = {"no", "yes"};
+
+/** The word of a value, or NULL for BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_TCP_UNRECOGNISED. */
+static inline const char *
+bigip_net_dns_validating_resolver_use_tcp_text(bigip_net_dns_validating_resolver_use_tcp value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_dns_validating_resolver_use_tcp_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_TCP_UNRECOGNISED. */
+static inline bigip_net_dns_validating_resolver_use_tcp
+bigip_net_dns_validating_resolver_use_tcp_from(const char *text) {
+    return (bigip_net_dns_validating_resolver_use_tcp)bigip_model_word(
+        text, bigip_net_dns_validating_resolver_use_tcp_words, 2);
+}
+
+/** The words of `use-udp` of `net/dns-validating-resolver`. */
+typedef enum bigip_net_dns_validating_resolver_use_udp {
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_UDP_UNRECOGNISED =
+        0,                                         /**< A word that this version does not know. */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_UDP_NO,  /**< `no` */
+    BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_UDP_YES, /**< `yes` */
+} bigip_net_dns_validating_resolver_use_udp;
+
+static const char *const bigip_net_dns_validating_resolver_use_udp_words[] = {"no", "yes"};
+
+/** The word of a value, or NULL for BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_UDP_UNRECOGNISED. */
+static inline const char *
+bigip_net_dns_validating_resolver_use_udp_text(bigip_net_dns_validating_resolver_use_udp value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_dns_validating_resolver_use_udp_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_DNS_VALIDATING_RESOLVER_USE_UDP_UNRECOGNISED. */
+static inline bigip_net_dns_validating_resolver_use_udp
+bigip_net_dns_validating_resolver_use_udp_from(const char *text) {
+    return (bigip_net_dns_validating_resolver_use_udp)bigip_model_word(
+        text, bigip_net_dns_validating_resolver_use_udp_words, 2);
+}
+
 /** The words of `bundle` of `net/interface`. */
 typedef enum bigip_net_interface_bundle {
     BIGIP_NET_INTERFACE_BUNDLE_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -589,22 +846,29 @@ bigip_net_ipsec_ike_peer_phase1_auth_method_from(const char *text) {
 typedef enum bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm {
     BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_N3DES,    /**< `3des` */
-    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_AES,      /**< `aes` */
-    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_BLOWFISH, /**< `blowfish` */
-    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_CAMELLIA, /**< `camellia` */
-    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_CAST128,  /**< `cast128` */
-    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_DES,      /**< `des` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_N3DES,      /**< `3des` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_AES,        /**< `aes` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_AES_GCM128, /**< `aes-gcm128` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_AES_GCM192, /**< `aes-gcm192` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_AES_GCM256, /**< `aes-gcm256` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_AES128,     /**< `aes128` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_AES192,     /**< `aes192` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_AES256,     /**< `aes256` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_BLOWFISH,   /**< `blowfish` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_CAMELLIA,   /**< `camellia` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_CAST128,    /**< `cast128` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_DES,        /**< `des` */
 } bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm;
 
 static const char *const bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm_words[] = {
-    "3des", "aes", "blowfish", "camellia", "cast128", "des"};
+    "3des",   "aes",    "aes-gcm128", "aes-gcm192", "aes-gcm256", "aes128",
+    "aes192", "aes256", "blowfish",   "camellia",   "cast128",    "des"};
 
 /** The word of a value, or NULL for BIGIP_NET_IPSEC_IKE_PEER_PHASE1_ENCRYPT_ALGORITHM_UNRECOGNISED.
  */
 static inline const char *bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm_text(
     bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm value) {
-    return (int)value > 0 && (int)value <= 6
+    return (int)value > 0 && (int)value <= 12
                ? bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm_words[(int)value - 1]
                : NULL;
 }
@@ -613,27 +877,30 @@ static inline const char *bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm_text
 static inline bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm
 bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm_from(const char *text) {
     return (bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm)bigip_model_word(
-        text, bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm_words, 6);
+        text, bigip_net_ipsec_ike_peer_phase1_encrypt_algorithm_words, 12);
 }
 
 /** The words of `phase1-hash-algorithm` of `net/ipsec/ike-peer`. */
 typedef enum bigip_net_ipsec_ike_peer_phase1_hash_algorithm {
     BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_MD5,    /**< `md5` */
-    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_SHA1,   /**< `sha1` */
-    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_SHA256, /**< `sha256` */
-    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_SHA384, /**< `sha384` */
-    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_SHA512, /**< `sha512` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_AES_GCM128, /**< `aes-gcm128` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_AES_GCM192, /**< `aes-gcm192` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_AES_GCM256, /**< `aes-gcm256` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_MD5,        /**< `md5` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_SHA1,       /**< `sha1` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_SHA256,     /**< `sha256` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_SHA384,     /**< `sha384` */
+    BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_SHA512,     /**< `sha512` */
 } bigip_net_ipsec_ike_peer_phase1_hash_algorithm;
 
 static const char *const bigip_net_ipsec_ike_peer_phase1_hash_algorithm_words[] = {
-    "md5", "sha1", "sha256", "sha384", "sha512"};
+    "aes-gcm128", "aes-gcm192", "aes-gcm256", "md5", "sha1", "sha256", "sha384", "sha512"};
 
 /** The word of a value, or NULL for BIGIP_NET_IPSEC_IKE_PEER_PHASE1_HASH_ALGORITHM_UNRECOGNISED. */
 static inline const char *bigip_net_ipsec_ike_peer_phase1_hash_algorithm_text(
     bigip_net_ipsec_ike_peer_phase1_hash_algorithm value) {
-    return (int)value > 0 && (int)value <= 5
+    return (int)value > 0 && (int)value <= 8
                ? bigip_net_ipsec_ike_peer_phase1_hash_algorithm_words[(int)value - 1]
                : NULL;
 }
@@ -642,7 +909,7 @@ static inline const char *bigip_net_ipsec_ike_peer_phase1_hash_algorithm_text(
 static inline bigip_net_ipsec_ike_peer_phase1_hash_algorithm
 bigip_net_ipsec_ike_peer_phase1_hash_algorithm_from(const char *text) {
     return (bigip_net_ipsec_ike_peer_phase1_hash_algorithm)bigip_model_word(
-        text, bigip_net_ipsec_ike_peer_phase1_hash_algorithm_words, 5);
+        text, bigip_net_ipsec_ike_peer_phase1_hash_algorithm_words, 8);
 }
 
 /** The words of `phase1-perfect-forward-secrecy` of `net/ipsec/ike-peer`. */
@@ -729,6 +996,31 @@ static inline bigip_net_ipsec_ike_peer_version
 bigip_net_ipsec_ike_peer_version_from(const char *text) {
     return (bigip_net_ipsec_ike_peer_version)bigip_model_word(
         text, bigip_net_ipsec_ike_peer_version_words, 2);
+}
+
+/** The words of `is-access-ipsec` of `net/ipsec/ike-peer`. */
+typedef enum bigip_net_ipsec_ike_peer_is_access_ipsec {
+    BIGIP_NET_IPSEC_IKE_PEER_IS_ACCESS_IPSEC_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_NET_IPSEC_IKE_PEER_IS_ACCESS_IPSEC_FALSE, /**< `false` */
+    BIGIP_NET_IPSEC_IKE_PEER_IS_ACCESS_IPSEC_TRUE,  /**< `true` */
+} bigip_net_ipsec_ike_peer_is_access_ipsec;
+
+static const char *const bigip_net_ipsec_ike_peer_is_access_ipsec_words[] = {"false", "true"};
+
+/** The word of a value, or NULL for BIGIP_NET_IPSEC_IKE_PEER_IS_ACCESS_IPSEC_UNRECOGNISED. */
+static inline const char *
+bigip_net_ipsec_ike_peer_is_access_ipsec_text(bigip_net_ipsec_ike_peer_is_access_ipsec value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_ipsec_ike_peer_is_access_ipsec_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_IPSEC_IKE_PEER_IS_ACCESS_IPSEC_UNRECOGNISED. */
+static inline bigip_net_ipsec_ike_peer_is_access_ipsec
+bigip_net_ipsec_ike_peer_is_access_ipsec_from(const char *text) {
+    return (bigip_net_ipsec_ike_peer_is_access_ipsec)bigip_model_word(
+        text, bigip_net_ipsec_ike_peer_is_access_ipsec_words, 2);
 }
 
 /** The words of `ike-phase2-auth-algorithm` of `net/ipsec/ipsec-policy`. */
@@ -895,6 +1187,56 @@ bigip_net_ipsec_ipsec_policy_mode_from(const char *text) {
         text, bigip_net_ipsec_ipsec_policy_mode_words, 3);
 }
 
+/** The words of `protocol` of `net/ipsec/ipsec-policy`. */
+typedef enum bigip_net_ipsec_ipsec_policy_protocol {
+    BIGIP_NET_IPSEC_IPSEC_POLICY_PROTOCOL_UNRECOGNISED =
+        0,                                     /**< A word that this version does not know. */
+    BIGIP_NET_IPSEC_IPSEC_POLICY_PROTOCOL_AH,  /**< `ah` */
+    BIGIP_NET_IPSEC_IPSEC_POLICY_PROTOCOL_ESP, /**< `esp` */
+} bigip_net_ipsec_ipsec_policy_protocol;
+
+static const char *const bigip_net_ipsec_ipsec_policy_protocol_words[] = {"ah", "esp"};
+
+/** The word of a value, or NULL for BIGIP_NET_IPSEC_IPSEC_POLICY_PROTOCOL_UNRECOGNISED. */
+static inline const char *
+bigip_net_ipsec_ipsec_policy_protocol_text(bigip_net_ipsec_ipsec_policy_protocol value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_ipsec_ipsec_policy_protocol_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_IPSEC_IPSEC_POLICY_PROTOCOL_UNRECOGNISED. */
+static inline bigip_net_ipsec_ipsec_policy_protocol
+bigip_net_ipsec_ipsec_policy_protocol_from(const char *text) {
+    return (bigip_net_ipsec_ipsec_policy_protocol)bigip_model_word(
+        text, bigip_net_ipsec_ipsec_policy_protocol_words, 2);
+}
+
+/** The words of `is-access-ipsec` of `net/ipsec/ipsec-policy`. */
+typedef enum bigip_net_ipsec_ipsec_policy_is_access_ipsec {
+    BIGIP_NET_IPSEC_IPSEC_POLICY_IS_ACCESS_IPSEC_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_IPSEC_IPSEC_POLICY_IS_ACCESS_IPSEC_FALSE, /**< `false` */
+    BIGIP_NET_IPSEC_IPSEC_POLICY_IS_ACCESS_IPSEC_TRUE,  /**< `true` */
+} bigip_net_ipsec_ipsec_policy_is_access_ipsec;
+
+static const char *const bigip_net_ipsec_ipsec_policy_is_access_ipsec_words[] = {"false", "true"};
+
+/** The word of a value, or NULL for BIGIP_NET_IPSEC_IPSEC_POLICY_IS_ACCESS_IPSEC_UNRECOGNISED. */
+static inline const char *bigip_net_ipsec_ipsec_policy_is_access_ipsec_text(
+    bigip_net_ipsec_ipsec_policy_is_access_ipsec value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_ipsec_ipsec_policy_is_access_ipsec_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_IPSEC_IPSEC_POLICY_IS_ACCESS_IPSEC_UNRECOGNISED. */
+static inline bigip_net_ipsec_ipsec_policy_is_access_ipsec
+bigip_net_ipsec_ipsec_policy_is_access_ipsec_from(const char *text) {
+    return (bigip_net_ipsec_ipsec_policy_is_access_ipsec)bigip_model_word(
+        text, bigip_net_ipsec_ipsec_policy_is_access_ipsec_words, 2);
+}
+
 /** The words of `encrypt-algorithm` of `net/ipsec/manual-security-association`. */
 typedef enum bigip_net_ipsec_manual_security_association_encrypt_algorithm {
     BIGIP_NET_IPSEC_MANUAL_SECURITY_ASSOCIATION_ENCRYPT_ALGORITHM_UNRECOGNISED =
@@ -926,6 +1268,31 @@ bigip_net_ipsec_manual_security_association_encrypt_algorithm_from(const char *t
         text, bigip_net_ipsec_manual_security_association_encrypt_algorithm_words, 5);
 }
 
+/** The words of `action` of `net/ipsec/traffic-selector`. */
+typedef enum bigip_net_ipsec_traffic_selector_action {
+    BIGIP_NET_IPSEC_TRAFFIC_SELECTOR_ACTION_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_NET_IPSEC_TRAFFIC_SELECTOR_ACTION_DISCARD, /**< `discard` */
+    BIGIP_NET_IPSEC_TRAFFIC_SELECTOR_ACTION_PROTECT, /**< `protect` */
+} bigip_net_ipsec_traffic_selector_action;
+
+static const char *const bigip_net_ipsec_traffic_selector_action_words[] = {"discard", "protect"};
+
+/** The word of a value, or NULL for BIGIP_NET_IPSEC_TRAFFIC_SELECTOR_ACTION_UNRECOGNISED. */
+static inline const char *
+bigip_net_ipsec_traffic_selector_action_text(bigip_net_ipsec_traffic_selector_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_ipsec_traffic_selector_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_IPSEC_TRAFFIC_SELECTOR_ACTION_UNRECOGNISED. */
+static inline bigip_net_ipsec_traffic_selector_action
+bigip_net_ipsec_traffic_selector_action_from(const char *text) {
+    return (bigip_net_ipsec_traffic_selector_action)bigip_model_word(
+        text, bigip_net_ipsec_traffic_selector_action_words, 2);
+}
+
 /** The words of `direction` of `net/ipsec/traffic-selector`. */
 typedef enum bigip_net_ipsec_traffic_selector_direction {
     BIGIP_NET_IPSEC_TRAFFIC_SELECTOR_DIRECTION_UNRECOGNISED =
@@ -950,6 +1317,33 @@ static inline bigip_net_ipsec_traffic_selector_direction
 bigip_net_ipsec_traffic_selector_direction_from(const char *text) {
     return (bigip_net_ipsec_traffic_selector_direction)bigip_model_word(
         text, bigip_net_ipsec_traffic_selector_direction_words, 3);
+}
+
+/** The words of `is-access-ipsec` of `net/ipsec/traffic-selector`. */
+typedef enum bigip_net_ipsec_traffic_selector_is_access_ipsec {
+    BIGIP_NET_IPSEC_TRAFFIC_SELECTOR_IS_ACCESS_IPSEC_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_IPSEC_TRAFFIC_SELECTOR_IS_ACCESS_IPSEC_FALSE, /**< `false` */
+    BIGIP_NET_IPSEC_TRAFFIC_SELECTOR_IS_ACCESS_IPSEC_TRUE,  /**< `true` */
+} bigip_net_ipsec_traffic_selector_is_access_ipsec;
+
+static const char *const bigip_net_ipsec_traffic_selector_is_access_ipsec_words[] = {"false",
+                                                                                     "true"};
+
+/** The word of a value, or NULL for BIGIP_NET_IPSEC_TRAFFIC_SELECTOR_IS_ACCESS_IPSEC_UNRECOGNISED.
+ */
+static inline const char *bigip_net_ipsec_traffic_selector_is_access_ipsec_text(
+    bigip_net_ipsec_traffic_selector_is_access_ipsec value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_ipsec_traffic_selector_is_access_ipsec_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_IPSEC_TRAFFIC_SELECTOR_IS_ACCESS_IPSEC_UNRECOGNISED. */
+static inline bigip_net_ipsec_traffic_selector_is_access_ipsec
+bigip_net_ipsec_traffic_selector_is_access_ipsec_from(const char *text) {
+    return (bigip_net_ipsec_traffic_selector_is_access_ipsec)bigip_model_word(
+        text, bigip_net_ipsec_traffic_selector_is_access_ipsec_words, 2);
 }
 
 /** The words of `action` of `net/packet-filter`. */
@@ -1133,6 +1527,58 @@ bigip_net_rate_shaping_queue_type_from(const char *text) {
         text, bigip_net_rate_shaping_queue_type_words, 2);
 }
 
+/** The words of `fall-over` of `net/routing/bgp/peer-group`. */
+typedef enum bigip_net_routing_bgp_peer_group_fall_over {
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_FALL_OVER_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_FALL_OVER_BFD, /**< `bfd` */
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_FALL_OVER_BFD_MULTIHOP, /**< `bfd-multihop` */
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_FALL_OVER_NONE,         /**< `none` */
+} bigip_net_routing_bgp_peer_group_fall_over;
+
+static const char *const bigip_net_routing_bgp_peer_group_fall_over_words[] = {
+    "bfd", "bfd-multihop", "none"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_BGP_PEER_GROUP_FALL_OVER_UNRECOGNISED. */
+static inline const char *
+bigip_net_routing_bgp_peer_group_fall_over_text(bigip_net_routing_bgp_peer_group_fall_over value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_net_routing_bgp_peer_group_fall_over_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_BGP_PEER_GROUP_FALL_OVER_UNRECOGNISED. */
+static inline bigip_net_routing_bgp_peer_group_fall_over
+bigip_net_routing_bgp_peer_group_fall_over_from(const char *text) {
+    return (bigip_net_routing_bgp_peer_group_fall_over)bigip_model_word(
+        text, bigip_net_routing_bgp_peer_group_fall_over_words, 3);
+}
+
+/** The words of `type` of `net/routing/community-list`. */
+typedef enum bigip_net_routing_community_list_type {
+    BIGIP_NET_ROUTING_COMMUNITY_LIST_TYPE_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_COMMUNITY_LIST_TYPE_EXPANDED, /**< `expanded` */
+    BIGIP_NET_ROUTING_COMMUNITY_LIST_TYPE_STANDARD, /**< `standard` */
+} bigip_net_routing_community_list_type;
+
+static const char *const bigip_net_routing_community_list_type_words[] = {"expanded", "standard"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_COMMUNITY_LIST_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_net_routing_community_list_type_text(bigip_net_routing_community_list_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_routing_community_list_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_COMMUNITY_LIST_TYPE_UNRECOGNISED. */
+static inline bigip_net_routing_community_list_type
+bigip_net_routing_community_list_type_from(const char *text) {
+    return (bigip_net_routing_community_list_type)bigip_model_word(
+        text, bigip_net_routing_community_list_type_words, 2);
+}
+
 /** The words of `bfd` of `net/routing/debug`. */
 typedef enum bigip_net_routing_debug_bfd {
     BIGIP_NET_ROUTING_DEBUG_BFD_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -1224,6 +1670,32 @@ static inline bigip_net_routing_debug_nsm bigip_net_routing_debug_nsm_from(const
                                                          10);
 }
 
+/** The words of `type` of `net/routing/extcommunity-list`. */
+typedef enum bigip_net_routing_extcommunity_list_type {
+    BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_TYPE_EXPANDED, /**< `expanded` */
+    BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_TYPE_STANDARD, /**< `standard` */
+} bigip_net_routing_extcommunity_list_type;
+
+static const char *const bigip_net_routing_extcommunity_list_type_words[] = {"expanded",
+                                                                             "standard"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_net_routing_extcommunity_list_type_text(bigip_net_routing_extcommunity_list_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_routing_extcommunity_list_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_TYPE_UNRECOGNISED. */
+static inline bigip_net_routing_extcommunity_list_type
+bigip_net_routing_extcommunity_list_type_from(const char *text) {
+    return (bigip_net_routing_extcommunity_list_type)bigip_model_word(
+        text, bigip_net_routing_extcommunity_list_type_words, 2);
+}
+
 /** The words of `address-source` of `net/self`. */
 typedef enum bigip_net_self_address_source {
     BIGIP_NET_SELF_ADDRESS_SOURCE_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -1265,6 +1737,28 @@ static inline bigip_net_self_allow_defaults bigip_net_self_allow_defaults_from(c
                                                            bigip_net_self_allow_defaults_words, 1);
 }
 
+/** The words of `chain-type` of `net/sfc/chain`. */
+typedef enum bigip_net_sfc_chain_chain_type {
+    BIGIP_NET_SFC_CHAIN_CHAIN_TYPE_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_NET_SFC_CHAIN_CHAIN_TYPE_ASYMMETRIC,       /**< `asymmetric` */
+    BIGIP_NET_SFC_CHAIN_CHAIN_TYPE_SYMMETRIC,        /**< `symmetric` */
+} bigip_net_sfc_chain_chain_type;
+
+static const char *const bigip_net_sfc_chain_chain_type_words[] = {"asymmetric", "symmetric"};
+
+/** The word of a value, or NULL for BIGIP_NET_SFC_CHAIN_CHAIN_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_net_sfc_chain_chain_type_text(bigip_net_sfc_chain_chain_type value) {
+    return (int)value > 0 && (int)value <= 2 ? bigip_net_sfc_chain_chain_type_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_SFC_CHAIN_CHAIN_TYPE_UNRECOGNISED. */
+static inline bigip_net_sfc_chain_chain_type bigip_net_sfc_chain_chain_type_from(const char *text) {
+    return (bigip_net_sfc_chain_chain_type)bigip_model_word(
+        text, bigip_net_sfc_chain_chain_type_words, 2);
+}
+
 /** The words of `hopkey` of `net/sfc/chain/hops`. */
 typedef enum bigip_net_sfc_chain_hop_hopkey {
     BIGIP_NET_SFC_CHAIN_HOP_HOPKEY_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -1285,6 +1779,26 @@ bigip_net_sfc_chain_hop_hopkey_text(bigip_net_sfc_chain_hop_hopkey value) {
 static inline bigip_net_sfc_chain_hop_hopkey bigip_net_sfc_chain_hop_hopkey_from(const char *text) {
     return (bigip_net_sfc_chain_hop_hopkey)bigip_model_word(
         text, bigip_net_sfc_chain_hop_hopkey_words, 2);
+}
+
+/** The words of `hopkey` of `net/sfc/hop`. */
+typedef enum bigip_net_sfc_hop_hopkey {
+    BIGIP_NET_SFC_HOP_HOPKEY_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_NET_SFC_HOP_HOPKEY_INTERFACE,        /**< `interface` */
+    BIGIP_NET_SFC_HOP_HOPKEY_SERVICE_INDEX,    /**< `service-index` */
+} bigip_net_sfc_hop_hopkey;
+
+static const char *const bigip_net_sfc_hop_hopkey_words[] = {"interface", "service-index"};
+
+/** The word of a value, or NULL for BIGIP_NET_SFC_HOP_HOPKEY_UNRECOGNISED. */
+static inline const char *bigip_net_sfc_hop_hopkey_text(bigip_net_sfc_hop_hopkey value) {
+    return (int)value > 0 && (int)value <= 2 ? bigip_net_sfc_hop_hopkey_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_SFC_HOP_HOPKEY_UNRECOGNISED. */
+static inline bigip_net_sfc_hop_hopkey bigip_net_sfc_hop_hopkey_from(const char *text) {
+    return (bigip_net_sfc_hop_hopkey)bigip_model_word(text, bigip_net_sfc_hop_hopkey_words, 2);
 }
 
 /** The words of `mode` of `net/stp-globals`. */
@@ -1435,16 +1949,20 @@ bigip_net_tunnels_geneve_flooding_type_from(const char *text) {
 typedef enum bigip_net_tunnels_gre_encapsulation {
     BIGIP_NET_TUNNELS_GRE_ENCAPSULATION_UNRECOGNISED =
         0,                                        /**< A word that this version does not know. */
-    BIGIP_NET_TUNNELS_GRE_ENCAPSULATION_STANDARD, /**< `standard` */
     BIGIP_NET_TUNNELS_GRE_ENCAPSULATION_NVGRE,    /**< `nvgre` */
+    BIGIP_NET_TUNNELS_GRE_ENCAPSULATION_STANDARD, /**< `standard` */
+    BIGIP_NET_TUNNELS_GRE_ENCAPSULATION_TRANSPARENT_ETHERNET_BRIDGING, /**<
+                                                                          `transparent-ethernet-bridging`
+                                                                        */
 } bigip_net_tunnels_gre_encapsulation;
 
-static const char *const bigip_net_tunnels_gre_encapsulation_words[] = {"standard", "nvgre"};
+static const char *const bigip_net_tunnels_gre_encapsulation_words[] = {
+    "nvgre", "standard", "transparent-ethernet-bridging"};
 
 /** The word of a value, or NULL for BIGIP_NET_TUNNELS_GRE_ENCAPSULATION_UNRECOGNISED. */
 static inline const char *
 bigip_net_tunnels_gre_encapsulation_text(bigip_net_tunnels_gre_encapsulation value) {
-    return (int)value > 0 && (int)value <= 2
+    return (int)value > 0 && (int)value <= 3
                ? bigip_net_tunnels_gre_encapsulation_words[(int)value - 1]
                : NULL;
 }
@@ -1453,7 +1971,7 @@ bigip_net_tunnels_gre_encapsulation_text(bigip_net_tunnels_gre_encapsulation val
 static inline bigip_net_tunnels_gre_encapsulation
 bigip_net_tunnels_gre_encapsulation_from(const char *text) {
     return (bigip_net_tunnels_gre_encapsulation)bigip_model_word(
-        text, bigip_net_tunnels_gre_encapsulation_words, 2);
+        text, bigip_net_tunnels_gre_encapsulation_words, 3);
 }
 
 /** The words of `flooding-type` of `net/tunnels/gre`. */
@@ -1521,6 +2039,47 @@ static inline const char *bigip_net_tunnels_ipip_proto_text(bigip_net_tunnels_ip
 /** The value of a word, or BIGIP_NET_TUNNELS_IPIP_PROTO_UNRECOGNISED. */
 static inline bigip_net_tunnels_ipip_proto bigip_net_tunnels_ipip_proto_from(const char *text) {
     return (bigip_net_tunnels_ipip_proto)bigip_model_word(text, bigip_net_tunnels_ipip_proto_words,
+                                                          2);
+}
+
+/** The words of `ipcp` of `net/tunnels/ppp`. */
+typedef enum bigip_net_tunnels_ppp_ipcp {
+    BIGIP_NET_TUNNELS_PPP_IPCP_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_NET_TUNNELS_PPP_IPCP_DISABLED,         /**< `disabled` */
+    BIGIP_NET_TUNNELS_PPP_IPCP_ENABLED,          /**< `enabled` */
+} bigip_net_tunnels_ppp_ipcp;
+
+static const char *const bigip_net_tunnels_ppp_ipcp_words[] = {"disabled", "enabled"};
+
+/** The word of a value, or NULL for BIGIP_NET_TUNNELS_PPP_IPCP_UNRECOGNISED. */
+static inline const char *bigip_net_tunnels_ppp_ipcp_text(bigip_net_tunnels_ppp_ipcp value) {
+    return (int)value > 0 && (int)value <= 2 ? bigip_net_tunnels_ppp_ipcp_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_TUNNELS_PPP_IPCP_UNRECOGNISED. */
+static inline bigip_net_tunnels_ppp_ipcp bigip_net_tunnels_ppp_ipcp_from(const char *text) {
+    return (bigip_net_tunnels_ppp_ipcp)bigip_model_word(text, bigip_net_tunnels_ppp_ipcp_words, 2);
+}
+
+/** The words of `ipv6cp` of `net/tunnels/ppp`. */
+typedef enum bigip_net_tunnels_ppp_ipv6cp {
+    BIGIP_NET_TUNNELS_PPP_IPV6CP_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_NET_TUNNELS_PPP_IPV6CP_DISABLED,         /**< `disabled` */
+    BIGIP_NET_TUNNELS_PPP_IPV6CP_ENABLED,          /**< `enabled` */
+} bigip_net_tunnels_ppp_ipv6cp;
+
+static const char *const bigip_net_tunnels_ppp_ipv6cp_words[] = {"disabled", "enabled"};
+
+/** The word of a value, or NULL for BIGIP_NET_TUNNELS_PPP_IPV6CP_UNRECOGNISED. */
+static inline const char *bigip_net_tunnels_ppp_ipv6cp_text(bigip_net_tunnels_ppp_ipv6cp value) {
+    return (int)value > 0 && (int)value <= 2 ? bigip_net_tunnels_ppp_ipv6cp_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_TUNNELS_PPP_IPV6CP_UNRECOGNISED. */
+static inline bigip_net_tunnels_ppp_ipv6cp bigip_net_tunnels_ppp_ipv6cp_from(const char *text) {
+    return (bigip_net_tunnels_ppp_ipv6cp)bigip_model_word(text, bigip_net_tunnels_ppp_ipv6cp_words,
                                                           2);
 }
 
@@ -1862,6 +2421,33 @@ static inline const char *bigip_net_vlan_group_mode_text(bigip_net_vlan_group_mo
 /** The value of a word, or BIGIP_NET_VLAN_GROUP_MODE_UNRECOGNISED. */
 static inline bigip_net_vlan_group_mode bigip_net_vlan_group_mode_from(const char *text) {
     return (bigip_net_vlan_group_mode)bigip_model_word(text, bigip_net_vlan_group_mode_words, 4);
+}
+
+/** The words of `vwire-propagate-linkstatus` of `net/vlan-group`. */
+typedef enum bigip_net_vlan_group_vwire_propagate_linkstatus {
+    BIGIP_NET_VLAN_GROUP_VWIRE_PROPAGATE_LINKSTATUS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_VLAN_GROUP_VWIRE_PROPAGATE_LINKSTATUS_DISABLED, /**< `disabled` */
+    BIGIP_NET_VLAN_GROUP_VWIRE_PROPAGATE_LINKSTATUS_ENABLED,  /**< `enabled` */
+} bigip_net_vlan_group_vwire_propagate_linkstatus;
+
+static const char *const bigip_net_vlan_group_vwire_propagate_linkstatus_words[] = {"disabled",
+                                                                                    "enabled"};
+
+/** The word of a value, or NULL for BIGIP_NET_VLAN_GROUP_VWIRE_PROPAGATE_LINKSTATUS_UNRECOGNISED.
+ */
+static inline const char *bigip_net_vlan_group_vwire_propagate_linkstatus_text(
+    bigip_net_vlan_group_vwire_propagate_linkstatus value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_vlan_group_vwire_propagate_linkstatus_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_VLAN_GROUP_VWIRE_PROPAGATE_LINKSTATUS_UNRECOGNISED. */
+static inline bigip_net_vlan_group_vwire_propagate_linkstatus
+bigip_net_vlan_group_vwire_propagate_linkstatus_from(const char *text) {
+    return (bigip_net_vlan_group_vwire_propagate_linkstatus)bigip_model_word(
+        text, bigip_net_vlan_group_vwire_propagate_linkstatus_words, 2);
 }
 
 /** The words of `tag-mode` of `net/vlan/interfaces`. */
@@ -3080,11 +3666,22 @@ static inline bigip_got bigip_net_dns_resolver_get_prefetch(bigip_net_dns_resolv
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "prefetch", value, error);
 }
-/** qname-minimisation. Default: `no`. */
-static inline bigip_got bigip_net_dns_resolver_get_qname_minimisation(bigip_net_dns_resolver object,
-                                                                      const char **value,
-                                                                      bigip_error **error) {
+/** The word of `qname-minimisation`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_dns_resolver_get_qname_minimisation_text(bigip_net_dns_resolver object,
+                                                   const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "qname-minimisation", value, error);
+}
+/** qname-minimisation. Default: `no`. */
+static inline bigip_got
+bigip_net_dns_resolver_get_qname_minimisation(bigip_net_dns_resolver object,
+                                              bigip_net_dns_resolver_qname_minimisation *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_dns_resolver_get_qname_minimisation_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_dns_resolver_qname_minimisation_from(text);
+    return got;
 }
 
 // net/dns-validating-resolver
@@ -3114,10 +3711,21 @@ bigip_net_dns_validating_resolver_next(const bigip_view *view, size_t *cursor,
                                        bigip_error **error) {
     return bigip_model_next(view, "net/dns-validating-resolver", cursor, &object->object, error);
 }
-/** answer-default-zones. Default: `no`. */
-static inline bigip_got bigip_net_dns_validating_resolver_get_answer_default_zones(
+/** The word of `answer-default-zones`, also one that this version does not know. */
+static inline bigip_got bigip_net_dns_validating_resolver_get_answer_default_zones_text(
     bigip_net_dns_validating_resolver object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "answer-default-zones", value, error);
+}
+/** answer-default-zones. Default: `no`. */
+static inline bigip_got bigip_net_dns_validating_resolver_get_answer_default_zones(
+    bigip_net_dns_validating_resolver object,
+    bigip_net_dns_validating_resolver_answer_default_zones *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_dns_validating_resolver_get_answer_default_zones_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_dns_validating_resolver_answer_default_zones_from(text);
+    return got;
 }
 /** app-service. */
 static inline bigip_got
@@ -3168,34 +3776,82 @@ bigip_net_dns_validating_resolver_get_outbound_msg_retry(bigip_net_dns_validatin
                                                          int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "outbound-msg-retry", value, error);
 }
+/** The word of `prefetch`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_prefetch_text(bigip_net_dns_validating_resolver object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "prefetch", value, error);
+}
 /** prefetch. Default: `no`. */
 static inline bigip_got
 bigip_net_dns_validating_resolver_get_prefetch(bigip_net_dns_validating_resolver object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "prefetch", value, error);
+                                               bigip_net_dns_validating_resolver_prefetch *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_dns_validating_resolver_get_prefetch_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_dns_validating_resolver_prefetch_from(text);
+    return got;
 }
-/** prefetch-key. Default: `yes`. */
+/** The word of `prefetch-key`, also one that this version does not know. */
 static inline bigip_got
-bigip_net_dns_validating_resolver_get_prefetch_key(bigip_net_dns_validating_resolver object,
-                                                   const char **value, bigip_error **error) {
+bigip_net_dns_validating_resolver_get_prefetch_key_text(bigip_net_dns_validating_resolver object,
+                                                        const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "prefetch-key", value, error);
 }
-/** qname-minimisation. Default: `no`. */
-static inline bigip_got
-bigip_net_dns_validating_resolver_get_qname_minimisation(bigip_net_dns_validating_resolver object,
-                                                         const char **value, bigip_error **error) {
+/** prefetch-key. Default: `yes`. */
+static inline bigip_got bigip_net_dns_validating_resolver_get_prefetch_key(
+    bigip_net_dns_validating_resolver object, bigip_net_dns_validating_resolver_prefetch_key *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_dns_validating_resolver_get_prefetch_key_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_dns_validating_resolver_prefetch_key_from(text);
+    return got;
+}
+/** The word of `qname-minimisation`, also one that this version does not know. */
+static inline bigip_got bigip_net_dns_validating_resolver_get_qname_minimisation_text(
+    bigip_net_dns_validating_resolver object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "qname-minimisation", value, error);
 }
-/** randomize-query-name-case. Default: `yes`. */
-static inline bigip_got bigip_net_dns_validating_resolver_get_randomize_query_name_case(
+/** qname-minimisation. Default: `no`. */
+static inline bigip_got bigip_net_dns_validating_resolver_get_qname_minimisation(
+    bigip_net_dns_validating_resolver object,
+    bigip_net_dns_validating_resolver_qname_minimisation *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_dns_validating_resolver_get_qname_minimisation_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_dns_validating_resolver_qname_minimisation_from(text);
+    return got;
+}
+/** The word of `randomize-query-name-case`, also one that this version does not know. */
+static inline bigip_got bigip_net_dns_validating_resolver_get_randomize_query_name_case_text(
     bigip_net_dns_validating_resolver object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "randomize-query-name-case", value, error);
 }
+/** randomize-query-name-case. Default: `yes`. */
+static inline bigip_got bigip_net_dns_validating_resolver_get_randomize_query_name_case(
+    bigip_net_dns_validating_resolver object,
+    bigip_net_dns_validating_resolver_randomize_query_name_case *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_dns_validating_resolver_get_randomize_query_name_case_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_dns_validating_resolver_randomize_query_name_case_from(text);
+    return got;
+}
 /** route-domain. */
+static inline bigip_got bigip_net_dns_validating_resolver_get_route_domain(
+    bigip_net_dns_validating_resolver object, bigip_net_route_domain *target, bigip_error **error) {
+    return bigip_model_link(object.object, "route-domain", &target->object, error);
+}
+/** The full path that `route-domain` gives. */
 static inline bigip_got
-bigip_net_dns_validating_resolver_get_route_domain(bigip_net_dns_validating_resolver object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "route-domain", value, error);
+bigip_net_dns_validating_resolver_get_route_domain_name(bigip_net_dns_validating_resolver object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "route-domain", value, error);
 }
 /** trust-anchors. */
 static inline bigip_got
@@ -3203,29 +3859,73 @@ bigip_net_dns_validating_resolver_get_trust_anchors(bigip_net_dns_validating_res
                                                     bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "trust-anchors", value, error);
 }
+/** The word of `use-ipv4`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_use_ipv4_text(bigip_net_dns_validating_resolver object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "use-ipv4", value, error);
+}
 /** use-ipv4. Default: `yes`. */
 static inline bigip_got
 bigip_net_dns_validating_resolver_get_use_ipv4(bigip_net_dns_validating_resolver object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "use-ipv4", value, error);
+                                               bigip_net_dns_validating_resolver_use_ipv4 *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_dns_validating_resolver_get_use_ipv4_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_dns_validating_resolver_use_ipv4_from(text);
+    return got;
+}
+/** The word of `use-ipv6`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_use_ipv6_text(bigip_net_dns_validating_resolver object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "use-ipv6", value, error);
 }
 /** use-ipv6. Default: `yes`. */
 static inline bigip_got
 bigip_net_dns_validating_resolver_get_use_ipv6(bigip_net_dns_validating_resolver object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "use-ipv6", value, error);
+                                               bigip_net_dns_validating_resolver_use_ipv6 *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_dns_validating_resolver_get_use_ipv6_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_dns_validating_resolver_use_ipv6_from(text);
+    return got;
+}
+/** The word of `use-tcp`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_use_tcp_text(bigip_net_dns_validating_resolver object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "use-tcp", value, error);
 }
 /** use-tcp. Default: `yes`. */
 static inline bigip_got
 bigip_net_dns_validating_resolver_get_use_tcp(bigip_net_dns_validating_resolver object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "use-tcp", value, error);
+                                              bigip_net_dns_validating_resolver_use_tcp *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_dns_validating_resolver_get_use_tcp_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_dns_validating_resolver_use_tcp_from(text);
+    return got;
+}
+/** The word of `use-udp`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_use_udp_text(bigip_net_dns_validating_resolver object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "use-udp", value, error);
 }
 /** use-udp. Default: `yes`. */
 static inline bigip_got
 bigip_net_dns_validating_resolver_get_use_udp(bigip_net_dns_validating_resolver object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "use-udp", value, error);
+                                              bigip_net_dns_validating_resolver_use_udp *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_dns_validating_resolver_get_use_udp_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_dns_validating_resolver_use_udp_from(text);
+    return got;
 }
 
 // net/f5optics
@@ -4502,11 +5202,22 @@ static inline bigip_got bigip_net_ipsec_ike_peer_get_ip6_dns(bigip_net_ipsec_ike
                                                              bigip_error **error) {
     return bigip_model_address(object.object, "ip6-dns", value, error);
 }
+/** The word of `is-access-ipsec`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_ipsec_ike_peer_get_is_access_ipsec_text(bigip_net_ipsec_ike_peer object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "is-access-ipsec", value, error);
+}
 /** is-access-ipsec. Default: `false`. */
 static inline bigip_got
-bigip_net_ipsec_ike_peer_get_is_access_ipsec(bigip_net_ipsec_ike_peer object, const char **value,
+bigip_net_ipsec_ike_peer_get_is_access_ipsec(bigip_net_ipsec_ike_peer object,
+                                             bigip_net_ipsec_ike_peer_is_access_ipsec *value,
                                              bigip_error **error) {
-    return bigip_model_text(object.object, "is-access-ipsec", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_net_ipsec_ike_peer_get_is_access_ipsec_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_ipsec_ike_peer_is_access_ipsec_from(text);
+    return got;
 }
 /** local-port. Default: `0`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_local_port(bigip_net_ipsec_ike_peer object,
@@ -4517,8 +5228,14 @@ static inline bigip_got bigip_net_ipsec_ike_peer_get_local_port(bigip_net_ipsec_
 /** ocsp-cert-validator. */
 static inline bigip_got
 bigip_net_ipsec_ike_peer_get_ocsp_cert_validator(bigip_net_ipsec_ike_peer object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "ocsp-cert-validator", value, error);
+                                                 bigip_object *target, bigip_error **error) {
+    return bigip_model_link(object.object, "ocsp-cert-validator", target, error);
+}
+/** The full path that `ocsp-cert-validator` gives. */
+static inline bigip_got
+bigip_net_ipsec_ike_peer_get_ocsp_cert_validator_name(bigip_net_ipsec_ike_peer object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "ocsp-cert-validator", value, error);
 }
 /** ocsp-ha-reauth. Unit: minutes. Default: `0`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ocsp_ha_reauth(bigip_net_ipsec_ike_peer object,
@@ -4782,11 +5499,22 @@ bigip_net_ipsec_ipsec_policy_get_tm_partition_name(bigip_net_ipsec_ipsec_policy 
                                                    const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** The word of `protocol`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_ipsec_ipsec_policy_get_protocol_text(bigip_net_ipsec_ipsec_policy object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "protocol", value, error);
+}
 /** protocol. Default: `esp`. */
 static inline bigip_got
-bigip_net_ipsec_ipsec_policy_get_protocol(bigip_net_ipsec_ipsec_policy object, const char **value,
+bigip_net_ipsec_ipsec_policy_get_protocol(bigip_net_ipsec_ipsec_policy object,
+                                          bigip_net_ipsec_ipsec_policy_protocol *value,
                                           bigip_error **error) {
-    return bigip_model_text(object.object, "protocol", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_net_ipsec_ipsec_policy_get_protocol_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_ipsec_ipsec_policy_protocol_from(text);
+    return got;
 }
 /** tunnel-local-address. */
 static inline bigip_got bigip_net_ipsec_ipsec_policy_get_tunnel_local_address(
@@ -4813,11 +5541,22 @@ static inline bigip_got bigip_net_ipsec_ipsec_policy_get_ike_phase2_perfect_forw
     bigip_net_ipsec_ipsec_policy object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "ike-phase2-perfect-forward-secrecies", value, error);
 }
-/** is-access-ipsec. Default: `false`. */
+/** The word of `is-access-ipsec`, also one that this version does not know. */
 static inline bigip_got
-bigip_net_ipsec_ipsec_policy_get_is_access_ipsec(bigip_net_ipsec_ipsec_policy object,
-                                                 const char **value, bigip_error **error) {
+bigip_net_ipsec_ipsec_policy_get_is_access_ipsec_text(bigip_net_ipsec_ipsec_policy object,
+                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-access-ipsec", value, error);
+}
+/** is-access-ipsec. Default: `false`. */
+static inline bigip_got bigip_net_ipsec_ipsec_policy_get_is_access_ipsec(
+    bigip_net_ipsec_ipsec_policy object, bigip_net_ipsec_ipsec_policy_is_access_ipsec *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_ipsec_ipsec_policy_get_is_access_ipsec_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_ipsec_ipsec_policy_is_access_ipsec_from(text);
+    return got;
 }
 
 // net/ipsec/ipsec-sa
@@ -5026,11 +5765,22 @@ bigip_net_ipsec_traffic_selector_next(const bigip_view *view, size_t *cursor,
                                       bigip_error **error) {
     return bigip_model_next(view, "net/ipsec/traffic-selector", cursor, &object->object, error);
 }
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_ipsec_traffic_selector_get_action_text(bigip_net_ipsec_traffic_selector object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
 /** action. Default: `protect`. */
 static inline bigip_got
 bigip_net_ipsec_traffic_selector_get_action(bigip_net_ipsec_traffic_selector object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "action", value, error);
+                                            bigip_net_ipsec_traffic_selector_action *value,
+                                            bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_ipsec_traffic_selector_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_ipsec_traffic_selector_action_from(text);
+    return got;
 }
 /** app-service. */
 static inline bigip_got
@@ -5126,11 +5876,22 @@ bigip_net_ipsec_traffic_selector_get_source_port(bigip_net_ipsec_traffic_selecto
                                                  int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "source-port", value, error);
 }
-/** is-access-ipsec. Default: `false`. */
+/** The word of `is-access-ipsec`, also one that this version does not know. */
 static inline bigip_got
-bigip_net_ipsec_traffic_selector_get_is_access_ipsec(bigip_net_ipsec_traffic_selector object,
-                                                     const char **value, bigip_error **error) {
+bigip_net_ipsec_traffic_selector_get_is_access_ipsec_text(bigip_net_ipsec_traffic_selector object,
+                                                          const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-access-ipsec", value, error);
+}
+/** is-access-ipsec. Default: `false`. */
+static inline bigip_got bigip_net_ipsec_traffic_selector_get_is_access_ipsec(
+    bigip_net_ipsec_traffic_selector object,
+    bigip_net_ipsec_traffic_selector_is_access_ipsec *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_ipsec_traffic_selector_get_is_access_ipsec_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_ipsec_traffic_selector_is_access_ipsec_from(text);
+    return got;
 }
 
 // net/ipv6-subscriber-prefix
@@ -6678,10 +7439,15 @@ static inline bigip_got bigip_net_route_domain_get_routing_protocol(bigip_net_ro
     return bigip_model_texts(object.object, "routing-protocol", value, error);
 }
 /** security-packet-filter-policy. */
-static inline bigip_got
-bigip_net_route_domain_get_security_packet_filter_policy(bigip_net_route_domain object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "security-packet-filter-policy", value, error);
+static inline bigip_got bigip_net_route_domain_get_security_packet_filter_policy(
+    bigip_net_route_domain object, bigip_security_packet_filter_policy *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "security-packet-filter-policy", &target->object, error);
+}
+/** The full path that `security-packet-filter-policy` gives. */
+static inline bigip_got bigip_net_route_domain_get_security_packet_filter_policy_name(
+    bigip_net_route_domain object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "security-packet-filter-policy", value, error);
 }
 
 // net/route-domain/fw-active
@@ -7430,9 +8196,15 @@ bigip_net_routing_as_path_next_entries(bigip_net_routing_as_path object, size_t 
 }
 /** route-domain. */
 static inline bigip_got bigip_net_routing_as_path_get_route_domain(bigip_net_routing_as_path object,
-                                                                   const char **value,
+                                                                   bigip_net_route_domain *target,
                                                                    bigip_error **error) {
-    return bigip_model_text(object.object, "route-domain", value, error);
+    return bigip_model_link(object.object, "route-domain", &target->object, error);
+}
+/** The full path that `route-domain` gives. */
+static inline bigip_got
+bigip_net_routing_as_path_get_route_domain_name(bigip_net_routing_as_path object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "route-domain", value, error);
 }
 
 // net/routing/as-path/entries
@@ -7811,8 +8583,15 @@ bigip_net_routing_bgp_next_peer_group(bigip_net_routing_bgp object, size_t *curs
 }
 /** profile. */
 static inline bigip_got bigip_net_routing_bgp_get_profile(bigip_net_routing_bgp object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "profile", value, error);
+                                                          bigip_net_routing_profile_bgp *target,
+                                                          bigip_error **error) {
+    return bigip_model_link(object.object, "profile", &target->object, error);
+}
+/** The full path that `profile` gives. */
+static inline bigip_got bigip_net_routing_bgp_get_profile_name(bigip_net_routing_bgp object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "profile", value, error);
 }
 /** route-domain. */
 static inline bigip_got bigip_net_routing_bgp_get_route_domain(bigip_net_routing_bgp object,
@@ -8124,11 +8903,22 @@ bigip_net_routing_bgp_peer_group_get_enforce_multihop(bigip_net_routing_bgp_peer
                                                       bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "enforce-multihop", value, error);
 }
+/** The word of `fall-over`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_fall_over_text(bigip_net_routing_bgp_peer_group object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "fall-over", value, error);
+}
 /** fall-over. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_fall_over(bigip_net_routing_bgp_peer_group object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "fall-over", value, error);
+                                               bigip_net_routing_bgp_peer_group_fall_over *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_routing_bgp_peer_group_get_fall_over_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_bgp_peer_group_fall_over_from(text);
+    return got;
 }
 /** hold-time. */
 static inline bigip_got
@@ -8257,11 +9047,22 @@ bigip_net_routing_community_list_get_route_domain_name(bigip_net_routing_communi
                                                        const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "route-domain", value, error);
 }
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_routing_community_list_get_type_text(bigip_net_routing_community_list object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
 /** type. Default: `standard`. */
 static inline bigip_got
 bigip_net_routing_community_list_get_type(bigip_net_routing_community_list object,
-                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "type", value, error);
+                                          bigip_net_routing_community_list_type *value,
+                                          bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_routing_community_list_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_community_list_type_from(text);
+    return got;
 }
 
 // net/routing/community-list/entries
@@ -8426,11 +9227,22 @@ static inline bigip_got bigip_net_routing_extcommunity_list_get_route_domain_nam
     bigip_net_routing_extcommunity_list object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "route-domain", value, error);
 }
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_routing_extcommunity_list_get_type_text(bigip_net_routing_extcommunity_list object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
 /** type. Default: `standard`. */
 static inline bigip_got
 bigip_net_routing_extcommunity_list_get_type(bigip_net_routing_extcommunity_list object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "type", value, error);
+                                             bigip_net_routing_extcommunity_list_type *value,
+                                             bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_routing_extcommunity_list_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_extcommunity_list_type_from(text);
+    return got;
 }
 
 // net/routing/extcommunity-list/entries
@@ -9418,11 +10230,21 @@ static inline bigip_got bigip_net_sfc_chain_get_app_service_name(bigip_net_sfc_c
                                                                  bigip_error **error) {
     return bigip_model_link_name(object.object, "app-service", value, error);
 }
+/** The word of `chain-type`, also one that this version does not know. */
+static inline bigip_got bigip_net_sfc_chain_get_chain_type_text(bigip_net_sfc_chain object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_text(object.object, "chain-type", value, error);
+}
 /** chain-type. Default: `symmetric`. */
 static inline bigip_got bigip_net_sfc_chain_get_chain_type(bigip_net_sfc_chain object,
-                                                           const char **value,
+                                                           bigip_net_sfc_chain_chain_type *value,
                                                            bigip_error **error) {
-    return bigip_model_text(object.object, "chain-type", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_net_sfc_chain_get_chain_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_sfc_chain_chain_type_from(text);
+    return got;
 }
 /** description. */
 static inline bigip_got bigip_net_sfc_chain_get_description(bigip_net_sfc_chain object,
@@ -9580,10 +10402,20 @@ static inline bigip_got bigip_net_sfc_hop_get_description(bigip_net_sfc_hop obje
                                                           const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** hopkey. Default: `service-index`. */
-static inline bigip_got bigip_net_sfc_hop_get_hopkey(bigip_net_sfc_hop object, const char **value,
-                                                     bigip_error **error) {
+/** The word of `hopkey`, also one that this version does not know. */
+static inline bigip_got bigip_net_sfc_hop_get_hopkey_text(bigip_net_sfc_hop object,
+                                                          const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "hopkey", value, error);
+}
+/** hopkey. Default: `service-index`. */
+static inline bigip_got bigip_net_sfc_hop_get_hopkey(bigip_net_sfc_hop object,
+                                                     bigip_net_sfc_hop_hopkey *value,
+                                                     bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_sfc_hop_get_hopkey_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_sfc_hop_hopkey_from(text);
+    return got;
 }
 /** nexthop-endpoint-ip. Default: `any6`. */
 static inline bigip_got bigip_net_sfc_hop_get_nexthop_endpoint_ip(bigip_net_sfc_hop object,
@@ -10936,15 +11768,37 @@ static inline bigip_got bigip_net_tunnels_ppp_get_description(bigip_net_tunnels_
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
+/** The word of `ipcp`, also one that this version does not know. */
+static inline bigip_got bigip_net_tunnels_ppp_get_ipcp_text(bigip_net_tunnels_ppp object,
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "ipcp", value, error);
+}
 /** ipcp. Default: `enabled`. */
 static inline bigip_got bigip_net_tunnels_ppp_get_ipcp(bigip_net_tunnels_ppp object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "ipcp", value, error);
+                                                       bigip_net_tunnels_ppp_ipcp *value,
+                                                       bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_tunnels_ppp_get_ipcp_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_tunnels_ppp_ipcp_from(text);
+    return got;
+}
+/** The word of `ipv6cp`, also one that this version does not know. */
+static inline bigip_got bigip_net_tunnels_ppp_get_ipv6cp_text(bigip_net_tunnels_ppp object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "ipv6cp", value, error);
 }
 /** ipv6cp. Default: `enabled`. */
 static inline bigip_got bigip_net_tunnels_ppp_get_ipv6cp(bigip_net_tunnels_ppp object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "ipv6cp", value, error);
+                                                         bigip_net_tunnels_ppp_ipv6cp *value,
+                                                         bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_tunnels_ppp_get_ipv6cp_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_tunnels_ppp_ipv6cp_from(text);
+    return got;
 }
 /** lcp-echo-failure. Default: `4`. */
 static inline bigip_got bigip_net_tunnels_ppp_get_lcp_echo_failure(bigip_net_tunnels_ppp object,
@@ -11777,10 +12631,11 @@ static inline bigip_got bigip_net_vlan_get_cmp_hash(bigip_net_vlan object,
         *value = bigip_net_vlan_cmp_hash_from(text);
     return got;
 }
-/** customer-tag. */
-static inline bigip_got bigip_net_vlan_get_customer_tag(bigip_net_vlan object, const char **value,
+/** customer-tag. Default: `none`. */
+static inline bigip_got bigip_net_vlan_get_customer_tag(bigip_net_vlan object,
+                                                        bigip_number_or_word *value,
                                                         bigip_error **error) {
-    return bigip_model_text(object.object, "customer-tag", value, error);
+    return bigip_model_integer_or_word(object.object, "customer-tag", value, error);
 }
 /** dag-round-robin. Default: `disabled`. */
 static inline bigip_got bigip_net_vlan_get_dag_round_robin(bigip_net_vlan object, bool *value,
@@ -12102,11 +12957,22 @@ static inline bigip_got bigip_net_vlan_group_get_proxy_excludes(bigip_net_vlan_g
                                                                 bigip_error **error) {
     return bigip_model_texts(object.object, "proxy-excludes", value, error);
 }
-/** vwire-propagate-linkstatus. Default: `disabled`. */
+/** The word of `vwire-propagate-linkstatus`, also one that this version does not know. */
 static inline bigip_got
-bigip_net_vlan_group_get_vwire_propagate_linkstatus(bigip_net_vlan_group object, const char **value,
-                                                    bigip_error **error) {
+bigip_net_vlan_group_get_vwire_propagate_linkstatus_text(bigip_net_vlan_group object,
+                                                         const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "vwire-propagate-linkstatus", value, error);
+}
+/** vwire-propagate-linkstatus. Default: `disabled`. */
+static inline bigip_got bigip_net_vlan_group_get_vwire_propagate_linkstatus(
+    bigip_net_vlan_group object, bigip_net_vlan_group_vwire_propagate_linkstatus *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_vlan_group_get_vwire_propagate_linkstatus_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_vlan_group_vwire_propagate_linkstatus_from(text);
+    return got;
 }
 
 // net/vlan/interfaces

@@ -14,7 +14,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         base_path {base-path text 1 {} {} 0 {}}
         black_white_lists {black-white-lists parts 1 api-protection/profile/apiprotection/black-white-lists {} 0 {}}
-        create_security_policy {create-security-policy text 1 {} {} 0 {}}
+        create_security_policy {create-security-policy switch 1 {} {true false} 1 {}}
         default_response {default-response link 1 api-protection/response {} 0 {}}
         default_server {default-server link 1 api-protection/server {} 0 {}}
         defaults_from {defaults-from link-or-word 1 api-protection/profile/apiprotection apiprotection 0 {}}
@@ -33,7 +33,8 @@
         servers {servers parts 1 api-protection/profile/apiprotection/servers {} 0 {}}
         use_pool {use-pool switch 1 {} {true false} 1 {}}
     }}
-    ProfileApiprotectionBlackWhiteList {refer {
+    ProfileApiprotectionBlackWhiteList {read {
+        type {type words 1 {} {blacklist whitelist} 0 {}}
     }}
     ProfileApiprotectionPath {read {
         active {active switch 1 {} {true false} 1 {}}
@@ -55,8 +56,8 @@
     RateLimitingConfig {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        enable_quota {enable-quota text 1 {} {} 0 {}}
-        enable_spike_limit {enable-spike-limit text 1 {} {} 0 {}}
+        enable_quota {enable-quota switch 1 {} {true false} 1 {}}
+        enable_spike_limit {enable-spike-limit switch 1 {} {true false} 1 {}}
         keys {keys parts 1 api-protection/rate-limiting-config/keys {} 0 {}}
         max_quota_requests {max-quota-requests text 1 {} {} 0 {}}
         max_spike_requests {max-spike-requests text 1 {} {} 0 {}}

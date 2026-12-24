@@ -215,8 +215,8 @@ public final class AaaRadius extends TypedObject implements Named<AaaRadius> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> radiusCharset() {
-        return readText("radius-charset");
+    public Optional<ValueOrText<RadiusCharset>> radiusCharset() {
+        return readOpenWord("radius-charset", RadiusCharset.values());
     }
 
     /**
@@ -288,6 +288,26 @@ public final class AaaRadius extends TypedObject implements Named<AaaRadius> {
         private final String text;
 
         Mode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>radius-charset</code>. */
+    public enum RadiusCharset implements Word {
+        /** <code>cp1252</code>. */
+        CP1252("cp1252"),
+        /** <code>utf8</code>. */
+        UTF8("utf8"),
+        ;
+
+        private final String text;
+
+        RadiusCharset(String text) {
             this.text = text;
         }
 

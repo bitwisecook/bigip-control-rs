@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -154,8 +156,8 @@ public final class Violations extends TypedObject implements Named<Violations> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> severity() {
-        return readText("severity");
+    public Optional<ValueOrText<Severity>> severity() {
+        return readOpenWord("severity", Severity.values());
     }
 
     /**
@@ -187,8 +189,8 @@ public final class Violations extends TypedObject implements Named<Violations> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
     }
 
     /**
@@ -200,5 +202,63 @@ public final class Violations extends TypedObject implements Named<Violations> {
      */
     public Optional<List<String>> typeEnums() {
         return readList("type-enums", text -> text);
+    }
+
+    /** The words of <code>severity</code>. */
+    public enum Severity implements Word {
+        /** <code>critical</code>. */
+        CRITICAL("critical"),
+        /** <code>emergency</code>. */
+        EMERGENCY("emergency"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        ;
+
+        private final String text;
+
+        Severity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>access-violation</code>. */
+        ACCESS_VIOLATION("access-violation"),
+        /** <code>cookie-violation</code>. */
+        COOKIE_VIOLATION("cookie-violation"),
+        /** <code>input-violation</code>. */
+        INPUT_VIOLATION("input-violation"),
+        /** <code>length-violation</code>. */
+        LENGTH_VIOLATION("length-violation"),
+        /** <code>negative-security-violation</code>. */
+        NEGATIVE_SECURITY_VIOLATION("negative-security-violation"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>rfc-violation</code>. */
+        RFC_VIOLATION("rfc-violation"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

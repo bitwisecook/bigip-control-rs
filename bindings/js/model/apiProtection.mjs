@@ -35,7 +35,7 @@ export const {
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["basePath", "base-path", "text"],
     ["blackWhiteLists", "black-white-lists", "parts", { to: ["api-protection/profile/apiprotection/black-white-lists"], fixed: true }],
-    ["createSecurityPolicy", "create-security-policy", "text"],
+    ["createSecurityPolicy", "create-security-policy", "text", { switch: ["true", "false"] }],
     ["defaultResponse", "default-response", "link", { to: ["api-protection/response"] }],
     ["defaultServer", "default-server", "link", { to: ["api-protection/server"] }],
     ["defaultsFrom", "defaults-from", "link", { to: ["api-protection/profile/apiprotection"] }],
@@ -54,7 +54,9 @@ export const {
     ["servers", "servers", "parts", { to: ["api-protection/profile/apiprotection/servers"], fixed: true }],
     ["usePool", "use-pool", "text", { switch: ["true", "false"] }],
   ]],
-  ["ProfileApiprotectionBlackWhiteList", "api-protection/profile/apiprotection/black-white-lists", "refer", []],
+  ["ProfileApiprotectionBlackWhiteList", "api-protection/profile/apiprotection/black-white-lists", "read", [
+    ["type", "type", "text"],
+  ]],
   ["ProfileApiprotectionPath", "api-protection/profile/apiprotection/paths", "read", [
     ["active", "active", "text", { switch: ["true", "false"] }],
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -71,8 +73,8 @@ export const {
   ["RateLimitingConfig", "api-protection/rate-limiting-config", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["description", "description", "text"],
-    ["enableQuota", "enable-quota", "text"],
-    ["enableSpikeLimit", "enable-spike-limit", "text"],
+    ["enableQuota", "enable-quota", "text", { switch: ["true", "false"] }],
+    ["enableSpikeLimit", "enable-spike-limit", "text", { switch: ["true", "false"] }],
     ["keys", "keys", "parts", { to: ["api-protection/rate-limiting-config/keys"], fixed: true }],
     ["maxQuotaRequests", "max-quota-requests", "text"],
     ["maxSpikeRequests", "max-spike-requests", "text"],

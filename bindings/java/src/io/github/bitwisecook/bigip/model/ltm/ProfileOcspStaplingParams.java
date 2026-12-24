@@ -10,7 +10,10 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -81,8 +84,8 @@ public final class ProfileOcspStaplingParams extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cacheTimeout() {
-        return readText("cache-timeout");
+    public Optional<NumberOrWord> cacheTimeout() {
+        return readNumberOrWord("cache-timeout");
     }
 
     /**
@@ -192,8 +195,8 @@ public final class ProfileOcspStaplingParams extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signHash() {
-        return readText("sign-hash");
+    public Optional<ValueOrText<SignHash>> signHash() {
+        return readOpenWord("sign-hash", SignHash.values());
     }
 
     /**
@@ -269,8 +272,8 @@ public final class ProfileOcspStaplingParams extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> strictRespCertCheck() {
-        return readText("strict-resp-cert-check");
+    public Optional<Boolean> strictRespCertCheck() {
+        return readFlag("strict-resp-cert-check");
     }
 
     /**
@@ -340,5 +343,25 @@ public final class ProfileOcspStaplingParams extends TypedObject
      */
     public Optional<String> useProxyServer() {
         return readText("use-proxy-server");
+    }
+
+    /** The words of <code>sign-hash</code>. */
+    public enum SignHash implements Word {
+        /** <code>sha256</code>. */
+        SHA256("sha256"),
+        /** <code>sha1</code>. */
+        SHA1("sha1"),
+        ;
+
+        private final String text;
+
+        SignHash(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

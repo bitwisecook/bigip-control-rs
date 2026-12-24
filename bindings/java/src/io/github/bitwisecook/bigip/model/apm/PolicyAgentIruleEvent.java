@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -102,7 +104,31 @@ public final class PolicyAgentIruleEvent extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> expectData() {
-        return readText("expect-data");
+    public Optional<ValueOrText<ExpectData>> expectData() {
+        return readOpenWord("expect-data", ExpectData.values());
+    }
+
+    /** The words of <code>expect-data</code>. */
+    public enum ExpectData implements Word {
+        /** <code>http</code>. */
+        HTTP("http"),
+        /** <code>client-accepted</code>. */
+        CLIENT_ACCEPTED("client-accepted"),
+        /** <code>ssl-cert-available</code>. */
+        SSL_CERT_AVAILABLE("ssl-cert-available"),
+        /** <code>ssl-client-hello</code>. */
+        SSL_CLIENT_HELLO("ssl-client-hello"),
+        ;
+
+        private final String text;
+
+        ExpectData(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

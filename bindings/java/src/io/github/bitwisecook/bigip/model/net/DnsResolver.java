@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -289,7 +291,27 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> qnameMinimisation() {
-        return readText("qname-minimisation");
+    public Optional<ValueOrText<QnameMinimisation>> qnameMinimisation() {
+        return readOpenWord("qname-minimisation", QnameMinimisation.values());
+    }
+
+    /** The words of <code>qname-minimisation</code>. */
+    public enum QnameMinimisation implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        ;
+
+        private final String text;
+
+        QnameMinimisation(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

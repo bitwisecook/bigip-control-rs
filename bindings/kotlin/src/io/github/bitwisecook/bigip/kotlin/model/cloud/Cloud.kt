@@ -17,6 +17,7 @@ import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.cloud.LtmPoolMembers
 import io.github.bitwisecook.bigip.model.cloud.LtmPools
 import io.github.bitwisecook.bigip.model.cloud.LtmVirtualServers
+import io.github.bitwisecook.bigip.model.cloud.ServicesIapp
 
 /** auth-partition. */
 val LtmPools.authPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -77,3 +78,11 @@ val LtmVirtualServers.poolReferenceLink: Link<LtmPools>?
 /** port. */
 val LtmVirtualServers.port: Long?
     get() = port().orNull()
+
+/** items. */
+val ServicesIapp.items: List<String>?
+    get() = items().orElse(null)
+
+/** last-update-micros. */
+val ServicesIapp.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()

@@ -44,8 +44,8 @@ public final class PolicyAgentLocaldb extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowCreateUser() {
-        return readText("allow-create-user");
+    public Optional<Boolean> allowCreateUser() {
+        return readFlag("allow-create-user");
     }
 
     /**

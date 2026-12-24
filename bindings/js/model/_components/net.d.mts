@@ -9,18 +9,12 @@ import type * as $ from "../../workload/_values.mjs";
 
 /** The fields of a component of the kind `net/address-list`. */
 export type AddressListSpec<S extends $.Scope = $.Scope> = {
-  /** address-lists. */
-  readonly "address-lists"?: $.Value<S, readonly string[]>;
-  /** addresses. */
-  readonly "addresses"?: $.Value<S, readonly string[]>;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** fqdns. */
   readonly "fqdns"?: $.Value<S, readonly string[]>;
-  /** geo. */
-  readonly "geo"?: $.Value<S, readonly string[]>;
 };
 
 /** The components that a component of the kind `net/address-list` uses. */
@@ -275,7 +269,7 @@ export type DnsResolverSpec<S extends $.Scope = $.Scope> = {
   /** prefetch. Default: `no`. */
   readonly "prefetch"?: $.Value<S, $.Word<"no">>;
   /** qname-minimisation. Default: `no`. */
-  readonly "qname-minimisation"?: $.Value<S, $.Word<"no">>;
+  readonly "qname-minimisation"?: $.Value<S, $.Word<"no" | "yes">>;
 };
 
 /** The components that a component of the kind `net/dns-resolver` uses. */
@@ -288,7 +282,7 @@ export type DnsResolverUses<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `net/dns-validating-resolver`. */
 export type DnsValidatingResolverSpec<S extends $.Scope = $.Scope> = {
   /** answer-default-zones. Default: `no`. */
-  readonly "answer-default-zones"?: $.Value<S, string>;
+  readonly "answer-default-zones"?: $.Value<S, $.Word<"no" | "yes">>;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** cache-size. Default: `5767168`. */
@@ -304,30 +298,31 @@ export type DnsValidatingResolverSpec<S extends $.Scope = $.Scope> = {
   /** outbound-msg-retry. Default: `5`. */
   readonly "outbound-msg-retry"?: $.Value<S, number>;
   /** prefetch. Default: `no`. */
-  readonly "prefetch"?: $.Value<S, string>;
+  readonly "prefetch"?: $.Value<S, $.Word<"no" | "yes">>;
   /** prefetch-key. Default: `yes`. */
-  readonly "prefetch-key"?: $.Value<S, string>;
+  readonly "prefetch-key"?: $.Value<S, $.Word<"no" | "yes">>;
   /** qname-minimisation. Default: `no`. */
-  readonly "qname-minimisation"?: $.Value<S, string>;
+  readonly "qname-minimisation"?: $.Value<S, $.Word<"no" | "yes">>;
   /** randomize-query-name-case. Default: `yes`. */
-  readonly "randomize-query-name-case"?: $.Value<S, string>;
+  readonly "randomize-query-name-case"?: $.Value<S, $.Word<"no" | "yes">>;
   /** route-domain. */
-  readonly "route-domain"?: $.Value<S, string>;
+  readonly "route-domain"?: $.Link<S, "net/route-domain">;
   /** trust-anchors. */
   readonly "trust-anchors"?: $.Value<S, readonly string[]>;
   /** use-ipv4. Default: `yes`. */
-  readonly "use-ipv4"?: $.Value<S, string>;
+  readonly "use-ipv4"?: $.Value<S, $.Word<"no" | "yes">>;
   /** use-ipv6. Default: `yes`. */
-  readonly "use-ipv6"?: $.Value<S, string>;
+  readonly "use-ipv6"?: $.Value<S, $.Word<"no" | "yes">>;
   /** use-tcp. Default: `yes`. */
-  readonly "use-tcp"?: $.Value<S, string>;
+  readonly "use-tcp"?: $.Value<S, $.Word<"no" | "yes">>;
   /** use-udp. Default: `yes`. */
-  readonly "use-udp"?: $.Value<S, string>;
+  readonly "use-udp"?: $.Value<S, $.Word<"no" | "yes">>;
 };
 
 /** The components that a component of the kind `net/dns-validating-resolver` uses. */
 export type DnsValidatingResolverUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "route-domain"?: $.NameOf<S, "net/route-domain">;
 };
 
 /** The fields of a component of the kind `net/f5optics`. */
@@ -495,12 +490,34 @@ export type IpsecIkePeerSpec<S extends $.Scope = $.Scope> = {
   /** phase1-encrypt-algorithm. Default: `3des`. */
   readonly "phase1-encrypt-algorithm"?: $.Value<
     S,
-    $.Word<"3des" | "aes" | "blowfish" | "camellia" | "cast128" | "des">
+    $.Word<
+      | "3des"
+      | "aes"
+      | "aes-gcm128"
+      | "aes-gcm192"
+      | "aes-gcm256"
+      | "aes128"
+      | "aes192"
+      | "aes256"
+      | "blowfish"
+      | "camellia"
+      | "cast128"
+      | "des"
+    >
   >;
   /** phase1-hash-algorithm. Default: `sha256`. */
   readonly "phase1-hash-algorithm"?: $.Value<
     S,
-    $.Word<"md5" | "sha1" | "sha256" | "sha384" | "sha512">
+    $.Word<
+      | "aes-gcm128"
+      | "aes-gcm192"
+      | "aes-gcm256"
+      | "md5"
+      | "sha1"
+      | "sha256"
+      | "sha384"
+      | "sha512"
+    >
   >;
   /** phase1-perfect-forward-secrecy. Default: `modp1024`. */
   readonly "phase1-perfect-forward-secrecy"?: $.Value<
@@ -554,11 +571,14 @@ export type IpsecIkePeerSpec<S extends $.Scope = $.Scope> = {
   /** ip6-dns. */
   readonly "ip6-dns"?: $.Value<S, $.Word<"any6">>;
   /** is-access-ipsec. Default: `false`. */
-  readonly "is-access-ipsec"?: $.Value<S, $.Word<"false">>;
+  readonly "is-access-ipsec"?: $.Value<S, $.Word<"false" | "true">>;
   /** local-port. Default: `0`. */
   readonly "local-port"?: $.Value<S, number>;
   /** ocsp-cert-validator. */
-  readonly "ocsp-cert-validator"?: $.Value<S, string>;
+  readonly "ocsp-cert-validator"?: $.Link<
+    S,
+    "ltm/profile/ocsp-stapling-params" | "sys/crypto/cert-validator/ocsp"
+  >;
   /** ocsp-ha-reauth. Unit: minutes. Default: `0`. */
   readonly "ocsp-ha-reauth"?: $.Value<S, number>;
   /** ocsp-jitter-percent. Unit: percent. Default: `10`. */
@@ -590,6 +610,10 @@ export type IpsecIkePeerUses<S extends $.Scope = $.Scope> = {
   readonly "my-cert-key-file"?: $.NameOf<S, "sys/file/ssl-key">;
   readonly "peers-cert-file"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "traffic-selector"?: $.Names<S, "net/ipsec/traffic-selector">;
+  readonly "ocsp-cert-validator"?: $.NameOf<
+    S,
+    "ltm/profile/ocsp-stapling-params" | "sys/crypto/cert-validator/ocsp"
+  >;
 };
 
 /** The fields of a component of the kind `net/ipsec/ike-sa`. */
@@ -601,7 +625,12 @@ export type IpsecIkeSaSpec<S extends $.Scope = $.Scope> = {
   /** route-domain. */
   readonly "route-domain"?: $.Value<S, number>;
   /** traffic-selector. */
-  readonly "traffic-selector"?: $.Value<S, string>;
+  readonly "traffic-selector"?: $.Link<S, "net/ipsec/traffic-selector">;
+};
+
+/** The components that a component of the kind `net/ipsec/ike-sa` uses. */
+export type IpsecIkeSaUses<S extends $.Scope = $.Scope> = {
+  readonly "traffic-selector"?: $.NameOf<S, "net/ipsec/traffic-selector">;
 };
 
 /** The fields of a component of the kind `net/ipsec/ipsec-policy`. */
@@ -665,7 +694,7 @@ export type IpsecIpsecPolicySpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** protocol. Default: `esp`. */
-  readonly "protocol"?: $.Value<S, $.Word<"esp">>;
+  readonly "protocol"?: $.Value<S, $.Word<"ah" | "esp">>;
   /** tunnel-local-address. */
   readonly "tunnel-local-address"?: $.Value<S, $.Word<"any6">>;
   /** tunnel-remote-address. */
@@ -680,7 +709,7 @@ export type IpsecIpsecPolicySpec<S extends $.Scope = $.Scope> = {
     readonly string[]
   >;
   /** is-access-ipsec. Default: `false`. */
-  readonly "is-access-ipsec"?: $.Value<S, $.Word<"false">>;
+  readonly "is-access-ipsec"?: $.Value<S, $.Word<"false" | "true">>;
 };
 
 /** The components that a component of the kind `net/ipsec/ipsec-policy` uses. */
@@ -700,7 +729,12 @@ export type IpsecIpsecSaSpec<S extends $.Scope = $.Scope> = {
   /** src-addr. */
   readonly "src-addr"?: $.Value<S, string>;
   /** traffic-selector. */
-  readonly "traffic-selector"?: $.Value<S, string>;
+  readonly "traffic-selector"?: $.Link<S, "net/ipsec/traffic-selector">;
+};
+
+/** The components that a component of the kind `net/ipsec/ipsec-sa` uses. */
+export type IpsecIpsecSaUses<S extends $.Scope = $.Scope> = {
+  readonly "traffic-selector"?: $.NameOf<S, "net/ipsec/traffic-selector">;
 };
 
 /** The fields of a component of the kind `net/ipsec/manual-security-association`. */
@@ -729,7 +763,7 @@ export type IpsecManualSecurityAssociationSpec<S extends $.Scope = $.Scope> = {
   /** ipsec-policy. */
   readonly "ipsec-policy"?: $.Link<S, "net/ipsec/ipsec-policy">;
   /** protocol. Default: `esp`. */
-  readonly "protocol"?: $.Value<S, string>;
+  readonly "protocol"?: $.Value<S, $.Word<"ah">>;
   /** source-address. */
   readonly "source-address"?: $.Value<S, $.Word<"any6">>;
   /** spi. */
@@ -745,7 +779,7 @@ export type IpsecManualSecurityAssociationUses<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `net/ipsec/traffic-selector`. */
 export type IpsecTrafficSelectorSpec<S extends $.Scope = $.Scope> = {
   /** action. Default: `protect`. */
-  readonly "action"?: $.Value<S, $.Word<"protect">>;
+  readonly "action"?: $.Value<S, $.Word<"discard" | "protect">>;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** description. */
@@ -769,7 +803,7 @@ export type IpsecTrafficSelectorSpec<S extends $.Scope = $.Scope> = {
   /** source-port. */
   readonly "source-port"?: $.Value<S, number>;
   /** is-access-ipsec. Default: `false`. */
-  readonly "is-access-ipsec"?: $.Value<S, $.Word<"false">>;
+  readonly "is-access-ipsec"?: $.Value<S, $.Word<"false" | "true">>;
 };
 
 /** The components that a component of the kind `net/ipsec/traffic-selector` uses. */
@@ -928,8 +962,6 @@ export type PortListSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** description. */
   readonly "description"?: $.Value<S, string>;
-  /** port-lists. */
-  readonly "port-lists"?: $.Value<S, readonly string[]>;
 };
 
 /** The components that a component of the kind `net/port-list` uses. */
@@ -976,19 +1008,20 @@ export type RateShapingClassSpec<S extends $.Scope = $.Scope> = {
   /** rate-percentage. Default: `0`. */
   readonly "rate-percentage"?: $.Value<S, number>;
   /** shaping-policy. */
-  readonly "shaping-policy"?: $.Value<S, string>;
+  readonly "shaping-policy"?: $.Link<S, "net/rate-shaping/shaping-policy">;
 };
 
 /** The components that a component of the kind `net/rate-shaping/class` uses. */
 export type RateShapingClassUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "parent"?: $.NameOf<S, "net/rate-shaping/class">;
+  readonly "shaping-policy"?: $.NameOf<S, "net/rate-shaping/shaping-policy">;
 };
 
 /** The fields of a component of the kind `net/rate-shaping/color-policer`. */
 export type RateShapingColorPolicerSpec<S extends $.Scope = $.Scope> = {
   /** action. Default: `drop-red`. */
-  readonly "action"?: $.Value<S, string>;
+  readonly "action"?: $.Value<S, $.Word<"default">>;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** committed-burst-size. */
@@ -1155,12 +1188,13 @@ export type RoutingAsPathSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** route-domain. */
-  readonly "route-domain"?: $.Value<S, string>;
+  readonly "route-domain"?: $.Link<S, "net/route-domain">;
 };
 
 /** The components that a component of the kind `net/routing/as-path` uses. */
 export type RoutingAsPathUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "route-domain"?: $.NameOf<S, "net/route-domain">;
 };
 
 /** The fields of a component of the kind `net/routing/bfd`. */
@@ -1218,7 +1252,7 @@ export type RoutingBgpSpec<S extends $.Scope = $.Scope> = {
   /** log-neighbor-changes. Default: `disabled`. */
   readonly "log-neighbor-changes"?: $.Value<S, "disabled" | "enabled">;
   /** profile. */
-  readonly "profile"?: $.Value<S, string>;
+  readonly "profile"?: $.Link<S, "net/routing/profile/bgp">;
   /** route-domain. */
   readonly "route-domain"?: $.Link<S, "net/route-domain">;
   /** router-id. */
@@ -1236,6 +1270,7 @@ export type RoutingBgpSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `net/routing/bgp` uses. */
 export type RoutingBgpUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "profile"?: $.NameOf<S, "net/routing/profile/bgp">;
   readonly "route-domain"?: $.NameOf<S, "net/route-domain">;
 };
 
@@ -1248,7 +1283,7 @@ export type RoutingCommunityListSpec<S extends $.Scope = $.Scope> = {
   /** route-domain. */
   readonly "route-domain"?: $.Link<S, "net/route-domain">;
   /** type. Default: `standard`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<S, $.Word<"expanded" | "standard">>;
 };
 
 /** The components that a component of the kind `net/routing/community-list` uses. */
@@ -1262,11 +1297,52 @@ export type RoutingDebugSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** bfd. */
-  readonly "bfd"?: $.Value<S, readonly string[]>;
+  readonly "bfd"?: $.Value<
+    S,
+    readonly (
+      | "event"
+      | "ipc-error"
+      | "ipc-event"
+      | "nsm"
+      | "packet"
+      | "session"
+      | "all"
+    )[]
+  >;
   /** bgp. */
-  readonly "bgp"?: $.Value<S, readonly string[]>;
+  readonly "bgp"?: $.Value<
+    S,
+    readonly (
+      | "bfd"
+      | "dampening"
+      | "events"
+      | "filters"
+      | "fsm"
+      | "keepalives"
+      | "nht"
+      | "nsm"
+      | "updates-in"
+      | "updates-out"
+      | "updates"
+      | "all"
+    )[]
+  >;
   /** nsm. */
-  readonly "nsm"?: $.Value<S, readonly string[]>;
+  readonly "nsm"?: $.Value<
+    S,
+    readonly (
+      | "events"
+      | "packet"
+      | "packet-send"
+      | "packet-recv"
+      | "packet-detail"
+      | "kernel"
+      | "ha"
+      | "ha-all"
+      | "bfd"
+      | "all"
+    )[]
+  >;
   /** route-domain. */
   readonly "route-domain"?: $.Link<S, "net/route-domain">;
 };
@@ -1286,7 +1362,7 @@ export type RoutingExtcommunityListSpec<S extends $.Scope = $.Scope> = {
   /** route-domain. */
   readonly "route-domain"?: $.Link<S, "net/route-domain">;
   /** type. Default: `standard`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<S, $.Word<"expanded" | "standard">>;
 };
 
 /** The components that a component of the kind `net/routing/extcommunity-list` uses. */
@@ -1358,7 +1434,7 @@ export type RoutingRouteMapUses<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `net/self-allow`. */
 export type SelfAllowSpec<S extends $.Scope = $.Scope> = {
   /** defaults. */
-  readonly "defaults"?: $.Value<S, readonly string[]>;
+  readonly "defaults"?: $.Value<S, readonly $.Word<"all">[]>;
 };
 
 /** The fields of a component of the kind `net/service-policy`. */
@@ -1394,7 +1470,7 @@ export type SfcChainSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** chain-type. Default: `symmetric`. */
-  readonly "chain-type"?: $.Value<S, string>;
+  readonly "chain-type"?: $.Value<S, $.Word<"asymmetric" | "symmetric">>;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** enabled. Default: `true`. */
@@ -1417,7 +1493,7 @@ export type SfcHopSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** hopkey. Default: `service-index`. */
-  readonly "hopkey"?: $.Value<S, string>;
+  readonly "hopkey"?: $.Value<S, $.Word<"interface" | "service-index">>;
   /** nexthop-endpoint-ip. Default: `any6`. */
   readonly "nexthop-endpoint-ip"?: $.Value<S, string>;
   /** nexthop-service. */
@@ -1450,13 +1526,14 @@ export type SfcSfSpec<S extends $.Scope = $.Scope> = {
   /** pool-name. */
   readonly "pool-name"?: $.Link<S, "ltm/pool">;
   /** virtual-name. */
-  readonly "virtual-name"?: $.Value<S, string>;
+  readonly "virtual-name"?: $.Link<S, "ltm/virtual">;
 };
 
 /** The components that a component of the kind `net/sfc/sf` uses. */
 export type SfcSfUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "pool-name"?: $.NameOf<S, "ltm/pool">;
+  readonly "virtual-name"?: $.NameOf<S, "ltm/virtual">;
 };
 
 /** The fields of a component of the kind `net/stp`. */
@@ -1620,7 +1697,10 @@ export type TunnelsGreSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** encapsulation. Default: `standard`. */
-  readonly "encapsulation"?: $.Value<S, $.Word<"standard" | "nvgre">>;
+  readonly "encapsulation"?: $.Value<
+    S,
+    $.Word<"nvgre" | "standard" | "transparent-ethernet-bridging">
+  >;
   /** flooding-type. Default: `none`. */
   readonly "flooding-type"?: $.Value<S, "none" | "multipoint">;
   /** tm-partition. */
@@ -1651,7 +1731,7 @@ export type TunnelsIpipSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** proto. Default: `IPv4`. */
-  readonly "proto"?: $.Value<S, string>;
+  readonly "proto"?: $.Value<S, "IPv4" | "IPv6">;
 };
 
 /** The components that a component of the kind `net/tunnels/ipip` uses. */
@@ -1745,9 +1825,9 @@ export type TunnelsPppSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** ipcp. Default: `enabled`. */
-  readonly "ipcp"?: $.Value<S, $.Word<"enabled">>;
+  readonly "ipcp"?: $.Value<S, $.Word<"disabled" | "enabled">>;
   /** ipv6cp. Default: `enabled`. */
-  readonly "ipv6cp"?: $.Value<S, $.Word<"enabled">>;
+  readonly "ipv6cp"?: $.Value<S, $.Word<"disabled" | "enabled">>;
   /** lcp-echo-failure. Default: `4`. */
   readonly "lcp-echo-failure"?: $.Value<S, number>;
   /** lcp-echo-interval. Default: `30`. */
@@ -1971,12 +2051,15 @@ export interface Components<S extends $.Scope> {
     spec: IpsecIkePeerSpec<S>;
     uses: IpsecIkePeerUses<S>;
   };
-  "net/ipsec/ike-sa": { spec: IpsecIkeSaSpec<S> };
+  "net/ipsec/ike-sa": { spec: IpsecIkeSaSpec<S>; uses: IpsecIkeSaUses<S> };
   "net/ipsec/ipsec-policy": {
     spec: IpsecIpsecPolicySpec<S>;
     uses: IpsecIpsecPolicyUses<S>;
   };
-  "net/ipsec/ipsec-sa": { spec: IpsecIpsecSaSpec<S> };
+  "net/ipsec/ipsec-sa": {
+    spec: IpsecIpsecSaSpec<S>;
+    uses: IpsecIpsecSaUses<S>;
+  };
   "net/ipsec/manual-security-association": {
     spec: IpsecManualSecurityAssociationSpec<S>;
     uses: IpsecManualSecurityAssociationUses<S>;

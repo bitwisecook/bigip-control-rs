@@ -55,8 +55,8 @@ public final class PolicyPsyncData extends TypedObject implements Named<PolicyPs
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> createdByPsyncMgr() {
-        return readText("created-by-psync-mgr");
+    public Optional<Boolean> createdByPsyncMgr() {
+        return readFlag("created-by-psync-mgr");
     }
 
     /**
@@ -77,8 +77,8 @@ public final class PolicyPsyncData extends TypedObject implements Named<PolicyPs
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hasLocationSpecific() {
-        return readText("has-location-specific");
+    public Optional<Boolean> hasLocationSpecific() {
+        return readFlag("has-location-specific");
     }
 
     /**

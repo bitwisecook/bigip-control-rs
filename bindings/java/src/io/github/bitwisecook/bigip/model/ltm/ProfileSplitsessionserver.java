@@ -12,6 +12,8 @@ import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -159,8 +161,8 @@ public final class ProfileSplitsessionserver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> localPeer() {
-        return readText("local-peer");
+    public Optional<Boolean> localPeer() {
+        return readFlag("local-peer");
     }
 
     /**
@@ -170,8 +172,8 @@ public final class ProfileSplitsessionserver extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sessionLookupType() {
-        return readText("session-lookup-type");
+    public Optional<ValueOrText<SessionLookupType>> sessionLookupType() {
+        return readOpenWord("session-lookup-type", SessionLookupType.values());
     }
 
     /**
@@ -195,5 +197,25 @@ public final class ProfileSplitsessionserver extends TypedObject
      */
     public Optional<Link<ProfileSplitsessionclient>> splitsessionclientLink() {
         return readLink("splitsessionclient", ProfileSplitsessionclient.class);
+    }
+
+    /** The words of <code>session-lookup-type</code>. */
+    public enum SessionLookupType implements Word {
+        /** <code>http-header</code>. */
+        HTTP_HEADER("http-header"),
+        /** <code>session-flow</code>. */
+        SESSION_FLOW("session-flow"),
+        ;
+
+        private final String text;
+
+        SessionLookupType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

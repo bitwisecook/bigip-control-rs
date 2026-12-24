@@ -81,8 +81,8 @@ public final class RateLimitingConfig extends TypedObject implements Named<RateL
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableQuota() {
-        return readText("enable-quota");
+    public Optional<Boolean> enableQuota() {
+        return readFlag("enable-quota");
     }
 
     /**
@@ -92,8 +92,8 @@ public final class RateLimitingConfig extends TypedObject implements Named<RateL
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableSpikeLimit() {
-        return readText("enable-spike-limit");
+    public Optional<Boolean> enableSpikeLimit() {
+        return readFlag("enable-spike-limit");
     }
 
     /**

@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -45,8 +47,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> answerComplexityCheck() {
-        return readText("answer-complexity-check");
+    public Optional<Boolean> answerComplexityCheck() {
+        return readFlag("answer-complexity-check");
     }
 
     /**
@@ -80,8 +82,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> deviceAuthOption() {
-        return readText("device-auth-option");
+    public Optional<ValueOrText<DeviceAuthOption>> deviceAuthOption() {
+        return readOpenWord("device-auth-option", DeviceAuthOption.values());
     }
 
     /**
@@ -91,8 +93,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> deviceAuthOptionRememberMe() {
-        return readText("device-auth-option-remember-me");
+    public Optional<Boolean> deviceAuthOptionRememberMe() {
+        return readFlag("device-auth-option-remember-me");
     }
 
     /**
@@ -102,8 +104,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enrollAction() {
-        return readText("enroll-action");
+    public Optional<ValueOrText<EnrollAction>> enrollAction() {
+        return readOpenWord("enroll-action", EnrollAction.values());
     }
 
     /**
@@ -135,8 +137,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> noresponseChallengeAction() {
-        return readText("noresponse-challenge-action");
+    public Optional<ValueOrText<NoresponseChallengeAction>> noresponseChallengeAction() {
+        return readOpenWord("noresponse-challenge-action", NoresponseChallengeAction.values());
     }
 
     /**
@@ -146,8 +148,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> noresponseEnrollAction() {
-        return readText("noresponse-enroll-action");
+    public Optional<ValueOrText<NoresponseEnrollAction>> noresponseEnrollAction() {
+        return readOpenWord("noresponse-enroll-action", NoresponseEnrollAction.values());
     }
 
     /**
@@ -157,8 +159,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> noresponseLogonAction() {
-        return readText("noresponse-logon-action");
+    public Optional<ValueOrText<NoresponseLogonAction>> noresponseLogonAction() {
+        return readOpenWord("noresponse-logon-action", NoresponseLogonAction.values());
     }
 
     /**
@@ -168,8 +170,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> outOfBandPhone() {
-        return readText("out-of-band-phone");
+    public Optional<Boolean> outOfBandPhone() {
+        return readFlag("out-of-band-phone");
     }
 
     /**
@@ -245,8 +247,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> securityQuestion() {
-        return readText("security-question");
+    public Optional<Boolean> securityQuestion() {
+        return readFlag("security-question");
     }
 
     /**
@@ -311,8 +313,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> securityQuestionRotateOnError() {
-        return readText("security-question-rotate-on-error");
+    public Optional<Boolean> securityQuestionRotateOnError() {
+        return readFlag("security-question-rotate-on-error");
     }
 
     /**
@@ -333,8 +335,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> showExtendedError() {
-        return readText("show-extended-error");
+    public Optional<Boolean> showExtendedError() {
+        return readFlag("show-extended-error");
     }
 
     /**
@@ -344,8 +346,8 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> userEnrollment() {
-        return readText("user-enrollment");
+    public Optional<Boolean> userEnrollment() {
+        return readFlag("user-enrollment");
     }
 
     /**
@@ -355,7 +357,119 @@ public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> usernameCaseSenstive() {
-        return readText("username-case-senstive");
+    public Optional<Boolean> usernameCaseSenstive() {
+        return readFlag("username-case-senstive");
+    }
+
+    /** The words of <code>device-auth-option</code>. */
+    public enum DeviceAuthOption implements Word {
+        /** <code>nobind</code>. */
+        NOBIND("nobind"),
+        /** <code>bind</code>. */
+        BIND("bind"),
+        /** <code>last</code>. */
+        LAST("last"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        DeviceAuthOption(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>enroll-action</code>. */
+    public enum EnrollAction implements Word {
+        /** <code>collect</code>. */
+        COLLECT("collect"),
+        /** <code>last</code>. */
+        LAST("last"),
+        /** <code>nocollect</code>. */
+        NOCOLLECT("nocollect"),
+        ;
+
+        private final String text;
+
+        EnrollAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>noresponse-challenge-action</code>. */
+    public enum NoresponseChallengeAction implements Word {
+        /** <code>deny</code>. */
+        DENY("deny"),
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** <code>last</code>. */
+        LAST("last"),
+        ;
+
+        private final String text;
+
+        NoresponseChallengeAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>noresponse-enroll-action</code>. */
+    public enum NoresponseEnrollAction implements Word {
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** <code>deny</code>. */
+        DENY("deny"),
+        /** <code>last</code>. */
+        LAST("last"),
+        ;
+
+        private final String text;
+
+        NoresponseEnrollAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>noresponse-logon-action</code>. */
+    public enum NoresponseLogonAction implements Word {
+        /** <code>deny</code>. */
+        DENY("deny"),
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** <code>last</code>. */
+        LAST("last"),
+        ;
+
+        private final String text;
+
+        NoresponseLogonAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -443,6 +443,66 @@ bigip_saas_bd_profile_mobile_protected_endpoint_check_mobile_request_identifier_
             3);
 }
 
+/** The words of `flow-label` of `saas/bd/profile/mobile-protected-endpoints`. */
+typedef enum bigip_saas_bd_profile_mobile_protected_endpoint_flow_label {
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_ACCOUNT_CREATION, /**<
+                                                                                    `account-creation`
+                                                                                  */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_ADD_TO_CART,   /**< `add-to-cart` */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_CHECKOUT,      /**< `checkout` */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_FLIGHT_SEARCH, /**< `flight-search`
+                                                                               */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_GIFT_CARD_VALIDATION, /**<
+                                                                                        `gift-card-validation`
+                                                                                      */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_LOGIN,                /**< `login` */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_LOGIN_MFA,      /**< `login-MFA` */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_LOGOUT,         /**< `logout` */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_MONEY_TRANSFER, /**< `money-transfer`
+                                                                                */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_ORDER_SUBMIT, /**< `order-submit` */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_PASSWORD_RESET, /**< `password-reset`
+                                                                                */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_PAYMENT_BILLING, /**<
+                                                                                   `payment-billing`
+                                                                                 */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_PRODUCT_SEARCH, /**< `product-search`
+                                                                                */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_PROFILE_UPDATE, /**< `profile-update`
+                                                                                */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_PROFILE_VIEW,  /**< `profile-view` */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_ROOM_SEARCH,   /**< `room-search` */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_TOKEN_REFRESH, /**< `token-refresh`
+                                                                               */
+    BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_UNDEFINED,     /**< `undefined` */
+} bigip_saas_bd_profile_mobile_protected_endpoint_flow_label;
+
+static const char *const bigip_saas_bd_profile_mobile_protected_endpoint_flow_label_words[] = {
+    "account-creation",     "add-to-cart",    "checkout",       "flight-search",
+    "gift-card-validation", "login",          "login-MFA",      "logout",
+    "money-transfer",       "order-submit",   "password-reset", "payment-billing",
+    "product-search",       "profile-update", "profile-view",   "room-search",
+    "token-refresh",        "undefined"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_UNRECOGNISED. */
+static inline const char *bigip_saas_bd_profile_mobile_protected_endpoint_flow_label_text(
+    bigip_saas_bd_profile_mobile_protected_endpoint_flow_label value) {
+    return (int)value > 0 && (int)value <= 18
+               ? bigip_saas_bd_profile_mobile_protected_endpoint_flow_label_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_FLOW_LABEL_UNRECOGNISED.
+ */
+static inline bigip_saas_bd_profile_mobile_protected_endpoint_flow_label
+bigip_saas_bd_profile_mobile_protected_endpoint_flow_label_from(const char *text) {
+    return (bigip_saas_bd_profile_mobile_protected_endpoint_flow_label)bigip_model_word(
+        text, bigip_saas_bd_profile_mobile_protected_endpoint_flow_label_words, 18);
+}
+
 /** The words of `mitigation-action` of `saas/bd/profile/mobile-protected-endpoints`. */
 typedef enum bigip_saas_bd_profile_mobile_protected_endpoint_mitigation_action {
     BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINT_MITIGATION_ACTION_UNRECOGNISED =
@@ -470,6 +530,55 @@ static inline bigip_saas_bd_profile_mobile_protected_endpoint_mitigation_action
 bigip_saas_bd_profile_mobile_protected_endpoint_mitigation_action_from(const char *text) {
     return (bigip_saas_bd_profile_mobile_protected_endpoint_mitigation_action)bigip_model_word(
         text, bigip_saas_bd_profile_mobile_protected_endpoint_mitigation_action_words, 2);
+}
+
+/** The words of `flow-label` of `saas/bd/profile/protected-endpoints`. */
+typedef enum bigip_saas_bd_profile_protected_endpoint_flow_label {
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_ACCOUNT_CREATION, /**< `account-creation` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_ADD_TO_CART,      /**< `add-to-cart` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_CHECKOUT,         /**< `checkout` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_FLIGHT_SEARCH,    /**< `flight-search` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_GIFT_CARD_VALIDATION, /**<
+                                                                                 `gift-card-validation`
+                                                                               */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_LOGIN,                /**< `login` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_LOGIN_MFA,            /**< `login-MFA` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_LOGOUT,               /**< `logout` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_MONEY_TRANSFER,  /**< `money-transfer` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_ORDER_SUBMIT,    /**< `order-submit` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_PASSWORD_RESET,  /**< `password-reset` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_PAYMENT_BILLING, /**< `payment-billing` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_PRODUCT_SEARCH,  /**< `product-search` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_PROFILE_UPDATE,  /**< `profile-update` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_PROFILE_VIEW,    /**< `profile-view` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_ROOM_SEARCH,     /**< `room-search` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_TOKEN_REFRESH,   /**< `token-refresh` */
+    BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_UNDEFINED,       /**< `undefined` */
+} bigip_saas_bd_profile_protected_endpoint_flow_label;
+
+static const char *const bigip_saas_bd_profile_protected_endpoint_flow_label_words[] = {
+    "account-creation",     "add-to-cart",    "checkout",       "flight-search",
+    "gift-card-validation", "login",          "login-MFA",      "logout",
+    "money-transfer",       "order-submit",   "password-reset", "payment-billing",
+    "product-search",       "profile-update", "profile-view",   "room-search",
+    "token-refresh",        "undefined"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_UNRECOGNISED. */
+static inline const char *bigip_saas_bd_profile_protected_endpoint_flow_label_text(
+    bigip_saas_bd_profile_protected_endpoint_flow_label value) {
+    return (int)value > 0 && (int)value <= 18
+               ? bigip_saas_bd_profile_protected_endpoint_flow_label_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINT_FLOW_LABEL_UNRECOGNISED. */
+static inline bigip_saas_bd_profile_protected_endpoint_flow_label
+bigip_saas_bd_profile_protected_endpoint_flow_label_from(const char *text) {
+    return (bigip_saas_bd_profile_protected_endpoint_flow_label)bigip_model_word(
+        text, bigip_saas_bd_profile_protected_endpoint_flow_label_words, 18);
 }
 
 /** The words of `mitigation-action` of `saas/bd/profile/protected-endpoints`. */
@@ -718,9 +827,9 @@ static inline bigip_got bigip_saas_ap_ai_profile_get_encryption_key(bigip_saas_a
 }
 /** gui-advanced. */
 static inline bigip_got bigip_saas_ap_ai_profile_get_gui_advanced(bigip_saas_ap_ai_profile object,
-                                                                  const char **value,
+                                                                  bool *value,
                                                                   bigip_error **error) {
-    return bigip_model_text(object.object, "gui-advanced", value, error);
+    return bigip_model_flag(object.object, "gui-advanced", value, error);
 }
 /** hostname. */
 static inline bigip_got bigip_saas_ap_ai_profile_get_hostname(bigip_saas_ap_ai_profile object,
@@ -1159,9 +1268,8 @@ static inline bigip_got bigip_saas_ati_profile_get_description(bigip_saas_ati_pr
 }
 /** gui-advanced. */
 static inline bigip_got bigip_saas_ati_profile_get_gui_advanced(bigip_saas_ati_profile object,
-                                                                const char **value,
-                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "gui-advanced", value, error);
+                                                                bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "gui-advanced", value, error);
 }
 /** irules. It gives the links, with the name of each target. bigip_links_count() counts them. */
 static inline bigip_got bigip_saas_ati_profile_get_irules(bigip_saas_ati_profile object,
@@ -1992,6 +2100,23 @@ static inline bigip_got bigip_saas_bd_profile_mobile_protected_endpoint_get_endp
     bigip_error **error) {
     return bigip_model_text(object.object, "endpoint", value, error);
 }
+/** The word of `flow-label`, also one that this version does not know. */
+static inline bigip_got bigip_saas_bd_profile_mobile_protected_endpoint_get_flow_label_text(
+    bigip_saas_bd_profile_mobile_protected_endpoint object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "flow-label", value, error);
+}
+/** flow-label. */
+static inline bigip_got bigip_saas_bd_profile_mobile_protected_endpoint_get_flow_label(
+    bigip_saas_bd_profile_mobile_protected_endpoint object,
+    bigip_saas_bd_profile_mobile_protected_endpoint_flow_label *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_saas_bd_profile_mobile_protected_endpoint_get_flow_label_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_saas_bd_profile_mobile_protected_endpoint_flow_label_from(text);
+    return got;
+}
 /** get. */
 static inline bigip_got bigip_saas_bd_profile_mobile_protected_endpoint_get_get(
     bigip_saas_bd_profile_mobile_protected_endpoint object, bool *value, bigip_error **error) {
@@ -2025,6 +2150,11 @@ static inline bigip_got bigip_saas_bd_profile_mobile_protected_endpoint_get_miti
 static inline bigip_got bigip_saas_bd_profile_mobile_protected_endpoint_get_post(
     bigip_saas_bd_profile_mobile_protected_endpoint object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "post", value, error);
+}
+/** put. */
+static inline bigip_got bigip_saas_bd_profile_mobile_protected_endpoint_get_put(
+    bigip_saas_bd_profile_mobile_protected_endpoint object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "put", value, error);
 }
 
 // saas/bd/profile/protected-endpoints
@@ -2064,6 +2194,22 @@ static inline bigip_got bigip_saas_bd_profile_protected_endpoint_get_block_respo
 static inline bigip_got bigip_saas_bd_profile_protected_endpoint_get_endpoint(
     bigip_saas_bd_profile_protected_endpoint object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "endpoint", value, error);
+}
+/** The word of `flow-label`, also one that this version does not know. */
+static inline bigip_got bigip_saas_bd_profile_protected_endpoint_get_flow_label_text(
+    bigip_saas_bd_profile_protected_endpoint object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "flow-label", value, error);
+}
+/** flow-label. */
+static inline bigip_got bigip_saas_bd_profile_protected_endpoint_get_flow_label(
+    bigip_saas_bd_profile_protected_endpoint object,
+    bigip_saas_bd_profile_protected_endpoint_flow_label *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_saas_bd_profile_protected_endpoint_get_flow_label_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_saas_bd_profile_protected_endpoint_flow_label_from(text);
+    return got;
 }
 /** get-document. */
 static inline bigip_got bigip_saas_bd_profile_protected_endpoint_get_get_document(
@@ -2266,9 +2412,8 @@ static inline bigip_got bigip_saas_csd_profile_get_description(bigip_saas_csd_pr
 }
 /** gui-advanced. */
 static inline bigip_got bigip_saas_csd_profile_get_gui_advanced(bigip_saas_csd_profile object,
-                                                                const char **value,
-                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "gui-advanced", value, error);
+                                                                bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "gui-advanced", value, error);
 }
 /** irules. It gives the links, with the name of each target. bigip_links_count() counts them. */
 static inline bigip_got bigip_saas_csd_profile_get_irules(bigip_saas_csd_profile object,

@@ -54,7 +54,7 @@ export type ApplicationSpec<S extends $.Scope = $.Scope> = {
   /** perf-monitor-data-retention-period. Default: `30`. */
   readonly "perf-monitor-data-retention-period"?: $.Value<S, number>;
   /** policy. */
-  readonly "policy"?: $.Value<S, string>;
+  readonly "policy"?: $.Link<S, "wam/policy">;
   /** predefined. Default: `no`. */
   readonly "predefined"?: $.Value<S, string>;
   /** roi-report-collect-statistics. */
@@ -82,7 +82,7 @@ export type ApplicationSpec<S extends $.Scope = $.Scope> = {
   /** roi-report-next-time. */
   readonly "roi-report-next-time"?: $.Value<S, string>;
   /** roi-report-smtp-config. */
-  readonly "roi-report-smtp-config"?: $.Value<S, string>;
+  readonly "roi-report-smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** send-metadata. Default: `always`. */
   readonly "send-metadata"?: $.Value<S, "never" | "always" | "uncompressed">;
 };
@@ -91,6 +91,8 @@ export type ApplicationSpec<S extends $.Scope = $.Scope> = {
 export type ApplicationUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
+  readonly "policy"?: $.NameOf<S, "wam/policy">;
+  readonly "roi-report-smtp-config"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `wam/domain/list`. */
@@ -137,7 +139,7 @@ export type PolicySpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** copy-from. */
-  readonly "copy-from"?: $.Value<S, string>;
+  readonly "copy-from"?: $.Link<S, "wam/policy">;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** hints. Default: `0`. */
@@ -159,6 +161,7 @@ export type PolicySpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `wam/policy` uses. */
 export type PolicyUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "copy-from"?: $.NameOf<S, "wam/policy">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
 };
 

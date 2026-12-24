@@ -36,6 +36,24 @@ import io.github.bitwisecook.bigip.model.asm.MonitorsBruteForceLoginPages
 import io.github.bitwisecook.bigip.model.asm.MonitorsPolicyBuilderCentralConfigurationAddresses
 import io.github.bitwisecook.bigip.model.asm.OwaspPolicyScore
 import io.github.bitwisecook.bigip.model.asm.OwaspPolicySetting
+import io.github.bitwisecook.bigip.model.asm.PoliciesActionItem
+import io.github.bitwisecook.bigip.model.asm.PoliciesAuditLog
+import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsEvasion
+import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsHttpProtocol
+import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsViolation
+import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsWebServicesSecurity
+import io.github.bitwisecook.bigip.model.asm.PoliciesCharacterSet
+import io.github.bitwisecook.bigip.model.asm.PoliciesExtraction
+import io.github.bitwisecook.bigip.model.asm.PoliciesGraphqlProfile
+import io.github.bitwisecook.bigip.model.asm.PoliciesGwtProfile
+import io.github.bitwisecook.bigip.model.asm.PoliciesHistoryRevision
+import io.github.bitwisecook.bigip.model.asm.PoliciesIdlFile
+import io.github.bitwisecook.bigip.model.asm.PoliciesJsonProfile
+import io.github.bitwisecook.bigip.model.asm.PoliciesJsonValidationFile
+import io.github.bitwisecook.bigip.model.asm.PoliciesPlainTextProfile
+import io.github.bitwisecook.bigip.model.asm.PoliciesSensitiveParameter
+import io.github.bitwisecook.bigip.model.asm.PoliciesSignature
+import io.github.bitwisecook.bigip.model.asm.PoliciesXmlValidationFile
 import io.github.bitwisecook.bigip.model.asm.Policy
 import io.github.bitwisecook.bigip.model.asm.PolicyAccessProfile
 import io.github.bitwisecook.bigip.model.asm.PolicyAccessProfileEdit
@@ -164,7 +182,7 @@ val ActionItems.message: String?
     get() = message().orElse(null)
 
 /** severity. Default: `low`. */
-val ActionItems.severity: String?
+val ActionItems.severity: ValueOrText<ActionItems.Severity>?
     get() = severity().orElse(null)
 
 /** severity-enums. */
@@ -172,7 +190,7 @@ val ActionItems.severityEnums: List<String>?
     get() = severityEnums().orElse(null)
 
 /** type. Default: `policy-summary`. */
-val ActionItems.type: String?
+val ActionItems.type: ValueOrText<ActionItems.Type>?
     get() = type().orElse(null)
 
 /** type-enums. */
@@ -180,7 +198,7 @@ val ActionItems.typeEnums: List<String>?
     get() = typeEnums().orElse(null)
 
 /** format. Default: `string`. */
-val AdvancedSettings.format: String?
+val AdvancedSettings.format: ValueOrText<AdvancedSettings.Format>?
     get() = format().orElse(null)
 
 /** format-enums. */
@@ -210,6 +228,10 @@ val AdvancedSettings.minValue: Long?
 /** units. */
 val AdvancedSettings.units: String?
     get() = units().orElse(null)
+
+/** value. */
+val AdvancedSettings.value: String?
+    get() = value().orElse(null)
 
 /** description. */
 val AttackTypes.description: String?
@@ -1214,6 +1236,462 @@ val OwaspPolicySetting.lastUpdateMicros: Long?
 /** policy-id. */
 val OwaspPolicySetting.policyId: String?
     get() = policyId().orElse(null)
+
+/** created-date-time. */
+val PoliciesActionItem.createdDateTime: String?
+    get() = createdDateTime().orElse(null)
+
+/** id. */
+val PoliciesActionItem.id: String?
+    get() = id().orElse(null)
+
+/** message. */
+val PoliciesActionItem.message: String?
+    get() = message().orElse(null)
+
+/** severity. */
+val PoliciesActionItem.severity: String?
+    get() = severity().orElse(null)
+
+/** type. */
+val PoliciesActionItem.type: String?
+    get() = type().orElse(null)
+
+/** component. */
+val PoliciesAuditLog.component: String?
+    get() = component().orElse(null)
+
+/** description. */
+val PoliciesAuditLog.description: String?
+    get() = description().orElse(null)
+
+/** device-name. */
+val PoliciesAuditLog.deviceName: String?
+    get() = deviceName().orElse(null)
+
+/** entity-id. */
+val PoliciesAuditLog.entityId: String?
+    get() = entityId().orElse(null)
+
+/** entity-kind. */
+val PoliciesAuditLog.entityKind: String?
+    get() = entityKind().orElse(null)
+
+/** entity-name. */
+val PoliciesAuditLog.entityName: String?
+    get() = entityName().orElse(null)
+
+/** entity-type-display-name. */
+val PoliciesAuditLog.entityTypeDisplayName: String?
+    get() = entityTypeDisplayName().orElse(null)
+
+/** event-type. */
+val PoliciesAuditLog.eventType: String?
+    get() = eventType().orElse(null)
+
+/** id. */
+val PoliciesAuditLog.id: String?
+    get() = id().orElse(null)
+
+/** username. */
+val PoliciesAuditLog.username: String?
+    get() = username().orElse(null)
+
+/** version-event. */
+val PoliciesAuditLog.versionEvent: Boolean?
+    get() = versionEvent().orElse(null)
+
+/** description. */
+val PoliciesBlockingSettingsEvasion.description: String?
+    get() = description().orElse(null)
+
+/** enabled. */
+val PoliciesBlockingSettingsEvasion.enabled: Boolean?
+    get() = enabled().orElse(null)
+
+/** id. */
+val PoliciesBlockingSettingsEvasion.id: String?
+    get() = id().orElse(null)
+
+/** learn. */
+val PoliciesBlockingSettingsEvasion.learn: Boolean?
+    get() = learn().orElse(null)
+
+/** max-decoding-passes. */
+val PoliciesBlockingSettingsEvasion.maxDecodingPasses: Long?
+    get() = maxDecodingPasses().orNull()
+
+/** description. */
+val PoliciesBlockingSettingsHttpProtocol.description: String?
+    get() = description().orElse(null)
+
+/** enabled. */
+val PoliciesBlockingSettingsHttpProtocol.enabled: Boolean?
+    get() = enabled().orElse(null)
+
+/** id. */
+val PoliciesBlockingSettingsHttpProtocol.id: String?
+    get() = id().orElse(null)
+
+/** learn. */
+val PoliciesBlockingSettingsHttpProtocol.learn: Boolean?
+    get() = learn().orElse(null)
+
+/** max-cookies. */
+val PoliciesBlockingSettingsHttpProtocol.maxCookies: Long?
+    get() = maxCookies().orNull()
+
+/** max-headers. */
+val PoliciesBlockingSettingsHttpProtocol.maxHeaders: Long?
+    get() = maxHeaders().orNull()
+
+/** max-params. */
+val PoliciesBlockingSettingsHttpProtocol.maxParams: Long?
+    get() = maxParams().orNull()
+
+/** alarm. */
+val PoliciesBlockingSettingsViolation.alarm: Boolean?
+    get() = alarm().orElse(null)
+
+/** block. */
+val PoliciesBlockingSettingsViolation.block: Boolean?
+    get() = block().orElse(null)
+
+/** description. */
+val PoliciesBlockingSettingsViolation.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val PoliciesBlockingSettingsViolation.id: String?
+    get() = id().orElse(null)
+
+/** learn. */
+val PoliciesBlockingSettingsViolation.learn: Boolean?
+    get() = learn().orElse(null)
+
+/** description. */
+val PoliciesBlockingSettingsWebServicesSecurity.description: String?
+    get() = description().orElse(null)
+
+/** enabled. */
+val PoliciesBlockingSettingsWebServicesSecurity.enabled: Boolean?
+    get() = enabled().orElse(null)
+
+/** id. */
+val PoliciesBlockingSettingsWebServicesSecurity.id: String?
+    get() = id().orElse(null)
+
+/** learn. */
+val PoliciesBlockingSettingsWebServicesSecurity.learn: Boolean?
+    get() = learn().orElse(null)
+
+/** character-set. */
+val PoliciesCharacterSet.characterSet: List<String>?
+    get() = characterSet().orElse(null)
+
+/** character-set-type. */
+val PoliciesCharacterSet.characterSetType: String?
+    get() = characterSetType().orElse(null)
+
+/** id. */
+val PoliciesCharacterSet.id: String?
+    get() = id().orElse(null)
+
+/** extract-from-all-items. */
+val PoliciesExtraction.extractFromAllItems: Boolean?
+    get() = extractFromAllItems().orElse(null)
+
+/** extract-level. */
+val PoliciesExtraction.extractLevel: String?
+    get() = extractLevel().orElse(null)
+
+/** id. */
+val PoliciesExtraction.id: String?
+    get() = id().orElse(null)
+
+/** search-entire-form. */
+val PoliciesExtraction.searchEntireForm: Boolean?
+    get() = searchEntireForm().orElse(null)
+
+/** search-in-links. */
+val PoliciesExtraction.searchInLinks: Boolean?
+    get() = searchInLinks().orElse(null)
+
+/** search-in-response-body. */
+val PoliciesExtraction.searchInResponseBody: Boolean?
+    get() = searchInResponseBody().orElse(null)
+
+/** search-in-xml. */
+val PoliciesExtraction.searchInXml: Boolean?
+    get() = searchInXml().orElse(null)
+
+/** search-within-form. */
+val PoliciesExtraction.searchWithinForm: Boolean?
+    get() = searchWithinForm().orElse(null)
+
+/** attack-signatures-check. */
+val PoliciesGraphqlProfile.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
+
+/** description. */
+val PoliciesGraphqlProfile.description: String?
+    get() = description().orElse(null)
+
+/** has-idl-files. */
+val PoliciesGraphqlProfile.hasIdlFiles: Boolean?
+    get() = hasIdlFiles().orElse(null)
+
+/** id. */
+val PoliciesGraphqlProfile.id: String?
+    get() = id().orElse(null)
+
+/** idl-files. */
+val PoliciesGraphqlProfile.idlFiles: List<String>?
+    get() = idlFiles().orElse(null)
+
+/** is-default. */
+val PoliciesGraphqlProfile.isDefault: Boolean?
+    get() = isDefault().orElse(null)
+
+/** is-referenced. */
+val PoliciesGraphqlProfile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** metachar-element-check. */
+val PoliciesGraphqlProfile.metacharElementCheck: Boolean?
+    get() = metacharElementCheck().orElse(null)
+
+/** metachar-overrides. */
+val PoliciesGraphqlProfile.metacharOverrides: List<String>?
+    get() = metacharOverrides().orElse(null)
+
+/** sensitive-data. */
+val PoliciesGraphqlProfile.sensitiveData: List<String>?
+    get() = sensitiveData().orElse(null)
+
+/** signature-overrides. */
+val PoliciesGraphqlProfile.signatureOverrides: List<String>?
+    get() = signatureOverrides().orElse(null)
+
+/** attack-signatures-check. */
+val PoliciesGwtProfile.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
+
+/** description. */
+val PoliciesGwtProfile.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val PoliciesGwtProfile.id: String?
+    get() = id().orElse(null)
+
+/** is-default. */
+val PoliciesGwtProfile.isDefault: Boolean?
+    get() = isDefault().orElse(null)
+
+/** is-referenced. */
+val PoliciesGwtProfile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** metachar-element-check. */
+val PoliciesGwtProfile.metacharElementCheck: Boolean?
+    get() = metacharElementCheck().orElse(null)
+
+/** metachar-overrides. */
+val PoliciesGwtProfile.metacharOverrides: List<String>?
+    get() = metacharOverrides().orElse(null)
+
+/** signature-overrides. */
+val PoliciesGwtProfile.signatureOverrides: List<String>?
+    get() = signatureOverrides().orElse(null)
+
+/** activated-at-datetime. */
+val PoliciesHistoryRevision.activatedAtDatetime: String?
+    get() = activatedAtDatetime().orElse(null)
+
+/** active-until-datetime. */
+val PoliciesHistoryRevision.activeUntilDatetime: String?
+    get() = activeUntilDatetime().orElse(null)
+
+/** id. */
+val PoliciesHistoryRevision.id: String?
+    get() = id().orElse(null)
+
+/** is-available-to-be-restored. */
+val PoliciesHistoryRevision.isAvailableToBeRestored: Boolean?
+    get() = isAvailableToBeRestored().orElse(null)
+
+/** revision. */
+val PoliciesHistoryRevision.revision: Long?
+    get() = revision().orNull()
+
+/** source-host-name. */
+val PoliciesHistoryRevision.sourceHostName: String?
+    get() = sourceHostName().orElse(null)
+
+/** source-policy-name. */
+val PoliciesHistoryRevision.sourcePolicyName: String?
+    get() = sourcePolicyName().orElse(null)
+
+/** username. */
+val PoliciesHistoryRevision.username: String?
+    get() = username().orElse(null)
+
+/** validation-errors. */
+val PoliciesHistoryRevision.validationErrors: String?
+    get() = validationErrors().orElse(null)
+
+/** version-datetime. */
+val PoliciesHistoryRevision.versionDatetime: String?
+    get() = versionDatetime().orElse(null)
+
+/** contents. */
+val PoliciesIdlFile.contents: String?
+    get() = contents().orElse(null)
+
+/** file-name. */
+val PoliciesIdlFile.fileName: String?
+    get() = fileName().orElse(null)
+
+/** id. */
+val PoliciesIdlFile.id: String?
+    get() = id().orElse(null)
+
+/** is-inherited. */
+val PoliciesIdlFile.isInherited: Boolean?
+    get() = isInherited().orElse(null)
+
+/** is-referenced. */
+val PoliciesIdlFile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** description. */
+val PoliciesJsonProfile.description: String?
+    get() = description().orElse(null)
+
+/** handle-json-values-as-parameters. */
+val PoliciesJsonProfile.handleJsonValuesAsParameters: Boolean?
+    get() = handleJsonValuesAsParameters().orElse(null)
+
+/** has-validation-files. */
+val PoliciesJsonProfile.hasValidationFiles: Boolean?
+    get() = hasValidationFiles().orElse(null)
+
+/** id. */
+val PoliciesJsonProfile.id: String?
+    get() = id().orElse(null)
+
+/** is-default. */
+val PoliciesJsonProfile.isDefault: Boolean?
+    get() = isDefault().orElse(null)
+
+/** is-referenced. */
+val PoliciesJsonProfile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** validation-files. */
+val PoliciesJsonProfile.validationFiles: List<String>?
+    get() = validationFiles().orElse(null)
+
+/** contents. */
+val PoliciesJsonValidationFile.contents: String?
+    get() = contents().orElse(null)
+
+/** file-name. */
+val PoliciesJsonValidationFile.fileName: String?
+    get() = fileName().orElse(null)
+
+/** id. */
+val PoliciesJsonValidationFile.id: String?
+    get() = id().orElse(null)
+
+/** is-inherited. */
+val PoliciesJsonValidationFile.isInherited: Boolean?
+    get() = isInherited().orElse(null)
+
+/** is-referenced. */
+val PoliciesJsonValidationFile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** attack-signatures-check. */
+val PoliciesPlainTextProfile.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
+
+/** description. */
+val PoliciesPlainTextProfile.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val PoliciesPlainTextProfile.id: String?
+    get() = id().orElse(null)
+
+/** is-default. */
+val PoliciesPlainTextProfile.isDefault: Boolean?
+    get() = isDefault().orElse(null)
+
+/** is-referenced. */
+val PoliciesPlainTextProfile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** metachar-element-check. */
+val PoliciesPlainTextProfile.metacharElementCheck: Boolean?
+    get() = metacharElementCheck().orElse(null)
+
+/** signature-overrides. */
+val PoliciesPlainTextProfile.signatureOverrides: List<String>?
+    get() = signatureOverrides().orElse(null)
+
+/** id. */
+val PoliciesSensitiveParameter.id: String?
+    get() = id().orElse(null)
+
+/** alarm. */
+val PoliciesSignature.alarm: Boolean?
+    get() = alarm().orElse(null)
+
+/** block. */
+val PoliciesSignature.block: Boolean?
+    get() = block().orElse(null)
+
+/** enabled. */
+val PoliciesSignature.enabled: Boolean?
+    get() = enabled().orElse(null)
+
+/** id. */
+val PoliciesSignature.id: String?
+    get() = id().orElse(null)
+
+/** is-prior-rule-enforced. */
+val PoliciesSignature.isPriorRuleEnforced: Boolean?
+    get() = isPriorRuleEnforced().orElse(null)
+
+/** learn. */
+val PoliciesSignature.learn: Boolean?
+    get() = learn().orElse(null)
+
+/** perform-staging. */
+val PoliciesSignature.performStaging: Boolean?
+    get() = performStaging().orElse(null)
+
+/** contents. */
+val PoliciesXmlValidationFile.contents: String?
+    get() = contents().orElse(null)
+
+/** file-name. */
+val PoliciesXmlValidationFile.fileName: String?
+    get() = fileName().orElse(null)
+
+/** id. */
+val PoliciesXmlValidationFile.id: String?
+    get() = id().orElse(null)
+
+/** is-inherited. */
+val PoliciesXmlValidationFile.isInherited: Boolean?
+    get() = isInherited().orElse(null)
+
+/** is-referenced. */
+val PoliciesXmlValidationFile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
 
 /** Description. */
 val Policy.description: String?
@@ -2432,7 +2910,7 @@ val PolicyTemplates.policyTypeEnums: List<String>?
     get() = policyTypeEnums().orElse(null)
 
 /** template-type. Default: `user-defined`. */
-val PolicyTemplates.templateType: String?
+val PolicyTemplates.templateType: ValueOrText<PolicyTemplates.TemplateType>?
     get() = templateType().orElse(null)
 
 /** template-type-enums. */
@@ -5772,7 +6250,7 @@ val Sections.isInheritable: Boolean?
     get() = isInheritable().orElse(null)
 
 /** section-type. Default: `server-technologies`. */
-val Sections.sectionType: String?
+val Sections.sectionType: ValueOrText<Sections.SectionType>?
     get() = sectionType().orElse(null)
 
 /** section-type-enums. */
@@ -6310,7 +6788,7 @@ val TasksApiProtectionProfileConfig.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksApiProtectionProfileConfig.status: String?
+val TasksApiProtectionProfileConfig.status: ValueOrText<TasksApiProtectionProfileConfig.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6334,7 +6812,7 @@ val TasksApplyPolicy.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksApplyPolicy.status: String?
+val TasksApplyPolicy.status: ValueOrText<TasksApplyPolicy.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6374,7 +6852,7 @@ val TasksApplyServerTechnologies.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksApplyServerTechnologies.status: String?
+val TasksApplyServerTechnologies.status: ValueOrText<TasksApplyServerTechnologies.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6402,7 +6880,8 @@ val TasksAssociateIdlFilesToGraphqlProfile.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksAssociateIdlFilesToGraphqlProfile.status: String?
+val TasksAssociateIdlFilesToGraphqlProfile.status:
+    ValueOrText<TasksAssociateIdlFilesToGraphqlProfile.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6438,7 +6917,8 @@ val TasksAssociateJsonValidationFilesToJsonProfile.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksAssociateJsonValidationFilesToJsonProfile.status: String?
+val TasksAssociateJsonValidationFilesToJsonProfile.status:
+    ValueOrText<TasksAssociateJsonValidationFilesToJsonProfile.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6470,7 +6950,8 @@ val TasksAssociateXmlValidationFilesToXmlProfile.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksAssociateXmlValidationFilesToXmlProfile.status: String?
+val TasksAssociateXmlValidationFilesToXmlProfile.status:
+    ValueOrText<TasksAssociateXmlValidationFilesToXmlProfile.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6510,7 +6991,7 @@ val TasksBulk.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksBulk.status: String?
+val TasksBulk.status: ValueOrText<TasksBulk.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6546,7 +7027,7 @@ val TasksCheckSignatures.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksCheckSignatures.status: String?
+val TasksCheckSignatures.status: ValueOrText<TasksCheckSignatures.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6574,7 +7055,7 @@ val TasksCheckThreatCampaigns.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksCheckThreatCampaigns.status: String?
+val TasksCheckThreatCampaigns.status: ValueOrText<TasksCheckThreatCampaigns.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6610,7 +7091,7 @@ val TasksExportDataProtection.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksExportDataProtection.status: String?
+val TasksExportDataProtection.status: ValueOrText<TasksExportDataProtection.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6670,7 +7151,7 @@ val TasksExportPolicy.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksExportPolicy.status: String?
+val TasksExportPolicy.status: ValueOrText<TasksExportPolicy.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6710,7 +7191,7 @@ val TasksExportPolicyTemplate.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksExportPolicyTemplate.status: String?
+val TasksExportPolicyTemplate.status: ValueOrText<TasksExportPolicyTemplate.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6758,7 +7239,7 @@ val TasksExportRequests.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksExportRequests.status: String?
+val TasksExportRequests.status: ValueOrText<TasksExportRequests.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6810,7 +7291,7 @@ val TasksExportSignatures.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksExportSignatures.status: String?
+val TasksExportSignatures.status: ValueOrText<TasksExportSignatures.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6850,7 +7331,7 @@ val TasksExportSuggestions.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksExportSuggestions.status: String?
+val TasksExportSuggestions.status: ValueOrText<TasksExportSuggestions.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6906,7 +7387,7 @@ val TasksExportToFile.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksExportToFile.status: String?
+val TasksExportToFile.status: ValueOrText<TasksExportToFile.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6934,7 +7415,8 @@ val TasksGetVulnerabilityAssessmentSubscriptions.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksGetVulnerabilityAssessmentSubscriptions.status: String?
+val TasksGetVulnerabilityAssessmentSubscriptions.status:
+    ValueOrText<TasksGetVulnerabilityAssessmentSubscriptions.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6986,7 +7468,7 @@ val TasksImportCertificate.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksImportCertificate.status: String?
+val TasksImportCertificate.status: ValueOrText<TasksImportCertificate.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7038,7 +7520,7 @@ val TasksImportDataProtection.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksImportDataProtection.status: String?
+val TasksImportDataProtection.status: ValueOrText<TasksImportDataProtection.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7110,7 +7592,7 @@ val TasksImportOpenApi.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksImportOpenApi.status: String?
+val TasksImportOpenApi.status: ValueOrText<TasksImportOpenApi.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7178,7 +7660,7 @@ val TasksImportPolicy.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksImportPolicy.status: String?
+val TasksImportPolicy.status: ValueOrText<TasksImportPolicy.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7222,7 +7704,7 @@ val TasksImportPolicyTemplate.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksImportPolicyTemplate.status: String?
+val TasksImportPolicyTemplate.status: ValueOrText<TasksImportPolicyTemplate.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7282,7 +7764,7 @@ val TasksImportVulnerabilities.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksImportVulnerabilities.status: String?
+val TasksImportVulnerabilities.status: ValueOrText<TasksImportVulnerabilities.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7314,7 +7796,8 @@ val TasksInitiateVulnerabilityAssessment.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksInitiateVulnerabilityAssessment.status: String?
+val TasksInitiateVulnerabilityAssessment.status:
+    ValueOrText<TasksInitiateVulnerabilityAssessment.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7346,7 +7829,7 @@ val TasksPolicyDiff.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksPolicyDiff.status: String?
+val TasksPolicyDiff.status: ValueOrText<TasksPolicyDiff.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7394,7 +7877,7 @@ val TasksPolicyMerge.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksPolicyMerge.status: String?
+val TasksPolicyMerge.status: ValueOrText<TasksPolicyMerge.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7430,7 +7913,7 @@ val TasksResolveVulnerabilities.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksResolveVulnerabilities.status: String?
+val TasksResolveVulnerabilities.status: ValueOrText<TasksResolveVulnerabilities.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7462,7 +7945,8 @@ val TasksTerminateVulnerabilityAssessment.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksTerminateVulnerabilityAssessment.status: String?
+val TasksTerminateVulnerabilityAssessment.status:
+    ValueOrText<TasksTerminateVulnerabilityAssessment.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7490,7 +7974,7 @@ val TasksUpdateEnforcer.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksUpdateEnforcer.status: String?
+val TasksUpdateEnforcer.status: ValueOrText<TasksUpdateEnforcer.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7538,7 +8022,7 @@ val TasksUpdateSignatures.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksUpdateSignatures.status: String?
+val TasksUpdateSignatures.status: ValueOrText<TasksUpdateSignatures.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7582,7 +8066,7 @@ val TasksUpdateThreatCampaigns.startTime: String?
     get() = startTime().orElse(null)
 
 /** status. Default: `NEW`. */
-val TasksUpdateThreatCampaigns.status: String?
+val TasksUpdateThreatCampaigns.status: ValueOrText<TasksUpdateThreatCampaigns.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7766,7 +8250,7 @@ val Violations.risk: String?
     get() = risk().orElse(null)
 
 /** severity. Default: `emergency`. */
-val Violations.severity: String?
+val Violations.severity: ValueOrText<Violations.Severity>?
     get() = severity().orElse(null)
 
 /** severity-enums. */
@@ -7778,7 +8262,7 @@ val Violations.title: String?
     get() = title().orElse(null)
 
 /** type. Default: `none`. */
-val Violations.type: String?
+val Violations.type: ValueOrText<Violations.Type>?
     get() = type().orElse(null)
 
 /** type-enums. */
@@ -7794,7 +8278,7 @@ val VirtualServerProfiles.profileName: String?
     get() = profileName().orElse(null)
 
 /** profile-type. Default: `ipip`. */
-val VirtualServerProfiles.profileType: String?
+val VirtualServerProfiles.profileType: ValueOrText<VirtualServerProfiles.ProfileType>?
     get() = profileType().orElse(null)
 
 /** profile-type-enums. */

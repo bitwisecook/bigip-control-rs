@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.MonitorRule;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.Target;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 
@@ -134,7 +135,7 @@ public final class PoolMemberEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PoolMemberEdit setRateLimit(String value) {
+    public PoolMemberEdit setRateLimit(NumberOrWord value) {
         change("rate-limit", value);
         return this;
     }
@@ -146,6 +147,17 @@ public final class PoolMemberEdit extends Edit {
      */
     public PoolMemberEdit clearRateLimit() {
         clearField("rate-limit");
+        return this;
+    }
+
+    /**
+     * Sets: Connection rate limit. Default: <code>disabled</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PoolMemberEdit setRateLimit(long value) {
+        change("rate-limit", value);
         return this;
     }
 

@@ -106,4 +106,48 @@ public final class DosProfileProtocolDns extends TypedObject
     public Optional<String> protErrAttackDetection() {
         return readText("prot-err-attack-detection");
     }
+
+    /**
+     * dns-security.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DnsProfile> dnsSecurity() {
+        return dnsSecurityLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dnsSecurity}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<DnsProfile>> dnsSecurityLink() {
+        return readLink("dns-security", DnsProfile.class);
+    }
+
+    /**
+     * multiplier-mitigation-percentage.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong multiplierMitigationPercentage() {
+        return readInteger("multiplier-mitigation-percentage");
+    }
+
+    /**
+     * use-from-dns-profile.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> useFromDnsProfile() {
+        return readFlag("use-from-dns-profile");
+    }
 }

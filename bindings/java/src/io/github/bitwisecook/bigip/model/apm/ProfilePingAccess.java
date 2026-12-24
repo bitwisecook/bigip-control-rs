@@ -134,7 +134,7 @@ public final class ProfilePingAccess extends TypedObject implements Named<Profil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useHttps() {
-        return readText("use-https");
+    public Optional<Boolean> useHttps() {
+        return readFlag("use-https");
     }
 }

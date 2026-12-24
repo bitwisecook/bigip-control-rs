@@ -105,8 +105,8 @@ public final class PolicyAgentLogonPage extends TypedObject implements Named<Pol
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> citrixClientAuthType() {
-        return readText("citrix-client-auth-type");
+    public Optional<ValueOrText<CitrixClientAuthType>> citrixClientAuthType() {
+        return readOpenWord("citrix-client-auth-type", CitrixClientAuthType.values());
     }
 
     /**
@@ -249,8 +249,8 @@ public final class PolicyAgentLogonPage extends TypedObject implements Named<Pol
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldType2() {
-        return readText("field-type2");
+    public Optional<ValueOrText<FieldType2>> fieldType2() {
+        return readOpenWord("field-type2", FieldType2.values());
     }
 
     /**
@@ -293,8 +293,8 @@ public final class PolicyAgentLogonPage extends TypedObject implements Named<Pol
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldtype1() {
-        return readText("fieldtype1");
+    public Optional<ValueOrText<Fieldtype1>> fieldtype1() {
+        return readOpenWord("fieldtype1", Fieldtype1.values());
     }
 
     /**
@@ -546,19 +546,31 @@ public final class PolicyAgentLogonPage extends TypedObject implements Named<Pol
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vmwareViewLogonScreen() {
-        return readText("vmware-view-logon-screen");
+    public Optional<ValueOrText<VmwareViewLogonScreen>> vmwareViewLogonScreen() {
+        return readOpenWord("vmware-view-logon-screen", VmwareViewLogonScreen.values());
     }
 
     /**
      * aaa-kerberos-server.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> aaaKerberosServer() {
-        return readText("aaa-kerberos-server");
+    public Optional<AaaKerberos> aaaKerberosServer() {
+        return aaaKerberosServerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #aaaKerberosServer}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaKerberos>> aaaKerberosServerLink() {
+        return readLink("aaa-kerberos-server", AaaKerberos.class);
     }
 
     /**
@@ -616,12 +628,74 @@ public final class PolicyAgentLogonPage extends TypedObject implements Named<Pol
         return readNumberOrWord("session-var-name5");
     }
 
-    /** The words of <code>field-type3</code>. */
-    public enum FieldType3 implements Word {
+    /** The words of <code>citrix-client-auth-type</code>. */
+    public enum CitrixClientAuthType implements Word {
+        /** <code>domain-only</code>. */
+        DOMAIN_ONLY("domain-only"),
+        /** <code>otp-challenge</code>. */
+        OTP_CHALLENGE("otp-challenge"),
+        /** <code>two-factor</code>. */
+        TWO_FACTOR("two-factor"),
+        ;
+
+        private final String text;
+
+        CitrixClientAuthType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>field-type2</code>. */
+    public enum FieldType2 implements Word {
+        /** <code>password</code>. */
+        PASSWORD("password"),
         /** <code>checkbox</code>. */
         CHECKBOX("checkbox"),
         /** <code>none</code>. */
         NONE("none"),
+        /** <code>button</code>. */
+        BUTTON("button"),
+        /** <code>radio</code>. */
+        RADIO("radio"),
+        /** <code>select</code>. */
+        SELECT("select"),
+        /** <code>text</code>. */
+        TEXT("text"),
+        ;
+
+        private final String text;
+
+        FieldType2(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>field-type3</code>. */
+    public enum FieldType3 implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>checkbox</code>. */
+        CHECKBOX("checkbox"),
+        /** <code>button</code>. */
+        BUTTON("button"),
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        /** <code>radio</code>. */
+        RADIO("radio"),
+        /** <code>select</code>. */
+        SELECT("select"),
+        /** <code>text</code>. */
+        TEXT("text"),
         ;
 
         private final String text;
@@ -638,10 +712,20 @@ public final class PolicyAgentLogonPage extends TypedObject implements Named<Pol
 
     /** The words of <code>field-type4</code>. */
     public enum FieldType4 implements Word {
-        /** <code>checkbox</code>. */
-        CHECKBOX("checkbox"),
         /** <code>none</code>. */
         NONE("none"),
+        /** <code>checkbox</code>. */
+        CHECKBOX("checkbox"),
+        /** <code>button</code>. */
+        BUTTON("button"),
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        /** <code>radio</code>. */
+        RADIO("radio"),
+        /** <code>select</code>. */
+        SELECT("select"),
+        /** <code>text</code>. */
+        TEXT("text"),
         ;
 
         private final String text;
@@ -658,15 +742,55 @@ public final class PolicyAgentLogonPage extends TypedObject implements Named<Pol
 
     /** The words of <code>field-type5</code>. */
     public enum FieldType5 implements Word {
-        /** <code>checkbox</code>. */
-        CHECKBOX("checkbox"),
         /** <code>none</code>. */
         NONE("none"),
+        /** <code>checkbox</code>. */
+        CHECKBOX("checkbox"),
+        /** <code>button</code>. */
+        BUTTON("button"),
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        /** <code>radio</code>. */
+        RADIO("radio"),
+        /** <code>select</code>. */
+        SELECT("select"),
+        /** <code>text</code>. */
+        TEXT("text"),
         ;
 
         private final String text;
 
         FieldType5(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>fieldtype1</code>. */
+    public enum Fieldtype1 implements Word {
+        /** <code>text</code>. */
+        TEXT("text"),
+        /** <code>checkbox</code>. */
+        CHECKBOX("checkbox"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>button</code>. */
+        BUTTON("button"),
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        /** <code>radio</code>. */
+        RADIO("radio"),
+        /** <code>select</code>. */
+        SELECT("select"),
+        ;
+
+        private final String text;
+
+        Fieldtype1(String text) {
             this.text = text;
         }
 
@@ -703,15 +827,47 @@ public final class PolicyAgentLogonPage extends TypedObject implements Named<Pol
 
     /** The words of <code>type</code>. */
     public enum Type implements Word {
-        /** <code>401</code>. */
-        N401("401"),
         /** <code>form-based</code>. */
         FORM_BASED("form-based"),
+        /** <code>401</code>. */
+        N401("401"),
+        /** <code>407</code>. */
+        N407("407"),
+        /** <code>citrix</code>. */
+        CITRIX("citrix"),
+        /** <code>vmware-view</code>. */
+        VMWARE_VIEW("vmware-view"),
         ;
 
         private final String text;
 
         Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>vmware-view-logon-screen</code>. */
+    public enum VmwareViewLogonScreen implements Word {
+        /** <code>windows-password</code>. */
+        WINDOWS_PASSWORD("windows-password"),
+        /** <code>cert-auth</code>. */
+        CERT_AUTH("cert-auth"),
+        /** <code>disclaimer</code>. */
+        DISCLAIMER("disclaimer"),
+        /** <code>radius</code>. */
+        RADIUS("radius"),
+        /** <code>rsa-securid</code>. */
+        RSA_SECURID("rsa-securid"),
+        ;
+
+        private final String text;
+
+        VmwareViewLogonScreen(String text) {
             this.text = text;
         }
 

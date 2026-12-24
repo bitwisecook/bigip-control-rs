@@ -64,7 +64,7 @@
     }}
     ApplicationTemplate {read {
         description {description text 1 {} {} 0 {}}
-        ignore_verification {ignore-verification text 1 {} false 0 {}}
+        ignore_verification {ignore-verification words 1 {} {false true} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         prerequisite_errors {prerequisite-errors text 1 {} {} 0 {}}
         public_cert {public-cert text 1 {} {} 0 {}}
@@ -1129,7 +1129,7 @@
         serverssl_profile {serverssl-profile link 1 ltm/profile/server-ssl {} 0 {}}
         template_delete_delay {template-delete-delay integer 1 {} {} 0 {}}
         template_retransmit_interval {template-retransmit-interval integer 1 {} {} 0 {}}
-        transport_profile {transport-profile text 1 {} {} 0 {}}
+        transport_profile {transport-profile link 1 ltm/profile/udp {} 0 {}}
     }}
     LogConfigDestinationLocalDatabase {read {
         description {description text 1 {} {} 0 {}}
@@ -1172,7 +1172,7 @@
         level {level words 1 {} {alert crit debug emerg err info notice warn} 1 {}}
         message_id {message-id text 1 {} {} 0 {}}
         publisher {publisher link 1 sys/log-config/publisher {} 0 {}}
-        source {source words 1 {} {accesscontrol accessperrequest adapt adfs-proxy alertd all api-protection apmacl arp authz autodiscd autodosd avr based bcm56xxd bdosd big3d big3dshim bigd bigdb bigdbd bigpipe bigstart bp keymgmtd checkcert chmand cifs clusterd coapi common common-f5logging common-fpdd config-db connapi cs cssd csyncd daemon debugd deflate devmgmtd diameter dmon dosprotect dummy dwbld dynad eca em-admin em-alert em-clientlib em-common em-device em-discovery em-file em-lib em-report em-stats em-swim errdefsd eventd evrouted fflag fips firewall-FQDN firewall-nat fix ftp get-dossier gtmd gtp guestagentd ha ha-table halmsg hclientd hornet-lib hornet-nest hornet-nest-flow-manager hornet-nest-updater hornet-neuron-updater hornet-server hornet-text-client hostagentd http htconnector hwctl hwpd icrd imap ipfix ipfix-proxy ipfixirules iprepd ipsec isession istatsd ivs lacpd layer4 libhal lind lldpd localdb lopd lsn lsnapi mamidbridged map mapi mcp mcpd mcpd-apm mcpd-asm mcpd-centmgmt mcpd-clustering mcpd-dev mcpd-dpi mcpd-firewall mcpd-framework mcpd-gtm mcpd-ips mcpd-ltm mcpd-net mcpd-pem mcpd-sys mcpd-wam mcpd-woc mdm mgmt-acld mr mrsip msgbusd mysqlhad natstatsd net no-source packet-filter pccd pcp pem pfmand pgadmind pkcs11d pktclass plugin policy pop3 portal-access pptp probe-plusplus promptstatusd provisioning pva pvad qkcloud radius ramcache rba rewrite rtsp rules saas saspd scim scriptd sctp sdmd sflow shell shmmapd smtps snmp sod spolicy ssl ssl-c3d ssl-certificate ssl-client-auth ssl-forward-proxy ssl-handshake ssl-orchestrator sso stated statsd statusd stmm stpd subagents swg syscall system-check tamd tcl-checker tcpdump tftp tmm tmm-tcp tmrouted tmsh ts tunnel urlc urldb urldbmgrd vcmpd vdi vxland webssh websso woc-plugin wr-urldbd xconfig xdb zfd zxfrd gpa cryptod icr-eventd ips dpi} 0 {}}
+        source {source words 1 {} {accesscontrol accessperrequest adapt adfs-proxy alertd all api-protection apm-websso apmacl arp authz autodiscd autodosd avr based bcm56xxd bdosd big3d big3dshim bigd bigdb bigdbd bigpipe bigstart bp checkcert chmand cifs clusterd coapi common common-f5logging common-fpdd config-db connapi connector cryptod cs cssd csyncd daemon debugd deflate devmgmtd diameter dmon dosprotect dpi dummy dwbld dynad dynconfd eca em-admin em-alert em-clientlib em-common em-device em-discovery em-file em-lib em-report em-stats em-swim errdefsd eventd evrouted f5-api-com fflag fips firewall-fqdn firewall-nat fix flowspecd ftp get-dossier gpa gtmd gtp guestagentd ha ha-table halmsg hclientd hornet-lib hornet-nest hornet-nest-flow-manager hornet-nest-flow-mgr hornet-nest-updater hornet-neuron-updater hornet-server hornet-text-client hostagentd htconnector http hwctl hwpd icap icr-eventd icrd imap ip ipfix ipfix-proxy ipfixirules iprepd ips ipsec ipsecalg isession istatsd ivs keymgmtd lacpd layer4 libhal lind lldpd localdb lopd lsn lsnapi mamidbridged map mapi mcp mcpd mcpd-apm mcpd-asm mcpd-centmgmt mcpd-clustering mcpd-dev mcpd-dpi mcpd-firewall mcpd-framework mcpd-gtm mcpd-ips mcpd-ltm mcpd-net mcpd-pem mcpd-sys mcpd-wam mcpd-woc mdm mgmt-acld mr mrftrap mrmqtt mrsip msgbusd mysqlhad natstatsd net netflow network no-source oauth ocsp-responder paa packet-filter pccd pcp pem pfmand pgadmind phonehome pkcs11d pktclass pktfilter plugin policy pop3 portal-access pptp probe-plusplus promptstatusd provisioning pva pvad qkcloud radius ramcache rba rewrite rtsp rules saas saspd scim scriptd sctp sdmd service sflow shell shmmapd smtps snmp sod spolicy ssl ssl-c3d ssl-certificate ssl-client-auth ssl-forward-proxy ssl-handshake ssl-orchestrator sso stated statsd statusd stmm stpd subagents swg syscall system-check tamd tcl-checker tcpdump tftp tma tmm tmm-tcp tmrouted tmsh ts tunnel urlc urldb urldbmgrd vcmpd vdi vxland webssh websso woc-plugin wr-urldbd xconfig xdb zfd zxfrd} 0 {}}
     }}
     LogConfigPublisher {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1183,7 +1183,7 @@
         common_include {common-include text 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         ilx_include {ilx-include text 1 {} {} 0 {}}
-        ilx_rotations {ilx-rotations text 1 {} {} 0 {}}
+        ilx_rotations {ilx-rotations integer 1 {} {} 0 {}}
         ilx_schedule {ilx-schedule text 1 {} daily 0 {}}
         ilx_size {ilx-size text 1 {} {} 0 {}}
         include {include text 1 {} {} 0 {}}

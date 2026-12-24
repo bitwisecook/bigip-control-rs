@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -143,8 +145,8 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fallOver() {
-        return readText("fall-over");
+    public Optional<ValueOrText<FallOver>> fallOver() {
+        return readOpenWord("fall-over", FallOver.values());
     }
 
     /**
@@ -244,5 +246,27 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
      */
     public OptionalLong version() {
         return readInteger("version");
+    }
+
+    /** The words of <code>fall-over</code>. */
+    public enum FallOver implements Word {
+        /** <code>bfd</code>. */
+        BFD("bfd"),
+        /** <code>bfd-multihop</code>. */
+        BFD_MULTIHOP("bfd-multihop"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        FallOver(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

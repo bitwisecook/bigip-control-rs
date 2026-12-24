@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -103,8 +105,8 @@ public final class ProfileFix extends TypedObject implements Named<ProfileFix> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> errorAction() {
-        return readText("error-action");
+    public Optional<ValueOrText<ErrorAction>> errorAction() {
+        return readOpenWord("error-action", ErrorAction.values());
     }
 
     /**
@@ -235,5 +237,25 @@ public final class ProfileFix extends TypedObject implements Named<ProfileFix> {
      */
     public OptionalLong statisticsSampleInterval() {
         return readInteger("statistics-sample-interval");
+    }
+
+    /** The words of <code>error-action</code>. */
+    public enum ErrorAction implements Word {
+        /** <code>dont-forward</code>. */
+        DONT_FORWARD("dont-forward"),
+        /** <code>drop-connection</code>. */
+        DROP_CONNECTION("drop-connection"),
+        ;
+
+        private final String text;
+
+        ErrorAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

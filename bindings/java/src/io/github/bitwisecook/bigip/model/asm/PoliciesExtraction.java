@@ -11,17 +11,19 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * asm/policies/extractions.
  *
- * <p>Kind <code>asm/policies/extractions</code>. Access: refer.
+ * <p>Kind <code>asm/policies/extractions</code>. Access: read.
  */
 public final class PoliciesExtraction extends TypedObject implements Named<PoliciesExtraction> {
     /** The kind. */
     public static final String KIND = "asm/policies/extractions";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +34,93 @@ public final class PoliciesExtraction extends TypedObject implements Named<Polic
      */
     public PoliciesExtraction(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * extract-from-all-items.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> extractFromAllItems() {
+        return readFlag("extract-from-all-items");
+    }
+
+    /**
+     * extract-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> extractLevel() {
+        return readText("extract-level");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * search-entire-form.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> searchEntireForm() {
+        return readFlag("search-entire-form");
+    }
+
+    /**
+     * search-in-links.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> searchInLinks() {
+        return readFlag("search-in-links");
+    }
+
+    /**
+     * search-in-response-body.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> searchInResponseBody() {
+        return readFlag("search-in-response-body");
+    }
+
+    /**
+     * search-in-xml.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> searchInXml() {
+        return readFlag("search-in-xml");
+    }
+
+    /**
+     * search-within-form.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> searchWithinForm() {
+        return readFlag("search-within-form");
     }
 }

@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -113,8 +114,8 @@ public final class AaaOauthRequest extends TypedObject implements Named<AaaOauth
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
     }
 
     /**
@@ -140,6 +141,26 @@ public final class AaaOauthRequest extends TypedObject implements Named<AaaOauth
         private final String text;
 
         Method(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>scope-data-request</code>. */
+        SCOPE_DATA_REQUEST("scope-data-request"),
+        /** <code>token-revocation-request</code>. */
+        TOKEN_REVOCATION_REQUEST("token-revocation-request"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
             this.text = text;
         }
 

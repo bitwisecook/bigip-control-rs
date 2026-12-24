@@ -46,6 +46,35 @@ bigip_api_protection_profile_apiprotection_dns_mode_from(const char *text) {
         text, bigip_api_protection_profile_apiprotection_dns_mode_words, 3);
 }
 
+/** The words of `type` of `api-protection/profile/apiprotection/black-white-lists`. */
+typedef enum bigip_api_protection_profile_apiprotection_black_white_list_type {
+    BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_BLACK_WHITE_LIST_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_BLACK_WHITE_LIST_TYPE_BLACKLIST, /**< `blacklist` */
+    BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_BLACK_WHITE_LIST_TYPE_WHITELIST, /**< `whitelist` */
+} bigip_api_protection_profile_apiprotection_black_white_list_type;
+
+static const char *const bigip_api_protection_profile_apiprotection_black_white_list_type_words[] =
+    {"blacklist", "whitelist"};
+
+/** The word of a value, or NULL for
+ * BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_BLACK_WHITE_LIST_TYPE_UNRECOGNISED. */
+static inline const char *bigip_api_protection_profile_apiprotection_black_white_list_type_text(
+    bigip_api_protection_profile_apiprotection_black_white_list_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_api_protection_profile_apiprotection_black_white_list_type_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_BLACK_WHITE_LIST_TYPE_UNRECOGNISED. */
+static inline bigip_api_protection_profile_apiprotection_black_white_list_type
+bigip_api_protection_profile_apiprotection_black_white_list_type_from(const char *text) {
+    return (bigip_api_protection_profile_apiprotection_black_white_list_type)bigip_model_word(
+        text, bigip_api_protection_profile_apiprotection_black_white_list_type_words, 2);
+}
+
 // api-protection
 
 /** The kind `api-protection`. */
@@ -147,8 +176,8 @@ static inline bigip_got bigip_api_protection_profile_apiprotection_next_black_wh
 }
 /** create-security-policy. */
 static inline bigip_got bigip_api_protection_profile_apiprotection_get_create_security_policy(
-    bigip_api_protection_profile_apiprotection object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-security-policy", value, error);
+    bigip_api_protection_profile_apiprotection object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "create-security-policy", value, error);
 }
 /** default-response. */
 static inline bigip_got bigip_api_protection_profile_apiprotection_get_default_response(
@@ -340,14 +369,31 @@ static inline bigip_got bigip_api_protection_profile_apiprotection_get_use_pool(
 /** The kind `api-protection/profile/apiprotection/black-white-lists`. */
 #define BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_BLACK_WHITE_LIST_KIND                           \
     "api-protection/profile/apiprotection/black-white-lists"
-/** The access to `api-protection/profile/apiprotection/black-white-lists`: `refer`. */
-#define BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_BLACK_WHITE_LIST_ACCESS "refer"
+/** The access to `api-protection/profile/apiprotection/black-white-lists`: `read`. */
+#define BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_BLACK_WHITE_LIST_ACCESS "read"
 /** True, and the struct, if an object has the kind
  * `api-protection/profile/apiprotection/black-white-lists`. */
 static inline bool bigip_api_protection_profile_apiprotection_black_white_list_of(
     bigip_object any, bigip_api_protection_profile_apiprotection_black_white_list *object) {
     return bigip_model_of(any, "api-protection/profile/apiprotection/black-white-lists",
                           &object->object);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_black_white_list_get_type_text(
+    bigip_api_protection_profile_apiprotection_black_white_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_black_white_list_get_type(
+    bigip_api_protection_profile_apiprotection_black_white_list object,
+    bigip_api_protection_profile_apiprotection_black_white_list_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_api_protection_profile_apiprotection_black_white_list_get_type_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_api_protection_profile_apiprotection_black_white_list_type_from(text);
+    return got;
 }
 
 // api-protection/profile/apiprotection/paths
@@ -521,13 +567,13 @@ static inline bigip_got bigip_api_protection_rate_limiting_config_get_descriptio
 }
 /** enable-quota. Default: `true`. */
 static inline bigip_got bigip_api_protection_rate_limiting_config_get_enable_quota(
-    bigip_api_protection_rate_limiting_config object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "enable-quota", value, error);
+    bigip_api_protection_rate_limiting_config object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enable-quota", value, error);
 }
 /** enable-spike-limit. Default: `true`. */
 static inline bigip_got bigip_api_protection_rate_limiting_config_get_enable_spike_limit(
-    bigip_api_protection_rate_limiting_config object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "enable-spike-limit", value, error);
+    bigip_api_protection_rate_limiting_config object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enable-spike-limit", value, error);
 }
 /** keys. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_api_protection_rate_limiting_config_get_keys(

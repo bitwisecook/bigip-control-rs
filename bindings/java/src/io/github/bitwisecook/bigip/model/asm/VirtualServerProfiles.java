@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -67,8 +69,8 @@ public final class VirtualServerProfiles extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> profileType() {
-        return readText("profile-type");
+    public Optional<ValueOrText<ProfileType>> profileType() {
+        return readOpenWord("profile-type", ProfileType.values());
     }
 
     /**
@@ -91,5 +93,33 @@ public final class VirtualServerProfiles extends TypedObject
      */
     public Optional<String> virtualServerName() {
         return readText("virtual-server-name");
+    }
+
+    /** The words of <code>profile-type</code>. */
+    public enum ProfileType implements Word {
+        /** <code>access</code>. */
+        ACCESS("access"),
+        /** <code>botdefenseasm</code>. */
+        BOTDEFENSEASM("botdefenseasm"),
+        /** <code>http</code>. */
+        HTTP("http"),
+        /** <code>ipip</code>. */
+        IPIP("ipip"),
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        /** <code>websecurity</code>. */
+        WEBSECURITY("websecurity"),
+        ;
+
+        private final String text;
+
+        ProfileType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

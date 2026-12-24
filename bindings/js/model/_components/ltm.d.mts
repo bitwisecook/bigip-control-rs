@@ -109,7 +109,7 @@ export type AuthLdapSpec<S extends $.Scope = $.Scope> = {
   /** check-host-attr. Default: `disabled`. */
   readonly "check-host-attr"?: $.Value<S, "disabled" | "enabled">;
   /** check-roles-group. Default: `disabled`. */
-  readonly "check-roles-group"?: $.Value<S, string>;
+  readonly "check-roles-group"?: $.Value<S, "enabled" | "disabled">;
   /** debug. Default: `disabled`. */
   readonly "debug"?: $.Value<S, "disabled" | "enabled">;
   /** description. */
@@ -141,7 +141,7 @@ export type AuthLdapSpec<S extends $.Scope = $.Scope> = {
   /** servers. */
   readonly "servers"?: $.Value<S, readonly string[]>;
   /** ssl. Default: `disabled`. */
-  readonly "ssl"?: $.Value<S, $.Word<"disabled" | "enabled">>;
+  readonly "ssl"?: $.Value<S, $.Word<"disabled" | "enabled" | "start-tls">>;
   /** ssl-ca-cert-file. */
   readonly "ssl-ca-cert-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** ssl-check-peer. Default: `disabled`. */
@@ -163,7 +163,7 @@ export type AuthLdapSpec<S extends $.Scope = $.Scope> = {
   /** include. */
   readonly "include"?: $.Value<S, string>;
   /** referrals. Default: `yes`. */
-  readonly "referrals"?: $.Value<S, string>;
+  readonly "referrals"?: $.Value<S, $.Word<"yes" | "no">>;
 };
 
 /** The components that a component of the kind `ltm/auth/ldap` uses. */
@@ -210,7 +210,7 @@ export type AuthOcspResponderSpec<S extends $.Scope = $.Scope> = {
   /** sign-key-pass-phrase. */
   readonly "sign-key-pass-phrase"?: $.Secret;
   /** sign-other. */
-  readonly "sign-other"?: $.Value<S, string>;
+  readonly "sign-other"?: $.Link<S, "sys/file/ssl-cert">;
   /** signer. */
   readonly "signer"?: $.Link<S, "sys/file/ssl-cert">;
   /** status-age. Default: `0`. */
@@ -220,7 +220,7 @@ export type AuthOcspResponderSpec<S extends $.Scope = $.Scope> = {
   /** url. */
   readonly "url"?: $.Value<S, string>;
   /** va-file. */
-  readonly "va-file"?: $.Value<S, string>;
+  readonly "va-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** validity-period. Default: `300`. */
   readonly "validity-period"?: $.Value<S, number>;
   /** verify. Default: `enabled`. */
@@ -228,7 +228,7 @@ export type AuthOcspResponderSpec<S extends $.Scope = $.Scope> = {
   /** verify-cert. Default: `enabled`. */
   readonly "verify-cert"?: $.Value<S, "disabled" | "enabled">;
   /** verify-other. */
-  readonly "verify-other"?: $.Value<S, string>;
+  readonly "verify-other"?: $.Link<S, "sys/file/ssl-cert">;
   /** verify-sig. Default: `enabled`. */
   readonly "verify-sig"?: $.Value<S, "disabled" | "enabled">;
 };
@@ -239,7 +239,10 @@ export type AuthOcspResponderUses<S extends $.Scope = $.Scope> = {
   readonly "ca-file"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
   readonly "sign-key"?: $.NameOf<S, "sys/file/ssl-key">;
+  readonly "sign-other"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "signer"?: $.NameOf<S, "sys/file/ssl-cert">;
+  readonly "va-file"?: $.NameOf<S, "sys/file/ssl-cert">;
+  readonly "verify-other"?: $.NameOf<S, "sys/file/ssl-cert">;
 };
 
 /** The fields of a component of the kind `ltm/auth/profile`. */
@@ -543,7 +546,7 @@ export type ClassificationApplicationSpec<S extends $.Scope = $.Scope> = {
   /** risk. Default: `0`. */
   readonly "risk"?: $.Value<S, number>;
   /** status. Default: `enabled`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, "enabled" | "disabled">;
 };
 
 /** The components that a component of the kind `ltm/classification/application` uses. */
@@ -636,7 +639,10 @@ export type ClassificationSignatureDefinitionSpec<S extends $.Scope = $.Scope> =
     /** tm-partition. */
     readonly "tm-partition"?: $.Link<S, "auth/partition">;
     /** progress-status. Default: `none`. */
-    readonly "progress-status"?: $.Value<S, string>;
+    readonly "progress-status"?: $.Value<
+      S,
+      $.Word<"none" | "success" | "failure">
+    >;
   };
 
 /** The components that a component of the kind `ltm/classification/signature-definition` uses. */
@@ -747,7 +753,10 @@ export type ClassificationUrldbFeedListSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** default-url-category. */
-  readonly "default-url-category"?: $.Value<S, string>;
+  readonly "default-url-category"?: $.Link<
+    S,
+    "ltm/classification/url-category" | "sys/url-db/url-category"
+  >;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** enabled. Default: `false`. */
@@ -769,6 +778,10 @@ export type ClassificationUrldbFeedListSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `ltm/classification/urldb-feed-list` uses. */
 export type ClassificationUrldbFeedListUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "default-url-category"?: $.NameOf<
+    S,
+    "ltm/classification/url-category" | "sys/url-db/url-category"
+  >;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
 };
 
@@ -863,7 +876,7 @@ export type DataGroupInternalSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** type. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<S, $.Word<"integer">>;
   /** records. */
   readonly "records"?: $.Records;
   /** The entries that the document does not list stay. */
@@ -1077,7 +1090,7 @@ export type DnsCacheResolverSpec<S extends $.Scope = $.Scope> = {
   /** prefetch. Default: `no`. */
   readonly "prefetch"?: $.Value<S, "yes" | "no">;
   /** qname-minimisation. Default: `no`. */
-  readonly "qname-minimisation"?: $.Value<S, string>;
+  readonly "qname-minimisation"?: $.Value<S, "yes" | "no">;
 };
 
 /** The components that a component of the kind `ltm/dns/cache/resolver` uses. */
@@ -1184,7 +1197,7 @@ export type DnsCacheValidatingResolverSpec<S extends $.Scope = $.Scope> = {
   /** prefetch. Default: `no`. */
   readonly "prefetch"?: $.Value<S, "yes" | "no">;
   /** qname-minimisation. Default: `no`. */
-  readonly "qname-minimisation"?: $.Value<S, string>;
+  readonly "qname-minimisation"?: $.Value<S, "yes" | "no">;
 };
 
 /** The components that a component of the kind `ltm/dns/cache/validating-resolver` uses. */
@@ -1302,7 +1315,7 @@ export type DnsHpkeKeyUses<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `ltm/dns/hpke/profile`. */
 export type DnsHpkeProfileSpec<S extends $.Scope = $.Scope> = {
   /** aead. Default: `aes128gcm`. */
-  readonly "aead"?: $.Value<S, string>;
+  readonly "aead"?: $.Value<S, $.Word<"aes128gcm">>;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** description. */
@@ -1353,7 +1366,7 @@ export type DnsTsigKeySpec<S extends $.Scope = $.Scope> = {
   /** algorithm. Default: `hmacmd5`. */
   readonly "algorithm"?: $.Value<
     S,
-    $.Word<"hmacmd5" | "hmacsha1" | "hmacsha256">
+    $.Word<"hmacmd5" | "hmacsha1" | "hmacsha256" | "hmacsha512">
   >;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
@@ -1789,7 +1802,7 @@ export type MessageRoutingDiameterProfileRouterSpec<
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** dictionary-name. */
-  readonly "dictionary-name"?: $.Value<S, string>;
+  readonly "dictionary-name"?: $.Link<S, "ltm/data-group/internal">;
   /** ha-message-sweeper-interval. */
   readonly "ha-message-sweeper-interval"?: $.Value<S, number>;
   /** ignore-peer-port. */
@@ -1805,7 +1818,7 @@ export type MessageRoutingDiameterProfileRouterSpec<
   /** max-retries. */
   readonly "max-retries"?: $.Value<S, number>;
   /** mirror. */
-  readonly "mirror"?: $.Value<S, string>;
+  readonly "mirror"?: $.Value<S, "enabled" | "disabled">;
   /** mirrored. */
   readonly "mirrored"?: $.Value<S, "disabled" | "enabled">;
   /** mirrored-message-sweeper-interval. */
@@ -1835,6 +1848,7 @@ export type MessageRoutingDiameterProfileRouterUses<
     S,
     "ltm/message-routing/diameter/profile/router"
   >;
+  readonly "dictionary-name"?: $.NameOf<S, "ltm/data-group/internal">;
   readonly "routes"?: $.Names<S, "ltm/message-routing/diameter/route">;
   readonly "traffic-group"?: $.NameOf<S, "cm/traffic-group">;
 };
@@ -2148,7 +2162,7 @@ export type MessageRoutingGenericRouterSpec<S extends $.Scope = $.Scope> = {
   /** max-retries. */
   readonly "max-retries"?: $.Value<S, number>;
   /** mirror. */
-  readonly "mirror"?: $.Value<S, string>;
+  readonly "mirror"?: $.Value<S, "enabled" | "disabled">;
   /** mirrored. */
   readonly "mirrored"?: $.Value<S, "enabled" | "disabled">;
   /** mirrored-message-sweeper-interval. */
@@ -2246,7 +2260,7 @@ export type MessageRoutingMqttProfileRouterSpec<S extends $.Scope = $.Scope> = {
   /** per-peer-stats. */
   readonly "per-peer-stats"?: $.Value<S, "enabled" | "disabled">;
   /** route. */
-  readonly "route"?: $.Value<S, string>;
+  readonly "route"?: $.Links<S, "ltm/message-routing/mqtt/route">;
   /** traffic-group. */
   readonly "traffic-group"?: $.Link<S, "cm/traffic-group">;
   /** use-local-connection. */
@@ -2260,6 +2274,7 @@ export type MessageRoutingMqttProfileRouterUses<S extends $.Scope = $.Scope> = {
     S,
     "ltm/message-routing/mqtt/profile/router"
   >;
+  readonly "route"?: $.Names<S, "ltm/message-routing/mqtt/route">;
   readonly "traffic-group"?: $.NameOf<S, "cm/traffic-group">;
 };
 
@@ -2269,7 +2284,7 @@ export type MessageRoutingMqttProfileSessionSpec<S extends $.Scope = $.Scope> =
     /** app-service. */
     readonly "app-service"?: $.Link<S, "sys/application/service">;
     /** client-will-handling-mode. */
-    readonly "client-will-handling-mode"?: $.Value<S, string>;
+    readonly "client-will-handling-mode"?: $.Value<S, $.Word<"ignore">>;
     /** clientid-prefix. */
     readonly "clientid-prefix"?: $.Value<S, string>;
     /** defaults-from. */
@@ -2282,11 +2297,11 @@ export type MessageRoutingMqttProfileSessionSpec<S extends $.Scope = $.Scope> =
     /** keepalive-int. */
     readonly "keepalive-int"?: $.Value<S, number>;
     /** peered-session-mode. */
-    readonly "peered-session-mode"?: $.Value<S, string>;
+    readonly "peered-session-mode"?: $.Value<S, "enabled" | "disabled">;
     /** proxy-topic-prefix. */
     readonly "proxy-topic-prefix"?: $.Value<S, string>;
     /** server-will-handling-mode. */
-    readonly "server-will-handling-mode"?: $.Value<S, string>;
+    readonly "server-will-handling-mode"?: $.Value<S, $.Word<"ignore">>;
   };
 
 /** The components that a component of the kind `ltm/message-routing/mqtt/profile/session` uses. */
@@ -2423,9 +2438,15 @@ export type MessageRoutingSipProfileRouterSpec<S extends $.Scope = $.Scope> = {
   /** mirrored-message-sweeper-interval. */
   readonly "mirrored-message-sweeper-interval"?: $.Value<S, number>;
   /** nonregister-subscriber-callout. */
-  readonly "nonregister-subscriber-callout"?: $.Value<S, string>;
+  readonly "nonregister-subscriber-callout"?: $.Value<
+    S,
+    "enabled" | "disabled"
+  >;
   /** nonregister-subscriber-listener. */
-  readonly "nonregister-subscriber-listener"?: $.Value<S, string>;
+  readonly "nonregister-subscriber-listener"?: $.Value<
+    S,
+    "enabled" | "disabled"
+  >;
   /** nonregistered-subscriber-callout. */
   readonly "nonregistered-subscriber-callout"?: $.Value<
     S,
@@ -2838,7 +2859,7 @@ export type MonitorFtpSpec<S extends $.Scope = $.Scope> = {
   /** manual-resume. */
   readonly "manual-resume"?: $.Value<S, "enabled" | "disabled">;
   /** mode. */
-  readonly "mode"?: $.Value<S, string>;
+  readonly "mode"?: $.Value<S, $.Word<"port">>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** password. */
@@ -3302,7 +3323,7 @@ export type MonitorMqttSpec<S extends $.Scope = $.Scope> = {
   /** clientid. */
   readonly "clientid"?: $.Value<S, string>;
   /** debug. */
-  readonly "debug"?: $.Value<S, string>;
+  readonly "debug"?: $.Value<S, "yes" | "no">;
   /** defaults-from. */
   readonly "defaults-from"?: $.Link<S, "ltm/monitor/mqtt">;
   /** description. */
@@ -3314,9 +3335,9 @@ export type MonitorMqttSpec<S extends $.Scope = $.Scope> = {
   /** manual-resume. */
   readonly "manual-resume"?: $.Value<S, "enabled" | "disabled">;
   /** mqtt-version. */
-  readonly "mqtt-version"?: $.Value<S, string>;
+  readonly "mqtt-version"?: $.Value<S, $.Word<"3.1">>;
   /** snat-pool. */
-  readonly "snat-pool"?: $.Value<S, string>;
+  readonly "snat-pool"?: $.Link<S, "ltm/snatpool">;
   /** time-until-up. */
   readonly "time-until-up"?: $.Value<S, number>;
   /** timeout. */
@@ -3331,6 +3352,7 @@ export type MonitorMqttSpec<S extends $.Scope = $.Scope> = {
 export type MonitorMqttUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "defaults-from"?: $.NameOf<S, "ltm/monitor/mqtt">;
+  readonly "snat-pool"?: $.NameOf<S, "ltm/snatpool">;
 };
 
 /** The fields of a component of the kind `ltm/monitor/mssql`. */
@@ -4120,7 +4142,10 @@ export type MonitorSoapSpec<S extends $.Scope = $.Scope> = {
   /** parameter-name. */
   readonly "parameter-name"?: $.Value<S, string>;
   /** parameter-type. */
-  readonly "parameter-type"?: $.Value<S, $.Word<"bool" | "long">>;
+  readonly "parameter-type"?: $.Value<
+    S,
+    $.Word<"bool" | "long" | "int" | "string">
+  >;
   /** parameter-value. */
   readonly "parameter-value"?: $.Value<S, string>;
   /** tm-partition. */
@@ -4132,7 +4157,9 @@ export type MonitorSoapSpec<S extends $.Scope = $.Scope> = {
   /** return-type. */
   readonly "return-type"?: $.Value<
     S,
-    $.Word<"bool" | "char" | "double" | "long" | "short">
+    $.Word<
+      "bool" | "char" | "double" | "long" | "short" | "float" | "int" | "string"
+    >
   >;
   /** return-value. */
   readonly "return-value"?: $.Value<S, string>;
@@ -4480,7 +4507,7 @@ export type NatSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** arp. Default: `enabled`. */
-  readonly "arp"?: $.Value<S, string>;
+  readonly "arp"?: $.Value<S, "enabled" | "disabled">;
   /** auto-lasthop. Default: `default`. */
   readonly "auto-lasthop"?: $.Value<S, "default" | "enabled" | "disabled">;
   /** description. */
@@ -4544,7 +4571,7 @@ export type NodeSpec<S extends $.Scope = $.Scope> = {
   /** Description. */
   readonly "description"?: $.Value<S, string>;
   /** Connection rate limit. Default: `disabled`. */
-  readonly "rate-limit"?: $.Value<S, string>;
+  readonly "rate-limit"?: $.Value<S, number | "disabled">;
   /** Dynamic ratio. Default: `1`. */
   readonly "dynamic-ratio"?: $.Value<S, number>;
   /** Health monitors. Default: `default`. */
@@ -5480,7 +5507,10 @@ export type PolicyStrategySpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** strategy. Default: `first-match`. */
-  readonly "strategy"?: $.Value<S, string>;
+  readonly "strategy"?: $.Value<
+    S,
+    $.Word<"first-match" | "all-match" | "best-match">
+  >;
 };
 
 /** The components that a component of the kind `ltm/policy-strategy` uses. */
@@ -5498,7 +5528,7 @@ export type PoolMemberEntry = {
   /** Description. */
   readonly "description"?: string | null;
   /** Connection rate limit. Default: `disabled`. */
-  readonly "rate-limit"?: string | null;
+  readonly "rate-limit"?: number | "disabled" | null;
   /** Priority group. Default: `0`. */
   readonly "priority-group"?: number | null;
   /** Ratio. Default: `1`. */
@@ -5529,7 +5559,7 @@ export type PoolSpec<S extends $.Scope = $.Scope> = {
       | "dynamic-ratio-node"
       | "fastest-app-response"
       | "fastest-node"
-      | "least-connections-members"
+      | "least-connections-member"
       | "least-connections-node"
       | "least-sessions"
       | "observed-member"
@@ -5704,6 +5734,14 @@ export type ProfileAnalyticsSpec<S extends $.Scope = $.Scope> = {
   readonly "session-timeout-minutes"?: $.Value<S, number>;
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
+  /** countries-for-stat-collection. */
+  readonly "countries-for-stat-collection"?: $.Value<S, readonly string[]>;
+  /** ips-for-stat-collection. */
+  readonly "ips-for-stat-collection"?: $.Value<S, readonly string[]>;
+  /** subnets-for-stat-collection. */
+  readonly "subnets-for-stat-collection"?: $.Value<S, readonly string[]>;
+  /** urls-for-stat-collection. */
+  readonly "urls-for-stat-collection"?: $.Value<S, readonly string[]>;
 };
 
 /** The components that a component of the kind `ltm/profile/analytics` uses. */
@@ -5733,11 +5771,11 @@ export type ProfileCertificateAuthoritySpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** location-specific. Default: `false`. */
-  readonly "location-specific"?: $.Value<S, string>;
+  readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** update-crl. */
-  readonly "update-crl"?: $.Value<S, string>;
+  readonly "update-crl"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `ltm/profile/certificate-authority` uses. */
@@ -5756,7 +5794,7 @@ export type ProfileClassificationSpec<S extends $.Scope = $.Scope> = {
   /** avr-publisher. */
   readonly "avr-publisher"?: $.Link<S, "sys/log-config/publisher">;
   /** avr-stat-collect. Default: `off`. */
-  readonly "avr-stat-collect"?: $.Value<S, string>;
+  readonly "avr-stat-collect"?: $.Value<S, "on" | "off">;
   /** defaults-from. */
   readonly "defaults-from"?: $.Link<S, "ltm/profile/classification">;
   /** description. */
@@ -5766,7 +5804,7 @@ export type ProfileClassificationSpec<S extends $.Scope = $.Scope> = {
   /** log-publisher. */
   readonly "log-publisher"?: $.Link<S, "sys/log-config/publisher">;
   /** log-unclassified-domain. Default: `off`. */
-  readonly "log-unclassified-domain"?: $.Value<S, string>;
+  readonly "log-unclassified-domain"?: $.Value<S, "on" | "off">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** preset. Default: `/Common/ce`. */
@@ -5983,7 +6021,10 @@ export type ProfileClientSslSpec<S extends $.Scope = $.Scope> = {
   /** c3d-client-fallback-cert. */
   readonly "c3d-client-fallback-cert"?: $.Link<S, "sys/file/ssl-cert">;
   /** c3d-ocsp. */
-  readonly "c3d-ocsp"?: $.Link<S, "sys/crypto/cert-validator/ocsp">;
+  readonly "c3d-ocsp"?: $.Link<
+    S,
+    "ltm/profile/ocsp-stapling-params" | "sys/crypto/cert-validator/ocsp"
+  >;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** alert-timeout. */
@@ -6005,7 +6046,10 @@ export type ProfileClientSslUses<S extends $.Scope = $.Scope> = {
   readonly "client-cert-ca"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "log-publisher"?: $.NameOf<S, "sys/log-config/publisher">;
   readonly "c3d-client-fallback-cert"?: $.NameOf<S, "sys/file/ssl-cert">;
-  readonly "c3d-ocsp"?: $.NameOf<S, "sys/crypto/cert-validator/ocsp">;
+  readonly "c3d-ocsp"?: $.NameOf<
+    S,
+    "ltm/profile/ocsp-stapling-params" | "sys/crypto/cert-validator/ocsp"
+  >;
 };
 
 /** The fields of a component of the kind `ltm/profile/connector`. */
@@ -6357,7 +6401,10 @@ export type ProfileFasthttpSpec<S extends $.Scope = $.Scope> = {
   /** server-timestamp. Default: `disabled`. */
   readonly "server-timestamp"?: $.Value<S, "disabled" | "enabled">;
   /** unclean-shutdown. Default: `disabled`. */
-  readonly "unclean-shutdown"?: $.Value<S, $.Word<"disabled" | "enabled">>;
+  readonly "unclean-shutdown"?: $.Value<
+    S,
+    $.Word<"disabled" | "enabled" | "fast">
+  >;
 };
 
 /** The components that a component of the kind `ltm/profile/fasthttp` uses. */
@@ -6384,7 +6431,10 @@ export type ProfileFastl4Spec<S extends $.Scope = $.Scope> = {
   /** idle-timeout. Default: `300`. */
   readonly "idle-timeout"?: $.Value<S, number | "immediate" | "indefinite">;
   /** ip-df-mode. Default: `preserve`. */
-  readonly "ip-df-mode"?: $.Value<S, $.Word<"preserve" | "set" | "clear">>;
+  readonly "ip-df-mode"?: $.Value<
+    S,
+    $.Word<"preserve" | "set" | "clear" | "pmtu">
+  >;
   /** ip-tos-to-client. Default: `65535`. */
   readonly "ip-tos-to-client"?: $.Value<S, number | "pass-through">;
   /** ip-tos-to-server. Default: `65535`. */
@@ -6399,7 +6449,7 @@ export type ProfileFastl4Spec<S extends $.Scope = $.Scope> = {
   /** ip-ttl-v6. Default: `64`. */
   readonly "ip-ttl-v6"?: $.Value<S, number>;
   /** keep-alive-interval. Default: `0`. */
-  readonly "keep-alive-interval"?: $.Value<S, string>;
+  readonly "keep-alive-interval"?: $.Value<S, number | "disabled">;
   /** late-binding. Default: `disabled`. */
   readonly "late-binding"?: $.Value<S, "enabled" | "disabled">;
   /** link-qos-to-client. Default: `65535`. */
@@ -6461,7 +6511,7 @@ export type ProfileFastl4Spec<S extends $.Scope = $.Scope> = {
     number | "immediate" | "indefinite"
   >;
   /** tcp-generate-isn. */
-  readonly "tcp-generate-isn"?: $.Value<S, string>;
+  readonly "tcp-generate-isn"?: $.Value<S, $.Word<"enabled" | "disabled">>;
   /** tcp-handshake-timeout. Default: `5`. */
   readonly "tcp-handshake-timeout"?: $.Value<
     S,
@@ -6494,14 +6544,11 @@ export type ProfileFastl4Spec<S extends $.Scope = $.Scope> = {
     "after-packets-per-direction" | "after-packets-both-direction"
   >;
   /** pva-offload-dynamic-priority. */
-  readonly "pva-offload-dynamic-priority"?: $.Value<
-    S,
-    $.Word<"enable" | "disable">
-  >;
+  readonly "pva-offload-dynamic-priority"?: $.Value<S, "enabled" | "disabled">;
   /** pva-offload-initial-priority. */
   readonly "pva-offload-initial-priority"?: $.Value<
     S,
-    $.Word<"low" | "medium" | "high">
+    $.Word<"low" | "medium" | "high" | "none">
   >;
   /** reset-on-client-fin. */
   readonly "reset-on-client-fin"?: $.Value<S, "disabled" | "enabled">;
@@ -6539,7 +6586,10 @@ export type ProfileFixSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** error-action. Default: `dont-forward`. */
-  readonly "error-action"?: $.Value<S, string>;
+  readonly "error-action"?: $.Value<
+    S,
+    $.Word<"dont-forward" | "drop-connection">
+  >;
   /** full-logon-parsing. Default: `true`. */
   readonly "full-logon-parsing"?: $.Value<S, "true" | "false">;
   /** message-log-publisher. */
@@ -6580,7 +6630,7 @@ export type ProfileFtpSpec<S extends $.Scope = $.Scope> = {
   /** inherit-parent-profile. Default: `disabled`. */
   readonly "inherit-parent-profile"?: $.Value<S, "disabled" | "enabled">;
   /** inherit-vlan-list. Default: `disabled`. */
-  readonly "inherit-vlan-list"?: $.Value<S, string>;
+  readonly "inherit-vlan-list"?: $.Value<S, "enabled" | "disabled">;
   /** log-profile. */
   readonly "log-profile"?: $.Link<S, "ltm/alg-log-profile">;
   /** log-publisher. */
@@ -6735,11 +6785,14 @@ export type ProfileHttpSpec<S extends $.Scope = $.Scope> = {
     "all" | "matching" | "nodes" | "none"
   >;
   /** request-chunking. Default: `preserve`. */
-  readonly "request-chunking"?: $.Value<S, $.Word<"rechunk" | "sustain">>;
+  readonly "request-chunking"?: $.Value<
+    S,
+    $.Word<"preserve" | "rechunk" | "sustain" | "selective">
+  >;
   /** response-chunking. Default: `preserve`. */
   readonly "response-chunking"?: $.Value<
     S,
-    $.Word<"rechunk" | "sustain" | "unchunk">
+    $.Word<"preserve" | "rechunk" | "sustain" | "unchunk" | "selective">
   >;
   /** response-headers-permitted. */
   readonly "response-headers-permitted"?: $.Value<S, readonly string[]>;
@@ -6824,7 +6877,7 @@ export type ProfileHttpProxyConnectSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** default-state. Default: `enabled`. */
-  readonly "default-state"?: $.Value<S, string>;
+  readonly "default-state"?: $.Value<S, "enabled" | "disabled">;
   /** defaults-from. */
   readonly "defaults-from"?: $.Link<S, "ltm/profile/http-proxy-connect">;
   /** description. */
@@ -6874,7 +6927,7 @@ export type ProfileHttp2Spec<S extends $.Scope = $.Scope> = {
   /** write-size. Default: `16384`. */
   readonly "write-size"?: $.Value<S, number>;
   /** include-content-length. */
-  readonly "include-content-length"?: $.Value<S, string>;
+  readonly "include-content-length"?: $.Value<S, "enabled" | "disabled">;
 };
 
 /** The components that a component of the kind `ltm/profile/http2` uses. */
@@ -7028,7 +7081,7 @@ export type ProfileIpotherSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** ip-ttl-mode. */
-  readonly "ip-ttl-mode"?: $.Value<S, string>;
+  readonly "ip-ttl-mode"?: $.Value<S, $.Word<"preserve" | "proxy" | "set">>;
   /** ip-ttl-v4. */
   readonly "ip-ttl-v4"?: $.Value<S, number>;
   /** ip-ttl-v6. */
@@ -7312,6 +7365,12 @@ export type ProfileMssqlUses<S extends $.Scope = $.Scope> = {
   readonly "write-pool"?: $.NameOf<S, "ltm/pool">;
 };
 
+/** The fields of a component of the kind `ltm/profile/nat-stats`. */
+export type ProfileNatStatsSpec<S extends $.Scope = $.Scope> = {
+  /** description. */
+  readonly "description"?: $.Value<S, string>;
+};
+
 /** The fields of a component of the kind `ltm/profile/netflow`. */
 export type ProfileNetflowSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
@@ -7321,7 +7380,10 @@ export type ProfileNetflowSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** netflow-version. Default: `version-5`. */
-  readonly "netflow-version"?: $.Value<S, string>;
+  readonly "netflow-version"?: $.Value<
+    S,
+    $.Word<"version-5" | "either-version" | "version-9">
+  >;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** sampling-rate. */
@@ -7396,7 +7458,7 @@ export type ProfileOcspStaplingParamsSpec<S extends $.Scope = $.Scope> = {
   /** cache-error-timeout. Default: `3600`. */
   readonly "cache-error-timeout"?: $.Value<S, number>;
   /** cache-timeout. Default: `-1`. */
-  readonly "cache-timeout"?: $.Value<S, string>;
+  readonly "cache-timeout"?: $.Value<S, number | "indefinite">;
   /** clock-skew. Default: `300`. */
   readonly "clock-skew"?: $.Value<S, number>;
   /** description. */
@@ -7410,7 +7472,7 @@ export type ProfileOcspStaplingParamsSpec<S extends $.Scope = $.Scope> = {
   /** responder-url. */
   readonly "responder-url"?: $.Value<S, string>;
   /** sign-hash. Default: `sha256`. */
-  readonly "sign-hash"?: $.Value<S, string>;
+  readonly "sign-hash"?: $.Value<S, $.Word<"sha256" | "sha1">>;
   /** signer-cert. */
   readonly "signer-cert"?: $.Link<S, "sys/file/ssl-cert">;
   /** signer-key. */
@@ -7420,7 +7482,7 @@ export type ProfileOcspStaplingParamsSpec<S extends $.Scope = $.Scope> = {
   /** status-age. Default: `0`. */
   readonly "status-age"?: $.Value<S, number>;
   /** strict-resp-cert-check. Default: `disabled`. */
-  readonly "strict-resp-cert-check"?: $.Value<S, string>;
+  readonly "strict-resp-cert-check"?: $.Value<S, "enabled" | "disabled">;
   /** timeout. Default: `8`. */
   readonly "timeout"?: $.Value<S, number>;
   /** trusted-ca. */
@@ -7694,26 +7756,17 @@ export type ProfileRequestLogSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** log-request-logging-errors. Default: `no`. */
-  readonly "log-request-logging-errors"?: $.Value<
-    S,
-    $.Word<"disabled" | "enabled">
-  >;
+  readonly "log-request-logging-errors"?: $.Value<S, "yes" | "no">;
   /** log-response-by-default. Default: `yes`. */
-  readonly "log-response-by-default"?: $.Value<
-    S,
-    $.Word<"disabled" | "enabled">
-  >;
+  readonly "log-response-by-default"?: $.Value<S, "yes" | "no">;
   /** log-response-logging-errors. Default: `disabled`. */
-  readonly "log-response-logging-errors"?: $.Value<S, string>;
+  readonly "log-response-logging-errors"?: $.Value<S, "enabled" | "disabled">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** proxy-close-on-error. Default: `no`. */
-  readonly "proxy-close-on-error"?: $.Value<S, $.Word<"disabled" | "enabled">>;
+  readonly "proxy-close-on-error"?: $.Value<S, "yes" | "no">;
   /** proxy-respond-on-logging-error. Default: `no`. */
-  readonly "proxy-respond-on-logging-error"?: $.Value<
-    S,
-    $.Word<"disabled" | "enabled">
-  >;
+  readonly "proxy-respond-on-logging-error"?: $.Value<S, "yes" | "no">;
   /** proxy-response. */
   readonly "proxy-response"?: $.Value<S, string>;
   /** request-log-error-pool. */
@@ -7721,14 +7774,17 @@ export type ProfileRequestLogSpec<S extends $.Scope = $.Scope> = {
   /** request-log-error-protocol. Default: `mds-udp`. */
   readonly "request-log-error-protocol"?: $.Value<
     S,
-    $.Word<"TCP" | "UDP" | "none">
+    $.Word<"mds-udp" | "TCP" | "UDP" | "none" | "mds-tcp">
   >;
   /** request-log-error-template. */
   readonly "request-log-error-template"?: $.Value<S, string>;
   /** request-log-pool. */
   readonly "request-log-pool"?: $.Link<S, "ltm/pool">;
   /** request-log-protocol. Default: `mds-udp`. */
-  readonly "request-log-protocol"?: $.Value<S, $.Word<"TCP" | "UDP" | "none">>;
+  readonly "request-log-protocol"?: $.Value<
+    S,
+    $.Word<"mds-udp" | "TCP" | "UDP" | "none" | "mds-tcp">
+  >;
   /** request-log-template. */
   readonly "request-log-template"?: $.Value<S, string>;
   /** request-logging. Default: `enabled`. */
@@ -7738,14 +7794,17 @@ export type ProfileRequestLogSpec<S extends $.Scope = $.Scope> = {
   /** response-log-error-protocol. Default: `mds-udp`. */
   readonly "response-log-error-protocol"?: $.Value<
     S,
-    $.Word<"TCP" | "UDP" | "none">
+    $.Word<"mds-udp" | "TCP" | "UDP" | "none" | "mds-tcp">
   >;
   /** response-log-error-template. */
   readonly "response-log-error-template"?: $.Value<S, string>;
   /** response-log-pool. */
   readonly "response-log-pool"?: $.Link<S, "ltm/pool">;
   /** response-log-protocol. Default: `mds-udp`. */
-  readonly "response-log-protocol"?: $.Value<S, $.Word<"TCP" | "UDP" | "none">>;
+  readonly "response-log-protocol"?: $.Value<
+    S,
+    $.Word<"mds-udp" | "TCP" | "UDP" | "none" | "mds-tcp">
+  >;
   /** response-log-template. */
   readonly "response-log-template"?: $.Value<S, string>;
   /** response-logging. Default: `enabled`. */
@@ -7897,7 +7956,7 @@ export type ProfileSctpSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** client-side-multihoming. Default: `disabled`. */
-  readonly "client-side-multihoming"?: $.Value<S, string>;
+  readonly "client-side-multihoming"?: $.Value<S, "enabled" | "disabled">;
   /** cookie-expiration. Default: `60`. */
   readonly "cookie-expiration"?: $.Value<S, number>;
   /** defaults-from. */
@@ -7949,7 +8008,7 @@ export type ProfileSctpSpec<S extends $.Scope = $.Scope> = {
   /** send-partial. */
   readonly "send-partial"?: $.Value<S, "disabled" | "enabled">;
   /** server-side-multihoming. Default: `disabled`. */
-  readonly "server-side-multihoming"?: $.Value<S, string>;
+  readonly "server-side-multihoming"?: $.Value<S, "enabled" | "disabled">;
   /** tcp-shutdown. */
   readonly "tcp-shutdown"?: $.Value<S, "disabled" | "enabled">;
   /** transmit-chunks. Default: `256`. */
@@ -8039,6 +8098,53 @@ export type ProfileServerSslSpec<S extends $.Scope = $.Scope> = {
   readonly "c3d-cert-extension-includes"?: $.Value<S, readonly string[]>;
   /** Custom extensions of a delegated certificate. */
   readonly "c3d-cert-extension-custom-oids"?: $.Value<S, readonly string[]>;
+  /** c3d-ca-cert. */
+  readonly "c3d-ca-cert"?: $.Link<S, "sys/file/ssl-cert">;
+  /** c3d-ca-key. */
+  readonly "c3d-ca-key"?: $.Link<S, "sys/file/ssl-key">;
+  /** c3d-cache-forged-cert. */
+  readonly "c3d-cache-forged-cert"?: $.Value<S, "enabled" | "disabled">;
+  /** c3d-override-cert-start-date. */
+  readonly "c3d-override-cert-start-date"?: $.Value<S, "enabled" | "disabled">;
+  /** log-publisher. */
+  readonly "log-publisher"?: $.Link<S, "sys/log-config/publisher">;
+  /** log-ssl-c3d-events. */
+  readonly "log-ssl-c3d-events"?: $.Value<
+    S,
+    $.Word<"alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice">
+  >;
+  /** log-ssl-client-authentication-events. */
+  readonly "log-ssl-client-authentication-events"?: $.Value<
+    S,
+    $.Word<"alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice">
+  >;
+  /** log-ssl-forward-proxy-events. */
+  readonly "log-ssl-forward-proxy-events"?: $.Value<
+    S,
+    $.Word<"alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice">
+  >;
+  /** log-ssl-handshake-events. */
+  readonly "log-ssl-handshake-events"?: $.Value<
+    S,
+    $.Word<"alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice">
+  >;
+  /** revoked-cert-status-response-control. */
+  readonly "revoked-cert-status-response-control"?: $.Value<
+    S,
+    $.Word<"ignore" | "mask">
+  >;
+  /** ssl-c3d. */
+  readonly "ssl-c3d"?: $.Value<S, "enabled" | "disabled">;
+  /** ssl-forward-proxy-verified-handshake. */
+  readonly "ssl-forward-proxy-verified-handshake"?: $.Value<
+    S,
+    "enabled" | "disabled"
+  >;
+  /** unknown-cert-status-response-control. */
+  readonly "unknown-cert-status-response-control"?: $.Value<
+    S,
+    $.Word<"drop" | "mask">
+  >;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** alert-timeout. */
@@ -8055,6 +8161,9 @@ export type ProfileServerSslUses<S extends $.Scope = $.Scope> = {
   readonly "key"?: $.NameOf<S, "sys/file/ssl-key">;
   readonly "chain"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "ca-file"?: $.NameOf<S, "sys/file/ssl-cert">;
+  readonly "c3d-ca-cert"?: $.NameOf<S, "sys/file/ssl-cert">;
+  readonly "c3d-ca-key"?: $.NameOf<S, "sys/file/ssl-key">;
+  readonly "log-publisher"?: $.NameOf<S, "sys/log-config/publisher">;
 };
 
 /** The fields of a component of the kind `ltm/profile/service`. */
@@ -8062,7 +8171,17 @@ export type ProfileServiceSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** type. Default: `inline`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<
+    S,
+    $.Word<
+      | "inline"
+      | "captive-portal"
+      | "icap"
+      | "inline-http"
+      | "inline-http-explicit"
+      | "tap"
+    >
+  >;
 };
 
 /** The components that a component of the kind `ltm/profile/service` uses. */
@@ -8227,9 +8346,12 @@ export type ProfileSplitsessionclientSpec<S extends $.Scope = $.Scope> = {
   /** http-header. */
   readonly "http-header"?: $.Value<S, string>;
   /** local-peer. */
-  readonly "local-peer"?: $.Value<S, string>;
+  readonly "local-peer"?: $.Value<S, "true" | "false">;
   /** session-lookup-type. */
-  readonly "session-lookup-type"?: $.Value<S, string>;
+  readonly "session-lookup-type"?: $.Value<
+    S,
+    $.Word<"http-header" | "session-flow">
+  >;
 };
 
 /** The components that a component of the kind `ltm/profile/splitsessionclient` uses. */
@@ -8256,9 +8378,12 @@ export type ProfileSplitsessionserverSpec<S extends $.Scope = $.Scope> = {
   /** http-header. */
   readonly "http-header"?: $.Value<S, string>;
   /** local-peer. */
-  readonly "local-peer"?: $.Value<S, string>;
+  readonly "local-peer"?: $.Value<S, "true" | "false">;
   /** session-lookup-type. */
-  readonly "session-lookup-type"?: $.Value<S, string>;
+  readonly "session-lookup-type"?: $.Value<
+    S,
+    $.Word<"http-header" | "session-flow">
+  >;
   /** splitsessionclient. */
   readonly "splitsessionclient"?: $.Link<S, "ltm/profile/splitsessionclient">;
 };
@@ -8381,7 +8506,7 @@ export type ProfileStreamSpec<S extends $.Scope = $.Scope> = {
   /** chunk-size. Default: `4096`. */
   readonly "chunk-size"?: $.Value<S, number>;
   /** chunking. Default: `disabled`. */
-  readonly "chunking"?: $.Value<S, string>;
+  readonly "chunking"?: $.Value<S, $.Word<"enabled" | "disabled">>;
   /** defaults-from. */
   readonly "defaults-from"?: $.Link<S, "ltm/profile/stream">;
   /** description. */
@@ -8867,7 +8992,7 @@ export type ProfileWebsocketSpec<S extends $.Scope = $.Scope> = {
   /** no-delay. */
   readonly "no-delay"?: $.Value<S, "enabled" | "disabled">;
   /** payload-processing-mode. */
-  readonly "payload-processing-mode"?: $.Value<S, string>;
+  readonly "payload-processing-mode"?: $.Value<S, $.Word<"termination">>;
   /** payload-protocol-profile. */
   readonly "payload-protocol-profile"?: $.Link<S, "ltm/profile/mqtt">;
   /** window-bits. */
@@ -8939,7 +9064,7 @@ export type RuleProfilerSpec<S extends $.Scope = $.Scope> = {
   /** rule-filter. */
   readonly "rule-filter"?: $.Value<S, readonly string[]>;
   /** state. Default: `disabled`. */
-  readonly "state"?: $.Value<S, string>;
+  readonly "state"?: $.Value<S, "enabled" | "disabled">;
   /** vs-filter. */
   readonly "vs-filter"?: $.Value<S, readonly string[]>;
 };
@@ -9240,8 +9365,8 @@ export type TrafficMatchingCriteriaSpec<S extends $.Scope = $.Scope> = {
   readonly "destination-port-list"?: $.Link<S, "net/port-list">;
   /** protocol. Default: `any`. */
   readonly "protocol"?: $.Value<S, string>;
-  /** route-domain. Default: `any`. */
-  readonly "route-domain"?: $.Value<S, string>;
+  /** route-domain. */
+  readonly "route-domain"?: $.Link<S, "net/route-domain", "any">;
   /** source-address-inline. */
   readonly "source-address-inline"?: $.Value<S, string>;
   /** source-address-list. */
@@ -9259,6 +9384,7 @@ export type TrafficMatchingCriteriaUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "destination-address-list"?: $.NameOf<S, "net/address-list">;
   readonly "destination-port-list"?: $.NameOf<S, "net/port-list">;
+  readonly "route-domain"?: $.NameOf<S, "net/route-domain">;
   readonly "source-address-list"?: $.NameOf<S, "net/address-list">;
   readonly "source-port-list"?: $.NameOf<S, "net/port-list">;
 };
@@ -9291,7 +9417,7 @@ export type VirtualSpec<S extends $.Scope = $.Scope> = {
   /** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
   readonly "cmp-enabled"?: $.Value<S, "yes" | "no">;
   /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
-  readonly "ip-protocol"?: $.Value<S, string>;
+  readonly "ip-protocol"?: $.Value<S, $.Word<"any" | "tcp">>;
   /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
   readonly "connection-limit"?: $.Value<S, number>;
   /** Source address. Source address or network allowed to match this virtual. */
@@ -9344,7 +9470,7 @@ export type VirtualSpec<S extends $.Scope = $.Scope> = {
   /** Rate class. Name of the configured traffic rate class. */
   readonly "rate-class"?: $.Link<S, "net/rate-shaping/class">;
   /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
-  readonly "rate-limit"?: $.Value<S, string>;
+  readonly "rate-limit"?: $.Value<S, number | "disabled">;
   /** Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
   readonly "rate-limit-dst-mask"?: $.Value<S, number>;
   /** Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
@@ -10026,6 +10152,7 @@ export interface Components<S extends $.Scope> {
     uses: ProfileMrRatelimitActionUses<S>;
   };
   "ltm/profile/mssql": { spec: ProfileMssqlSpec<S>; uses: ProfileMssqlUses<S> };
+  "ltm/profile/nat-stats": { spec: ProfileNatStatsSpec<S> };
   "ltm/profile/netflow": {
     spec: ProfileNetflowSpec<S>;
     uses: ProfileNetflowUses<S>;

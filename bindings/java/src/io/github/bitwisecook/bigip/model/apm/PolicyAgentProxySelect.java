@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -125,8 +127,8 @@ public final class PolicyAgentProxySelect extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> upstreamProxyMode() {
-        return readText("upstream-proxy-mode");
+    public Optional<ValueOrText<UpstreamProxyMode>> upstreamProxyMode() {
+        return readOpenWord("upstream-proxy-mode", UpstreamProxyMode.values());
     }
 
     /**
@@ -149,5 +151,27 @@ public final class PolicyAgentProxySelect extends TypedObject
      */
     public Optional<List<String>> headerEntries() {
         return readList("header-entries", text -> text);
+    }
+
+    /** The words of <code>upstream-proxy-mode</code>. */
+    public enum UpstreamProxyMode implements Word {
+        /** <code>explicit</code>. */
+        EXPLICIT("explicit"),
+        /** <code>explicit-no-uri-rewrite</code>. */
+        EXPLICIT_NO_URI_REWRITE("explicit-no-uri-rewrite"),
+        /** <code>transparent</code>. */
+        TRANSPARENT("transparent"),
+        ;
+
+        private final String text;
+
+        UpstreamProxyMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

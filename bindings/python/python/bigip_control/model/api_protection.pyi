@@ -22,6 +22,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -85,7 +86,7 @@ class ProfileApiprotection(Object):
     def black_white_lists(self) -> Mapping[str, ProfileApiprotectionBlackWhiteList]:
         """black-white-lists."""
     @property
-    def create_security_policy(self) -> str | None:
+    def create_security_policy(self) -> bool | None:
         """create-security-policy."""
     @property
     def default_response(self) -> Response | None:
@@ -141,11 +142,21 @@ class ProfileApiprotection(Object):
     def use_pool(self) -> bool | None:
         """use-pool."""
 
+class ProfileApiprotectionBlackWhiteListType(Word):
+    """The words of ``ProfileApiprotectionBlackWhiteList.type``."""
+
+    BLACKLIST = "blacklist"
+    WHITELIST = "whitelist"
+
 class ProfileApiprotectionBlackWhiteList(Object):
     """api-protection/profile/apiprotection/black-white-lists.
 
-    Kind ``api-protection/profile/apiprotection/black-white-lists``. Access: refer.
+    Kind ``api-protection/profile/apiprotection/black-white-lists``. Access: read.
     """
+
+    @property
+    def type(self) -> ProfileApiprotectionBlackWhiteListType | None:
+        """type."""
 
 class ProfileApiprotectionPathLinks(ObjectLinks):
     """The state of each link of a ``api-protection/profile/apiprotection/paths``."""
@@ -235,10 +246,10 @@ class RateLimitingConfig(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def enable_quota(self) -> str | None:
+    def enable_quota(self) -> bool | None:
         """enable-quota. Default: ``true``."""
     @property
-    def enable_spike_limit(self) -> str | None:
+    def enable_spike_limit(self) -> bool | None:
         """enable-spike-limit. Default: ``true``."""
     @property
     def keys(self) -> Mapping[str, RateLimitingConfigKey]:
@@ -388,6 +399,7 @@ __all__ = [
     "ApiProtection",
     "ProfileApiprotection",
     "ProfileApiprotectionBlackWhiteList",
+    "ProfileApiprotectionBlackWhiteListType",
     "ProfileApiprotectionDnsMode",
     "ProfileApiprotectionLinks",
     "ProfileApiprotectionPath",

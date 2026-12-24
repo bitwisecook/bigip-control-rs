@@ -317,8 +317,8 @@ public final class AtiProfile extends TypedObject implements Named<AtiProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> guiAdvanced() {
-        return readText("gui-advanced");
+    public Optional<Boolean> guiAdvanced() {
+        return readFlag("gui-advanced");
     }
 
     /**

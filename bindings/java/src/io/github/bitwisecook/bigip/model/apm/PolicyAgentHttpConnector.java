@@ -65,11 +65,22 @@ public final class PolicyAgentHttpConnector extends TypedObject
     /**
      * request-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> requestName() {
-        return readText("request-name");
+    public Optional<AaaHttpConnectorRequest> requestName() {
+        return requestNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #requestName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaHttpConnectorRequest>> requestNameLink() {
+        return readLink("request-name", AaaHttpConnectorRequest.class);
     }
 }

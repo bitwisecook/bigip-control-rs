@@ -10,7 +10,12 @@ import type * as $ from "../../workload/_values.mjs";
 /** The fields of a component of the kind `cli/admin-partitions`. */
 export type AdminPartitionsSpec<S extends $.Scope = $.Scope> = {
   /** update-partition. */
-  readonly "update-partition"?: $.Value<S, string>;
+  readonly "update-partition"?: $.Link<S, "auth/partition">;
+};
+
+/** The components that a component of the kind `cli/admin-partitions` uses. */
+export type AdminPartitionsUses<S extends $.Scope = $.Scope> = {
+  readonly "update-partition"?: $.NameOf<S, "auth/partition">;
 };
 
 /** The fields of a component of the kind `cli/alias/private`. */
@@ -62,11 +67,11 @@ export type GlobalSettingsSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** idle-timeout. Default: `0`. */
-  readonly "idle-timeout"?: $.Value<S, string>;
+  readonly "idle-timeout"?: $.Value<S, number | "disabled">;
   /** scf-backup-number. */
   readonly "scf-backup-number"?: $.Value<S, number>;
   /** service. */
-  readonly "service"?: $.Value<S, string>;
+  readonly "service"?: $.Value<S, "number" | "name">;
 };
 
 /** The fields of a component of the kind `cli/preference`. */
@@ -114,7 +119,10 @@ export type PreferenceSpec<S extends $.Scope = $.Scope> = {
     | "zetta"
   >;
   /** suppress-warnings. Default: `none`. */
-  readonly "suppress-warnings"?: $.Value<S, readonly string[]>;
+  readonly "suppress-warnings"?: $.Value<
+    S,
+    readonly $.Word<"all" | "config-version">[]
+  >;
   /** table-indent-width. Default: `2`. */
   readonly "table-indent-width"?: $.Value<S, number>;
   /** tcl-syntax-highlighting. Default: `disabled`. */
@@ -169,7 +177,10 @@ export type VersionSpec<S extends $.Scope = $.Scope> = {
 
 /** What a component of each kind of the module can state. */
 export interface Components<S extends $.Scope> {
-  "cli/admin-partitions": { spec: AdminPartitionsSpec<S> };
+  "cli/admin-partitions": {
+    spec: AdminPartitionsSpec<S>;
+    uses: AdminPartitionsUses<S>;
+  };
   "cli/alias/private": { spec: AliasPrivateSpec<S>; uses: AliasPrivateUses<S> };
   "cli/alias/shared": { spec: AliasSharedSpec<S>; uses: AliasSharedUses<S> };
   "cli/global-settings": { spec: GlobalSettingsSpec<S> };
