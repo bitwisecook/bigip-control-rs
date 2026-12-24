@@ -26,8 +26,9 @@ RETIRED = {
         FixtureRollout CheckedChange apply_declared applyDeclared ApplyDeclared writeSecret WriteSecret retire_secret
         retireSecret RetireSecret preview_readers previewReaders PreviewReaders legacy_code""",
 }
-# A second name for the same thing, in the way that each language marks one.
-ALIAS = re.compile(r"^\s*(//|#|\*)+ Deprecated: |@deprecated\b|@Deprecated\b|\[\[deprecated|DeprecationWarning"
+# A second name for the same thing, in the way that each language marks one. Kotlin has no
+# property without a getter, so a property that only takes a value marks its getter.
+ALIAS = re.compile(r"^\s*(//|#|\*)+ Deprecated: |@deprecated\b|@Deprecated\b(?!\(WRITE_ONLY,)|\[\[deprecated|DeprecationWarning"
                    r"|@available\([^)]*deprecated", re.MULTILINE)
 
 
@@ -55,7 +56,9 @@ class RetiredNamesTest(unittest.TestCase):
                 self.assertEqual(found(re.compile(rf"\b({'|'.join(names.split())})\b"), paths), [])
 
     def test_no_binding_keeps_an_alias(self):
-        self.assertEqual(found(ALIAS, sources()), [])
+        # F5 marks some properties of its documents as deprecated, and the generated types show that.
+        own = [path for path in sources() if not path.is_relative_to(BINDINGS / "js/document")]
+        self.assertEqual(found(ALIAS, own), [])
 
     def test_one_function_makes_a_managed_projection(self):
         """REST, tmsh, the archive and the estate preview give their records to the same function."""
