@@ -412,3 +412,54 @@ fn no_monitor_on_a_node_or_a_member_comes_back() {
         }
     }
 }
+
+/// BIG-IP takes the options of an SSL profile as a list, gives them as one text,
+/// and sorts them.
+#[test]
+fn a_list_of_a_profile_is_the_same_in_another_order_and_goes_back() {
+    let call = Call::new();
+    for (kind, field, rest, listed) in [
+        (
+            "ltm/profile/client-ssl",
+            "options",
+            "tmOptions",
+            "{ no-ssl no-tlsv1 }",
+        ),
+        (
+            "ltm/profile/server-ssl",
+            "options",
+            "tmOptions",
+            "{ no-ssl no-tlsv1 }",
+        ),
+        ("ltm/profile/http", "encrypt-cookies", "encryptCookies", ""),
+    ] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let device = device(&fixture, "rest");
+        let key = ObjectRef::new(kind, "/P/one");
+        let list = |names: &[&str]| Value::List(names.iter().map(|n| Value::from(*n)).collect());
+        let mut tx = device.transaction(None);
+        tx.add(&key, [(field.to_owned(), list(&["no-tlsv1", "no-ssl"]))]);
+        let made = tx.commit(&call).unwrap();
+        assert!(made.is_committed(), "{kind}");
+
+        let set = |value: Value| {
+            let mut tx = device.transaction(None);
+            tx.set(&key, &[field], value);
+            tx.load(&call).unwrap();
+            tx
+        };
+        let again = set(list(&["no-ssl", "no-tlsv1"])).preview();
+        assert_eq!(again.blockers, [], "{kind}");
+        assert_eq!(again.units.len(), 0, "{kind}");
+        if !listed.is_empty() {
+            assert_eq!(set(listed.into()).preview().units.len(), 0, "{kind}");
+            let changed = set(list(&["no-tlsv1.3"])).commit(&call).unwrap();
+            let stored = || fixture.state().gtm[kind]["/P/one"][rest].clone();
+            assert_eq!(stored(), "{ no-tlsv1.3 }", "{kind}");
+            assert!(changed.revert(&call).unwrap().is_committed(), "{kind}");
+            assert_eq!(stored(), listed, "{kind}");
+        }
+        assert!(made.revert(&call).unwrap().is_committed(), "{kind}");
+        assert!(fixture.state().gtm[kind].is_empty(), "{kind}");
+    }
+}
