@@ -3242,6 +3242,12 @@ fn reverted_before(run: &bigip_execution::RunRecord) -> String {
         state if !state.is_final() => {
             format!("an earlier revert, {id}, has no result yet: recover it first")
         }
+        _ if run.done > 0 => {
+            let cause = run.cause.as_ref().map_or("", |(_, message)| message);
+            format!(
+                "an earlier revert, {id}, ended before it was complete ({cause}): finish what is not completed, then change back the rest with a new transaction"
+            )
+        }
         _ => format!(
             "an earlier revert, {id}, was refused by the device, which is different now: change it back with a new transaction"
         ),
@@ -3625,6 +3631,27 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use super::*;
+
+    #[test]
+    fn a_revert_that_ended_partway_says_what_is_left() {
+        let mut run: bigip_execution::RunRecord = serde_json::from_value(serde_json::json!({
+            "id": "r1", "request_id": "revert-r0", "authority": "a", "digest": "",
+            "edits": [], "units": [], "attempts": [], "state": "refused",
+            "cause": null, "winner": null, "committed_at": null, "released": false,
+        }))
+        .unwrap();
+        assert!(reverted_before(&run).contains("r1, was refused by the device"));
+
+        let cause =
+            "after 1 of 2 units committed: lost; not completed: apply apm profile access /P/a";
+        run.done = 1;
+        run.cause = Some(("bigip.commit.lost".into(), cause.into()));
+        for state in [RunState::Refused, RunState::NotCommitted] {
+            run.state = state;
+            let text = reverted_before(&run);
+            assert!(text.contains(cause) && !text.contains("refused"), "{text}");
+        }
+    }
 
     #[test]
     fn a_stop_before_the_wait_ends_it_at_once() {
