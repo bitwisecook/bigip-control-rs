@@ -144,7 +144,9 @@ fn serial(raw: &[u8]) -> String {
     let negative = raw.first().is_some_and(|byte| byte & 0x80 != 0);
     let mut bytes = raw.to_vec();
     if negative {
-        bytes.iter_mut().for_each(|byte| *byte = !*byte);
+        for byte in &mut bytes {
+            *byte = !*byte;
+        }
         for byte in bytes.iter_mut().rev() {
             *byte = byte.wrapping_add(1);
             if *byte != 0 {
