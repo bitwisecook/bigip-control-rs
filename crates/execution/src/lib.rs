@@ -1358,16 +1358,19 @@ fn not_completed(units: &[Json]) -> String {
     format!("; not completed: {}", names.join(", "))
 }
 
-/// The runs of a device that can still change it, or whose effect nobody knows.
-/// A cache cannot trust its answers while there is one.
+/// The runs of a device that can still change it, or whose effect nobody knows,
+/// and the `ConfigSync` pushes of its group in the same state. A cache cannot trust its answers while there is one.
 ///
 /// # Errors
 /// The problem of the journal.
 pub fn unsettled(store: &dyn Store, authority: &str) -> Result<Vec<RunRef>, Problem> {
     let runs = store.all()?.into_iter();
+    let runs = runs.filter(|run| run.authority == authority && unsettled_effect(run));
+    let pushes = store.config_sync_records()?.into_iter();
+    let pushes = pushes.filter(|push| push.reserves(authority));
     Ok(runs
-        .filter(|run| run.authority == authority && unsettled_effect(run))
         .map(|run| RunRef(run.id))
+        .chain(pushes.map(|push| RunRef(push.id)))
         .collect())
 }
 

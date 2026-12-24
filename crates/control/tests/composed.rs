@@ -5,7 +5,7 @@
 //! types, links and errors as the drivers give, and the same writes.
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -177,7 +177,7 @@ fn walk(view: &View) -> Result<(), Error> {
     let server = model::all::<ltm::Virtual>(view)?["/Shop/checkout"];
     let links = server.profiles_links();
     let context = links["/Shop/shop-tls"].context()?;
-    assert_eq!(context, Some(ltm::VirtualProfilesContext::Clientside));
+    assert_eq!(context, Some(ltm::VirtualProfileContext::Clientside));
     let profile = server.profiles().of::<ltm::ProfileClientSsl>().next();
     let profile = profile.expect("a client SSL profile")?;
     let chain = profile.cert_key_chain();
@@ -307,9 +307,9 @@ fn lose_the_reply(fixture: &Fixture, device: &Device) -> bigip_control::RunRef {
 }
 
 /// The text of each file of a journal.
-fn journal(directory: &PathBuf) -> BTreeMap<PathBuf, String> {
+fn journal(directory: &Path) -> BTreeMap<PathBuf, String> {
     let mut out = BTreeMap::new();
-    let mut left = vec![directory.clone()];
+    let mut left = vec![directory.to_path_buf()];
     while let Some(next) = left.pop() {
         for entry in std::fs::read_dir(next).unwrap() {
             let path = entry.unwrap().path();
@@ -527,11 +527,22 @@ fn two_drivers_of_two_devices_are_refused_before_a_write_at_each_depth() -> Resu
 #[test]
 fn a_driver_that_cannot_name_its_device_writes_only_alone() -> Result<(), Error> {
     let fixture = checkout();
-    let both = Driver::list([rest(Hidden(fixture.clone())), tmsh(&fixture)]);
-    let device = open(both, Providers::in_memory())?;
-    let error = set_ratio(&device, 7).commit(&Call::new());
-    let text = format!("{error:?}");
-    assert!(text.contains("bigip.device.identity-unknown"), "{text}");
+    let hidden = || rest(Hidden(fixture.clone())).named("partition-admin");
+    let trees = [
+        Driver::list([hidden(), tmsh(&fixture)]),
+        Driver::list([Driver::list([hidden()]).cached(minutes()), tmsh(&fixture)]),
+    ];
+    for both in trees {
+        let device = open(both, Providers::in_memory())?;
+        let error = format!("{:?}", set_ratio(&device, 7).commit(&Call::new()));
+        for text in [
+            "bigip.device.identity-unknown",
+            "the partition-admin driver cannot show which device it reaches",
+            "its account sees no device",
+        ] {
+            assert!(error.contains(text), "{error}");
+        }
+    }
     assert_eq!(fixture.state().commits, 0);
     let alone = open(rest(Hidden(fixture.clone())), Providers::in_memory())?;
     assert!(set_ratio(&alone, 7).commit(&Call::new())?.is_committed());

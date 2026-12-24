@@ -257,10 +257,10 @@ impl Ordered {
             Class::Unsupported,
             "bigip.device.identity-unknown",
             format!(
-                "the {} driver does not give the base MAC of the device, so nothing proves that \
-                 it reaches the same device as the other drivers. Use an account that can read \
-                 /cm device, or only this driver",
-                owner.name
+                "the {} driver cannot show which device it reaches: its account sees no device \
+                 in the list of /cm device, so there is no base MAC to compare with the other \
+                 drivers. Use an account that sees this list, or use only this driver",
+                self.driver_of(unit)?
             ),
         )
         .operation("adaptor.identity"))
