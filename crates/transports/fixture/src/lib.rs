@@ -2344,13 +2344,40 @@ fn tmsh_group_line(
             state.data_groups.remove(&full);
             Ok(())
         }
-        ("modify", ["records", verb @ ("replace-all-with" | "add"), "{", ..]) => {
+        ("modify", ["records", "delete", "{", names @ .., "}"]) => {
+            let group = state.data_groups.get_mut(&full).ok_or_else(unknown)?;
+            for name in names {
+                if group.0.remove(*name).is_none() {
+                    return Err(format!(
+                        "01020036:3: The requested class string item ({full} {name}) was not found."
+                    ));
+                }
+            }
+            group.1 = generation;
+            Ok(())
+        }
+        (
+            "modify",
+            [
+                "records",
+                verb @ ("replace-all-with" | "add" | "modify"),
+                "{",
+                ..,
+            ],
+        ) => {
             let (_, records) = tmsh_records(line);
             let group = state.data_groups.get_mut(&full).ok_or_else(unknown)?;
             if *verb == "add" {
                 if let Some(name) = records.keys().find(|n| group.0.contains_key(*n)) {
                     return Err(format!(
                         "01020066:3: The requested class string item ({full} {name}) already exists in partition {partition}."
+                    ));
+                }
+                group.0.extend(records);
+            } else if *verb == "modify" {
+                if let Some(name) = records.keys().find(|n| !group.0.contains_key(*n)) {
+                    return Err(format!(
+                        "01020036:3: The requested class string item ({full} {name}) was not found."
                     ));
                 }
                 group.0.extend(records);
@@ -2430,7 +2457,8 @@ fn tmsh_monitor_line(state: &mut State, line: &str, verb: &str, name: &str) -> R
 fn tmsh_plain_line(state: &mut State, line: &str, words: &[&str]) -> Result<(), String> {
     state.generation += 1;
     let generation = state.generation;
-    plain::line(&mut state.gtm, generation, words)
+    gtm::tmsh::line(&mut state.gtm, generation, words)
+        .or_else(|| plain::line(&mut state.gtm, generation, words))
         .unwrap_or_else(|| Err(format!("Syntax Error: the fixture does not model {line}")))
 }
 
@@ -2543,6 +2571,9 @@ impl Device {
                 [_, "ltm", "policy", name, ..] if inside => state.ltm_policy_line(&words, name),
                 ["modify", "ltm", "virtual", name, "policies", rest @ ..] if inside => {
                     traffic::policy_line(&mut state, name, rest)
+                }
+                ["modify", "ltm", "virtual", name, "profiles", rest @ ..] if inside => {
+                    traffic::profile_line(&mut state, name, rest)
                 }
                 ["modify", "ltm", "pool", name, "members", rest @ ..] if inside => {
                     members::line(&mut state, &folder, name, rest)
@@ -2747,6 +2778,9 @@ impl Device {
         }
         if let Some(rest) = command.split("list ltm monitor http ").nth(1) {
             return self.tmsh_monitor(rest);
+        }
+        if let Some(listed) = gtm::tmsh::list(&self.state().gtm, &command) {
+            return tmsh_listing(listed);
         }
         if let Some(listed) = plain::list(&self.state().gtm, &command) {
             return tmsh_listing(listed);
