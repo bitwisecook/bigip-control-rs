@@ -106,6 +106,65 @@ struct LinkRecord {
     /// True if a command in code gives the name. The field is the command.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     in_code: bool,
+    /// True if a nested block of the object has the link. The field is then the
+    /// path in the object, such as `explicit-proxy.tunnel-name`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    in_block: bool,
+}
+
+/// The numbers that a binding uses. The objects come first, then the nested
+/// blocks, which have a list of their own.
+#[derive(Debug)]
+struct Positions {
+    objects: Vec<NodeId>,
+    blocks: Vec<NodeId>,
+    of: Vec<usize>,
+}
+
+impl Positions {
+    fn new(view: &View) -> Self {
+        let is_block = |id: &NodeId| view.node(*id).is_some_and(|node| node.block.is_some());
+        let (blocks, objects): (Vec<_>, Vec<_>) = view.ids().into_iter().partition(is_block);
+        let mut of = vec![0; objects.len() + blocks.len()];
+        for list in [&objects, &blocks] {
+            for (position, id) in list.iter().enumerate() {
+                of[id.index()] = position;
+            }
+        }
+        Self {
+            objects,
+            blocks,
+            of,
+        }
+    }
+
+    fn is_block(&self, id: NodeId) -> bool {
+        self.blocks.binary_search(&id).is_ok()
+    }
+
+    /// The position in the list that has the object or the block.
+    fn of(&self, id: NodeId) -> usize {
+        let added = || id.index() - self.blocks.len();
+        self.of.get(id.index()).copied().unwrap_or_else(added)
+    }
+}
+
+/// The links in nested blocks, for the record of the object around them.
+type BlockLinks = BTreeMap<NodeId, Vec<Link>>;
+
+fn block_links(graph: &impl Graph, blocks: &[NodeId]) -> BlockLinks {
+    let mut found = BlockLinks::new();
+    for &id in blocks {
+        for link in graph.node(id).map_or(&[][..], |node| &node.links) {
+            let (owner, path) = graph.holder(id, &link.field);
+            let link = Link {
+                field: path.into(),
+                ..link.clone()
+            };
+            found.entry(owner).or_default().push(link);
+        }
+    }
+    found
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -117,6 +176,12 @@ struct Record {
     named_after: Option<(usize, Box<str>)>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     parent: Option<usize>,
+    /// For a nested block, the field that holds it. Its parent is then a
+    /// position in the objects, or in the blocks if `nested` is true.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    block: Option<Box<str>>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    nested: bool,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     values: BTreeMap<Box<str>, Plain>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -137,10 +202,17 @@ struct Record {
 }
 
 impl Record {
-    fn new(view: &View, graph: &impl Graph, id: NodeId, node: &Node) -> Self {
-        let link = |link: &Link| {
+    fn new(
+        view: &View,
+        graph: &impl Graph,
+        positions: &Positions,
+        blocks: &BlockLinks,
+        id: NodeId,
+    ) -> Self {
+        let node = graph.node(id).expect("a listed object exists");
+        let link = |link: &Link, in_block: bool| {
             let (to, name, kinds) = match &link.target {
-                Target::Object(to) => (Some(to.index()), None, &[][..]),
+                Target::Object(to) => (Some(positions.of(*to)), None, &[][..]),
                 Target::Missing { name, kinds } => (None, Some(name.clone()), &kinds[..]),
             };
             LinkRecord {
@@ -151,19 +223,24 @@ impl Record {
                 reason: to.is_none().then(|| reason(view.reason(kinds)).into()),
                 in_text: link.via == Via::Text,
                 in_code: link.via == Via::Code,
+                in_block,
             }
         };
+        let own = node.links.iter().map(|each| link(each, false));
+        let within = blocks.get(&id).into_iter().flatten();
         let values = node.values.iter();
         Self {
             kind: node.kind.as_str().into(),
             name: graph.name_of(id).map(Into::into),
             named_after: match &node.name {
-                Name::WithPort { object, port } => Some((object.index(), port.clone())),
+                Name::WithPort { object, port } => Some((positions.of(*object), port.clone())),
                 _ => None,
             },
-            parent: node.parent.map(NodeId::index),
+            parent: node.parent.map(|parent| positions.of(parent)),
+            block: node.block.clone(),
+            nested: node.parent.is_some_and(|parent| positions.is_block(parent)),
             values: values.map(|(k, v)| ((**k).into(), v.into())).collect(),
-            links: node.links.iter().map(link).collect(),
+            links: own.chain(within.map(|each| link(each, true))).collect(),
             repeated: node.repeated,
             destination: bigip_adaptor::projection::pool_member_destination(graph, id)
                 .map(|end| (&Value::Endpoint(end)).into()),
@@ -176,8 +253,10 @@ impl Record {
     }
 }
 
-impl From<Record> for Node {
-    fn from(record: Record) -> Self {
+impl Record {
+    /// The node of a view that has this number of objects before its blocks.
+    fn node(self, objects: usize) -> Node {
+        let record = self;
         let link = |link: LinkRecord| Link {
             field: link.field.into(),
             target: match link.to {
@@ -193,7 +272,7 @@ impl From<Record> for Node {
                 (false, false) => Via::Field,
             },
         };
-        Self {
+        Node {
             kind: Kind::new(&record.kind),
             name: match (record.named_after, record.name) {
                 (Some((object, port)), _) => Name::WithPort {
@@ -203,13 +282,21 @@ impl From<Record> for Node {
                 (None, Some(name)) => Name::Given(name),
                 (None, None) => Name::Nameless,
             },
-            parent: record.parent.map(NodeId::at),
+            parent: record
+                .parent
+                .map(|at| NodeId::at(if record.nested { objects + at } else { at })),
+            block: record.block,
             values: record
                 .values
                 .into_iter()
                 .map(|(field, value)| (field.into(), value.into()))
                 .collect(),
-            links: record.links.into_iter().map(link).collect(),
+            links: record
+                .links
+                .into_iter()
+                .filter(|each| !each.in_block)
+                .map(link)
+                .collect(),
             repeated: record.repeated,
             span: record.span.map(|(file, start, end)| Span {
                 file: file.map(|file| (*file).into()),
@@ -233,6 +320,10 @@ pub struct ViewMessage {
     #[serde(default)]
     proved: Vec<Box<str>>,
     objects: Vec<Record>,
+    /// The nested blocks, each after the one around it. A link in one is also in
+    /// the record of the object around it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    blocks: Vec<Record>,
 }
 
 impl ViewMessage {
@@ -242,12 +333,12 @@ impl ViewMessage {
         let schema = view.schema();
         let proved = schema.kinds().map(|known| &known.kind);
         let proved = proved.filter(|kind| view.reason(&[(*kind).clone()]) == Reason::NotFound);
-        let record = |object: bigip_object::Object<'_>| {
-            let node = view.node(object.id()).expect("the object is in this view");
-            Record {
-                users_known: object.users_known(),
-                ..Record::new(view, view, object.id(), node)
-            }
+        let positions = Positions::new(view);
+        let within = block_links(view, &positions.blocks);
+        let plain = |id: &NodeId| Record::new(view, view, &positions, &within, *id);
+        let record = |object: bigip_object::Object<'_>| Record {
+            users_known: object.users_known(),
+            ..plain(&object.id())
         };
         Self {
             authority: view.authority().to_owned(),
@@ -258,6 +349,7 @@ impl ViewMessage {
             },
             proved: proved.map(|kind| kind.as_str().into()).collect(),
             objects: view.objects().map(record).collect(),
+            blocks: positions.blocks.iter().map(plain).collect(),
         }
     }
 
@@ -276,7 +368,9 @@ impl ViewMessage {
             None => Coverage::Everything,
             Some(kinds) => Coverage::Kinds(kinds.iter().map(|kind| Kind::new(kind)).collect()),
         };
-        let nodes = self.objects.into_iter().map(Into::into).collect();
+        let objects = self.objects.len();
+        let records = self.objects.into_iter().chain(self.blocks);
+        let nodes = records.map(|record| record.node(objects)).collect();
         View::from_nodes(&self.authority, schema, coverage, nodes)
     }
 }
@@ -342,6 +436,7 @@ pub struct Allowed {
 #[derive(Debug)]
 pub struct ObjectDraft {
     draft: Draft,
+    positions: Positions,
     before: Vec<Record>,
     added: Vec<Handle>,
 }
@@ -350,10 +445,13 @@ impl ObjectDraft {
     /// Returns a draft with no changes.
     #[must_use]
     pub fn new(view: &View) -> Self {
-        let record = |id| Record::new(view, view, id, view.node(id).expect("it is in this view"));
+        let positions = Positions::new(view);
+        let within = block_links(view, &positions.blocks);
+        let record = |id: &NodeId| Record::new(view, view, &positions, &within, *id);
         Self {
             draft: view.draft(),
-            before: view.ids().into_iter().map(record).collect(),
+            before: positions.objects.iter().map(record).collect(),
+            positions,
             added: vec![],
         }
     }
@@ -432,15 +530,20 @@ impl ObjectDraft {
     pub fn state(&self) -> serde_json::Value {
         let view = self.draft.view();
         let mut changed = BTreeMap::new();
-        let ids = self.draft.ids();
+        let is_block = |id: &NodeId| {
+            let node = self.draft.node(*id);
+            node.is_some_and(|node| node.block.is_some())
+        };
+        let (blocks, ids): (Vec<_>, Vec<_>) = self.draft.ids().into_iter().partition(is_block);
+        let within = block_links(&self.draft, &blocks);
         for &id in &ids {
-            let node = self.draft.node(id).expect("a listed object exists");
-            let record = Record::new(view, &self.draft, id, node);
-            if self.before.get(id.index()) != Some(&record) {
-                changed.insert(id.index(), record);
+            let record = Record::new(view, &self.draft, &self.positions, &within, id);
+            let at = self.positions.of(id);
+            if self.before.get(at) != Some(&record) {
+                changed.insert(at, record);
             }
         }
-        let kept: BTreeSet<_> = ids.iter().map(|id| id.index()).collect();
+        let kept: BTreeSet<_> = ids.iter().map(|id| self.positions.of(*id)).collect();
         let all = 0..self.before.len() + self.added.len();
         let removed: Vec<_> = all.filter(|id| !kept.contains(id)).collect();
         let refusals = self.draft.check().err().unwrap_or_default();
