@@ -4128,6 +4128,18 @@ facts = { name = "rateLimitTps" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/bot-defense/profile/staged-signatures#since"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile/staged-signatures#since"
+facts = { name = "since" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/bot-defense/profile/whitelist#disable-mitigation"
 facts = { form = "text", keywords = ["no", "yes"], closed = true, unstated = "unread" }
 
@@ -11424,6 +11436,18 @@ facts = { name = "name" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/firewall/uuid-default-autogenerate#mode"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/firewall/uuid-default-autogenerate#mode"
+facts = { name = "mode" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/flowspec-route-injector/profile#app-service"
 facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
 
@@ -16584,6 +16608,30 @@ facts = { name = "trafficType" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/protocol-inspection/auto-update/settings#auto-update-interval"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/auto-update/settings#auto-update-interval"
+facts = { name = "autoUpdateInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/auto-update/settings#enabled"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/auto-update/settings#enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/protocol-inspection/auto-update/status#last-updated-time"
 facts = { form = "text", unstated = "unread", device = "true" }
 
@@ -16664,6 +16712,210 @@ part = "rest"
 record = "field"
 id = "security/protocol-inspection/common-config#service"
 facts = { name = "service" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#accuracy"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#accuracy"
+facts = { name = "accuracy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#action"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#deprecated"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#deprecated"
+facts = { name = "deprecated" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#direction"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#direction"
+facts = { name = "direction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#documentation"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#documentation"
+facts = { name = "documentation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#log"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#log"
+facts = { name = "log" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#performance-impact"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#performance-impact"
+facts = { name = "performanceImpact" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#protocol"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#protocol"
+facts = { name = "protocol" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#risk"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#risk"
+facts = { name = "risk" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#service"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#service"
+facts = { name = "service" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#subscription"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#subscription"
+facts = { name = "subscription" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#value"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#value-type"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#value-type"
+facts = { name = "valueType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance-enums#insp-id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance-enums#insp-id"
+facts = { name = "inspId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance-enums#value"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance-enums#value"
+facts = { name = "value" }
 
 [[record]]
 part = "model"
@@ -16808,6 +17060,42 @@ part = "rest"
 record = "field"
 id = "security/protocol-inspection/profile#staging-period"
 facts = { name = "stagingPeriod" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/service#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/service#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/service#id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/service#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/service#ports"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/service#ports"
+facts = { name = "ports" }
 
 [[record]]
 part = "model"
@@ -17048,6 +17336,138 @@ part = "rest"
 record = "field"
 id = "security/protocol-inspection/signature#user-defined"
 facts = { name = "userDefined" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#accuracy"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#accuracy"
+facts = { name = "accuracy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#action"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#deprecated"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#deprecated"
+facts = { name = "deprecated" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#documentation"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#documentation"
+facts = { name = "documentation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#log"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#log"
+facts = { name = "log" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#performance-impact"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#performance-impact"
+facts = { name = "performanceImpact" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#risk"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#risk"
+facts = { name = "risk" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#value"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#value-type"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#value-type"
+facts = { name = "valueType" }
 
 [[record]]
 part = "model"

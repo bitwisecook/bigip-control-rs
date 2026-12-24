@@ -320,3 +320,27 @@ part = "rest"
 record = "member"
 id = "cloud/ltm/virtual-servers#stats-context/stats/value"
 facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cloud/services/iapp#items"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "cloud/services/iapp#items"
+facts = { name = "items" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cloud/services/iapp#last-update-micros"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "cloud/services/iapp#last-update-micros"
+facts = { name = "lastUpdateMicros" }

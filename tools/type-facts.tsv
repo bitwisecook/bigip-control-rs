@@ -579,25 +579,42 @@ analytics/virtual/scheduled-report#multi-leveled-report/time-diff	closed	last-ho
 analytics/virtual/scheduled-report#multi-leveled-report/view-by	text	
 analytics/virtual/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/virtual/scheduled-report#smtp-config	link	sys/smtp-server
+api-protection/profile/apiprotection#create-security-policy	closed	true false
 api-protection/profile/apiprotection#dns-mode	closed	ipv4-only ipv6-only ipv6-prefer
+api-protection/profile/apiprotection/black-white-lists#type	open	blacklist whitelist
+api-protection/rate-limiting-config#enable-quota	closed	true false
+api-protection/rate-limiting-config#enable-spike-limit	closed	true false
+apm/aaa/active-directory#kdc-validation	closed	enabled disabled
+apm/aaa/active-directory#padata	open	none aes128-cts-hmac-sha1-96 aes256-cts-hmac-sha1-96 des-cbc-crc des-cbc-md4 des-cbc-md5 des-cbc-raw des-hmac-sha1 des3-cbc-env des3-cbc-raw des3-cbc-sha des3-cbc-sha1 dsa-sha1-cms md5-rsa-cms rc2-cbc-env rc4-hmac rc4-hmac-exp
+apm/aaa/active-directory#use-pool	closed	enabled disabled
 apm/aaa/endpoint-management-system#localdb	link	apm/aaa/localdb
 apm/aaa/endpoint-management-system#pool	link	ltm/pool
+apm/aaa/http#success-match-type	open	url cookie exact-cookie string
+apm/aaa/http-connector-request#auth	open	none basic bearer custom
+apm/aaa/http-connector-request#response-action	open	ignore parse save
 apm/aaa/http-connector-request#transport	link	apm/aaa/http-connector-transport
 apm/aaa/http-connector-transport#dns-resolver	link	net/dns-resolver
 apm/aaa/http-connector-transport#ssl-profile	link	ltm/profile/server-ssl
 apm/aaa/kerberos#keytab-file-obj	link	apm/aaa/kerberos-keytab-file
+apm/aaa/kerberos#spn-format	open	host-based-service krb5-nt-principal-name
 apm/aaa/ldap#serverssl-profile	link	ltm/profile/server-ssl
 apm/aaa/oam#access-server-port	text	
-apm/aaa/oauth-provider#allow-self-signed-jwk-cert	open	true false
+apm/aaa/oauth-provider#allow-self-signed-jwk-cert	closed	yes no
 apm/aaa/oauth-provider#auto-jwt-config-name	link	apm/oauth/jwt-config
 apm/aaa/oauth-provider#ignore-expired-cert	open	true false
 apm/aaa/oauth-provider#manual-jwt-config-name	link	apm/oauth/jwt-config
 apm/aaa/oauth-provider#use-auto-jwt-config	open	true false
+apm/aaa/oauth-request#parameters/type	open	custom client-secret grant-type nonce resource-server-secret vendor-specific
+apm/aaa/oauth-request#type	open	scope-data-request token-revocation-request
+apm/aaa/oauth-server#client-jwe-key	link	apm/oauth/jwk-config
+apm/aaa/oauth-server#route-domain	link	net/route-domain
 apm/aaa/ocsp#sign-key	link	sys/file/ssl-key
 apm/aaa/ocsp#sign-other	link	sys/file/ssl-cert
 apm/aaa/ocsp#signer	link	sys/file/ssl-cert
 apm/aaa/ocsp#va-file	link	sys/file/ssl-cert
 apm/aaa/ocsp#verify-other	link	sys/file/ssl-cert
+apm/aaa/okta-connector#transport	link	apm/aaa/http-connector-transport
+apm/aaa/radius#radius-charset	open	cp1252 utf8
 apm/aaa/radius#service-type	open	default login framed callback-login callback-framed outbound administrative nas-prompt authenticate-only callback-nas-prompt call-check callback-administrative
 apm/aaa/saml#artifact-resolution-service-name	link	apm/saml/artifact-resolution-service
 apm/aaa/saml#auth-context-class-list	link	apm/saml/auth-context-class-list
@@ -605,74 +622,250 @@ apm/aaa/saml#default-attribute-consuming-service	link	apm/saml/attribute-consumi
 apm/aaa/saml#metadata-cert	link	sys/file/ssl-cert
 apm/aaa/saml#metadata-signkey	link	sys/file/ssl-key
 apm/aaa/saml#sp-certificate	link	sys/file/ssl-cert
+apm/aaa/saml#sp-decryption-cert	link	sys/file/ssl-cert
+apm/aaa/saml#sp-decryption-key	link	sys/file/ssl-key
 apm/aaa/saml#sp-signkey	link	sys/file/ssl-key
 apm/aaa/saml-idp-automation#aaa-saml-server	link	apm/aaa/saml
 apm/aaa/saml-idp-connector#idp-certificate	link	sys/file/ssl-cert
 apm/aaa/saml-idp-connector#metadata-cert	link	sys/file/ssl-cert
+apm/aaa/saml-idp-connector#secondary-idp-certificate	link	sys/file/ssl-cert
+apm/aaa/saml-idp-connector#signature-type	open	rsa-sha1 rsa-sha384 rsa-sha512
+apm/aaa/tacacsplus#use-pool	closed	enabled disabled
+apm/application#default-action	open	block allow
+apm/client-packaging#mac-ec/auto-launch	closed	true false
+apm/client-packaging#win-dialup/enforce-access-policy	closed	true false
+apm/client-packaging#win-dialup/include-logon-domain	closed	true false
+apm/client-packaging#win-dialup/promote-alternate-server	closed	true false
+apm/client-packaging#win-dialup/prompt-address	closed	true false
+apm/client-packaging#win-dialup/prompt-user-password	closed	true false
+apm/client-packaging#win-dialup/show-dialing-progress	closed	true false
+apm/client-packaging#win-dialup/show-taskbar-monitor	closed	true false
+apm/client-packaging#win-dialup/use-alternate-server	closed	true false
+apm/client-packaging#win-ec/add-virtuals-to-trusted	closed	true false
+apm/client-packaging#win-ec/auto-launch	closed	true false
+apm/client-packaging#win-ec/disconnected-vpn-traffic-option	open	block allow allow-in-enterprise-lan
+apm/client-packaging#win-ec/enable-always-connected-mode	closed	true false
+apm/client-packaging#win-feature/client-api	closed	true false
+apm/client-packaging#win-feature/dialup-entry	closed	true false
+apm/client-packaging#win-feature/dns-relay-service	closed	true false
+apm/client-packaging#win-feature/endpoint-security	closed	true false
+apm/client-packaging#win-feature/inspection-host-service	closed	true false
+apm/client-packaging#win-feature/installer-service	closed	true false
+apm/client-packaging#win-feature/logon-credentials-service	closed	true false
+apm/client-packaging#win-feature/machine-cert-service	closed	true false
+apm/client-packaging#win-feature/machine-tunnel-service	closed	true false
+apm/client-packaging#win-feature/standalone-client	closed	true false
+apm/client-packaging#win-feature/traffic-control-service	closed	true false
+apm/client-packaging#win-feature/web-client-controls	closed	true false
+apm/ephemeral-auth/access-config#ephemeral-auth-auth-config	link	apm/ephemeral-auth/auth-config
+apm/ephemeral-auth/access-config#ephemeral-auth-ssh-security-config	link	apm/ephemeral-auth/ssh-security-config
+apm/ephemeral-auth/auth-config#enforce-ldap-auth	closed	true false
+apm/ephemeral-auth/auth-config#enforce-radius-auth	closed	true false
+apm/ephemeral-auth/auth-config#one-time-usage	closed	true false
+apm/ephemeral-auth/radius-auth/client#vendor-name	open	cisco bluecoat f5 juniper paloalto
+apm/ephemeral-auth/radius-auth/client/host-groups#host-group	text	
+apm/ephemeral-auth/radius-auth/client/host-groups#privilege-level	integer	
+apm/ephemeral-auth/radius-auth/profile#enable-radius-attributes	closed	true false
+apm/ephemeral-auth/ssh-security-config#ciphers/cipher-name	open	3des-cbc aes128-cbc aes192-cbc aes256-cbc arcfour arcfour128 blowfish-cbc cast128-cbc
+apm/ephemeral-auth/ssh-security-config#compressions/compression-name	open	zlib zlib-openssh
+apm/ephemeral-auth/ssh-security-config#hmacs/hmac-name	open	hmac-md5 hmac-md5-96 hmac-ripemd160 hmac-sha1 hmac-sha1-96
+apm/ephemeral-auth/ssh-security-config#kex-methods/kex-method-name	open	diffie-hellman-group-exchange-sha1 diffie-hellman-group-exchange-sha256 diffie-hellman-group1-sha1 diffie-hellman-group14-sha1 ecdh-sha2-nistp384 ecdh-sha2-nistp521
 apm/epsec/epsec-package#device-group	link	cm/device-group
+apm/kerberos/kerberos-auth#aaa-kerberos-server	link	apm/aaa/kerberos
+apm/kerberos/kerberos-auth#extract-group-sids	closed	true false
+apm/log-setting#access/enabled	closed	true false
+apm/log-setting#url-filters/enabled	closed	true false
+apm/log-setting#url-filters/filter/log-confimed-url	closed	true false
 apm/ntlm/ntlm-auth#machine-account-name	link	apm/ntlm/machine-account
-apm/oauth/jwk-config#auto-generated	open	
+apm/oauth/jwk-config#auto-generated	closed	true false
 apm/oauth/jwk-config#cert	link	sys/file/ssl-cert
 apm/oauth/jwk-config#cert-chain	link	sys/file/ssl-cert
 apm/oauth/jwk-config#cert-key	link	sys/file/ssl-key
-apm/oauth/jwk-config#include-x5c	open	
+apm/oauth/jwk-config#content-encryption-algorithm	open	a128gcm a128cbc-hs256 a192cbc-hs384 a256cbc-hs512 a256gcm
+apm/oauth/jwk-config#include-x5c	closed	yes no
+apm/oauth/jwk-config#jwt-type	open	jws jwe
+apm/oauth/jwk-config#key-encryption-algorithm	open	rsa-oaep a128kw a256kw dir ecdh-es-a128kw ecdh-es-a256kw rsa1-5
+apm/oauth/jwk-config#shared-secret-enc-format	open	base64url none
 apm/oauth/jwt-config#allowed-signing-algorithms	open	
 apm/oauth/jwt-config#allowed-signing-algorithms	open	HS256 HS384 HS512 RS256 RS384 RS512 ES256 ES384
 apm/oauth/jwt-config#auto-generated	open	true false
 apm/oauth/jwt-config#blocked-signing-algorithms	open	
 apm/oauth/jwt-config#blocked-signing-algorithms	open	HS256 HS384 HS512 RS256 RS384 RS512 ES256 ES384
 apm/oauth/jwt-config#use-jwt-provider-list-settings	open	true false
+apm/oauth/oauth-claim#claim-type	open	string boolean custom number
+apm/oauth/oauth-client-app#client-secret-auth-location	open	body header header-and-body
+apm/oauth/oauth-client-app#grant-client-credentials	closed	enabled disabled
 apm/oauth/token-details#grant-type	closed	ropc implicit auth-code
+apm/policy/access-policy#oneshot-macro	closed	true false
+apm/policy/access-policy#per-req-policy-properties	blocks	
+apm/policy/access-policy#per-req-policy-properties/incomplete-action	open	allow deny
+apm/policy/access-policy#type	open	access-policy api-protection api-protection-macro api-protection-subroutine api-protection-subroutine-macro macro per-rq-policy per-rq-policy-macro ssl-orchestrator-policy ssl-orchestrator-policy-macro subroutine subroutine-macro
+apm/policy/agent/aaa-active-directory#fetch-primary-group	closed	true false
+apm/policy/agent/aaa-active-directory#pwd-complexity-check	closed	true false
 apm/policy/agent/aaa-active-directory#server	link	apm/aaa/active-directory
-apm/policy/agent/aaa-active-directory#type	open	
+apm/policy/agent/aaa-active-directory#type	open	last query auth group-sid-resolver
 apm/policy/agent/aaa-crldp#server	link	apm/aaa/crldp
 apm/policy/agent/aaa-http#server	link	apm/aaa/http
+apm/policy/agent/aaa-ldap#pwd-complexity-check	closed	true false
 apm/policy/agent/aaa-ldap#server	link	apm/aaa/ldap
 apm/policy/agent/aaa-localdb#localdb-instance	link	apm/aaa/localdb
+apm/policy/agent/aaa-managed-endpoint-query#apps-info	closed	true false
+apm/policy/agent/aaa-managed-endpoint-query#location-info	closed	true false
+apm/policy/agent/aaa-managed-endpoint-query#network-info	closed	true false
+apm/policy/agent/aaa-managed-endpoint-query#security-info	closed	true false
+apm/policy/agent/aaa-managed-endpoint-query#user-info	closed	true false
+apm/policy/agent/aaa-oauth#grant-type	open	authorization-code password
+apm/policy/agent/aaa-oauth#openid-connect	closed	enabled disabled
+apm/policy/agent/aaa-oauth#openid-flow-type	open	code hybrid
+apm/policy/agent/aaa-oauth#openid-hybrid-response-type	open	code-idtoken code-idtoken-token code-token
+apm/policy/agent/aaa-oauth#token-validation-mode	open	external internal
+apm/policy/agent/aaa-oauth#using-dynamic-server	closed	enabled disabled
 apm/policy/agent/aaa-ocsp#certificate-type	closed	user machine
 apm/policy/agent/aaa-ocsp#ocsp-responder	link	apm/aaa/ocsp
 apm/policy/agent/aaa-radius#server	link	apm/aaa/radius
+apm/policy/agent/aaa-rsa-aa#answer-complexity-check	closed	true false
+apm/policy/agent/aaa-rsa-aa#device-auth-option	open	nobind bind last none
+apm/policy/agent/aaa-rsa-aa#device-auth-option-remember-me	closed	true false
+apm/policy/agent/aaa-rsa-aa#enroll-action	open	collect last nocollect
+apm/policy/agent/aaa-rsa-aa#noresponse-challenge-action	open	deny allow last
+apm/policy/agent/aaa-rsa-aa#noresponse-enroll-action	open	allow deny last
+apm/policy/agent/aaa-rsa-aa#noresponse-logon-action	open	deny allow last
+apm/policy/agent/aaa-rsa-aa#out-of-band-phone	closed	true false
+apm/policy/agent/aaa-rsa-aa#security-question	closed	true false
+apm/policy/agent/aaa-rsa-aa#security-question-rotate-on-error	closed	true false
+apm/policy/agent/aaa-rsa-aa#show-extended-error	closed	true false
+apm/policy/agent/aaa-rsa-aa#user-enrollment	closed	true false
+apm/policy/agent/aaa-rsa-aa#username-case-senstive	closed	true false
 apm/policy/agent/aaa-saml#attribute-consuming-service	link	apm/saml/attribute-consuming-service
+apm/policy/agent/aaa-saml#force-authn	open	use-aaa-server-setting disable enable session-var-setting
 apm/policy/agent/aaa-saml#server	link	apm/aaa/saml
 apm/policy/agent/aaa-securid#server	link	apm/aaa/securid
 apm/policy/agent/acct-radius#server	link	apm/aaa/radius
 apm/policy/agent/acct-tacacsplus#server	link	apm/aaa/tacacsplus
+apm/policy/agent/api-rate-limiting#enable-blacklist	closed	enabled disabled
+apm/policy/agent/api-rate-limiting#enable-whitelist	closed	enabled disabled
+apm/policy/agent/api-rate-limiting#rate-limiting-configs/rate-limiting-config	link	api-protection/rate-limiting-config
 apm/policy/agent/api-server-selection#server	link	api-protection/server
+apm/policy/agent/application-filter-lookup#filter-name	link	apm/application-filter
+apm/policy/agent/category-lookup#input	open	sni http-connect-host http-uri subject-cn
+apm/policy/agent/category-lookup#lookup-type	open	custom-first all custom-only standard
+apm/policy/agent/category-lookup#reset-on-failure	open	enable disable
+apm/policy/agent/category-lookup#safe-search	open	enable disable
+apm/policy/agent/category-lookup#type	open	standard branch-only
+apm/policy/agent/client-information#allow-unsigned-client-info	closed	true false
+apm/policy/agent/client-information#certificate-file	link	sys/file/ssl-cert
+apm/policy/agent/client-information#type	open	standard check-data
+apm/policy/agent/decision-box#type	open	decision-box confirm-box
+apm/policy/agent/dynamic-acl#entries/format	open	f5 cisco
+apm/policy/agent/email#smtp-config-name	link	sys/smtp-server
 apm/policy/agent/endpoint-check-machine-cert#ca-profile-name	link	ltm/profile/certificate-authority
 apm/policy/agent/endpoint-check-machine-cert#ocsp-responder-name	link	ltm/auth/ocsp-responder
 apm/policy/agent/endpoint-check-machine-cert#serial-number	text	
+apm/policy/agent/endpoint-check-machine-cert#subject-match-fqdn	closed	true false
+apm/policy/agent/endpoint-check-software/items#db-age	integer	
+apm/policy/agent/endpoint-check-software/items#last-scan	integer	
+apm/policy/agent/endpoint-check-software/items#product-id	integer	
+apm/policy/agent/endpoint-check-software/items#vendor-id	integer	
+apm/policy/agent/endpoint-windows-browser-cache-cleaner#empty-temp-folder	closed	true false
+apm/policy/agent/endpoint-windows-browser-cache-cleaner#monitor-webtop	closed	true false
+apm/policy/agent/endpoint-windows-protected-workspace#clean-memory-on-exit	closed	true false
+apm/policy/agent/endpoint-windows-protected-workspace#storage-location-selection	closed	true false
+apm/policy/agent/endpoint-windows-protected-workspace#storage-password-protection	closed	true false
+apm/policy/agent/endpoint-windows-protected-workspace#storage-persistence	closed	true false
+apm/policy/agent/event-wait#event-name	open	ssl-client-hello ssl-cert-available
+apm/policy/agent/http-connector#request-name	link	apm/aaa/http-connector-request
+apm/policy/agent/ip-geolocation-lookup#input	open	client server
+apm/policy/agent/ip-geolocation-lookup#reset-on-failure	open	enable disable
+apm/policy/agent/ip-reputation-lookup#input	open	client server
+apm/policy/agent/ip-reputation-lookup#reset-on-failure	open	enable disable
+apm/policy/agent/irule-event#expect-data	open	http client-accepted ssl-cert-available ssl-client-hello
+apm/policy/agent/kerberos#extract-group-sids	closed	true false
+apm/policy/agent/kerberos#request-based-auth	closed	true false
 apm/policy/agent/kerberos#server	link	apm/aaa/kerberos
+apm/policy/agent/localdb#allow-create-user	closed	true false
+apm/policy/agent/localdb#entries/action-type	open	read write
+apm/policy/agent/localdb#entries/db-property	open	login-failures groups locked-out
 apm/policy/agent/localdb#localdb-instance	link	apm/aaa/localdb
 apm/policy/agent/logon-page#aaa-captcha-configuration	link	apm/configuration/captcha
+apm/policy/agent/logon-page#aaa-kerberos-server	link	apm/aaa/kerberos
+apm/policy/agent/logon-page#citrix-client-auth-type	open	domain-only otp-challenge two-factor
+apm/policy/agent/logon-page#field-type2	open	password checkbox none button radio select text
+apm/policy/agent/logon-page#field-type3	open	none checkbox button password radio select text
+apm/policy/agent/logon-page#field-type4	open	none checkbox button password radio select text
+apm/policy/agent/logon-page#field-type5	open	none checkbox button password radio select text
+apm/policy/agent/logon-page#fieldtype1	open	text checkbox none button password radio select
 apm/policy/agent/logon-page#post-var-name1	text	
 apm/policy/agent/logon-page#post-var-name2	text	
 apm/policy/agent/logon-page#post-var-name3	text	
 apm/policy/agent/logon-page#post-var-name4	text	
 apm/policy/agent/logon-page#post-var-name5	text	
-apm/policy/agent/logon-page#type	open	
+apm/policy/agent/logon-page#type	open	form-based 401 407 citrix vmware-view
+apm/policy/agent/logon-page#vmware-view-logon-screen	open	windows-password cert-auth disclaimer radius rsa-securid
 apm/policy/agent/oam#server	link	apm/aaa/oam
 apm/policy/agent/oauth-authz#entries/id-token-claim-entries/claim-name	link	apm/oauth/oauth-claim
 apm/policy/agent/oauth-authz#entries/jwt-access-token-claim-entries/claim-name	link	apm/oauth/oauth-claim
 apm/policy/agent/oauth-authz#entries/userinfo-claim-entries/claim-name	link	apm/oauth/oauth-claim
+apm/policy/agent/okta-mfa#connector	link	apm/aaa/okta-connector
 apm/policy/agent/proxy-select#pool	link	ltm/pool
-apm/policy/agent/resource-assign#type	open	
+apm/policy/agent/proxy-select#upstream-proxy-mode	open	explicit explicit-no-uri-rewrite transparent
+apm/policy/agent/resource-assign#type	open	general acls resources webtop-and-webtop-links ad-group-mapping bwc-policy ldap-group-mapping pool rdg-policy swg
+apm/policy/agent/response-analytics#excluded-content-types	links	apm/swg-content-type
+apm/policy/agent/response-analytics#reset-on-failure	open	enable disable
+apm/policy/agent/response-analytics#type	open	response-analytics request-analytics
 apm/policy/agent/response-selection#response	link	api-protection/response
 apm/policy/agent/route-domain-selection#snatpool	link	ltm/snatpool
-apm/policy/agent/server-cert-response-control#action	text	
+apm/policy/agent/server-cert-response-control#action	open	ignore mask
+apm/policy/agent/service-connect#connector-profile	link	ltm/profile/connector
+apm/policy/agent/ssl-bypass-set#action	open	bypass intercept ip-based-bypass
+apm/policy/agent/ssl-bypass-set#bypass-on-ssl-client-hello	closed	true false
+apm/policy/agent/ssl-bypass-set#incomplete-action	open	default allow deny
 apm/policy/agent/tacacsplus#server	link	apm/aaa/tacacsplus
-apm/policy/agent/variable-assign#type	open	
+apm/policy/agent/url-filter-lookup#filter-name	link	apm/url-filter
+apm/policy/agent/variable-assign#type	open	general citrix-smart-access intranet-webtop sso-cred-mapping virtual-keyboard assign-credentials vmware-view-policy
+apm/policy/customization-group#type	open	logon aaa-f5-mfa-device-registration aaa-f5-mfa-user-verification decision-box message-box oauth-authz oauth-authz-client-app oauth-authz-scope okta-mfa resource-app-tunnel resource-network-access resource-portal-access resource-remote-desktop resource-saml resource-webssh resource-webtop-link resource-webtop-section secure-access-client webtop
+apm/policy/policy-item#agents/type	open	ending-section aaa-active-directory aaa-client-cert aaa-crldp aaa-f5-mfa-device-registration aaa-f5-mfa-user-verification aaa-http aaa-identity aaa-ldap aaa-localdb aaa-madm aaa-managed-endpoint-notification aaa-managed-endpoint-query aaa-managed-endpoint-status aaa-ntlm aaa-oam aaa-oauth aaa-ocsp aaa-radius aaa-rsa-aa aaa-saml aaa-securid aaa-tacacsplus acct-radius acct-tacacsplus api-authentication api-rate-limiting api-server-selection application-filter-lookup application-lookup category-lookup client-information connectivity-resource decision-box dynamic-acl email ending-abort ending-redirect ending-reject endpoint-check-machine-cert endpoint-check-software endpoint-linux-check-file endpoint-linux-check-process endpoint-mac-check-file endpoint-mac-checkprocess
+apm/policy/policy-item#item-type	open	action last macro-call terminal-out
+apm/policy/policy-item#item-type	reviewed	
+apm/policy/policy-item#loop	closed	true false
+apm/policy/psync-data#created-by-psync-mgr	closed	true false
+apm/policy/psync-data#has-location-specific	closed	true false
 apm/policy/psync-data#psync-data-file	link	apm/policy/psync-data-file
 apm/policy/psync-dynamic-resource#access-profile	link	apm/profile/access
 apm/policy/psync-history#psync-data-file	link	apm/policy/psync-data-file
+apm/policy/psync-history#sync-status	open	not-initiated aborted completed create-failed-on-target initiated invalid pending-creation-on-target pending-location-specific-updates success-secondary sync-blob-arrived-on-target user-changes-failed
+apm/profile/access#cpc-inspection-enabled	closed	true false
+apm/profile/access#cpc-log-level	open	critical error trace warning
+apm/profile/access#enforce-policy	closed	true false
 apm/profile/access#exchange-profile	link	apm/profile/exchange
-apm/profile/access#generation-action	open	
+apm/profile/access#generation-action	open	noop increment sync
 apm/profile/access#ntlm-auth-name	link	apm/ntlm/ntlm-auth
+apm/profile/access#samesite-cookie	closed	true false
+apm/profile/access#samesite-cookie-attr-value	open	lax none
 apm/profile/access#sandboxes	links	apm/resource/sandbox
 apm/profile/access#sso-name	link	apm/sso/*
-apm/profile/access#type	open	
-apm/profile/access#user-identity-method	open	
+apm/profile/access#type	open	all identity-service ltm-apm oauth-resource-server rdg-rap ssl-vpn sso swg-explicit swg-transparent system-authentication api-protection ssl-orchestrator
+apm/profile/access#user-identity-method	open	http ip-address credentials oauth-token
+apm/profile/access#webtop-redirect-on-root-uri	closed	true false
+apm/profile/access/domain-groups#httponly-cookie	closed	true false
+apm/profile/access/domain-groups#persistent-cookie	closed	true false
+apm/profile/access/domain-groups#samesite-cookie	closed	true false
+apm/profile/access/domain-groups#samesite-cookie-attr-value	open	lax none strict
+apm/profile/access/domain-groups#secure-cookie	closed	true false
+apm/profile/connectivity#allow-tls-fallback	closed	true false
+apm/profile/connectivity#apm-clients-log-level	open	debug error trace warning
+apm/profile/connectivity#compress-preferred-method	open	zlib deflate gzip
 apm/profile/connectivity#defaults-from	link	apm/profile/connectivity
+apm/profile/connectivity#fec-name	link	net/tunnels/fec
 apm/profile/connectivity#tunnel-name	link	net/tunnels/tunnel
+apm/profile/connectivity#vpn-profile-type	open	ipsec
+apm/profile/connectivity/client-policy#android-ec/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#android-ep/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#ec/enable-system-browser	closed	true false
+apm/profile/connectivity/client-policy#ec/run-logoff-script	closed	true false
+apm/profile/connectivity/client-policy#ec/warn-before-script-launch	closed	true false
+apm/profile/connectivity/client-policy#ios-ec/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#ios-ep/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#location-specific	closed	true false
 apm/profile/exchange#active-sync-sso-config	link	apm/sso/*
 apm/profile/exchange#auto-discover-sso-config	link	apm/sso/*
 apm/profile/exchange#defaults-from	link	apm/profile/exchange
@@ -680,44 +873,153 @@ apm/profile/exchange#ntlm-auth-name	link	apm/ntlm/ntlm-auth
 apm/profile/exchange#offline-address-book-sso-config	link	apm/sso/*
 apm/profile/exchange#rpc-over-http-sso-config	link	apm/sso/*
 apm/profile/exchange#web-service-sso-config	link	apm/sso/*
+apm/profile/oauth#dynamic-client-auth-type-cert	closed	enabled disabled
+apm/profile/oauth#dynamic-client-auth-type-none	closed	enabled disabled
+apm/profile/oauth#dynamic-client-auth-type-secret	closed	enabled disabled
+apm/profile/oauth#dynamic-client-grant-client-credential	closed	enabled disabled
+apm/profile/oauth#dynamic-client-grant-code	closed	enabled disabled
+apm/profile/oauth#dynamic-client-grant-password	closed	enabled disabled
+apm/profile/oauth#dynamic-client-grant-token	closed	enabled disabled
+apm/profile/oauth#dynamic-client-openid-connect	closed	enabled disabled
+apm/profile/oauth#dynamic-client-registration	closed	enabled disabled
+apm/profile/oauth#dynamic-client-secret-auth-location	open	body header header-and-body
+apm/profile/oauth#jwt-type	open	jwe
 apm/profile/ping-access#pool	link	ltm/pool
+apm/profile/ping-access#use-https	closed	true false
 apm/profile/remote-desktop#defaults-from	link	apm/profile/remote-desktop
 apm/profile/remote-desktop#location-specific	closed	true false
 apm/profile/vdi#defaults-from	link	apm/profile/vdi
 apm/profile/vdi#msrdp-ntlm-auth-name	link	apm/ntlm/ntlm-auth
+apm/profile/vdi#vmware-view-udp-transport	open	blast
 apm/report/custom-report-field#report-name	link	apm/report/custom-report
-apm/resource/app-tunnel#type	open	
+apm/resource/address-space#type	open	custom microsoft zoom
+apm/resource/app-tunnel#type	open	app-tunnel last network-access remote-desktop web-application saml webssh
+apm/resource/app-tunnel/apps#compression-adaptive	open	true
+apm/resource/app-tunnel/apps#compression-bzip2	open	true
+apm/resource/app-tunnel/apps#compression-deflate	open	true
+apm/resource/app-tunnel/apps#compression-lzo	open	true
+apm/resource/app-tunnel/apps#compression-null	open	true
+apm/resource/app-tunnel/apps#deflate-level	integer	
+apm/resource/app-tunnel/apps#description	text	
+apm/resource/app-tunnel/apps#host	text	
+apm/resource/app-tunnel/apps#ip	address	
+apm/resource/app-tunnel/apps#local-ip	address	
+apm/resource/app-tunnel/apps#log	open	config none packet summary verbose
+apm/resource/app-tunnel/apps#order	integer	
+apm/resource/app-tunnel/apps#os-type	open	android ios mac unix windows
+apm/resource/app-tunnel/apps#param	text	
+apm/resource/app-tunnel/apps#path	text	
+apm/resource/app-tunnel/apps#port-range	text	
+apm/resource/app-tunnel/apps#protocol	open	exch-comm exch-imap exch-ldap exch-mtax400 exch-nntp exch-pop3 exch-smtp ftp http https ica icasr imap ldap msfs msrpc none pop rdp smtp ssh telnet vnc
 apm/resource/client-traffic-classifier#location-specific	closed	true false
 apm/resource/client-traffic-classifier/entries#client-rate-class	link	apm/resource/client-rate-class
+apm/resource/client-traffic-classifier/entries#interface	open	all local vpn
 apm/resource/network-access#client-traffic-classifier	link	apm/resource/client-traffic-classifier
+apm/resource/network-access#client-tray-icon	closed	true false
+apm/resource/network-access#dns-enforce-search-order	closed	true false
+apm/resource/network-access#dns-register-connection	closed	true false
+apm/resource/network-access#dns-use-dns-suffix-for-registration	closed	true false
 apm/resource/network-access#ipv6-leasepool-name	link	apm/resource/ipv6-leasepool
 apm/resource/network-access#leasepool-name	link	apm/resource/leasepool
+apm/resource/network-access#preserve-source-port-strict	open	none all
+apm/resource/network-access#snat	open	automap none
 apm/resource/network-access#snatpool	link	ltm/snatpool
-apm/resource/network-access#type	open	
+apm/resource/network-access#type	open	network-access app-tunnel last remote-desktop web-application saml webssh
+apm/resource/network-access/optimized-app#compression-adaptive	open	true
+apm/resource/network-access/optimized-app#compression-bzip2	open	true
+apm/resource/network-access/optimized-app#compression-deflate	open	true
+apm/resource/network-access/optimized-app#compression-lzo	open	true
+apm/resource/network-access/optimized-app#compression-null	open	true
+apm/resource/network-access/optimized-app#deflate-level	integer	
+apm/resource/network-access/optimized-app#host	text	
+apm/resource/network-access/optimized-app#port-range	text	
+apm/resource/portal-access#ephemeral-auth	closed	true false
+apm/resource/portal-access#java-patching	closed	true false
+apm/resource/portal-access#link-type	open	uri hosted-content
+apm/resource/portal-access/items#client-caching-type	open	cache-all default no-cache
+apm/resource/portal-access/items#compression-type	open	gzip none
+apm/resource/portal-access/items#home-tab	closed	true false
+apm/resource/portal-access/items#host	text	
+apm/resource/portal-access/items#link-type	open	hosted-content uri
+apm/resource/portal-access/items#log	open	config none packet summary verbose
+apm/resource/portal-access/items#order	integer	
+apm/resource/portal-access/items#paths	text	
+apm/resource/portal-access/items#port	integer	
+apm/resource/portal-access/items#scheme	open	any http https
+apm/resource/portal-access/items#session-timeout	closed	true false
+apm/resource/portal-access/items#session-update	closed	true false
+apm/resource/portal-access/items#sso	link	apm/sso/*
+apm/resource/remote-desktop/citrix#auto-launch	closed	enabled disabled
+apm/resource/remote-desktop/citrix#broker-auth	open	password anonymous kerberos smartcard
 apm/resource/remote-desktop/citrix#customization-group	link	apm/policy/customization-group
 apm/resource/remote-desktop/rdp#customization-group	link	apm/policy/customization-group
 apm/resource/remote-desktop/rdp#pool	link	ltm/pool
+apm/resource/remote-desktop/rdp#server-type	open	rdsh rdweb
+apm/resource/remote-desktop/rdp#sso-config-name	link	apm/sso/*
+apm/resource/remote-desktop/rdp#user-defined-dst	closed	enabled disabled
+apm/resource/remote-desktop/vmware-view#broker-auth	open	password saml
 apm/resource/remote-desktop/vmware-view#customization-group	link	apm/policy/customization-group
 apm/resource/remote-desktop/vmware-view#sso-saml-resource	link	apm/sso/saml-resource
+apm/resource/sandbox#location-specific	closed	true false
+apm/resource/sandbox/files#location-specific	closed	true false
+apm/resource/sandbox/files#secure-level	open	policy public session
+apm/resource/webssh-resource#location-specific	closed	true false
+apm/resource/webssh-resource#pua-auth-name	link	apm/ephemeral-auth/auth-config
+apm/resource/webssh-resource#publish-on-webtop	closed	true false
+apm/resource/webtop#fallback-section-initial-state	open	expanded collapsed
+apm/resource/webtop#link-type	open	uri hosted-content
+apm/resource/webtop#show-search	closed	true false
+apm/resource/webtop#show-url-entry-field	closed	true false
+apm/resource/webtop-link#ephemeral-auth	closed	true false
+apm/resource/webtop-link#link-type	open	uri hosted-content
 apm/resource/webtop-section#customization-group	link	apm/policy/customization-group
+apm/resource/webtop-section#initial-state	open	expanded collapsed
+apm/resource/webtop-section#resources/resource-type	open	portal-access app-tunnel network-access remote-desktop saml-resource webssh-resource webtop-link
+apm/resource/webtop-section#sort-resources	open	by-priority alphabetically
 apm/sso/basic#apm-log-config	link	apm/log-setting
+apm/sso/basic#external-access-management	open	none oam
 apm/sso/basic#headers/hvalue	text	
 apm/sso/basic#location-specific	closed	true false
 apm/sso/basic#oam-server	link	apm/aaa/oam
 apm/sso/form-based#apm-log-config	link	apm/log-setting
 apm/sso/form-based#headers/hvalue	text	
 apm/sso/form-based#oam-server	link	apm/aaa/oam
+apm/sso/form-based#passthru	closed	true false
 apm/sso/form-basedv2#apm-log-config	link	apm/log-setting
+apm/sso/form-basedv2#passthrough-mode	closed	true false
+apm/sso/form-basedv2/forms#controls/secure	closed	true false
+apm/sso/form-basedv2/forms#id-type	open	action id inputs name order
+apm/sso/form-basedv2/forms#request-method	open	get post
+apm/sso/form-basedv2/forms#request-negative	closed	true false
+apm/sso/form-basedv2/forms#request-prefix	closed	true false
+apm/sso/form-basedv2/forms#request-type	open	cookie header uri
+apm/sso/form-basedv2/forms#submit-autodetect	closed	true false
+apm/sso/form-basedv2/forms#submit-javascript-type	open	auto custom extra
+apm/sso/form-basedv2/forms#submit-method	open	get post
+apm/sso/form-basedv2/forms#submit-negative	closed	true false
+apm/sso/form-basedv2/forms#submit-prefix	closed	true false
+apm/sso/form-basedv2/forms#submit-type	open	cookie header uri
+apm/sso/form-basedv2/forms#success-match-type	open	cookie none url
 apm/sso/kerberos#apm-log-config	link	apm/log-setting
 apm/sso/kerberos#headers/hvalue	text	
 apm/sso/ntlmv1#apm-log-config	link	apm/log-setting
+apm/sso/ntlmv1#external-access-management	open	none oam
 apm/sso/ntlmv1#headers/hvalue	text	
 apm/sso/ntlmv1#oam-server	link	apm/aaa/oam
 apm/sso/ntlmv2#apm-log-config	link	apm/log-setting
+apm/sso/ntlmv2#external-access-management	open	none oam
 apm/sso/ntlmv2#headers/hvalue	text	
 apm/sso/ntlmv2#oam-server	link	apm/aaa/oam
+apm/sso/oauth-bearer#apm-log-config	link	apm/log-setting
+apm/sso/oauth-bearer#enable-token-cache	closed	true false
 apm/sso/oauth-bearer#headers/hvalue	text	
+apm/sso/oauth-bearer#ignore-expired-cert	closed	true false
+apm/sso/oauth-bearer#jwt-type	open	jws jwe
 apm/sso/oauth-bearer#oauth-server	link	apm/aaa/oauth-server
+apm/sso/oauth-bearer#send-token-always	closed	true false
+apm/sso/oauth-bearer#signing-key	link	apm/oauth/jwk-config
+apm/sso/oauth-bearer#token-source	open	passthrough generate
+apm/sso/oauth-bearer#token-validation-mode	open	external internal
 apm/sso/saml#apm-log-config	link	apm/log-setting
 apm/sso/saml#artifact-resolution-service-name	link	apm/saml/artifact-resolution-service
 apm/sso/saml#auth-context-class-list	link	apm/saml/auth-context-class-list
@@ -725,12 +1027,37 @@ apm/sso/saml#idp-certificate	link	sys/file/ssl-cert
 apm/sso/saml#idp-signkey	link	sys/file/ssl-key
 apm/sso/saml#metadata-cert	link	sys/file/ssl-cert
 apm/sso/saml#metadata-signkey	link	sys/file/ssl-key
+apm/sso/saml#subject-type	open	email-address kerberos transient entity persistent unspecified x509-subject win-domain-qualified-name
 apm/sso/saml-resource#sso-config-saml	link	apm/sso/saml
 apm/sso/saml-sp-automation#sso-config-saml	link	apm/sso/saml
 apm/sso/saml-sp-connector#metadata-cert	link	sys/file/ssl-cert
 apm/sso/saml-sp-connector#sp-certificate	link	sys/file/ssl-cert
+apm/sso/saml-sp-connector#sp-encryption-certificate	link	sys/file/ssl-cert
+apm/url-filter#confirmed-categories	links	ltm/classification/category
 asm/httpclass-asm#active-policy-name	link	asm/policy
 asm/httpclass-asm#predefined-policy	link	asm/predefined-policy
+asm/policies/graphql-profiles#defense-attributes/maximum-batched-queries	integer	
+asm/policies/graphql-profiles#defense-attributes/maximum-batched-queries	open	any
+asm/policies/graphql-profiles#defense-attributes/maximum-query-cost	integer	
+asm/policies/graphql-profiles#defense-attributes/maximum-query-cost	open	any
+asm/policies/graphql-profiles#defense-attributes/maximum-structure-depth	integer	
+asm/policies/graphql-profiles#defense-attributes/maximum-structure-depth	open	any
+asm/policies/graphql-profiles#defense-attributes/maximum-total-length	integer	
+asm/policies/graphql-profiles#defense-attributes/maximum-total-length	open	any
+asm/policies/graphql-profiles#defense-attributes/maximum-value-length	integer	
+asm/policies/graphql-profiles#defense-attributes/maximum-value-length	open	any
+asm/policies/json-profiles#defense-attributes/maximum-array-length	integer	
+asm/policies/json-profiles#defense-attributes/maximum-array-length	open	any
+asm/policies/json-profiles#defense-attributes/maximum-structure-depth	integer	
+asm/policies/json-profiles#defense-attributes/maximum-structure-depth	open	any
+asm/policies/json-profiles#defense-attributes/maximum-total-length-of-j-s-o-n-data	integer	
+asm/policies/json-profiles#defense-attributes/maximum-total-length-of-j-s-o-n-data	open	any
+asm/policies/json-profiles#defense-attributes/maximum-value-length	integer	
+asm/policies/json-profiles#defense-attributes/maximum-value-length	open	any
+asm/policies/plain-text-profiles#defense-attributes/maximum-line-length	integer	
+asm/policies/plain-text-profiles#defense-attributes/maximum-line-length	open	any
+asm/policies/plain-text-profiles#defense-attributes/maximum-total-length	integer	
+asm/policies/plain-text-profiles#defense-attributes/maximum-total-length	open	any
 auth/apm-auth#app-service	link	sys/application/service
 auth/apm-auth#profile-access	link	apm/profile/access
 auth/cert-ldap#app-service	link	sys/application/service
@@ -2072,10 +2399,16 @@ pem/profile/spm#fast-vs-name	link	ltm/virtual
 pem/profile/subscriber-mgmt#dhcp-lease-query/vs-name	link	ltm/virtual
 pem/protocol/profile/radius#messages/message-type	open	
 pem/service-chain-endpoint#service-endpoints/to-endpoint	link	pem/forwarding-endpoint
+saas/ap-ai/profile#gui-advanced	closed	enabled disabled
 saas/ap-ai/profile#ivs-ssl	link	ltm/profile/server-ssl
+saas/ati/profile#gui-advanced	closed	enabled disabled
 saas/bd/profile#mobile-shape-protection-pool	link	ltm/pool
 saas/bd/profile#shape-protection-pool	link	ltm/pool
 saas/bd/profile#ssl-profile	link	ltm/profile/server-ssl
+saas/bd/profile/mobile-protected-endpoints#flow-label	open	account-creation add-to-cart checkout flight-search gift-card-validation login login-MFA logout money-transfer order-submit password-reset payment-billing product-search profile-update profile-view room-search token-refresh undefined
+saas/bd/profile/mobile-protected-endpoints#put	closed	enabled disabled
+saas/bd/profile/protected-endpoints#flow-label	open	account-creation add-to-cart checkout flight-search gift-card-validation login login-MFA logout money-transfer order-submit password-reset payment-billing product-search profile-update profile-view room-search token-refresh undefined
+saas/csd/profile#gui-advanced	closed	enabled disabled
 security/anti-fraud/profile#phishing/application-css	open	enabled disabled
 security/anti-fraud/profile#phishing/expiration-checks	open	enabled disabled
 security/anti-fraud/profile#risk-engine-publisher	link	sys/log-config/publisher
