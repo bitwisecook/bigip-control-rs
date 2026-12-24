@@ -31,6 +31,10 @@ use bigip_call::{Class, Problem};
 use bigip_object::catalogue::Part;
 use bigip_object::{Field, Form, Input, Kind, Value};
 
+/// REST returns `monitor none` of a node as this name, and tmsh as
+/// `Common/none` from the folder `/`. There is no monitor with this name.
+const NO_MONITOR: &str = "/Common/none";
+
 /// The kinds whose objects are in no partition. A bare name of one, such as
 /// `1.1`, is its full name. LAB-55 and LAB-59 show each one except the
 /// signature sets.

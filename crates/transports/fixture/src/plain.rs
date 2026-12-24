@@ -260,7 +260,7 @@ fn rest_value(choice: &Choice, text: &str) -> Value {
 }
 
 /// The name that REST has for no monitor on a node or a pool member. tmsh has
-/// `none`.
+/// it without the first `/` in the folder `/`, and `none` in `/Common`.
 pub(crate) const NO_MONITOR: &str = "/Common/none";
 
 pub(crate) fn name_no_monitor(object: &mut Map<String, Value>) {
@@ -482,7 +482,7 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
                 format!("{text}{unit}")
             }
             Some(Value::String(text)) if choice.tmsh == "options" => text.clone(),
-            Some(Value::String(text)) if text == NO_MONITOR => "none".to_owned(),
+            Some(Value::String(text)) if text == NO_MONITOR => text[1..].to_owned(),
             Some(Value::String(text)) => quote(text).into_owned(),
             Some(value) => value.to_string(),
         };
