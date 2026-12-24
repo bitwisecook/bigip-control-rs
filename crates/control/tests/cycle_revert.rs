@@ -674,6 +674,15 @@ fn prepare_both<const N: usize>(
     names: [&str; N],
     policy: blocking::ReleasePolicy,
 ) -> Result<([Device; N], blocking::PreparedEstate), Error> {
+    prepare_with(names, policy, &|_| {})
+}
+
+/// As [`prepare_both`], with one more edit.
+fn prepare_with<const N: usize>(
+    names: [&str; N],
+    policy: blocking::ReleasePolicy,
+    edit: &dyn Fn(&mut blocking::Transaction),
+) -> Result<([Device; N], blocking::PreparedEstate), Error> {
     let devices = names.map(|_| both_policies());
     let drivers = names.iter().zip(&devices).map(|(name, device)| {
         let connection = Connection::exchange(device.clone());
@@ -698,6 +707,7 @@ fn prepare_both<const N: usize>(
             &["caption"],
             Value::Text("Begin".into()),
         );
+        edit(tx);
     })?;
     let prepared = tx.prepare(&Call::new())?;
     Ok((devices, prepared))
@@ -759,5 +769,162 @@ fn a_stage_that_holds_names_each_device_that_keeps_a_change() -> Result<(), Erro
     for device in &devices {
         assert_eq!(caption_of(device), "Begin");
     }
+    Ok(())
+}
+
+/// How a test connects: REST alone, or tmsh with the WAF service over REST.
+fn each_carrier() -> Result<Vec<(Device, blocking::Adaptor)>, Error> {
+    [false, true]
+        .into_iter()
+        .map(|tmsh| {
+            let device = Device::default();
+            device.add_waf_policy_at(
+                "wpid",
+                WAF,
+                &json!({"enforcementMode": "blocking", "virtualServers": ["/P/vs"]}),
+            );
+            device.add_ltm_policy("/P/lp", &[("r1", "0", WAF), ("r2", "0", WAF)]);
+            let adaptor = if tmsh {
+                let driver = Driver::from(TmshDriver::new(Connection::tmsh(device.clone())));
+                blocking::Adaptor::open(
+                    [(
+                        "east-a",
+                        driver.with_asm(Connection::exchange(device.clone())),
+                    )],
+                    Providers::in_memory(),
+                )?
+            } else {
+                open(&device)?
+            };
+            Ok((device, adaptor))
+        })
+        .collect()
+}
+
+type Edit<'a> = &'a dyn Fn(&mut blocking::Transaction);
+
+#[test]
+fn a_rule_and_the_waf_policy_of_an_ltm_policy_go_into_one_draft() -> Result<(), Error> {
+    let call = Call::new();
+    let lp = ObjectRef::new("ltm/policy", "/P/lp");
+    let rule = |name: &str| lp.clone().part("ltm/policy/rules", name);
+    let to_waf = format!("asm enable policy {WAF}");
+    let header = "http-header insert name X-A value a";
+    let both = format!("{header}\n{to_waf}");
+    let conditions: Edit = &|tx| {
+        let host = "http-host host values { a.example.com }";
+        tx.set(&rule("r1"), &["conditions"], host.into());
+    };
+    let actions: Edit = &|tx| tx.set(&rule("r1"), &["actions"], both.as_str().into());
+    let deleted: Edit = &|tx| tx.delete(&rule("r2"));
+    let added: Edit = &|tx| {
+        let actions = ("actions".to_owned(), to_waf.as_str().into());
+        tx.add(
+            &rule("r3"),
+            [("ordinal".to_owned(), Value::Integer(5)), actions],
+        );
+    };
+    for (edit, users) in [
+        (conditions, &[("r1", "0"), ("r2", "0")][..]),
+        (actions, &[("r1", "1"), ("r2", "0")]),
+        (deleted, &[("r1", "0")]),
+        (added, &[("r1", "0"), ("r2", "0"), ("r3", "0")]),
+    ] {
+        for (device, adaptor) in each_carrier()? {
+            let before = device.state().ltm_policies["/P/lp"]["rulesReference"].clone();
+            let mut tx = adaptor.device("east-a")?.transaction(None);
+            tx.set(
+                &ObjectRef::new("asm/policy", WAF),
+                &["enforcement-mode"],
+                Value::Text("transparent".into()),
+            );
+            edit(&mut tx);
+            let mut outcome = tx.commit(&call)?;
+            assert!(outcome.is_committed());
+            let copy = device.ltm_policy_waf("/P/lp", "r1", users[0].1).unwrap();
+            assert_ne!(copy, WAF);
+            for (rule, action) in users {
+                let named = device.ltm_policy_waf("/P/lp", rule, action);
+                assert_eq!(named.as_ref(), Some(&copy), "{rule}");
+            }
+            assert!(!device.state().ltm_policies.contains_key("/P/Drafts/lp"));
+
+            outcome.accept_irreversible();
+            assert!(outcome.revert(&call)?.is_committed());
+            assert_eq!(
+                device.ltm_policy_waf("/P/lp", "r1", "0").as_deref(),
+                Some(WAF)
+            );
+            assert_eq!(
+                device.ltm_policy_waf("/P/lp", "r2", "0").as_deref(),
+                Some(WAF)
+            );
+            let state = device.state();
+            let after = &state.ltm_policies["/P/lp"]["rulesReference"]["items"];
+            assert_eq!(
+                after.as_array().unwrap().len(),
+                before["items"].as_array().unwrap().len()
+            );
+            assert!(!state.ltm_policies.contains_key("/P/Drafts/lp"));
+        }
+    }
+    Ok(())
+}
+
+/// A rule, the WAF policy and the access policy of each device, in one stage.
+#[test]
+fn a_stage_changes_a_rule_and_both_policies_and_goes_back() -> Result<(), Error> {
+    use blocking::ReleasePolicy::{Retry, Revert};
+    let rule = ObjectRef::new("ltm/policy", "/P/lp").part("ltm/policy/rules", "r1");
+    let actions = format!("http-header insert name X-A value a\nasm enable policy {WAF}");
+    for (policy, refused, back) in [(Revert, 0, false), (Revert, 8, true), (Retry, 1, false)] {
+        let names = ["east-a", "west-a"];
+        let (devices, prepared) = prepare_with(names, policy, &|tx| {
+            tx.set(&rule, &["actions"], actions.as_str().into());
+        })?;
+        for _ in 0..refused {
+            devices[1].fault("POST", "/mgmt/tm/ltm/policy", false);
+        }
+        let result = prepared.commit(&Call::new());
+        assert_eq!(result.is_err(), back, "{:?}", result.as_ref().err());
+        for device in &devices {
+            let used = |action| device.ltm_policy_waf("/P/lp", "r1", action);
+            if back {
+                assert_eq!((used("0").as_deref(), used("1")), (Some(WAF), None));
+            } else {
+                assert_eq!(used("0"), None);
+                assert_ne!(used("1").unwrap(), WAF);
+            }
+            assert_eq!(caption_of(device), if back { "Start" } else { "Begin" });
+            assert!(!device.state().ltm_policies.contains_key("/P/Drafts/lp"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn two_waf_policies_of_one_ltm_policy_go_into_one_draft() -> Result<(), Error> {
+    const OTHER: &str = "/P/wq";
+    let device = Device::default();
+    for (id, name) in [("wpid", WAF), ("wqid", OTHER)] {
+        let fields = json!({"enforcementMode": "blocking", "virtualServers": ["/P/vs"]});
+        device.add_waf_policy_at(id, name, &fields);
+    }
+    device.add_ltm_policy("/P/lp", &[("r1", "0", WAF), ("r2", "0", OTHER)]);
+    let mut tx = open(&device)?.device("east-a")?.transaction(None);
+    for name in [WAF, OTHER] {
+        let mode = Value::Text("transparent".into());
+        tx.set(
+            &ObjectRef::new("asm/policy", name),
+            &["enforcement-mode"],
+            mode,
+        );
+    }
+    let outcome = tx.commit(&Call::new())?;
+    let used = || ["r1", "r2"].map(|rule| device.ltm_policy_waf("/P/lp", rule, "0").unwrap());
+    let [one, other] = used();
+    assert!(one != WAF && other != OTHER, "{one} {other}");
+    assert!(outcome.revert(&Call::new())?.is_committed());
+    assert_eq!(used(), [WAF, OTHER]);
     Ok(())
 }
