@@ -194,7 +194,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 
 - [ ] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution. Open: a test that a failed registration releases the context of its callback one time, as `control.h` says.
 - [x] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
-- [ ] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal. Open: a rename through a driver, and a restore as a boundary for old baselines.
+- [ ] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal. Open: a rename through a driver.
 - [ ] **Milestone 4.** Qualify a mixed-driver policy release and verify the serving population. Open: the firewall rule edit from an estate stage and from a binding (G8).
   - [x] Verify that a failover serves the changed WAF and Access policies. It passes on lab1 and lab2 with `asm-sync` disabled. With `asm-sync` enabled, the preview refuses a WAF change by copy, which is a stated limit (WB-111, G16).
 - [x] **Milestone 5.** Prove the customer estate extension with placement, allocation and naming in Rust and one binding.
@@ -207,6 +207,8 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
   - [x] Write and review a TypeScript API design before implementation: [typescript.md](design/typescript.md). Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
   - [x] Step 1 of the order of work: find the run of an earlier process, closed types for states and errors, and refusal of unknown options.
+  - [x] Step 2: the workloads of a device from Node.js, and `Draft` apart from `Transaction`.
+  - [x] Step 3: the setup of a device from Node.js, and support for Node.js 22, 24 and 26 from 26.15.1.
   - [ ] Verify the installed package in clean TypeScript consumer projects. Check package-name imports, strict compilation, invalid options, narrowing for readiness, previews, outcomes and errors, and counters beyond `2^53`. For onboarding and workloads, verify caller request ID recovery after cancellation or a lost acknowledgement, with device-effect counts and no secret re-resolution where applicable.
 
 ### Final cleanup and documentation review
