@@ -111,20 +111,6 @@ some of its units committed. Until then, a fence of the run stays on the device.
 For a run that did not commit or is in doubt, the `cause` of `run.status()` and
 of each status that `adaptor.recover()` gives is the error that says why.
 
-If the answer to a change of an iApp service or an iApps LX block is lost, the run
-stays in doubt, and each later change of the device gets `bigip.lock.held`. A person
-can end the run:
-
-```rust,ignore
-let review = run.review(&call)?;
-// Show review.present, and wait until review.close_after.
-run.close(&call, &review.digest, "engineer", "the service is there")?;
-```
-
-`close` changes nothing on the device. If the instance is there, `adopt` gives it an
-owner before the next change. For an iApps LX block, `review.present` has each block
-with the same name and template, and another program can have made one of them.
-
 Keep the original diagnostic, even if compensation also has an error.
 [Commit outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.CommitOutcome.html) · [Run states](../../crates/execution/src/lib.rs)
 

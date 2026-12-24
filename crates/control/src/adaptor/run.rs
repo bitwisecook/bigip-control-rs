@@ -44,29 +44,4 @@ impl Run {
         let run = self.0.clone();
         pool::run(move || run.stop()).await
     }
-
-    /// Reads what the device shows for a run in doubt that cannot settle.
-    ///
-    /// # Errors
-    /// As [`blocking::Run::review`].
-    pub async fn review(&self, call: &Call) -> Result<blocking::RunReview, Error> {
-        let (run, call) = (self.0.clone(), call.clone());
-        pool::run(move || run.review(&call)).await
-    }
-
-    /// Ends a run in doubt that a person reviewed.
-    ///
-    /// # Errors
-    /// As [`blocking::Run::close`].
-    pub async fn close(
-        &self,
-        call: &Call,
-        digest: &str,
-        actor: &str,
-        reason: &str,
-    ) -> Result<RunStatus, Error> {
-        let (run, call) = (self.0.clone(), call.clone());
-        let [digest, actor, reason] = [digest, actor, reason].map(str::to_owned);
-        pool::run(move || run.close(&call, &digest, &actor, &reason)).await
-    }
 }

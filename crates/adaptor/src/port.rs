@@ -399,37 +399,6 @@ impl Unit {
             })
     }
 
-    /// Whether no later read can settle the request of this unit: a workload
-    /// engine did not acknowledge it, and does not show who made a change.
-    #[must_use]
-    pub fn cannot_settle(&self, receipt: Option<&Receipt>) -> bool {
-        matches!(
-            self.route.as_str(),
-            crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
-        ) && matches!(
-            receipt,
-            None | Some(
-                Receipt::Iapp {
-                    acknowledged: false,
-                    ..
-                } | Receipt::IappCreation {
-                    generation: None,
-                    ..
-                } | Receipt::IappReconfiguration {
-                    generation: None,
-                    ..
-                } | Receipt::LxBlock {
-                    acknowledged: false,
-                    ..
-                } | Receipt::LxCreation { block: None, .. }
-                    | Receipt::LxInputUpdate {
-                        generation: None,
-                        ..
-                    }
-            )
-        )
-    }
-
     /// Whether a device onboarding action needs a journal that survives the executor.
     #[must_use]
     pub fn needs_durable_onboarding_receipt(&self) -> bool {

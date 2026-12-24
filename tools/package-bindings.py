@@ -102,9 +102,7 @@ def pack_tar(output, files):
             archive.add(path, arcname=target)
 
 
-def cargo_sources(package, scratch):
-    tree = ROOT.parent / "bigip-conf-tree-rs"
-    revision = (ROOT / "bigip-conf-tree-rs.rev").read_text().strip()
+def cargo_sources(package, scratch, env):
     # Cargo resolves the locked path dependencies only if the folders keep their relative positions.
     source = scratch / "cargo-source"
     source.mkdir()
@@ -115,12 +113,32 @@ def cargo_sources(package, scratch):
         dest = source / "bigip-control-rs" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(tracked, dest, follow_symlinks=False)
-    archive = scratch / f"{tree.name}.tar"
-    run("git", "archive", f"--prefix={tree.name}/", "-o", archive, revision, cwd=tree)
-    with tarfile.open(archive) as snapshot:
-        snapshot.extractall(source, filter="data")
-    archive.unlink()
-    pack_tar(package / f"{NAME}-cargo.tar.gz", [(source, NAME)])
+    for pin in sorted(ROOT.glob("*.rev")):
+        archive = scratch / f"{pin.stem}.tar"
+        run("git", "archive", f"--prefix={pin.stem}/", "-o", archive, pin.read_text().strip(),
+            cwd=ROOT.parent / pin.stem)
+        with tarfile.open(archive) as snapshot:
+            snapshot.extractall(source, filter="data")
+        archive.unlink()
+    packed = package / f"{NAME}-cargo.tar.gz"
+    pack_tar(packed, [(source, NAME)])
+    shutil.rmtree(source)
+    check_cargo_sources(packed, scratch / "cargo-installed", env)
+
+
+def check_cargo_sources(packed, installed, env):
+    """The archive builds in an empty folder, with the command of the install guide."""
+    with tarfile.open(packed) as archive:
+        archive.extractall(installed, filter="data")
+    root = installed / NAME
+    # A target folder of its own: a shared one can hold paths of the repository.
+    env = dict(env, CARGO_TARGET_DIR=str(installed / "target"), CARGO_PROFILE_DEV_DEBUG="0")
+    run("cargo", "build", "--locked", "--manifest-path", "bigip-control-rs/Cargo.toml", cwd=root, env=env)
+    # These bindings are workspaces of their own.
+    for name in ("python", "wasm"):
+        run("cargo", "metadata", "--locked", "--format-version", "1",
+            "--manifest-path", f"bigip-control-rs/bindings/{name}/Cargo.toml", cwd=root, env=env, capture=True)
+    shutil.rmtree(installed)
 
 
 def check_error_table(language, *command, env):
@@ -805,7 +823,7 @@ def bundle(out, strict):
         if any(name in available for name in ("c-cpp", "go", "java", "javascript", "kotlin", "ruby", "swift")):
             run("cargo", "build", "--locked", "--release", "-p", "bigip-control-c", env=env)
         builders = {
-            "cargo": lambda: cargo_sources(package, scratch),
+            "cargo": lambda: cargo_sources(package, scratch, env),
             "c-cpp": lambda: c_package(package, scratch, env),
             "go": lambda: go_package(package, scratch, env),
             "java": lambda: java_package(package, scratch, env),

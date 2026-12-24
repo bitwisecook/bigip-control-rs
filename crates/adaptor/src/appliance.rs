@@ -664,36 +664,6 @@ impl Appliance {
             .collect()
     }
 
-    /// The objects that a request of a workload engine without a known result
-    /// can have made or changed, as the device shows them now. For a new iApps
-    /// LX block these are the blocks with its name and its template, because
-    /// only the lost answer had its ID.
-    ///
-    /// # Errors
-    /// The problem of the codec, or an incomplete observation.
-    pub fn engine_objects(&self, call: &Call, unit: &Unit) -> Result<Vec<Observation>, Problem> {
-        use bigip_application::iapps_lx as model;
-        if let Some((name, template)) = crate::codec::iapps_lx::new_block(unit) {
-            let view = self.engine_load(call, &Read::kind(model::KIND))?;
-            let mut found = Vec::new();
-            for observation in view.observations().values() {
-                let block: model::Block = engine_evidence(observation, model::STATE)?;
-                if block.name == name && block.base.as_ref() == Some(&template) {
-                    found.push(observation.clone());
-                }
-            }
-            return Ok(found);
-        }
-        let view = self.engine_load(call, &Read::key(unit.key.clone()))?;
-        match view.observation(&unit.key) {
-            Some(seen) if seen.presence == bigip_object::Presence::Present => {
-                Ok(vec![seen.clone()])
-            }
-            Some(seen) if seen.presence == bigip_object::Presence::Absent => Ok(vec![]),
-            _ => Err(missing_engine_evidence(&unit.key)),
-        }
-    }
-
     fn engine_evidence<T: serde::de::DeserializeOwned>(
         &self,
         call: &Call,

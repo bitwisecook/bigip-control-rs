@@ -946,7 +946,7 @@ A fence is a data group in the partition of the unit. It has one record: the att
 - **A writer that does not use fences** is not stopped, because the device has no conditional write. The adaptor reads the baseline immediately before the commit. The preview shows the remaining interval, as the exclusive footprint policy says.
 - **A token** is a fence that a step deletes. A stage that must follow another stage deletes the token of that stage in its transaction. Thus a stage cannot run two times, and cannot run before the stage it needs.
 - **Removal.** A later unit removes a fence only after it revoked every attempt that could submit with it, and when its baseline cannot be used again. Fences are not drift and are not adopted. A recovery removes the fences of a run when each of these is true:
-  - The run has a final state, so each of its own attempts is settled. This is the same for `Committed`, `Satisfied`, `NotCommitted`, `Refused`, `LostRace` and `Stopped`. A run that is in doubt or prepared keeps its fences, unless a person [closed](execution-contracts.md) it.
+  - The run has a final state, so each of its own attempts is settled. This is the same for `Committed`, `Satisfied`, `NotCommitted`, `Refused`, `LostRace` and `Stopped`. A run that is in doubt or prepared keeps its fences.
   - No draft of the run is still to be removed.
   - 300 s passed since its last unit committed. Thus no transaction that another program built on the same baseline can still commit.
 
@@ -1182,6 +1182,8 @@ The catalogue gives, for each kind, how the adaptor changes it. A kind is in the
 | File, certificate and key | Staged by digest through [file transfer](#files-and-artefacts); the switch changes the reference | |
 
 **Copy or in place.** A WAF policy keeps learning data, and an access profile keeps its sessions. A copy has none of these. A switch to a copy of an access profile, and its revert, end each open session of a profile with the scope `profile` or `virtual-server`, so the users log in again. A change in place keeps the open sessions with each scope, and they continue on the policy that they started with (LAB-79, LAB-93). The preview shows this effect on the unit of the virtual server. Thus the catalogue gives each cycle an activation setting, and an application can override it:
+
+**A limit of a WAF copy.** The SDK refuses a WAF change through a copy in a device group with `asm-sync` enabled. `bigip-control-v3` and earlier do not refuse it, and the other unit can then serve the copy with default values after a failover. The list below gives the cause.
 
 - `copy`: the default for a WAF policy that is attached to traffic. The change is atomic at the switch, and a revert is a switch back.
 - `in-place`: the default for an access profile and for the firewall. The store and the apply are outside the switch, in an [exclusive footprint](execution-contracts.md#leases-claims-and-fences). The preview shows the weaker guarantee and the step where the change goes into effect. A revert restores the stored values and applies again.

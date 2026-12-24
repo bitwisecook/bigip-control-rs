@@ -82,7 +82,7 @@ pub fn last_writer(
                 .iter()
                 .filter_map(|edit| json_key(&edit["key"]))
         };
-        if record.is_open() && edits().any(|edited| edited == *key) {
+        if !record.state.is_final() && edits().any(|edited| edited == *key) {
             return Ok(LastWriter::Unknown(Unproven::Unfinished(record.id.clone())));
         }
         if record.state != RunState::Committed && edits().any(|edited| edited == *key) {
