@@ -358,6 +358,25 @@ fn a_dns_pool_takes_no_monitor_that_the_device_does_not_keep() {
     }
 }
 
+/// tmsh refuses a monitor of the other members, and REST drops it without a
+/// message.
+#[test]
+fn only_a_dns_member_with_an_address_has_a_monitor() {
+    for (pool, has) in [
+        ("a", true),
+        ("aaaa", true),
+        ("cname", false),
+        ("mx", false),
+        ("naptr", false),
+        ("srv", false),
+    ] {
+        let kind = Kind::new(&format!("gtm/pool/{pool}/members"));
+        let known = bigip_adaptor::schema().get(&kind).unwrap();
+        assert_eq!(known.get("monitor").is_some(), has, "{pool}");
+        assert!(known.get("ratio").is_some(), "{pool}");
+    }
+}
+
 #[test]
 fn a_flag_with_two_keywords_is_read_from_each() {
     let pool = owner("gtm/pool/a", "/P/answers");
