@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ltm/policy/rules/actions</code>. Access: read.
  */
-public final class PolicyRuleAction extends TypedObject {
+public final class PolicyRuleAction extends TypedObject implements Named<PolicyRuleAction> {
     /** The kind. */
     public static final String KIND = "ltm/policy/rules/actions";
 
@@ -27,30 +27,22 @@ public final class PolicyRuleAction extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyRuleAction(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyRuleAction> allIn(View view) {
-        return all(view, KIND, PolicyRuleAction::new);
+    public PolicyRuleAction(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -59,8 +51,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * application.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> application() {
         return readText("application");
@@ -69,8 +62,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * asm.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> asm() {
         return readFlag("asm");
@@ -79,8 +73,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * avr.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> avr() {
         return readFlag("avr");
@@ -89,8 +84,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * cache.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> cache() {
         return readFlag("cache");
@@ -99,8 +95,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * carp.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> carp() {
         return readFlag("carp");
@@ -109,8 +106,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * category.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> category() {
         return readText("category");
@@ -119,8 +117,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * ce.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> ce() {
         return readFlag("ce");
@@ -129,8 +128,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * classification.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> classification() {
         return readFlag("classification");
@@ -139,8 +139,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * classification-detected. Default: <code>request</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> classificationDetected() {
         return readFlag("classification-detected");
@@ -149,8 +150,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * classify.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> classify() {
         return readFlag("classify");
@@ -159,8 +161,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * clone-pool.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> clonePool() {
         return readText("clone-pool");
@@ -169,8 +172,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * code.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong code() {
         return readInteger("code");
@@ -179,8 +183,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * compress.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> compress() {
         return readFlag("compress");
@@ -189,8 +194,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * content.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> content() {
         return readText("content");
@@ -199,8 +205,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * cookie-hash.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> cookieHash() {
         return readFlag("cookie-hash");
@@ -209,8 +216,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * cookie-insert.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> cookieInsert() {
         return readFlag("cookie-insert");
@@ -219,8 +227,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * cookie-passive.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> cookiePassive() {
         return readFlag("cookie-passive");
@@ -229,8 +238,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * cookie-rewrite.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> cookieRewrite() {
         return readFlag("cookie-rewrite");
@@ -239,8 +249,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * decompress.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> decompress() {
         return readFlag("decompress");
@@ -249,8 +260,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * defer.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> defer() {
         return readFlag("defer");
@@ -259,8 +271,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * destination-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> destinationAddress() {
         return readFlag("destination-address");
@@ -269,8 +282,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * disable.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> disable() {
         return readFlag("disable");
@@ -279,8 +293,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * domain.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> domain() {
         return readText("domain");
@@ -289,8 +304,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * drop.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> drop() {
         return readFlag("drop");
@@ -299,8 +315,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * enable.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> enable() {
         return readFlag("enable");
@@ -309,8 +326,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * expiry.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> expiry() {
         return readText("expiry");
@@ -319,8 +337,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * expiry-secs.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong expirySecs() {
         return readInteger("expiry-secs");
@@ -329,8 +348,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * expression.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> expression() {
         return readText("expression");
@@ -339,8 +359,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * extension.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> extension() {
         return readText("extension");
@@ -349,8 +370,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * facility.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> facility() {
         return readText("facility");
@@ -359,8 +381,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * forward.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> forward() {
         return readFlag("forward");
@@ -369,8 +392,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * from-profile.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fromProfile() {
         return readText("from-profile");
@@ -379,8 +403,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * hash.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> hash() {
         return readFlag("hash");
@@ -389,8 +414,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * host.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> host() {
         return readText("host");
@@ -399,8 +425,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * http.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> http() {
         return readFlag("http");
@@ -409,8 +436,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * http-basic-auth.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> httpBasicAuth() {
         return readFlag("http-basic-auth");
@@ -419,8 +447,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * http-cookie.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> httpCookie() {
         return readFlag("http-cookie");
@@ -429,8 +458,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * http-header.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> httpHeader() {
         return readFlag("http-header");
@@ -439,8 +469,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * http-host.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> httpHost() {
         return readFlag("http-host");
@@ -449,8 +480,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * http-referer.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> httpReferer() {
         return readFlag("http-referer");
@@ -459,8 +491,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * http-reply.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> httpReply() {
         return readFlag("http-reply");
@@ -469,8 +502,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * http-set-cookie.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> httpSetCookie() {
         return readFlag("http-set-cookie");
@@ -479,8 +513,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * http-uri.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> httpUri() {
         return readFlag("http-uri");
@@ -489,8 +524,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * ifile.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ifile() {
         return readText("ifile");
@@ -499,8 +535,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * insert.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> insert() {
         return readFlag("insert");
@@ -509,8 +546,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * internal-virtual.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> internalVirtual() {
         return readText("internal-virtual");
@@ -519,8 +557,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * ip-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ipAddress() {
         return readText("ip-address");
@@ -529,18 +568,20 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * key.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> keyValue() {
+    public Optional<String> key() {
         return readText("key");
     }
 
     /**
      * l7dos.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> l7dos() {
         return readFlag("l7dos");
@@ -549,8 +590,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * length.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong length() {
         return readInteger("length");
@@ -559,8 +601,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * location.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> location() {
         return readText("location");
@@ -569,8 +612,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * log.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> log() {
         return readFlag("log");
@@ -579,8 +623,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * ltm-policy.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> ltmPolicy() {
         return readFlag("ltm-policy");
@@ -589,8 +634,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * member.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> member() {
         return readText("member");
@@ -599,8 +645,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * message.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> message() {
         return readText("message");
@@ -609,8 +656,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * tm-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmName() {
         return readText("tm-name");
@@ -619,8 +667,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * netmask.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> netmask() {
         return readText("netmask");
@@ -629,8 +678,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * nexthop.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> nexthop() {
         return readText("nexthop");
@@ -639,8 +689,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * node.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> node() {
         return readText("node");
@@ -649,8 +700,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * offset.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong offset() {
         return readInteger("offset");
@@ -659,8 +711,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * path.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> path() {
         return readText("path");
@@ -669,8 +722,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * pem.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> pem() {
         return readFlag("pem");
@@ -679,8 +733,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * persist.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> persist() {
         return readFlag("persist");
@@ -689,8 +744,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * pin.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> pin() {
         return readFlag("pin");
@@ -699,8 +755,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * policy.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> policy() {
         return readText("policy");
@@ -709,8 +766,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * pool.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> pool() {
         return readText("pool");
@@ -719,8 +777,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * port.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong port() {
         return readInteger("port");
@@ -729,8 +788,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * priority.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> priority() {
         return readText("priority");
@@ -739,8 +799,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * profile.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> profile() {
         return readText("profile");
@@ -749,8 +810,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * protocol.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> protocol() {
         return readText("protocol");
@@ -759,8 +821,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * query-string.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> queryString() {
         return readText("query-string");
@@ -769,8 +832,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * rateclass.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rateclass() {
         return readText("rateclass");
@@ -779,8 +843,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * redirect.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> redirect() {
         return readFlag("redirect");
@@ -789,8 +854,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * reject.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> reject() {
         return readFlag("reject");
@@ -799,8 +865,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * remove.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> remove() {
         return readFlag("remove");
@@ -809,8 +876,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * replace.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> replace() {
         return readFlag("replace");
@@ -819,8 +887,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * request. Default: <code>request</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> request() {
         return readFlag("request");
@@ -829,8 +898,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * request-adapt.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> requestAdapt() {
         return readFlag("request-adapt");
@@ -839,8 +909,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * reset.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> reset() {
         return readFlag("reset");
@@ -849,8 +920,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * response. Default: <code>request</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> response() {
         return readFlag("response");
@@ -859,8 +931,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * response-adapt.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> responseAdapt() {
         return readFlag("response-adapt");
@@ -869,8 +942,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * scheme.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> scheme() {
         return readText("scheme");
@@ -879,8 +953,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * script.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> script() {
         return readText("script");
@@ -889,8 +964,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * select.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> select() {
         return readFlag("select");
@@ -899,8 +975,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * server-ssl.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> serverSsl() {
         return readFlag("server-ssl");
@@ -909,8 +986,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * set-variable.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> setVariable() {
         return readFlag("set-variable");
@@ -919,8 +997,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * snat.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> snat() {
         return readText("snat");
@@ -929,8 +1008,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * snatpool.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> snatpool() {
         return readText("snatpool");
@@ -939,8 +1019,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * source-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> sourceAddress() {
         return readFlag("source-address");
@@ -949,8 +1030,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * ssl-client-hello. Default: <code>request</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> sslClientHello() {
         return readFlag("ssl-client-hello");
@@ -959,8 +1041,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * ssl-server-handshake. Default: <code>request</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> sslServerHandshake() {
         return readFlag("ssl-server-handshake");
@@ -969,8 +1052,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * ssl-server-hello. Default: <code>request</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> sslServerHello() {
         return readFlag("ssl-server-hello");
@@ -979,8 +1063,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * ssl-session-id.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> sslSessionId() {
         return readFlag("ssl-session-id");
@@ -989,8 +1074,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * status.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong status() {
         return readInteger("status");
@@ -999,8 +1085,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * tcl.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> tcl() {
         return readFlag("tcl");
@@ -1009,8 +1096,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * tcp-nagle.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> tcpNagle() {
         return readFlag("tcp-nagle");
@@ -1019,8 +1107,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * text.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> text() {
         return readText("text");
@@ -1029,8 +1118,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong timeout() {
         return readInteger("timeout");
@@ -1039,8 +1129,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * uie.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> uie() {
         return readFlag("uie");
@@ -1049,8 +1140,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * universal.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> universal() {
         return readFlag("universal");
@@ -1059,8 +1151,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * value.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> value() {
         return readText("value");
@@ -1069,8 +1162,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * virtual.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> virtual() {
         return readText("virtual");
@@ -1079,8 +1173,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * vlan.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> vlan() {
         return readText("vlan");
@@ -1089,8 +1184,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * vlan-id.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong vlanId() {
         return readInteger("vlan-id");
@@ -1099,8 +1195,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * wam.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> wam() {
         return readFlag("wam");
@@ -1109,8 +1206,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * websocket.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> websocket() {
         return readFlag("websocket");
@@ -1119,8 +1217,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * write.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> write() {
         return readFlag("write");
@@ -1129,8 +1228,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * ws-request. Default: <code>request</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> wsRequest() {
         return readFlag("ws-request");
@@ -1139,8 +1239,9 @@ public final class PolicyRuleAction extends TypedObject {
     /**
      * ws-response. Default: <code>request</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> wsResponse() {
         return readFlag("ws-response");

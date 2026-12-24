@@ -16,7 +16,7 @@ class ClaimTest < AdaptorCase
       providers = BigIP::Providers.journal(journal)
       device = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(lab)), providers: providers)
       pool = device.key("ltm/pool", POOL)
-      review = device.load(keys: [pool])
+      review = device.load(pool)
       claim, = adopt(device, pool, expected: review)
       assert_equal ["shop", ["members"], "ops", "CHG-1"], [claim.owner, claim.managed, claim.actor, claim.approval]
       assert_equal [pool, "east-a"], [claim.key, claim.authority]
@@ -59,7 +59,7 @@ class ClaimTest < AdaptorCase
   def test_an_adoption_needs_the_object_as_reviewed
     device = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(fixture)))
     pool = device.key("ltm/pool", POOL)
-    review = device.load(keys: [pool])
+    review = device.load(pool)
     tx = device.transaction
     tx.set(pool, ratio_path, 7)
     tx.commit

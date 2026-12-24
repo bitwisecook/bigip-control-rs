@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +18,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>ltm/profile/ntlm</code>. Access: read.
  */
-public final class ProfileNtlm extends TypedObject {
+public final class ProfileNtlm extends TypedObject implements Named<ProfileNtlm> {
     /** The kind. */
     public static final String KIND = "ltm/profile/ntlm";
 
@@ -26,30 +26,22 @@ public final class ProfileNtlm extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileNtlm(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ProfileNtlm> allIn(View view) {
-        return all(view, KIND, ProfileNtlm::new);
+    public ProfileNtlm(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -58,8 +50,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> defaultsFrom() {
         return readText("defaults-from");
@@ -68,8 +61,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -78,8 +72,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * insert-cookie-domain.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> insertCookieDomain() {
         return readText("insert-cookie-domain");
@@ -88,8 +83,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * insert-cookie-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> insertCookieName() {
         return readText("insert-cookie-name");
@@ -98,8 +94,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * insert-cookie-passphrase.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> insertCookiePassphrase() {
         return readText("insert-cookie-passphrase");
@@ -108,8 +105,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * key-by-cookie.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> keyByCookie() {
         return readText("key-by-cookie");
@@ -118,8 +116,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * key-by-cookie-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> keyByCookieName() {
         return readText("key-by-cookie-name");
@@ -128,8 +127,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * key-by-domain.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> keyByDomain() {
         return readText("key-by-domain");
@@ -138,8 +138,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * key-by-ip-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> keyByIpAddress() {
         return readText("key-by-ip-address");
@@ -148,8 +149,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * key-by-target.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> keyByTarget() {
         return readText("key-by-target");
@@ -158,8 +160,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * key-by-user.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> keyByUser() {
         return readText("key-by-user");
@@ -168,8 +171,9 @@ public final class ProfileNtlm extends TypedObject {
     /**
      * key-by-workstation.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> keyByWorkstation() {
         return readText("key-by-workstation");

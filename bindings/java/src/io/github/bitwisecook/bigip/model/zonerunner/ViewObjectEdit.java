@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.zonerunner;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>zonerunner/view</code> in a transaction. A setter sets a field, and a
@@ -21,11 +21,10 @@ public final class ViewObjectEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ViewObjectEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ViewObjectEdit(Draft tx, Named<ViewObject> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,14 +41,21 @@ public final class ViewObjectEdit extends Edit {
     /**
      * Sets: Clients that the view matches, after its own address.
      *
-     * @param value the value. Null is refused: call <code>clearMatchClients</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMatchClients(String value) {
-        change("match-clients", value, "clearMatchClients");
+    public ViewObjectEdit setMatchClients(String value) {
+        change("match-clients", value);
+        return this;
     }
 
-    /** Clears <code>match-clients</code>: the field takes its default. */
-    public void clearMatchClients() {
+    /**
+     * Clears <code>match-clients</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ViewObjectEdit clearMatchClients() {
         clearField("match-clients");
+        return this;
     }
 }

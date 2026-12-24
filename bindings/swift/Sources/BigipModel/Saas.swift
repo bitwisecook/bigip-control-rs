@@ -5,27 +5,39 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `saas`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum Saas {}
+/// The kinds of the module `saas`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum Saas {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        Saas.self,
+        ApAiProfile.self,
+        ApAiProfileProtectedEndpoint.self,
+        AtiProfile.self,
+        BdProfile.self,
+        BdProfileBlockResponse.self,
+        BdProfileMobileProtectedEndpoint.self,
+        BdProfileProtectedEndpoint.self,
+        BdProfileRedirectResponse.self,
+        CsdProfile.self,
+    ]
+}
 
 extension Saas {
     /// saas.
     ///
     /// Kind `saas`. Access: refer.
-    public struct Saas: BigipModel.ModelObject {
+    public struct Saas: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.Saas")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -33,18 +45,15 @@ extension Saas {
     /// saas/ap-ai/profile.
     ///
     /// Kind `saas/ap-ai/profile`. Access: refer.
-    public struct ApAiProfile: BigipModel.ModelObject {
+    public struct ApAiProfile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/ap-ai/profile"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.ApAiProfile")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -52,18 +61,15 @@ extension Saas {
     /// saas/ap-ai/profile/protected-endpoints.
     ///
     /// Kind `saas/ap-ai/profile/protected-endpoints`. Access: refer.
-    public struct ApAiProfileProtectedEndpoint: BigipModel.ModelObject {
+    public struct ApAiProfileProtectedEndpoint: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/ap-ai/profile/protected-endpoints"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.ApAiProfileProtectedEndpoint")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -71,18 +77,15 @@ extension Saas {
     /// saas/ati/profile.
     ///
     /// Kind `saas/ati/profile`. Access: refer.
-    public struct AtiProfile: BigipModel.ModelObject {
+    public struct AtiProfile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/ati/profile"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.AtiProfile")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -90,18 +93,15 @@ extension Saas {
     /// saas/bd/profile.
     ///
     /// Kind `saas/bd/profile`. Access: refer.
-    public struct BdProfile: BigipModel.ModelObject {
+    public struct BdProfile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/bd/profile"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.BdProfile")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -109,18 +109,15 @@ extension Saas {
     /// saas/bd/profile/block-responses.
     ///
     /// Kind `saas/bd/profile/block-responses`. Access: refer.
-    public struct BdProfileBlockResponse: BigipModel.ModelObject {
+    public struct BdProfileBlockResponse: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/bd/profile/block-responses"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.BdProfileBlockResponse")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -128,18 +125,15 @@ extension Saas {
     /// saas/bd/profile/mobile-protected-endpoints.
     ///
     /// Kind `saas/bd/profile/mobile-protected-endpoints`. Access: refer.
-    public struct BdProfileMobileProtectedEndpoint: BigipModel.ModelObject {
+    public struct BdProfileMobileProtectedEndpoint: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/bd/profile/mobile-protected-endpoints"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.BdProfileMobileProtectedEndpoint")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -147,18 +141,15 @@ extension Saas {
     /// saas/bd/profile/protected-endpoints.
     ///
     /// Kind `saas/bd/profile/protected-endpoints`. Access: refer.
-    public struct BdProfileProtectedEndpoint: BigipModel.ModelObject {
+    public struct BdProfileProtectedEndpoint: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/bd/profile/protected-endpoints"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.BdProfileProtectedEndpoint")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -166,18 +157,15 @@ extension Saas {
     /// saas/bd/profile/redirect-responses.
     ///
     /// Kind `saas/bd/profile/redirect-responses`. Access: refer.
-    public struct BdProfileRedirectResponse: BigipModel.ModelObject {
+    public struct BdProfileRedirectResponse: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/bd/profile/redirect-responses"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.BdProfileRedirectResponse")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -185,18 +173,15 @@ extension Saas {
     /// saas/csd/profile.
     ///
     /// Kind `saas/csd/profile`. Access: refer.
-    public struct CsdProfile: BigipModel.ModelObject {
+    public struct CsdProfile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/csd/profile"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.CsdProfile")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }

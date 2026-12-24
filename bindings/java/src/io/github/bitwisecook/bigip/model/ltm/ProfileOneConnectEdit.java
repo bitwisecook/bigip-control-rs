@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>ltm/profile/one-connect</code> in a transaction. A setter sets a field,
@@ -22,11 +21,10 @@ public final class ProfileOneConnectEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ProfileOneConnectEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ProfileOneConnectEdit(Draft tx, Named<ProfileOneConnect> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,154 +41,231 @@ public final class ProfileOneConnectEdit extends Edit {
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public ProfileOneConnectEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileOneConnectEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: defaults-from.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultsFrom(String value) {
-        change("defaults-from", value, "clearDefaultsFrom");
+    public ProfileOneConnectEdit setDefaultsFrom(String value) {
+        change("defaults-from", value);
+        return this;
     }
 
-    /** Clears <code>defaults-from</code>: the field takes its default. */
-    public void clearDefaultsFrom() {
+    /**
+     * Clears <code>defaults-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileOneConnectEdit clearDefaultsFrom() {
         clearField("defaults-from");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public ProfileOneConnectEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileOneConnectEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: idle-timeout-override. Default: <code>0</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIdleTimeoutOverride</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIdleTimeoutOverride(String value) {
-        change("idle-timeout-override", value, "clearIdleTimeoutOverride");
+    public ProfileOneConnectEdit setIdleTimeoutOverride(String value) {
+        change("idle-timeout-override", value);
+        return this;
     }
 
-    /** Clears <code>idle-timeout-override</code>: the field takes its default. */
-    public void clearIdleTimeoutOverride() {
+    /**
+     * Clears <code>idle-timeout-override</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileOneConnectEdit clearIdleTimeoutOverride() {
         clearField("idle-timeout-override");
+        return this;
     }
 
     /**
      * Sets: limit-type. Default: <code>none</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLimitType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLimitType(String value) {
-        change("limit-type", value, "clearLimitType");
+    public ProfileOneConnectEdit setLimitType(String value) {
+        change("limit-type", value);
+        return this;
     }
 
-    /** Clears <code>limit-type</code>: the field takes its default. */
-    public void clearLimitType() {
+    /**
+     * Clears <code>limit-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileOneConnectEdit clearLimitType() {
         clearField("limit-type");
+        return this;
     }
 
     /**
      * Sets: max-age. Default: <code>-1</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaxAge(long value) {
-        change("max-age", Value.of(value));
+    public ProfileOneConnectEdit setMaxAge(long value) {
+        change("max-age", value);
+        return this;
     }
 
-    /** Clears <code>max-age</code>: the field takes its default. */
-    public void clearMaxAge() {
+    /**
+     * Clears <code>max-age</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileOneConnectEdit clearMaxAge() {
         clearField("max-age");
+        return this;
     }
 
     /**
      * Sets: max-reuse. Default: <code>-1</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaxReuse(long value) {
-        change("max-reuse", Value.of(value));
+    public ProfileOneConnectEdit setMaxReuse(long value) {
+        change("max-reuse", value);
+        return this;
     }
 
-    /** Clears <code>max-reuse</code>: the field takes its default. */
-    public void clearMaxReuse() {
+    /**
+     * Clears <code>max-reuse</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileOneConnectEdit clearMaxReuse() {
         clearField("max-reuse");
+        return this;
     }
 
     /**
      * Sets: max-size. Default: <code>-1</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaxSize(long value) {
-        change("max-size", Value.of(value));
+    public ProfileOneConnectEdit setMaxSize(long value) {
+        change("max-size", value);
+        return this;
     }
 
-    /** Clears <code>max-size</code>: the field takes its default. */
-    public void clearMaxSize() {
+    /**
+     * Clears <code>max-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileOneConnectEdit clearMaxSize() {
         clearField("max-size");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public ProfileOneConnectEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileOneConnectEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: share-pools. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSharePools</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSharePools(String value) {
-        change("share-pools", value, "clearSharePools");
+    public ProfileOneConnectEdit setSharePools(String value) {
+        change("share-pools", value);
+        return this;
     }
 
-    /** Clears <code>share-pools</code>: the field takes its default. */
-    public void clearSharePools() {
+    /**
+     * Clears <code>share-pools</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileOneConnectEdit clearSharePools() {
         clearField("share-pools");
+        return this;
     }
 
     /**
      * Sets: source-mask.
      *
-     * @param value the value. Null is refused: call <code>clearSourceMask</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSourceMask(String value) {
-        change("source-mask", value, "clearSourceMask");
+    public ProfileOneConnectEdit setSourceMask(String value) {
+        change("source-mask", value);
+        return this;
     }
 
-    /** Clears <code>source-mask</code>: the field takes its default. */
-    public void clearSourceMask() {
+    /**
+     * Clears <code>source-mask</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileOneConnectEdit clearSourceMask() {
         clearField("source-mask");
+        return this;
     }
 }

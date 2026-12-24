@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/url</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class PolicyUrlEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyUrlEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyUrlEdit(Draft tx, Named<PolicyUrl> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,127 +41,190 @@ public final class PolicyUrlEdit extends Edit {
     /**
      * Sets: Protocol. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearProtocol</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setProtocol(String value) {
-        change("protocol", value, "clearProtocol");
+    public PolicyUrlEdit setProtocol(PolicyUrl.Protocol value) {
+        change("protocol", value);
+        return this;
     }
 
-    /** Clears <code>protocol</code>: the field takes its default. */
-    public void clearProtocol() {
+    /**
+     * Clears <code>protocol</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearProtocol() {
         clearField("protocol");
+        return this;
     }
 
     /**
      * Sets: URL. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyUrlEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicyUrlEdit setType(PolicyUrl.Type value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: Method. Default: <code>&#42;</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMethod</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMethod(String value) {
-        change("method", value, "clearMethod");
+    public PolicyUrlEdit setMethod(String value) {
+        change("method", value);
+        return this;
     }
 
-    /** Clears <code>method</code>: the field takes its default. */
-    public void clearMethod() {
+    /**
+     * Clears <code>method</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearMethod() {
         clearField("method");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public PolicyUrlEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Allowed. Default: <code>true</code>. Only a replacement of the object changes it.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIsAllowed(boolean value) {
-        change("is-allowed", Value.of(value));
+    public PolicyUrlEdit setIsAllowed(boolean value) {
+        change("is-allowed", value);
+        return this;
     }
 
-    /** Clears <code>is-allowed</code>: the field takes its default. */
-    public void clearIsAllowed() {
+    /**
+     * Clears <code>is-allowed</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearIsAllowed() {
         clearField("is-allowed");
+        return this;
     }
 
     /**
      * Sets: Staging.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPerformStaging(boolean value) {
-        change("perform-staging", Value.of(value));
+    public PolicyUrlEdit setPerformStaging(boolean value) {
+        change("perform-staging", value);
+        return this;
     }
 
-    /** Clears <code>perform-staging</code>: the field takes its default. */
-    public void clearPerformStaging() {
+    /**
+     * Clears <code>perform-staging</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearPerformStaging() {
         clearField("perform-staging");
+        return this;
     }
 
     /**
      * Sets: Check attack signatures. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAttackSignaturesCheck(boolean value) {
-        change("attack-signatures-check", Value.of(value));
+    public PolicyUrlEdit setAttackSignaturesCheck(boolean value) {
+        change("attack-signatures-check", value);
+        return this;
     }
 
-    /** Clears <code>attack-signatures-check</code>: the field takes its default. */
-    public void clearAttackSignaturesCheck() {
+    /**
+     * Clears <code>attack-signatures-check</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearAttackSignaturesCheck() {
         clearField("attack-signatures-check");
+        return this;
     }
 
     /**
      * Sets: Clickjacking protection. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setClickjackingProtection(boolean value) {
-        change("clickjacking-protection", Value.of(value));
+    public PolicyUrlEdit setClickjackingProtection(boolean value) {
+        change("clickjacking-protection", value);
+        return this;
     }
 
-    /** Clears <code>clickjacking-protection</code>: the field takes its default. */
-    public void clearClickjackingProtection() {
+    /**
+     * Clears <code>clickjacking-protection</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearClickjackingProtection() {
         clearField("clickjacking-protection");
+        return this;
     }
 
     /**

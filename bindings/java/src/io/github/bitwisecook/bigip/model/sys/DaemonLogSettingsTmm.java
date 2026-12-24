@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +18,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>sys/daemon-log-settings/tmm</code>. Access: read.
  */
-public final class DaemonLogSettingsTmm extends TypedObject {
+public final class DaemonLogSettingsTmm extends TypedObject implements Named<DaemonLogSettingsTmm> {
     /** The kind. */
     public static final String KIND = "sys/daemon-log-settings/tmm";
 
@@ -26,30 +26,22 @@ public final class DaemonLogSettingsTmm extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DaemonLogSettingsTmm(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, DaemonLogSettingsTmm> allIn(View view) {
-        return all(view, KIND, DaemonLogSettingsTmm::new);
+    public DaemonLogSettingsTmm(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * arp-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> arpLogLevel() {
         return readText("arp-log-level");
@@ -58,8 +50,9 @@ public final class DaemonLogSettingsTmm extends TypedObject {
     /**
      * http-compression-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> httpCompressionLogLevel() {
         return readText("http-compression-log-level");
@@ -68,8 +61,9 @@ public final class DaemonLogSettingsTmm extends TypedObject {
     /**
      * http-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> httpLogLevel() {
         return readText("http-log-level");
@@ -78,8 +72,9 @@ public final class DaemonLogSettingsTmm extends TypedObject {
     /**
      * ip-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ipLogLevel() {
         return readText("ip-log-level");
@@ -88,8 +83,9 @@ public final class DaemonLogSettingsTmm extends TypedObject {
     /**
      * irule-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> iruleLogLevel() {
         return readText("irule-log-level");
@@ -98,8 +94,9 @@ public final class DaemonLogSettingsTmm extends TypedObject {
     /**
      * layer4-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> layer4LogLevel() {
         return readText("layer4-log-level");
@@ -108,8 +105,9 @@ public final class DaemonLogSettingsTmm extends TypedObject {
     /**
      * net-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> netLogLevel() {
         return readText("net-log-level");
@@ -118,8 +116,9 @@ public final class DaemonLogSettingsTmm extends TypedObject {
     /**
      * os-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> osLogLevel() {
         return readText("os-log-level");
@@ -128,8 +127,9 @@ public final class DaemonLogSettingsTmm extends TypedObject {
     /**
      * pva-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> pvaLogLevel() {
         return readText("pva-log-level");
@@ -138,8 +138,9 @@ public final class DaemonLogSettingsTmm extends TypedObject {
     /**
      * ssl-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslLogLevel() {
         return readText("ssl-log-level");

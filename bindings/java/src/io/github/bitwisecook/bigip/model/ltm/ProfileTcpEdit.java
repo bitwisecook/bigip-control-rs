@@ -6,9 +6,9 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.secret.SecretToken;
 
 /**
  * The changes to one <code>ltm/profile/tcp</code> in a transaction. A setter sets a field, and a
@@ -22,11 +22,10 @@ public final class ProfileTcpEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ProfileTcpEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ProfileTcpEdit(Draft tx, Named<ProfileTcp> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,1148 +42,1722 @@ public final class ProfileTcpEdit extends Edit {
     /**
      * Sets: abc. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAbc</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAbc(String value) {
-        change("abc", value, "clearAbc");
+    public ProfileTcpEdit setAbc(String value) {
+        change("abc", value);
+        return this;
     }
 
-    /** Clears <code>abc</code>: the field takes its default. */
-    public void clearAbc() {
+    /**
+     * Clears <code>abc</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearAbc() {
         clearField("abc");
+        return this;
     }
 
     /**
      * Sets: ack-on-push. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAckOnPush</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAckOnPush(String value) {
-        change("ack-on-push", value, "clearAckOnPush");
+    public ProfileTcpEdit setAckOnPush(String value) {
+        change("ack-on-push", value);
+        return this;
     }
 
-    /** Clears <code>ack-on-push</code>: the field takes its default. */
-    public void clearAckOnPush() {
+    /**
+     * Clears <code>ack-on-push</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearAckOnPush() {
         clearField("ack-on-push");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public ProfileTcpEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: auto-proxy-buffer-size. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAutoProxyBufferSize</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAutoProxyBufferSize(String value) {
-        change("auto-proxy-buffer-size", value, "clearAutoProxyBufferSize");
+    public ProfileTcpEdit setAutoProxyBufferSize(String value) {
+        change("auto-proxy-buffer-size", value);
+        return this;
     }
 
-    /** Clears <code>auto-proxy-buffer-size</code>: the field takes its default. */
-    public void clearAutoProxyBufferSize() {
+    /**
+     * Clears <code>auto-proxy-buffer-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearAutoProxyBufferSize() {
         clearField("auto-proxy-buffer-size");
+        return this;
     }
 
     /**
      * Sets: auto-receive-window-size. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAutoReceiveWindowSize</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAutoReceiveWindowSize(String value) {
-        change("auto-receive-window-size", value, "clearAutoReceiveWindowSize");
+    public ProfileTcpEdit setAutoReceiveWindowSize(String value) {
+        change("auto-receive-window-size", value);
+        return this;
     }
 
-    /** Clears <code>auto-receive-window-size</code>: the field takes its default. */
-    public void clearAutoReceiveWindowSize() {
+    /**
+     * Clears <code>auto-receive-window-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearAutoReceiveWindowSize() {
         clearField("auto-receive-window-size");
+        return this;
     }
 
     /**
      * Sets: auto-send-buffer-size. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAutoSendBufferSize</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAutoSendBufferSize(String value) {
-        change("auto-send-buffer-size", value, "clearAutoSendBufferSize");
+    public ProfileTcpEdit setAutoSendBufferSize(String value) {
+        change("auto-send-buffer-size", value);
+        return this;
     }
 
-    /** Clears <code>auto-send-buffer-size</code>: the field takes its default. */
-    public void clearAutoSendBufferSize() {
+    /**
+     * Clears <code>auto-send-buffer-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearAutoSendBufferSize() {
         clearField("auto-send-buffer-size");
+        return this;
     }
 
     /**
      * Sets: close-wait-timeout.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCloseWaitTimeout(long value) {
-        change("close-wait-timeout", Value.of(value));
+    public ProfileTcpEdit setCloseWaitTimeout(long value) {
+        change("close-wait-timeout", value);
+        return this;
     }
 
-    /** Clears <code>close-wait-timeout</code>: the field takes its default. */
-    public void clearCloseWaitTimeout() {
+    /**
+     * Clears <code>close-wait-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearCloseWaitTimeout() {
         clearField("close-wait-timeout");
+        return this;
     }
 
     /**
      * Sets: cmetrics-cache. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearCmetricsCache</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCmetricsCache(String value) {
-        change("cmetrics-cache", value, "clearCmetricsCache");
+    public ProfileTcpEdit setCmetricsCache(String value) {
+        change("cmetrics-cache", value);
+        return this;
     }
 
-    /** Clears <code>cmetrics-cache</code>: the field takes its default. */
-    public void clearCmetricsCache() {
+    /**
+     * Clears <code>cmetrics-cache</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearCmetricsCache() {
         clearField("cmetrics-cache");
+        return this;
     }
 
     /**
      * Sets: cmetrics-cache-timeout. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCmetricsCacheTimeout(long value) {
-        change("cmetrics-cache-timeout", Value.of(value));
+    public ProfileTcpEdit setCmetricsCacheTimeout(long value) {
+        change("cmetrics-cache-timeout", value);
+        return this;
     }
 
-    /** Clears <code>cmetrics-cache-timeout</code>: the field takes its default. */
-    public void clearCmetricsCacheTimeout() {
+    /**
+     * Clears <code>cmetrics-cache-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearCmetricsCacheTimeout() {
         clearField("cmetrics-cache-timeout");
+        return this;
     }
 
     /**
      * Sets: congestion-control. Default: <code>new-reno</code>.
      *
-     * @param value the value. Null is refused: call <code>clearCongestionControl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCongestionControl(String value) {
-        change("congestion-control", value, "clearCongestionControl");
+    public ProfileTcpEdit setCongestionControl(String value) {
+        change("congestion-control", value);
+        return this;
     }
 
-    /** Clears <code>congestion-control</code>: the field takes its default. */
-    public void clearCongestionControl() {
+    /**
+     * Clears <code>congestion-control</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearCongestionControl() {
         clearField("congestion-control");
+        return this;
     }
 
     /**
      * Sets: defaults-from.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultsFrom(String value) {
-        change("defaults-from", value, "clearDefaultsFrom");
+    public ProfileTcpEdit setDefaultsFrom(String value) {
+        change("defaults-from", value);
+        return this;
     }
 
-    /** Clears <code>defaults-from</code>: the field takes its default. */
-    public void clearDefaultsFrom() {
+    /**
+     * Clears <code>defaults-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearDefaultsFrom() {
         clearField("defaults-from");
+        return this;
     }
 
     /**
      * Sets: deferred-accept.
      *
-     * @param value the value. Null is refused: call <code>clearDeferredAccept</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDeferredAccept(String value) {
-        change("deferred-accept", value, "clearDeferredAccept");
+    public ProfileTcpEdit setDeferredAccept(String value) {
+        change("deferred-accept", value);
+        return this;
     }
 
-    /** Clears <code>deferred-accept</code>: the field takes its default. */
-    public void clearDeferredAccept() {
+    /**
+     * Clears <code>deferred-accept</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearDeferredAccept() {
         clearField("deferred-accept");
+        return this;
     }
 
     /**
      * Sets: delay-window-control. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearDelayWindowControl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDelayWindowControl(String value) {
-        change("delay-window-control", value, "clearDelayWindowControl");
+    public ProfileTcpEdit setDelayWindowControl(String value) {
+        change("delay-window-control", value);
+        return this;
     }
 
-    /** Clears <code>delay-window-control</code>: the field takes its default. */
-    public void clearDelayWindowControl() {
+    /**
+     * Clears <code>delay-window-control</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearDelayWindowControl() {
         clearField("delay-window-control");
+        return this;
     }
 
     /**
      * Sets: delayed-acks.
      *
-     * @param value the value. Null is refused: call <code>clearDelayedAcks</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDelayedAcks(String value) {
-        change("delayed-acks", value, "clearDelayedAcks");
+    public ProfileTcpEdit setDelayedAcks(String value) {
+        change("delayed-acks", value);
+        return this;
     }
 
-    /** Clears <code>delayed-acks</code>: the field takes its default. */
-    public void clearDelayedAcks() {
+    /**
+     * Clears <code>delayed-acks</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearDelayedAcks() {
         clearField("delayed-acks");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public ProfileTcpEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: dsack.
      *
-     * @param value the value. Null is refused: call <code>clearDsack</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDsack(String value) {
-        change("dsack", value, "clearDsack");
+    public ProfileTcpEdit setDsack(String value) {
+        change("dsack", value);
+        return this;
     }
 
-    /** Clears <code>dsack</code>: the field takes its default. */
-    public void clearDsack() {
+    /**
+     * Clears <code>dsack</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearDsack() {
         clearField("dsack");
+        return this;
     }
 
     /**
      * Sets: early-retransmit. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearEarlyRetransmit</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEarlyRetransmit(String value) {
-        change("early-retransmit", value, "clearEarlyRetransmit");
+    public ProfileTcpEdit setEarlyRetransmit(String value) {
+        change("early-retransmit", value);
+        return this;
     }
 
-    /** Clears <code>early-retransmit</code>: the field takes its default. */
-    public void clearEarlyRetransmit() {
+    /**
+     * Clears <code>early-retransmit</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearEarlyRetransmit() {
         clearField("early-retransmit");
+        return this;
     }
 
     /**
      * Sets: ecn.
      *
-     * @param value the value. Null is refused: call <code>clearEcn</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEcn(String value) {
-        change("ecn", value, "clearEcn");
+    public ProfileTcpEdit setEcn(String value) {
+        change("ecn", value);
+        return this;
     }
 
-    /** Clears <code>ecn</code>: the field takes its default. */
-    public void clearEcn() {
+    /**
+     * Clears <code>ecn</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearEcn() {
         clearField("ecn");
+        return this;
     }
 
     /**
      * Sets: enhanced-loss-recovery. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearEnhancedLossRecovery</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEnhancedLossRecovery(String value) {
-        change("enhanced-loss-recovery", value, "clearEnhancedLossRecovery");
+    public ProfileTcpEdit setEnhancedLossRecovery(String value) {
+        change("enhanced-loss-recovery", value);
+        return this;
     }
 
-    /** Clears <code>enhanced-loss-recovery</code>: the field takes its default. */
-    public void clearEnhancedLossRecovery() {
+    /**
+     * Clears <code>enhanced-loss-recovery</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearEnhancedLossRecovery() {
         clearField("enhanced-loss-recovery");
+        return this;
     }
 
     /**
      * Sets: fast-open. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearFastOpen</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFastOpen(String value) {
-        change("fast-open", value, "clearFastOpen");
+    public ProfileTcpEdit setFastOpen(String value) {
+        change("fast-open", value);
+        return this;
     }
 
-    /** Clears <code>fast-open</code>: the field takes its default. */
-    public void clearFastOpen() {
+    /**
+     * Clears <code>fast-open</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearFastOpen() {
         clearField("fast-open");
+        return this;
     }
 
     /**
      * Sets: fast-open-cookie-expiration. Default: <code>21600</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setFastOpenCookieExpiration(long value) {
-        change("fast-open-cookie-expiration", Value.of(value));
+    public ProfileTcpEdit setFastOpenCookieExpiration(long value) {
+        change("fast-open-cookie-expiration", value);
+        return this;
     }
 
-    /** Clears <code>fast-open-cookie-expiration</code>: the field takes its default. */
-    public void clearFastOpenCookieExpiration() {
+    /**
+     * Clears <code>fast-open-cookie-expiration</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearFastOpenCookieExpiration() {
         clearField("fast-open-cookie-expiration");
+        return this;
     }
 
     /**
      * Sets: fin-wait-2-timeout. Default: <code>300</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setFinWait2Timeout(long value) {
-        change("fin-wait-2-timeout", Value.of(value));
+    public ProfileTcpEdit setFinWait2Timeout(long value) {
+        change("fin-wait-2-timeout", value);
+        return this;
     }
 
-    /** Clears <code>fin-wait-2-timeout</code>: the field takes its default. */
-    public void clearFinWait2Timeout() {
+    /**
+     * Clears <code>fin-wait-2-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearFinWait2Timeout() {
         clearField("fin-wait-2-timeout");
+        return this;
     }
 
     /**
      * Sets: fin-wait-timeout.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setFinWaitTimeout(long value) {
-        change("fin-wait-timeout", Value.of(value));
+    public ProfileTcpEdit setFinWaitTimeout(long value) {
+        change("fin-wait-timeout", value);
+        return this;
     }
 
-    /** Clears <code>fin-wait-timeout</code>: the field takes its default. */
-    public void clearFinWaitTimeout() {
+    /**
+     * Clears <code>fin-wait-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearFinWaitTimeout() {
         clearField("fin-wait-timeout");
+        return this;
     }
 
     /**
      * Sets: hardware-syn-cookie. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearHardwareSynCookie</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHardwareSynCookie(String value) {
-        change("hardware-syn-cookie", value, "clearHardwareSynCookie");
+    public ProfileTcpEdit setHardwareSynCookie(String value) {
+        change("hardware-syn-cookie", value);
+        return this;
     }
 
-    /** Clears <code>hardware-syn-cookie</code>: the field takes its default. */
-    public void clearHardwareSynCookie() {
+    /**
+     * Clears <code>hardware-syn-cookie</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearHardwareSynCookie() {
         clearField("hardware-syn-cookie");
+        return this;
     }
 
     /**
      * Sets: idle-timeout. Default: <code>300</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIdleTimeout(long value) {
-        change("idle-timeout", Value.of(value));
+    public ProfileTcpEdit setIdleTimeout(long value) {
+        change("idle-timeout", value);
+        return this;
     }
 
-    /** Clears <code>idle-timeout</code>: the field takes its default. */
-    public void clearIdleTimeout() {
+    /**
+     * Clears <code>idle-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearIdleTimeout() {
         clearField("idle-timeout");
+        return this;
     }
 
     /**
      * Sets: init-cwnd. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setInitCwnd(long value) {
-        change("init-cwnd", Value.of(value));
+    public ProfileTcpEdit setInitCwnd(long value) {
+        change("init-cwnd", value);
+        return this;
     }
 
-    /** Clears <code>init-cwnd</code>: the field takes its default. */
-    public void clearInitCwnd() {
+    /**
+     * Clears <code>init-cwnd</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearInitCwnd() {
         clearField("init-cwnd");
+        return this;
     }
 
     /**
      * Sets: init-rwnd. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setInitRwnd(long value) {
-        change("init-rwnd", Value.of(value));
+    public ProfileTcpEdit setInitRwnd(long value) {
+        change("init-rwnd", value);
+        return this;
     }
 
-    /** Clears <code>init-rwnd</code>: the field takes its default. */
-    public void clearInitRwnd() {
+    /**
+     * Clears <code>init-rwnd</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearInitRwnd() {
         clearField("init-rwnd");
+        return this;
     }
 
     /**
      * Sets: ip-df-mode. Default: <code>pmtu</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpDfMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpDfMode(String value) {
-        change("ip-df-mode", value, "clearIpDfMode");
+    public ProfileTcpEdit setIpDfMode(String value) {
+        change("ip-df-mode", value);
+        return this;
     }
 
-    /** Clears <code>ip-df-mode</code>: the field takes its default. */
-    public void clearIpDfMode() {
+    /**
+     * Clears <code>ip-df-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearIpDfMode() {
         clearField("ip-df-mode");
+        return this;
     }
 
     /**
      * Sets: ip-tos-to-client. Default: <code>0</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpTosToClient</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpTosToClient(String value) {
-        change("ip-tos-to-client", value, "clearIpTosToClient");
+    public ProfileTcpEdit setIpTosToClient(String value) {
+        change("ip-tos-to-client", value);
+        return this;
     }
 
-    /** Clears <code>ip-tos-to-client</code>: the field takes its default. */
-    public void clearIpTosToClient() {
+    /**
+     * Clears <code>ip-tos-to-client</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearIpTosToClient() {
         clearField("ip-tos-to-client");
+        return this;
     }
 
     /**
      * Sets: ip-ttl-mode. Default: <code>proxy</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpTtlMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpTtlMode(String value) {
-        change("ip-ttl-mode", value, "clearIpTtlMode");
+    public ProfileTcpEdit setIpTtlMode(String value) {
+        change("ip-ttl-mode", value);
+        return this;
     }
 
-    /** Clears <code>ip-ttl-mode</code>: the field takes its default. */
-    public void clearIpTtlMode() {
+    /**
+     * Clears <code>ip-ttl-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearIpTtlMode() {
         clearField("ip-ttl-mode");
+        return this;
     }
 
     /**
      * Sets: ip-ttl-v4. Default: <code>255</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIpTtlV4(long value) {
-        change("ip-ttl-v4", Value.of(value));
+    public ProfileTcpEdit setIpTtlV4(long value) {
+        change("ip-ttl-v4", value);
+        return this;
     }
 
-    /** Clears <code>ip-ttl-v4</code>: the field takes its default. */
-    public void clearIpTtlV4() {
+    /**
+     * Clears <code>ip-ttl-v4</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearIpTtlV4() {
         clearField("ip-ttl-v4");
+        return this;
     }
 
     /**
      * Sets: ip-ttl-v6. Default: <code>64</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIpTtlV6(long value) {
-        change("ip-ttl-v6", Value.of(value));
+    public ProfileTcpEdit setIpTtlV6(long value) {
+        change("ip-ttl-v6", value);
+        return this;
     }
 
-    /** Clears <code>ip-ttl-v6</code>: the field takes its default. */
-    public void clearIpTtlV6() {
+    /**
+     * Clears <code>ip-ttl-v6</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearIpTtlV6() {
         clearField("ip-ttl-v6");
+        return this;
     }
 
     /**
      * Sets: keep-alive-interval.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setKeepAliveInterval(long value) {
-        change("keep-alive-interval", Value.of(value));
+    public ProfileTcpEdit setKeepAliveInterval(long value) {
+        change("keep-alive-interval", value);
+        return this;
     }
 
-    /** Clears <code>keep-alive-interval</code>: the field takes its default. */
-    public void clearKeepAliveInterval() {
+    /**
+     * Clears <code>keep-alive-interval</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearKeepAliveInterval() {
         clearField("keep-alive-interval");
+        return this;
     }
 
     /**
      * Sets: limited-transmit. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLimitedTransmit</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLimitedTransmit(String value) {
-        change("limited-transmit", value, "clearLimitedTransmit");
+    public ProfileTcpEdit setLimitedTransmit(String value) {
+        change("limited-transmit", value);
+        return this;
     }
 
-    /** Clears <code>limited-transmit</code>: the field takes its default. */
-    public void clearLimitedTransmit() {
+    /**
+     * Clears <code>limited-transmit</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearLimitedTransmit() {
         clearField("limited-transmit");
+        return this;
     }
 
     /**
      * Sets: link-qos-to-client. Default: <code>0</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLinkQosToClient</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLinkQosToClient(String value) {
-        change("link-qos-to-client", value, "clearLinkQosToClient");
+    public ProfileTcpEdit setLinkQosToClient(String value) {
+        change("link-qos-to-client", value);
+        return this;
     }
 
-    /** Clears <code>link-qos-to-client</code>: the field takes its default. */
-    public void clearLinkQosToClient() {
+    /**
+     * Clears <code>link-qos-to-client</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearLinkQosToClient() {
         clearField("link-qos-to-client");
+        return this;
     }
 
     /**
      * Sets: max-retrans.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaxRetrans(long value) {
-        change("max-retrans", Value.of(value));
+    public ProfileTcpEdit setMaxRetrans(long value) {
+        change("max-retrans", value);
+        return this;
     }
 
-    /** Clears <code>max-retrans</code>: the field takes its default. */
-    public void clearMaxRetrans() {
+    /**
+     * Clears <code>max-retrans</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMaxRetrans() {
         clearField("max-retrans");
+        return this;
     }
 
     /**
      * Sets: max-segment-size. Default: <code>1460</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaxSegmentSize(long value) {
-        change("max-segment-size", Value.of(value));
+    public ProfileTcpEdit setMaxSegmentSize(long value) {
+        change("max-segment-size", value);
+        return this;
     }
 
-    /** Clears <code>max-segment-size</code>: the field takes its default. */
-    public void clearMaxSegmentSize() {
+    /**
+     * Clears <code>max-segment-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMaxSegmentSize() {
         clearField("max-segment-size");
+        return this;
     }
 
     /**
      * Sets: md5-signature. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMd5Signature</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMd5Signature(String value) {
-        change("md5-signature", value, "clearMd5Signature");
+    public ProfileTcpEdit setMd5Signature(String value) {
+        change("md5-signature", value);
+        return this;
     }
 
-    /** Clears <code>md5-signature</code>: the field takes its default. */
-    public void clearMd5Signature() {
+    /**
+     * Clears <code>md5-signature</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMd5Signature() {
         clearField("md5-signature");
+        return this;
     }
 
     /**
      * Sets: md5-signature-passphrase.
      *
-     * @param value the value. Null is refused: call <code>clearMd5SignaturePassphrase</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMd5SignaturePassphrase(String value) {
-        change("md5-signature-passphrase", value, "clearMd5SignaturePassphrase");
+    public ProfileTcpEdit setMd5SignaturePassphrase(SecretToken value) {
+        change("md5-signature-passphrase", value);
+        return this;
     }
 
-    /** Clears <code>md5-signature-passphrase</code>: the field takes its default. */
-    public void clearMd5SignaturePassphrase() {
+    /**
+     * Clears <code>md5-signature-passphrase</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMd5SignaturePassphrase() {
         clearField("md5-signature-passphrase");
+        return this;
     }
 
     /**
      * Sets: minimum-rto. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMinimumRto(long value) {
-        change("minimum-rto", Value.of(value));
+    public ProfileTcpEdit setMinimumRto(long value) {
+        change("minimum-rto", value);
+        return this;
     }
 
-    /** Clears <code>minimum-rto</code>: the field takes its default. */
-    public void clearMinimumRto() {
+    /**
+     * Clears <code>minimum-rto</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMinimumRto() {
         clearField("minimum-rto");
+        return this;
     }
 
     /**
      * Sets: mptcp. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMptcp</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMptcp(String value) {
-        change("mptcp", value, "clearMptcp");
+    public ProfileTcpEdit setMptcp(String value) {
+        change("mptcp", value);
+        return this;
     }
 
-    /** Clears <code>mptcp</code>: the field takes its default. */
-    public void clearMptcp() {
+    /**
+     * Clears <code>mptcp</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcp() {
         clearField("mptcp");
+        return this;
     }
 
     /**
      * Sets: mptcp-csum. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMptcpCsum</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMptcpCsum(String value) {
-        change("mptcp-csum", value, "clearMptcpCsum");
+    public ProfileTcpEdit setMptcpCsum(String value) {
+        change("mptcp-csum", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-csum</code>: the field takes its default. */
-    public void clearMptcpCsum() {
+    /**
+     * Clears <code>mptcp-csum</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpCsum() {
         clearField("mptcp-csum");
+        return this;
     }
 
     /**
      * Sets: mptcp-csum-verify. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMptcpCsumVerify</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMptcpCsumVerify(String value) {
-        change("mptcp-csum-verify", value, "clearMptcpCsumVerify");
+    public ProfileTcpEdit setMptcpCsumVerify(String value) {
+        change("mptcp-csum-verify", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-csum-verify</code>: the field takes its default. */
-    public void clearMptcpCsumVerify() {
+    /**
+     * Clears <code>mptcp-csum-verify</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpCsumVerify() {
         clearField("mptcp-csum-verify");
+        return this;
     }
 
     /**
      * Sets: mptcp-debug. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMptcpDebug</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMptcpDebug(String value) {
-        change("mptcp-debug", value, "clearMptcpDebug");
+    public ProfileTcpEdit setMptcpDebug(String value) {
+        change("mptcp-debug", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-debug</code>: the field takes its default. */
-    public void clearMptcpDebug() {
+    /**
+     * Clears <code>mptcp-debug</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpDebug() {
         clearField("mptcp-debug");
+        return this;
     }
 
     /**
      * Sets: mptcp-fallback. Default: <code>reset</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMptcpFallback</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMptcpFallback(String value) {
-        change("mptcp-fallback", value, "clearMptcpFallback");
+    public ProfileTcpEdit setMptcpFallback(String value) {
+        change("mptcp-fallback", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-fallback</code>: the field takes its default. */
-    public void clearMptcpFallback() {
+    /**
+     * Clears <code>mptcp-fallback</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpFallback() {
         clearField("mptcp-fallback");
+        return this;
     }
 
     /**
      * Sets: mptcp-fastjoin. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMptcpFastjoin</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMptcpFastjoin(String value) {
-        change("mptcp-fastjoin", value, "clearMptcpFastjoin");
+    public ProfileTcpEdit setMptcpFastjoin(String value) {
+        change("mptcp-fastjoin", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-fastjoin</code>: the field takes its default. */
-    public void clearMptcpFastjoin() {
+    /**
+     * Clears <code>mptcp-fastjoin</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpFastjoin() {
         clearField("mptcp-fastjoin");
+        return this;
     }
 
     /**
      * Sets: mptcp-idle-timeout. Default: <code>300</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMptcpIdleTimeout(long value) {
-        change("mptcp-idle-timeout", Value.of(value));
+    public ProfileTcpEdit setMptcpIdleTimeout(long value) {
+        change("mptcp-idle-timeout", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-idle-timeout</code>: the field takes its default. */
-    public void clearMptcpIdleTimeout() {
+    /**
+     * Clears <code>mptcp-idle-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpIdleTimeout() {
         clearField("mptcp-idle-timeout");
+        return this;
     }
 
     /**
      * Sets: mptcp-join-max. Default: <code>5</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMptcpJoinMax(long value) {
-        change("mptcp-join-max", Value.of(value));
+    public ProfileTcpEdit setMptcpJoinMax(long value) {
+        change("mptcp-join-max", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-join-max</code>: the field takes its default. */
-    public void clearMptcpJoinMax() {
+    /**
+     * Clears <code>mptcp-join-max</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpJoinMax() {
         clearField("mptcp-join-max");
+        return this;
     }
 
     /**
      * Sets: mptcp-makeafterbreak. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMptcpMakeafterbreak</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMptcpMakeafterbreak(String value) {
-        change("mptcp-makeafterbreak", value, "clearMptcpMakeafterbreak");
+    public ProfileTcpEdit setMptcpMakeafterbreak(String value) {
+        change("mptcp-makeafterbreak", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-makeafterbreak</code>: the field takes its default. */
-    public void clearMptcpMakeafterbreak() {
+    /**
+     * Clears <code>mptcp-makeafterbreak</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpMakeafterbreak() {
         clearField("mptcp-makeafterbreak");
+        return this;
     }
 
     /**
      * Sets: mptcp-nojoindssack. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMptcpNojoindssack</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMptcpNojoindssack(String value) {
-        change("mptcp-nojoindssack", value, "clearMptcpNojoindssack");
+    public ProfileTcpEdit setMptcpNojoindssack(String value) {
+        change("mptcp-nojoindssack", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-nojoindssack</code>: the field takes its default. */
-    public void clearMptcpNojoindssack() {
+    /**
+     * Clears <code>mptcp-nojoindssack</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpNojoindssack() {
         clearField("mptcp-nojoindssack");
+        return this;
     }
 
     /**
      * Sets: mptcp-rtomax. Default: <code>5</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMptcpRtomax(long value) {
-        change("mptcp-rtomax", Value.of(value));
+    public ProfileTcpEdit setMptcpRtomax(long value) {
+        change("mptcp-rtomax", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-rtomax</code>: the field takes its default. */
-    public void clearMptcpRtomax() {
+    /**
+     * Clears <code>mptcp-rtomax</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpRtomax() {
         clearField("mptcp-rtomax");
+        return this;
     }
 
     /**
      * Sets: mptcp-rxmitmin. Default: <code>1000</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMptcpRxmitmin(long value) {
-        change("mptcp-rxmitmin", Value.of(value));
+    public ProfileTcpEdit setMptcpRxmitmin(long value) {
+        change("mptcp-rxmitmin", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-rxmitmin</code>: the field takes its default. */
-    public void clearMptcpRxmitmin() {
+    /**
+     * Clears <code>mptcp-rxmitmin</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpRxmitmin() {
         clearField("mptcp-rxmitmin");
+        return this;
     }
 
     /**
      * Sets: mptcp-subflowmax. Default: <code>6</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMptcpSubflowmax(long value) {
-        change("mptcp-subflowmax", Value.of(value));
+    public ProfileTcpEdit setMptcpSubflowmax(long value) {
+        change("mptcp-subflowmax", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-subflowmax</code>: the field takes its default. */
-    public void clearMptcpSubflowmax() {
+    /**
+     * Clears <code>mptcp-subflowmax</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpSubflowmax() {
         clearField("mptcp-subflowmax");
+        return this;
     }
 
     /**
      * Sets: mptcp-timeout. Default: <code>3600</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMptcpTimeout(long value) {
-        change("mptcp-timeout", Value.of(value));
+    public ProfileTcpEdit setMptcpTimeout(long value) {
+        change("mptcp-timeout", value);
+        return this;
     }
 
-    /** Clears <code>mptcp-timeout</code>: the field takes its default. */
-    public void clearMptcpTimeout() {
+    /**
+     * Clears <code>mptcp-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearMptcpTimeout() {
         clearField("mptcp-timeout");
+        return this;
     }
 
     /**
      * Sets: nagle. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearNagle</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNagle(String value) {
-        change("nagle", value, "clearNagle");
+    public ProfileTcpEdit setNagle(String value) {
+        change("nagle", value);
+        return this;
     }
 
-    /** Clears <code>nagle</code>: the field takes its default. */
-    public void clearNagle() {
+    /**
+     * Clears <code>nagle</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearNagle() {
         clearField("nagle");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public ProfileTcpEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: pkt-loss-ignore-burst. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPktLossIgnoreBurst(long value) {
-        change("pkt-loss-ignore-burst", Value.of(value));
+    public ProfileTcpEdit setPktLossIgnoreBurst(long value) {
+        change("pkt-loss-ignore-burst", value);
+        return this;
     }
 
-    /** Clears <code>pkt-loss-ignore-burst</code>: the field takes its default. */
-    public void clearPktLossIgnoreBurst() {
+    /**
+     * Clears <code>pkt-loss-ignore-burst</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearPktLossIgnoreBurst() {
         clearField("pkt-loss-ignore-burst");
+        return this;
     }
 
     /**
      * Sets: pkt-loss-ignore-rate. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPktLossIgnoreRate(long value) {
-        change("pkt-loss-ignore-rate", Value.of(value));
+    public ProfileTcpEdit setPktLossIgnoreRate(long value) {
+        change("pkt-loss-ignore-rate", value);
+        return this;
     }
 
-    /** Clears <code>pkt-loss-ignore-rate</code>: the field takes its default. */
-    public void clearPktLossIgnoreRate() {
+    /**
+     * Clears <code>pkt-loss-ignore-rate</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearPktLossIgnoreRate() {
         clearField("pkt-loss-ignore-rate");
+        return this;
     }
 
     /**
      * Sets: proxy-buffer-high. Default: <code>16384</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setProxyBufferHigh(long value) {
-        change("proxy-buffer-high", Value.of(value));
+    public ProfileTcpEdit setProxyBufferHigh(long value) {
+        change("proxy-buffer-high", value);
+        return this;
     }
 
-    /** Clears <code>proxy-buffer-high</code>: the field takes its default. */
-    public void clearProxyBufferHigh() {
+    /**
+     * Clears <code>proxy-buffer-high</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearProxyBufferHigh() {
         clearField("proxy-buffer-high");
+        return this;
     }
 
     /**
      * Sets: proxy-buffer-low. Default: <code>4096</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setProxyBufferLow(long value) {
-        change("proxy-buffer-low", Value.of(value));
+    public ProfileTcpEdit setProxyBufferLow(long value) {
+        change("proxy-buffer-low", value);
+        return this;
     }
 
-    /** Clears <code>proxy-buffer-low</code>: the field takes its default. */
-    public void clearProxyBufferLow() {
+    /**
+     * Clears <code>proxy-buffer-low</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearProxyBufferLow() {
         clearField("proxy-buffer-low");
+        return this;
     }
 
     /**
      * Sets: proxy-mss. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearProxyMss</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setProxyMss(String value) {
-        change("proxy-mss", value, "clearProxyMss");
+    public ProfileTcpEdit setProxyMss(String value) {
+        change("proxy-mss", value);
+        return this;
     }
 
-    /** Clears <code>proxy-mss</code>: the field takes its default. */
-    public void clearProxyMss() {
+    /**
+     * Clears <code>proxy-mss</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearProxyMss() {
         clearField("proxy-mss");
+        return this;
     }
 
     /**
      * Sets: proxy-options. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearProxyOptions</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setProxyOptions(String value) {
-        change("proxy-options", value, "clearProxyOptions");
+    public ProfileTcpEdit setProxyOptions(String value) {
+        change("proxy-options", value);
+        return this;
     }
 
-    /** Clears <code>proxy-options</code>: the field takes its default. */
-    public void clearProxyOptions() {
+    /**
+     * Clears <code>proxy-options</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearProxyOptions() {
         clearField("proxy-options");
+        return this;
     }
 
     /**
      * Sets: rate-pace. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearRatePace</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRatePace(String value) {
-        change("rate-pace", value, "clearRatePace");
+    public ProfileTcpEdit setRatePace(String value) {
+        change("rate-pace", value);
+        return this;
     }
 
-    /** Clears <code>rate-pace</code>: the field takes its default. */
-    public void clearRatePace() {
+    /**
+     * Clears <code>rate-pace</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearRatePace() {
         clearField("rate-pace");
+        return this;
     }
 
     /**
      * Sets: rate-pace-max-rate. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setRatePaceMaxRate(long value) {
-        change("rate-pace-max-rate", Value.of(value));
+    public ProfileTcpEdit setRatePaceMaxRate(long value) {
+        change("rate-pace-max-rate", value);
+        return this;
     }
 
-    /** Clears <code>rate-pace-max-rate</code>: the field takes its default. */
-    public void clearRatePaceMaxRate() {
+    /**
+     * Clears <code>rate-pace-max-rate</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearRatePaceMaxRate() {
         clearField("rate-pace-max-rate");
+        return this;
     }
 
     /**
      * Sets: receive-window-size. Default: <code>65535</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setReceiveWindowSize(long value) {
-        change("receive-window-size", Value.of(value));
+    public ProfileTcpEdit setReceiveWindowSize(long value) {
+        change("receive-window-size", value);
+        return this;
     }
 
-    /** Clears <code>receive-window-size</code>: the field takes its default. */
-    public void clearReceiveWindowSize() {
+    /**
+     * Clears <code>receive-window-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearReceiveWindowSize() {
         clearField("receive-window-size");
+        return this;
     }
 
     /**
      * Sets: reset-on-timeout.
      *
-     * @param value the value. Null is refused: call <code>clearResetOnTimeout</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setResetOnTimeout(String value) {
-        change("reset-on-timeout", value, "clearResetOnTimeout");
+    public ProfileTcpEdit setResetOnTimeout(String value) {
+        change("reset-on-timeout", value);
+        return this;
     }
 
-    /** Clears <code>reset-on-timeout</code>: the field takes its default. */
-    public void clearResetOnTimeout() {
+    /**
+     * Clears <code>reset-on-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearResetOnTimeout() {
         clearField("reset-on-timeout");
+        return this;
     }
 
     /**
      * Sets: rexmt-thresh. Default: <code>3</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setRexmtThresh(long value) {
-        change("rexmt-thresh", Value.of(value));
+    public ProfileTcpEdit setRexmtThresh(long value) {
+        change("rexmt-thresh", value);
+        return this;
     }
 
-    /** Clears <code>rexmt-thresh</code>: the field takes its default. */
-    public void clearRexmtThresh() {
+    /**
+     * Clears <code>rexmt-thresh</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearRexmtThresh() {
         clearField("rexmt-thresh");
+        return this;
     }
 
     /**
      * Sets: selective-acks.
      *
-     * @param value the value. Null is refused: call <code>clearSelectiveAcks</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSelectiveAcks(String value) {
-        change("selective-acks", value, "clearSelectiveAcks");
+    public ProfileTcpEdit setSelectiveAcks(String value) {
+        change("selective-acks", value);
+        return this;
     }
 
-    /** Clears <code>selective-acks</code>: the field takes its default. */
-    public void clearSelectiveAcks() {
+    /**
+     * Clears <code>selective-acks</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearSelectiveAcks() {
         clearField("selective-acks");
+        return this;
     }
 
     /**
      * Sets: selective-nack. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSelectiveNack</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSelectiveNack(String value) {
-        change("selective-nack", value, "clearSelectiveNack");
+    public ProfileTcpEdit setSelectiveNack(String value) {
+        change("selective-nack", value);
+        return this;
     }
 
-    /** Clears <code>selective-nack</code>: the field takes its default. */
-    public void clearSelectiveNack() {
+    /**
+     * Clears <code>selective-nack</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearSelectiveNack() {
         clearField("selective-nack");
+        return this;
     }
 
     /**
      * Sets: send-buffer-size. Default: <code>65535</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSendBufferSize(long value) {
-        change("send-buffer-size", Value.of(value));
+    public ProfileTcpEdit setSendBufferSize(long value) {
+        change("send-buffer-size", value);
+        return this;
     }
 
-    /** Clears <code>send-buffer-size</code>: the field takes its default. */
-    public void clearSendBufferSize() {
+    /**
+     * Clears <code>send-buffer-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearSendBufferSize() {
         clearField("send-buffer-size");
+        return this;
     }
 
     /**
      * Sets: slow-start. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSlowStart</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSlowStart(String value) {
-        change("slow-start", value, "clearSlowStart");
+    public ProfileTcpEdit setSlowStart(String value) {
+        change("slow-start", value);
+        return this;
     }
 
-    /** Clears <code>slow-start</code>: the field takes its default. */
-    public void clearSlowStart() {
+    /**
+     * Clears <code>slow-start</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearSlowStart() {
         clearField("slow-start");
+        return this;
     }
 
     /**
      * Sets: syn-cookie-enable. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSynCookieEnable</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSynCookieEnable(String value) {
-        change("syn-cookie-enable", value, "clearSynCookieEnable");
+    public ProfileTcpEdit setSynCookieEnable(String value) {
+        change("syn-cookie-enable", value);
+        return this;
     }
 
-    /** Clears <code>syn-cookie-enable</code>: the field takes its default. */
-    public void clearSynCookieEnable() {
+    /**
+     * Clears <code>syn-cookie-enable</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearSynCookieEnable() {
         clearField("syn-cookie-enable");
+        return this;
     }
 
     /**
      * Sets: syn-cookie-whitelist. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSynCookieWhitelist</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSynCookieWhitelist(String value) {
-        change("syn-cookie-whitelist", value, "clearSynCookieWhitelist");
+    public ProfileTcpEdit setSynCookieWhitelist(String value) {
+        change("syn-cookie-whitelist", value);
+        return this;
     }
 
-    /** Clears <code>syn-cookie-whitelist</code>: the field takes its default. */
-    public void clearSynCookieWhitelist() {
+    /**
+     * Clears <code>syn-cookie-whitelist</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearSynCookieWhitelist() {
         clearField("syn-cookie-whitelist");
+        return this;
     }
 
     /**
      * Sets: syn-max-retrans.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSynMaxRetrans(long value) {
-        change("syn-max-retrans", Value.of(value));
+    public ProfileTcpEdit setSynMaxRetrans(long value) {
+        change("syn-max-retrans", value);
+        return this;
     }
 
-    /** Clears <code>syn-max-retrans</code>: the field takes its default. */
-    public void clearSynMaxRetrans() {
+    /**
+     * Clears <code>syn-max-retrans</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearSynMaxRetrans() {
         clearField("syn-max-retrans");
+        return this;
     }
 
     /**
      * Sets: syn-rto-base. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSynRtoBase(long value) {
-        change("syn-rto-base", Value.of(value));
+    public ProfileTcpEdit setSynRtoBase(long value) {
+        change("syn-rto-base", value);
+        return this;
     }
 
-    /** Clears <code>syn-rto-base</code>: the field takes its default. */
-    public void clearSynRtoBase() {
+    /**
+     * Clears <code>syn-rto-base</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearSynRtoBase() {
         clearField("syn-rto-base");
+        return this;
     }
 
     /**
      * Sets: tail-loss-probe. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTailLossProbe</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTailLossProbe(String value) {
-        change("tail-loss-probe", value, "clearTailLossProbe");
+    public ProfileTcpEdit setTailLossProbe(String value) {
+        change("tail-loss-probe", value);
+        return this;
     }
 
-    /** Clears <code>tail-loss-probe</code>: the field takes its default. */
-    public void clearTailLossProbe() {
+    /**
+     * Clears <code>tail-loss-probe</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearTailLossProbe() {
         clearField("tail-loss-probe");
+        return this;
     }
 
     /**
      * Sets: tcp-options.
      *
-     * @param value the value. Null is refused: call <code>clearTcpOptions</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTcpOptions(String value) {
-        change("tcp-options", value, "clearTcpOptions");
+    public ProfileTcpEdit setTcpOptions(String value) {
+        change("tcp-options", value);
+        return this;
     }
 
-    /** Clears <code>tcp-options</code>: the field takes its default. */
-    public void clearTcpOptions() {
+    /**
+     * Clears <code>tcp-options</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearTcpOptions() {
         clearField("tcp-options");
+        return this;
     }
 
     /**
      * Sets: time-wait-recycle.
      *
-     * @param value the value. Null is refused: call <code>clearTimeWaitRecycle</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTimeWaitRecycle(String value) {
-        change("time-wait-recycle", value, "clearTimeWaitRecycle");
+    public ProfileTcpEdit setTimeWaitRecycle(String value) {
+        change("time-wait-recycle", value);
+        return this;
     }
 
-    /** Clears <code>time-wait-recycle</code>: the field takes its default. */
-    public void clearTimeWaitRecycle() {
+    /**
+     * Clears <code>time-wait-recycle</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearTimeWaitRecycle() {
         clearField("time-wait-recycle");
+        return this;
     }
 
     /**
      * Sets: time-wait-timeout. Default: <code>2000</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTimeWaitTimeout</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTimeWaitTimeout(String value) {
-        change("time-wait-timeout", value, "clearTimeWaitTimeout");
+    public ProfileTcpEdit setTimeWaitTimeout(String value) {
+        change("time-wait-timeout", value);
+        return this;
     }
 
-    /** Clears <code>time-wait-timeout</code>: the field takes its default. */
-    public void clearTimeWaitTimeout() {
+    /**
+     * Clears <code>time-wait-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearTimeWaitTimeout() {
         clearField("time-wait-timeout");
+        return this;
     }
 
     /**
      * Sets: timestamps. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTimestamps</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTimestamps(String value) {
-        change("timestamps", value, "clearTimestamps");
+    public ProfileTcpEdit setTimestamps(String value) {
+        change("timestamps", value);
+        return this;
     }
 
-    /** Clears <code>timestamps</code>: the field takes its default. */
-    public void clearTimestamps() {
+    /**
+     * Clears <code>timestamps</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearTimestamps() {
         clearField("timestamps");
+        return this;
     }
 
     /**
      * Sets: verified-accept. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearVerifiedAccept</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setVerifiedAccept(String value) {
-        change("verified-accept", value, "clearVerifiedAccept");
+    public ProfileTcpEdit setVerifiedAccept(String value) {
+        change("verified-accept", value);
+        return this;
     }
 
-    /** Clears <code>verified-accept</code>: the field takes its default. */
-    public void clearVerifiedAccept() {
+    /**
+     * Clears <code>verified-accept</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearVerifiedAccept() {
         clearField("verified-accept");
+        return this;
     }
 
     /**
      * Sets: zero-window-timeout. Default: <code>20000</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setZeroWindowTimeout(long value) {
-        change("zero-window-timeout", Value.of(value));
+    public ProfileTcpEdit setZeroWindowTimeout(long value) {
+        change("zero-window-timeout", value);
+        return this;
     }
 
-    /** Clears <code>zero-window-timeout</code>: the field takes its default. */
-    public void clearZeroWindowTimeout() {
+    /**
+     * Clears <code>zero-window-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearZeroWindowTimeout() {
         clearField("zero-window-timeout");
+        return this;
     }
 }

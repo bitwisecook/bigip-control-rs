@@ -46,6 +46,10 @@ module BigIP
       freeze
     end
 
+    def inspect
+      "#<#{self.class} #{self}>"
+    end
+
     def partition
       folder.partition
     end
@@ -115,6 +119,10 @@ module BigIP
     # The IPAddr, or the hostname if the address is not an IP address.
     def address
       ip || hostname
+    end
+
+    def inspect
+      "#<#{self.class} #{self}>"
     end
 
     def partition

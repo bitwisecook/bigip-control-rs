@@ -8,16 +8,16 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * analytics/device-traffic/scheduled-report.
  *
  * <p>Kind <code>analytics/device-traffic/scheduled-report</code>. Access: refer.
  */
-public final class DeviceTrafficScheduledReport extends TypedObject {
+public final class DeviceTrafficScheduledReport extends TypedObject
+        implements Named<DeviceTrafficScheduledReport> {
     /** The kind. */
     public static final String KIND = "analytics/device-traffic/scheduled-report";
 
@@ -25,22 +25,13 @@ public final class DeviceTrafficScheduledReport extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DeviceTrafficScheduledReport(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, DeviceTrafficScheduledReport> allIn(View view) {
-        return all(view, KIND, DeviceTrafficScheduledReport::new);
+    public DeviceTrafficScheduledReport(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

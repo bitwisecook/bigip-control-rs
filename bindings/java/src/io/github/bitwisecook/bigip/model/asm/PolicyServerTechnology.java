@@ -8,50 +8,29 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
-import java.util.Optional;
-
 /**
- * Server technology of a policy.
+ * asm/policies/login-pages.
  *
- * <p>Kind <code>asm/policy/server-technology</code>. Access: manage.
+ * <p>Kind <code>asm/policies/login-pages</code>. Access: refer.
  */
-public final class PolicyServerTechnology extends TypedObject {
+public final class PoliciesLoginPage extends TypedObject implements Named<PoliciesLoginPage> {
     /** The kind. */
-    public static final String KIND = "asm/policy/server-technology";
+    public static final String KIND = "asm/policies/login-pages";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.MANAGE;
+    public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyServerTechnology(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyServerTechnology> allIn(View view) {
-        return all(view, KIND, PolicyServerTechnology::new);
-    }
-
-    /**
-     * Server technology. Only a replacement of the object changes it.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> serverTechnology() {
-        return readText("server-technology");
+    public PoliciesLoginPage(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

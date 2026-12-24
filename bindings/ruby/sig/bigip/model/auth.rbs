@@ -327,6 +327,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> RadiusLinks
+
         # accounting-bug. Default: <tt>disabled</tt>.
         def accounting_bug: () -> String?
 
@@ -352,7 +355,12 @@ module BigIP
         def service_type: () -> String?
 
         # servers.
-        def servers: () -> Array[String]?
+        def servers: () -> ::BigIP::Model::Links[::BigIP::Model::Auth::RadiusServer]
+      end
+
+      # The state of each link of a <tt>auth/radius</tt>.
+      class RadiusLinks < ::BigIP::Model::ObjectLinks
+        def servers: () -> Array[::BigIP::Model::Link[::BigIP::Model::Auth::RadiusServer]]
       end
 
       # auth/radius-server.
@@ -529,6 +537,7 @@ module BigIP
 
         # prompt-for-password.
         def prompt_for_password: () -> bool?
+        def prompt_for_password?: () -> bool
 
         # shell.
         def shell: () -> String?

@@ -11,8 +11,11 @@
 package io.github.bitwisecook.bigip.kotlin.model.pem
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.pem.ForwardingEndpoint
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsAnalytics
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsInsertContent
@@ -119,8 +122,8 @@ val GlobalSettingsSubscriberActivityLog.publisher: String?
     get() = publisher().orElse(null)
 
 /** static-subscriber-ids. */
-val GlobalSettingsSubscriberActivityLog.staticSubscriberIds: List<String>?
-    get() = staticSubscriberIds().orElse(null)
+val GlobalSettingsSubscriberActivityLog.staticSubscriberIds: Links<Subscriber>
+    get() = staticSubscriberIds()
 
 /** app-service. */
 val InterceptionEndpoint.appService: String?
@@ -175,8 +178,8 @@ val Listener.profileSubscriberMgmt: String?
     get() = profileSubscriberMgmt().orElse(null)
 
 /** virtual-servers. */
-val Listener.virtualServers: List<String>?
-    get() = virtualServers().orElse(null)
+val Listener.virtualServers: Links<io.github.bitwisecook.bigip.model.gtm.Listener>
+    get() = virtualServers()
 
 /** app-service. */
 val Policy.appService: String?
@@ -419,16 +422,16 @@ val ProfileSpm.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** global-policies-high-precedence. */
-val ProfileSpm.globalPoliciesHighPrecedence: List<String>?
-    get() = globalPoliciesHighPrecedence().orElse(null)
+val ProfileSpm.globalPoliciesHighPrecedence: Links<Policy>
+    get() = globalPoliciesHighPrecedence()
 
 /** global-policies-low-precedence. */
-val ProfileSpm.globalPoliciesLowPrecedence: List<String>?
-    get() = globalPoliciesLowPrecedence().orElse(null)
+val ProfileSpm.globalPoliciesLowPrecedence: Links<Policy>
+    get() = globalPoliciesLowPrecedence()
 
 /** unknown-subscriber-policies. */
-val ProfileSpm.unknownSubscriberPolicies: List<String>?
-    get() = unknownSubscriberPolicies().orElse(null)
+val ProfileSpm.unknownSubscriberPolicies: Links<Policy>
+    get() = unknownSubscriberPolicies()
 
 /** app-service. */
 val ProfileSubscriberMgmt.appService: String?
@@ -706,19 +709,28 @@ val SfcMetadataFormat.description: String?
 val SfcMetadataFormat.definition: String?
     get() = definition().orElse(null)
 
-/** Returns the edit of a `pem/sfc/metadata-format` in this transaction. No I/O. */
-fun Transaction.edit(target: SfcMetadataFormat): SfcMetadataFormatEdit =
-    edit(target.key(), ::SfcMetadataFormatEdit)
+/**
+ * Edits a `pem/sfc/metadata-format` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<SfcMetadataFormat>,
+    block: SfcMetadataFormatEdit.() -> Unit = {},
+): SfcMetadataFormatEdit = SfcMetadataFormatEdit(draft, target).apply(block)
 
 /** Description. */
 var SfcMetadataFormatEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** Definition of the format. */
 var SfcMetadataFormatEdit.definition: String
-    get() = writeOnly("definition")
-    set(value) = setDefinition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("definition")
+    set(value) {
+        setDefinition(value)
+    }
 
 /** app-service. */
 val Subscriber.appService: String?
@@ -737,8 +749,8 @@ val Subscriber.subscriberIdType: String?
     get() = subscriberIdType().orElse(null)
 
 /** policies. */
-val Subscriber.policies: List<String>?
-    get() = policies().orElse(null)
+val Subscriber.policies: Links<Policy>
+    get() = policies()
 
 /** app-service. */
 val SubscriberAttribute.appService: String?

@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>ltm/virtual/policies</code> in a transaction. A setter sets a field, and
@@ -21,11 +21,10 @@ public final class VirtualPolicyEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public VirtualPolicyEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public VirtualPolicyEdit(Draft tx, Named<VirtualPolicy> target) {
+        super(KIND, tx, target);
     }
 
     /**

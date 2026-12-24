@@ -9,7 +9,7 @@
 
 use std::{collections::BTreeSet, fmt::Write as _, path::PathBuf};
 
-use bigip_control_generator::{Access, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{Access, Field, Interface, Kind, Language, Module, Shape};
 
 use crate::{Files, java};
 
@@ -99,7 +99,30 @@ fn comment(text: &str, out: &mut String) {
 
 /// The names that a file uses: a class of the module with one of these names
 /// keeps its full name.
-const USED: &[&str] = &["Endpoint", "PartsEdit", "Transaction", "Draft", "Key"];
+const USED: &[&str] = &[
+    "Address",
+    "BigipObject",
+    "Boolean",
+    "Endpoint",
+    "Instant",
+    "Link",
+    "LinkOrWord",
+    "Links",
+    "List",
+    "Long",
+    "Map",
+    "MonitorRule",
+    "Named",
+    "Network",
+    "Nothing",
+    "NumberOrWord",
+    "PartsEdit",
+    "SecretToken",
+    "String",
+    "Target",
+    "Transaction",
+    "Unit",
+];
 
 /// The file of one module: its classes, its imports and its text.
 struct Scope<'a> {
@@ -137,46 +160,135 @@ impl Scope<'_> {
         }
     }
 
-    /// A `val` for each field of a read class.
+    fn model(&mut self, simple: &str) -> String {
+        self.own(&format!("{}.{simple}", java::MODEL))
+    }
+
+    /// The class of the target of a link: the class of its kind, or
+    /// `BigipObject`.
+    fn target(&mut self, field: &Field) -> String {
+        let one = match &*field.to {
+            [id] => self.interface.kind(id),
+            _ => None,
+        };
+        match one {
+            Some(kind) => self.class(kind, ""),
+            None => self.model("BigipObject"),
+        }
+    }
+
+    fn val(&mut self, owner: &str, name: &str, result: &str, value: &str, doc: &str) {
+        self.body.push('\n');
+        comment(doc, &mut self.body);
+        let _ = writeln!(self.body, "val {owner}.{name}: {result} get() = {value}");
+    }
+
+    /// A `val` for each getter of a read class. An empty `Optional` is null.
     fn read(&mut self, kind: &Kind) {
         let read = self.class(kind, "");
         for field in &kind.fields {
             let name = field.name(KOTLIN);
-            let method = escaped(&field.name(JAVA));
-            let (result, value) = match field.form {
-                Form::Parts => {
-                    let Some(part) = java::part(self.interface, field) else {
-                        continue;
-                    };
-                    (
-                        format!("Map<String, {}>", self.class(part, "")),
-                        format!("{method}()"),
-                    )
+            let base = name.strip_suffix('_').unwrap_or(&name).to_owned();
+            let own = field.name(JAVA);
+            let java_base = own.strip_suffix('_').unwrap_or(&own).to_owned();
+            let method = escaped(&own);
+            let doc = doc_text(&field.doc());
+            let parts = java::part(self.interface, field)
+                .map(|part| format!("Map<String, {}>", self.class(part, "")));
+            let simple = match field.shape() {
+                Shape::Parts => {
+                    if let Some(parts) = parts {
+                        self.val(&read, &name, &parts, &format!("{method}()"), &doc);
+                    }
+                    continue;
                 }
-                Form::Integer => {
+                Shape::Links | Shape::Attachments => {
+                    let to = self.links_target(field);
+                    let links = self.model("Links");
+                    let result = format!("{links}<{to}>");
+                    self.val(&read, &name, &result, &format!("{method}()"), &doc);
+                    if let Some(parts) = parts.filter(|_| field.through.is_some()) {
+                        self.val(
+                            &read,
+                            &format!("{base}Entries"),
+                            &parts,
+                            &format!("{java_base}Entries()"),
+                            &format!("The links of [{name}] with the settings of each."),
+                        );
+                    }
+                    continue;
+                }
+                Shape::Integer => {
                     self.imports.insert(format!("{PACKAGE}.orNull"));
-                    ("Long?".into(), format!("{method}().orNull()"))
+                    self.val(&read, &name, "Long?", &format!("{method}().orNull()"), &doc);
+                    continue;
                 }
-                Form::Flag => ("Boolean?".into(), format!("{method}().orElse(null)")),
-                Form::Address | Form::Endpoint => (
-                    format!(
-                        "{}?",
-                        self.own("io.github.bitwisecook.bigip.model.Endpoint")
-                    ),
-                    format!("{method}().orElse(null)"),
-                ),
-                Form::Links => ("List<String>?".into(), format!("{method}().orElse(null)")),
-                Form::Text
-                | Form::Link
-                | Form::Network
-                | Form::Monitors
-                | Form::Code
-                | Form::Structure => ("String?".into(), format!("{method}().orElse(null)")),
+                Shape::Time => {
+                    self.imports.insert(format!("{PACKAGE}.orNull"));
+                    let result = format!("{}?", self.own("kotlin.time.Instant"));
+                    self.val(&read, &name, &result, &format!("{method}().orNull()"), &doc);
+                    continue;
+                }
+                Shape::Link => {
+                    let to = self.target(field);
+                    let link = self.model("Link");
+                    let value = format!("{method}().orElse(null)");
+                    self.val(&read, &name, &format!("{to}?"), &value, &doc);
+                    self.val(
+                        &read,
+                        &format!("{base}Link"),
+                        &format!("{link}<{to}>?"),
+                        &format!("{java_base}Link().orElse(null)"),
+                        &format!(
+                            "The link of [{name}], with the name of its target. It does not follow the link."
+                        ),
+                    );
+                    continue;
+                }
+                Shape::LinkOrWord => {
+                    let to = self.target(field);
+                    format!("{}<{to}>", self.model("LinkOrWord"))
+                }
+                Shape::Words => self.words(kind, &read, field),
+                Shape::Text => "String".into(),
+                Shape::Flag | Shape::Switch(..) => "Boolean".into(),
+                Shape::IntegerOrWord => self.model("NumberOrWord"),
+                Shape::Address => self.model("Address"),
+                Shape::Endpoint => self.model("Endpoint"),
+                Shape::Network => self.model("Network"),
+                Shape::Monitors => self.model("MonitorRule"),
             };
-            self.body.push('\n');
-            comment(&doc_text(&field.doc()), &mut self.body);
-            let _ = writeln!(self.body, "val {read}.{name}: {result} get() = {value}");
+            let value = format!("{method}().orElse(null)");
+            self.val(&read, &name, &format!("{simple}?"), &value, &doc);
         }
+        if &*kind.id == "ltm/pool/members" {
+            let endpoint = format!("{}?", self.model("Endpoint"));
+            self.val(
+                &read,
+                "endpoint",
+                &endpoint,
+                "endpoint().orElse(null)",
+                "The address and the port of the member, or null if the source does not give its address.",
+            );
+        }
+    }
+
+    /// The class of the targets of a list of links. Entries are named after
+    /// the targets of their link.
+    fn links_target(&mut self, field: &Field) -> String {
+        let Some(id) = field.through.as_deref() else {
+            return self.target(field);
+        };
+        let entry = java::part(self.interface, field);
+        match entry.and_then(|entry| entry.fields.iter().find(|f| *f.id == *id)) {
+            Some(link) => self.target(link),
+            None => self.model("BigipObject"),
+        }
+    }
+
+    fn words(&self, kind: &Kind, read: &str, field: &Field) -> String {
+        // The enum is nested in the Java class, which looks at the names of its own module.
+        format!("{read}.{}", java::words_class(&self.classes, kind, field))
     }
 
     /// `Transaction.edit`, and a `var` for each field of an edit class.
@@ -185,43 +297,74 @@ impl Scope<'_> {
         let edit = self.class(kind, "Edit");
         if kind.part_of.is_none() {
             let transaction = self.own("io.github.bitwisecook.bigip.kotlin.adaptor.Transaction");
+            let named = self.model("Named");
             self.body.push('\n');
             comment(
                 &format!(
-                    "Returns the edit of a `{}` in this transaction. No I/O.",
+                    "Edits a `{}` in this transaction, in a block or with the edit that it returns. No I/O.",
                     doc_text(&kind.id)
                 ),
                 &mut self.body,
             );
             let _ = writeln!(
                 self.body,
-                "fun {transaction}.edit(target: {read}): {edit} = edit(target.key(), ::{edit})"
+                "fun {transaction}.edit(target: {named}<{read}>, block: {edit}.() -> Unit = {{}}): {edit} =\n    \
+                 {edit}(draft, target).apply(block)"
             );
         }
         for (field, part) in java::edits(self.interface, kind) {
             let name = field.name(KOTLIN);
-            self.body.push('\n');
-            comment(&doc_text(&field.doc()), &mut self.body);
+            let doc = doc_text(&field.doc());
             if let Some(part) = part {
-                let parts = self.own("io.github.bitwisecook.bigip.model.PartsEdit");
-                let part = self.class(part, "Edit");
-                let _ = writeln!(
-                    self.body,
-                    "val {edit}.{name}: {parts}<{part}> get() = {}()",
-                    escaped(&field.name(JAVA))
-                );
+                let result = format!("{}<{}>", self.model("PartsEdit"), self.class(part, "Edit"));
+                let value = format!("{}()", escaped(&field.name(JAVA)));
+                self.val(&edit, &name, &result, &value, &doc);
                 continue;
             }
-            let value_type = match field.form {
-                Form::Integer => "Long",
-                Form::Flag => "Boolean",
-                Form::Links => "List<String>",
-                _ => "String",
+            let shape = field.shape();
+            let mut value = "value";
+            let value_type = if field.secret {
+                self.own("io.github.bitwisecook.bigip.secret.SecretToken")
+            } else {
+                match shape {
+                    Shape::Text | Shape::Parts | Shape::Attachments => "String".into(),
+                    Shape::Integer => "Long".into(),
+                    Shape::Flag | Shape::Switch(..) => "Boolean".into(),
+                    Shape::IntegerOrWord => self.model("NumberOrWord"),
+                    Shape::Words => self.words(kind, &read, field),
+                    Shape::Time => {
+                        self.imports.insert("kotlin.time.toJavaInstant".into());
+                        value = "value.toJavaInstant()";
+                        self.own("kotlin.time.Instant")
+                    }
+                    Shape::Address => self.model("Address"),
+                    Shape::Endpoint => self.model("Endpoint"),
+                    Shape::Network => self.model("Network"),
+                    Shape::Monitors => self.model("MonitorRule"),
+                    Shape::Link | Shape::LinkOrWord | Shape::Links => {
+                        let to =
+                            if field.to.len() == 1 && self.interface.kind(&field.to[0]).is_some() {
+                                format!("{}<{}>", self.model("Named"), self.target(field))
+                            } else {
+                                self.model("Target")
+                            };
+                        if shape == Shape::Links {
+                            format!("List<{to}>")
+                        } else {
+                            to
+                        }
+                    }
+                }
             };
+            self.imports.insert(format!("{PACKAGE}.WRITE_ONLY"));
             self.imports.insert(format!("{PACKAGE}.writeOnly"));
+            self.body.push('\n');
+            comment(&doc, &mut self.body);
             let _ = writeln!(
                 self.body,
-                "var {edit}.{name}: {value_type}\n    get() = writeOnly({})\n    set(value) = {}(value)",
+                "var {edit}.{name}: {value_type}\n    \
+                 @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly({})\n    \
+                 set(value) {{ {}({value}) }}",
                 quote(&field.label),
                 java::setter(field)
             );

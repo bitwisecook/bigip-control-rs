@@ -10,6 +10,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import io.github.bitwisecook.bigip.errors.BigipException;
+import io.github.bitwisecook.bigip.errors.NotFoundException;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Kinds;
+import io.github.bitwisecook.bigip.model.TypedObject;
 
 /**
  * A loaded view. It never changes, access does no I/O, and more than one thread can use it. A view
@@ -46,8 +51,8 @@ public final class View {
     /** {@return the authority of the device} */
     public String authority() { return authority; }
 
-    /** {@return each object by key, in key order} */
-    public Map<Key, Observation> objects() { return objects; }
+    /** {@return the facts of each object by key, in key order} */
+    public Map<Key, Observation> observations() { return objects; }
 
     /**
      * {@return each field that two drivers of the device give with different values, in key order,
@@ -56,12 +61,97 @@ public final class View {
     public List<SourceDifference> differences() { return differences; }
 
     /**
-     * Returns the object of a key.
+     * Returns the facts of a key, also of a part.
      *
      * @param key key
-     * @return the object, or empty if the view does not have it
+     * @return the facts, or empty if the view does not have them
      */
-    public Optional<Observation> get(Key key) { return Optional.ofNullable(objects.get(key)); }
+    public Optional<Observation> observation(Key key) {
+        if (key.parent().isEmpty()) return Optional.ofNullable(objects.get(key));
+        return observation(key.parent().get()).flatMap(owner -> owner.parts().values().stream()
+            .filter(part -> part.key().equals(key)).findFirst());
+    }
+
+    private Optional<Observation> present(Key key) {
+        var found = observation(key).filter(facts -> facts.presence() != Presence.ABSENT);
+        if (found.isEmpty()) links().requireObject(key);
+        return found;
+    }
+
+    private NotFoundException missing(Key key) {
+        return NotFoundException.of("bigip.view.not-found", authority + " has no " + key, key.toString());
+    }
+
+    /**
+     * Returns an object.
+     *
+     * @param <T> the class
+     * @param type class of the object, such as {@code Virtual.class}
+     * @param name full name, such as {@code /Shop/checkout}
+     * @return the object
+     * @throws NotFoundException if the device does not have it
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public <T extends TypedObject> T get(Class<T> type, String name) {
+        return find(type, name).orElseThrow(() -> missing(new Key(Kinds.of(type), name)));
+    }
+
+    /**
+     * Returns the only object of a kind that has no name, such as {@code Httpd.class}.
+     *
+     * @param <T> the class
+     * @param type class of the object
+     * @return the object
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public <T extends TypedObject> T get(Class<T> type) { return get(type, ""); }
+
+    /**
+     * Returns an object, or empty if the device does not have it.
+     *
+     * @param <T> the class
+     * @param type class of the object
+     * @param name full name
+     * @return the object
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it, so
+     *     the view cannot tell
+     */
+    public <T extends TypedObject> Optional<T> find(Class<T> type, String name) {
+        return present(new Key(Kinds.of(type), name)).map(facts -> Kinds.read(type, this, facts));
+    }
+
+    /**
+     * Returns the object of a key. Its class is the class of its kind.
+     *
+     * @param key key of an object, or of a part
+     * @return the object
+     * @throws NotFoundException if the device does not have it
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public BigipObject object(Key key) { return Kinds.read(this, present(key).orElseThrow(() -> missing(key))); }
+
+    /**
+     * Returns every object of a class, in key order.
+     *
+     * @param <T> the class
+     * @param type class of the objects, such as {@code Virtual.class}
+     * @return the objects. The list is empty only if the device has none
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the load did not read the kind, or
+     *     the device refused it
+     */
+    public <T extends TypedObject> List<T> all(Class<T> type) {
+        var kind = Kinds.of(type);
+        links().requireKind(kind);
+        return objects.values().stream()
+            .filter(facts -> facts.key().kind().equals(kind) && facts.presence() != Presence.ABSENT)
+            .map(facts -> Kinds.read(type, this, facts)).toList();
+    }
+
+    /** {@return the links by the names of the catalogue} */
+    public ViewLinks links() { return new ViewLinks(this); }
+
+    /** {@return the error of each kind that the device refused, for a load with {@code partial}} */
+    public Map<String, BigipException> refused() { return links().refused(); }
 
     /** {@return the keys, in key order} */
     public Set<Key> keys() { return objects.keySet(); }

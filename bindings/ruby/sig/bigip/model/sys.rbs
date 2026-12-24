@@ -64,18 +64,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        def _edit: (::BigIP::Transaction tx) -> AppServiceEdit
+
         # Declaration.
         def declaration: () -> String?
       end
 
       # The changes to one <tt>sys/app-service</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class AppServiceEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Declaration.
-        def declaration=: (String value) -> String
-        # Clears <tt>declaration</tt>.
+        def declaration=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>declaration</tt> its default.
         def clear_declaration: () -> self
       end
 
@@ -450,6 +452,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> CryptoCaBundleManagerLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -484,10 +489,16 @@ module BigIP
         def updated_by: () -> String?
 
         # exclude-bundle.
-        def exclude_bundle: () -> Array[String]?
+        def exclude_bundle: () -> ::BigIP::Model::Links[::BigIP::Model::Sys::FileSslCert]
 
         # include-bundle.
-        def include_bundle: () -> Array[String]?
+        def include_bundle: () -> ::BigIP::Model::Links[::BigIP::Model::Sys::FileSslCert]
+      end
+
+      # The state of each link of a <tt>sys/crypto/ca-bundle-manager</tt>.
+      class CryptoCaBundleManagerLinks < ::BigIP::Model::ObjectLinks
+        def exclude_bundle: () -> Array[::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]]
+        def include_bundle: () -> Array[::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]]
       end
 
       # sys/crypto/cert.
@@ -528,7 +539,7 @@ module BigIP
         def issuer_cert: () -> String?
 
         # key.
-        def key_value: () -> String?
+        def key: () -> String?
 
         # lifetime.
         def lifetime: () -> Integer?
@@ -676,17 +687,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> CryptoClientLinks
+
         # addr.
         def addr: () -> String?
 
         # connection-reset. Default: <tt>false</tt>.
         def connection_reset: () -> bool?
+        def connection_reset?: () -> bool
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # heartbeat. Default: <tt>30</tt>.
         def heartbeat: () -> Integer?
@@ -707,7 +724,12 @@ module BigIP
         def retry_interval: () -> Integer?
 
         # profiles.
-        def profiles: () -> Array[String]?
+        def profiles: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::ProfileServerSsl]
+      end
+
+      # The state of each link of a <tt>sys/crypto/client</tt>.
+      class CryptoClientLinks < ::BigIP::Model::ObjectLinks
+        def profiles: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]]
       end
 
       # sys/crypto/crl.
@@ -762,7 +784,7 @@ module BigIP
         def email_address: () -> String?
 
         # key.
-        def key_value: () -> String?
+        def key: () -> String?
 
         # organization.
         def organization: () -> String?
@@ -960,6 +982,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> CryptoServerLinks
+
         # addr.
         def addr: () -> String?
 
@@ -968,9 +993,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # tm-partition.
         def tm_partition: () -> String?
@@ -979,7 +1006,12 @@ module BigIP
         def port: () -> Integer?
 
         # profiles.
-        def profiles: () -> Array[String]?
+        def profiles: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::ProfileClientSsl]
+      end
+
+      # The state of each link of a <tt>sys/crypto/server</tt>.
+      class CryptoServerLinks < ::BigIP::Model::ObjectLinks
+        def profiles: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileClientSsl]]
       end
 
       # sys/daemon-ha.
@@ -1275,6 +1307,7 @@ module BigIP
 
         # show-all. Default: <tt>false</tt>.
         def show_all: () -> bool?
+        def show_all?: () -> bool
 
         # size.
         def size: () -> Integer?
@@ -1514,18 +1547,23 @@ module BigIP
 
         # no-persist.
         def no_persist: () -> bool?
+        def no_persist?: () -> bool
 
         # offline.
         def offline: () -> bool?
+        def offline?: () -> bool
 
         # online.
         def online: () -> bool?
+        def online?: () -> bool
 
         # persist.
         def persist: () -> bool?
+        def persist?: () -> bool
 
         # standby.
         def standby: () -> bool?
+        def standby?: () -> bool
 
         # traffic-group.
         def traffic_group: () -> String?
@@ -1543,9 +1581,11 @@ module BigIP
 
         # disabled. Default: <tt>false</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>false</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
       end
 
       # sys/file/apache-ssl-cert.
@@ -2019,6 +2059,13 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        include ::BigIP::Model::Certificate
+
+        # Each link of the object, with its state.
+        def links: () -> FileSslCertLinks
+
+        def _edit: (::BigIP::Transaction tx) -> FileSslCertEdit
+
         # Subject. The device sets it.
         def subject: () -> String?
 
@@ -2026,7 +2073,7 @@ module BigIP
         def issuer: () -> String?
 
         # Expires. Unit: seconds since 1970. The device sets it.
-        def not_after: () -> Integer?
+        def not_after: () -> Time?
 
         # Key type. Default: <tt>rsa-private</tt>. The device sets it.
         def key_type: () -> String?
@@ -2056,7 +2103,7 @@ module BigIP
         def subject_alternative_name: () -> String?
 
         # Valid from. Unit: seconds since 1970. The device sets it.
-        def not_before: () -> Integer?
+        def not_before: () -> Time?
 
         # Digest of the public key. The device sets it.
         def public_key: () -> String?
@@ -2116,112 +2163,117 @@ module BigIP
         def version: () -> Integer?
 
         # cert-validators.
-        def cert_validators: () -> Array[String]?
+        def cert_validators: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::ProfileOcspStaplingParams]
+      end
+
+      # The state of each link of a <tt>sys/file/ssl-cert</tt>.
+      class FileSslCertLinks < ::BigIP::Model::ObjectLinks
+        def cert_validators: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileOcspStaplingParams]]
       end
 
       # The changes to one <tt>sys/file/ssl-cert</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class FileSslCertEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Cache path.
-        def cache_path=: (String value) -> String
-        # Clears <tt>cache-path</tt>.
+        def cache_path=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>cache-path</tt> its default.
         def clear_cache_path: () -> self
 
         # app-service.
-        def app_service=: (String value) -> String
-        # Clears <tt>app-service</tt>.
+        def app_service=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
         # cert-validation-options. Default: <tt>0</tt>.
-        def cert_validation_options=: (String value) -> String
-        # Clears <tt>cert-validation-options</tt>.
+        def cert_validation_options=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>cert-validation-options</tt> its default.
         def clear_cert_validation_options: () -> self
 
         # checksum.
-        def checksum=: (String value) -> String
-        # Clears <tt>checksum</tt>.
+        def checksum=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>checksum</tt> its default.
         def clear_checksum: () -> self
 
         # create-time.
-        def create_time=: (String value) -> String
-        # Clears <tt>create-time</tt>.
+        def create_time=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>create-time</tt> its default.
         def clear_create_time: () -> self
 
         # created-by.
-        def created_by=: (String value) -> String
-        # Clears <tt>created-by</tt>.
+        def created_by=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>created-by</tt> its default.
         def clear_created_by: () -> self
 
         # email.
-        def email=: (String value) -> String
-        # Clears <tt>email</tt>.
+        def email=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>email</tt> its default.
         def clear_email: () -> self
 
         # expiration-string.
-        def expiration_string=: (String value) -> String
-        # Clears <tt>expiration-string</tt>.
+        def expiration_string=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>expiration-string</tt> its default.
         def clear_expiration_string: () -> self
 
         # is-bundle. Default: <tt>false</tt>.
-        def is_bundle=: (String value) -> String
-        # Clears <tt>is-bundle</tt>.
+        def is_bundle=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>is-bundle</tt> its default.
         def clear_is_bundle: () -> self
 
         # is-dynamic. Default: <tt>false</tt>.
-        def is_dynamic=: (String value) -> String
-        # Clears <tt>is-dynamic</tt>.
+        def is_dynamic=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>is-dynamic</tt> its default.
         def clear_is_dynamic: () -> self
 
         # issuer-cert.
-        def issuer_cert=: (String value) -> String
-        # Clears <tt>issuer-cert</tt>.
+        def issuer_cert=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>issuer-cert</tt> its default.
         def clear_issuer_cert: () -> self
 
         # last-update-time.
-        def last_update_time=: (String value) -> String
-        # Clears <tt>last-update-time</tt>.
+        def last_update_time=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>last-update-time</tt> its default.
         def clear_last_update_time: () -> self
 
         # mode. Default: <tt>0</tt>.
-        def mode=: (Integer value) -> Integer
-        # Clears <tt>mode</tt>.
+        def mode=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>mode</tt> its default.
         def clear_mode: () -> self
 
         # tm-partition.
-        def tm_partition=: (String value) -> String
-        # Clears <tt>tm-partition</tt>.
+        def tm_partition=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>tm-partition</tt> its default.
         def clear_tm_partition: () -> self
 
         # revision. Default: <tt>0</tt>.
-        def revision=: (Integer value) -> Integer
-        # Clears <tt>revision</tt>.
+        def revision=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>revision</tt> its default.
         def clear_revision: () -> self
 
         # size.
-        def size=: (Integer value) -> Integer
-        # Clears <tt>size</tt>.
+        def size=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>size</tt> its default.
         def clear_size: () -> self
 
         # source-path.
-        def source_path=: (String value) -> String
-        # Clears <tt>source-path</tt>.
+        def source_path=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>source-path</tt> its default.
         def clear_source_path: () -> self
 
         # updated-by.
-        def updated_by=: (String value) -> String
-        # Clears <tt>updated-by</tt>.
+        def updated_by=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>updated-by</tt> its default.
         def clear_updated_by: () -> self
 
         # version.
-        def version=: (Integer value) -> Integer
-        # Clears <tt>version</tt>.
+        def version=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>version</tt> its default.
         def clear_version: () -> self
 
         # cert-validators.
-        def cert_validators=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
-        # Clears <tt>cert-validators</tt>.
+        def cert_validators=: ((Array[::BigIP::Model::Ltm::ProfileOcspStaplingParams | ::BigIP::Key | String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>cert-validators</tt> its default.
         def clear_cert_validators: () -> self
       end
 
@@ -2231,6 +2283,8 @@ module BigIP
       class FileSslCertBundleCertificate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        def _edit: (::BigIP::Transaction tx) -> FileSslCertBundleCertificateEdit
 
         # subject. The device sets it.
         def subject: () -> String?
@@ -2260,14 +2314,14 @@ module BigIP
         def subject_alternative_name: () -> String?
 
         # Valid from. Unit: seconds since 1970. The device sets it.
-        def not_before: () -> Integer?
+        def not_before: () -> Time?
 
         # Digest of the public key. The device sets it.
         def public_key: () -> String?
       end
 
       # The changes to one <tt>sys/file/ssl-cert/bundle-certificates</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class FileSslCertBundleCertificateEdit < ::BigIP::Model::KindEdit
         KIND: String
       end
@@ -2862,9 +2916,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
       end
 
       # sys/ha-status.
@@ -3313,6 +3369,7 @@ module BigIP
 
         # verbose.
         def verbose: () -> bool?
+        def verbose?: () -> bool
       end
 
       # sys/log.
@@ -3766,9 +3823,11 @@ module BigIP
 
         # disabled. Default: <tt>false</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>false</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # flooding-type. Default: <tt>replicator</tt>.
         def flooding_type: () -> String?
@@ -4218,27 +4277,34 @@ module BigIP
 
         # add.
         def add: () -> bool?
+        def add?: () -> bool
 
         # app-service.
         def app_service: () -> String?
 
         # disable.
         def disable: () -> bool?
+        def disable?: () -> bool
 
         # enable.
         def enable: () -> bool?
+        def enable?: () -> bool
 
         # force.
         def force: () -> bool?
+        def force?: () -> bool
 
         # memstat. The device sets it.
         def memstat: () -> bool?
+        def memstat?: () -> bool
 
         # reinit.
         def reinit: () -> bool?
+        def reinit?: () -> bool
 
         # remove.
         def remove: () -> bool?
+        def remove?: () -> bool
       end
 
       # sys/sflow/data-source/http.
@@ -4394,9 +4460,11 @@ module BigIP
 
         # authentication-disabled. Default: <tt>false</tt>.
         def authentication_disabled: () -> bool?
+        def authentication_disabled?: () -> bool
 
         # authentication-enabled. Default: <tt>false</tt>.
         def authentication_enabled: () -> bool?
+        def authentication_enabled?: () -> bool
 
         # encrypted-connection. Default: <tt>none</tt>.
         def encrypted_connection: () -> String?
@@ -4877,6 +4945,7 @@ module BigIP
 
         # active.
         def active: () -> bool?
+        def active?: () -> bool
 
         # basebuild.
         def basebuild: () -> String?

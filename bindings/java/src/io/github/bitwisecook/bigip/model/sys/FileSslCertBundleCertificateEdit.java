@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.sys;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>sys/file/ssl-cert/bundle-certificates</code> in a transaction. A setter
@@ -21,11 +21,10 @@ public final class FileSslCertBundleCertificateEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public FileSslCertBundleCertificateEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public FileSslCertBundleCertificateEdit(Draft tx, Named<FileSslCertBundleCertificate> target) {
+        super(KIND, tx, target);
     }
 
     /**

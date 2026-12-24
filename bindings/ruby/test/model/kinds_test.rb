@@ -6,14 +6,12 @@
 
 require "minitest/autorun"
 require "bigip"
-require "bigip/model/ltm"
 
 class KindsTest < Minitest::Test
   POOL = "/P/checkout"
   WEB1 = "/P/web1:8443"
   WEB2 = "/P/web2:8443"
   Ltm = BigIP::Model::Ltm
-  MODEL = File.expand_path("../../lib/bigip/model", __dir__)
   SIGNATURES = File.expand_path("../../sig/bigip/model", __dir__)
 
   def opened
@@ -24,8 +22,8 @@ class KindsTest < Minitest::Test
   def loaded
     _, device = opened
     key = device.key("ltm/pool", POOL)
-    view = device.load(keys: [key])
-    [view, key, Ltm::Pool.new(view.get(key))]
+    view = device.load(key)
+    [view, key, view.fetch(key)]
   end
 
   def test_a_class_reads_typed_fields_of_an_observation
@@ -38,8 +36,11 @@ class KindsTest < Minitest::Test
     assert_kind_of Ltm::PoolMember, member
     assert_equal 2, member.ratio
     assert_equal 3, checkout.members[WEB2].ratio
-    assert_equal "/P/web1", member.node
-    assert_equal({ POOL => checkout }, Ltm::Pool.all_in(view))
+    assert_equal "/P/web1", member.links.node.name
+    assert_equal :not_loaded, member.links.node.reason
+    assert_raises(BigIP::NotLoadedError) { member.node }
+    assert_equal checkout, member.parent
+    assert_equal({ POOL => checkout }, view.all(Ltm::Pool))
     assert checkout.members.frozen?
   end
 
@@ -65,7 +66,7 @@ class KindsTest < Minitest::Test
 
   def test_a_class_refuses_an_observation_of_another_kind
     view, key, = loaded
-    assert_raises(TypeError) { Ltm::Virtual.new(view.get(key)) }
+    assert_raises(TypeError) { Ltm::Virtual.new(view, view.observation(key)) }
   end
 
   def test_a_link_refuses_an_object_of_another_kind
@@ -92,9 +93,9 @@ class KindsTest < Minitest::Test
   def test_an_edit_class_sets_and_clears_through_the_transaction
     lab, device = opened
     tx = device.transaction
-    edit = Ltm::PoolEdit.new(tx, Ltm::Pool.key_of(device, POOL))
+    edit = tx.edit(Ltm::Pool.ref(POOL))
     edit.members[WEB1].ratio = 7
-    edit.members[WEB2].clear_ratio
+    edit.members["web2:8443"].clear_ratio
     assert_raises(ArgumentError) { edit.description = nil }
     assert_raises(NoMethodError) { edit.descripton = "typo" }
     assert_raises(NoMethodError) { edit.description }
@@ -108,7 +109,7 @@ class KindsTest < Minitest::Test
     # The fixture device writes only members, so this checks the preview.
     _, device = opened
     tx = device.transaction
-    Ltm::PoolEdit.new(tx, device.key("ltm/pool", POOL)).description = "checkout"
+    assert_same tx, tx.edit(Ltm::Pool.ref(POOL)) { |pool| pool.description = "checkout" }
     tx.load
     assert_equal [["description"]], tx.preview.changes.map(&:path)
   end
@@ -125,16 +126,49 @@ class KindsTest < Minitest::Test
   def test_every_generated_module_loads_and_matches_its_signatures
     catalogue = BigIP::Model::Kinds::CATALOGUE
     assert_equal catalogue, JSON.parse(BigIP::AdaptorNative.catalogue_module("ltm")).fetch("digest")
-    BigIP::Model::Kinds::MODULES.each do |module_name, file|
-      require "bigip/model/#{file}"
-      signatures = File.read(File.join(SIGNATURES, "#{file}.rbs"))
-      namespace = BigIP::Model.const_get(File.read(File.join(MODEL, "#{file}.rb"))[/^    module (\w+)$/, 1])
-      classes = namespace.constants.map { |name| namespace.const_get(name) }
-      refute_empty classes, module_name
+    BigIP::Model::Kinds::MODULES.each_value do |name|
+      namespace = BigIP::Model.const_get(name)
+      signatures = File.read(Dir[File.join(SIGNATURES, "*.rbs")].find { |file| File.read(file).include?("    module #{name}\n") })
+      classes = namespace.constants.map { |constant| namespace.const_get(constant) }
+      refute_empty classes, name
       classes.each do |type|
-        base = type < BigIP::Model::KindEdit ? "KindEdit" : "KindObject"
-        assert_includes signatures, "class #{type.name.split('::').last} < ::BigIP::Model::#{base}\n", type.name
+        assert_includes signatures, "class #{type.name.split('::').last} < ::#{type.superclass}\n", type.name
       end
     end
+  end
+
+  def test_an_edit_takes_the_words_and_the_objects_of_a_field
+    _, device = opened
+    edit = device.transaction.edit(Ltm::Pool.ref(POOL))
+    edit.service_down_action = :reset
+    edit.service_down_action = "reset"
+    refused = assert_raises(ArgumentError) { edit.service_down_action = :rest }
+    assert_match(/service-down-action takes one of :none, :drop/, refused.message)
+    edit.monitor = BigIP::Model::MonitorRule.all(Ltm::MonitorTcp.ref("/Common/tcp"), "/Common/http")
+    edit.monitor = [Ltm::MonitorTcp.ref("/Common/tcp")]
+    assert_raises(TypeError) { edit.monitor = Ltm::Pool.ref("/Common/web") }
+    assert_raises(TypeError) { edit.min_active_members = "2" }
+  end
+
+  def test_a_new_object_takes_typed_values
+    _, device = opened
+    tx = device.transaction
+    tx.add(Ltm::Pool.ref("/P/new")) { |pool| pool.description = "new" }
+    tx.load
+    change = tx.preview.changes.first
+    assert_equal ["/P/new", "add"], [change.key.name, change.operation]
+  end
+
+  def test_addresses_and_networks
+    assert_equal ["10.0.0.1%5", 5], BigIP::Address.parse("10.0.0.1%5").yield_self { |found| [found.to_s, found.route_domain] }
+    assert_equal "::", BigIP::Address.parse("any6").to_s
+    inside = BigIP::Network.parse("10.1.2.3%1/24")
+    assert_equal ["10.1.2.3%1/24", IPAddr.new("10.1.2.0/24")], [inside.to_s, inside.to_ipaddr]
+    assert inside.include?("10.1.2.200")
+    refute inside.include?("10.1.3.1")
+    refute inside.include?("::1")
+    assert_equal 0, BigIP::Network.parse("any").prefix
+    assert_raises(ArgumentError) { BigIP::Network.parse("10.0.0.0/33") }
+    assert_raises(IPAddr::Error) { BigIP::Address.parse("web.example.test") }
   end
 end

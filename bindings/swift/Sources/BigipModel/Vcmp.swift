@@ -5,27 +5,39 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `vcmp`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum Vcmp {}
+/// The kinds of the module `vcmp`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum Vcmp {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        Vcmp.self,
+        Global.self,
+        Guest.self,
+        HealthHaStatus.self,
+        HealthModuleProvision.self,
+        HealthPrompt.self,
+        HealthSoftware.self,
+        TrafficProfile.self,
+        VirtualDisk.self,
+        VirtualDiskTemplate.self,
+    ]
+}
 
 extension Vcmp {
     /// vcmp.
     ///
     /// Kind `vcmp`. Access: refer.
-    public struct Vcmp: BigipModel.ModelObject {
+    public struct Vcmp: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "vcmp"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Vcmp.Vcmp")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -33,18 +45,15 @@ extension Vcmp {
     /// vcmp/global.
     ///
     /// Kind `vcmp/global`. Access: refer.
-    public struct Global: BigipModel.ModelObject {
+    public struct Global: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "vcmp/global"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Vcmp.Global")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -52,145 +61,131 @@ extension Vcmp {
     /// vcmp/guest.
     ///
     /// Kind `vcmp/guest`. Access: read.
-    public struct Guest: BigipModel.ModelObject {
+    public struct Guest: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "vcmp/guest"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Vcmp.Guest")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// allowed-slots.
-        public var allowedSlots: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "allowed-slots") }
+        public var allowedSlots: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("allowed-slots") }
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// assigned-slots.
-        public var assignedSlots: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "assigned-slots")
-            }
+        public var assignedSlots: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("assigned-slots") }
         }
 
         /// boot-priority. Default: `65535`.
-        public var bootPriority: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "boot-priority") }
+        public var bootPriority: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("boot-priority") }
         }
 
         /// cores-per-slot. Default: `0`.
-        public var coresPerSlot: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "cores-per-slot")
-            }
+        public var coresPerSlot: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("cores-per-slot") }
         }
 
         /// hostname.
         public var hostname: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "hostname") }
+            get throws(BigipErrors.BigipError) { try _text("hostname") }
         }
 
         /// initial-hotfix.
         public var initialHotfix: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "initial-hotfix") }
+            get throws(BigipErrors.BigipError) { try _text("initial-hotfix") }
         }
 
         /// initial-image.
         public var initialImage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "initial-image") }
+            get throws(BigipErrors.BigipError) { try _text("initial-image") }
         }
 
         /// management-gw.
         public var managementGw: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "management-gw") }
+            get throws(BigipErrors.BigipError) { try _text("management-gw") }
         }
 
         /// management-ip.
         public var managementIp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "management-ip") }
+            get throws(BigipErrors.BigipError) { try _text("management-ip") }
         }
 
         /// management-network. Default: `bridged`.
         public var managementNetwork: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "management-network")
-            }
+            get throws(BigipErrors.BigipError) { try _text("management-network") }
         }
 
         /// min-slots. Default: `1`.
-        public var minSlots: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "min-slots") }
+        public var minSlots: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min-slots") }
         }
 
         /// preferred-slots.
-        public var preferredSlots: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "preferred-slots")
-            }
+        public var preferredSlots: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("preferred-slots") }
         }
 
         /// slots. Default: `1`.
-        public var slots: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "slots") }
+        public var slots: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("slots") }
         }
 
         /// ssl-mode. Default: `shared`.
         public var sslMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-mode") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-mode") }
         }
 
         /// state. Default: `configured`.
         public var state: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "state") }
+            get throws(BigipErrors.BigipError) { try _text("state") }
         }
 
         /// sym-unit-key.
         public var symUnitKey: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sym-unit-key") }
+            get throws(BigipErrors.BigipError) { try _text("sym-unit-key") }
         }
 
         /// traffic-profile.
         public var trafficProfile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "traffic-profile") }
+            get throws(BigipErrors.BigipError) { try _text("traffic-profile") }
         }
 
         /// virtual-disk.
         public var virtualDisk: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "virtual-disk") }
+            get throws(BigipErrors.BigipError) { try _text("virtual-disk") }
         }
 
         /// vlans.
-        public var vlans: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.links(observation, Self.kind, "vlans") }
+        public var vlans: BigipModel.Links<BigipModel.Net.Vlan> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
         }
     }
 
     /// vcmp/health/ha-status.
     ///
     /// Kind `vcmp/health/ha-status`. Access: refer.
-    public struct HealthHaStatus: BigipModel.ModelObject {
+    public struct HealthHaStatus: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "vcmp/health/ha-status"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Vcmp.HealthHaStatus")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -198,18 +193,15 @@ extension Vcmp {
     /// vcmp/health/module-provision.
     ///
     /// Kind `vcmp/health/module-provision`. Access: refer.
-    public struct HealthModuleProvision: BigipModel.ModelObject {
+    public struct HealthModuleProvision: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "vcmp/health/module-provision"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Vcmp.HealthModuleProvision")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -217,18 +209,15 @@ extension Vcmp {
     /// vcmp/health/prompt.
     ///
     /// Kind `vcmp/health/prompt`. Access: refer.
-    public struct HealthPrompt: BigipModel.ModelObject {
+    public struct HealthPrompt: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "vcmp/health/prompt"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Vcmp.HealthPrompt")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -236,18 +225,15 @@ extension Vcmp {
     /// vcmp/health/software.
     ///
     /// Kind `vcmp/health/software`. Access: refer.
-    public struct HealthSoftware: BigipModel.ModelObject {
+    public struct HealthSoftware: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "vcmp/health/software"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Vcmp.HealthSoftware")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -255,82 +241,73 @@ extension Vcmp {
     /// vcmp/traffic-profile.
     ///
     /// Kind `vcmp/traffic-profile`. Access: read.
-    public struct TrafficProfile: BigipModel.ModelObject {
+    public struct TrafficProfile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "vcmp/traffic-profile"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Vcmp.TrafficProfile")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// color-policer.
         public var colorPolicer: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "color-policer") }
+            get throws(BigipErrors.BigipError) { try _text("color-policer") }
         }
     }
 
     /// vcmp/virtual-disk.
     ///
     /// Kind `vcmp/virtual-disk`. Access: read.
-    public struct VirtualDisk: BigipModel.ModelObject {
+    public struct VirtualDisk: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "vcmp/virtual-disk"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Vcmp.VirtualDisk")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// operating-system. Default: `unknown`.
         public var operatingSystem: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "operating-system") }
+            get throws(BigipErrors.BigipError) { try _text("operating-system") }
         }
     }
 
     /// vcmp/virtual-disk-template.
     ///
     /// Kind `vcmp/virtual-disk-template`. Access: read.
-    public struct VirtualDiskTemplate: BigipModel.ModelObject {
+    public struct VirtualDiskTemplate: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "vcmp/virtual-disk-template"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Vcmp.VirtualDiskTemplate")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// iso-version.
         public var isoVersion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "iso-version") }
+            get throws(BigipErrors.BigipError) { try _text("iso-version") }
         }
 
         /// operating-system. Default: `unknown`.
         public var operatingSystem: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "operating-system") }
+            get throws(BigipErrors.BigipError) { try _text("operating-system") }
         }
     }
 }

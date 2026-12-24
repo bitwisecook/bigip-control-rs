@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>ltm/data-group/external</code> in a transaction. A setter sets a field,
@@ -21,11 +21,10 @@ public final class DataGroupExternalEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public DataGroupExternalEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public DataGroupExternalEdit(Draft tx, Named<DataGroupExternal> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,70 +41,106 @@ public final class DataGroupExternalEdit extends Edit {
     /**
      * Sets: File. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearExternalFileName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setExternalFileName(String value) {
-        change("external-file-name", value, "clearExternalFileName");
+    public DataGroupExternalEdit setExternalFileName(
+            Named<io.github.bitwisecook.bigip.model.sys.FileDataGroup> value) {
+        change("external-file-name", value);
+        return this;
     }
 
-    /** Clears <code>external-file-name</code>: the field takes its default. */
-    public void clearExternalFileName() {
+    /**
+     * Clears <code>external-file-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public DataGroupExternalEdit clearExternalFileName() {
         clearField("external-file-name");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public DataGroupExternalEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public DataGroupExternalEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public DataGroupExternalEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public DataGroupExternalEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public DataGroupExternalEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public DataGroupExternalEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: type.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public DataGroupExternalEdit setType(String value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public DataGroupExternalEdit clearType() {
         clearField("type");
+        return this;
     }
 }

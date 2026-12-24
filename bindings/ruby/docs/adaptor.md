@@ -91,9 +91,10 @@ field with different values, the view keeps the value of the first driver.
 | Call | Result |
 |---|---|
 | `device.authority` | The authority |
-| `device.key(kind, path)` | A `Key`. No I/O. Two keys with the same kind, name and parent are equal. |
+| `device.key(kind, path)`, `Ltm::Pool.ref(path)` | A `Key`. No I/O. Two keys with the same kind, name and parent are equal. |
 | `key.part(kind, name)`, `key.parent` | The `Key` of a part, such as `pool.part("ltm/pool/members", "/Common/web1:80")`, for `tx.add` and `tx.delete`. The `Key` of its object |
-| `device.load(kind: nil, keys: [], follow: [], whole: false, timeout: nil)` | A `View`. Give a kind, or keys, or both. |
+| `device.load(*targets, follow: [], whole: false, partial: false, timeout: nil)` | A `View`. A target is a class or a kind for every object of it, or a `Key` or an object. `follow` has link paths, such as `"default_pool.monitor"`. With `partial`, `view.refused` has each kind that the device refused. |
+| `device.identity`, `device.access` | A `DeviceIdentity` with `version` and `build`. An `AccountAccess` with `account`, `shell`, `roles` and `sees_all_partitions?`, or `nil` for an archive |
 | `device.statistics(view, kind, timeout: nil)` | A `Hash` with `authority`, `samples`, `unjoined` rows and `refused` fields. Requires a `View` from a load of that device. |
 | `device.transaction(request_id: nil, owner: nil)` | A `Transaction`. No I/O. With an owner, a claim of another owner is the blocker `bigip.ownership.other`. With no owner, only unclaimed objects change. |
 | `device.restore(stored)` | A `Transaction` from `tx.stored`, as a `Hash` or JSON text |
@@ -101,8 +102,12 @@ field with different values, the view keeps the value of the first driver.
 | `device.claims(keys)` | The `Claim` of each key, or `nil`. Reads the journal only. |
 | `device.relinquish(keys, owner:, actor:, approval:)` | Ends the claims, and gives them. No claim raises `NotFoundError` with `bigip.ownership.none`. |
 | `claim.key`, `.owner`, `.managed`, `.revision`, `.digest`, `.actor`, `.approval`, `.at` | `managed` is empty for the full object. `revision` can be `nil`. |
-| `view.get(key)`, `view[key]`, `view.fetch(key)` | The `Observation`, `nil`, or `KeyError` from `fetch` |
-| `view.each`, `view.size`, `view.keys` | `View` is `Enumerable` |
+| `view.all(Ltm::Pool)` | A frozen `Hash` from each full name to its object. An empty one is a proof that the device has none. |
+| `view[Ltm::Pool, name]`, `view[key]` | The object, or `nil` if the device does not have it. `NotLoadedError` if the view cannot tell |
+| `view.fetch(Ltm::Pool, name)`, `view.fetch(key)` | The object, or `NotFoundError`, or the value of the block |
+| `view.each`, `view.size` | `View` is `Enumerable` over its objects |
+| `view.observation(key)`, `view.observations` | The `Observation` of a key or an object, or `nil`. All of them, in key order |
+| `view.refused` | A `Hash` from each kind that the device refused to its error |
 | `observation.key`, `.source`, `.presence`, `.revision` | `presence` is `:present`, `:absent` or `:unknown` |
 | `observation.fields`, `observation.field(name)` | A frozen `Hash` of `Field`, or one `Field` |
 | `observation.parts` | A frozen `Hash` from each part name to its `Observation` |
@@ -119,10 +124,11 @@ text containing the signed Unix nanoseconds.
 
 | Call | Result |
 |---|---|
+| `tx.edit(pool) { \|edit\| ... }` | Changes an object with the methods of its class. Without a block, it gives the edit. |
 | `tx.set(key, path, value)` | Sets a field. `nil` is not a value: use `clear`. |
 | `tx.clear(key, path)` | Gives a field its default |
 | `tx.pending(key, path, source)` | A value that another resource gives later |
-| `tx.add(key, fields)` | Creates an object. A value can be a `BigIP::Pending`. |
+| `tx.add(key) { \|edit\| ... }`, `tx.add(key, fields)` | Creates an object. A value can be a `BigIP::Pending`. |
 | `tx.delete(key)` | Deletes an object |
 | `tx.converge(key, desired, managed: nil)` | Each managed field gets its desired value. `nil` is a null. |
 | `tx.secret(key, path, token)` | A secret field. It takes only a `SecretToken`. |
@@ -140,49 +146,63 @@ text containing the signed Unix nanoseconds.
 | `tx.commit(timeout: nil)` | An `Outcome` |
 | `tx.run`, `tx.request_id` | The `Run` after the admission, or `nil` |
 
-Each edit returns the transaction.
+Each edit returns the transaction. A call that takes a `Key` also takes an object of a view.
 
 ## Typed classes for each kind
 
-Each module of the catalogue, such as `ltm`, `net` or `sys`, has a file in
-`bigip/model` and a module in `BigIP::Model`. Require the file to use the
-module. Each kind has a class that reads an `Observation` of a view. Each kind
-that the library can manage also has an edit class, which changes it through a
-transaction.
+Each module of the catalogue, such as `ltm`, `net` or `sys`, has a module in
+`BigIP::Model`. Ruby loads it at its first use. Each kind has a class, and each kind
+that the library can manage also has an edit class. A link leads to the other object.
 
 ```ruby
 require "bigip"
-require "bigip/model/ltm"
 
 Ltm = BigIP::Model::Ltm
-view = device.load(keys: [Ltm::Pool.key_of(device, "/Common/checkout")])
-checkout = Ltm::Pool.all_in(view).fetch("/Common/checkout")
-checkout.load_balancing_mode                   # "round-robin", or nil when it is not set
-checkout.members["/Common/web1:80"].ratio      # 2
 
-edit = Ltm::PoolEdit.new(tx, checkout.key)
-edit.members["/Common/web1:80"].ratio = 5
-edit.clear_description
+# Load every virtual server with its pool. This is the only step that reads.
+view = device.load(Ltm::Virtual, follow: ["default_pool"])
+pool = view.fetch(Ltm::Virtual, "/Common/checkout").default_pool
+
+# A field gives a value of Ruby, or nil if it is not set on the device.
+pool.members["/Common/web1:80"].ratio      # 2
+pool.members["/Common/web1:80"].address    # a BigIP::Address
+
+# Write the changes. Nothing goes to the device before the commit.
+tx.edit(pool) do |edit|
+  edit.members["web1:80"].ratio = 5
+  edit.service_down_action = :reset
+  edit.clear_description
+end
 ```
 
-- A field gives `nil` when it is not set or is null. A field that the load did
-  not read raises `NotLoadedError`, so an absent value never looks empty.
-- An integer is an `Integer`, a flag is `true` or `false`, and a list of links
-  is a frozen `Array` of full paths. Each other field is a `String`.
-- A field takes the name of the catalogue in snake case. A field with the name
-  of a member, such as `name`, gets the suffix `_value`. A reserved word gets
-  the suffix `_`, such as `end_`. A module of more than one word has a file in
-  snake case and a module in Pascal case, such as `bigip/model/api_protection`
-  and `BigIP::Model::ApiProtection`.
-- Each field is a real method, and each object is frozen. There is no
-  `method_missing`: a misspelt field raises `NoMethodError`.
-- A field that the device sets has no edit. To clear a field, call its
-  `clear_` method. An assignment of `nil` raises `ArgumentError`. An edit holds
-  only changes: read a field from the view.
-- The first require of a module builds its classes from the compiled catalogue
-  of the native module. `sig/bigip/model` has the generated RBS signatures.
-  `bigip-control-generate ruby bindings/ruby` writes the files and their
-  signatures.
+| Field | Value |
+|---|---|
+| A number, a flag, a time | `Integer`, `true` or `false`, `Time` in UTC. A flag also has a method with `?`. |
+| A word | A `Symbol`, such as `:reset`. A word that this version does not know is a `String`. |
+| An address, a network, an endpoint | `BigIP::Address`, `BigIP::Network`, `BigIP::Endpoint` |
+| A link | The object. `nil` if the field is not set |
+| A list of links | `BigIP::Model::Links`, which is `Enumerable`. `of(type)` gives the objects of one kind, and `names` gives the full names. |
+| Parts, such as the members of a pool | A frozen `Hash` from each full name to its object |
+| The monitors of a pool, a member or a node | `BigIP::Model::MonitorRule`, with `monitors`, `mode` and `minimum` |
+| Each other field | A `String` |
+
+- Each object has `ref` (its `Key`), `name`, `kind`, `parent`, `view`, `observation` and
+  `field_state(name)`. `used_by` gives each object of the view that links to it. `complete?` of the
+  result tells if the load read every kind that can have such a link.
+- A field that the load did not read raises `NotLoadedError`, and a field that the source cannot
+  give raises an error with its reason. Thus an absent value never looks empty.
+- `object.links` has each link with its state, and raises no error: `name`, `reason`
+  (`:not_configured`, `:not_found` or `:not_loaded`) and `object`.
+- `certificate.matches?(key)` tells if a key belongs to a certificate. It raises an error if the
+  source does not show one of the two public keys, for example for a key with a passphrase.
+- A field has the name of the catalogue in snake case. A field with the name of a member, such as
+  `name`, gets the suffix `_value`. A reserved word gets the suffix `_`, such as `end_`.
+- An edit takes the same values, and refuses a wrong type, a word that the field does not have and
+  an object of a wrong kind. It also takes a `BigIP::Pending` and a `BigIP::SecretToken`. An
+  assignment of `nil` raises `ArgumentError`: call the `clear_` method to give a field its default.
+- Each field is a real method, and each object is frozen. A misspelt field raises `NoMethodError`.
+- `sig/bigip/model` has the RBS signatures. `bigip-control-generate ruby bindings/ruby` writes
+  them.
 
 ## Preview, Run and Outcome
 
@@ -228,10 +248,13 @@ each item.
 begin
   tx.commit(timeout: 30)
 rescue BigIP::WaitTimeoutError
+  # The limit ended the wait, and the run continues. Wait for its outcome again.
   outcome = tx.run&.outcome
 rescue BigIP::InDoubtError => error
+  # The device possibly made the change. Keep the ID of the run, and do not send the change again.
   keep(error.run_id)
 rescue BigIP::Error => error
+  # This question tells if a second try of the same request is safe.
   raise unless error.retryable?
 end
 ```

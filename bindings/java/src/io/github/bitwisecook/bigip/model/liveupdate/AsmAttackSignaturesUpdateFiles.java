@@ -8,16 +8,16 @@ package io.github.bitwisecook.bigip.model.liveupdate;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * live-update/asm-attack-signatures/update-files.
  *
  * <p>Kind <code>live-update/asm-attack-signatures/update-files</code>. Access: refer.
  */
-public final class AsmAttackSignaturesUpdateFiles extends TypedObject {
+public final class AsmAttackSignaturesUpdateFiles extends TypedObject
+        implements Named<AsmAttackSignaturesUpdateFiles> {
     /** The kind. */
     public static final String KIND = "live-update/asm-attack-signatures/update-files";
 
@@ -25,22 +25,13 @@ public final class AsmAttackSignaturesUpdateFiles extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AsmAttackSignaturesUpdateFiles(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, AsmAttackSignaturesUpdateFiles> allIn(View view) {
-        return all(view, KIND, AsmAttackSignaturesUpdateFiles::new);
+    public AsmAttackSignaturesUpdateFiles(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

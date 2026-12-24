@@ -140,7 +140,8 @@ pub fn users(object: Object<'_>) -> Vec<User<'_>> {
 /// source refused the kind, or the list is empty and the load did not read it.
 ///
 /// # Errors
-/// The problem of the source, or `bigip.view.not-loaded`.
+/// The problem of the source, `bigip.view.not-loaded`, or `bigip.view.part` for a
+/// kind of parts, whose names are not unique in a view.
 pub fn check_kind(view: &View, kind: &str) -> Result<(), Error> {
     runtime::check_kind(view, kind)
 }
@@ -148,17 +149,11 @@ pub fn check_kind(view: &View, kind: &str) -> Result<(), Error> {
 /// Each object of a kind, after [`check_kind`].
 ///
 /// # Errors
-/// The errors of [`check_kind`], and `bigip.view.part` for a kind of parts, whose
-/// names are not unique in a view.
+/// The errors of [`check_kind`].
 pub fn objects<'v>(view: &'v View, kind: &str) -> Result<Vec<Object<'v>>, Error> {
     check_kind(view, kind)?;
     let wanted = Kind::new(kind);
-    let found: Vec<_> = view.objects().filter(|o| *o.kind() == wanted).collect();
-    if found.iter().any(|object| object.parent().is_some()) {
-        let text = format!("{kind} is a part: read it from its object");
-        return Err(Problem::new(Class::Invalid, "bigip.view.part", text).into());
-    }
-    Ok(found)
+    Ok(view.objects().filter(|o| *o.kind() == wanted).collect())
 }
 
 /// The object of a key, or `None` if the source does not have it.

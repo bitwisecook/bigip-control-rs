@@ -25,16 +25,22 @@ device_key(VALUE self, VALUE kind, VALUE path)
     return key_value(key, true, Qnil);
 }
 
-/* device.native_load(kind, keys, follow, whole, limit_ms) => [authority, observations, differences] */
+/* device.native_load(kinds, keys, follow, whole, partial, limit_ms) => [authority, observations, differences] */
 static VALUE
-device_load(VALUE self, VALUE kind, VALUE keys, VALUE follow, VALUE whole, VALUE timeout)
+device_load(VALUE self, VALUE kinds, VALUE keys, VALUE follow, VALUE whole, VALUE partial, VALUE timeout)
 {
     handle *device = DEVICE(self);
     arena *memory;
     VALUE holder = arena_new(&memory);
     bigip_load_options options;
     memset(&options, 0, sizeof options);
-    options.kind = arena_optional_text(memory, kind, "the kind");
+    kinds = rb_Array(kinds);
+    const char **kind_list = arena_alloc(memory, sizeof(char *) * (size_t) RARRAY_LEN(kinds));
+    for (long i = 0; i < RARRAY_LEN(kinds); ++i) {
+        kind_list[i] = arena_text(memory, rb_ary_entry(kinds, i), "a kind");
+    }
+    options.kinds = kind_list;
+    options.kind_count = (size_t) RARRAY_LEN(kinds);
     keys = rb_Array(keys);
     const bigip_key **key_list = arena_alloc(memory, sizeof(bigip_key *) * (size_t) RARRAY_LEN(keys));
     for (long i = 0; i < RARRAY_LEN(keys); ++i) {
@@ -50,6 +56,7 @@ device_load(VALUE self, VALUE kind, VALUE keys, VALUE follow, VALUE whole, VALUE
     options.follow = paths;
     options.follow_count = (size_t) RARRAY_LEN(follow);
     options.whole = RTEST(whole);
+    options.partial = RTEST(partial);
 
     wait_call call = {.op = OP_LOAD, .a = device->pointer, .b = &options, .limit = limit_ms(timeout)};
     bigip_view *view = wait_for(&call, device->adaptor);
@@ -65,13 +72,13 @@ device_load(VALUE self, VALUE kind, VALUE keys, VALUE follow, VALUE whole, VALUE
 }
 
 static VALUE
-statistics_string(VALUE json)
+json_string(VALUE json)
 {
     return str((const char *) json);
 }
 
 static VALUE
-free_statistics_string(VALUE json)
+free_json_string(VALUE json)
 {
     bigip_text_free((char *) json);
     return Qnil;
@@ -92,7 +99,30 @@ device_statistics(VALUE self, VALUE view, VALUE kind, VALUE timeout)
     RB_GC_GUARD(self);
     RB_GC_GUARD(view);
     RB_GC_GUARD(holder);
-    return rb_ensure(statistics_string, (VALUE) json, free_statistics_string, (VALUE) json);
+    return rb_ensure(json_string, (VALUE) json, free_json_string, (VALUE) json);
+}
+
+/* One small read that gives JSON. */
+static VALUE
+device_read(VALUE self, int op, VALUE timeout)
+{
+    handle *device = DEVICE(self);
+    wait_call call = {.op = op, .a = device->pointer, .limit = limit_ms(timeout)};
+    char *json = wait_for(&call, device->adaptor);
+    RB_GC_GUARD(self);
+    return rb_ensure(json_string, (VALUE) json, free_json_string, (VALUE) json);
+}
+
+static VALUE
+device_identity(VALUE self, VALUE timeout)
+{
+    return device_read(self, OP_IDENTITY, timeout);
+}
+
+static VALUE
+device_access(VALUE self, VALUE timeout)
+{
+    return device_read(self, OP_ACCESS, timeout);
 }
 
 /* ---------------------------------------------------------------- ownership */
@@ -244,7 +274,9 @@ void
 define_device_methods(void)
 {
     rb_define_private_method(cDevice, "native_key", device_key, 2);
-    rb_define_private_method(cDevice, "native_load", device_load, 5);
+    rb_define_private_method(cDevice, "native_load", device_load, 6);
+    rb_define_private_method(cDevice, "native_identity", device_identity, 1);
+    rb_define_private_method(cDevice, "native_access", device_access, 1);
     rb_define_private_method(cDevice, "native_statistics", device_statistics, 3);
     rb_define_private_method(cDevice, "native_transaction", device_transaction, 1);
     rb_define_private_method(cDevice, "native_declared_workload", device_declared_workload, 3);

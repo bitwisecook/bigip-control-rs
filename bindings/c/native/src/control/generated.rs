@@ -43,7 +43,7 @@ fn interface_json(
     interface: &bigip_control_generator::Interface,
     module: &bigip_control_generator::Module,
 ) -> Json {
-    use bigip_control_generator::{Form, module_name};
+    use bigip_control_generator::{Form, constant_name, module_name};
     let kinds: Vec<Json> = module
         .kinds
         .iter()
@@ -69,6 +69,7 @@ fn interface_json(
                         "name": field.name(language),
                         "id": &*field.id,
                         "form": field.form.as_str(),
+                        "shape": field.shape().as_str(),
                         "editable": field.editable(),
                         "clear": field.clear_name(language),
                         "doc": field.doc(),
@@ -76,6 +77,12 @@ fn interface_json(
                         "to": field.to.iter().map(|kind| &**kind).collect::<Vec<_>>(),
                         "through": field.through.as_deref(),
                         "words": field.words.known,
+                        "word_names": field
+                            .words
+                            .known
+                            .iter()
+                            .map(|word| constant_name(word))
+                            .collect::<Vec<_>>(),
                         "closed": field.words.closed,
                         "on": switch.map(|(on, _)| on),
                         "off": switch.map(|(_, off)| off),
@@ -87,6 +94,7 @@ fn interface_json(
                 .collect();
             serde_json::json!({
                 "class": kind.class(language),
+                "links_class": module.links_class(language, kind),
                 "kind": &*kind.id,
                 "access": kind.access.as_str(),
                 "doc": kind.doc(),
