@@ -15,9 +15,11 @@ use serde_json::{Map, Value};
 
 mod check;
 mod links;
+mod outline;
 
 pub use check::{Finding, Level, Rule};
 pub use links::{Link, Target};
+pub use outline::Block;
 
 /// The types of one document, from `catalogue/documents/`.
 #[derive(Clone, Debug, Deserialize)]
@@ -72,6 +74,29 @@ impl Schema {
                 .expect("the catalogue has the types of FAST")
         });
         &SCHEMA
+    }
+
+    /// The types of the documents of Declarative Onboarding.
+    #[cfg(feature = "document-types")]
+    #[must_use]
+    pub fn onboarding() -> &'static Self {
+        static SCHEMA: std::sync::LazyLock<Schema> = std::sync::LazyLock::new(|| {
+            Schema::parse(include_str!("../../../catalogue/documents/do.json"))
+                .expect("the catalogue has the types of Declarative Onboarding")
+        });
+        &SCHEMA
+    }
+
+    /// The types of the documents of an engine: `as3`, `do` or `fast`.
+    #[cfg(feature = "document-types")]
+    #[must_use]
+    pub fn of(engine: &str) -> Option<&'static Self> {
+        match engine {
+            "as3" => Some(Self::as3()),
+            "do" => Some(Self::onboarding()),
+            "fast" => Some(Self::fast()),
+            _ => None,
+        }
     }
 
     /// The path of each value that has no type, such as `Tenant.verifiers.*`.
@@ -129,13 +154,7 @@ impl Schema {
         let mut at = 0;
         while let Some(block) = found.get(at).copied() {
             if let Some(variants) = &block.variants {
-                // A word that is not there has the default of its property.
-                let word = value.get(&variants.by).and_then(Value::as_str).or_else(|| {
-                    let mut given = found
-                        .iter()
-                        .filter_map(|one| one.properties.get(&variants.by));
-                    given.find_map(|one| one.default.as_ref()?.as_str())
-                });
+                let word = Self::word(&found, &variants.by, value);
                 if let Some(variant) = word.and_then(|word| variants.of.get(word)) {
                     self.add_blocks(variant, value, &mut found);
                 }
@@ -143,6 +162,15 @@ impl Schema {
             at += 1;
         }
         found
+    }
+
+    /// The word that selects a variant. A word that is not there has the default
+    /// of its property.
+    fn word<'a>(blocks: &[&'a Shape], by: &str, value: &'a Map<String, Value>) -> Option<&'a str> {
+        value.get(by).and_then(Value::as_str).or_else(|| {
+            let mut given = blocks.iter().filter_map(|one| one.properties.get(by));
+            given.find_map(|one| one.default.as_ref()?.as_str())
+        })
     }
 
     fn add_blocks<'a>(

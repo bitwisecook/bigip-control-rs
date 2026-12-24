@@ -317,7 +317,7 @@ pub mod application {
     }
 
     pub use crate::blocking::{TrafficControl, TrafficScopes};
-    pub use bigip_application::{iapps, iapps_lx};
+    pub use bigip_application::{document, iapps, iapps_lx};
     pub use bigip_orchestrator::application::{
         Error, GateDecision, Ingress, Progress, Release, ReleaseStrategy, ReleaseView, Rollout,
         Scope, Share, Stage, StageIntent, Strategy, TrafficStage,

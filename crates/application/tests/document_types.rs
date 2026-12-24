@@ -384,3 +384,38 @@ fn the_open_gaps_are_known() {
         ]
     );
 }
+
+#[test]
+fn an_outline_gives_the_class_and_the_variant_of_each_block() {
+    let outline = as3().outline(&shop());
+    let class = |path: &str| {
+        let found = outline.iter().find(|block| block.path == path);
+        found.map(|block| block.class.as_str())
+    };
+    assert_eq!(class(""), Some("ADC"));
+    assert_eq!(class("/shop"), Some("Tenant"));
+    assert_eq!(class("/shop/web"), Some("Application:https"));
+    assert_eq!(class("/shop/web/serviceMain"), Some("Service_HTTPS"));
+    assert_eq!(class("/shop/web/check"), Some("Monitor:http"));
+    assert_eq!(class("/shop/web/backend/monitors/1"), None);
+
+    let document = json!({"class": "Device", "Common": {
+        "class": "Tenant",
+        "self": {"class": "SelfIp", "address": "192.0.2.1", "peers": [{"name": "a"}]},
+        "other": {"class": "Later"},
+    }});
+    let outline = names().outline(&document);
+    let classes: Vec<_> = outline
+        .iter()
+        .map(|one| (one.path.as_str(), one.class.as_str()))
+        .collect();
+    assert_eq!(
+        classes,
+        [
+            ("", "Device"),
+            ("/Common", "Tenant"),
+            ("/Common/self", "SelfIp"),
+            ("/Common/self/peers/0", "SelfIp.peers"),
+        ]
+    );
+}
