@@ -54,6 +54,7 @@ pub(crate) use protected::is_protected;
 pub use rehearsal::{Applied, ApplyError, Fault, Rehearsal};
 pub use requests::application_paths;
 pub use view::{DeclaredView, SOURCE, document_view};
+pub(crate) use view::{leave_unread, parts};
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
