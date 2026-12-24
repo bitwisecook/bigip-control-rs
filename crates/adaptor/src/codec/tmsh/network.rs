@@ -83,6 +83,7 @@ pub(super) fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
     Ok(vec![Unit {
         key,
         route: model::ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: baseline.provenance.revision,
         baseline_digest: baseline_digest(baseline),

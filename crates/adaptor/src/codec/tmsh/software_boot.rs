@@ -231,6 +231,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         Ok(vec![Unit {
             key: key.clone(),
             route: model::ROUTE.into(),
+            driver: None,
             guarantee: Guarantee::PerStep,
             baseline: None,
             baseline_digest: baseline_digest(baseline),

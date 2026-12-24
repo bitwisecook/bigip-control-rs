@@ -93,6 +93,7 @@ pub fn waf_copy_unit(source: &ObjectRef, copy: &ObjectRef) -> Unit {
     Unit {
         key: copy.clone(),
         route: WAF_COPY_ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::Atomic,
         baseline: None,
         baseline_digest: name.into(),
@@ -144,6 +145,7 @@ pub fn generation_unit(key: &ObjectRef, current: &str, previous: &str, tmsh: boo
     Unit {
         key: group.clone(),
         route: GENERATION_ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::Atomic,
         baseline: None,
         baseline_digest: format!("{current} {previous}"),

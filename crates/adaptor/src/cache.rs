@@ -828,6 +828,18 @@ impl Transactions for Watched {
         self.inner.driver_name(unit)
     }
 
+    fn drivers(&self) -> Vec<String> {
+        self.inner.drivers()
+    }
+
+    fn engines(&self) -> bool {
+        self.inner.engines()
+    }
+
+    fn shell(&self) -> bool {
+        self.inner.shell()
+    }
+
     fn tmsh(&self) -> bool {
         self.inner.tmsh()
     }
@@ -1192,11 +1204,14 @@ mod tests {
         let sources = (include_str!("lib.rs"), "Source");
         let writes = (include_str!("port.rs"), "Transactions");
         let (cache, ordered) = (include_str!("cache.rs"), include_str!("ordered.rs"));
+        let leaf = include_str!("leaf.rs");
         for ((text, of), own, shim) in [
             (sources, cache, "Cached"),
             (writes, cache, "Watched"),
             (sources, ordered, "Ordered"),
             (writes, ordered, "Ordered"),
+            (sources, leaf, "NamedSource"),
+            (writes, leaf, "NamedWrites"),
         ] {
             let wanted = functions(text, &format!("pub trait {of}: Send + Sync {{"));
             assert!(wanted.len() > 10, "{of}: {wanted:?}");

@@ -1800,6 +1800,7 @@ fn provision_unit(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
     Ok(vec![Unit {
         key: op.target.clone(),
         route: PROVISION_ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: object.provenance.revision,
         baseline_digest: crate::port::baseline_digest(object),
@@ -1903,6 +1904,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         out.push(Unit {
             key: owner.clone(),
             route: route.into(),
+            driver: None,
             guarantee: if merged {
                 Guarantee::Atomic
             } else {

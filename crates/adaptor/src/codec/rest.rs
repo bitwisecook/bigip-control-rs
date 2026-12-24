@@ -1444,6 +1444,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
                 routes.dedup();
                 routes.join("+")
             },
+            driver: None,
             guarantee: Guarantee::AtomicFenced,
             baseline: object.provenance.revision,
             fence: fence_name(owner, &digest),
@@ -1922,6 +1923,10 @@ impl<E: HttpExchange> crate::codec::firewall::Compiler for RestCodec<E> {
 }
 
 impl<E: HttpExchange> Transactions for RestCodec<E> {
+    fn engines(&self) -> bool {
+        true
+    }
+
     fn carries_secrets(&self) -> Result<(), Problem> {
         self.driver.carries_secrets()
     }

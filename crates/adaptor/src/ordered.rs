@@ -49,6 +49,33 @@ impl std::fmt::Debug for Driver {
     }
 }
 
+impl Driver {
+    /// The units of a change, with the name of the driver.
+    fn arrange(
+        &self,
+        baselines: &BTreeMap<ObjectRef, Observation>,
+        change: &ChangeSet,
+        choices: &Choices,
+    ) -> Result<Vec<Unit>, Problem> {
+        let mut units = self.transactions.arrange(baselines, change, choices)?;
+        for unit in &mut units {
+            unit.carried_by(&self.name);
+        }
+        Ok(units)
+    }
+
+    /// The names of the real drivers in it. A codec has the name that the list
+    /// gives it.
+    fn leaves(&self) -> Vec<String> {
+        let leaves = self.transactions.drivers();
+        if leaves.is_empty() {
+            vec![self.name.clone()]
+        } else {
+            leaves
+        }
+    }
+}
+
 /// The drivers of one device, in the order that the program gave.
 #[derive(Clone)]
 pub struct Ordered {
@@ -70,7 +97,7 @@ impl Ordered {
     /// The drivers in order, with the capability records of the catalogue.
     ///
     /// # Errors
-    /// `invalid` without a driver.
+    /// `invalid` without a driver, or for two drivers with one name.
     pub fn new(drivers: Vec<Driver>) -> Result<Self, Problem> {
         if drivers.is_empty() {
             return Err(Problem::new(
@@ -78,6 +105,16 @@ impl Ordered {
                 "bigip.adaptor.drivers",
                 "a device needs at least one driver",
             ));
+        }
+        let mut names = BTreeSet::new();
+        for name in drivers.iter().flat_map(Driver::leaves) {
+            if !names.insert(name.clone()) {
+                return Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.adaptor.drivers",
+                    format!("two drivers of the device have the name {name}"),
+                ));
+            }
         }
         let statistics = drivers
             .iter()
@@ -116,26 +153,37 @@ impl Ordered {
     fn tmsh_driver(&self) -> Option<&Driver> {
         self.drivers
             .iter()
-            .find(|driver| driver.transactions.tmsh())
+            .find(|driver| driver.transactions.shell())
     }
 
-    /// The index of the codec that sends the unit: the first that owns it.
-    fn owner_index(&self, unit: &Unit) -> usize {
+    fn engine_driver(&self) -> Option<&Driver> {
         self.drivers
             .iter()
-            .position(|d| d.transactions.owns(unit))
-            .unwrap_or(0)
+            .find(|driver| driver.transactions.engines())
     }
 
-    /// The codec that sends the unit.
-    fn owner(&self, unit: &Unit) -> &Driver {
-        &self.drivers[self.owner_index(unit)]
+    /// The driver that sends the unit: the one that it names, or the first that
+    /// knows its route if it names none.
+    fn owner(&self, unit: &Unit) -> Result<&Driver, Problem> {
+        let Some(name) = &unit.driver else {
+            let mut drivers = self.drivers.iter();
+            let first = drivers.find(|driver| driver.transactions.owns(unit));
+            return Ok(first.unwrap_or(self.first()));
+        };
+        let mut drivers = self.drivers.iter();
+        drivers
+            .find(|driver| driver.leaves().contains(name))
+            .ok_or_else(|| crate::leaf::missing(name, &Transactions::drivers(self)))
     }
 
     /// The name of the driver that sends the unit.
-    #[must_use]
-    pub fn driver_of(&self, unit: &Unit) -> &str {
-        &self.owner(unit).name
+    ///
+    /// # Errors
+    /// `unsupported` if the unit names a driver that the device does not have.
+    pub fn driver_of(&self, unit: &Unit) -> Result<String, Problem> {
+        let owner = self.owner(unit)?;
+        let name = owner.transactions.driver_name(unit);
+        Ok(name.unwrap_or_else(|| owner.name.clone()))
     }
 
     /// True when the catalogue has a record for each need of the unit and of
@@ -159,8 +207,20 @@ impl Ordered {
         strict: bool,
     ) -> Result<Vec<Unit>, Problem> {
         let driver = &self.drivers[index];
-        let units = driver.transactions.arrange(baselines, change, choices)?;
-        let owned = |unit: &Unit| self.owner_index(unit) == index;
+        let units = driver.arrange(baselines, change, choices)?;
+        // The first driver that knows a route carries it, whatever its name.
+        let owned = |unit: &Unit| {
+            let route = Unit {
+                driver: None,
+                joined: vec![],
+                ..unit.clone()
+            };
+            let mut drivers = self.drivers.iter();
+            drivers
+                .position(|d| d.transactions.owns(&route))
+                .unwrap_or(0)
+                == index
+        };
         let all = |unit: &Unit| owned(unit) && unit.joined.iter().all(owned);
         if units
             .iter()
@@ -488,7 +548,7 @@ impl Source for Ordered {
         if (!plan.names.is_empty() || !plan.kinds.is_empty())
             && plan.names.iter().all(|key| rest_engine_kind(&key.kind))
             && plan.kinds.iter().all(rest_engine_kind)
-            && let Some(driver) = self.drivers.iter().find(|driver| driver.name == "rest")
+            && let Some(driver) = self.engine_driver()
         {
             return driver.source.read(call, plan);
         }
@@ -703,7 +763,7 @@ impl Transactions for Ordered {
         {
             // Make the native preview even on a build whose capability has
             // not qualified. Appliance::qualify enforces the record.
-            return driver.transactions.arrange(baselines, change, choices);
+            return driver.arrange(baselines, change, choices);
         }
         if change
             .operations
@@ -711,15 +771,15 @@ impl Transactions for Ordered {
             .any(|op| op.target.kind.path() == bigip_planner::baseline::onboarding::KIND)
             && let Some(driver) = self.onboarding_driver()
         {
-            return driver.transactions.arrange(baselines, change, choices);
+            return driver.arrange(baselines, change, choices);
         }
         if change
             .operations
             .iter()
             .any(|op| rest_engine_kind(&op.target.kind))
-            && let Some(driver) = self.drivers.iter().find(|driver| driver.name == "rest")
+            && let Some(driver) = self.engine_driver()
         {
-            return driver.transactions.arrange(baselines, change, choices);
+            return driver.arrange(baselines, change, choices);
         }
         // One driver keeps the whole change in one switch: the first in the
         // order of the drivers that carries it.
@@ -779,15 +839,28 @@ impl Transactions for Ordered {
     }
 
     fn carries_secrets_for(&self, unit: &Unit) -> Result<(), Problem> {
-        self.owner(unit).transactions.carries_secrets_for(unit)
+        self.owner(unit)?.transactions.carries_secrets_for(unit)
     }
 
     fn owns(&self, unit: &Unit) -> bool {
-        self.drivers.iter().any(|d| d.transactions.owns(unit))
+        self.owner(unit)
+            .is_ok_and(|driver| driver.transactions.owns(unit))
     }
 
     fn driver_name(&self, unit: &Unit) -> Option<String> {
-        Some(self.owner(unit).name.clone())
+        self.driver_of(unit).ok()
+    }
+
+    fn drivers(&self) -> Vec<String> {
+        self.drivers.iter().flat_map(Driver::leaves).collect()
+    }
+
+    fn engines(&self) -> bool {
+        self.engine_driver().is_some()
+    }
+
+    fn shell(&self) -> bool {
+        self.tmsh_driver().is_some()
     }
 
     // The locks and the fences are data groups that each driver reads, so
@@ -816,7 +889,7 @@ impl Transactions for Ordered {
         unit: &Unit,
         held: &[(ObjectRef, String)],
     ) -> Result<Vec<Step>, Problem> {
-        self.owner(unit).transactions.release_steps_for(unit, held)
+        self.owner(unit)?.transactions.release_steps_for(unit, held)
     }
 
     fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {
@@ -824,7 +897,7 @@ impl Transactions for Ordered {
     }
 
     fn stage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
-        self.owner(unit).transactions.stage(call, unit)
+        self.owner(unit)?.transactions.stage(call, unit)
     }
 
     fn submit(
@@ -835,9 +908,12 @@ impl Transactions for Ordered {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
-        self.owner(unit)
-            .transactions
-            .submit(call, unit, run, attempt, recorder)
+        match self.owner(unit) {
+            Ok(owner) => owner
+                .transactions
+                .submit(call, unit, run, attempt, recorder),
+            Err(cause) => crate::leaf::not_submitted(cause),
+        }
     }
 
     fn resolve(
@@ -848,21 +924,24 @@ impl Transactions for Ordered {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
-        self.owner(unit)
-            .transactions
-            .resolve(call, unit, run, attempt, receipt)
+        match self.owner(unit) {
+            Ok(owner) => owner
+                .transactions
+                .resolve(call, unit, run, attempt, receipt),
+            Err(cause) => crate::leaf::unresolved(receipt, cause),
+        }
     }
 
     fn revoke(&self, call: &Call, unit: &Unit, receipt: Option<&Receipt>) -> Result<(), Problem> {
-        self.owner(unit).transactions.revoke(call, unit, receipt)
+        self.owner(unit)?.transactions.revoke(call, unit, receipt)
     }
 
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
-        self.owner(unit).transactions.release(call, unit)
+        self.owner(unit)?.transactions.release(call, unit)
     }
 
     fn unstage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
-        self.owner(unit).transactions.unstage(call, unit)
+        self.owner(unit)?.transactions.unstage(call, unit)
     }
 }
 

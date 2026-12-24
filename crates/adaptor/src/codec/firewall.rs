@@ -301,6 +301,7 @@ pub(crate) fn apply_unit(kind: &Kind, automatic: bool, tmsh: bool) -> Unit {
     Unit {
         key: owner(kind),
         route: ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: None,
         fence: String::new(),

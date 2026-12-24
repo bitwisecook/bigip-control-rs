@@ -180,6 +180,7 @@ pub(super) fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
     Ok(vec![Unit {
         key: target.clone(),
         route: model::ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: None,
         baseline_digest: baseline_digest(baseline),

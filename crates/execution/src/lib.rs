@@ -2501,8 +2501,14 @@ fn one_cycle(units: &[Unit]) -> bool {
 #[must_use]
 pub fn material(old: &Unit, new: &Unit) -> bool {
     let footprint = |u: &Unit| u.writes();
+    let other = |(old, new): (&String, &String)| old != new;
     old.key != new.key
         || old.route != new.route
+        || old
+            .driver
+            .as_ref()
+            .zip(new.driver.as_ref())
+            .is_some_and(other)
         || old.guarantee != new.guarantee
         || old.operations != new.operations
         || old.needs != new.needs
