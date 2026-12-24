@@ -157,8 +157,9 @@ public final class PolicyMicroserviceEdit extends Edit {
 
     /**
      * Sets: Overridden evasion techniques. One technique on each line: its description, then
-     * enabled and learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space
-     * in a description is %20. The order has no meaning.
+     * enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding
+     * needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has
+     * no meaning.
      *
      * @param value the value. Null is refused: call <code>clearEvasionOverrides</code>
      */
@@ -173,7 +174,8 @@ public final class PolicyMicroserviceEdit extends Edit {
 
     /**
      * Sets: Overridden HTTP protocol checks. One check on each line: its description, then enabled
-     * and learn as true or false, and its limit, such as maxParams=500, or -. A space in a
+     * and learn as true or false, and its limit, or - if it has none. The checks of a maximum
+     * number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a
      * description is %20. The order has no meaning.
      *
      * @param value the value. Null is refused: call <code>clearHttpProtocolOverrides</code>

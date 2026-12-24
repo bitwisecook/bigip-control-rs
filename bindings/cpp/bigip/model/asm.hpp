@@ -1821,8 +1821,8 @@ class PolicyAccessProfile : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** Location of the access token. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> location_in() const { return text_("location-in"); }
-    /** Name of the header or the parameter with the access token. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header. @throws
+     * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> location_name() const { return text_("location-name"); }
     /** Enforce the maximum length. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> enforce_maximum_length() const { return flag_("enforce-maximum-length"); }
@@ -1833,7 +1833,8 @@ class PolicyAccessProfile : public ::bigip::model::Object {
     /** Verify the digital signature. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> verify_digital_signature() const { return flag_("verify-digital-signature"); }
     /** Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a
-     * line end. @throws bigip::not_loaded_error If the load did not read it. */
+     * line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c. @throws
+     * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> key_files() const { return text_("key-files"); }
     /** Extract the user name. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> username_extraction() const { return flag_("username-extraction"); }
@@ -3266,12 +3267,14 @@ class PolicyMicroservice : public ::bigip::model::Object {
      * order has no meaning. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> violation_overrides() const { return text_("violation-overrides"); }
     /** Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or
-     * false, and its limit, such as maxDecodingPasses=3, or -. A space in a description is %20. The order has no
-     * meaning. @throws bigip::not_loaded_error If the load did not read it. */
+     * false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A
+     * space in a description is %20. The order has no meaning. @throws bigip::not_loaded_error If the load did not read
+     * it. */
     ::std::optional<::std::string> evasion_overrides() const { return text_("evasion-overrides"); }
     /** Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or
-     * false, and its limit, such as maxParams=500, or -. A space in a description is %20. The order has no meaning.
-     * @throws bigip::not_loaded_error If the load did not read it. */
+     * false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or
+     * maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning. @throws
+     * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> http_protocol_overrides() const { return text_("http-protocol-overrides"); }
 };
 

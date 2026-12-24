@@ -1198,7 +1198,7 @@ module BigIP
         # Location of the access token.
         def location_in: () -> String?
 
-        # Name of the header or the parameter with the access token.
+        # Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
         def location_name: () -> String?
 
         # Enforce the maximum length. Default: <tt>true</tt>.
@@ -1213,7 +1213,7 @@ module BigIP
         # Verify the digital signature. Default: <tt>true</tt>.
         def verify_digital_signature: () -> bool?
 
-        # Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end.
+        # Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c.
         def key_files: () -> String?
 
         # Extract the user name. Default: <tt>true</tt>.
@@ -1251,7 +1251,7 @@ module BigIP
         # Clears <tt>location-in</tt>.
         def clear_location_in: () -> self
 
-        # Name of the header or the parameter with the access token.
+        # Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
         def location_name=: (String value) -> String
         # Clears <tt>location-name</tt>.
         def clear_location_name: () -> self
@@ -1276,7 +1276,7 @@ module BigIP
         # Clears <tt>verify-digital-signature</tt>.
         def clear_verify_digital_signature: () -> self
 
-        # Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end.
+        # Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c.
         def key_files=: (String value) -> String
         # Clears <tt>key-files</tt>.
         def clear_key_files: () -> self
@@ -2508,10 +2508,10 @@ module BigIP
         # Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning.
         def violation_overrides: () -> String?
 
-        # Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a description is %20. The order has no meaning.
+        # Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
         def evasion_overrides: () -> String?
 
-        # Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20. The order has no meaning.
+        # Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning.
         def http_protocol_overrides: () -> String?
       end
 
@@ -2560,12 +2560,12 @@ module BigIP
         # Clears <tt>violation-overrides</tt>.
         def clear_violation_overrides: () -> self
 
-        # Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a description is %20. The order has no meaning.
+        # Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
         def evasion_overrides=: (String value) -> String
         # Clears <tt>evasion-overrides</tt>.
         def clear_evasion_overrides: () -> self
 
-        # Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20. The order has no meaning.
+        # Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning.
         def http_protocol_overrides=: (String value) -> String
         # Clears <tt>http-protocol-overrides</tt>.
         def clear_http_protocol_overrides: () -> self

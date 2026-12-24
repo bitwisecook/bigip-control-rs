@@ -97,7 +97,8 @@ public final class PolicyAccessProfileEdit extends Edit {
     }
 
     /**
-     * Sets: Name of the header or the parameter with the access token.
+     * Sets: Name of the header or the parameter with the access token. BIG-IP takes only
+     * authorization for a header.
      *
      * @param value the value. Null is refused: call <code>clearLocationName</code>
      */
@@ -168,7 +169,8 @@ public final class PolicyAccessProfileEdit extends Edit {
 
     /**
      * Sets: Key files. One file on each line: its name, and its content with %20 for a space, %22
-     * for a quote and %0A for a line end.
+     * for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is
+     * RSA and has its certificate chain, x5c.
      *
      * @param value the value. Null is refused: call <code>clearKeyFiles</code>
      */

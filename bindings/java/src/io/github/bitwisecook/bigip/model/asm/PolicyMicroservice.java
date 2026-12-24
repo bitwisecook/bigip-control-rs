@@ -129,8 +129,9 @@ public final class PolicyMicroservice extends TypedObject {
 
     /**
      * Overridden evasion techniques. One technique on each line: its description, then enabled and
-     * learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a
-     * description is %20. The order has no meaning.
+     * learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its
+     * limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no
+     * meaning.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -141,8 +142,9 @@ public final class PolicyMicroservice extends TypedObject {
 
     /**
      * Overridden HTTP protocol checks. One check on each line: its description, then enabled and
-     * learn as true or false, and its limit, such as maxParams=500, or -. A space in a description
-     * is %20. The order has no meaning.
+     * learn as true or false, and its limit, or - if it has none. The checks of a maximum number
+     * need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is
+     * %20. The order has no meaning.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it

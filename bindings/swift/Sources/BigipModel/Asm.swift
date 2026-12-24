@@ -2492,7 +2492,7 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-in") }
         }
 
-        /// Name of the header or the parameter with the access token.
+        /// Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
         public var locationName: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-name") }
         }
@@ -2525,7 +2525,7 @@ extension Asm {
             }
         }
 
-        /// Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end.
+        /// Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c.
         public var keyFiles: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "key-files") }
         }
@@ -4908,14 +4908,14 @@ extension Asm {
             }
         }
 
-        /// Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a description is %20. The order has no meaning.
+        /// Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
         public var evasionOverrides: Swift.String? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "evasion-overrides")
             }
         }
 
-        /// Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20. The order has no meaning.
+        /// Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning.
         public var httpProtocolOverrides: Swift.String? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "http-protocol-overrides")

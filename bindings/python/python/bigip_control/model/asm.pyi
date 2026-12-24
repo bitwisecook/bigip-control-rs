@@ -1397,7 +1397,7 @@ class PolicyAccessProfile(Object):
         """Location of the access token."""
     @property
     def location_name(self) -> str | None:
-        """Name of the header or the parameter with the access token."""
+        """Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header."""
     @property
     def enforce_maximum_length(self) -> bool | None:
         """Enforce the maximum length. Default: ``true``."""
@@ -1412,7 +1412,7 @@ class PolicyAccessProfile(Object):
         """Verify the digital signature. Default: ``true``."""
     @property
     def key_files(self) -> str | None:
-        """Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end."""
+        """Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c."""
     @property
     def username_extraction(self) -> bool | None:
         """Extract the user name. Default: ``true``."""
@@ -1461,7 +1461,7 @@ class PolicyAccessProfileEdit(Edit):
     def location_name(self) -> str | None: ...
     @location_name.setter
     def location_name(self, value: str) -> None:
-        """Name of the header or the parameter with the access token."""
+        """Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header."""
     def clear_location_name(self) -> None:
         """Clears ``location-name``."""
     @property
@@ -1496,7 +1496,7 @@ class PolicyAccessProfileEdit(Edit):
     def key_files(self) -> str | None: ...
     @key_files.setter
     def key_files(self, value: str) -> None:
-        """Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end."""
+        """Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c."""
     def clear_key_files(self) -> None:
         """Clears ``key-files``."""
     @property
@@ -3009,10 +3009,10 @@ class PolicyMicroservice(Object):
         """Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning."""
     @property
     def evasion_overrides(self) -> str | None:
-        """Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a description is %20. The order has no meaning."""
+        """Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning."""
     @property
     def http_protocol_overrides(self) -> str | None:
-        """Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20. The order has no meaning."""
+        """Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning."""
 
 class PolicyMicroserviceEdit(Edit):
     """The changes to one ``asm/policy/microservice`` in a transaction. Assign a field to set it, and call
@@ -3080,14 +3080,14 @@ class PolicyMicroserviceEdit(Edit):
     def evasion_overrides(self) -> str | None: ...
     @evasion_overrides.setter
     def evasion_overrides(self, value: str) -> None:
-        """Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a description is %20. The order has no meaning."""
+        """Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning."""
     def clear_evasion_overrides(self) -> None:
         """Clears ``evasion-overrides``."""
     @property
     def http_protocol_overrides(self) -> str | None: ...
     @http_protocol_overrides.setter
     def http_protocol_overrides(self, value: str) -> None:
-        """Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20. The order has no meaning."""
+        """Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning."""
     def clear_http_protocol_overrides(self) -> None:
         """Clears ``http-protocol-overrides``."""
 

@@ -2360,7 +2360,7 @@ impl<'v> PolicyAccessProfile<'v> {
         self.0.text("location-in")
     }
 
-    /// Name of the header or the parameter with the access token.
+    /// Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2400,7 +2400,7 @@ impl<'v> PolicyAccessProfile<'v> {
         self.0.flag("verify-digital-signature")
     }
 
-    /// Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end.
+    /// Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2498,7 +2498,7 @@ impl PolicyAccessProfileEdit<'_> {
 
     /// Sets `location-name`.
     ///
-    /// Name of the header or the parameter with the access token.
+    /// Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
     pub fn set_location_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("location-name", Value::Text(value.into()));
         self
@@ -2568,7 +2568,7 @@ impl PolicyAccessProfileEdit<'_> {
 
     /// Sets `key-files`.
     ///
-    /// Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end.
+    /// Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c.
     pub fn set_key_files(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("key-files", Value::Text(value.into()));
         self
@@ -5695,7 +5695,7 @@ impl<'v> PolicyMicroservice<'v> {
         self.0.text("violation-overrides")
     }
 
-    /// Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a description is %20. The order has no meaning.
+    /// Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5703,7 +5703,7 @@ impl<'v> PolicyMicroservice<'v> {
         self.0.text("evasion-overrides")
     }
 
-    /// Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20. The order has no meaning.
+    /// Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5833,7 +5833,7 @@ impl PolicyMicroserviceEdit<'_> {
 
     /// Sets `evasion-overrides`.
     ///
-    /// Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a description is %20. The order has no meaning.
+    /// Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
     pub fn set_evasion_overrides(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("evasion-overrides", Value::Text(value.into()));
         self
@@ -5847,7 +5847,7 @@ impl PolicyMicroserviceEdit<'_> {
 
     /// Sets `http-protocol-overrides`.
     ///
-    /// Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20. The order has no meaning.
+    /// Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning.
     pub fn set_http_protocol_overrides(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0
             .set("http-protocol-overrides", Value::Text(value.into()));

@@ -3837,7 +3837,8 @@ bigip_asm_policy_access_profile_get_location_in(bigip_asm_policy_access_profile 
                                                 const char **value) {
     return bigip_model_text(object.observation, "location-in", value);
 }
-/** Name of the header or the parameter with the access token. */
+/** Name of the header or the parameter with the access token. BIG-IP takes only authorization for a
+ * header. */
 static inline bigip_got
 bigip_asm_policy_access_profile_get_location_name(bigip_asm_policy_access_profile object,
                                                   const char **value) {
@@ -3868,7 +3869,8 @@ bigip_asm_policy_access_profile_get_verify_digital_signature(bigip_asm_policy_ac
     return bigip_model_flag(object.observation, "verify-digital-signature", value);
 }
 /** Key files. One file on each line: its name, and its content with %20 for a space, %22 for a
- * quote and %0A for a line end. */
+ * quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has
+ * its certificate chain, x5c. */
 static inline bigip_got
 bigip_asm_policy_access_profile_get_key_files(bigip_asm_policy_access_profile object,
                                               const char **value) {
@@ -6512,16 +6514,17 @@ bigip_asm_policy_microservice_get_violation_overrides(bigip_asm_policy_microserv
     return bigip_model_text(object.observation, "violation-overrides", value);
 }
 /** Overridden evasion techniques. One technique on each line: its description, then enabled and
- * learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a
- * description is %20. The order has no meaning. */
+ * learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit,
+ * such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning. */
 static inline bigip_got
 bigip_asm_policy_microservice_get_evasion_overrides(bigip_asm_policy_microservice object,
                                                     const char **value) {
     return bigip_model_text(object.observation, "evasion-overrides", value);
 }
 /** Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn
- * as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20.
- * The order has no meaning. */
+ * as true or false, and its limit, or - if it has none. The checks of a maximum number need
+ * maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The
+ * order has no meaning. */
 static inline bigip_got
 bigip_asm_policy_microservice_get_http_protocol_overrides(bigip_asm_policy_microservice object,
                                                           const char **value) {

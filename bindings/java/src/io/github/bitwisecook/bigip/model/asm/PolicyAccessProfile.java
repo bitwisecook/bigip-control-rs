@@ -87,7 +87,8 @@ public final class PolicyAccessProfile extends TypedObject {
     }
 
     /**
-     * Name of the header or the parameter with the access token.
+     * Name of the header or the parameter with the access token. BIG-IP takes only authorization
+     * for a header.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -138,7 +139,8 @@ public final class PolicyAccessProfile extends TypedObject {
 
     /**
      * Key files. One file on each line: its name, and its content with %20 for a space, %22 for a
-     * quote and %0A for a line end.
+     * quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and
+     * has its certificate chain, x5c.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it

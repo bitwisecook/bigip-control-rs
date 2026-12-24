@@ -1193,7 +1193,7 @@ export class PolicyAccessProfile extends $kinds.KindObject {
   get description(): string | null;
   /** Location of the access token. */
   get locationIn(): string | null;
-  /** Name of the header or the parameter with the access token. */
+  /** Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header. */
   get locationName(): string | null;
   /** Enforce the maximum length. Default: `true`. */
   get enforceMaximumLength(): boolean | null;
@@ -1203,7 +1203,7 @@ export class PolicyAccessProfile extends $kinds.KindObject {
   get enforceValidityPeriod(): boolean | null;
   /** Verify the digital signature. Default: `true`. */
   get verifyDigitalSignature(): boolean | null;
-  /** Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. */
+  /** Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c. */
   get keyFiles(): string | null;
   /** Extract the user name. Default: `true`. */
   get usernameExtraction(): boolean | null;
@@ -1239,7 +1239,7 @@ export class PolicyAccessProfileEdit extends $kinds.KindEdit {
   set locationIn(value: string);
   /** Clears `location-in`. */
   clearLocationIn(): void;
-  /** Name of the header or the parameter with the access token. */
+  /** Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header. */
   get locationName(): never;
   set locationName(value: string);
   /** Clears `location-name`. */
@@ -1264,7 +1264,7 @@ export class PolicyAccessProfileEdit extends $kinds.KindEdit {
   set verifyDigitalSignature(value: boolean);
   /** Clears `verify-digital-signature`. */
   clearVerifyDigitalSignature(): void;
-  /** Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. */
+  /** Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c. */
   get keyFiles(): never;
   set keyFiles(value: string);
   /** Clears `key-files`. */
@@ -2416,9 +2416,9 @@ export class PolicyMicroservice extends $kinds.KindObject {
   get enforcementMode(): string | null;
   /** Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning. */
   get violationOverrides(): string | null;
-  /** Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a description is %20. The order has no meaning. */
+  /** Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning. */
   get evasionOverrides(): string | null;
-  /** Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20. The order has no meaning. */
+  /** Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning. */
   get httpProtocolOverrides(): string | null;
 }
 
@@ -2468,12 +2468,12 @@ export class PolicyMicroserviceEdit extends $kinds.KindEdit {
   set violationOverrides(value: string);
   /** Clears `violation-overrides`. */
   clearViolationOverrides(): void;
-  /** Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a description is %20. The order has no meaning. */
+  /** Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning. */
   get evasionOverrides(): never;
   set evasionOverrides(value: string);
   /** Clears `evasion-overrides`. */
   clearEvasionOverrides(): void;
-  /** Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20. The order has no meaning. */
+  /** Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning. */
   get httpProtocolOverrides(): never;
   set httpProtocolOverrides(value: string);
   /** Clears `http-protocol-overrides`. */

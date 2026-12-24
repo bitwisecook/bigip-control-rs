@@ -1065,7 +1065,10 @@ val PolicyAccessProfile.description: String?
 val PolicyAccessProfile.locationIn: String?
     get() = locationIn().orElse(null)
 
-/** Name of the header or the parameter with the access token. */
+/**
+ * Name of the header or the parameter with the access token. BIG-IP takes only authorization for a
+ * header.
+ */
 val PolicyAccessProfile.locationName: String?
     get() = locationName().orElse(null)
 
@@ -1087,7 +1090,8 @@ val PolicyAccessProfile.verifyDigitalSignature: Boolean?
 
 /**
  * Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote
- * and %0A for a line end.
+ * and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its
+ * certificate chain, x5c.
  */
 val PolicyAccessProfile.keyFiles: String?
     get() = keyFiles().orElse(null)
@@ -1124,7 +1128,10 @@ var PolicyAccessProfileEdit.locationIn: String
     get() = writeOnly("location-in")
     set(value) = setLocationIn(value)
 
-/** Name of the header or the parameter with the access token. */
+/**
+ * Name of the header or the parameter with the access token. BIG-IP takes only authorization for a
+ * header.
+ */
 var PolicyAccessProfileEdit.locationName: String
     get() = writeOnly("location-name")
     set(value) = setLocationName(value)
@@ -1151,7 +1158,8 @@ var PolicyAccessProfileEdit.verifyDigitalSignature: Boolean
 
 /**
  * Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote
- * and %0A for a line end.
+ * and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its
+ * certificate chain, x5c.
  */
 var PolicyAccessProfileEdit.keyFiles: String
     get() = writeOnly("key-files")
@@ -2369,16 +2377,17 @@ val PolicyMicroservice.violationOverrides: String?
 
 /**
  * Overridden evasion techniques. One technique on each line: its description, then enabled and
- * learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a
- * description is %20. The order has no meaning.
+ * learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit,
+ * such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
  */
 val PolicyMicroservice.evasionOverrides: String?
     get() = evasionOverrides().orElse(null)
 
 /**
  * Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn
- * as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20.
- * The order has no meaning.
+ * as true or false, and its limit, or - if it has none. The checks of a maximum number need
+ * maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The
+ * order has no meaning.
  */
 val PolicyMicroservice.httpProtocolOverrides: String?
     get() = httpProtocolOverrides().orElse(null)
@@ -2428,8 +2437,8 @@ var PolicyMicroserviceEdit.violationOverrides: String
 
 /**
  * Overridden evasion techniques. One technique on each line: its description, then enabled and
- * learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a
- * description is %20. The order has no meaning.
+ * learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit,
+ * such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
  */
 var PolicyMicroserviceEdit.evasionOverrides: String
     get() = writeOnly("evasion-overrides")
@@ -2437,8 +2446,9 @@ var PolicyMicroserviceEdit.evasionOverrides: String
 
 /**
  * Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn
- * as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20.
- * The order has no meaning.
+ * as true or false, and its limit, or - if it has none. The checks of a maximum number need
+ * maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The
+ * order has no meaning.
  */
 var PolicyMicroserviceEdit.httpProtocolOverrides: String
     get() = writeOnly("http-protocol-overrides")

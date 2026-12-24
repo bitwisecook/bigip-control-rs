@@ -319,8 +319,14 @@ const EVASIONS: &str = "asm/sub-violations/evasions";
 const HTTP_PROTOCOLS: &str = "asm/sub-violations/http-protocols";
 /// The table that the service merges with its own lines.
 const CATEGORIES: &str = "ip-intelligence/ipIntelligenceCategories";
-/// The limits that an evasion technique or an HTTP protocol check can have.
-const LIMITS: [&str; 4] = ["maxCookies", "maxDecodingPasses", "maxHeaders", "maxParams"];
+/// The evasion techniques and the HTTP protocol checks that have a limit, by
+/// description. The service gives the limit its default in a change without it.
+const LIMITS: [(&str, &str); 4] = [
+    ("Check maximum number of cookies", "maxCookies"),
+    ("Check maximum number of headers", "maxHeaders"),
+    ("Check maximum number of parameters", "maxParams"),
+    ("Multiple decoding", "maxDecodingPasses"),
+];
 /// The table whose lines have an order, and whose last line is the default.
 const CONTENT_PROFILES: &str = "urlContentProfiles";
 
@@ -464,7 +470,7 @@ fn lines(rest: &str, columns: &[(&str, Column)], rows: &[Json]) -> Option<String
                 (_, Column::Limit) => {
                     let mut limits = LIMITS
                         .iter()
-                        .filter_map(|name| Some((name, row.get(name)?)));
+                        .filter_map(|(_, name)| Some((name, row.get(*name)?)));
                     let limit = limits.next().map(|(name, value)| format!("{name}={value}"));
                     Some(limit.unwrap_or_else(|| waf::cell("")))
                 }
@@ -545,16 +551,22 @@ fn rows(
                 Column::Part(segment) => part_link(segment, cell),
                 Column::Url => part_link("urls", cell),
                 Column::Device(route) => device_link(route, cell),
-                Column::Limit if cell.is_empty() => continue,
                 Column::Limit => {
-                    let limit = cell.split_once('=').and_then(|(name, value)| {
-                        Some((LIMITS.iter().find(|known| **known == name)?, value))
-                    });
-                    let limit = limit.and_then(|(name, value)| Some((name, value.parse().ok()?)));
-                    let Some((name, value)): Option<(_, u32)> = limit else {
-                        let all = LIMITS.join(", ");
-                        let what = format!("a limit is one of {all} with its value, not {cell:?}");
-                        return Err(refuse(what));
+                    let of = LIMITS.iter().find(|(check, _)| *check == cells[0]);
+                    let Some((check, name)) = of else {
+                        if cell.is_empty() {
+                            continue;
+                        }
+                        return Err(refuse(format!("{:?} has no limit, so give -", cells[0])));
+                    };
+                    let value = cell
+                        .strip_prefix(name)
+                        .and_then(|cell| cell.strip_prefix('='));
+                    let Some(value) = value.and_then(|value| value.parse::<u32>().ok()) else {
+                        return Err(refuse(format!(
+                            "{check:?} needs its limit, such as {name}=10, not {:?}: without it, BIG-IP sets the default",
+                            waf::cell(cell)
+                        )));
                     };
                     row[*name] = json!(value);
                     continue;
@@ -709,6 +721,7 @@ fn under_switches<'o>(
                     return Err(refuse(name, &switch));
                 }
             }
+            check_access_profile(&op.target, now)?;
         }
         let Some(field) = op.field.as_deref() else {
             out.push(*op);
@@ -726,12 +739,75 @@ fn under_switches<'o>(
             }
         };
         match (waf::off(kind, field, now, true), &op.change) {
-            (None, _) => out.push(*op),
+            (None, _) => {
+                if matches!(field, "location-in" | "location-name" | "key-files") {
+                    check_access_profile(&op.target, now)?;
+                }
+                out.push(*op);
+            }
             (Some(_), Change::Clear) => {}
             (Some(switch), _) => return Err(refuse(field, &switch)),
         }
     }
     Ok(out)
+}
+
+/// Refuses a location and the key files of an access profile that the service
+/// refuses (lab reads of 21.1.0.4).
+fn check_access_profile(
+    target: &ObjectRef,
+    now: impl Fn(&str) -> Option<Value>,
+) -> Result<(), Problem> {
+    if target.kind.path().as_str() != "asm/policy/access-profile" {
+        return Ok(());
+    }
+    let refuse = |what: String| {
+        Err(Problem::new(Class::Invalid, "bigip.units.field", what).target(target.to_string()))
+    };
+    let text = |name: &str| match now(name) {
+        Some(Value::Text(text)) => Some(text),
+        _ => None,
+    };
+    match (text("location-in").as_deref(), text("location-name")) {
+        (Some("header"), Some(name)) if *name != *"authorization" => {
+            return refuse(format!(
+                "location-name is authorization while location-in is header, not {name:?}"
+            ));
+        }
+        (Some(place), _) if !matches!(place, "header" | "query") => {
+            return refuse(format!("location-in is header or query, not {place:?}"));
+        }
+        _ => {}
+    }
+    for line in text("key-files").as_deref().unwrap_or_default().lines() {
+        // The table refuses a line of another form.
+        let Some((file, contents)) = line.split_once(' ') else {
+            continue;
+        };
+        if let Err(what) = check_keys(&decode(contents)) {
+            return refuse(format!("key-files: {}: {what}", decode(file)));
+        }
+    }
+    Ok(())
+}
+
+/// Refuses a key file with a key that the service does not take. The message
+/// has no part of a key.
+fn check_keys(contents: &str) -> Result<(), &'static str> {
+    let file: Json = serde_json::from_str(contents).map_err(|_| "the content is not JSON")?;
+    let keys = file["keys"].as_array().filter(|keys| !keys.is_empty());
+    for key in keys.ok_or("the content has no list of keys")? {
+        if key["kty"] != "RSA" {
+            return Err("the kty of each key must be RSA");
+        }
+        if key["x5c"].as_array().is_none_or(Vec::is_empty) {
+            return Err("each key needs its certificate chain, x5c");
+        }
+        if key.get("alg").is_some_and(|alg| alg != "RS256") {
+            return Err("the alg of a key must be RS256");
+        }
+    }
+    Ok(())
 }
 
 /// The policy or one of its parts.

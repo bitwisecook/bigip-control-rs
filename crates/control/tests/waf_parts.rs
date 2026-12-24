@@ -337,13 +337,17 @@ fn rows(field: &str) -> Option<[&'static str; 2]> {
         ],
         "http-protocol-overrides" => [
             "Check%20maximum%20number%20of%20parameters true false maxParams=123",
-            "Check%20maximum%20number%20of%20parameters false false -",
+            "Check%20maximum%20number%20of%20parameters false false maxParams=500",
         ],
         "ip-intelligence-categories" => [
             "Spam%20Sources true true\nTor%20Proxies false false",
             "Spam%20Sources false true\nTor%20Proxies true false",
         ],
-        "key-files" => ["one.json {%22keys%22:%20[]}", "two.json {}"],
+        "key-files" => [
+            "one.json {%22keys%22:[{%22kty%22:%22RSA%22,%22x5c%22:[%22QQ==%22]}]}",
+            "two.json {%22keys%22:[{%22kty%22:%22RSA%22,%22alg%22:%22RS256%22,%22x5c%22:[%22QQ==%22]}]}",
+        ],
+        "location-name" => ["authorization", "access_token"],
         "logout-urls" => [
             "https:/login bye%20now -",
             "https:/from - stay\nhttps:/to - -",
@@ -1396,6 +1400,108 @@ fn a_change_that_the_service_would_drop_is_not_sent() {
         }
         refuse(&|tx| tx.delete(&make("asm/policy/response-page", "ajax")));
         assert_eq!(state(&device), before, "{carrier}");
+    }
+}
+
+/// The service sets a limit back to its default in a change without it.
+#[test]
+fn a_check_with_a_limit_needs_it() {
+    for (carrier, _device, adaptor) in carriers() {
+        let service = policy().part("asm/policy/microservice", "svc.example:/api/*");
+        change(&adaptor, |tx| {
+            tx.add(&service, [("host-name-type".to_owned(), "explicit".into())]);
+        })
+        .unwrap();
+        let set = |name: &str, text: &str| {
+            change(&adaptor, |tx| tx.set(&service, &[name], text.into())).map(|_| ())
+        };
+        let (http, evasion) = ("http-protocol-overrides", "evasion-overrides");
+        let params = "Check%20maximum%20number%20of%20parameters";
+        set(http, &format!("{params} true false maxParams=123")).unwrap();
+        set(evasion, "Trailing%20slash true false -").unwrap();
+        for (name, line) in [
+            (http, format!("{params} false false -")),
+            (http, format!("{params} false false maxHeaders=10")),
+            (http, format!("{params} false false maxParams=many")),
+            (evasion, "Multiple%20decoding true true -".into()),
+            (
+                evasion,
+                "Trailing%20slash true true maxDecodingPasses=3".into(),
+            ),
+        ] {
+            let refused = set(name, &line).unwrap_err();
+            assert_eq!(refused.problem().code, "bigip.units.field", "{carrier}");
+            let why = &refused.problem().message;
+            assert!(why.contains("limit"), "{line}: {why}");
+        }
+    }
+}
+
+#[test]
+fn an_access_profile_has_only_what_the_service_takes() {
+    const RSA: &str = "%22kty%22:%22RSA%22";
+    const CHAIN: &str = "%22x5c%22:[%22QQ==%22]";
+    let file = |keys: &str| format!("a.json {{%22keys%22:[{keys}]}}");
+    for (carrier, _device, adaptor) in carriers() {
+        let profile = policy().part("asm/policy/access-profile", "jwt");
+        let fields = |place: &str, name: &str, files: String| -> Vec<(String, Value)> {
+            vec![
+                ("location-in".into(), place.into()),
+                ("location-name".into(), name.into()),
+                ("key-files".into(), Value::Text(files.into())),
+            ]
+        };
+        let good = || file(&format!("{{{RSA},{CHAIN}}}"));
+        let refuse = |edit: &dyn Fn(&mut blocking::Transaction), part: &str| {
+            let refused = change(&adaptor, |tx| edit(tx)).unwrap_err();
+            assert_eq!(refused.problem().code, "bigip.units.field", "{carrier}");
+            let why = &refused.problem().message;
+            assert!(why.contains(part), "{why}");
+        };
+        for (place, name, files, part) in [
+            ("header", "Authorization", good(), "authorization"),
+            ("cookie", "authorization", good(), "header or query"),
+            ("query", "token", "a.json {}".into(), "list of keys"),
+            ("query", "token", "a.json no".into(), "JSON"),
+            ("query", "token", file(&format!("{{{CHAIN}}}")), "RSA"),
+            ("query", "token", file(&format!("{{{RSA}}}")), "x5c"),
+            (
+                "query",
+                "token",
+                file(&format!("{{{RSA},{CHAIN},%22alg%22:%22PS256%22}}")),
+                "RS256",
+            ),
+        ] {
+            refuse(
+                &|tx| tx.add(&profile, fields(place, name, files.clone())),
+                part,
+            );
+        }
+        change(&adaptor, |tx| {
+            tx.add(&profile, fields("query", "token", good()));
+        })
+        .unwrap();
+        // The name that the profile has already does not fit a header.
+        refuse(
+            &|tx| tx.set(&profile, &["location-in"], "header".into()),
+            "authorization",
+        );
+        refuse(
+            &|tx| {
+                tx.set(
+                    &profile,
+                    &["key-files"],
+                    file("{%22kty%22:%22EC%22}").as_str().into(),
+                );
+            },
+            "RSA",
+        );
+        let moved = change(&adaptor, |tx| {
+            tx.set(&profile, &["location-in"], "header".into());
+            tx.set(&profile, &["location-name"], "authorization".into());
+        })
+        .unwrap();
+        revert(&moved);
     }
 }
 
