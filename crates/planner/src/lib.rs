@@ -1419,15 +1419,15 @@ fn blocker(class: Class, code: &str, message: String, key: &ObjectRef) -> Proble
 }
 
 /// Whether text that the catalogue does not describe has a name as one of its
-/// words. tmsh shows an object of `/Common` with its short name, and the JSON of
-/// a REST reply does not.
+/// words. tmsh shows a name from its folder, so without the first slash or as the
+/// short name of an object of `/Common`, and the JSON of a REST reply does not.
 fn names_object(text: &str, name: &str) -> bool {
-    let short = name.strip_prefix("/Common/").filter(|_| {
-        let text = text.trim_start();
-        text.starts_with('{') && !text.starts_with("{\"")
-    });
+    let shown = text.trim_start();
+    let of_tmsh = shown.starts_with('{') && !shown.starts_with("{\"");
+    let relative =
+        [name.strip_prefix('/'), name.strip_prefix("/Common/")].map(|n| n.filter(|_| of_tmsh));
     text.split(|c: char| c.is_whitespace() || matches!(c, '{' | '}' | '"'))
-        .any(|word| word == name || Some(word) == short)
+        .any(|word| word == name || (!word.is_empty() && relative.contains(&Some(word))))
 }
 
 #[cfg(test)]
@@ -1435,6 +1435,22 @@ mod tests {
     use bigip_object::Provenance;
 
     use super::*;
+
+    #[test]
+    fn a_name_in_text_of_tmsh_can_start_at_the_root_folder() {
+        let tmsh = "{\n    P/portal {\n        context all\n    }\n    http { }\n}";
+        for (name, found) in [
+            ("/P/portal", true),
+            ("/Common/http", true),
+            ("/Q/portal", false),
+            ("/P/port", false),
+        ] {
+            assert_eq!(names_object(tmsh, name), found, "{name}");
+        }
+        let rest = r#"{"items": [{"name": "P/portal", "fullPath": "/P/web"}]}"#;
+        assert!(names_object(rest, "/P/web"));
+        assert!(!names_object(rest, "/P/portal"));
+    }
 
     fn provenance(complete: bool) -> Provenance {
         Provenance {
