@@ -7,7 +7,9 @@
 //! [`set_source`]. Without a source there, the time is 0.
 
 use std::sync::OnceLock;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(not(all(target_family = "wasm", target_os = "unknown")))]
+use std::time::Instant;
 
 static SOURCE: OnceLock<fn() -> Duration> = OnceLock::new();
 
@@ -51,13 +53,42 @@ pub fn process() -> u32 {
     }
 }
 
+/// A time on the steady clock. The browser has only the wall clock, and
+/// [`Instant`] stops the program there.
+#[cfg(not(all(target_family = "wasm", target_os = "unknown")))]
+pub type Steady = Instant;
+/// A time on the steady clock. The browser has only the wall clock, and
+/// [`Instant`](std::time::Instant) stops the program there.
+#[cfg(all(target_family = "wasm", target_os = "unknown"))]
+pub type Steady = Duration;
+
+#[cfg(not(all(target_family = "wasm", target_os = "unknown")))]
+fn steady() -> Steady {
+    Instant::now()
+}
+
+#[cfg(all(target_family = "wasm", target_os = "unknown"))]
+fn steady() -> Steady {
+    since_epoch()
+}
+
+#[cfg(not(all(target_family = "wasm", target_os = "unknown")))]
+fn between(from: Steady, to: Steady) -> Duration {
+    to.saturating_duration_since(from)
+}
+
+#[cfg(all(target_family = "wasm", target_os = "unknown"))]
+fn between(from: Steady, to: Steady) -> Duration {
+    to.saturating_sub(from)
+}
+
 /// One moment on the steady clock and on the wall clock. The steady clock can
 /// stop while the host sleeps, and the wall clock can go back, so an age needs
 /// both.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Moment {
     /// The steady clock.
-    pub steady: Instant,
+    pub steady: Steady,
     /// The time since the Unix epoch.
     pub wall: Duration,
 }
@@ -67,7 +98,7 @@ impl Moment {
     #[must_use]
     pub fn now() -> Self {
         Self {
-            steady: Instant::now(),
+            steady: steady(),
             wall: since_epoch(),
         }
     }
@@ -76,7 +107,7 @@ impl Moment {
     /// wall clock went back since, because the age is then not known.
     #[must_use]
     pub fn age_at(self, now: Self) -> Option<Duration> {
-        let steady = now.steady.saturating_duration_since(self.steady);
+        let steady = between(self.steady, now.steady);
         Some(now.wall.checked_sub(self.wall)?.max(steady))
     }
 
