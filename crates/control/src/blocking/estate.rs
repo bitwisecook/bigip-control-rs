@@ -18,6 +18,7 @@ use std::{
 
 use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, GroupKind, GroupSync};
 use bigip_adaptor::port::Unit;
+use bigip_adaptor::{Read, View};
 use bigip_call::{Call, Class, Error, Problem, RunRef};
 use bigip_execution::RunState;
 use bigip_execution::estate::{
@@ -26,7 +27,8 @@ use bigip_execution::estate::{
 };
 
 use super::{
-    Adaptor, CommitOutcome, Estate, EstateTransaction, Irreversible, Place, Prepared, outcome_of,
+    Adaptor, CommitOutcome, Device, Estate, EstateTransaction, Irreversible, Place, Prepared,
+    outcome_of,
 };
 
 /// A checked estate preview and its prior group evidence.
@@ -130,14 +132,28 @@ fn prepare_each(
     {
         return transactions.iter_mut().enumerate().map(prepare).collect();
     }
-    let mut results: Vec<_> = transactions.iter().map(|_| None).collect();
-    let work = Mutex::new(transactions.iter_mut().enumerate().zip(&mut results));
-    let next = || work.lock().unwrap_or_else(PoisonError::into_inner).next();
+    let parallel = parallel.min(deferred.len());
+    each(transactions.iter_mut().enumerate(), parallel, prepare)
+}
+
+/// Does the work for each item, with at most `parallel` at the same time. A
+/// panic is the error of its item only.
+fn each<T: Send, R: Send>(
+    items: impl ExactSizeIterator<Item = T> + Send,
+    parallel: usize,
+    work: impl Fn(T) -> Result<R, Error> + Sync,
+) -> Vec<Result<R, Error>> {
+    if parallel <= 1 || cfg!(target_family = "wasm") {
+        return items.map(work).collect();
+    }
+    let mut results: Vec<_> = (0..items.len()).map(|_| None).collect();
+    let left = Mutex::new(items.zip(&mut results));
+    let next = || left.lock().unwrap_or_else(PoisonError::into_inner).next();
     std::thread::scope(|scope| {
-        for _ in 0..parallel.min(deferred.len()) {
+        for _ in 0..parallel {
             scope.spawn(|| {
-                while let Some((participant, result)) = next() {
-                    *result = catch_unwind(AssertUnwindSafe(|| prepare(participant))).ok();
+                while let Some((item, result)) = next() {
+                    *result = catch_unwind(AssertUnwindSafe(|| work(item))).ok();
                 }
             });
         }
@@ -149,7 +165,7 @@ fn prepare_each(
                 Err(Problem::new(
                     Class::Internal,
                     "bigip.estate.panic",
-                    "the prepare of a participant panicked",
+                    "the work for a device panicked",
                 )
                 .into())
             })
@@ -950,6 +966,27 @@ impl PreparedEstate {
 }
 
 impl Estate {
+    /// Loads the same read from every device of the estate, some at the same
+    /// time. Each device has its own result, so one that does not answer hides
+    /// no other.
+    #[must_use]
+    pub fn load(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+    ) -> BTreeMap<String, Result<View, Error>> {
+        let read = read.into();
+        let devices = self.adaptor.devices();
+        let load = |device: &Device| device.load(call, read.clone());
+        let views = if devices.iter().any(|device| device.place() == Place::Caller) {
+            devices.iter().map(load).collect()
+        } else {
+            each(devices.iter(), self.parallel.min(devices.len()), load)
+        };
+        let names = devices.iter().map(|device| device.authority().to_owned());
+        names.zip(views).collect()
+    }
+
     /// Takes each estate transaction of the journal that has no final
     /// state, with a higher epoch. Without a decision it aborts every
     /// participant. With one it resolves each switch, switches the
@@ -1459,7 +1496,7 @@ fn finish_group(
             .expect("group reservation");
         entry.expected = Some(expected.clone());
         // Recovery uses the reviewed revision even if the writer changes later.
-        adaptor.0.store.put_estate(record).map_err(&hold)?;
+        adaptor.0.store.put_estate(record).map_err(hold)?;
     }
     if target.expected != sync.before.expected {
         let intent = GroupSync {
@@ -2066,7 +2103,7 @@ fn restore_group_push(
             .ok_or_else(|| hold(stale()))?;
         // The revision can also hold a later change of another writer. The
         // push must not carry that change as the revert.
-        check_inverse_stays(adaptor, &record.participants[index], call).map_err(&hold)?;
+        check_inverse_stays(adaptor, &record.participants[index], call).map_err(hold)?;
         group.expected = Some(expected.clone());
         record.participants[index].revert_sync = Some(group.clone());
         adaptor.0.store.put_estate(record)?;

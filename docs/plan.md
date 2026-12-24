@@ -32,16 +32,17 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In fixtures, persist tmsh provisioning acknowledgement, require the exact module level and restored device readiness, and recover without resending. Verify that old and lost-ack receipts settle as readback-only.
   - [x] In fixtures, create or modify one VLAN, self IP or static route through a single tmsh command. The receipt names the appliance, and a lost reply is never replayed. Replacements and objects of an application service are refused. The write stays refused until a capability record exists.
   - [x] In the lab, change module provisioning (LAB-09), DNS and NTP (LAB-82), and a VLAN, a self IP and a route (LAB-31), with the roles that can do it and the refusal of a Manager. If another writer changes DNS, NTP or the provisioning after the preview, the commit is refused and sends nothing.
-  - [ ] Add the public records for a VLAN, a self IP and a static route. First, change one from outside between the preview and the commit in the lab. Only [fixtures](../crates/control/tests/network_objects.rs) cover that case.
+  - [x] Add the public records for a VLAN, a self IP and a static route. In the lab, a change from outside between the preview and the commit is refused, and a lost reply is settled.
   - [x] Preview a digest-bound software install into an inactive slot. Implement checked boot and rollback with a one-send receipt and same-writer recovery in fixtures.
   - [x] Bind an acknowledged install receipt to its original physical member and running build. Fixtures refuse matching volume inventory on a different member and hold legacy or downgraded receipts in doubt without replay.
   - [x] In the lab, install software on an inactive volume with one command, wait for its end, and recover an install that still runs (LAB-11, and the rows of WB-079 and LAB-27). The public record is there.
-  - [ ] Qualify a boot into the installed volume and the way back live, with one writer for the reboot. No connection offers the reboot, so the boot has a preview and a recovery in [fixtures](../crates/control/tests/software.rs) only. A staged image that changes after the preview also has a fixture only.
+  - [ ] Qualify a boot into the installed volume and the way back live, with one writer for the reboot. A connection with a named reboot writer offers the reboot. The boot has no public record, so it is refused, and it has a preview and a recovery in [fixtures](../crates/control/tests/software.rs) only. A staged image that changes after the preview also has a fixture only.
   - [x] Verify manual ConfigSync with peer revision and active-member readback, including loss and recovery through both hosts in the lab.
   - [x] In fixtures, add one peer to the trust domain with a pinned certificate fingerprint, one send and recovery by membership.
   - [x] In fixtures, remove a trusted peer, change a device group, and move or stop failover. Each step has a preview, one send, a readback and read-only recovery. The writes stay refused until the lab confirms the native replies.
   - [x] In the lab, remove and add a trusted peer, make a failover group again (LAB-10, LAB-43), and move and stop failover, with the refusal of a Manager (LAB-70).
-  - [ ] Add the public records for trust, device groups and failover. A lost reply of each has a [fixture](../crates/control/tests/device_ha.rs) and no lab row. The creation of a traffic group and its HA order are not built.
+  - [x] Create, change and remove a device group and a traffic group with its HA order, with public records and a lost reply in the lab.
+  - [ ] Add the public records for trust and failover. A lost reply of each has a [fixture](../crates/control/tests/device_ha.rs) and no lab row.
 - [ ] **Declarative Onboarding**
   - [x] Separate DO from workload declarations. Expose the hostname/class footprint, possible restores, task queries and protected deployment through the core and both hosts.
   - [x] Require a durable, exclusive authority journal. Preserve the appliance identity and task ID in the receipt. Verify restart recovery and refusal to replay missing or foreign receipts.
@@ -78,7 +79,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Add the public records for the rules of an LTM policy.
   - [x] Refuse an entry whose name BIG-IP writes in another form: a record of an address data group, or a pool member with a service name as its port. Add the public records for data groups and the managed DNS bridge (LAB-125).
   - [x] In the lab, a preview refuses these names over REST and tmsh and gives the form to use (WB-097, WB-098). A record without data gets data and goes back.
-  - [ ] Add the public records of `clear-member-field` for `ltm/data-group/internal`, over REST and tmsh. The lab row "A record without data gets data" passes on both with private records, and its revert is this write.
+  - [x] Add the public records of `clear-member-field` for `ltm/data-group/internal`, over REST and tmsh, as the lab ran them.
 - [x] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
   - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
@@ -102,7 +103,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### Drivers and checked execution
 
-- [ ] **8. Writes.** Semantic planning, capability checks, stored previews, secret versions and durable execution work through the layered codecs. Open: public records for the writes that pass in the lab with private records only, such as `ltm/cipher/group`, `cli/script`, the create of a `security/firewall/policy` and the import of `sys/file/ssl-cert` (rows of LAB-27).
+- [ ] **8. Writes.** Semantic planning, capability checks, stored previews, secret versions and durable execution work through the layered codecs. Open: public records for the writes that pass in the lab with private records only, such as the create of a `security/firewall/policy` and the import of `sys/file/ssl-cert` (rows of LAB-27). 11 of them wait for the DNS module on lab2.
   - [x] Mark the values that a program gave in an offline draft, and keep them in its create. This matters for a profile whose parent is not the root profile, because BIG-IP takes other defaults from the parent.
 - [x] **11. Statistics**
   - [x] Join REST, tmsh and saved tmstat samples to canonical views. Verify that saved tmstat merges reordered columns by name and refuses conflicting segment rules.
@@ -190,12 +191,12 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### Acceptance and release
 
-Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the naming policy, the release strategy and the traffic control (G4 and G9) have code and fixtures in Rust and Python, and run from the installed wheel. The program decides which DNS scopes to exclude (G9), as the [release guide](guides/application.md#dns-that-the-release-must-not-move) says. The reset of counters (G6) and the install of a certificate with a switch (G5) pass in the lab. The firewall rule edit passes in the lab too, and waits for a test from an estate stage and from a binding (G8).
+Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the naming policy, the release strategy and the traffic control (G4 and G9) have code and fixtures in Rust and Python, and run from the installed wheel. The program decides which DNS scopes to exclude (G9), as the [release guide](guides/application.md#dns-that-the-release-must-not-move) says. The reset of counters (G6) and the install of a certificate with a switch (G5) pass in the lab. The firewall rule edit passes in the lab too, and has a test from an estate stage and from Python (G8).
 
 - [x] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution. A refused registration releases the callback of the program, with a [test](../bindings/tests/test_refused_registration.py) in each binding over the C ABI.
 - [x] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
-- [ ] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal. Open: a rename through a driver.
-- [ ] **Milestone 4.** Qualify a mixed-driver policy release and verify the serving population. Open: the firewall rule edit from an estate stage and from a binding (G8).
+- [x] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal. A [rename of a pool](../crates/control/tests/rename.rs) is one transaction over REST and tmsh in fixtures: create, new link, delete. The SDK sends no native move, and it does not commit the rename of a `Draft` directly.
+- [x] **Milestone 4.** Qualify a mixed-driver policy release and verify the serving population. The firewall rule edit has a [test from an estate stage](../crates/control/tests/estate_firewall.rs) and one from Python (G8).
   - [x] Verify that a failover serves the changed WAF and Access policies. It passes on lab1 and lab2 with `asm-sync` disabled. With `asm-sync` enabled, the preview refuses a WAF change by copy, which is a stated limit (WB-111, G16).
 - [x] **Milestone 5.** Prove the customer estate extension with placement, allocation and naming in Rust and one binding.
 - [x] **Milestone 6.** Complete installed-language qualification and its shared runtime checks.
@@ -207,9 +208,28 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [ ] **14. F5Q and bigip-report on live devices and estates.** James asked for this on 2026-12-24. Both read a device, an estate or an archive through the adaptor and the estate only, never through a driver. They only read for now. A gap in the SDK goes to the chunk that owns the layer. It uses the model of chunk 15, so its reads of an object start when the core part of that chunk is on main. Its connections to a device and an estate can start before. Both chunks come before chunk 10, which reviews their code too.
 - [ ] **15. A typed and linked model in every binding.** James asked for this on 2026-12-24. The design comes to the steward before the build.
   - [ ] The adaptor and the estate give a typed object for each kind, with a type for each property. The adaptor knows what `list` and `show` give, and what each object provides. A driver that cannot provide something gives an error.
+  - [ ] Each property of each object has a type, and a link where it names another object. James set this measure on 2026-12-24. It covers everything that the drivers together give, through the adaptor and into the estate, the workloads and DO. A check in the repository counts the open properties of each kind, and fails if a count goes up. At the start, 721 of 3,492 properties from the REST read of 21.1.0.4 have a type or a link. That is only the top level, so the full number is larger. The sign-off needs a count of zero, or a reason for each exception.
+  - [ ] The schema says for each set of words whether it is open or closed, and open is the default. A class with an open set reads and writes a word that it does not know. A list has the type of its items.
+  - [ ] The count covers nested properties at every depth. A nested block without its own type is a gap, and not an exception. James asked for this on 2026-12-24.
+  - [ ] The count also covers statistics, the kinds that have no fields yet, and what only tmsh or an archive gives.
+  - [ ] The documents of DO, AS3 and FAST have the same form of types, from the schemas that F5 publishes. One reader checks a declaration before a preview. An error names the property, and never the value of a secret.
+  - [ ] Every binding gives the installed version, the preview and the result of a task for DO. Only Rust has them now.
   - [ ] A program follows links with the features of its language. From a virtual server it reaches the certificate and the key, reads the serial number, and sees that the two match. The content is parsed.
   - [ ] A deep review shows that each binding is as a programmer of its language expects.
   - [ ] Write the page of rules for examples, and bring each example to it. James's rule of 2026-12-24 is for every example in every repository: clear comments in British English, in the manner of ASD-STE100, take the reader through what the example does. Chunk 9 does TypeScript. An example outside the bindings gets its comments when it changes, and chunk 10 checks the rest.
+- [ ] **16. Drivers that nest, with an optional cache.** James asked for this on 2026-12-24, for a program such as F5Q or an agent that can use data that is not current. James widened it the same day: the list of drivers comes out of the adaptor. The changed design comes to the steward before the core changes, and the core of chunk 15 lands first.
+  - [ ] A list of drivers is itself a driver, with a rule that says how to use the list. A list and a cache nest in any order, such as a cache in front of a list, a cache on one of its drivers, or a list in a list.
+  - [ ] One transaction uses one driver at the end of the tree, and the journal names that driver. Recovery works after a restart, also with a journal of an earlier version.
+  - [ ] Each way to write empties the cache, also the ways that are not a transaction: onboarding, ConfigSync, workloads, files and a reboot.
+  - [ ] A small wrapper takes a driver and gives the interface of a driver. It reads the names of objects in bulk, keeps the properties of objects, and removes kept data through the driver.
+  - [ ] The program chooses the cache and the age of its data in its code. Without that choice nothing is kept, and a view says when its data was read.
+  - [ ] The reads that protect a write never come from the cache: the check before the write, the readback, the recovery, the leases and the fences. A test shows it for each one.
+- [ ] **17. Full support for the BigDB variables, `sys db`.** James asked for this on 2026-12-24. The design comes to the steward before the build.
+  - [ ] Each command of tmsh for `sys db` has a call, and the REST driver gives the same.
+  - [ ] Each variable has its type, its default, its permitted values and some basic information, from the `BigDB.dat` of the device or the archive. A variable that the source does not describe says so.
+  - [ ] A preview refuses a value that the definition of that version does not permit, and names the variable. A secret value stays out of errors, previews and the journal.
+  - [ ] A reset to the default, the readback, the recovery and a pair with ConfigSync have a lab record.
+  - [ ] An archive gives the same view as a device, where it has the data. Every binding has the native form.
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
   - [x] Write and review a TypeScript API design before implementation: [typescript.md](design/typescript.md). Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
   - [x] Step 1 of the order of work: find the run of an earlier process, closed types for states and errors, and refusal of unknown options.

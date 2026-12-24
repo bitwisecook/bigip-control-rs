@@ -106,6 +106,11 @@ impl Source for Device {
         } else {
             "all".into()
         });
+        let monitor = |kind: &Kind| kind.as_str().starts_with("ltm monitor");
+        if plan.kinds.iter().any(monitor) {
+            return Err(Problem::new(Class::Denied, "test.denied", "no right to it")
+                .delivered(Delivery::Answered));
+        }
         let wanted: BTreeSet<_> = plan.names.iter().filter_map(|k| k.name.clone()).collect();
         let native = |(name, description): (&String, &String)| {
             let mut input = Input::new(POOL, name);
@@ -482,6 +487,23 @@ fn an_answer_that_a_write_overtook_is_not_kept() {
     source.names(&kept(), &Kind::new(POOL)).unwrap();
     source.names(&kept(), &Kind::new(POOL)).unwrap();
     assert_eq!(device.reads().len(), 2);
+}
+
+#[test]
+fn a_kind_that_the_device_refuses_is_not_kept_as_empty() {
+    let device = Device::new("rest", 2);
+    let source = cached(device.clone(), minutes(5), &Changes::default());
+    let mut read = Read::kind(POOL).partial();
+    read.follow = vec!["monitor".into()];
+    let first = load(&kept(), &source, &read);
+    assert!(!first.refused().is_empty());
+    device.reads();
+    let again = load(&kept(), &source, &read);
+    assert_eq!(again.refused(), first.refused());
+    assert_eq!(again.observations().len(), 2);
+    // The refused kind two times, first with the others and then alone. The
+    // pools come from the cache.
+    assert_eq!(device.reads(), ["all", "0 by name", "all"]);
 }
 
 #[test]

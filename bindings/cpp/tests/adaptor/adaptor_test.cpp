@@ -688,6 +688,7 @@ static void an_archive_resolves_its_passphrase_only_for_an_encrypted_read() {
     drivers.add("plain", bigip::Driver::archive(plain, {"ucs", token}));
     drivers.add("file", bigip::Driver::archive(encrypted, {"ucs", token}));
     drivers.add("bytes", bigip::Driver::archive(Connection::bytes("snapshot", content), {std::nullopt, token}));
+    drivers.add("later", bigip::Driver::archive(encrypted, {"ucs", token}));
     drivers.add("wrong", bigip::Driver::archive(encrypted, {"qkview", token}));
     const auto adaptor = bigip::Adaptor::open(drivers, providers);
     const auto load = [&](const char *authority) {
@@ -700,9 +701,9 @@ static void an_archive_resolves_its_passphrase_only_for_an_encrypted_read() {
     expect<bigip::error>([&] { load("wrong"); }, "bigip.archive.format");
     assert(asked == 0);
     for (const auto *authority : {"file", "bytes", "file"}) load(authority);
-    assert(asked == 3);
+    assert(asked == 2);
     deny = true;
-    const auto refused = expect<bigip::error>([&] { load("bytes"); }, "bigip.archive.decrypt");
+    const auto refused = expect<bigip::error>([&] { load("later"); }, "bigip.archive.decrypt");
     assert(refused.message().find("private resolver message") == std::string::npos);
     expect<bigip::invalid_error>([&] { (void)bigip::Driver::archive(plain, {"zip"}); }, "bigip.archive.format");
 }

@@ -105,7 +105,7 @@ class TrafficTest(unittest.TestCase):
         drivers = {name: RestDriver(Connection.exchange(Monitored(peer))) for name, peer in self.peers.items()}
         adaptor = Adaptor.open(drivers, Providers.journal(self.journal))
         estate = Estate(adaptor)
-        found = adaptor.device("a").load(keys=[pool(POOL)]).get(pool(POOL))
+        found = adaptor.device("a").load(keys=[pool(POOL)]).observation(pool(POOL))
         self.assertEqual(found.parts[BLUE].field("session").value, "monitor-enabled")
         # The second stage starts only if the control reads the 10 percent of the first one.
         seen = []

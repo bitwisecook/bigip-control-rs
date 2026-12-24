@@ -107,6 +107,16 @@ public final class ProfileServerSsl extends TypedObject {
     }
 
     /**
+     * Frequency of server authentication.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> authenticate() {
+        return readText("authenticate");
+    }
+
+    /**
      * Options.
      *
      * @return the value, or empty when it is not set or is null
@@ -114,6 +124,76 @@ public final class ProfileServerSsl extends TypedObject {
      */
     public Optional<String> options() {
         return readText("options");
+    }
+
+    /**
+     * Certificate chain depth.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong authenticateDepth() {
+        return readInteger("authenticate-depth");
+    }
+
+    /**
+     * Name in the certificate of the server.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> authenticateName() {
+        return readText("authenticate-name");
+    }
+
+    /**
+     * Trusted certificate authorities.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> caFile() {
+        return readText("ca-file");
+    }
+
+    /**
+     * Expired server certificate. Default: <code>drop</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> expireCertResponseControl() {
+        return readText("expire-cert-response-control");
+    }
+
+    /**
+     * Server certificate. Default: <code>ignore</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> peerCertMode() {
+        return readText("peer-cert-mode");
+    }
+
+    /**
+     * Server name.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> serverName() {
+        return readText("server-name");
+    }
+
+    /**
+     * Untrusted server certificate. Default: <code>drop</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> untrustedCertResponseControl() {
+        return readText("untrusted-cert-response-control");
     }
 
     /**
@@ -147,36 +227,6 @@ public final class ProfileServerSsl extends TypedObject {
     }
 
     /**
-     * authenticate.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> authenticate() {
-        return readText("authenticate");
-    }
-
-    /**
-     * authenticate-depth.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong authenticateDepth() {
-        return readInteger("authenticate-depth");
-    }
-
-    /**
-     * authenticate-name.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> authenticateName() {
-        return readText("authenticate-name");
-    }
-
-    /**
      * bypass-on-client-cert-fail. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set or is null
@@ -194,16 +244,6 @@ public final class ProfileServerSsl extends TypedObject {
      */
     public Optional<String> bypassOnHandshakeAlert() {
         return readText("bypass-on-handshake-alert");
-    }
-
-    /**
-     * ca-file.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> caFile() {
-        return readText("ca-file");
     }
 
     /**
@@ -244,16 +284,6 @@ public final class ProfileServerSsl extends TypedObject {
      */
     public Optional<String> description() {
         return readText("description");
-    }
-
-    /**
-     * expire-cert-response-control. Default: <code>drop</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> expireCertResponseControl() {
-        return readText("expire-cert-response-control");
     }
 
     /**
@@ -337,16 +367,6 @@ public final class ProfileServerSsl extends TypedObject {
     }
 
     /**
-     * peer-cert-mode. Default: <code>ignore</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> peerCertMode() {
-        return readText("peer-cert-mode");
-    }
-
-    /**
      * proxy-ssl. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set or is null
@@ -414,16 +434,6 @@ public final class ProfileServerSsl extends TypedObject {
      */
     public Optional<String> secureRenegotiation() {
         return readText("secure-renegotiation");
-    }
-
-    /**
-     * server-name.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> serverName() {
-        return readText("server-name");
     }
 
     /**
@@ -514,15 +524,5 @@ public final class ProfileServerSsl extends TypedObject {
      */
     public Optional<String> uncleanShutdown() {
         return readText("unclean-shutdown");
-    }
-
-    /**
-     * untrusted-cert-response-control. Default: <code>drop</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> untrustedCertResponseControl() {
-        return readText("untrusted-cert-response-control");
     }
 }

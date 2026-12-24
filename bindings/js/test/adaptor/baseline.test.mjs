@@ -9,10 +9,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  Adaptor, Connection, Draft, InvalidError, NotFoundError, Providers, RestDriver, SecretToken, TmshDriver,
+  Adaptor, Connection, Draft, InvalidError, NotFoundError, RestDriver, SecretToken, TmshDriver,
   Transaction,
-} from "../../index.mjs";
-import * as sync from "../../sync/index.mjs";
+} from "bigip-control";
+import * as sync from "bigip-control/sync";
 import { skip, rejectsWith } from "./lab.mjs";
 
 const IMAGE = "BIGIP-21.1.0.4.0.0.3.iso";
@@ -179,7 +179,7 @@ test("the reads keep what the device did not say as null, in both entries", { sk
     baseline.network("dns", options), baseline.network("ntp", options), baseline.software(options),
   ];
   const lab = new Lab();
-  const adaptor = await Adaptor.open(drivers(main, lab), { providers: Providers.inMemory().secrets(resolver) });
+  const adaptor = await Adaptor.open(drivers(main, lab), { secrets: resolver });
   const { baseline } = adaptor.device("east-a");
   check(await Promise.all(reads(baseline)));
   await assert.rejects(baseline.network("smtp"), InvalidError);
@@ -188,7 +188,7 @@ test("the reads keep what the device did not say as null, in both entries", { sk
   await assert.rejects(baseline.readiness({ signal: AbortSignal.abort(new Error("stop")) }), { message: "stop" });
   await adaptor.close();
 
-  const local = sync.Adaptor.open(drivers(sync, lab), { providers: sync.Providers.inMemory().secrets(resolver) });
+  const local = sync.Adaptor.open(drivers(sync, lab), { secrets: resolver });
   check(reads(local.device("east-a").baseline, { timeout: 10_000 }));
   local.close();
   assert.equal(lab.writes, 0);
@@ -231,7 +231,7 @@ test("a change of the network commits, and the device then has the list", { skip
   const directory = await mkdtemp(join(tmpdir(), "bigip-baseline-"));
   t.after(() => rm(directory, { recursive: true }));
   const lab = new Lab();
-  const adaptor = await Adaptor.open(drivers(main, lab), { providers: Providers.journal(directory) });
+  const adaptor = await Adaptor.open(drivers(main, lab), { journal: directory });
   const { baseline } = adaptor.device("east-a");
   const draft = baseline.setNetwork({ requestId: "change-1", ...changes.setNetwork });
   await draft.load();
@@ -267,12 +267,10 @@ test("a new adaptor on the same journal finds the run of each change, and sends 
         const lab = new Lab(true);
         if (name === "installPackage") lab.packages = [];
         let resolved = 0;
-        const start = () => Adaptor.open(drivers(main, lab), {
-          providers: Providers.journal(directory).secrets(lookup => {
+        const start = () => Adaptor.open(drivers(main, lab), { journal: directory, secrets: lookup => {
             resolved += 1;
             return resolver(lookup);
-          }),
-        });
+          } });
         const change = { ...changes[name], requestId: "change-1" };
         const first = await start();
         const draft = first.device("east-a").baseline[name](change);

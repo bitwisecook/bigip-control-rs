@@ -4,7 +4,7 @@
 
 import { parentPort } from "node:worker_threads";
 import { setTimeout as sleep } from "node:timers/promises";
-import { Adaptor, Connection, FixtureDevice, RestDriver } from "../../index.mjs";
+import { Adaptor, Connection, FixtureDevice, RestDriver } from "bigip-control";
 
 const lab = FixtureDevice.withPool("/P/checkout", [["/P/web1:8443", 2]]);
 const adaptor = await Adaptor.open({

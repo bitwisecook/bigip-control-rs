@@ -34,6 +34,8 @@ ROUTES = ("rest-transaction", "rest-read")
 LOST = {"lost-before-apply": "skip", "lost-after-apply": "apply"}
 # The library does not know how an exchange of the program failed, only that it did.
 RAISED = {"bigip.driver.failed", "bigip.driver.raised"}
+# The message of a 400 to a write that takes longer than the REST service waits.
+SLOW = "remoteSender:192.0.2.1, method:PATCH "
 
 
 def request(name: str) -> str | None:
@@ -47,7 +49,8 @@ def request(name: str) -> str | None:
         return None
     status = int(failure.split("-")[1])
     action = "apply" if failure.endswith("-after-apply") else "skip"
-    body = json.dumps({"code": status, "message": "the fixture refused it", "errorStack": []})
+    message = SLOW if "-no-reason" in failure else "the fixture refused it"
+    body = json.dumps({"code": status, "message": message, "errorStack": []})
     return f"{name}\t{action}\t{status}\t{body}"
 
 

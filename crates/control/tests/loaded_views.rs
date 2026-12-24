@@ -362,26 +362,32 @@ fn an_archive_completes_a_short_name_in_the_folder_that_it_states() -> Result<()
         let view = device.load(&Call::new(), &[server.clone(), trunk.clone()])?;
         assert!(view.observation(&trunk).is_some());
         let web: ltm::Virtual = model::get(&view, &server)?;
-        assert_eq!(web.default_pool()?.as_deref(), Some("/P/checkout"));
+        assert_eq!(web.default_pool_name()?.as_deref(), Some("/P/checkout"));
         assert_eq!(
-            web.rules()?.unwrap(),
-            ["/P/unqualified", "/Common/redirect"]
+            web.rules()?.names().collect::<Vec<_>>(),
+            ["/P/unqualified".into(), "/Common/redirect".into()]
         );
     }
     for (format, view) in &views {
         let checkout: ltm::Pool = model::get(view, &pool)?;
         assert_eq!(
-            checkout.monitor()?.as_deref(),
+            checkout.monitor()?.map(|rule| rule.to_string()).as_deref(),
             Some("min 1 of { /Common/http /Common/tcp }"),
             "{format:?}"
         );
         let member: ltm::PoolMembers = checkout.members()["/P/web1:443"];
-        assert_eq!(member.monitor()?.as_deref(), Some("/Common/tcp"));
-        let web: ltm::Virtual = model::get(view, &server)?;
-        assert_eq!(web.default_pool()?.as_deref(), Some("/Common/checkout"));
         assert_eq!(
-            web.rules()?.unwrap(),
-            ["/Common/unqualified", "/Common/redirect"]
+            member.monitor()?.map(|rule| rule.to_string()).as_deref(),
+            Some("/Common/tcp")
+        );
+        let web: ltm::Virtual = model::get(view, &server)?;
+        assert_eq!(
+            web.default_pool_name()?.as_deref(),
+            Some("/Common/checkout")
+        );
+        assert_eq!(
+            web.rules()?.names().collect::<Vec<_>>(),
+            ["/Common/unqualified".into(), "/Common/redirect".into()]
         );
         assert_eq!(entries(view, &wide_ip)[0].1, "/Common/answers");
         assert_eq!(
@@ -463,8 +469,8 @@ fn a_short_name_from_rest_is_not_readable_and_keeps_its_text() -> Result<(), Err
     }
     // The device states the partition of these names.
     let web: ltm::Virtual = model::get(&view, &full)?;
-    assert_eq!(web.default_pool()?.as_deref(), Some("/P/checkout"));
-    assert_eq!(web.rules()?.unwrap(), ["/P/web"]);
+    assert_eq!(web.default_pool_name()?.as_deref(), Some("/P/checkout"));
+    assert_eq!(web.rules()?.names().collect::<Vec<_>>(), ["/P/web".into()]);
     assert_eq!(entries(&view, &wide_ip), []);
     assert_eq!(
         view.observation(&trunk).unwrap().field("interfaces"),
@@ -493,7 +499,7 @@ ltm virtual /P/web {
 ";
     let keys = [pool.clone(), server.clone()];
     let unread = |result: Result<_, Error>| -> bool {
-        result.is_err_and(|error| error.problem().code == "bigip.view.not-loaded")
+        result.is_err_and(|error| error.problem().code == "bigip.view.not-provided")
     };
     let views = archives(text, &keys);
     for (format, view) in &views {
@@ -505,7 +511,7 @@ ltm virtual /P/web {
             checkout.description(),
             member.description(),
             web.description(),
-            web.default_pool(),
+            web.default_pool_name(),
         ] {
             if missing {
                 assert!(unread(result), "{format:?}");
@@ -520,7 +526,7 @@ ltm virtual /P/web {
         }
         // The text states these, the name gives the node, and the pack gives
         // the default.
-        assert_eq!(member.node()?.as_deref(), Some("/P/web1"));
+        assert_eq!(member.node_name()?.as_deref(), Some("/P/web1"));
         assert_eq!(
             checkout.load_balancing_mode()?.as_deref(),
             Some("round-robin")

@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from bigip_control import Adaptor, BigipError, InDoubtError, Pending, Connection, RestDriver, Providers, StaleError, pool
+from bigip_control import Adaptor, BigipError, InDoubtError, Pending, Connection, RestDriver, Providers, StaleError, TmshDriver, pool
 from bigip_control.secret import SecretLookup, SecretToken, SecretValue
 from bigip_control.transport import Exchange, Request, Response
 from bigip_control.transport.fixture import FixtureDevice
@@ -75,6 +75,25 @@ components:
         self.assertEqual(warning["target"], "sys application service /P/shop.app/shop")
         self.assertIn("a double quote or a backslash", warning["reason"])
 
+    def test_the_source_of_a_firewall_rule_is_in_effect_after_the_commit(self) -> None:
+        old, new = "/P/partners", "/P/dns-clients"
+        for tmsh in (False, True):
+            for on_demand in (False, True):
+                with self.subTest(tmsh=tmsh, on_demand=on_demand):
+                    lab = fixture()
+                    lab.add_firewall_policy("/P/edge", [("allow-dns", old), ("other", old)], on_demand)
+                    driver = TmshDriver(Connection.fixture(lab)) if tmsh else RestDriver(Connection.exchange(lab))
+                    device = Adaptor.open({"east-a": driver}).device("east-a")
+                    tx = device.transaction()
+                    policy = device.key("security/firewall/policy", "/P/edge")
+                    tx.set(policy, ["rules", "allow-dns", "source-address-lists"], [new])
+                    outcome = tx.commit(timeout=60)
+                    self.assertTrue(outcome.committed)
+                    self.assertEqual(lab.enforced_lists("/P/edge", "allow-dns"), [new])
+                    self.assertEqual(lab.enforced_lists("/P/edge", "other"), [old])
+                    self.assertTrue(outcome.revert(timeout=60).committed)
+                    self.assertEqual(lab.enforced_lists("/P/edge", "allow-dns"), [old])
+
     def test_an_owner_that_traffic_uses_changes_in_place_on_request(self) -> None:
         lab = fixture()
         lab.add_portal("/P/portal")
@@ -136,7 +155,7 @@ components:
         self.assertNotEqual(web3, pool("/P/other").part(members, web3.name))
 
         # The key of a part from a view names the same member.
-        web1 = device.load(keys=[key]).get(key).parts[WEB1].key
+        web1 = device.load(keys=[key])[key].members[WEB1].ref
         self.assertEqual(web1, key.part(members, WEB1))
         tx = device.transaction(request_id="members-1")
         tx.add(web3, {"ratio": 5})
@@ -151,7 +170,7 @@ components:
         )
         self.assertTrue(tx.commit(timeout=10).committed)
         self.assertEqual((lab.ratio(POOL, web3.name), lab.ratio(POOL, WEB2)), (5, 1))
-        self.assertEqual(set(device.load(keys=[key]).get(key).parts), {WEB2, web3.name})
+        self.assertEqual(set(device.load(keys=[key])[key].members), {WEB2, web3.name})
 
     def test_converge_changes_only_the_managed_fields(self) -> None:
         device = fixture()

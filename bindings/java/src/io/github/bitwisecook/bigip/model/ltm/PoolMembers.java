@@ -217,4 +217,25 @@ public final class PoolMembers extends TypedObject {
     public Optional<List<String>> profiles() {
         return readNames("profiles");
     }
+
+    /**
+     * fqdn. Default: <code>none</code>. Only a replacement of the object changes it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> fqdn() {
+        return readText("fqdn");
+    }
+
+    /**
+     * fqdn-autopopulate. Default: <code>disabled</code>. Only a replacement of the object changes
+     * it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> fqdnAutopopulate() {
+        return readText("fqdn-autopopulate");
+    }
 }

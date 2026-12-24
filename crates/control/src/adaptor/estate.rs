@@ -3,9 +3,10 @@
 
 //! The async surface of the durable estate coordinator.
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use bigip_adaptor::Preview;
+use bigip_adaptor::{Preview, Read, View};
 use bigip_call::{Call, Class, Error, Problem};
 
 use crate::blocking::{
@@ -58,6 +59,23 @@ impl Estate {
     #[must_use]
     pub fn adaptor(&self) -> &Adaptor {
         &self.adaptor
+    }
+
+    /// Loads the same read from every device of the estate.
+    ///
+    /// # Errors
+    /// The work could not start. The problem of a device is in its own result.
+    pub async fn load(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+    ) -> Result<BTreeMap<String, Result<View, Error>>, Error> {
+        let read = read.into();
+        if self.adaptor.0.has_caller_sources() {
+            return Ok(self.inner.load(call, read));
+        }
+        let (estate, call) = (self.inner.clone(), call.clone());
+        pool::run(move || Ok(estate.load(&call, read))).await
     }
 
     /// Audits one expected `ConfigSync` commit against every named peer.

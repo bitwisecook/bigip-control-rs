@@ -187,6 +187,22 @@ impl Appliance {
         Ok(Some(self.access.get_or_init(|| access)))
     }
 
+    /// The version and the build of the device, from the source of the reads.
+    ///
+    /// # Errors
+    /// `unavailable` for a device that does not answer, and `unsupported` for
+    /// an archive or a source of the customer.
+    pub fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        match &self.reads {
+            Bound::Codec(source) => source.identity(call),
+            Bound::Observations(source) => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.archive.identity",
+                format!("the source {} has no live identity", source.name()),
+            )),
+        }
+    }
+
     /// Attaches a probe for the account of the management connection.
     #[must_use]
     pub fn with_first_contact(mut self, probe: crate::baseline::first_contact::Probe) -> Self {
@@ -328,6 +344,20 @@ impl Appliance {
     ) -> Result<ArtefactRef, Problem> {
         let (session, access) = self.file_session(call)?;
         session.make(call, request, access, permit_save)
+    }
+
+    /// Saves the running configuration of the named partitions.
+    ///
+    /// # Errors
+    /// No partition or `Common`, a partition that the roles of the account do
+    /// not cover, or a problem of the driver.
+    pub fn save_partitions(
+        &self,
+        call: &Call,
+        partitions: &BTreeSet<Box<str>>,
+    ) -> Result<(), Problem> {
+        let (session, access) = self.file_session(call)?;
+        session.save(call, access, partitions)
     }
 
     /// The authority.
@@ -776,8 +806,7 @@ impl Appliance {
             following: self.following(call, baseline, &parents, preview),
             parents,
             waf_sync: self.writes.as_ref().and_then(|writes| {
-                let units = preview.units_for_execution();
-                crate::copy::waf_sync_problem(call, writes.source.as_ref(), units)
+                crate::copy::waf_sync_problem(call, writes.source.as_ref(), preview)
                     .ok()
                     .flatten()
             }),
@@ -868,7 +897,9 @@ impl Appliance {
         if self.writes.is_some() {
             let unproven = self.unproven(&preview, facts.software.as_ref());
             preview.blockers.extend(unproven);
-            preview.blockers.extend(facts.waf_sync.clone());
+            let waf_sync = facts.waf_sync.iter();
+            let stops = waf_sync.filter(|one| crate::copy::waf_sync_stops(one, edits));
+            preview.blockers.extend(stops.cloned());
             let one_way = self.unproven_reverts(&preview);
             preview.warnings.extend(one_way);
             preview.warnings.extend(sealed_creates(&preview));
@@ -1275,8 +1306,8 @@ impl Appliance {
             let following = self.following(call, &fresh, &parents, &preview);
             leave_followed(&mut preview.raw, &following);
         }
-        let units = preview.units_for_execution();
-        let refused = crate::copy::waf_sync_problem(call, writes.source.as_ref(), units)?;
+        let refused = crate::copy::waf_sync_problem(call, writes.source.as_ref(), &preview)?;
+        let refused = refused.filter(|one| crate::copy::waf_sync_stops(one, edits));
         preview.blockers.extend(refused);
         // Each fence from the facts of its scope and the epoch of its key, so
         // that every driver with the same baseline makes the same fence.
@@ -1302,9 +1333,14 @@ impl Appliance {
     }
 }
 
-/// The blocker of a copy of a WAF policy on a device that synchronises them.
+/// The blocker of a change of a WAF policy on a device that synchronises them.
 fn waf_sync(preview: &Preview) -> Option<&Problem> {
-    let codes = ["bigip.copy.synchronised", "bigip.copy.sync-unread"];
+    let codes = [
+        "bigip.copy.synchronised",
+        "bigip.copy.sync-unread",
+        "bigip.activation.synchronised",
+        "bigip.activation.sync-unread",
+    ];
     let mut blockers = preview.blockers.iter();
     blockers.find(|one| codes.contains(&&*one.code))
 }
@@ -1585,8 +1621,49 @@ fn planned(
     crate::new_secrets::refuse_missing(&mut plan, baselines);
     let mut warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
     warnings.extend(kept.warnings);
+    warnings.extend(protected_inputs(&plan.operations, baselines));
+    warnings.extend(crate::codec::ssl::unchecked_names(
+        &plan.operations,
+        baselines,
+    ));
     plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
+}
+
+/// A warning for the protected inputs of an iApp. The plan has only their token,
+/// because a driver gets the value immediately before the write. The template
+/// decides where a value goes, so the driver cannot refuse it either. An iApps LX
+/// template names its inputs, so one without a name of a secret has no warning.
+fn protected_inputs(
+    operations: &[bigip_planner::Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Option<Problem> {
+    use bigip_planner::{Change, iapps, iapps_lx};
+    operations.iter().find_map(|op| {
+        let Change::Secret(token) = &op.change else {
+            return None;
+        };
+        let engine = match op.target.kind.path().as_str() {
+            iapps::SERVICE => "iApp",
+            iapps_lx::KIND
+                if iapps_lx::may_have_secret_inputs(baselines, operations, &op.target) =>
+            {
+                "iApps LX"
+            }
+            _ => return None,
+        };
+        Some(
+            bigip_call::secret::problem(
+                "invalid_value",
+                format!(
+                    "the plan cannot read the inputs in {token}. If a secret input has a double \
+                     quote or a backslash, and the {engine} template puts it in a monitor, \
+                     BIG-IP can store a different value and report no error"
+                ),
+            )
+            .target(op.target.to_string()),
+        )
+    })
 }
 
 /// Refuses a change of a field that the device takes only at creation. REST

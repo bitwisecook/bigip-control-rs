@@ -269,10 +269,9 @@ public final class PoolCname extends TypedObject {
     /**
      * members.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
      */
-    public Optional<String> members() {
-        return readText("members");
+    public Map<String, PoolCnameMembers> members() {
+        return readParts(PoolCnameMembers.KIND, PoolCnameMembers::new);
     }
 }

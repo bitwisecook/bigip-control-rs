@@ -36,7 +36,7 @@ def sources():
     for path in sorted(BINDINGS.rglob("*")):
         parts = path.relative_to(BINDINGS).parts
         if (parts[0] in LANGUAGES and path.suffix in SUFFIXES and path.is_file() and "_test." not in path.name
-                and not {"test", "tests", "Tests", "examples", "Examples", "docs", "node_modules", ".build",
+                and not {"test", "tests", "Tests", "examples", "Examples", "dist", "docs", "node_modules", ".build",
                          "target"}.intersection(parts)):
             yield path
 

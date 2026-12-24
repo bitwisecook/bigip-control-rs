@@ -8,10 +8,10 @@ import { lookup } from "node:dns/promises";
 import { readFile } from "node:fs/promises";
 import { inspect } from "node:util";
 import { Worker } from "node:worker_threads";
-import { BindingError, Connection, Exchange, Providers, RestDriver } from "../../index.mjs";
+import { BigipError, Connection, Exchange, RestDriver } from "bigip-control";
 
 const SECRET = "sentinel-hunter2";
-const entry = new URL("../../index.mjs", import.meta.url).href;
+const entry = import.meta.resolve("bigip-control");
 const version = JSON.stringify({
   entries: { version: { nestedStats: { entries: { Version: { description: "21.1.0.1" }, Build: { description: "0.0.26" } } } } },
 });
@@ -63,11 +63,11 @@ test("a read gives a Promise, and the error of the driver is the cause", async (
     () => readVersion(driver), () => driver.sampleRuleTiming("/Common/rule"), () => driver.sampleConnections(443),
     () => driver.declaredApplications(), () => driver.declaredApplication("/Common/shop"),
   ]) {
-    const error = await fails(read(), BindingError);
+    const error = await fails(read(), BigipError);
     assert.equal(error.cause, offline, `${read}: ${error.message}`);
   }
   // The error of one call is not the cause of the next one.
-  assert.equal((await fails(driver.route("not a route").get(), BindingError)).cause, undefined);
+  assert.equal((await fails(driver.route("not a route").get(), BigipError)).cause, undefined);
 });
 
 test("an answer must be a correct HTTP response", async () => {
@@ -77,7 +77,7 @@ test("an answer must be a correct HTTP response", async () => {
     undefined, {}, ...[-1, 0, 99, 1000, 65736, "200", NaN].map(status => ({ status })), { status: 200, body: 5 },
     ...[{ "not a name": "text" }, { "X-Text": "two\nlines" }, { "X-Text": "a\0b" }, { "X-Text": "€" }]
       .map(headers => ({ status: 200, headers })),
-  ]) assert.ok((await fails(send(() => answer), BindingError)).cause instanceof TypeError, inspect(answer));
+  ]) assert.ok((await fails(send(() => answer), BigipError)).cause instanceof TypeError, inspect(answer));
   for (const give of [
     () => new Response(version, { headers: { "X-Note": "café" } }),
     () => ({ status: 200, headers: new Headers({ "X-Note": "café" }), body: version }),
@@ -108,9 +108,9 @@ test("operations do not wait for each other", { timeout: 30_000 }, async () => {
 
 test("no driver, connection or provider shows a function of the program or its result", async () => {
   const exchange = new Exchange(function sentinel() {});
-  const providers = Providers.inMemory().credentials(() => SECRET).secrets(() => SECRET);
+  const settings = { credentials: () => SECRET, secrets: () => SECRET };
   const driver = new RestDriver(Connection.exchange(exchange));
-  for (const holder of [exchange, driver, driver.route("/mgmt/tm/sys/version"), providers, { providers }]) {
+  for (const holder of [exchange, driver, driver.route("/mgmt/tm/sys/version"), settings]) {
     const text = inspect(holder, { depth: 9, showHidden: true }) + JSON.stringify(holder) + String(holder);
     assert.ok(!text.includes("sentinel"), text);
   }

@@ -29,12 +29,15 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, PoisonError, RwLock};
 
+use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
     Fetched, Transfer,
     artefact::{self, Artefact, ArtefactRef},
 };
 use bigip_adaptor::port::{Guarantee, Unit};
-use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, Read, Source, View};
+use bigip_adaptor::{
+    Appliance, Bound, DeviceIdentity, ObservationSource, Preview, Read, Source, View,
+};
 use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
@@ -390,6 +393,23 @@ impl Adaptor {
             .any(|entry| entry.place == Place::Caller)
     }
 
+    /// Each device, in the order of the names. No I/O.
+    #[must_use]
+    pub fn devices(&self) -> Vec<Device> {
+        let devices = self
+            .0
+            .devices
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        let names = devices.keys().cloned();
+        names
+            .map(|authority| Device {
+                adaptor: self.clone(),
+                authority,
+            })
+            .collect()
+    }
+
     /// The device of an authority. No I/O.
     ///
     /// # Errors
@@ -444,6 +464,10 @@ impl Adaptor {
 
     /// Continues each run of the journal that has no final outcome, and
     /// removes the fences of ended runs once no late commit can use them.
+    ///
+    /// While the device still works on a commit, it can hold the read of its
+    /// transaction for about 60 seconds, so this call can take a minute or more. If
+    /// the run is then still in doubt, a later call settles it.
     ///
     /// # Errors
     /// The problem of the journal.
@@ -573,6 +597,38 @@ impl Device {
             None
         };
         Ok(appliance.make_artefact(call, request, permit_save)?)
+    }
+
+    /// Saves the running configuration of the named partitions, so that it
+    /// survives a restart of the device. It saves each change in them, also a
+    /// change of another writer, and has no inverse. No other call of a device
+    /// does this by itself. No run of this adaptor changes the device during
+    /// the save.
+    ///
+    /// The save is sent once. An error with the delivery `maybe-delivered`
+    /// does not say whether the device saved. The program can call it again.
+    ///
+    /// # Errors
+    /// No partition or `Common`, a partition that the roles of the account do
+    /// not cover, a call that forbids irreversible steps, a run that is not
+    /// settled, or a problem of the driver.
+    pub fn save_partitions(&self, call: &Call, partitions: &[&str]) -> Result<(), Error> {
+        if call.forbids_irreversible() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.irreversible",
+                "a save of the configuration has no inverse",
+            )
+            .into());
+        }
+        let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
+        let _local = gate.enter_exclusive(call)?;
+        let store = self.adaptor.0.store.as_ref();
+        let _shared = store.execution_lock(call, &self.authority, None)?;
+        bigip_execution::config_sync::check_pending(store, &self.authority)?;
+        bigip_execution::estate::check_reserved(store, &self.authority, None)?;
+        let partitions = partitions.iter().map(|name| (*name).into()).collect();
+        Ok(appliance.save_partitions(call, &partitions)?)
     }
 
     /// Fetches a device artefact up to the caller's size limit and verifies its digest.
@@ -903,6 +959,27 @@ impl Device {
         Ok(appliance.onboarding()?.task(call, id)?)
     }
 
+    /// The version and the build of the device. It is one small read, so it
+    /// also shows whether the device answers.
+    ///
+    /// # Errors
+    /// `unavailable` for a device that does not answer, and `unsupported` for
+    /// an archive.
+    pub fn identity(&self, call: &Call) -> Result<DeviceIdentity, Error> {
+        Ok(self.adaptor.appliance(&self.authority)?.identity(call)?)
+    }
+
+    /// What the account of the first connection can see and change, or `None`
+    /// for a device without an account, such as an archive. The device is asked
+    /// one time.
+    ///
+    /// # Errors
+    /// The device did not give the roles of the account.
+    pub fn access(&self, call: &Call) -> Result<Option<Access>, Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.session_access(call)?.cloned())
+    }
+
     /// Loads objects into an immutable view.
     ///
     /// # Errors
@@ -1144,6 +1221,32 @@ impl Device {
         self.draft_step(step, request_id)
     }
 
+    /// Reads the settings of each floating traffic group, and the devices that
+    /// can take one.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete list.
+    pub fn traffic_groups(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::traffic_groups::Observed, Error> {
+        use bigip_planner::baseline::traffic_groups;
+        self.step_state::<traffic_groups::TrafficGroupStep>(call, &traffic_groups::key())
+    }
+
+    /// Drafts the creation, change or removal of one traffic group with its HA
+    /// order. The step does not sync the group or save the configuration.
+    ///
+    /// # Errors
+    /// A name or a setting outside the reviewed form.
+    pub fn change_traffic_group(
+        &self,
+        step: &crate::baseline::traffic_groups::TrafficGroupStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.draft_step(step, request_id)
+    }
+
     /// Reads the failover mode and the state of each traffic group.
     ///
     /// # Errors
@@ -1376,7 +1479,7 @@ impl Device {
         let review = serde_json::json!(template).to_string();
         let mut tx = self.transaction(request_id);
         tx.set_owner(owner);
-        for edit in bigip_planner::iapps_lx::creation(key, review, inputs) {
+        for edit in bigip_planner::iapps_lx::creation(key, template.id.as_str(), review, inputs) {
             tx.push(edit);
         }
         tx.bind_intent();
@@ -2670,7 +2773,7 @@ impl Transaction {
         let mut units = preview.units_for_execution().iter().flat_map(Unit::each);
         // A read does not show a secret, so only another change is proof.
         let is_missing = units.any(|unit| {
-            unit.guarantee == Guarantee::AtomicFenced
+            unit.guarantee != Guarantee::PerStep
                 && unit
                     .operations
                     .iter()
@@ -3306,14 +3409,22 @@ impl CommitOutcome {
         for (key, copy) in copies {
             tx.push(Edit::SwitchBack { key, copy });
         }
-        // The revert of a switch back gives traffic to the copy again.
-        let edits = record.edits.iter().filter(|_| switched);
-        for edit in edits.filter_map(bigip_execution::json_edit) {
-            if let Edit::SwitchBack { key, copy } = edit {
-                tx.push(Edit::SwitchBack {
+        for edit in record.edits.iter().filter_map(bigip_execution::json_edit) {
+            match edit {
+                // The revert of a switch back gives traffic to the copy again.
+                Edit::SwitchBack { key, copy } if switched => tx.push(Edit::SwitchBack {
                     key: copy,
                     copy: key,
-                });
+                }),
+                // A change that went in place goes back in place.
+                Edit::Activation {
+                    ref key,
+                    mode: crate::Activation::InPlace,
+                } => {
+                    tx.push(Edit::AsNamed { key: key.clone() });
+                    tx.push(edit);
+                }
+                _ => {}
             }
         }
         tx.creation_claims = match record.creation_claims {
@@ -3398,7 +3509,7 @@ impl Estate {
         }
     }
 
-    /// The largest number of devices of a stage that prepare at the same time.
+    /// The largest number of devices that a read or a stage uses at the same time.
     /// The default is [`PARALLEL`], and a limit of 0 is 1.
     #[must_use]
     pub fn parallel(mut self, limit: usize) -> Self {

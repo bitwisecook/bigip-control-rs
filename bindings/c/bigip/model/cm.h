@@ -883,7 +883,7 @@ static inline bigip_got bigip_cm_traffic_group_get_unit_id(bigip_cm_traffic_grou
 }
 /** ha-order. */
 static inline bigip_got bigip_cm_traffic_group_get_ha_order(bigip_cm_traffic_group object,
-                                                            bigip_links *value) {
+                                                            bigip_names *value) {
     return bigip_model_links(object.observation, "ha-order", value);
 }
 

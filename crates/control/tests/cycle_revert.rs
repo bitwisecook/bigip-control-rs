@@ -7,8 +7,9 @@
 use bigip_control::blocking::{self, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
-use bigip_control::transport::Connection;
+use bigip_control::transport::{Connection, HttpRequest};
 use bigip_control::{Call, Error, ObjectRef, Value};
+use bigip_transport::HttpExchange as _;
 use bigip_transport_fixture::{Device, Point};
 use serde_json::json;
 
@@ -65,7 +66,7 @@ fn a_waf_change_and_its_revert_each_go_in_one_bulk_task() -> Result<(), Error> {
         .parts
         .insert(
             "urls".into(),
-            vec![json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true})],
+            vec![json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true, "performStaging": false})],
         );
     let adaptor = open(&device)?;
     let call = Call::new();
@@ -78,8 +79,8 @@ fn a_waf_change_and_its_revert_each_go_in_one_bulk_task() -> Result<(), Error> {
     );
     tx.set(
         &policy,
-        &["urls", "http:/a", "is-allowed"],
-        Value::Flag(false),
+        &["urls", "http:/a", "perform-staging"],
+        Value::Flag(true),
     );
     tx.add(
         &policy.clone().part("asm/policy/url", "https:/new"),
@@ -122,7 +123,7 @@ fn a_waf_change_and_its_revert_each_go_in_one_bulk_task() -> Result<(), Error> {
     let policy = &state.waf.by_id["wpid"];
     assert_eq!(policy.fields["enforcementMode"], "blocking");
     assert_eq!(policy.parts["urls"].len(), 1);
-    assert_eq!(policy.parts["urls"][0]["isAllowed"], true);
+    assert_eq!(policy.parts["urls"][0]["performStaging"], false);
     assert!(!policy.modified);
     assert_eq!(state.waf.applies, 2);
     let bulk = state
@@ -772,6 +773,32 @@ fn a_stage_that_holds_names_each_device_that_keeps_a_change() -> Result<(), Erro
     Ok(())
 }
 
+/// The stage undoes the changes in place of both policies before its switch, also
+/// when a synchronisation of WAF policies started after the prepare.
+#[test]
+fn a_stopped_stage_undoes_a_waf_change_in_place_without_a_copy() -> Result<(), Error> {
+    let policy = ObjectRef::new("asm/policy", WAF);
+    let edit = |tx: &mut blocking::Transaction| {
+        tx.activation(&policy, bigip_control::Activation::InPlace);
+        let server = ObjectRef::new("ltm/virtual", "/P/vs");
+        tx.set(&server, &["description"], Value::Text("new".into()));
+    };
+    let ([device], prepared) = prepare_with(["a"], blocking::ReleasePolicy::Revert, &edit)?;
+    let mode = || {
+        let state = device.state();
+        assert_eq!(state.waf.by_id.len(), 1);
+        state.waf.by_id["wpid"].fields["enforcementMode"].clone()
+    };
+    assert_eq!(mode(), "transparent");
+    device.state().asm_sync = Some("enabled");
+    let stopped = prepared.stop()?;
+    assert_eq!(stopped.state, blocking::EstateState::Aborted);
+    assert_eq!(stopped.first_failure, None);
+    assert_eq!(mode(), "blocking");
+    assert_eq!(caption_of(&device), "Start");
+    Ok(())
+}
+
 /// How a test connects: REST alone, or tmsh with the WAF service over REST.
 fn each_carrier() -> Result<Vec<(Device, blocking::Adaptor)>, Error> {
     [false, true]
@@ -1066,6 +1093,101 @@ fn change_waf(adaptor: &blocking::Adaptor) -> Result<blocking::Transaction, Erro
     Ok(tx)
 }
 
+/// The program chose the way of the change, so its revert goes the same way: it
+/// makes no copy, and a later synchronisation of WAF policies does not stop it.
+#[test]
+fn the_revert_of_a_waf_change_in_place_goes_in_place() -> Result<(), Error> {
+    let call = Call::new();
+    let policy = ObjectRef::new("asm/policy", WAF);
+    for later in ["disabled", "enabled", ""] {
+        for (device, adaptor) in each_carrier()? {
+            let state = || {
+                let state = device.state();
+                assert_eq!(state.waf.by_id.len(), 1, "{:?}", state.waf.by_id.keys());
+                let (_, waf) = state.waf.by_id.iter().next().unwrap();
+                assert!(!waf.modified, "the policy was applied");
+                waf.fields["enforcementMode"].clone()
+            };
+            let first = state();
+            device.state().asm_sync = Some("disabled");
+            let mut tx = change_waf(&adaptor)?;
+            tx.activation(&policy, bigip_control::Activation::InPlace);
+            let outcome = tx.commit(&call)?;
+            assert_eq!(state(), "transparent");
+
+            device.state().asm_sync = Some(later);
+            let back = outcome.revert(&call)?;
+            assert!(back.is_committed());
+            assert_eq!(state(), first);
+            assert!(back.revert(&call)?.is_committed());
+            assert_eq!(state(), "transparent");
+            let used = device.ltm_policy_waf("/P/lp", "r1", "0");
+            assert_eq!(used.as_deref(), Some(WAF));
+        }
+    }
+    Ok(())
+}
+
+/// BIG-IP can give one unit the old policy of another one again, minutes after a
+/// commit that read back right.
+#[test]
+fn a_waf_change_in_place_is_refused_where_a_device_group_synchronises_waf_policies()
+-> Result<(), Error> {
+    let call = Call::new();
+    let policy = ObjectRef::new("asm/policy", WAF);
+    for (setting, code) in [
+        ("enabled", "bigip.activation.synchronised"),
+        ("", "bigip.activation.sync-unread"),
+    ] {
+        for (device, adaptor) in each_carrier()? {
+            let change = || {
+                let mut tx = change_waf(&adaptor)?;
+                tx.activation(&policy, bigip_control::Activation::InPlace);
+                Ok::<_, Error>(tx)
+            };
+            device.state().asm_sync = Some(setting);
+            let mut tx = change()?;
+            tx.load(&call)?;
+            let blockers = tx.preview().blockers;
+            let codes: Vec<_> = blockers.iter().map(|one| &*one.code).collect();
+            assert_eq!(codes, [code]);
+            assert!(blockers[0].message.contains("changes in place"));
+            assert_eq!(tx.commit(&call).unwrap_err().problem().code, code);
+
+            // The setting changes after the preview.
+            device.state().asm_sync = Some("disabled");
+            let mut tx = change()?;
+            tx.load(&call)?;
+            assert!(tx.preview().is_ready());
+            device.state().asm_sync = Some(setting);
+            assert_eq!(tx.commit(&call).unwrap_err().problem().code, code);
+            assert_eq!(writes_of(&device), []);
+
+            // A stage changes one unit after another, so it is refused too.
+            device.add_virtual("/P/vs", &["/Common/http"]);
+            let estate = blocking::Estate::new(adaptor.clone(), vec![]);
+            let stage = blocking::Stage {
+                name: "one".into(),
+                devices: vec!["east-a".into()],
+            };
+            let mut tx = estate.transaction("in-place", &stage);
+            tx.edit_each(|_, tx| {
+                tx.set(
+                    &policy,
+                    &["enforcement-mode"],
+                    Value::Text("transparent".into()),
+                );
+                tx.activation(&policy, bigip_control::Activation::InPlace);
+                let server = ObjectRef::new("ltm/virtual", "/P/vs");
+                tx.set(&server, &["description"], Value::Text("new".into()));
+            })?;
+            assert_eq!(tx.prepare(&call).unwrap_err().problem().code, code);
+            assert_eq!(writes_of(&device), []);
+        }
+    }
+    Ok(())
+}
+
 /// The plan finds the LTM policy, because the transaction does not name it.
 #[test]
 fn a_change_of_the_waf_policy_alone_commits_and_goes_back() -> Result<(), Error> {
@@ -1166,5 +1288,92 @@ fn a_waf_synchronisation_that_starts_after_the_preview_stops_the_commit() -> Res
         assert_eq!(error.problem().code, "bigip.copy.synchronised");
         assert_eq!(writes_of(&device), []);
     }
+    Ok(())
+}
+
+/// The request that makes the copy.
+const ACCESS_STAGE: (&str, &str) = ("PATCH", "/mgmt/tm/transaction/5");
+const WAF_STAGE: (&str, &str) = ("POST", "/mgmt/tm/asm/tasks/import-policy");
+
+/// Starts a change through a copy of an Access profile or of a WAF policy, and loses the
+/// reply to the request that makes the copy.
+fn lose_the_stage(
+    waf: bool,
+    point: Point,
+) -> Result<(Device, blocking::Adaptor, bigip_control::RunRef), Error> {
+    let device = Device::default();
+    let adaptor = open(&device)?;
+    let mut tx = adaptor.device("east-a")?.transaction(Some("copy"));
+    let (method, path) = if waf {
+        let fields = json!({"enforcementMode": "blocking", "virtualServers": ["/P/vs"]});
+        device.add_waf_policy_at("wpid", WAF, &fields);
+        device.add_ltm_policy("/P/lp", &[("r1", "0", WAF)]);
+        let policy = ObjectRef::new("asm/policy", WAF);
+        let mode = Value::Text("transparent".into());
+        tx.set(&policy, &["enforcement-mode"], mode);
+        tx.activation(&policy, bigip_control::Activation::Copy);
+        WAF_STAGE
+    } else {
+        device.add_access_profile(PROFILE, 4);
+        device.add_access_policy(PROFILE, "/P/portal_ap", &[(ENTRY, "Start")]);
+        device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
+        let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+        tx.set(&item, &["caption"], Value::Text("Begin".into()));
+        let profile = ObjectRef::new("apm/profile/access", PROFILE);
+        tx.activation(&profile, bigip_control::Activation::Copy);
+        ACCESS_STAGE
+    };
+    device.fault_at(method, path, point);
+    let Error::InDoubt(doubt) = tx.commit(&Call::new()).unwrap_err() else {
+        panic!("waf {waf} {point:?}: the reply was lost");
+    };
+    Ok((device, adaptor, doubt.run))
+}
+
+fn has_copy(device: &Device, waf: bool) -> bool {
+    let state = device.state();
+    if waf {
+        state.waf.by_id.len() > 1
+    } else {
+        state.access.len() > 1
+    }
+}
+
+/// An absent copy is proof only when the request that makes it can no longer take
+/// effect.
+#[test]
+fn an_absent_copy_stays_in_doubt_while_it_can_still_appear() -> Result<(), Error> {
+    let call = Call::new();
+    for waf in [false, true] {
+        let (device, adaptor, run) = lose_the_stage(waf, Point::AfterSend)?;
+        // The device forgets the transaction, as after a restart of its REST service.
+        let forget = HttpRequest::new("DELETE", ACCESS_STAGE.1);
+        device.exchange(&call, &forget)?;
+        adaptor.recover(&call)?;
+        let state = adaptor.run(&run.to_string())?.status()?.state;
+        assert_eq!(state, "in-doubt", "waf {waf}");
+        assert!(!has_copy(&device, waf), "waf {waf}");
+
+        let (device, adaptor, run) = lose_the_stage(waf, Point::AfterApply)?;
+        adaptor.recover(&call)?;
+        let state = adaptor.run(&run.to_string())?.status()?.state;
+        assert_ne!(state, "in-doubt", "waf {waf}");
+        assert_ne!(state, "not-committed", "waf {waf}");
+        assert!(has_copy(&device, waf), "waf {waf}");
+    }
+    Ok(())
+}
+
+/// The recovery deletes the open transaction before it makes the copy again, so the
+/// first request cannot take effect later.
+#[test]
+fn the_recovery_closes_the_open_transaction_of_an_access_copy() -> Result<(), Error> {
+    let (device, adaptor, run) = lose_the_stage(false, Point::AfterSend)?;
+    adaptor.recover(&Call::new())?;
+    let deleted = ("DELETE".to_owned(), ACCESS_STAGE.1.to_owned());
+    assert!(device.state().log.contains(&deleted));
+    let state = adaptor.run(&run.to_string())?.status()?.state;
+    assert_eq!(state, "committed");
+    assert_eq!(device.state().access.len(), 2, "the profile and one copy");
     Ok(())
 }

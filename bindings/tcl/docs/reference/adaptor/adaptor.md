@@ -65,7 +65,7 @@ try {
   A live list may contain `RestDriver`, `TmshDriver` and `TmctlDriver`. An archive is read-only.
   Its `-format` is `scf`, `ucs` or `qkview`, and without it the driver infers the format. Its
   `-passphrase` is a `::bigip::SecretToken`, or the name of a secret, for an encrypted UCS.
-  The `secrets` provider gives the value for each read that needs it.
+  The `secrets` provider gives the value when the first read opens the file.
   A `TmuiDriver` is only the
   `-tmui` option of a REST or tmsh driver.
 - **Raw methods.** The methods of a driver send one request without the adaptor, and take

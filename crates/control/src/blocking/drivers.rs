@@ -23,7 +23,7 @@ use bigip_driver_tmctl::TmctlDriver;
 use bigip_driver_tmsh::TmshDriver;
 
 use super::Providers;
-use crate::transport::Connection;
+use crate::connection::{Carries, Connection};
 
 /// One driver of a device over its connection, with the carriers that it
 /// needs beside its own. Make it from a driver of [`crate::driver`] over a
@@ -281,7 +281,9 @@ impl Driver {
                 (Bound::Codec(Arc::new(codec)), Some(writes))
             }
             Route::Tmsh(connection) => {
-                let codec = TmshCodec::new(connection.tmsh_carrier("the tmsh driver")?);
+                connection.tmsh_carrier("the tmsh driver")?;
+                let carrier: Arc<dyn bigip_transport::TmshCarrier> = Arc::new(connection.clone());
+                let codec = TmshCodec::new(carrier);
                 let codec = match &providers.secrets {
                     Some(resolver) => codec.with_secrets(Arc::clone(resolver)),
                     None => codec,
@@ -349,6 +351,23 @@ fn invalid(message: String) -> Error {
     Problem::new(Class::Invalid, "bigip.adaptor.drivers", message).into()
 }
 
+impl From<Connection> for Driver {
+    /// The driver that a connection carries: iControl REST over HTTPS, tmsh over
+    /// SSH, and the archive driver for a file.
+    fn from(connection: Connection) -> Self {
+        Self::of(match connection.carries() {
+            Carries::Rest => Route::Rest(connection),
+            Carries::Tmsh => Route::Tmsh(connection),
+            Carries::Shell => Route::Tmctl(connection),
+            Carries::Archive => Route::Archive {
+                connection,
+                format: None,
+                passphrase: None,
+            },
+        })
+    }
+}
+
 impl From<RestDriver<Connection>> for Driver {
     /// The iControl REST driver, for reads and writes. The adaptor uses its
     /// connection; the resolver of secrets comes from the providers.
@@ -391,6 +410,13 @@ impl From<ArchiveDriver<Connection>> for Driver {
 pub struct Drivers(Vec<Driver>);
 
 impl Drivers {
+    /// The driver of each connection, in the order of the connections. With HTTPS
+    /// and then SSH, tmsh gives what iControl REST does not have.
+    #[must_use]
+    pub fn over(connections: impl IntoIterator<Item = Connection>) -> Self {
+        Self(connections.into_iter().map(Driver::from).collect())
+    }
+
     /// The drivers, in order.
     #[must_use]
     pub fn drivers(&self) -> &[Driver] {
@@ -521,6 +547,12 @@ impl From<Vec<Driver>> for Drivers {
 impl<const N: usize> From<[Driver; N]> for Drivers {
     fn from(drivers: [Driver; N]) -> Self {
         Self(drivers.into())
+    }
+}
+
+impl From<Connection> for Drivers {
+    fn from(connection: Connection) -> Self {
+        Driver::from(connection).into()
     }
 }
 

@@ -1,4 +1,4 @@
-# Node.js JavaScript binding
+# Node.js binding for JavaScript and TypeScript
 
 [Read-only archive drivers](../../reference/javascript/archive/index.html)
 
@@ -6,43 +6,191 @@
 
 [API and driver coverage](../coverage.md)
 
-Use a supported version of Node.js, and import `index.mjs`: 22, 24, or 26 from
-26.15.1. Earlier releases of 26 have
+`bigip-control` is one package for the two languages. Each code block of this manual is
+JavaScript. It is also valid TypeScript in strict mode, except that the last one, a class,
+needs types for its parameters.
+Each program in the [examples](examples) has a JavaScript file (`.mjs`) and a TypeScript
+file (`.mts`). The [TypeScript guide](typescript.md) has the TypeScript files, and tells
+what the compiler finds for you.
+
+Use a supported version of Node.js: 22 from 22.12, 24, or 26 from 26.15.1. Earlier
+releases of 26 have
 [CVE-2026-143945](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability),
 a fault in `JSON.parse` that can run code from a malformed document. The binding
 refuses to load its native module on them.
-For TypeScript, see the [TypeScript guide](typescript.md).
 
-```js
-import { invoke } from "./index.mjs";
-
-const policy = invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }");
-console.log(policy.mode, policy.minimum);
-```
-
-From the repository root, build the native module. Each example in this manual uses it:
+From the repository root, build the native module and compile the TypeScript source. Each
+example in this manual uses both:
 
 ```sh
 cargo build --locked -p bigip-control-c
 python3 tools/node_binding.py "${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a"
 ```
 
-`invoke` runs one operation that needs no device, in the process of your program.
-If the library rejects the operation, the call throws a `BindingError` with the
-protocol code.
+The package has ES modules. `import` works in each version, and `require("bigip-control")`
+works too.
 
-See the [operations](../README.md#requests-and-responses). For browsers, see
-the [Wasm guide](../wasm/README.md).
+## Start here
 
-## Modules by layer
+This program reads an archive. It goes from a virtual server to the certificates of its
+client SSL profiles, and then to their keys:
 
-`index.mjs` exports all of the binding. Each layer also has a module in a
-folder with the name of the layer. In the package, import a layer by its
-subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
-`driver`, `model`, `adaptor`, `baseline`, `workload`, `application`, `estate`,
-`secret`, `profile` and `sync`. Each module of the catalogue has a subpath of the model, such as
-`bigip-control/model/ltm`: see [Typed classes for each kind](#typed-classes-for-each-kind). The examples and the tests are in folders with the same names.
-The [layers guide](../../docs/design/layers.md) tells what each layer does.
+```js
+import { Adaptor, ArchiveDriver, Connection } from "bigip-control";
+import * as ltm from "bigip-control/model/ltm";
+
+// Open an archive as a device. For a live device, only this step is different.
+const driver = new ArchiveDriver(Connection.file("backup.ucs"), { format: "ucs" });
+const adaptor = await Adaptor.open({ backup: driver });
+
+// Load the virtual servers and the objects on the path. Only this step reads.
+const view = await adaptor.device("backup").load({
+  kind: "ltm/virtual",
+  follow: ["profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"],
+});
+
+// Go from object to object with properties. A null link is one that is not set.
+const server = ltm.Virtual.allIn(view).get("/Shop/checkout");
+for (const profile of server?.profiles.of(ltm.ProfileClientSsl) ?? []) {
+  for (const { cert, key } of profile.certKeyChain.values()) {
+    if (cert && key) console.log(cert.name, cert.serialNumber, cert.notAfter, cert.matches(key));
+  }
+}
+
+// Close the adaptor, so that the library releases the archive.
+await adaptor.close();
+```
+
+The full program is in [Go from a virtual server to its certificate](#go-from-a-virtual-server-to-its-certificate).
+
+Each refusal of the library is a `BigipError`: see [errors](#errors). For browsers, see
+the [Wasm guide](../wasm/README.md). A tool that speaks the
+[binding protocol](../README.md#requests-and-responses) imports
+[`bigip-control/protocol`](docs/javascript/protocol.md).
+
+## Typed classes for each kind
+
+Each module of the catalogue, such as `ltm`, `net` or `sys`, has a subpath:
+`bigip-control/model/ltm`. A name with more than one word is in camel case,
+such as `bigip-control/model/apiProtection`. Each kind has a class to read it. Each kind
+that the library can manage also has an edit class.
+
+### Read an object
+
+```js
+import { Pool } from "bigip-control/model/ltm";
+
+// Load one pool with its members and its monitors.
+const key = Pool.keyOf(device, "/Common/checkout");
+const view = await device.load({ keys: [key], follow: ["monitor"] });
+
+// Find the pool in the view. The result is undefined if the load did not read it.
+const pool = Pool.find(view, key);
+if (!pool) throw new Error("the load did not read the pool");
+
+// Read a value as a property.
+console.log(pool.name, pool.loadBalancingMode);
+
+// The members are parts of the pool, in a Map by name.
+for (const [name, member] of pool.members) console.log(name, member.ratio, member.address);
+
+// The rule of the monitors has a mode, and a link to each monitor.
+console.log(pool.monitor?.policy.mode, pool.monitor?.monitors.names);
+```
+
+| The field in the catalogue | The property in JavaScript |
+|---|---|
+| Text, or one of a set of words | `string`. TypeScript knows the words. |
+| An integer | `number`. A value above 2⁵³ − 1 throws an `InvalidRangeError`, so no digit is lost. |
+| A switch or a flag | `boolean` |
+| A time | `Date` |
+| An address with a port | `Endpoint` |
+| A link to one object | That object, such as `server.defaultPool`. `server.defaultPoolName` has its full path. |
+| A link to many objects | `Links`: iterate over it, or use `names`, `of(Class)` and `settled()` |
+| A monitor rule | `MonitorRule` with `monitors` and `policy` |
+| Parts, such as the members of a pool | A read-only `Map` by name |
+| Anything else | `string`, as BIG-IP shows it |
+
+- **`null` has one meaning:** the field or the link is not set on the device.
+- **A value that nobody read is an error.** If the driver cannot give a field, its property
+  throws an `UnsupportedError`. If the load did not read the object, it throws a
+  `NotLoadedError`. The message names the object, the field and the source.
+- A property takes the name of the catalogue in camel case. A field with the name of a
+  member, such as `name`, gets the suffix `Value`.
+- An object also has `kind`, `ref` (its key), `parent`, `usedBy` and `observation`, which has
+  the state and the source of each field.
+- The same object of a view is always the same object in JavaScript, so `===` works.
+- `console.log` and `JSON.stringify` show each field that has a value. A secret field shows
+  only `<encrypted>` or `<clear>`.
+- An object is frozen. An assignment throws a `TypeError`.
+
+### Follow the links
+
+```js
+// A link to one object is that object, or null.
+console.log(server.defaultPool?.monitor?.monitors.names);
+
+// A list of links can have objects of more than one kind. Select one kind with its class.
+for (const tcp of server.profiles.of(ltm.ProfileTcp)) console.log(tcp.name, tcp.idleTimeout);
+
+// Get each result, also if one link leads to no object. The form is that of Promise.allSettled.
+for (const result of server.rules.settled()) {
+  if (result.status === "rejected") console.log(result.reason.message);
+}
+
+// A link can have its own settings. Here, the context tells which side of the connection uses the profile.
+console.log(server.links.profiles.get("/Common/clientssl")?.context);
+
+// Go back: find each object of the view that uses this certificate.
+for (const { object, field, owner } of certificate.usedBy) console.log(owner.name, object.name, field);
+```
+
+- A load reads the links that `follow` names. The names are those of the catalogue, with a
+  dot between two steps, such as `default-pool.monitor`. A load that follows a link lists all
+  objects of the kind that the link leads to.
+- `certificate.matches(key)` compares the two public keys. It gives `true` or `false`, and it
+  throws if a source does not give one of the public keys. For example, a key with a
+  passphrase in an archive does not show it.
+- `usedBy.complete` is true if the load read every kind that can use the object. If it is
+  false, there can be more users.
+
+### Change an object
+
+```js
+import { Pool, PoolEdit } from "bigip-control/model/ltm";
+
+// Start a transaction. The request ID lets a new process find this change after a crash.
+const tx = device.transaction({ requestId: "change-1" });
+
+// Name the fields that change. The other fields stay as they are.
+const key = Pool.keyOf(device, "/Common/checkout");
+const pool = new PoolEdit(tx, key);
+pool.set({ description: "Checkout service", loadBalancingMode: "ratio-member" });
+pool.clear("slowRampTime");
+
+// Change one member, add one, and delete one.
+pool.members.get("/Common/web1:80").set({ ratio: 5 });
+pool.members.add("/Common/web4:80", { ratio: 1 });
+pool.members.delete("/Common/web2:80");
+
+// Create an object with its parts.
+PoolEdit.add(tx, Pool.keyOf(device, "/Common/spare"), { members: { "/Common/web9:80": { ratio: 1 } } });
+
+// Read the device, and look at the change. Nothing is written before the commit.
+await tx.load();
+console.log(tx.preview().changes);
+await tx.commit();
+```
+
+- An edit holds only changes. To know the value of today, read the object from the view.
+- `set` refuses a field that the kind does not have, a field that only the device sets,
+  and `null`. The error is an `InvalidError` with the code `bigip.call.argument`. To give a field its default value, use `clear`.
+- A link takes the key of its target, an object, or a full path.
+- A secret takes a `SecretToken`, and never text.
+- The classes work with the main entry and with `bigip-control/sync`.
+- The first import of a module builds its classes, and does not load the native module.
+  `bigip-control-generate js bindings/js/model` writes the modules and
+  their types.
 
 ## Open an adaptor
 
@@ -50,33 +198,40 @@ The front door is `Adaptor.open`. Open an adaptor, get a device, load a view and
 change it in a transaction:
 
 ```js
-import { Adaptor, Connection, Providers, RestDriver } from "./index.mjs";
+import { Adaptor, Connection, RestDriver } from "bigip-control";
+import { Pool, PoolEdit } from "bigip-control/model/ltm";
 
+// Tell the library where the device is, and how to get the password. The adaptor does not connect now.
 const https = Connection.https("bigip.example:443", "admin");
-const providers = Providers.inMemory()
-  .credentials((authority, account) => vault.password(authority, account))
-  .secrets(resolver);
-const adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, { providers });
+const adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, {
+  credentials: (authority, account) => vault.password(authority, account),
+  secrets: resolver,
+});
 try {
-  const device = adaptor.device("east-a");              // no I/O
-  const pool = device.key("ltm/pool", "/Common/web");   // no I/O
-  const view = await device.load({ keys: [pool] });
-  const ratio = view.get(pool).parts.get("/Common/web1:80").field("ratio");
-  if (ratio.state === "known") console.log(ratio.value);  // { type: "integer", value: 2n }
+  // Read one pool. This is the first step that uses the device.
+  const device = adaptor.device("east-a");
+  const key = Pool.keyOf(device, "/Common/web");
+  const pool = Pool.find(await device.load({ keys: [key] }), key);
+  console.log(pool?.members.get("/Common/web1:80")?.ratio);
 
+  // Prepare a change, and show it.
   const tx = device.transaction({ requestId: "change-1" });
-  tx.set(pool, ["members", "/Common/web1:80", "ratio"], 5);
+  new PoolEdit(tx, key).members.get("/Common/web1:80").set({ ratio: 5 });
   await tx.load();
   console.log(tx.preview().changes);
+
+  // Send the change, and wait for a maximum of 30 seconds. After an abort, tx.run finds the result.
   const outcome = await tx.commit({ signal: AbortSignal.timeout(30_000) });
-  console.log(outcome.state, tx.run.id);
+  console.log(outcome.state, tx.run?.id);
 } finally {
   await adaptor.close();
 }
 ```
 
-- `pool.part("ltm/pool/members", "/Common/web1:80")` gives the key of a part, for
-  `tx.add` and `tx.delete`. `key.parent` is the key of its object.
+- A program that learns the kind or the field at run time can use names:
+  `tx.set(device.key("ltm/pool", path), ["members", "/Common/web1:80", "ratio"], 5)`, and
+  `view.get(key).field("ratio")`. `key.part("ltm/pool/members", "/Common/web1:80")` gives the
+  key of a part, for `tx.add` and `tx.delete`. `key.parent` is the key of its object.
 - Each call that does I/O gives a Promise, and takes `{ signal }`. An abort
   stops the wait, and the Promise rejects with `signal.reason`. An abort
   before the admission also ends the request: nothing is sent, and there is
@@ -97,7 +252,7 @@ try {
 - A `Connection` is the transport to one authority: `Connection.https`,
   `ssh`, `shellOverRest`, `asmShell`, `file`, `bytes`, `fixture` or
   `exchange`. It holds no password: at each login, a driver asks the
-  `credentials` function of the `Providers`. A driver takes a connection:
+  `credentials` function of the options. A driver takes a connection:
   `RestDriver`, `TmshDriver` or `ArchiveDriver`. `TmuiDriver` is only the
   `tmui` option of a REST or tmsh driver.
 - The certificate of a device must come from a public certificate authority.
@@ -135,31 +290,40 @@ try {
   device. `managed` limits the claim to these fields. `expected`, a view of the
   review, gives a `StaleError` with `bigip.adopt.changed` when an object
   changed. `device.claims(keys)` reads the claims, and
-  `device.relinquish(keys, { owner, actor, approval })` ends them. Both read
-  only the journal, so they are sync.
+  `device.relinquish(keys, { owner, actor, approval })` ends them. Both use
+  only the journal, which can be on a disk, so each gives a Promise. In the sync
+  entry they wait, and take no `timeout`.
 - `device.transaction({ owner })` changes objects for that owner. A claim of
   another owner is the blocker `bigip.ownership.other`, and a commit rejects
   with a `ConflictError`. A transaction with no owner changes only unclaimed
   objects.
-- A view never changes. A field has a `state`: `known`, `null`, `unset`,
-  `unread` or `opaque`. Only a known field has a `value`. A value has a `type`.
-  An integer is a `bigint`.
+- A view never changes. In `view.get(key).field(name)`, a field has a `state`: `known`,
+  `null`, `unset`, `unread` or `opaque`. Only a known field has a `value`. A value has a
+  `type`, and there an integer is a `bigint`. The [typed classes](#typed-classes-for-each-kind)
+  give the values as properties, with an integer as a `number`.
+- `console.log(view)` shows each object with its fields that are set.
+  `JSON.stringify(view)` gives every field, with each `bigint` as text. A
+  secret field shows only `<encrypted>` or `<clear>`, never its value. The
+  text of an iRule or of a monitor string is not a secret field, so do not log
+  a view that can have a secret there.
 - `await device.statistics(view, "ltm/virtual", { signal })` reads against an existing view of
   that device. It returns samples by object key, along with `unjoined` rows and `refused` fields.
-  Integer values and known `timeUnixNs` are `bigint`. Unknown time or epoch is `null`.
+  Integer values are `bigint`, and `time` is a `Date`. Unknown time or epoch is `null`.
   Add `new TmctlDriver(shell)` alongside a REST or tmsh configuration driver to put tmctl in
   the statistics driver order. The sync entry uses the same method with `{ timeout }`.
 - `Connection.exchange` takes your HTTP client: an `Exchange`, an object with
   `send(request)` and `verifiesTls`, or a function. `send`, a resolver and a
   credentials function can be sync or `async`. They run on the event loop, and the event loop does not
-  stop while the library waits.
+  stop while the library waits. If one of them throws, its error is the `cause` of the error of the call, also
+  when other calls run at the same time. It can repeat a secret, so do not log it. The message does not have its text.
 - `new ArchiveDriver(Connection.bytes(name, bytes), { format, passphrase })` reads an archive.
   Without a `format` it infers one. The `passphrase` is the `SecretToken` of an encrypted UCS, and
-  the resolver of the providers gives its value for each read that needs it.
+  the resolver in `secrets` gives its value when the first read opens the file.
   `new TmshDriver(Connection.fixture(fixture))` reaches a `FixtureDevice`
   through tmsh, for tests.
-- `await using` closes an adaptor or a transaction. A close before a submit
-  discards the draft.
+- `await using adaptor = await Adaptor.open(…)` closes an adaptor or a transaction at the end
+  of its block. TypeScript and Node.js from 24 have this syntax. JavaScript on Node.js 22
+  does not, so the examples use `close()`. A close before a submit discards the draft.
 
 ### Continue after a crash
 
@@ -168,12 +332,17 @@ the same transaction again, with the same `requestId` and a durable journal,
 and ask for its run before `load`:
 
 ```js
-const providers = Providers.journal("/var/lib/bigip").credentials(password);
-const adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, { providers });
+// Open the device with a journal on a disk. The journal keeps each change that the program sent.
+const settings = { journal: "/var/lib/bigip", credentials: password };
+const adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, settings);
 const device = adaptor.device("east-a");
+
+// Make the same transaction again, with the same request ID.
 const tx = device.transaction({ requestId: "change-1" });
-tx.set(device.key("ltm/pool", "/Common/web"), ["members", "/Common/web1:80", "ratio"], 5);
-const earlier = await tx.findRun();          // null at the first start
+new PoolEdit(tx, Pool.keyOf(device, "/Common/web")).members.get("/Common/web1:80").set({ ratio: 5 });
+
+// Find the earlier run. It is null at the first start, and then the program sends the change.
+const earlier = await tx.findRun();
 const outcome = earlier ? await earlier.outcome() : await tx.commit();
 ```
 
@@ -205,12 +374,17 @@ const outcome = earlier ? await earlier.outcome() : await tx.commit();
 report, null means that the device gave no evidence, and it is not false:
 
 ```js
+// Make sure that the device can take configuration. After a start, this can need some minutes.
 const { baseline } = device;
 const readiness = await baseline.readiness();
 if (!readiness.configurationReady) throw new Error(`not ready: ${readiness.mcpPhase}`);
+
+// Draft new DNS servers for the management plane, and read the settings of today.
 const draft = baseline.setNetwork({ requestId: "dns-1", service: "dns", nameServers: ["192.0.2.53"] });
 await draft.load();
-console.log(draft.preview().irreversible);     // review these before the next line
+
+// Review the steps that the library cannot revert. Accept them, and then commit.
+console.log(draft.preview().irreversible);
 draft.acceptIrreversible();
 await draft.commit();
 ```
@@ -232,7 +406,7 @@ await draft.commit();
 | `installPackage`, `upgradePackage` and `uninstallPackage` | An extension package. An install and an upgrade need the `sha256` of the staged RPM. |
 | `installSoftware({ image, sha256, volume, requestId })` | A staged image on a volume that is not active |
 
-- These changes need `Providers.journal(directory)`. A change can end the
+- These changes need `{ journal: directory }`. A change can end the
   session that sent it, and the program then finds the run in the journal with
   [`findRun`](#continue-after-a-crash).
 - A list that `setNetwork` does not get stays as it is.
@@ -244,18 +418,25 @@ the device gives a `Draft`: the steps of a transaction, without the edits. It
 does no I/O until `load`, and its `requestId` is necessary.
 
 ```js
-import { defineWorkload } from "./index.mjs";
+import { defineWorkload } from "bigip-control";
 
+// Describe the application. Each component has a role, and not a device.
 const shop = defineWorkload({
   version: 1, application: "shop", owner: "payments",
   components: {
     service: { kind: "ltm/pool", role: "edge", name: "/Common/shop", spec: { "load-balancing-mode": "ratio-member" } },
   },
 });
-const placement = { edge: "east-a" };          // the authority of each role
+
+// Select the device of each role, and draft the change.
+const placement = { edge: "east-a" };
 const draft = device.workloads.native(shop, { placement, requestId: "change-2" });
+
+// Continue an earlier run of this change, or send it now.
 const earlier = await draft.findRun();
 const outcome = earlier ? await earlier.outcome() : await draft.commit();
+
+// Show if each object is available. A state can be unknown, and then noStatus tells why.
 for (const status of await device.workloads.status(shop, { placement })) {
   console.log(status.key.name, status.state, status.noStatus);
 }
@@ -275,12 +456,12 @@ for (const status of await device.workloads.status(shop, { placement })) {
 - `status` changes nothing. A `state` is `available`, `offline`, `absent` or
   `unknown`, and `noStatus` tells why a state is unknown.
 - The parameters of an iApp and the inputs of an iApps LX block are a
-  `SecretToken`. The resolver of the providers gives the value.
+  `SecretToken`. The resolver in `secrets` gives the value.
 - `device.restore(stored)` also gives a `Draft`.
 
 ### The sync entry
 
-For a Node.js script, import `bigip-control/sync` (`sync/index.mjs`). It has
+For a Node.js script, import `bigip-control/sync`. It has
 the same names. Each call gives its result, and takes `{ timeout }` in
 milliseconds. It accepts only a sync exchange, a sync resolver and a sync
 credentials function, and runs them on the thread that waits. `Adaptor.open` refuses an `async` function with an
@@ -291,64 +472,28 @@ admission ends the request.
 
 ### Errors
 
-Each error of the front door has the class of the
-[taxonomy](../../docs/design/errors.md#one-taxonomy), such as `StaleError`
+Each error of the package, also of a raw call of a driver, a secret or a wrong
+argument, has the class of the [taxonomy](../../docs/design/errors.md#one-taxonomy), such as `StaleError`
 or `InDoubtError`. `instanceof BigipError` matches each class. `InvalidError`
 is also a `TypeError`. A value out of range is an `InvalidRangeError`, which is
 a `RangeError`, and `instanceof InvalidError` matches it too. `PartialError` is
 also an `AggregateError`. Each error has the read-only fields `code`, `class`,
-`retry`, `retryAfter`, `delivery`, `operation`, `target`, `device`, `source`,
+`retry`, `retryAfterMs`, `delivery`, `operation`, `target`, `device`, `source`,
 `native` and `attempts`. A `RefusedError` also has `step`. `cause` has the
 error of the layer below. `retryable()` and `isRetryable(error)` are the one
 retry question. An `InDoubtError` is never retryable: keep `error.run.id`, and
-do not send again.
+do not send again. `console.log(error)` shows the `code`, and
+`JSON.stringify(error)` gives the fields, without a cause that is not an error of
+the library.
 
 Test `error.kind` before `error.class`. An error in doubt keeps the class of
 its last try, so its class can be `unavailable`. A class that this version does
 not know is an `UnknownBigipError`, which is never retryable.
 
-### Typed classes for each kind
-
-Each module of the catalogue, such as `ltm`, `net` or `sys`, has a subpath:
-`bigip-control/model/ltm`. A name with more than one word is in camel case,
-such as `bigip-control/model/apiProtection`. Each kind has a class that reads
-an `ObservedObject` of a view. Each kind that the library can manage also has
-an edit class, which changes it through a transaction.
-
-```js
-import { Pool, PoolEdit } from "bigip-control/model/ltm";
-
-const view = await device.load({ keys: [Pool.keyOf(device, "/Common/checkout")] });
-const checkout = Pool.allIn(view).get("/Common/checkout");
-checkout.loadBalancingMode;                    // "round-robin", or null when it is not set
-checkout.members.get("/Common/web1:80").ratio; // 2n
-
-const edit = new PoolEdit(tx, checkout.key);
-edit.members.get("/Common/web1:80").ratio = 5;
-edit.clearDescription();
-```
-
-- A field gives `null` when it is not set or is null. A field that the load
-  did not read throws `NotLoadedError`, so an absent value never looks empty.
-- An integer is a `bigint`, a flag is a `boolean`, and a list of links is a
-  frozen array of full paths. Each other field is a string.
-- A field takes the name of the catalogue in camel case. A field with the
-  name of a member, such as `name`, gets the suffix `Value`.
-- Each field is a getter on the prototype, and each object is frozen. There
-  are no proxies: an assignment to a misspelt field throws a `TypeError`.
-- A field that the device sets has no edit. To clear a field, call its
-  `clear` method. An assignment of `null` throws a `TypeError`. An edit holds
-  only changes: read a field from the view.
-- The classes work with the main entry and with `bigip-control/sync`.
-- The first import of a module builds its classes from the compiled catalogue
-  of the native module. Each module has a generated `.d.mts` with the types.
-  `bigip-control-generate js bindings/js/model` writes the modules and their
-  types.
-
 ### Raw operations of a driver
 
 A `RestDriver` and a `TmshDriver` also have operations that use no adaptor. Each one
-gives a Promise, takes `{ providers, signal }` and only reads, but for the
+gives a Promise, takes `{ ...settings, signal }` and only reads, but for the
 `TmshWriter`.
 
 | Operation | Result |
@@ -359,16 +504,27 @@ gives a Promise, takes `{ providers, signal }` and only reads, but for the
 | `rest.declaredApplications()`, `rest.declaredApplication(path)` | Applications of the Declarative API |
 | `rest.checkDeclared(plan)` | What prevents a plan |
 | `tmsh.read(query)` | A `TmshOutput` |
-| `tmsh.writer({ limitSeconds, providers })` | A `TmshWriter`, which sends each change one time |
+| `tmsh.writer({ limitMs, credentials, secrets })` | A `TmshWriter`, which sends each change one time |
 
-An error is a `BindingError`, and its `record` has the fields of the taxonomy. If your
+An error has the same classes as an [error of the front door](#errors). If your
 exchange failed, its error is the `cause`. The sync entry has the same operations with
-`{ providers, timeout }`.
+`{ ...settings, timeout }`.
+
+## Modules by layer
+
+`bigip-control` exports all of the binding. Each layer also has a module in a
+folder with the name of the layer. In the package, import a layer by its
+subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
+`driver`, `model`, `adaptor`, `baseline`, `workload`, `application`, `estate`,
+`secret`, `profile`, `sync` and `protocol`. Each module of the catalogue has a subpath of the model, such as
+`bigip-control/model/ltm`: see
+[Typed classes for each kind](#typed-classes-for-each-kind). The examples and the tests are
+in folders with the same names.
+The [layers guide](../../docs/design/layers.md) tells what each layer does.
 
 ## API reference
 
-- [invoke](docs/javascript/invoke.md)
-- [BindingError](docs/javascript/binding-error.md)
+- [`bigip-control/protocol`](docs/javascript/protocol.md)
 - [Operations and error codes](../protocol/docs/README.md)
 
 ## Rehearse an estate
@@ -422,6 +578,21 @@ and the original body as a `Uint8Array`. To decode the body, use `text()` or
 `json()`.
 
 <!-- example: source bindings/js/examples/driver/rest.mjs -->
+
+## Go from a virtual server to its certificate
+
+The program reads an archive. It shows each certificate that the client SSL profiles of a
+virtual server use, with its serial number, and tells if the key matches. Run it from the
+repository root:
+
+```sh
+node bindings/js/examples/adaptor/certificate_path.mjs fixtures/tls-path/backup.ucs /Shop/checkout
+```
+
+The virtual server `/Shop/mismatch` of this archive has a key of another certificate, and
+`/Shop/locked` has a key with a passphrase.
+
+<!-- example: source bindings/js/examples/adaptor/certificate_path.mjs -->
 
 ## Read a topology snapshot
 
@@ -502,7 +673,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `RestDriver#sampleRuleTiming` gives the device identity, the software version, the
 event counters and the warning from the device. The driver compares the device
 identity before and after the read. If the device changes, the Promise rejects with a
-`BindingError` with the code `bigip.device.identity-changed`.
+`BigipError` with the code `bigip.device.identity-changed`.
 
 <!-- example: source bindings/js/examples/profile/sample_timing.mjs -->
 
@@ -534,7 +705,7 @@ Use a durable journal, load the baseline and review the preview before committin
 Inspect the outcome and its run after the commit.
 
 `declaration.compare` compares a declaration with a saved response. `plan.rehearse`
-runs a plan on a device in memory. The `detail` of a `BindingError` has the `reason`
+runs a plan on a device in memory. The `detail` of its error has the `reason`
 or the `outcome`.
 
 <!-- example: source bindings/js/examples/driver/declared.mjs -->
@@ -543,7 +714,7 @@ or the `outcome`.
 
 ## Use secrets
 
-Give the adaptor a durable journal and a secret resolver through `Providers`.
+Give the adaptor a durable `journal` and a resolver in `secrets`.
 The transaction stores a `SecretToken` and resolves the value just before the
 checked write. The example explicitly accepts the irreversible change and
 uses a verified HTTPS exchange to write and confirm a monitor password.
@@ -566,6 +737,7 @@ its use, so return a new one for each call. This resolver reads version 2 of the
 key and value store of Vault:
 
 ```js
+/** Gives the secrets of Vault to the library. */
 class VaultSecretResolver {
   #address;
   #token;
@@ -573,33 +745,40 @@ class VaultSecretResolver {
   constructor(address, token) { this.#address = address; this.#token = token; }
 
   async resolve({ location, version }) {
+    // The location of a token has the path and the field, for example "shop/probe#password".
     const [path, field] = location.split("#");
+
+    // Ask for the version of the token. Version 0 is the newest one.
     const answer = await fetch(`${this.#address}/v1/secret/data/${path}?version=${version ?? 0}`, {
       headers: { "X-Vault-Token": this.#token }, signal: AbortSignal.timeout(10_000),
     });
+
+    // Return null if Vault does not have the secret. Each other failure is an error.
     if (answer.status === 404) return null;
     if (!answer.ok) throw new Error(`Vault answered ${answer.status}`);
     return (await answer.json()).data.data[field];
   }
 }
 
-const providers = Providers.inMemory().secrets(new VaultSecretResolver(address, token));
+// Give the resolver to the adaptor, in the options of Adaptor.open.
+const settings = { secrets: new VaultSecretResolver(address, token) };
 ```
 
 An agent that serves more than one application also has a map of names and
-permissions. `SecretAgent` takes a resolver for each kind of source in the map, and
-`forApplication` gives the resolver for one application. The next example makes sure that an
-agent can supply the secrets of a plan. It shows the size of each value, or the
-reason for a refusal.
+permissions. `SecretAgent` takes a `SecretSource` for each kind of source in the map,
+and `forApplication` gives the resolver for one application. The next example makes sure
+that an agent can supply the secrets of a plan. It shows the size of each value, or
+the reason for a refusal.
 
 Run `node bindings/js/examples/secret/secrets.mjs agent.toml manifest.json`.
 
 <!-- example: source bindings/js/examples/secret/secrets.mjs -->
 
-A failure is a `SecretError` with a `reason`. `console.error` also prints its
-`cause`, which can have a part of the answer from the store. Thus write only
-`reason` and `message` to a log. JavaScript cannot overwrite a string, so `clear`
-overwrites only the bytes of a `SecretValue`.
+A `SecretValue` is `Disposable`, so a `using` declaration clears it at the end of the
+block. JavaScript cannot overwrite a string, so this clears only the bytes. A failure
+is a `BigipError` with a code such as `bigip.secret.not-found`. `console.error` also prints
+its `cause`, which can have a part of the answer from the store. Thus write only `code` and
+`message` to a log.
 
 [Rules and limits](../protocol/docs/secrets.md)
 
@@ -621,12 +800,12 @@ node bindings/js/examples/driver/tmsh_change.mjs /Common/web "Web service"
   for a secret, and only SSH accepts it.
 - `transaction` sends commands together or not at all, `merge` sends configuration text such
   as an iRule, and `edit` gives the text of one object to your function.
-- A `TmshError` has the `delivery`, which tells how far the change came.
+- The `delivery` of an error tells how far the change came.
 - `TmshDriver#read` and each method of a `TmshWriter` give a Promise.
 
 [Rules and limits](../protocol/docs/tmsh.md)
 
-## Write an exchange in JavaScript
+## Write your own exchange
 
 To send iControl REST requests with your own HTTP client, give a function to
 `Exchange`. It gets a `RestRequest` and returns the `Response` of `fetch`, or an
@@ -668,7 +847,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `node bindings/js/examples/adaptor/monitor_timing.mjs /Common/tcp-check`.
 
 The example prints the interval and the timeout in seconds, and the revision of the
-monitor. Each one is a `bigint`.
+monitor.
 
 <!-- example: source bindings/js/examples/adaptor/monitor_timing.mjs -->
 

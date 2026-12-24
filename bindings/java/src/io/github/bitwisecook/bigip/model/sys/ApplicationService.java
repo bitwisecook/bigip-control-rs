@@ -154,4 +154,14 @@ public final class ApplicationService extends TypedObject {
     public Optional<String> trafficGroup() {
         return readText("traffic-group");
     }
+
+    /**
+     * state.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> state() {
+        return readText("state");
+    }
 }

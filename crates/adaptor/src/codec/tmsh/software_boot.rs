@@ -4,6 +4,7 @@
 //! Native evidence and one-send execution for a checked software boot-volume transition.
 
 use std::collections::BTreeSet;
+use std::time::Duration;
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_conf_tree::tmsh::{self, Setting, show::field_fmt};
@@ -21,6 +22,8 @@ use crate::port::{
 use crate::{Batch, Native, Read};
 
 const BOOT_BASELINE: &str = "boot_before";
+/// The longest wait for a boot, if the call has no deadline.
+const BOOT_LIMIT: Duration = Duration::from_mins(30);
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -93,7 +96,7 @@ fn unsupported(message: &str) -> Problem {
 
 fn unqualified_writer() -> Problem {
     unsupported(
-        "software boot and rollback require a qualified exclusive reboot writer and attributable same-device receipt",
+        "a boot into another volume needs a connection that names its one reboot writer, over a carrier that protects its replies",
     )
 }
 
@@ -334,7 +337,22 @@ impl<C: TmshCarrier> TmshCodec<C> {
         if let Err(cause) = recorder.receipt(attempt, &acknowledged) {
             return in_doubt(&possible, cause);
         }
-        self.resolve_software_boot(call, unit, attempt, Some(&acknowledged))
+        self.wait_for_boot(call, unit, attempt, &acknowledged)
+    }
+
+    /// Reads the device until it runs the target volume, or until the call
+    /// ends. The device does not answer for a part of that time, and its
+    /// evidence is not complete while its services start.
+    fn wait_for_boot(&self, call: &Call, unit: &Unit, attempt: &str, receipt: &Receipt) -> Outcome {
+        let limit = call.remaining().unwrap_or(BOOT_LIMIT);
+        let starts = |outcome: &Outcome| {
+            matches!(outcome, Outcome::InDoubt { cause, .. }
+                if cause.class.is_transient()
+                    || matches!(cause.class, Class::Stale | Class::Unsupported))
+        };
+        let read = || Ok(self.resolve_software_boot(call, unit, attempt, Some(receipt)));
+        crate::task::wait(call, limit, starts, read)
+            .unwrap_or_else(|cause| in_doubt(receipt, cause))
     }
 
     pub(super) fn resolve_software_boot(
@@ -351,12 +369,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 "the reboot command was not sent",
             ));
         };
-        if !matches!(receipt, Receipt::Single { step: 2, .. }) {
-            return in_doubt(
-                receipt,
-                pending("the reboot has no attributable acknowledgement"),
-            );
-        }
+        let Receipt::Single { step, .. } = receipt else {
+            return in_doubt(receipt, pending("the receipt is not one of a reboot"));
+        };
+        let is_acknowledged = *step == 2;
         let settled = || {
             use crate::audit::{Audit, FieldAudit, Standing, Verdict};
             let (request, reviewed) = decode(unit)?;
@@ -369,7 +385,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
             }
             if !request.settled(&reviewed.before, &after) {
                 return Err(pending(
-                    "the reviewed reboot has not been verified on the same appliance",
+                    "the same appliance does not run the target volume after a new boot",
                 ));
             }
             Ok(Evidence {
@@ -380,7 +396,11 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 audit: Some(Audit {
                     key: unit.key.clone(),
                     attempt: attempt.into(),
-                    verdict: Verdict::Incomplete,
+                    verdict: if is_acknowledged {
+                        Verdict::Incomplete
+                    } else {
+                        Verdict::Satisfied
+                    },
                     source: "tmsh-software-boot".into(),
                     revision: None,
                     fence_generation: None,
@@ -395,10 +415,11 @@ impl<C: TmshCarrier> TmshCodec<C> {
             })
         };
         match settled() {
-            Ok(readback) => Outcome::Committed {
+            Ok(readback) if is_acknowledged => Outcome::Committed {
                 attempt: attempt.into(),
                 readback,
             },
+            Ok(readback) => Outcome::Satisfied { readback },
             Err(cause) => in_doubt(receipt, cause),
         }
     }
@@ -442,6 +463,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
             ));
         }
         let boot_id = self.boot_instance(call)?;
+        let appliance = self.local_device(call)?.member;
         let sync = self.software_read(call, "show /cm sync-status field-fmt")?;
         let sync = field_fmt(&sync.stdout);
         let [sync_status] = sync.sections.as_slice() else {
@@ -484,6 +506,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         input.words.insert(
             model::STATE.into(),
             serde_json::json!(model::Evidence {
+                appliance,
                 boot_id,
                 standalone: true,
                 idle,

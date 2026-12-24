@@ -11,7 +11,6 @@
 //! change.
 
 use std::sync::Arc;
-use std::time::Duration;
 
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Delivery, Problem};
@@ -66,19 +65,6 @@ pub const OBJECT_ROUTE: &str = "route:rest-object:1";
 pub const MEMBER_ROUTE: &str = "route:ltm-pool-member:1";
 /// The message ID of "already exists".
 const EXISTS: &str = crate::EXISTS_ID;
-
-/// The time after the send of a commit when no transaction can still take
-/// effect: the idle limit of 120 s and then the execution limit of 300 s.
-const TRANSACTION_LIFE: Duration = Duration::from_secs(420);
-
-fn possibly_delivered() -> Problem {
-    Problem::new(
-        Class::Unavailable,
-        "bigip.commit.unknown",
-        "the commit was possibly delivered",
-    )
-    .delivered(Delivery::MaybeDelivered)
-}
 
 /// The REST codec over one exchange.
 #[derive(Debug)]
@@ -385,6 +371,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
     }
     crate::codec::dns::drop_copies(&mut input);
     crate::codec::ssl::settle(&mut input, "/");
+    crate::codec::device_file(&mut input);
     let parts = reply.as_object().into_iter().flatten();
     let parts = parts.filter(|(key, _)| key.ends_with("Reference"));
     let parts = parts
@@ -801,6 +788,7 @@ impl<E: HttpExchange> RestCodec<E> {
             | bigip_planner::baseline::trust::KIND
             | bigip_planner::baseline::device_groups::KIND
             | bigip_planner::baseline::failover::KIND
+            | bigip_planner::baseline::traffic_groups::KIND
             | bigip_planner::baseline::counters::KIND
             | bigip_planner::baseline::file_objects::KIND => {
                 return Err(Problem::new(
@@ -1691,6 +1679,12 @@ impl<E: HttpExchange> RestCodec<E> {
     /// Runs steps as one REST transaction, with no fence and no receipt: a
     /// lock change, which `holds` settles when its reply is lost.
     fn run_steps(&self, call: &Call, steps: &[Step]) -> Result<(), Problem> {
+        let transaction = self.queue_steps(call, steps)?;
+        self.commit_steps(call, transaction)
+    }
+
+    /// Queues steps in a new REST transaction. Without a commit, nothing changes.
+    fn queue_steps(&self, call: &Call, steps: &[Step]) -> Result<u64, Problem> {
         let transaction = self.driver.begin(call)?;
         for step in steps {
             let Step::Rest { method, path, body } = step else {
@@ -1706,6 +1700,10 @@ impl<E: HttpExchange> RestCodec<E> {
                 return Err(cause);
             }
         }
+        Ok(transaction)
+    }
+
+    fn commit_steps(&self, call: &Call, transaction: u64) -> Result<(), Problem> {
         match self.driver.commit(call, transaction) {
             Ok(state) if state.state == "COMPLETED" => Ok(()),
             Ok(state) => Err(Problem::new(
@@ -1745,7 +1743,7 @@ impl<E: HttpExchange> RestCodec<E> {
     /// sends the commit again.
     ///
     /// An open transaction of this attempt is deleted, so it cannot commit any
-    /// more. One that is not found settles only after [`TRANSACTION_LIFE`]:
+    /// more. One that is not found settles only after `TRANSACTION_LIFE`:
     /// before that, a restart of the service can hide a commit that still
     /// runs. In both cases the fence is read last, because a
     /// commit can end just before the transaction goes.
@@ -1773,17 +1771,13 @@ impl<E: HttpExchange> RestCodec<E> {
                 Ok(ours)
             }) {
                 Ok(true) => deleted = true,
-                Ok(false) => return doubt(possibly_delivered()),
+                Ok(false) => return doubt(crate::port::possibly_delivered()),
                 Err(cause) if is_absent(&cause) => {}
                 Err(cause) => return doubt(cause),
             }
         }
-        let expired = match receipt {
-            Some(Receipt::Rest { at: Some(at), .. }) => {
-                crate::port::epoch_now() >= at.saturating_add(TRANSACTION_LIFE.as_secs())
-            }
-            _ => false,
-        };
+        let expired =
+            matches!(receipt, Some(Receipt::Rest { at, .. }) if crate::port::expired(*at));
         // In a partition that the account does not see, a fence reads as absent.
         let settles = unit.fence_form() != Fence::None
             && (deleted || expired)
@@ -1801,7 +1795,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 ),
             }
         } else {
-            doubt(possibly_delivered())
+            doubt(crate::port::possibly_delivered())
         };
         self.by_fence(call, unit, run, attempt, receipt.cloned(), absent)
     }
@@ -1873,7 +1867,7 @@ impl<E: HttpExchange> RestCodec<E> {
             Ok(_) => Outcome::InDoubt {
                 next_check: next_check(),
                 receipt: receipt.cloned(),
-                cause: possibly_delivered(),
+                cause: crate::port::possibly_delivered(),
             },
             Err(problem) if is_absent(&problem) => {
                 self.settle_unreceived(call, unit, run, attempt, receipt, None)
@@ -2061,8 +2055,10 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             iapps_lx::ROUTE => self.lx_submit(call, unit, attempt, recorder),
             extensions::ROUTE => self.extension_submit(call, unit, attempt, recorder),
             WAF_BULK_ROUTE => self.asm().submit(call, unit, attempt, recorder),
-            crate::copy::WAF_COPY_ROUTE => self.asm().stage_copy(call, unit, attempt),
-            crate::copy::access::ACCESS_COPY_ROUTE => self.stage_access_copy(call, unit, attempt),
+            crate::copy::WAF_COPY_ROUTE => self.asm().stage_copy(call, unit, attempt, recorder),
+            crate::copy::access::ACCESS_COPY_ROUTE => {
+                self.stage_access_copy(call, unit, attempt, recorder)
+            }
             ACCESS_APPLY_ROUTE => self.apply_submit(call, unit, run, attempt, recorder),
             crate::codec::firewall::ROUTE => {
                 crate::codec::firewall::submit(self, call, unit, attempt, recorder)
@@ -2101,14 +2097,17 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             iapps_lx::ROUTE => self.lx_resolve(call, unit, attempt, receipt),
             extensions::ROUTE => self.extension_resolve(call, unit, attempt, receipt),
             WAF_BULK_ROUTE => self.asm().resolve(call, unit, attempt, receipt),
-            crate::copy::WAF_COPY_ROUTE => {
-                self.asm()
-                    .copy_outcome(call, unit.key.name.as_deref().unwrap_or_default(), attempt)
-            }
-            crate::copy::access::ACCESS_COPY_ROUTE => self.access_copy_outcome(
+            crate::copy::WAF_COPY_ROUTE => self.asm().resolve_copy(
                 call,
                 unit.key.name.as_deref().unwrap_or_default(),
                 attempt,
+                receipt,
+            ),
+            crate::copy::access::ACCESS_COPY_ROUTE => self.resolve_access_copy(
+                call,
+                unit.key.name.as_deref().unwrap_or_default(),
+                attempt,
+                receipt,
             ),
             ACCESS_APPLY_ROUTE => self.apply_resolve(call, unit, run, attempt, receipt),
             crate::codec::firewall::ROUTE => {
@@ -2432,5 +2431,49 @@ mod typed_writes {
         };
         assert_eq!(body, &json!({"rules": []}));
         assert_eq!(unit.needs[0].operation, "clear-field");
+    }
+
+    /// The device shows a cleared field as the value that the clear sent, or as
+    /// an empty text where that is `none`. Each one has to read as cleared, or the
+    /// next preview sends the clear again and a revert takes it for the change of
+    /// another writer.
+    #[test]
+    fn each_field_reads_as_cleared_after_its_clear() {
+        let (mut seen, mut wrong) = (0, Vec::new());
+        // The operands of an LTM policy are written as the text of a rule.
+        let kinds = crate::schema().kinds();
+        for known in kinds.filter(|known| !known.kind.path().starts_with("ltm/policy")) {
+            let key = ObjectRef::new(known.kind.clone(), "/P/x");
+            for field in &known.fields {
+                let Ok((name, sent)) = rest_field(&known.kind, &key, &field.name, &Change::Clear)
+                else {
+                    continue;
+                };
+                if name != rest_name_of(&known.kind, &field.name) {
+                    continue;
+                }
+                let sent = match &sent {
+                    Json::String(text) => text.clone(),
+                    Json::Number(number) => number.to_string(),
+                    _ => continue,
+                };
+                let empty = (sent == "none").then(String::new);
+                for text in [Some(sent), empty].into_iter().flatten() {
+                    seen += 1;
+                    let state = crate::state_of(field, &text);
+                    if state != FieldState::Unset
+                        && !bigip_planner::rule_text::is_cleared(field, &state)
+                    {
+                        wrong.push(format!(
+                            "{} {} {text:?}: {state}",
+                            key.kind.path(),
+                            field.name
+                        ));
+                    }
+                }
+            }
+        }
+        assert!(seen > 1000, "{seen}");
+        assert_eq!(wrong, <[String; 0]>::default());
     }
 }

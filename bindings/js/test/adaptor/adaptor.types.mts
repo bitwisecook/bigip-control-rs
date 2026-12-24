@@ -4,12 +4,12 @@
 // The types of the adaptor in both entries. `tsc` checks this file, and `node` runs it.
 
 import {
-  Adaptor, BigipError, Connection, FixtureDevice, InDoubtError, InvalidError, Pending, Providers, RefusedError,
+  Adaptor, BigipError, Connection, FixtureDevice, InDoubtError, InvalidError, Pending, RefusedError,
   RestDriver, SecretToken, TmctlDriver, TmshDriver, isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview, type PreviewWarning,
   type Statistics,
   type OrderedGroup, type Run, type RunStatus, type SourceDifference, type SourceValue, type Value, type View,
-} from "../../index.mjs";
-import * as sync from "../../sync/index.mjs";
+} from "bigip-control";
+import * as sync from "bigip-control/sync";
 
 function check(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
@@ -38,20 +38,20 @@ function ratioOf(observed: ObservedObject | undefined): bigint | null {
 const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
 
 // Check front-door types without querying the fixture for live statistics.
-function statisticsTypes(device: import("../../index.mjs").Device, syncDevice: sync.Device, view: View) {
+function statisticsTypes(device: import("bigip-control").Device, syncDevice: sync.Device, view: View) {
   const result: Promise<Statistics> = device.statistics(view, "ltm/pool", { signal: AbortSignal.timeout(500) });
   const immediate: sync.Statistics = syncDevice.statistics(view, "ltm/pool", { timeout: 500 });
-  const time: bigint | null = immediate.samples[0].timeUnixNs;
+  const time: Date | null = immediate.samples[0].time;
   return [result, time];
 }
-function declaredTypes(device: import("../../index.mjs").Device, syncDevice: sync.Device, document: string) {
+function declaredTypes(device: import("bigip-control").Device, syncDevice: sync.Device, document: string) {
   const options = { owner: "payments", requestId: "shop" };
-  const draft: import("../../index.mjs").Draft = device.workloads.declared(document, options);
+  const draft: import("bigip-control").Draft = device.workloads.declared(document, options);
   const immediate: sync.Draft = syncDevice.workloads.declared(document, options);
   return [draft, immediate];
 }
 function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
-  const drivers: import("../../index.mjs").Drivers = {
+  const drivers: import("bigip-control").Drivers = {
     "east-a": [new TmctlDriver(Connection.shellOverRest(https)), new RestDriver(https)],
   };
   const syncDrivers: sync.Drivers = {
@@ -62,7 +62,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
 
 {
   const drivers = { "east-a": new RestDriver(Connection.fixture(lab)) };
-  await using adaptor = await Adaptor.open(drivers, { providers: Providers.inMemory() });
+  await using adaptor = await Adaptor.open(drivers);
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view: View = await device.load({ keys: [pool], signal: AbortSignal.timeout(10_000) });
@@ -89,7 +89,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
     else if (error instanceof RefusedError) console.error(error.step, error.native.messageId);
     else if (error instanceof InvalidError) console.error(error.target, error instanceof RangeError);
     else if (error instanceof BigipError && isRetryable(error)) {
-      const after: number | null = error.retryAfter;
+      const after: number | null = error.retryAfterMs;
       const tries: readonly AttemptRecord[] = error.attempts;
       const device: DeviceRef | null = error.device;
       const operation: OperationRef | null = error.operation;
@@ -115,7 +115,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
   const tx = device.transaction();
   tx.set(device.key("apm/policy/policy-item", "/P/portal_ent"), ["caption"], "Begin");
   tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 7);
-  tx.setHoldLimit(120);
+  tx.setHoldLimitMs(120_000);
   await using prepared: Prepared = await tx.prepare();
   const preview: Preview = prepared.preview;
   const run: Run = prepared.run;
@@ -134,7 +134,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
   const tx = device.transaction();
   tx.set(device.key("apm/policy/policy-item", "/P/portal_ent"), ["caption"], "Begin");
   tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 7);
-  tx.setHoldLimit(120n);
+  tx.setHoldLimitMs(120_000);
   using prepared: sync.Prepared = tx.prepare({ timeout: 10_000 });
   const outcome: sync.Outcome = prepared.commit();
   check(outcome.committed && portal.ratio(POOL, WEB1) === 7n, "a commit sends the switch");
@@ -201,7 +201,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
     owner: "shop", managed: ["members"], actor: "ops", approval: "CHG-1", expected: review,
   });
   const revision: bigint | null = claims[0].revision;
-  const found: Claim | null = device.claims([pool])[0];
+  const found: Claim | null = (await device.claims([pool]))[0];
   check(revision !== null && found !== null && found.equals(claims[0]), "the claim is in the journal");
   // @ts-expect-error An adoption has an actor and an approval.
   void (() => device.adopt([pool], { owner: "shop" }));
@@ -210,7 +210,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
   await other.load();
   const blockers: readonly string[] = other.preview().blockers.map(blocker => blocker.code);
   check(blockers.join() === "bigip.ownership.other", "a claim of another owner is a blocker");
-  const gone: readonly Claim[] = device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" });
+  const gone: readonly Claim[] = await device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" });
   check(gone[0].owner === "shop", "the claim ends");
   using syncAdaptor = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.fixture(owned)) });
   const syncDevice = syncAdaptor.device("east-a");

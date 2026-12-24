@@ -17,14 +17,14 @@ import java.util.OptionalLong;
 /**
  * ltm/profile/web-acceleration.
  *
- * <p>Kind <code>ltm/profile/web-acceleration</code>. Access: read.
+ * <p>Kind <code>ltm/profile/web-acceleration</code>. Access: manage.
  */
 public final class ProfileWebAcceleration extends TypedObject {
     /** The kind. */
     public static final String KIND = "ltm/profile/web-acceleration";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind.

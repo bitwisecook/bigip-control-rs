@@ -67,7 +67,7 @@ static void print_virtual(const bigip_device *device, const char *folder) {
 
     const char *pool_name = text(bigip_ltm_virtual_get_default_pool(virtual, &value), &value);
     puts(pool_name);
-    bigip_links rules = {NULL, 0};
+    bigip_names rules = {NULL, 0};
     bigip_ltm_virtual_get_rules(virtual, &rules);
     for (size_t i = 0; i < rules.count; ++i) {
         puts(rules.items[i].text);
@@ -130,7 +130,7 @@ static void print_omitted(const bigip_device *device, const char *folder) {
     bigip_view *view = load(device, BIGIP_LTM_VIRTUAL_KIND, &name, 1);
     bigip_ltm_virtual virtual;
     if (!bigip_ltm_virtual_of(object(device, view, BIGIP_LTM_VIRTUAL_KIND, name), &virtual)) stop(name);
-    bigip_links rules = {NULL, 0};
+    bigip_names rules = {NULL, 0};
     // A QKView can leave data out, and then the field is not loaded.
     const bool unread = bigip_ltm_virtual_get_rules(virtual, &rules) == BIGIP_GOT_NOT_LOADED;
     if (unread) puts("rules are unread");

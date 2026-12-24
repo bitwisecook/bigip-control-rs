@@ -44,6 +44,7 @@ mod network_objects;
 mod services;
 mod software;
 mod software_boot;
+mod traffic_groups;
 mod trust;
 
 /// The route of a fenced `cli transaction`.
@@ -108,6 +109,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             crate::codec::listener::from_tmsh(input, file.folder);
             crate::codec::node::from_tmsh(input);
             crate::codec::ssl::settle(input, file.folder);
+            crate::codec::device_file(input);
             crate::codec::script::from_tmsh(input);
             crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
@@ -168,7 +170,7 @@ fn is_name(kind: &Kind, field: &str) -> bool {
             field == crate::codec::ltm_policy::STRATEGY
         }
         _ if field == "defaults-from" => true,
-        "ltm/profile/server-ssl" => matches!(field, "ca-file" | "log-publisher"),
+        "ltm/profile/server-ssl" => field == "log-publisher",
         "ltm/virtual-address" => field == "traffic-group",
         "net/self" => matches!(field, "traffic-group" | "vlan"),
         "net/tunnels/tunnel" => field == "profile",
@@ -631,7 +633,13 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// The stage of a copy, for a unit of a copy route. A copy of a WAF
     /// policy goes through the WAF service; a copy of an access profile
     /// needs iControl REST.
-    fn stage(&self, call: &Call, unit: &Unit, attempt: &str) -> Option<Outcome> {
+    fn stage(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Option<Outcome> {
         let not_sent = |cause: Problem| Outcome::NotCommitted {
             proof: Proof::NotSent,
             cause,
@@ -643,7 +651,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 "a copy of an access profile goes through iControl REST",
             ))),
             crate::copy::WAF_COPY_ROUTE => Some(match self.asm_or_refuse() {
-                Ok(waf) => waf.stage_copy(call, unit, attempt),
+                Ok(waf) => waf.stage_copy(call, unit, attempt, recorder),
                 Err(cause) => not_sent(cause),
             }),
             _ => None,
@@ -2802,7 +2810,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         {
             return refused;
         }
-        if let Some(staged) = self.stage(call, unit, attempt) {
+        if let Some(staged) = self.stage(call, unit, attempt, recorder) {
             return staged;
         }
         if unit.route == crate::codec::asm::ROUTE {
@@ -2908,7 +2916,12 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if unit.route == crate::copy::WAF_COPY_ROUTE
             && let Some(waf) = &self.asm
         {
-            return waf.copy_outcome(call, unit.key.name.as_deref().unwrap_or_default(), attempt);
+            return waf.resolve_copy(
+                call,
+                unit.key.name.as_deref().unwrap_or_default(),
+                attempt,
+                receipt,
+            );
         }
         if !receipt.is_some_and(Receipt::sent) {
             return crate::audit::audit(

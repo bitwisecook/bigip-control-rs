@@ -21,13 +21,14 @@ destination = Endpoint.parse("192.0.2.10:443")
 members = [Endpoint.parse("192.0.2.20:8443")]
 if args.scf:
     device = Adaptor.open({"east": ArchiveDriver(Connection.file(args.scf))}).device("east")
-    view = device.load("ltm/virtual", follow=["default-pool"])
-    virtual = ltm.Virtual(view.get(device.key("ltm/virtual", listener.name)))
-    if virtual.default_pool is None:
+    # Read the virtual server and its default pool. The steps after this one use the view.
+    view = device.load(ltm.Virtual, follow=["default_pool"])
+    virtual = view.all(ltm.Virtual)[listener.name]
+    pool = virtual.default_pool
+    if pool is None:
         parser.error("the source virtual server needs a default pool")
-    backend = ObjectId.from_path("east", "ltm/pool", virtual.default_pool)
+    backend = ObjectId.from_path("east", "ltm/pool", pool.name)
     destination = Endpoint.parse(str(virtual.destination))
-    pool = ltm.Pool(view.get(device.key("ltm/pool", virtual.default_pool)))
     members = [
         estate.PoolMemberSpec(name=name.rpartition("/")[2], address=Endpoint.parse(name))
         for name in pool.members

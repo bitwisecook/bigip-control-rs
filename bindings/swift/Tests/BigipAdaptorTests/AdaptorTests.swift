@@ -612,6 +612,7 @@ final class Counter: Sendable {
                 "plain": try ArchiveDriver(plain, format: .ucs, passphrase: token),
                 "file": try ArchiveDriver(encrypted, format: .ucs, passphrase: token),
                 "bytes": try ArchiveDriver(bytes, passphrase: token),
+                "later": try ArchiveDriver(encrypted, passphrase: token),
                 "wrong": try ArchiveDriver(encrypted, format: .qkview, passphrase: token),
             ], providers: providers)
         func load(_ authority: String) async throws {
@@ -623,10 +624,10 @@ final class Counter: Sendable {
         #expect(await code { try await load("wrong") } == "bigip.archive.format")
         #expect(lookups.value.load(ordering: .relaxed) == 0)
         for authority in ["file", "bytes", "file"] { try await load(authority) }
-        #expect(lookups.value.load(ordering: .relaxed) == 3)
+        #expect(lookups.value.load(ordering: .relaxed) == 2)
         denied.value.add(1, ordering: .relaxed)
         do {
-            try await load("bytes")
+            try await load("later")
             Issue.record("the denied read succeeded")
         } catch let error as BigipError {
             #expect(error.detail.code == "bigip.archive.decrypt")

@@ -357,10 +357,9 @@ pub enum SshError {
         "the device does not permit the export of a UCS or an SCF without a passphrase; collect a UCS with a passphrase"
     )]
     ExportForbidden,
-    /// The passphrase is empty, or it has a control character or a character
-    /// that BIG-IP refuses. Nothing was sent.
+    /// The passphrase is not one that BIG-IP can take. Nothing was sent.
     #[error(
-        "the passphrase of a UCS cannot be empty, and it cannot have a quote, a dollar sign, a backslash or a control character"
+        "the passphrase of a UCS cannot be empty, cannot begin or end with a space, and cannot have a quote, a dollar sign, a backslash, a backtick or a control character"
     )]
     Passphrase,
     /// The caller asked for an SCF with a passphrase. Nothing was sent.
@@ -1080,9 +1079,14 @@ impl Requests<'_> {
     }
 
     /// Runs a command in the shell of the device.
-    fn shell(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+    fn shell(
+        &self,
+        call: &Call,
+        request: &ShellRequest,
+        reads: bool,
+    ) -> Result<ShellReply, Problem> {
         let mut wrapped = false;
-        let finished = self.exchange(call, false, &|| call.check(), |is_tmsh| {
+        let finished = self.exchange(call, reads, &|| call.check(), |is_tmsh| {
             wrapped = is_tmsh;
             Ok((
                 Some(shell::command(is_tmsh, &request.command)),
@@ -1141,7 +1145,15 @@ impl TmshReadCarrier for SshConnection {
 
 impl ShellCarrier for SshConnection {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.requests(call, |to| to.shell(call, request))
+        self.requests(call, |to| to.shell(call, request, false))
+    }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.requests(call, |to| to.shell(call, request, true))
+    }
+
+    fn part_size(&self) -> usize {
+        shell::PART
     }
 }
 
@@ -1187,7 +1199,15 @@ impl TmshReadCarrier for Ssh {
 
 impl ShellCarrier for Ssh {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.requests(call, |to| to.shell(call, request))
+        self.requests(call, |to| to.shell(call, request, false))
+    }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.requests(call, |to| to.shell(call, request, true))
+    }
+
+    fn part_size(&self) -> usize {
+        shell::PART
     }
 }
 

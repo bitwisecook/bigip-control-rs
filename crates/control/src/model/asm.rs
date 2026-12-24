@@ -10,12 +10,13 @@
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
+use std::time::SystemTime;
 
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, read_kind};
-use super::{Address, Endpoint, PartsEdit};
+use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
     /// asm.
@@ -504,7 +505,7 @@ impl<'v> Policy<'v> {
     /// Description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -512,15 +513,15 @@ impl<'v> Policy<'v> {
     /// Enforcement mode.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn enforcement_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("enforcement-mode")
+    /// The source does not give it, or the load did not read it.
+    pub fn enforcement_mode(&self) -> Result<Option<PolicyEnforcementMode>, Error> {
+        self.0.word("enforcement-mode")
     }
 
     /// Application language. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn application_language(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("application-language")
     }
@@ -528,7 +529,7 @@ impl<'v> Policy<'v> {
     /// Case-insensitive. Default: `false`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn case_insensitive(&self) -> Result<Option<bool>, Error> {
         self.0.flag("case-insensitive")
     }
@@ -536,7 +537,7 @@ impl<'v> Policy<'v> {
     /// Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn protocol_independent(&self) -> Result<Option<bool>, Error> {
         self.0.flag("protocol-independent")
     }
@@ -544,7 +545,7 @@ impl<'v> Policy<'v> {
     /// Passive mode. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enable_passive_mode(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enable-passive-mode")
     }
@@ -552,7 +553,7 @@ impl<'v> Policy<'v> {
     /// Policy type. Default: `security`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -560,7 +561,7 @@ impl<'v> Policy<'v> {
     /// Active. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn active(&self) -> Result<Option<bool>, Error> {
         self.0.flag("active")
     }
@@ -568,7 +569,7 @@ impl<'v> Policy<'v> {
     /// Changes not applied. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn is_modified(&self) -> Result<Option<bool>, Error> {
         self.0.flag("is-modified")
     }
@@ -576,7 +577,7 @@ impl<'v> Policy<'v> {
     /// Enforcement readiness period, in days.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enforcement_readiness_period(&self) -> Result<Option<i64>, Error> {
         self.0.integer("enforcement-readiness-period")
     }
@@ -584,7 +585,7 @@ impl<'v> Policy<'v> {
     /// Mask credit card numbers in the request log.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mask_credit_card_numbers_in_request(&self) -> Result<Option<bool>, Error> {
         self.0.flag("mask-credit-card-numbers-in-request")
     }
@@ -592,15 +593,15 @@ impl<'v> Policy<'v> {
     /// Handling of path parameters.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn path_parameter_handling(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("path-parameter-handling")
+    /// The source does not give it, or the load did not read it.
+    pub fn path_parameter_handling(&self) -> Result<Option<PolicyPathParameterHandling>, Error> {
+        self.0.word("path-parameter-handling")
     }
 
     /// Trigger WAF iRule events.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn trigger_asm_irule_event(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("trigger-asm-irule-event")
     }
@@ -608,7 +609,7 @@ impl<'v> Policy<'v> {
     /// Trust the XFF header.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn trust_xff(&self) -> Result<Option<bool>, Error> {
         self.0.flag("trust-xff")
     }
@@ -616,7 +617,7 @@ impl<'v> Policy<'v> {
     /// Event correlation.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enable_event_correlation(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enable-event-correlation")
     }
@@ -624,7 +625,7 @@ impl<'v> Policy<'v> {
     /// Behavioural enforcement.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enable_behavioral_enforcement(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enable-behavioral-enforcement")
     }
@@ -632,7 +633,7 @@ impl<'v> Policy<'v> {
     /// Maximum cookie header length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn maximum_cookie_header_length(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("maximum-cookie-header-length")
     }
@@ -640,7 +641,7 @@ impl<'v> Policy<'v> {
     /// Maximum HTTP header length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn maximum_http_header_length(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("maximum-http-header-length")
     }
@@ -648,7 +649,7 @@ impl<'v> Policy<'v> {
     /// Database protection.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn database_protection_enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("database-protection-enabled")
     }
@@ -656,15 +657,17 @@ impl<'v> Policy<'v> {
     /// Source of the user for database protection.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn database_protection_user_source(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("database-protection-user-source")
+    /// The source does not give it, or the load did not read it.
+    pub fn database_protection_user_source(
+        &self,
+    ) -> Result<Option<PolicyDatabaseProtectionUserSource>, Error> {
+        self.0.word("database-protection-user-source")
     }
 
     /// Inspect file uploads for viruses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn inspect_http_uploads(&self) -> Result<Option<bool>, Error> {
         self.0.flag("inspect-http-uploads")
     }
@@ -672,7 +675,7 @@ impl<'v> Policy<'v> {
     /// Fully automatic policy building.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fully_automatic_learning(&self) -> Result<Option<bool>, Error> {
         self.0.flag("fully-automatic-learning")
     }
@@ -680,7 +683,7 @@ impl<'v> Policy<'v> {
     /// Learning mode.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn learning_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("learning-mode")
     }
@@ -688,7 +691,7 @@ impl<'v> Policy<'v> {
     /// Minimum accuracy of signatures that are added automatically.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn minimum_accuracy_for_auto_added_signatures(
         &self,
     ) -> Result<Option<Cow<'v, str>>, Error> {
@@ -698,7 +701,7 @@ impl<'v> Policy<'v> {
     /// Signature staging.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn signature_staging(&self) -> Result<Option<bool>, Error> {
         self.0.flag("signature-staging")
     }
@@ -706,7 +709,7 @@ impl<'v> Policy<'v> {
     /// Data guard.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-enabled")
     }
@@ -714,7 +717,7 @@ impl<'v> Policy<'v> {
     /// Data guard: credit card numbers.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_credit_card_numbers(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-credit-card-numbers")
     }
@@ -722,7 +725,7 @@ impl<'v> Policy<'v> {
     /// Data guard: US social security numbers.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_us_social_security_numbers(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-us-social-security-numbers")
     }
@@ -730,7 +733,7 @@ impl<'v> Policy<'v> {
     /// Data guard: custom patterns.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_custom_patterns(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-custom-patterns")
     }
@@ -738,7 +741,7 @@ impl<'v> Policy<'v> {
     /// Data guard: exception patterns.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_exception_patterns(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-exception-patterns")
     }
@@ -746,7 +749,7 @@ impl<'v> Policy<'v> {
     /// Data guard: file content detection.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_file_content_detection(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-file-content-detection")
     }
@@ -754,7 +757,7 @@ impl<'v> Policy<'v> {
     /// Data guard: mask the data.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_mask_data(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-mask-data")
     }
@@ -762,15 +765,17 @@ impl<'v> Policy<'v> {
     /// Data guard: URLs that it applies to.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn data_guard_enforcement_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("data-guard-enforcement-mode")
+    /// The source does not give it, or the load did not read it.
+    pub fn data_guard_enforcement_mode(
+        &self,
+    ) -> Result<Option<PolicyDataGuardEnforcementMode>, Error> {
+        self.0.word("data-guard-enforcement-mode")
     }
 
     /// Data guard: last digits of a card number to show.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_last_ccn_digits_to_expose(&self) -> Result<Option<i64>, Error> {
         self.0.integer("data-guard-last-ccn-digits-to-expose")
     }
@@ -778,7 +783,7 @@ impl<'v> Policy<'v> {
     /// Data guard: last digits of a social security number to show.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_last_ssn_digits_to_expose(&self) -> Result<Option<i64>, Error> {
         self.0.integer("data-guard-last-ssn-digits-to-expose")
     }
@@ -786,7 +791,7 @@ impl<'v> Policy<'v> {
     /// CSRF protection.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn csrf_protection_enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("csrf-protection-enabled")
     }
@@ -794,15 +799,15 @@ impl<'v> Policy<'v> {
     /// CSRF token expiration, in seconds.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn csrf_expiration_time(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("csrf-expiration-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn csrf_expiration_time(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("csrf-expiration-time")
     }
 
     /// CSRF protection for HTTPS only.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn csrf_ssl_only(&self) -> Result<Option<bool>, Error> {
         self.0.flag("csrf-ssl-only")
     }
@@ -856,9 +861,42 @@ impl<'v> Policy<'v> {
     }
 }
 
+words! {
+    /// The words of `enforcement-mode` of `asm/policy`.
+    PolicyEnforcementMode {
+        Blocking = "blocking",
+        Transparent = "transparent",
+    }
+}
+
+words! {
+    /// The words of `path-parameter-handling` of `asm/policy`.
+    PolicyPathParameterHandling {
+        AsParameters = "as-parameters",
+        AsUrl = "as-url",
+        Ignore = "ignore",
+    }
+}
+
+words! {
+    /// The words of `database-protection-user-source` of `asm/policy`.
+    PolicyDatabaseProtectionUserSource {
+        Apm = "apm",
+        LoginPages = "login-pages",
+    }
+}
+
+words! {
+    /// The words of `data-guard-enforcement-mode` of `asm/policy`.
+    PolicyDataGuardEnforcementMode {
+        IgnoreUrlsInList = "ignore-urls-in-list",
+        EnforceUrlsInList = "enforce-urls-in-list",
+    }
+}
+
 edit_kind! {
-    /// The changes to one `asm/policy` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyEdit, "asm/policy"
 }
 
@@ -880,8 +918,11 @@ impl PolicyEdit<'_> {
     /// Sets `enforcement-mode`.
     ///
     /// Enforcement mode.
-    pub fn set_enforcement_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("enforcement-mode", Value::Text(value.into()));
+    pub fn set_enforcement_mode(&mut self, value: impl Into<PolicyEnforcementMode>) -> &mut Self {
+        self.0.set(
+            "enforcement-mode",
+            Value::Text(value.into().as_str().into()),
+        );
         self
     }
 
@@ -995,9 +1036,14 @@ impl PolicyEdit<'_> {
     /// Sets `path-parameter-handling`.
     ///
     /// Handling of path parameters.
-    pub fn set_path_parameter_handling(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("path-parameter-handling", Value::Text(value.into()));
+    pub fn set_path_parameter_handling(
+        &mut self,
+        value: impl Into<PolicyPathParameterHandling>,
+    ) -> &mut Self {
+        self.0.set(
+            "path-parameter-handling",
+            Value::Text(value.into().as_str().into()),
+        );
         self
     }
 
@@ -1113,9 +1159,14 @@ impl PolicyEdit<'_> {
     /// Sets `database-protection-user-source`.
     ///
     /// Source of the user for database protection.
-    pub fn set_database_protection_user_source(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("database-protection-user-source", Value::Text(value.into()));
+    pub fn set_database_protection_user_source(
+        &mut self,
+        value: impl Into<PolicyDatabaseProtectionUserSource>,
+    ) -> &mut Self {
+        self.0.set(
+            "database-protection-user-source",
+            Value::Text(value.into().as_str().into()),
+        );
         self
     }
 
@@ -1306,9 +1357,14 @@ impl PolicyEdit<'_> {
     /// Sets `data-guard-enforcement-mode`.
     ///
     /// Data guard: URLs that it applies to.
-    pub fn set_data_guard_enforcement_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("data-guard-enforcement-mode", Value::Text(value.into()));
+    pub fn set_data_guard_enforcement_mode(
+        &mut self,
+        value: impl Into<PolicyDataGuardEnforcementMode>,
+    ) -> &mut Self {
+        self.0.set(
+            "data-guard-enforcement-mode",
+            Value::Text(value.into().as_str().into()),
+        );
         self
     }
 
@@ -1369,8 +1425,12 @@ impl PolicyEdit<'_> {
     /// Sets `csrf-expiration-time`.
     ///
     /// CSRF token expiration, in seconds.
-    pub fn set_csrf_expiration_time(&mut self, value: i64) -> &mut Self {
-        self.0.set("csrf-expiration-time", Value::Integer(value));
+    pub fn set_csrf_expiration_time<'s>(
+        &mut self,
+        value: impl Into<OrKeyword<'s, i64>>,
+    ) -> &mut Self {
+        self.0
+            .set("csrf-expiration-time", number_or_word(value.into()));
         self
     }
 
@@ -1474,7 +1534,7 @@ impl<'v> PolicyCookie<'v> {
     /// Cookie name. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -1482,23 +1542,23 @@ impl<'v> PolicyCookie<'v> {
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyCookieType>, Error> {
+        self.0.word("type")
     }
 
     /// Enforcement type. Default: `allow`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn enforcement_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("enforcement-type")
+    /// The source does not give it, or the load did not read it.
+    pub fn enforcement_type(&self) -> Result<Option<PolicyCookieEnforcementType>, Error> {
+        self.0.word("enforcement-type")
     }
 
     /// Staging.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
         self.0.flag("perform-staging")
     }
@@ -1506,7 +1566,7 @@ impl<'v> PolicyCookie<'v> {
     /// Check attack signatures. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
         self.0.flag("attack-signatures-check")
     }
@@ -1514,7 +1574,7 @@ impl<'v> PolicyCookie<'v> {
     /// Insert SameSite attribute.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn insert_same_site_attribute(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("insert-same-site-attribute")
     }
@@ -1522,7 +1582,7 @@ impl<'v> PolicyCookie<'v> {
     /// Secure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn secured_over_https_connection(&self) -> Result<Option<bool>, Error> {
         self.0.flag("secured-over-https-connection")
     }
@@ -1530,7 +1590,7 @@ impl<'v> PolicyCookie<'v> {
     /// HttpOnly. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn accessible_only_through_the_http_protocol(&self) -> Result<Option<bool>, Error> {
         self.0.flag("accessible-only-through-the-http-protocol")
     }
@@ -1538,7 +1598,7 @@ impl<'v> PolicyCookie<'v> {
     /// Base64 decoding of the value.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn decode_value_as_base64(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("decode-value-as-base64")
     }
@@ -1546,15 +1606,31 @@ impl<'v> PolicyCookie<'v> {
     /// Mask value in logs.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mask_value_in_logs(&self) -> Result<Option<bool>, Error> {
         self.0.flag("mask-value-in-logs")
     }
 }
 
+words! {
+    /// The words of `type` of `asm/policy/cookie`.
+    PolicyCookieType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
+words! {
+    /// The words of `enforcement-type` of `asm/policy/cookie`.
+    PolicyCookieEnforcementType {
+        Allow = "allow",
+        Enforce = "enforce",
+    }
+}
+
 edit_kind! {
-    /// The changes to one `asm/policy/cookie` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/cookie` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyCookieEdit, "asm/policy/cookie"
 }
 
@@ -1576,8 +1652,9 @@ impl PolicyCookieEdit<'_> {
     /// Sets `type`.
     ///
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
-    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("type", Value::Text(value.into()));
+    pub fn set_type(&mut self, value: impl Into<PolicyCookieType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -1590,8 +1667,14 @@ impl PolicyCookieEdit<'_> {
     /// Sets `enforcement-type`.
     ///
     /// Enforcement type. Default: `allow`.
-    pub fn set_enforcement_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("enforcement-type", Value::Text(value.into()));
+    pub fn set_enforcement_type(
+        &mut self,
+        value: impl Into<PolicyCookieEnforcementType>,
+    ) -> &mut Self {
+        self.0.set(
+            "enforcement-type",
+            Value::Text(value.into().as_str().into()),
+        );
         self
     }
 
@@ -1717,7 +1800,7 @@ impl<'v> PolicyFiletype<'v> {
     /// File type. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -1725,15 +1808,15 @@ impl<'v> PolicyFiletype<'v> {
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyFiletypeType>, Error> {
+        self.0.word("type")
     }
 
     /// Allowed. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn allowed(&self) -> Result<Option<bool>, Error> {
         self.0.flag("allowed")
     }
@@ -1741,7 +1824,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Staging.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
         self.0.flag("perform-staging")
     }
@@ -1749,7 +1832,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Check URL length. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_url_length(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-url-length")
     }
@@ -1757,7 +1840,7 @@ impl<'v> PolicyFiletype<'v> {
     /// URL length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn url_length(&self) -> Result<Option<i64>, Error> {
         self.0.integer("url-length")
     }
@@ -1765,7 +1848,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Check request length. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_request_length(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-request-length")
     }
@@ -1773,7 +1856,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Request length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn request_length(&self) -> Result<Option<i64>, Error> {
         self.0.integer("request-length")
     }
@@ -1781,7 +1864,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Check query string length. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_query_string_length(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-query-string-length")
     }
@@ -1789,7 +1872,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Query string length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn query_string_length(&self) -> Result<Option<i64>, Error> {
         self.0.integer("query-string-length")
     }
@@ -1797,7 +1880,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Check POST data length. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_post_data_length(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-post-data-length")
     }
@@ -1805,7 +1888,7 @@ impl<'v> PolicyFiletype<'v> {
     /// POST data length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn post_data_length(&self) -> Result<Option<i64>, Error> {
         self.0.integer("post-data-length")
     }
@@ -1813,15 +1896,23 @@ impl<'v> PolicyFiletype<'v> {
     /// Apply response signatures. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn response_check(&self) -> Result<Option<bool>, Error> {
         self.0.flag("response-check")
     }
 }
 
+words! {
+    /// The words of `type` of `asm/policy/filetype`.
+    PolicyFiletypeType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
 edit_kind! {
-    /// The changes to one `asm/policy/filetype` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/filetype` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyFiletypeEdit, "asm/policy/filetype"
 }
 
@@ -1843,8 +1934,9 @@ impl PolicyFiletypeEdit<'_> {
     /// Sets `type`.
     ///
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
-    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("type", Value::Text(value.into()));
+    pub fn set_type(&mut self, value: impl Into<PolicyFiletypeType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -2020,7 +2112,7 @@ impl<'v> PolicyHeader<'v> {
     /// Header name. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -2028,15 +2120,15 @@ impl<'v> PolicyHeader<'v> {
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyHeaderType>, Error> {
+        self.0.word("type")
     }
 
     /// Mandatory. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mandatory(&self) -> Result<Option<bool>, Error> {
         self.0.flag("mandatory")
     }
@@ -2044,7 +2136,7 @@ impl<'v> PolicyHeader<'v> {
     /// Check signatures. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_signatures(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-signatures")
     }
@@ -2052,7 +2144,7 @@ impl<'v> PolicyHeader<'v> {
     /// Allow repeated occurrences.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn allow_repeated_occurrences(&self) -> Result<Option<bool>, Error> {
         self.0.flag("allow-repeated-occurrences")
     }
@@ -2060,7 +2152,7 @@ impl<'v> PolicyHeader<'v> {
     /// Mask value in logs. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mask_value_in_logs(&self) -> Result<Option<bool>, Error> {
         self.0.flag("mask-value-in-logs")
     }
@@ -2068,7 +2160,7 @@ impl<'v> PolicyHeader<'v> {
     /// Detect a binary value.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn auto_detect_binary_value(&self) -> Result<Option<bool>, Error> {
         self.0.flag("auto-detect-binary-value")
     }
@@ -2076,7 +2168,7 @@ impl<'v> PolicyHeader<'v> {
     /// Base64 decoding of the value.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn decode_value_as_base64(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("decode-value-as-base64")
     }
@@ -2084,7 +2176,7 @@ impl<'v> PolicyHeader<'v> {
     /// HTML normalisation.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn html_normalization(&self) -> Result<Option<bool>, Error> {
         self.0.flag("html-normalization")
     }
@@ -2092,7 +2184,7 @@ impl<'v> PolicyHeader<'v> {
     /// Violations of normalisation.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn normalization_violations(&self) -> Result<Option<bool>, Error> {
         self.0.flag("normalization-violations")
     }
@@ -2100,7 +2192,7 @@ impl<'v> PolicyHeader<'v> {
     /// Percent decoding.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn percent_decoding(&self) -> Result<Option<bool>, Error> {
         self.0.flag("percent-decoding")
     }
@@ -2108,15 +2200,23 @@ impl<'v> PolicyHeader<'v> {
     /// URL normalisation.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn url_normalization(&self) -> Result<Option<bool>, Error> {
         self.0.flag("url-normalization")
     }
 }
 
+words! {
+    /// The words of `type` of `asm/policy/header`.
+    PolicyHeaderType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
 edit_kind! {
-    /// The changes to one `asm/policy/header` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/header` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyHeaderEdit, "asm/policy/header"
 }
 
@@ -2138,8 +2238,9 @@ impl PolicyHeaderEdit<'_> {
     /// Sets `type`.
     ///
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
-    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("type", Value::Text(value.into()));
+    pub fn set_type(&mut self, value: impl Into<PolicyHeaderType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -2302,7 +2403,7 @@ impl<'v> PolicyHostName<'v> {
     /// Host name. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -2310,15 +2411,15 @@ impl<'v> PolicyHostName<'v> {
     /// Include subdomains. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn include_subdomains(&self) -> Result<Option<bool>, Error> {
         self.0.flag("include-subdomains")
     }
 }
 
 edit_kind! {
-    /// The changes to one `asm/policy/host-name` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/host-name` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyHostNameEdit, "asm/policy/host-name"
 }
 
@@ -2363,7 +2464,7 @@ impl<'v> PolicyMethod<'v> {
     /// Method. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -2371,15 +2472,23 @@ impl<'v> PolicyMethod<'v> {
     /// Act as method. Default: `GET`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn act_as_method(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("act-as-method")
+    /// The source does not give it, or the load did not read it.
+    pub fn act_as_method(&self) -> Result<Option<PolicyMethodActAsMethod>, Error> {
+        self.0.word("act-as-method")
+    }
+}
+
+words! {
+    /// The words of `act-as-method` of `asm/policy/method`.
+    PolicyMethodActAsMethod {
+        Get = "GET",
+        Post = "POST",
     }
 }
 
 edit_kind! {
-    /// The changes to one `asm/policy/method` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/method` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyMethodEdit, "asm/policy/method"
 }
 
@@ -2401,8 +2510,9 @@ impl PolicyMethodEdit<'_> {
     /// Sets `act-as-method`.
     ///
     /// Act as method. Default: `GET`.
-    pub fn set_act_as_method(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("act-as-method", Value::Text(value.into()));
+    pub fn set_act_as_method(&mut self, value: impl Into<PolicyMethodActAsMethod>) -> &mut Self {
+        self.0
+            .set("act-as-method", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -2424,7 +2534,7 @@ impl<'v> PolicyParameter<'v> {
     /// Parameter name. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -2432,15 +2542,15 @@ impl<'v> PolicyParameter<'v> {
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyParameterType>, Error> {
+        self.0.word("type")
     }
 
     /// Parameter level. Default: `global`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn level(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("level")
     }
@@ -2448,7 +2558,7 @@ impl<'v> PolicyParameter<'v> {
     /// Parameter value type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn value_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("value-type")
     }
@@ -2456,7 +2566,7 @@ impl<'v> PolicyParameter<'v> {
     /// Parameter location. Default: `any`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn parameter_location(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("parameter-location")
     }
@@ -2464,7 +2574,7 @@ impl<'v> PolicyParameter<'v> {
     /// Staging.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
         self.0.flag("perform-staging")
     }
@@ -2472,7 +2582,7 @@ impl<'v> PolicyParameter<'v> {
     /// Sensitive parameter. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn sensitive_parameter(&self) -> Result<Option<bool>, Error> {
         self.0.flag("sensitive-parameter")
     }
@@ -2480,7 +2590,7 @@ impl<'v> PolicyParameter<'v> {
     /// Allow empty value. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn allow_empty_value(&self) -> Result<Option<bool>, Error> {
         self.0.flag("allow-empty-value")
     }
@@ -2488,7 +2598,7 @@ impl<'v> PolicyParameter<'v> {
     /// Allow repeated occurrences. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn allow_repeated_parameter_name(&self) -> Result<Option<bool>, Error> {
         self.0.flag("allow-repeated-parameter-name")
     }
@@ -2496,7 +2606,7 @@ impl<'v> PolicyParameter<'v> {
     /// Check attack signatures. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
         self.0.flag("attack-signatures-check")
     }
@@ -2504,7 +2614,7 @@ impl<'v> PolicyParameter<'v> {
     /// Check maximum length. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_max_value_length(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-max-value-length")
     }
@@ -2512,15 +2622,23 @@ impl<'v> PolicyParameter<'v> {
     /// Check characters on this parameter name. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_metachars(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-metachars")
     }
 }
 
+words! {
+    /// The words of `type` of `asm/policy/parameter`.
+    PolicyParameterType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
 edit_kind! {
-    /// The changes to one `asm/policy/parameter` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/parameter` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyParameterEdit, "asm/policy/parameter"
 }
 
@@ -2542,8 +2660,9 @@ impl PolicyParameterEdit<'_> {
     /// Sets `type`.
     ///
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
-    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("type", Value::Text(value.into()));
+    pub fn set_type(&mut self, value: impl Into<PolicyParameterType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -2706,15 +2825,24 @@ impl<'v> PolicySignatureSet<'v> {
     /// Signature set. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn signature_set(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_set(&self) -> Result<Option<SignatureSets<'v>>, Error> {
+        self.0.link("signature-set")
+    }
+
+    /// The full path of the target of [`signature_set`](Self::signature_set), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn signature_set_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("signature-set")
     }
 
     /// Alarm. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn alarm(&self) -> Result<Option<bool>, Error> {
         self.0.flag("alarm")
     }
@@ -2722,7 +2850,7 @@ impl<'v> PolicySignatureSet<'v> {
     /// Block. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn block(&self) -> Result<Option<bool>, Error> {
         self.0.flag("block")
     }
@@ -2730,15 +2858,15 @@ impl<'v> PolicySignatureSet<'v> {
     /// Learn. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn learn(&self) -> Result<Option<bool>, Error> {
         self.0.flag("learn")
     }
 }
 
 edit_kind! {
-    /// The changes to one `asm/policy/signature-set` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/signature-set` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicySignatureSetEdit, "asm/policy/signature-set"
 }
 
@@ -2811,15 +2939,15 @@ impl<'v> PolicyUrl<'v> {
     /// Protocol. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("protocol")
+    /// The source does not give it, or the load did not read it.
+    pub fn protocol(&self) -> Result<Option<PolicyUrlProtocol>, Error> {
+        self.0.word("protocol")
     }
 
     /// URL. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -2827,15 +2955,15 @@ impl<'v> PolicyUrl<'v> {
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyUrlType>, Error> {
+        self.0.word("type")
     }
 
     /// Method. Default: `*`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn method(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("method")
     }
@@ -2843,15 +2971,15 @@ impl<'v> PolicyUrl<'v> {
     /// Description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
 
-    /// Allowed. Default: `true`.
+    /// Allowed. Default: `true`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn is_allowed(&self) -> Result<Option<bool>, Error> {
         self.0.flag("is-allowed")
     }
@@ -2859,7 +2987,7 @@ impl<'v> PolicyUrl<'v> {
     /// Staging.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
         self.0.flag("perform-staging")
     }
@@ -2867,7 +2995,7 @@ impl<'v> PolicyUrl<'v> {
     /// Check attack signatures. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
         self.0.flag("attack-signatures-check")
     }
@@ -2875,15 +3003,31 @@ impl<'v> PolicyUrl<'v> {
     /// Clickjacking protection. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn clickjacking_protection(&self) -> Result<Option<bool>, Error> {
         self.0.flag("clickjacking-protection")
     }
 }
 
+words! {
+    /// The words of `protocol` of `asm/policy/url`.
+    PolicyUrlProtocol {
+        Http = "http",
+        Https = "https",
+    }
+}
+
+words! {
+    /// The words of `type` of `asm/policy/url`.
+    PolicyUrlType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
 edit_kind! {
-    /// The changes to one `asm/policy/url` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/url` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyUrlEdit, "asm/policy/url"
 }
 
@@ -2891,8 +3035,9 @@ impl PolicyUrlEdit<'_> {
     /// Sets `protocol`.
     ///
     /// Protocol. Only a replacement of the object changes it.
-    pub fn set_protocol(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("protocol", Value::Text(value.into()));
+    pub fn set_protocol(&mut self, value: impl Into<PolicyUrlProtocol>) -> &mut Self {
+        self.0
+            .set("protocol", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -2919,8 +3064,9 @@ impl PolicyUrlEdit<'_> {
     /// Sets `type`.
     ///
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
-    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("type", Value::Text(value.into()));
+    pub fn set_type(&mut self, value: impl Into<PolicyUrlType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -2960,7 +3106,7 @@ impl PolicyUrlEdit<'_> {
 
     /// Sets `is-allowed`.
     ///
-    /// Allowed. Default: `true`.
+    /// Allowed. Default: `true`. Only a replacement of the object changes it.
     pub fn set_is_allowed(&mut self, value: bool) -> &mut Self {
         self.0.set("is-allowed", Value::Flag(value));
         self

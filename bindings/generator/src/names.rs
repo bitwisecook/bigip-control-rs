@@ -195,7 +195,6 @@ fn runtime(language: Language, name: &str) -> bool {
 /// The members of a generated class. A field with one of these names, without
 /// case and `_`, gets a suffix. The names are in snake case, and take the case of each language.
 const MEMBERS: &[&str] = &[
-    "key",
     "kind",
     "name",
     "parent",
@@ -205,7 +204,21 @@ const MEMBERS: &[&str] = &[
     "parts",
     "access",
     "field_state",
+    "links",
+    "used_by",
+    "matches",
 ];
+
+/// The member that names an object. A certificate entry has a field `key`, and
+/// `entry.key` must be that key, so the member has another name.
+const fn reference(language: Language) -> &'static str {
+    match language {
+        // `ref` is a reserved word.
+        Language::Rust => "object_ref",
+        Language::JavaScript | Language::Python => "ref",
+        _ => "key",
+    }
+}
 
 /// Members that a language gives every object, which a field must not hide.
 /// Names with a leading `_`, such as `__proto__` or `__class__`, are not here:
@@ -236,7 +249,7 @@ fn language_members(language: Language) -> &'static [&'static str] {
         Language::Kotlin => &["hashCode", "equals", "toString"],
         Language::Swift => &["description", "hash", "self"],
         // The class methods of the runtime base in `bigip_control.model._kinds`.
-        Language::Python => &["key_of", "all_in"],
+        Language::Python => &["mro"],
         _ => &[],
     }
 }
@@ -249,7 +262,7 @@ fn reserved(language: Language) -> &'static [&'static str] {
             "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del",
             "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in",
             "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while",
-            "with", "yield", "none", "true", "false", "type", "match",
+            "with", "yield",
         ],
         Language::Ruby => &[
             "alias", "and", "begin", "break", "case", "class", "def", "defined", "do", "else",
@@ -487,6 +500,11 @@ fn reserved(language: Language) -> &'static [&'static str] {
     }
 }
 
+/// The name of a constant.
+pub(crate) fn constant(word: &str) -> String {
+    cased(Case::Snake, word).to_uppercase()
+}
+
 /// The name of a class.
 pub(crate) fn class(language: Language, kind: &str) -> String {
     let name = match language {
@@ -534,6 +552,7 @@ pub(crate) fn field(language: Language, id: &str) -> String {
 pub(crate) fn members(language: Language) -> Vec<String> {
     MEMBERS
         .iter()
+        .chain([&reference(language)])
         .map(|m| cased(language.case(), m))
         .chain(language_members(language).iter().map(|m| (*m).to_owned()))
         .collect()
