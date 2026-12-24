@@ -2128,7 +2128,7 @@ export type LogConfigDestinationIpfixSpec<S extends $.Scope = $.Scope> = {
   /** template-retransmit-interval. Default: `30`. */
   readonly "template-retransmit-interval"?: $.Value<S, number>;
   /** transport-profile. Default: `udp`. */
-  readonly "transport-profile"?: $.Value<S, string>;
+  readonly "transport-profile"?: $.Link<S, "ltm/profile/udp">;
 };
 
 /** The components that a component of the kind `sys/log-config/destination/ipfix` uses. */
@@ -2136,6 +2136,7 @@ export type LogConfigDestinationIpfixUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "pool-name"?: $.NameOf<S, "ltm/pool">;
   readonly "serverssl-profile"?: $.NameOf<S, "ltm/profile/server-ssl">;
+  readonly "transport-profile"?: $.NameOf<S, "ltm/profile/udp">;
 };
 
 /** The fields of a component of the kind `sys/log-config/destination/local-database`. */
@@ -2302,6 +2303,7 @@ export type LogConfigFilterSpec<S extends $.Scope = $.Scope> = {
       | "alertd"
       | "all"
       | "api-protection"
+      | "apm-websso"
       | "apmacl"
       | "arp"
       | "authz"
@@ -2319,7 +2321,6 @@ export type LogConfigFilterSpec<S extends $.Scope = $.Scope> = {
       | "bigpipe"
       | "bigstart"
       | "bp"
-      | "keymgmtd"
       | "checkcert"
       | "chmand"
       | "cifs"
@@ -2330,6 +2331,8 @@ export type LogConfigFilterSpec<S extends $.Scope = $.Scope> = {
       | "common-fpdd"
       | "config-db"
       | "connapi"
+      | "connector"
+      | "cryptod"
       | "cs"
       | "cssd"
       | "csyncd"
@@ -2340,9 +2343,11 @@ export type LogConfigFilterSpec<S extends $.Scope = $.Scope> = {
       | "diameter"
       | "dmon"
       | "dosprotect"
+      | "dpi"
       | "dummy"
       | "dwbld"
       | "dynad"
+      | "dynconfd"
       | "eca"
       | "em-admin"
       | "em-alert"
@@ -2358,13 +2363,17 @@ export type LogConfigFilterSpec<S extends $.Scope = $.Scope> = {
       | "errdefsd"
       | "eventd"
       | "evrouted"
+      | "f5-api-com"
       | "fflag"
       | "fips"
       | "firewall-FQDN"
+      | "firewall-fqdn"
       | "firewall-nat"
       | "fix"
+      | "flowspecd"
       | "ftp"
       | "get-dossier"
+      | "gpa"
       | "gtmd"
       | "gtp"
       | "guestagentd"
@@ -2375,25 +2384,32 @@ export type LogConfigFilterSpec<S extends $.Scope = $.Scope> = {
       | "hornet-lib"
       | "hornet-nest"
       | "hornet-nest-flow-manager"
+      | "hornet-nest-flow-mgr"
       | "hornet-nest-updater"
       | "hornet-neuron-updater"
       | "hornet-server"
       | "hornet-text-client"
       | "hostagentd"
-      | "http"
       | "htconnector"
+      | "http"
       | "hwctl"
       | "hwpd"
+      | "icap"
+      | "icr-eventd"
       | "icrd"
       | "imap"
+      | "ip"
       | "ipfix"
       | "ipfix-proxy"
       | "ipfixirules"
       | "iprepd"
+      | "ips"
       | "ipsec"
+      | "ipsecalg"
       | "isession"
       | "istatsd"
       | "ivs"
+      | "keymgmtd"
       | "lacpd"
       | "layer4"
       | "libhal"
@@ -2427,20 +2443,29 @@ export type LogConfigFilterSpec<S extends $.Scope = $.Scope> = {
       | "mdm"
       | "mgmt-acld"
       | "mr"
+      | "mrftrap"
+      | "mrmqtt"
       | "mrsip"
       | "msgbusd"
       | "mysqlhad"
       | "natstatsd"
       | "net"
+      | "netflow"
+      | "network"
       | "no-source"
+      | "oauth"
+      | "ocsp-responder"
+      | "paa"
       | "packet-filter"
       | "pccd"
       | "pcp"
       | "pem"
       | "pfmand"
       | "pgadmind"
+      | "phonehome"
       | "pkcs11d"
       | "pktclass"
+      | "pktfilter"
       | "plugin"
       | "policy"
       | "pop3"
@@ -2464,6 +2489,7 @@ export type LogConfigFilterSpec<S extends $.Scope = $.Scope> = {
       | "scriptd"
       | "sctp"
       | "sdmd"
+      | "service"
       | "sflow"
       | "shell"
       | "shmmapd"
@@ -2492,6 +2518,7 @@ export type LogConfigFilterSpec<S extends $.Scope = $.Scope> = {
       | "tcl-checker"
       | "tcpdump"
       | "tftp"
+      | "tma"
       | "tmm"
       | "tmm-tcp"
       | "tmrouted"
@@ -2512,11 +2539,6 @@ export type LogConfigFilterSpec<S extends $.Scope = $.Scope> = {
       | "xdb"
       | "zfd"
       | "zxfrd"
-      | "gpa"
-      | "cryptod"
-      | "icr-eventd"
-      | "ips"
-      | "dpi"
     >
   >;
 };
@@ -2550,8 +2572,8 @@ export type LogRotateSpec<S extends $.Scope = $.Scope> = {
   readonly "description"?: $.Value<S, string>;
   /** ilx-include. */
   readonly "ilx-include"?: $.Value<S, string>;
-  /** ilx-rotations. */
-  readonly "ilx-rotations"?: $.Value<S, string>;
+  /** ilx-rotations. Default: `10`. */
+  readonly "ilx-rotations"?: $.Value<S, number>;
   /** ilx-schedule. */
   readonly "ilx-schedule"?: $.Value<S, $.Word<"daily">>;
   /** ilx-size. */

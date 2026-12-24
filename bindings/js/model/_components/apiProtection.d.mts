@@ -16,7 +16,7 @@ export type ProfileApiprotectionSpec<S extends $.Scope = $.Scope> = {
   /** base-path. */
   readonly "base-path"?: $.Value<S, string>;
   /** create-security-policy. */
-  readonly "create-security-policy"?: $.Value<S, string>;
+  readonly "create-security-policy"?: $.Value<S, "true" | "false">;
   /** default-response. */
   readonly "default-response"?: $.Link<S, "api-protection/response">;
   /** default-server. */
@@ -68,9 +68,9 @@ export type RateLimitingConfigSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** enable-quota. Default: `true`. */
-  readonly "enable-quota"?: $.Value<S, string>;
+  readonly "enable-quota"?: $.Value<S, "true" | "false">;
   /** enable-spike-limit. Default: `true`. */
-  readonly "enable-spike-limit"?: $.Value<S, string>;
+  readonly "enable-spike-limit"?: $.Value<S, "true" | "false">;
   /** max-quota-requests. */
   readonly "max-quota-requests"?: $.Value<S, string>;
   /** max-spike-requests. */

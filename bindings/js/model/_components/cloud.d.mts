@@ -51,6 +51,14 @@ export type LtmVirtualServersUses<S extends $.Scope = $.Scope> = {
   readonly "pool-reference"?: $.NameOf<S, "cloud/ltm/pools">;
 };
 
+/** The fields of a component of the kind `cloud/services/iapp`. */
+export type ServicesIappSpec<S extends $.Scope = $.Scope> = {
+  /** items. */
+  readonly "items"?: $.Value<S, readonly string[]>;
+  /** last-update-micros. */
+  readonly "last-update-micros"?: $.Value<S, number>;
+};
+
 /** What a component of each kind of the module can state. */
 export interface Components<S extends $.Scope> {
   "cloud/ltm/pools": { spec: LtmPoolsSpec<S>; uses: LtmPoolsUses<S> };
@@ -58,4 +66,5 @@ export interface Components<S extends $.Scope> {
     spec: LtmVirtualServersSpec<S>;
     uses: LtmVirtualServersUses<S>;
   };
+  "cloud/services/iapp": { spec: ServicesIappSpec<S> };
 }

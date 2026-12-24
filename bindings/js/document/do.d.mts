@@ -10,6 +10,10 @@
  */
 
 import type * as $documents from "./_documents.mjs";
+import type * as $analytics from "../model/analytics.mjs";
+import type * as $asm from "../model/asm.mjs";
+import type * as $auth from "../model/auth.mjs";
+import type * as $cli from "../model/cli.mjs";
 import type * as $cm from "../model/cm.mjs";
 import type * as $gtm from "../model/gtm.mjs";
 import type * as $ltm from "../model/ltm.mjs";
@@ -32,6 +36,11 @@ export class Analytics extends $documents.DocumentObject {
   get offboxTcpPort(): number | null;
   get sourceId(): string | null;
   get tenantId(): string | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $analytics.GlobalSettings;
 }
 
 /** The JSON of a `Analytics`. */
@@ -519,6 +528,21 @@ export abstract class Authentication extends $documents.DocumentObject {
   get radius(): AuthenticationRadius | null;
   get remoteUsersDefaults(): AuthenticationRemoteUsersDefaults | null;
   get tacacs(): AuthenticationTacacs | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $auth.Source;
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly (
+    | $auth.Source
+    | $auth.RemoteUser
+    | $auth.Radius
+    | $auth.RadiusServer
+    | $auth.Tacacs
+    | $auth.Ldap
+    | $sys.FileSslCert
+  )[];
 }
 
 /** A `Authentication` of any `enabledSourceType`, which tells the classes apart. */
@@ -542,6 +566,21 @@ export class AuthenticationActiveDirectory extends Authentication {
   /** Default: `"local"`. */
   get enabledSourceType(): "activeDirectory";
   get ldap(): AuthenticationLdap;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $auth.Source;
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly (
+    | $auth.Source
+    | $auth.RemoteUser
+    | $auth.Radius
+    | $auth.RadiusServer
+    | $auth.Tacacs
+    | $auth.Ldap
+    | $sys.FileSslCert
+  )[];
 }
 
 /** The JSON of a `AuthenticationActiveDirectory`. */
@@ -562,6 +601,21 @@ export class AuthenticationWithLdap extends Authentication {
   /** Default: `"local"`. */
   get enabledSourceType(): "ldap";
   get ldap(): AuthenticationLdap;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $auth.Source;
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly (
+    | $auth.Source
+    | $auth.RemoteUser
+    | $auth.Radius
+    | $auth.RadiusServer
+    | $auth.Tacacs
+    | $auth.Ldap
+    | $sys.FileSslCert
+  )[];
 }
 
 /** The JSON of a `AuthenticationWithLdap`. */
@@ -581,6 +635,21 @@ export interface AuthenticationWithLdapJson {
 export class AuthenticationLocal extends Authentication {
   /** Default: `"local"`. */
   get enabledSourceType(): "local";
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $auth.Source;
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly (
+    | $auth.Source
+    | $auth.RemoteUser
+    | $auth.Radius
+    | $auth.RadiusServer
+    | $auth.Tacacs
+    | $auth.Ldap
+    | $sys.FileSslCert
+  )[];
 }
 
 /** The JSON of a `AuthenticationLocal`. */
@@ -601,6 +670,21 @@ export class AuthenticationWithRadius extends Authentication {
   /** Default: `"local"`. */
   get enabledSourceType(): "radius";
   get radius(): AuthenticationRadius;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $auth.Source;
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly (
+    | $auth.Source
+    | $auth.RemoteUser
+    | $auth.Radius
+    | $auth.RadiusServer
+    | $auth.Tacacs
+    | $auth.Ldap
+    | $sys.FileSslCert
+  )[];
 }
 
 /** The JSON of a `AuthenticationWithRadius`. */
@@ -621,6 +705,21 @@ export class AuthenticationWithTacacs extends Authentication {
   /** Default: `"local"`. */
   get enabledSourceType(): "tacacs";
   get tacacs(): AuthenticationTacacs;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $auth.Source;
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly (
+    | $auth.Source
+    | $auth.RemoteUser
+    | $auth.Radius
+    | $auth.RadiusServer
+    | $auth.Tacacs
+    | $auth.Ldap
+    | $sys.FileSslCert
+  )[];
 }
 
 /** The JSON of a `AuthenticationWithTacacs`. */
@@ -652,6 +751,11 @@ export interface CertificateSourceJson {
 export class ConfigSync extends $documents.DocumentObject {
   get class(): "ConfigSync";
   get configsyncIp(): string;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $cm.DeviceObject;
 }
 
 /** The JSON of a `ConfigSync`. */
@@ -665,6 +769,11 @@ export class Dns extends $documents.DocumentObject {
   get class(): "DNS";
   get nameServers(): readonly string[] | null;
   get search(): readonly string[] | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.Dns;
 }
 
 /** The JSON of a `Dns`. */
@@ -706,6 +815,11 @@ export class DnsResolver extends $documents.DocumentObject {
   get useTcp(): boolean;
   /** Default: `true`. */
   get useUdp(): boolean;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.DnsResolver;
 }
 
 /** The JSON of a `DnsResolver`. */
@@ -829,6 +943,11 @@ export class Do extends $documents.DocumentObject {
   /** A secret: `console.log` does not show it. */
   get targetTokens(): ReadonlyMap<string, string> | string | null;
   get targetUsername(): string | null;
+  /**
+   * The objects of the document as a view, for `ltm.Virtual.allIn(view)` for example. It has no device.
+   * The document can have more objects than this view: one of an unknown kind is not in it.
+   */
+  get view(): $documents.View;
 }
 
 /** The JSON of a `Do`. */
@@ -860,6 +979,11 @@ export class DagGlobals extends $documents.DocumentObject {
   get ipv6PrefixLength(): number;
   /** Default: `"global"`. */
   get roundRobinMode(): $documents.Word<"global" | "local">;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.DagGlobals;
 }
 
 /** The JSON of a `DagGlobals`. */
@@ -878,6 +1002,8 @@ export class DbVariables extends $documents.DocumentObject {
   get class(): "DbVariables";
   /** Each value with a name that the document gives. */
   get entries(): ReadonlyMap<string, $documents.JsonValue>;
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly $sys.Db[];
 }
 
 /** The JSON of a `DbVariables`. */
@@ -1006,6 +1132,11 @@ export class Device extends $documents.DocumentObject {
     | "1.0.0"
   >;
   get webhook(): string | null;
+  /**
+   * The objects of the document as a view, for `ltm.Virtual.allIn(view)` for example. It has no device.
+   * The document can have more objects than this view: one of an unknown kind is not in it.
+   */
+  get view(): $documents.View;
 }
 
 /** The JSON of a `Device`. */
@@ -1709,6 +1840,11 @@ export class DeviceDos extends $documents.DocumentObject {
   /** Default: `"medium"`. */
   get thresholdSensitivity(): $documents.Word<"high" | "low" | "medium">;
   get tscookieVlans(): readonly string[] | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $security.DosDeviceConfig;
 }
 
 /** The JSON of a `DeviceDos`. */
@@ -1752,6 +1888,11 @@ export class DeviceGroup extends $documents.DocumentObject {
   /** Default: `false`. */
   get saveOnAutoSync(): boolean;
   get type(): $documents.Word<"sync-failover" | "sync-only">;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $cm.DeviceGroup;
 }
 
 /** The JSON of a `DeviceGroup`. */
@@ -1801,6 +1942,11 @@ export class Disk extends $documents.DocumentObject {
   /** At least 0. Unit: kilobytes. */
   get applicationData(): number | null;
   get class(): "Disk";
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.DiskDirectory;
 }
 
 /** The JSON of a `Disk`. */
@@ -1819,6 +1965,11 @@ export class FailoverMulticast extends $documents.DocumentObject {
   get interface(): string;
   /** Default: `0`. From 0 to 65535. */
   get port(): number;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $cm.DeviceObject;
 }
 
 /** The JSON of a `FailoverMulticast`. */
@@ -1853,6 +2004,11 @@ export class FailoverUnicast extends $documents.DocumentObject {
   get class(): "FailoverUnicast";
   /** From 0 to 65535. */
   get port(): number | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $cm.DeviceObject;
 }
 
 /** The JSON of a `FailoverUnicast`. */
@@ -1872,6 +2028,11 @@ export class FirewallAddressList extends $documents.DocumentObject {
   get geo(): readonly string[] | null;
   get label(): string | null;
   get remark(): string | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $security.FirewallAddressList;
 }
 
 /** The JSON of a `FirewallAddressList`. */
@@ -1951,6 +2112,11 @@ export class FirewallPolicy extends $documents.DocumentObject {
   get label(): string | null;
   get remark(): string | null;
   get rules(): readonly FirewallPolicyRules[] | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $security.FirewallPolicy;
 }
 
 /** The JSON of a `FirewallPolicy`. */
@@ -1967,6 +2133,11 @@ export class FirewallPortList extends $documents.DocumentObject {
   get label(): string | null;
   get ports(): readonly (number | string)[];
   get remark(): string | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $security.FirewallPortList;
 }
 
 /** The JSON of a `FirewallPortList`. */
@@ -2025,6 +2196,11 @@ export class GslbDataCenter extends $documents.DocumentObject {
     "inside-datacenter" | "outside-datacenter" | "pool"
   >;
   get remark(): string | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $gtm.Datacenter;
 }
 
 /** The JSON of a `GslbDataCenter`. */
@@ -2084,6 +2260,8 @@ export interface GslbGlobalsGeneralJson {
 export class GslbGlobals extends $documents.DocumentObject {
   get class(): "GSLBGlobals";
   get general(): GslbGlobalsGeneral | null;
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly $gtm.GlobalSettingsGeneral[];
 }
 
 /** The JSON of a `GslbGlobals`. */
@@ -2137,6 +2315,11 @@ export class GslbMonitorGatewayIcmp extends GslbMonitor {
   get probeAttempts(): number;
   /** Default: `1`. At least 0. */
   get probeInterval(): number;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $gtm.MonitorGatewayIcmp;
 }
 
 /** The JSON of a `GslbMonitorGatewayIcmp`. */
@@ -2172,6 +2355,11 @@ export class GslbMonitorHttp extends GslbMonitor {
   get reverseEnabled(): boolean;
   /** Default: `"HEAD / HTTP/1.0\\r\\n\\r\\n"`. */
   get send(): string;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $gtm.MonitorHttp;
 }
 
 /** The JSON of a `GslbMonitorHttp`. */
@@ -2212,6 +2400,11 @@ export class GslbMonitorHttps extends GslbMonitor {
   get reverseEnabled(): boolean;
   /** Default: `"HEAD / HTTP/1.0\\r\\n\\r\\n"`. */
   get send(): string;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $gtm.MonitorHttps;
 }
 
 /** The JSON of a `GslbMonitorHttps`. */
@@ -2252,6 +2445,11 @@ export class GslbMonitorTcp extends GslbMonitor {
   get reverseEnabled(): boolean;
   /** Default: `""`. */
   get send(): string;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $gtm.MonitorTcp;
 }
 
 /** The JSON of a `GslbMonitorTcp`. */
@@ -2295,6 +2493,11 @@ export class GslbMonitorUdp extends GslbMonitor {
   get reverseEnabled(): boolean;
   /** Default: `"default send string"`. */
   get send(): string;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $gtm.MonitorUdp;
 }
 
 /** The JSON of a `GslbMonitorUdp`. */
@@ -2357,6 +2560,11 @@ export class GslbProberPool extends $documents.DocumentObject {
   get lbMode(): $documents.Word<"global-availability" | "round-robin">;
   get members(): readonly GslbProberPoolMembers[] | null;
   get remark(): string | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $gtm.ProberPool;
 }
 
 /** The JSON of a `GslbProberPool`. */
@@ -2491,6 +2699,11 @@ export class GslbServer extends $documents.DocumentObject {
     "disabled" | "enabled" | "enabled-no-delete"
   >;
   get virtualServers(): readonly GslbServerVirtualServers[] | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $gtm.Server;
 }
 
 /** The JSON of a `GslbServer`. */
@@ -2571,6 +2784,11 @@ export class Httpd extends $documents.DocumentObject {
   get sslCiphersuite(): readonly string[] | null;
   /** Default: `"all -SSLv2 -SSLv3 -TLSv1"`. */
   get sslProtocol(): string;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.Httpd;
 }
 
 /** The JSON of a `Httpd`. */
@@ -2744,6 +2962,11 @@ export class MacMasquerade extends $documents.DocumentObject {
   get source(): MacMasqueradeSource | null;
   /** Default: `"traffic-group-1"`. */
   get trafficGroup(): TrafficGroup | $documents.DeviceLink<$cm.TrafficGroup>;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $cm.TrafficGroup;
 }
 
 /** The JSON of a `MacMasquerade`. */
@@ -2760,6 +2983,11 @@ export class ManagementIp extends $documents.DocumentObject {
   get class(): "ManagementIp";
   /** Default: `"configured-statically by DO"`. */
   get remark(): string;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.ManagementIp;
 }
 
 /** The JSON of a `ManagementIp`. */
@@ -2811,6 +3039,11 @@ export class ManagementIpFirewall extends $documents.DocumentObject {
   get label(): string | null;
   get remark(): string | null;
   get rules(): readonly ManagementIpFirewallRules[] | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $security.FirewallManagementIpRules;
 }
 
 /** The JSON of a `ManagementIpFirewall`. */
@@ -2831,6 +3064,11 @@ export class ManagementRoute extends $documents.DocumentObject {
   get network(): string;
   get remark(): string | null;
   get type(): $documents.Word<"interface" | "blackhole"> | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.ManagementRoute;
 }
 
 /** The JSON of a `ManagementRoute`. */
@@ -2852,6 +3090,11 @@ export class MirrorIp extends $documents.DocumentObject {
   get primaryIp(): string;
   /** Default: `"any6"`. */
   get secondaryIp(): string;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $cm.DeviceObject;
 }
 
 /** The JSON of a `MirrorIp`. */
@@ -2869,6 +3112,11 @@ export class Ntp extends $documents.DocumentObject {
   get servers(): readonly string[] | null;
   /** Default: `"UTC"`. */
   get timezone(): string;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.Ntp;
 }
 
 /** The JSON of a `Ntp`. */
@@ -2884,6 +3132,11 @@ export class NetAddressList extends $documents.DocumentObject {
   get addresses(): readonly string[];
   get class(): "NetAddressList";
   get remark(): string | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.AddressList;
 }
 
 /** The JSON of a `NetAddressList`. */
@@ -2898,6 +3151,11 @@ export class NetPortList extends $documents.DocumentObject {
   get class(): "NetPortList";
   get ports(): readonly (number | string)[];
   get remark(): string | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.PortList;
 }
 
 /** The JSON of a `NetPortList`. */
@@ -2968,6 +3226,11 @@ export class PasswordPolicy extends $documents.DocumentObject {
   get requiredSpecial(): number;
   /** Default: `0`. From 0 to 127. */
   get requiredUppercase(): number;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $auth.PasswordPolicy;
 }
 
 /** The JSON of a `PasswordPolicy`. */
@@ -3021,6 +3284,8 @@ export class Provision extends $documents.DocumentObject {
     string,
     $documents.Word<"dedicated" | "nominal" | "minimum" | "none">
   >;
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly $sys.Provision[];
 }
 
 /** The JSON of a `Provision`. */
@@ -3084,7 +3349,12 @@ export class RemoteAuthRole extends $documents.DocumentObject {
     | "web-application-security-editor"
   >;
   /** Default: `"Common"`. At least 1 characters. */
-  get userPartition(): string;
+  get userPartition(): $documents.DeviceLink<$auth.Partition> | "all";
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $auth.RemoteRoleRoleInfo;
 }
 
 /** The JSON of a `RemoteAuthRole`. */
@@ -3118,7 +3388,7 @@ export interface RemoteAuthRoleJson {
     >
     | $documents.Pointer;
   /** Default: `"Common"`. At least 1 characters. */
-  userPartition: string;
+  userPartition: $documents.Word<"all">;
 }
 
 /** The class `Route`. */
@@ -3137,6 +3407,11 @@ export class Route extends $documents.DocumentObject {
     | Vlan
     | $documents.DeviceLink<$net.Vlan | $net.TunnelsTunnel>
     | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.Route;
 }
 
 /** The JSON of a `Route`. */
@@ -3184,6 +3459,11 @@ export class RouteDomain extends $documents.DocumentObject {
   /** Default: `true`. */
   get strict(): boolean;
   get vlans(): readonly (Vlan | $documents.DeviceLink<$net.Vlan>)[] | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.RouteDomain;
 }
 
 /** The JSON of a `RouteDomain`. */
@@ -3251,6 +3531,11 @@ export class RouteMap extends $documents.DocumentObject {
   get entries(): readonly RouteMapEntries[] | null;
   /** Default: `"0"`. */
   get routeDomain(): RouteDomain | $documents.DeviceLink<$net.RouteDomain>;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.RoutingRouteMap;
 }
 
 /** The JSON of a `RouteMap`. */
@@ -3313,6 +3598,11 @@ export class RoutingAccessList extends $documents.DocumentObject {
   get entries(): readonly RoutingAccessListEntries[] | null;
   get label(): string | null;
   get remark(): string | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.RoutingAccessList;
 }
 
 /** The JSON of a `RoutingAccessList`. */
@@ -3339,6 +3629,11 @@ export interface RoutingAsPathEntriesJson {
 export class RoutingAsPath extends $documents.DocumentObject {
   get class(): "RoutingAsPath";
   get entries(): readonly RoutingAsPathEntries[] | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.RoutingAsPath;
 }
 
 /** The JSON of a `RoutingAsPath`. */
@@ -3500,6 +3795,11 @@ export class RoutingBgp extends $documents.DocumentObject {
   get routeDomain(): RouteDomain | $documents.DeviceLink<$net.RouteDomain>;
   /** Default: `"any6"`. */
   get routerId(): string;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.RoutingBgp;
 }
 
 /** The JSON of a `RoutingBgp`. */
@@ -3547,6 +3847,11 @@ export class RoutingPrefixList extends $documents.DocumentObject {
   get entries(): readonly RoutingPrefixListEntries[] | null;
   /** Default: `"0"`. */
   get routeDomain(): RouteDomain | $documents.DeviceLink<$net.RouteDomain>;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.RoutingPrefixList;
 }
 
 /** The JSON of a `RoutingPrefixList`. */
@@ -3630,6 +3935,11 @@ export class Sshd extends $documents.DocumentObject {
   get maxStartups(): string | null;
   /** From 1 to 2. */
   get protocol(): number | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.Sshd;
 }
 
 /** The JSON of a `Sshd`. */
@@ -3812,6 +4122,11 @@ export class SecurityAnalytics extends $documents.DocumentObject {
     | "none"
     | null;
   get smtpConfig(): $documents.DeviceLink<$sys.SmtpServer> | "none" | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $security.AnalyticsSettings;
 }
 
 /** The JSON of a `SecurityAnalytics`. */
@@ -4651,6 +4966,8 @@ export class SecurityWaf extends $documents.DocumentObject {
   get advancedSettings(): readonly AnySecurityWafAdvancedSettings[] | null;
   get antiVirusProtection(): SecurityWafAntiVirusProtection | null;
   get class(): "SecurityWaf";
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly $asm.AdvancedSettings[];
 }
 
 /** The JSON of a `SecurityWaf`. */
@@ -4682,6 +4999,11 @@ export class SelfIp extends $documents.DocumentObject {
     | AnyTunnel
     | Vlan
     | $documents.DeviceLink<$net.Vlan | $net.TunnelsTunnel>;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.Self;
 }
 
 /** The JSON of a `SelfIp`. */
@@ -4712,6 +5034,11 @@ export class SnmpAgent extends $documents.DocumentObject {
   get snmpV1(): boolean;
   /** Default: `true`. */
   get snmpV2c(): boolean;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.Snmp;
 }
 
 /** The JSON of a `SnmpAgent`. */
@@ -4737,6 +5064,11 @@ export class SnmpCommunity extends $documents.DocumentObject {
   get name(): string | null;
   get oid(): string | null;
   get source(): string | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.SnmpCommunities;
 }
 
 /** The JSON of a `SnmpCommunity`. */
@@ -4762,6 +5094,11 @@ export abstract class SnmpTrapDestination extends $documents.DocumentObject {
   get port(): number;
   /** Default: `"2c"`. */
   get version(): $documents.Word<"1" | "2c" | "3">;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.SnmpTraps;
 }
 
 /** A `SnmpTrapDestination` of any `version`, which tells the classes apart. */
@@ -4782,6 +5119,11 @@ export class SnmpTrapDestination1 extends SnmpTrapDestination {
   get community(): string;
   /** Default: `"2c"`. */
   get version(): "1";
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.SnmpTraps;
 }
 
 /** The JSON of a `SnmpTrapDestination1`. */
@@ -4804,6 +5146,11 @@ export class SnmpTrapDestination2c extends SnmpTrapDestination {
   get community(): string;
   /** Default: `"2c"`. */
   get version(): "2c";
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.SnmpTraps;
 }
 
 /** The JSON of a `SnmpTrapDestination2c`. */
@@ -4857,6 +5204,11 @@ export class SnmpTrapDestination3 extends SnmpTrapDestination {
   get securityName(): string;
   /** Default: `"2c"`. */
   get version(): "3";
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.SnmpTraps;
 }
 
 /** The JSON of a `SnmpTrapDestination3`. */
@@ -4884,6 +5236,11 @@ export class SnmpTrapEvents extends $documents.DocumentObject {
   get class(): "SnmpTrapEvents";
   /** Default: `true`. */
   get device(): boolean;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.Snmp;
 }
 
 /** The JSON of a `SnmpTrapEvents`. */
@@ -4948,6 +5305,11 @@ export class SnmpUser extends $documents.DocumentObject {
   /** Default: `".1"`. */
   get oid(): string;
   get privacy(): SnmpUserPrivacy | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.SnmpUsers;
 }
 
 /** The JSON of a `SnmpUser`. */
@@ -4969,6 +5331,11 @@ export class SyslogRemoteServer extends $documents.DocumentObject {
   get localIp(): string | null;
   /** Default: `514`. From 0 to 65535. */
   get remotePort(): number;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.Syslog;
 }
 
 /** The JSON of a `SyslogRemoteServer`. */
@@ -5010,6 +5377,18 @@ export class System extends $documents.DocumentObject {
   get tmshAuditLog(): boolean;
   /** Default: `"Username"`. */
   get usernamePrompt(): string;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $sys.GlobalSettings;
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly (
+    | $sys.GlobalSettings
+    | $cli.GlobalSettings
+    | $sys.SoftwareUpdate
+    | $sys.Db
+  )[];
 }
 
 /** The JSON of a `System`. */
@@ -5093,6 +5472,11 @@ export class TrafficControl extends $documents.DocumentObject {
   get portFindThresholdWarning(): boolean;
   /** Default: `true`. */
   get rejectUnmatched(): boolean;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $ltm.GlobalSettingsTrafficControl;
 }
 
 /** The JSON of a `TrafficControl`. */
@@ -5141,7 +5525,12 @@ export class TrafficGroup extends $documents.DocumentObject {
   get failoverMethod(): $documents.Word<"ha-order">;
   /** Default: `1`. From 1 to 1000. */
   get haLoadFactor(): number;
-  get haOrder(): readonly string[] | null;
+  get haOrder(): readonly $documents.DeviceLink<$cm.DeviceObject>[] | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $cm.TrafficGroup;
 }
 
 /** The JSON of a `TrafficGroup`. */
@@ -5165,7 +5554,7 @@ export class Trunk extends $documents.DocumentObject {
   get distributionHash(): $documents.Word<
     "dst-mac" | "src-dst-ipport" | "src-dst-mac"
   >;
-  get interfaces(): readonly string[] | null;
+  get interfaces(): readonly $documents.DeviceLink<$net.Interface>[] | null;
   /** Default: `false`. */
   get lacpEnabled(): boolean;
   /** Default: `"active"`. */
@@ -5178,6 +5567,11 @@ export class Trunk extends $documents.DocumentObject {
   get qinqEthertype(): string;
   /** Default: `true`. */
   get spanningTreeEnabled(): boolean;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.Trunk;
 }
 
 /** The JSON of a `Trunk`. */
@@ -5234,6 +5628,11 @@ export abstract class Tunnel extends $documents.DocumentObject {
   get typeOfService(): number | $documents.Word<"preserve">;
   /** Default: `true`. */
   get usePmtu(): boolean;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.TunnelsTunnel;
 }
 
 /** A `Tunnel` of any `tunnelType`, which tells the classes apart. */
@@ -5253,6 +5652,11 @@ export type TunnelJson =
 /** A `Tunnel` with the `tunnelType` `geneve`. */
 export class TunnelGeneve extends Tunnel {
   get tunnelType(): "geneve";
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.TunnelsTunnel;
 }
 
 /** The JSON of a `TunnelGeneve`. */
@@ -5287,6 +5691,11 @@ export interface TunnelGeneveJson {
 /** A `Tunnel` with the `tunnelType` `gre`. */
 export class TunnelGre extends Tunnel {
   get tunnelType(): "gre";
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.TunnelsTunnel;
 }
 
 /** The JSON of a `TunnelGre`. */
@@ -5321,6 +5730,11 @@ export interface TunnelGreJson {
 /** A `Tunnel` with the `tunnelType` `tcp-forward`. */
 export class TunnelTcpForward extends Tunnel {
   get tunnelType(): "tcp-forward";
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.TunnelsTunnel;
 }
 
 /** The JSON of a `TunnelTcpForward`. */
@@ -5355,7 +5769,7 @@ export interface TunnelTcpForwardJson {
 /** A `Tunnel` with the `tunnelType` `vxlan`. */
 export class TunnelVxlan extends Tunnel {
   /** Default: `"vxlan"`. */
-  get defaultsFrom(): string;
+  get defaultsFrom(): $documents.DeviceLink<$net.TunnelsVxlan>;
   /** Default: `"vxlan"`. */
   get encapsulationType(): $documents.Word<"vxlan" | "vxlan-gpe">;
   /** Default: `"multicast"`. */
@@ -5365,6 +5779,13 @@ export class TunnelVxlan extends Tunnel {
   /** Default: `4789`. From 0 to 65535. */
   get port(): number;
   get tunnelType(): "vxlan";
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.TunnelsTunnel;
+  /** Each native object that the block sets, in the order of the engine. */
+  get nativeObjects(): readonly ($net.TunnelsTunnel | $net.TunnelsVxlan)[];
 }
 
 /** The JSON of a `TunnelVxlan`. */
@@ -5448,6 +5869,11 @@ export class UserRegular extends User {
   /** Default: `"tmsh"`. */
   get shell(): $documents.Word<"bash" | "tmsh" | "none">;
   get userType(): "regular";
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $auth.User;
 }
 
 /** The JSON of a `UserRegular`. */
@@ -5492,7 +5918,7 @@ export interface UserRootJson {
 
 /** The block `VLAN.interfaces`. */
 export class VlanInterfaces extends $documents.DocumentObject {
-  get name(): string;
+  get name(): $documents.DeviceLink<$net.Interface>;
   get tagged(): boolean | null;
 }
 
@@ -5522,6 +5948,11 @@ export class Vlan extends $documents.DocumentObject {
   get mtu(): number;
   /** From 1 to 4094. */
   get tag(): number | null;
+  /**
+   * The native object that the block sets, with its types and its links. A property that the document
+   * does not give is an error, because the engine has its default. So is a secret.
+   */
+  get object(): $net.Vlan;
 }
 
 /** The JSON of a `Vlan`. */

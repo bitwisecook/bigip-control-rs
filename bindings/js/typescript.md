@@ -215,6 +215,9 @@ internal: { kind: "net/vlan", name: "/Common/internal" },
 - `declared` and `onboardingPreview` also take the result of `parse` from
   [`bigip-control/document`](README.md#read-an-as3-fast-or-do-document), and refuse a document of another engine.
 
+`OnboardingFieldChange` is a union on `effect`. Only `"unclear"` has a `reason`, and a
+`"secret"` has null for `now` and `after`.
+
 `ObjectStatus` is a union on `state`. Only `"unknown"` has a `noStatus` that is
 not null. The Node.js guide shows how to [deploy a workload](README.md#deploy-a-workload).
 
@@ -331,6 +334,16 @@ node bindings/js/examples/document/as3.mts
 ```
 
 <!-- example: source bindings/js/examples/document/as3.mts -->
+
+### Read a Declarative Onboarding document as native objects
+
+[What the program does](README.md#read-a-declarative-onboarding-document-as-native-objects)
+
+```sh
+node bindings/js/examples/document/onboarding.mts
+```
+
+<!-- example: source bindings/js/examples/document/onboarding.mts -->
 
 ### Read a pool monitor policy
 

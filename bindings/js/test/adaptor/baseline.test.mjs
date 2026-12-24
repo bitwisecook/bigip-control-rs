@@ -323,6 +323,50 @@ test("the reads of Declarative Onboarding give names and no values, in both entr
   assert.deepEqual([...new Set(device.asked)], ["GET"]);
 });
 
+test("the changes of a document have the values of now and after, and no secret", { skip }, async () => {
+  const state = (kind, name, fields) => json({ kind, name, partition: "Common", fullPath: `/Common/${name}`, generation: 3, ...fields });
+  const replies = {
+    "/mgmt/tm/net/vlan/~Common~internal": state("tm:net:vlan:vlanstate", "internal", { mtu: 1500, tag: 10 }),
+  };
+  const asked = new Set();
+  const device = { verifiesTls: true, send: ({ method, target }) => {
+    asked.add(method);
+    return replies[target.split("?")[0]] ?? json({ code: 404, message: "The requested object was not found." }, 404);
+  } };
+  const document = {
+    class: "Device", schemaVersion: "1.9.0", Common: {
+      class: "Tenant",
+      internal: { class: "VLAN", tag: 10, mtu: 9000, interfaces: [{ name: "1.1" }] },
+      other: { class: "VLAN", tag: 40, interfaces: [{ name: "1.2" }] },
+      operator: { class: "User", userType: "regular", password: "fixture-secret" },
+      licence: { class: "License", licenseType: "regKey", regKey: "fixture-secret" },
+    },
+  };
+  const check = ({ fields, unmapped }) => {
+    const at = path => fields.find(({ paths }) => paths.includes(path));
+    const { key, ...mtu } = at("/Common/internal/mtu");
+    assert.equal(String(key), "net/vlan /Common/internal");
+    assert.deepEqual(mtu, { paths: ["/Common/internal/mtu"], field: "mtu", effect: "change", now: 1500, after: 9000 });
+    assert.equal(at("/Common/internal/tag").effect, "same");
+    assert.deepEqual([at("/Common/other/tag").effect, at("/Common/other/tag").now], ["create", null]);
+    const { effect, now, after } = at("/Common/operator/password");
+    assert.deepEqual([effect, now, after], ["secret", null, null]);
+    assert.ok(unmapped.some(one => one.class === "License" && one.path === "/Common/licence/regKey"));
+    assert.ok(Object.isFrozen(fields) && Object.isFrozen(fields[0]) && Object.isFrozen(unmapped[0]));
+    assert.doesNotMatch(JSON.stringify({ fields, unmapped }), /fixture-secret/);
+  };
+  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(device)) });
+  check(await adaptor.device("east-a").baseline.onboardingChanges(parse(document)));
+  const error = await adaptor.device("east-a").baseline.onboardingChanges('{"password": fixture-secret}').catch(caught => caught);
+  assert.ok(error instanceof InvalidError);
+  assert.doesNotMatch(String(error), /fixture-secret/);
+  await adaptor.close();
+  const local = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.exchange(device)) });
+  check(local.device("east-a").baseline.onboardingChanges(JSON.stringify(document)));
+  local.close();
+  assert.deepEqual([...asked], ["GET"]);
+});
+
 test("an inspection that Declarative Onboarding refuses is a part of the preview", { skip }, async () => {
   const device = onboarded({ inspected: false, task: { status: "ERROR", code: 422 } });
   const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(device)) });

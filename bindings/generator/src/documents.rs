@@ -16,7 +16,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_application::document::{Schema, Shape, Type, property};
+use bigip_application::document::{ObjectFacts, Schema, Shape, Type, property};
 
 use crate::names;
 
@@ -46,6 +46,8 @@ pub struct Class {
     pub aliases: BTreeMap<&'static str, &'static str>,
     /// The name of an object of the class is a secret.
     pub secret_name: bool,
+    /// The native objects that a block of the class sets, the main one first.
+    pub objects: &'static [ObjectFacts],
 }
 
 /// What selects a variant.
@@ -399,6 +401,11 @@ fn class(parts: &[Part], id: &str, chosen: &[Variant]) -> Class {
             .map(|(new, old)| (new.as_str(), old.as_str()))
             .collect(),
         secret_name: shapes.iter().any(|one| one.secret_name),
+        objects: shapes
+            .iter()
+            .rev()
+            .find(|one| !one.objects.is_empty())
+            .map_or(&[], |one| &one.objects),
     }
 }
 

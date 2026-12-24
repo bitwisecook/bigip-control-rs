@@ -24,11 +24,19 @@ export type AfmSweeperReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "avg-connections-age"
+      | "evicted-connections"
+      | "total-bytes-in"
+      | "total-bytes-out"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -36,7 +44,14 @@ export type AfmSweeperReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "context-type"
+    | "eviction-reason"
+    | "client-ip"
+    | "policy-name"
+    | "context-name"
+  >;
 };
 
 /** The components that a component of the kind `analytics/afm-sweeper/report` uses. */
@@ -136,25 +151,33 @@ export type ApplicationSecurityAnomaliesReportSpec<
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      "rejected-requests" | "total-attacks" | "total-violations"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    "anomaly-type" | "application" | "policy" | "virtual"
+  >;
 };
 
 /** The components that a component of the kind `analytics/application-security-anomalies/report` uses. */
@@ -234,25 +257,33 @@ export type ApplicationSecurityIncidentsReportSpec<
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      "rejected-requests" | "total-attacks" | "total-violations"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    "anomaly-type" | "application" | "policy" | "virtual"
+  >;
 };
 
 /** The components that a component of the kind `analytics/application-security-incidents/report` uses. */
@@ -274,25 +305,34 @@ export type ApplicationSecurityNetworkReportSpec<S extends $.Scope = $.Scope> =
     /** displayed-measure. */
     readonly "displayed-measure"?: $.Value<S, string>;
     /** drilldown. */
-    readonly "drilldown"?: $.Value<S, readonly string[]>;
+    readonly "drilldown"?: $.Value<S, string>;
     /** email-addresses. */
     readonly "email-addresses"?: $.Value<S, readonly string[]>;
     /** file. */
     readonly "file"?: $.Value<S, string>;
     /** format. Default: `csv-aggregated`. */
-    readonly "format"?: $.Value<S, string>;
+    readonly "format"?: $.Value<
+      S,
+      "csv-aggregated" | "csv-time-series" | "pdf"
+    >;
     /** limit. */
     readonly "limit"?: $.Value<S, number>;
     /** measures. */
-    readonly "measures"?: $.Value<S, readonly string[]>;
+    readonly "measures"?: $.Value<
+      S,
+      readonly $.Word<"events" | "throughput" | "tps">[]
+    >;
     /** order-by. */
-    readonly "order-by"?: $.Value<S, readonly string[]>;
+    readonly "order-by"?: $.Value<S, string>;
     /** range. */
     readonly "range"?: $.Value<S, string>;
     /** smtp-config-override. */
     readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
     /** view-by. */
-    readonly "view-by"?: $.Value<S, string>;
+    readonly "view-by"?: $.Value<
+      S,
+      "application" | "virtual" | "request-type" | "policy"
+    >;
   };
 
 /** The components that a component of the kind `analytics/application-security-network/report` uses. */
@@ -369,25 +409,47 @@ export type ApplicationSecurityReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"requests" | "occurrences">[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "application"
+    | "virtual"
+    | "request-type"
+    | "severity"
+    | "rating"
+    | "attack-type"
+    | "ip-address-intelligence"
+    | "ip"
+    | "violation"
+    | "country"
+    | "method"
+    | "protocol"
+    | "session-id"
+    | "url"
+    | "virus"
+    | "username"
+    | "policy response-code"
+  >;
 };
 
 /** The components that a component of the kind `analytics/application-security/report` uses. */
@@ -463,25 +525,30 @@ export type AsmBypassReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      "backlog-messages" | "http-requests" | "transactions-bypass"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<S, "slot" | "memory">;
 };
 
 /** The components that a component of the kind `analytics/asm-bypass/report` uses. */
@@ -553,25 +620,28 @@ export type AsmCpuReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"bd-cpu-utilization" | "tmm-cpu-utilization">[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<S, "virtual" | "slot">;
 };
 
 /** The components that a component of the kind `analytics/asm-cpu/report` uses. */
@@ -643,19 +713,22 @@ export type AsmEnforcedEntitiesReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"enforced-entities-count" | "not-enforced-entities-count">[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
@@ -680,19 +753,27 @@ export type AsmLearningSuggestionsReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "accepted-suggestions-count"
+      | "ignored-suggestions-count"
+      | "pending-high-score-suggestions-count"
+      | "pending-low-score-suggestions-count"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
@@ -717,19 +798,27 @@ export type AsmMemoryReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "bd-memory-utilization"
+      | "tmm-memory-util"
+      | "bd-swap-size"
+      | "total-swap-size"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
@@ -807,25 +896,25 @@ export type AsmPolicyChangesReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<S, readonly $.Word<"policy-changes-count">[]>;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<S, "policy" | "user">;
 };
 
 /** The components that a component of the kind `analytics/asm-policy-changes/report` uses. */
@@ -843,26 +932,38 @@ export type AsmViolationReportSpec<S extends $.Scope = $.Scope> = {
   readonly "device-list"?: $.Value<S, string>;
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
-  /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. Default: `0`. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
-  /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"occurrences" | "requests">[]
+  >;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "application"
+    | "attack-type"
+    | "microservice"
+    | "policy"
+    | "protocol"
+    | "request-type"
+    | "severity"
+    | "violation"
+    | "violation-rating"
+    | "virtual"
+    | "virus"
+  >;
 };
 
 /** The components that a component of the kind `analytics/asm-violation/report` uses. */
@@ -912,31 +1013,64 @@ export type BotDefenseEventReportSpec<S extends $.Scope = $.Scope> = {
   readonly "device-list"?: $.Value<S, string>;
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
-  /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. Default: `0`. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
-  /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<S, readonly $.Word<"occurrences">[]>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "bot-category"
+    | "bot-classification"
+    | "implied-mitigation-action"
+    | "micro-service-type"
+    | "mobile-app-emulation-mode"
+    | "mobile-app-jailbroken"
+    | "mobile-app-version"
+    | "mobile-is-human-behavior"
+    | "profile"
+    | "virtual"
+    | "micro-service-name"
+    | "mobile-app-name"
+  >;
 };
 
 /** The components that a component of the kind `analytics/bot-defense-event/report` uses. */
 export type BotDefenseEventReportUses<S extends $.Scope = $.Scope> = {
   readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
+};
+
+/** The fields of a component of the kind `analytics/cpu-per-vip/report`. */
+export type CpuPerVipReportSpec<S extends $.Scope = $.Scope> = {
+  /** email-addresses. */
+  readonly "email-addresses"?: $.Value<S, readonly string[]>;
+  /** file. */
+  readonly "file"?: $.Value<S, string>;
+  /** format. */
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
+  /** limit. */
+  readonly "limit"?: $.Value<S, string>;
+  /** measures. */
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"avg-1min" | "avg-5min" | "avg-5sec">[]
+  >;
+  /** range. */
+  readonly "range"?: $.Value<S, string>;
+  /** smtp-config-override. */
+  readonly "smtp-config-override"?: $.Value<S, string>;
+  /** view-by. */
+  readonly "view-by"?: $.Value<S, "slot" | "virtual">;
 };
 
 /** The fields of a component of the kind `analytics/cpu/report`. */
@@ -950,25 +1084,28 @@ export type CpuReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"cpu-usage" | "io" | "stolen">[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<S, "slot" | "cpu">;
 };
 
 /** The components that a component of the kind `analytics/cpu/report` uses. */
@@ -1029,6 +1166,45 @@ export type CpuScheduledReportUses<S extends $.Scope = $.Scope> = {
   readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
+/** The fields of a component of the kind `analytics/device-traffic/report`. */
+export type DeviceTrafficReportSpec<S extends $.Scope = $.Scope> = {
+  /** email-addresses. */
+  readonly "email-addresses"?: $.Value<S, readonly string[]>;
+  /** file. */
+  readonly "file"?: $.Value<S, string>;
+  /** format. */
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
+  /** limit. */
+  readonly "limit"?: $.Value<S, string>;
+  /** measures. */
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "avg-client-concurrent-connections"
+      | "avg-server-concurrent-connections"
+      | "client-bits-in"
+      | "client-bits-out"
+      | "client-connections"
+      | "client-packets-in"
+      | "client-packets-out"
+      | "max-client-concurrent-connections"
+      | "max-server-concurrent-connections"
+      | "requests"
+      | "server-bits-in"
+      | "server-bits-out"
+      | "server-connections"
+      | "server-packets-in"
+      | "server-packets-out"
+    >[]
+  >;
+  /** range. */
+  readonly "range"?: $.Value<S, string>;
+  /** smtp-config-override. */
+  readonly "smtp-config-override"?: $.Value<S, string>;
+  /** view-by. */
+  readonly "view-by"?: $.Value<S, "cpu-num" | "slot-id">;
+};
+
 /** The fields of a component of the kind `analytics/device-traffic/scheduled-report`. */
 export type DeviceTrafficScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** device-group. */
@@ -1069,19 +1245,32 @@ export type DiskInfoReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "total-ios"
+      | "read-operations"
+      | "read-merged"
+      | "write-operations"
+      | "write-merged"
+      | "read-bytes"
+      | "write-bytes"
+      | "max-read-latency"
+      | "average-read-latency"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
@@ -1165,11 +1354,14 @@ export type DnsCacheResolverReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"hit-ratio" | "rpz-rewrite">[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -1239,11 +1431,58 @@ export type DnsProfileReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "average-a-reqs"
+      | "average-aaaa-reqs"
+      | "average-any-reqs"
+      | "average-cname-reqs"
+      | "average-dns64fails"
+      | "average-dns64reqs"
+      | "average-dns64trans"
+      | "average-drops"
+      | "average-fast-dns-allowed"
+      | "average-fast-dns-drops"
+      | "average-fast-dns-queries"
+      | "average-fast-dns-resp-ne"
+      | "average-fast-dns-resp-nx"
+      | "average-fast-dns-resp-rf"
+      | "average-fast-dns-resp-tc"
+      | "average-fast-dns-responses"
+      | "average-hdr-aa"
+      | "average-hdr-ad"
+      | "average-hdr-ra"
+      | "average-hdr-tc"
+      | "average-hints"
+      | "average-hit-ratio"
+      | "average-hw-inspected"
+      | "average-improperly-formatted"
+      | "average-invalid-authority"
+      | "average-malformed"
+      | "average-mx-reqs"
+      | "average-naptr-reqs"
+      | "average-ns-reqs"
+      | "average-other-reqs"
+      | "average-ptr-reqs"
+      | "average-queries"
+      | "average-r-noerror"
+      | "average-r-nxdomain"
+      | "average-r-refused"
+      | "average-r-servfail"
+      | "average-rejects"
+      | "average-responses"
+      | "average-soa-reqs"
+      | "average-srv-reqs"
+      | "average-success-queries"
+      | "average-todns"
+      | "average-txt-reqs"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -1251,7 +1490,7 @@ export type DnsProfileReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<S, "name" | "vs-name">;
 };
 
 /** The components that a component of the kind `analytics/dns-profile/report` uses. */
@@ -1325,6 +1564,29 @@ export type DnsProtocolScheduledReportUses<S extends $.Scope = $.Scope> = {
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
 };
 
+/** The fields of a component of the kind `analytics/dns-rpz/report`. */
+export type DnsRpzReportSpec<S extends $.Scope = $.Scope> = {
+  /** email-addresses. */
+  readonly "email-addresses"?: $.Value<S, readonly string[]>;
+  /** file. */
+  readonly "file"?: $.Value<S, string>;
+  /** format. */
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
+  /** limit. */
+  readonly "limit"?: $.Value<S, string>;
+  /** measures. */
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"queries" | "rpz-queries">[]
+  >;
+  /** range. */
+  readonly "range"?: $.Value<S, string>;
+  /** smtp-config-override. */
+  readonly "smtp-config-override"?: $.Value<S, string>;
+  /** view-by. */
+  readonly "view-by"?: $.Value<S, string>;
+};
+
 /** The fields of a component of the kind `analytics/dns/report`. */
 export type DnsReportSpec<S extends $.Scope = $.Scope> = {
   /** device. */
@@ -1342,11 +1604,14 @@ export type DnsReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"attacks-count" | "packets" | "packets-per-second">[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -1354,7 +1619,24 @@ export type DnsReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "activity-type"
+    | "application"
+    | "attack-id"
+    | "client-ip"
+    | "country"
+    | "country-code"
+    | "dns-transaction-outcome"
+    | "dos-profile"
+    | "mitigation"
+    | "query-type"
+    | "suspected-ip"
+    | "trigger"
+    | "vector"
+    | "virtual"
+    | "domain-name"
+  >;
 };
 
 /** The components that a component of the kind `analytics/dns/report` uses. */
@@ -1432,11 +1714,22 @@ export type DosL3ReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "allowed-requests"
+      | "allowed-requests-per-second"
+      | "attacks-count"
+      | "dropped-requests"
+      | "dropped-requests-per-second"
+      | "total-requests"
+      | "total-requests-per-second"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -1444,7 +1737,28 @@ export type DosL3ReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "action"
+    | "activity-type"
+    | "application"
+    | "attack-id"
+    | "category"
+    | "client-ip"
+    | "country"
+    | "country-code"
+    | "dest-country"
+    | "dest-country-code"
+    | "dos-profile"
+    | "mitigation"
+    | "server-ip"
+    | "suspected-ip"
+    | "trigger"
+    | "vector"
+    | "virtual"
+    | "vlan"
+    | "vlan-group"
+  >;
 };
 
 /** The components that a component of the kind `analytics/dos-l3/report` uses. */
@@ -1516,25 +1830,98 @@ export type DosL7ReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "average-concurrent-sessions"
+      | "average-new-sessions"
+      | "average-page-load-time"
+      | "average-request-throughput"
+      | "average-response-throughput"
+      | "average-server-latency"
+      | "average-tps"
+      | "client-side-sampled-transactions"
+      | "max-page-load-time"
+      | "max-request-throughput"
+      | "max-response-throughput"
+      | "max-server-latency"
+      | "max-tps"
+      | "transactions"
+      | "min-server-latency"
+      | "average-request-size"
+      | "average-response-size"
+      | "average-application-response-time"
+      | "min-application-response-time"
+      | "max-application-response-time"
+      | "average-client-ttfb"
+      | "min-client-ttfb"
+      | "max-client-ttfb"
+      | "average-clientside-network-latency"
+      | "min-clientside-network-latency"
+      | "max-clientside-network-latency"
+      | "average-serverside-network-latency"
+      | "min-serverside-network-latency"
+      | "max-serverside-network-latency"
+      | "average-request-duration"
+      | "min-request-duration"
+      | "max-request-duration"
+      | "average-response-duration"
+      | "min-response-duration"
+      | "max-response-duration"
+      | "attacks-count"
+      | "valid"
+      | "average-valid-tps"
+      | "mitigated"
+      | "average-mitigated-tps"
+      | "blocked"
+      | "average-blocked-tps"
+      | "incomplete"
+      | "average-incomplete-tps"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "activity-type"
+    | "application"
+    | "attack-id"
+    | "behavioral-signature"
+    | "browser"
+    | "client-ip"
+    | "client-subnet"
+    | "country"
+    | "country-code"
+    | "device-id"
+    | "dos-profile"
+    | "http-method"
+    | "http-transaction-outcome"
+    | "mitigation"
+    | "os"
+    | "pool-member"
+    | "response-code"
+    | "suspected-ip"
+    | "trigger"
+    | "url"
+    | "user-agent"
+    | "vector"
+    | "virtual"
+  >;
 };
 
 /** The components that a component of the kind `analytics/dos-l7/report` uses. */
@@ -1553,25 +1940,44 @@ export type DosVisAttacksReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "event-start"
+      | "event-end"
+      | "total-blocked"
+      | "concurrent-ips"
+      | "severity"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "attack-id"
+    | "event-idx"
+    | "protocol"
+    | "virtual"
+    | "dos-profile"
+    | "trigger"
+    | "vector"
+    | "mitigation"
+  >;
 };
 
 /** The components that a component of the kind `analytics/dos-vis-attacks/report` uses. */
@@ -1590,25 +1996,57 @@ export type DosVisCommonReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "attacks-count"
+      | "average-tps"
+      | "dns-hits-count"
+      | "http-transactions"
+      | "network-allowed-requests"
+      | "network-allowed-requests-per-second"
+      | "network-dropped-requests"
+      | "network-dropped-requests-per-second"
+      | "network-total-requests"
+      | "network-total-requests-per-second"
+      | "packets-per-second"
+      | "sip-hits-count"
+      | "sip-requests-per-sec"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "activity-type"
+    | "application"
+    | "attack-id"
+    | "client-ip"
+    | "country"
+    | "country-code"
+    | "dos-profile"
+    | "mitigation"
+    | "protocol"
+    | "suspected-ip"
+    | "trigger"
+    | "vector"
+    | "virtual"
+  >;
 };
 
 /** The components that a component of the kind `analytics/dos-vis-common/report` uses. */
@@ -1627,19 +2065,60 @@ export type DosVisVipsReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "avg-abandoned-conns"
+      | "avg-client-in-pps"
+      | "avg-client-in-throughput"
+      | "avg-client-out-pps"
+      | "avg-client-out-throughput"
+      | "avg-client-side-concurrent-conns"
+      | "avg-expired-conns"
+      | "avg-failed-conns"
+      | "avg-new-client-conns"
+      | "avg-new-server-conns"
+      | "avg-server-in-pps"
+      | "avg-server-in-throughput"
+      | "avg-server-latency"
+      | "avg-server-latency-health"
+      | "avg-server-out-pps"
+      | "avg-server-out-throughput"
+      | "avg-server-side-concurrent-conns"
+      | "avg-throughput-health"
+      | "concurrent-attacking-ips"
+      | "concurrent-blocked-ips"
+      | "concurrent-conns-health"
+      | "concurrent-ips"
+      | "max-concurrent-attacks"
+      | "max-concurrent-attacks-overtime"
+      | "max-concurrent-client-conns"
+      | "max-concurrent-server-conns"
+      | "special-concurrent-ips-for-all-vips"
+      | "total-abandoned-conns"
+      | "total-client-in-bytes"
+      | "total-client-out-bytes"
+      | "total-expired-conns"
+      | "total-failed-conns"
+      | "total-health"
+      | "total-new-client-conns"
+      | "total-new-server-conns"
+      | "total-server-in-bytes"
+      | "total-server-out-bytes"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
@@ -1651,6 +2130,48 @@ export type DosVisVipsReportSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `analytics/dos-vis-vips/report` uses. */
 export type DosVisVipsReportUses<S extends $.Scope = $.Scope> = {
   readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
+};
+
+/** The fields of a component of the kind `analytics/fw-nat/report`. */
+export type FwNatReportSpec<S extends $.Scope = $.Scope> = {
+  /** email-addresses. */
+  readonly "email-addresses"?: $.Value<S, readonly string[]>;
+  /** file. */
+  readonly "file"?: $.Value<S, string>;
+  /** format. */
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
+  /** limit. */
+  readonly "limit"?: $.Value<S, string>;
+  /** measures. */
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "avg-source-translation-requests"
+      | "avg-source-translation-request-failures"
+      | "avg-destination-translation-requests"
+      | "avg-destination-translation-request-failures"
+      | "avg-active-translations"
+      | "avg-backup-pool-translations"
+      | "avg-log-attempts"
+      | "avg-log-failures"
+      | "avg-active-port-blocks"
+      | "avg-port-block-allocations"
+      | "avg-port-block-deallocations"
+      | "avg-zombie-port-blocks-created"
+      | "avg-zombie-port-blocks-deleted"
+      | "avg-active-clients-reached-limit"
+      | "avg-clients-reached-limit"
+      | "avg-pcp-request"
+      | "avg-pcp-response"
+      | "avg-pcp-error"
+    >[]
+  >;
+  /** range. */
+  readonly "range"?: $.Value<S, string>;
+  /** smtp-config-override. */
+  readonly "smtp-config-override"?: $.Value<S, string>;
+  /** view-by. */
+  readonly "view-by"?: $.Value<S, string>;
 };
 
 /** The fields of a component of the kind `analytics/fw-nat/scheduled-report`. */
@@ -1744,11 +2265,24 @@ export type GtmWideipReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "alternate"
+      | "cname-resolutions"
+      | "dropped"
+      | "fallback"
+      | "preferred"
+      | "requests"
+      | "resolutions"
+      | "return-from-dns"
+      | "return-to-dns"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -1812,25 +2346,98 @@ export type HttpReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "average-concurrent-sessions"
+      | "average-new-sessions"
+      | "average-page-load-time"
+      | "average-request-throughput"
+      | "average-response-throughput"
+      | "average-server-latency"
+      | "average-tps"
+      | "client-side-sampled-transactions"
+      | "max-page-load-time"
+      | "max-request-throughput"
+      | "max-response-throughput"
+      | "max-server-latency"
+      | "max-tps"
+      | "transactions"
+      | "min-server-latency"
+      | "average-request-size"
+      | "average-response-size"
+      | "average-application-response-time"
+      | "min-application-response-time"
+      | "max-application-response-time"
+      | "average-client-ttfb"
+      | "min-client-ttfb"
+      | "max-client-ttfb"
+      | "average-clientside-network-latency"
+      | "min-clientside-network-latency"
+      | "max-clientside-network-latency"
+      | "average-serverside-network-latency"
+      | "min-serverside-network-latency"
+      | "max-serverside-network-latency"
+      | "average-request-duration"
+      | "min-request-duration"
+      | "max-request-duration"
+      | "average-response-duration"
+      | "min-response-duration"
+      | "max-response-duration"
+      | "attacks-count"
+      | "valid"
+      | "average-valid-tps"
+      | "mitigated"
+      | "average-mitigated-tps"
+      | "blocked"
+      | "average-blocked-tps"
+      | "incomplete"
+      | "average-incomplete-tps"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "activity-type"
+    | "application"
+    | "attack-id"
+    | "behavioral-signature"
+    | "browser"
+    | "client-ip"
+    | "client-subnet"
+    | "country"
+    | "country-code"
+    | "device-id"
+    | "dos-profile"
+    | "http-method"
+    | "http-transaction-outcome"
+    | "mitigation"
+    | "os"
+    | "pool-member"
+    | "response-code"
+    | "suspected-ip"
+    | "trigger"
+    | "url"
+    | "user-agent"
+    | "vector"
+    | "virtual"
+  >;
 };
 
 /** The components that a component of the kind `analytics/http/report` uses. */
@@ -1908,11 +2515,14 @@ export type IpIntelligenceReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"count-class" | "request-count">[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -1920,7 +2530,18 @@ export type IpIntelligenceReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "actions"
+    | "context-type"
+    | "hit-type"
+    | "policy"
+    | "protocol"
+    | "source-ip"
+    | "vlan"
+    | "class-name"
+    | "context-name"
+  >;
 };
 
 /** The components that a component of the kind `analytics/ip-intelligence/report` uses. */
@@ -1998,11 +2619,30 @@ export type IpLayerReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "transmitted-pkts"
+      | "received-pkts"
+      | "dropped-pkts"
+      | "err-invalid-len"
+      | "err-memory"
+      | "err-retransmitted"
+      | "err-protocol"
+      | "err-options"
+      | "err-checksum"
+      | "received-frags"
+      | "received_dropped_frags"
+      | "transmitted-frags"
+      | "transmitted-dropped-frags"
+      | "reassembled-frags"
+      | "reassembled-dropped-frags"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -2088,11 +2728,31 @@ export type LsnPoolReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "active-translations"
+      | "translation-request"
+      | "translation-failure"
+      | "translation-from-backup"
+      | "active-pb"
+      | "pb-allocations"
+      | "pb-freed"
+      | "zombie-block-created"
+      | "zombie-block-deleted"
+      | "active-pb-clients-reached-limit"
+      | "pb-client-reached-limit"
+      | "pcp-requests"
+      | "pcp-responses"
+      | "pcp-errors"
+      | "log-attempts"
+      | "log-failures"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -2161,6 +2821,26 @@ export type LsnPoolScheduledReportUses<S extends $.Scope = $.Scope> = {
   readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
+/** The fields of a component of the kind `analytics/memory-per-process/report`. */
+export type MemoryPerProcessReportSpec<S extends $.Scope = $.Scope> = {
+  /** email-addresses. */
+  readonly "email-addresses"?: $.Value<S, readonly string[]>;
+  /** file. */
+  readonly "file"?: $.Value<S, string>;
+  /** format. */
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
+  /** limit. */
+  readonly "limit"?: $.Value<S, string>;
+  /** measures. */
+  readonly "measures"?: $.Value<S, readonly $.Word<"rss" | "vsz">[]>;
+  /** range. */
+  readonly "range"?: $.Value<S, string>;
+  /** smtp-config-override. */
+  readonly "smtp-config-override"?: $.Value<S, string>;
+  /** view-by. */
+  readonly "view-by"?: $.Value<S, "pid" | "slot" | "proc-name">;
+};
+
 /** The fields of a component of the kind `analytics/memory/report`. */
 export type MemoryReportSpec<S extends $.Scope = $.Scope> = {
   /** device. */
@@ -2172,19 +2852,19 @@ export type MemoryReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
   readonly "measures"?: $.Value<S, readonly string[]>;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
@@ -2268,11 +2948,11 @@ export type NetworkReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<S, readonly $.Word<"acl-matches" | "errors">[]>;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -2280,7 +2960,53 @@ export type NetworkReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "l3l4-errors-error-reason"
+    | "l3l4-errors-network-protocol"
+    | "l3l4-errors-action"
+    | "l3l4-errors-source-ip"
+    | "l3l4-errors-destination-ip"
+    | "l3l4-errors-vlan"
+    | "acl-enforced-application"
+    | "acl-enforced-destination-ip"
+    | "acl-enforced-destination-port"
+    | "acl-enforced-policy"
+    | "acl-enforced-rule"
+    | "acl-enforced-rule-action"
+    | "acl-enforced-rule-context"
+    | "acl-enforced-rule-context-type"
+    | "acl-enforced-self-ip"
+    | "acl-enforced-server-ip"
+    | "acl-enforced-source-ip"
+    | "acl-enforced-source-port"
+    | "acl-enforced-translation-pool"
+    | "acl-enforced-translation-type"
+    | "acl-enforced-vlan"
+    | "acl-mgmt-application"
+    | "acl-mgmt-destination-ip"
+    | "acl-mgmt-destination-port"
+    | "acl-mgmt-rule"
+    | "acl-mgmt-rule-action"
+    | "acl-mgmt-rule-context"
+    | "acl-mgmt-source-ip"
+    | "acl-mgmt-source-port"
+    | "acl-staged-application"
+    | "acl-staged-destination-ip"
+    | "acl-staged-destination-port"
+    | "acl-staged-policy"
+    | "acl-staged-rule"
+    | "acl-staged-rule-action"
+    | "acl-staged-rule-context"
+    | "acl-staged-rule-context-type"
+    | "acl-staged-self-ip"
+    | "acl-staged-server-ip"
+    | "acl-staged-source-ip"
+    | "acl-staged-source-port"
+    | "acl-staged-translation-pool"
+    | "acl-staged-translation-type"
+    | "acl-staged-vlan"
+  >;
 };
 
 /** The components that a component of the kind `analytics/network/report` uses. */
@@ -2372,11 +3098,24 @@ export type PemReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "hitcount"
+      | "total-bytes-in"
+      | "total-bytes-out"
+      | "total-flows-opened"
+      | "total-flows-closed"
+      | "total-subscribers-login"
+      | "total-subscribers-logout"
+      | "avg-distinct-apps"
+      | "avg-distinct-categories"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -2384,7 +3123,25 @@ export type PemReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "application"
+    | "category"
+    | "url-category"
+    | "policy"
+    | "service"
+    | "action"
+    | "tower"
+    | "subscribers"
+    | "ip-list"
+    | "device-os"
+    | "called-station"
+    | "calling-station"
+    | "subscriber-type"
+    | "subscriber-name"
+    | "device-name"
+    | "user-name"
+  >;
 };
 
 /** The components that a component of the kind `analytics/pem/report` uses. */
@@ -2462,11 +3219,22 @@ export type PoolTrafficReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "max-server-concurrent-connections"
+      | "server-bits-in"
+      | "server-bits-out"
+      | "server-concurrent-connections"
+      | "server-connections"
+      | "server-packets-in"
+      | "server-packets-out"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -2474,7 +3242,7 @@ export type PoolTrafficReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<S, "pool-address" | "pool-name">;
 };
 
 /** The components that a component of the kind `analytics/pool-traffic/report` uses. */
@@ -2596,11 +3364,11 @@ export type ProcCpuReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<S, readonly $.Word<"cpu-usage">[]>;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -2608,7 +3376,7 @@ export type ProcCpuReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<S, "blade-num" | "process-id" | "process-name">;
 };
 
 /** The components that a component of the kind `analytics/proc-cpu/report` uses. */
@@ -2669,6 +3437,56 @@ export type ProcCpuScheduledReportUses<S extends $.Scope = $.Scope> = {
   readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
+/** The fields of a component of the kind `analytics/protocol-inspection/report`. */
+export type ProtocolInspectionReportSpec<S extends $.Scope = $.Scope> = {
+  /** email-addresses. */
+  readonly "email-addresses"?: $.Value<S, readonly string[]>;
+  /** file. */
+  readonly "file"?: $.Value<S, string>;
+  /** format. */
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
+  /** limit. */
+  readonly "limit"?: $.Value<S, string>;
+  /** measures. */
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "dest-ip-count"
+      | "last-updated"
+      | "occurrences"
+      | "source-ip-count"
+      | "virtual-count"
+    >[]
+  >;
+  /** range. */
+  readonly "range"?: $.Value<S, string>;
+  /** smtp-config-override. */
+  readonly "smtp-config-override"?: $.Value<S, string>;
+  /** view-by. */
+  readonly "view-by"?: $.Value<
+    S,
+    | "accuracy"
+    | "action"
+    | "attack-type"
+    | "dest-ip"
+    | "dest-port"
+    | "inspection-id"
+    | "perfimpact"
+    | "profile"
+    | "protocol"
+    | "reference"
+    | "risk"
+    | "service"
+    | "source-country"
+    | "src-ip"
+    | "subscriber"
+    | "support-id"
+    | "virtual"
+    | "vlan"
+    | "inspection-name"
+  >;
+};
+
 /** The fields of a component of the kind `analytics/protocol-security-http/report`. */
 export type ProtocolSecurityHttpReportSpec<S extends $.Scope = $.Scope> = {
   /** device. */
@@ -2686,11 +3504,14 @@ export type ProtocolSecurityHttpReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"occurrences" | "requests">[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -2698,7 +3519,10 @@ export type ProtocolSecurityHttpReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    "action" | "application" | "client-ip" | "url" | "violation" | "virtual"
+  >;
 };
 
 /** The components that a component of the kind `analytics/protocol-security-http/report` uses. */
@@ -2774,25 +3598,36 @@ export type ProtocolSecurityReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"requests" | "occurrences">[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "application"
+    | "virtual-server"
+    | "ip"
+    | "violation"
+    | "request-type"
+    | "protocol-type"
+  >;
 };
 
 /** The components that a component of the kind `analytics/protocol-security/report` uses. */
@@ -2864,25 +3699,98 @@ export type ReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "average-concurrent-sessions"
+      | "average-new-sessions"
+      | "average-page-load-time"
+      | "average-request-throughput"
+      | "average-response-throughput"
+      | "average-server-latency"
+      | "average-tps"
+      | "client-side-sampled-transactions"
+      | "max-page-load-time"
+      | "max-request-throughput"
+      | "max-response-throughput"
+      | "max-server-latency"
+      | "max-tps"
+      | "transactions"
+      | "min-server-latency"
+      | "average-request-size"
+      | "average-response-size"
+      | "average-application-response-time"
+      | "min-application-response-time"
+      | "max-application-response-time"
+      | "average-client-ttfb"
+      | "min-client-ttfb"
+      | "max-client-ttfb"
+      | "average-clientside-network-latency"
+      | "min-clientside-network-latency"
+      | "max-clientside-network-latency"
+      | "average-serverside-network-latency"
+      | "min-serverside-network-latency"
+      | "max-serverside-network-latency"
+      | "average-request-duration"
+      | "min-request-duration"
+      | "max-request-duration"
+      | "average-response-duration"
+      | "min-response-duration"
+      | "max-response-duration"
+      | "attacks-count"
+      | "valid"
+      | "average-valid-tps"
+      | "mitigated"
+      | "average-mitigated-tps"
+      | "blocked"
+      | "average-blocked-tps"
+      | "incomplete"
+      | "average-incomplete-tps"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "activity-type"
+    | "application"
+    | "attack-id"
+    | "behavioral-signature"
+    | "browser"
+    | "client-ip"
+    | "client-subnet"
+    | "country"
+    | "country-code"
+    | "device-id"
+    | "dos-profile"
+    | "http-method"
+    | "http-transaction-outcome"
+    | "mitigation"
+    | "os"
+    | "pool-member"
+    | "response-code"
+    | "suspected-ip"
+    | "trigger"
+    | "url"
+    | "user-agent"
+    | "vector"
+    | "virtual"
+  >;
 };
 
 /** The components that a component of the kind `analytics/report` uses. */
@@ -2907,11 +3815,14 @@ export type SipDosReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"attacks-count" | "requests-count" | "requests-per-sec">[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -2919,7 +3830,26 @@ export type SipDosReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "activity-type"
+    | "application"
+    | "attack-id"
+    | "callee"
+    | "caller"
+    | "client-ip"
+    | "country"
+    | "country-code"
+    | "dos-profile"
+    | "mitigation"
+    | "sip-method"
+    | "sip-transaction-outcome"
+    | "suspected-ip"
+    | "trigger"
+    | "vector"
+    | "virtual"
+    | "vlan"
+  >;
 };
 
 /** The components that a component of the kind `analytics/sip-dos/report` uses. */
@@ -2997,11 +3927,14 @@ export type SipReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<"attacks-count" | "requests-count" | "requests-per-sec">[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -3009,7 +3942,26 @@ export type SipReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "activity-type"
+    | "application"
+    | "attack-id"
+    | "callee"
+    | "caller"
+    | "client-ip"
+    | "country"
+    | "country-code"
+    | "dos-profile"
+    | "mitigation"
+    | "sip-method"
+    | "sip-transaction-outcome"
+    | "suspected-ip"
+    | "trigger"
+    | "vector"
+    | "virtual"
+    | "vlan"
+  >;
 };
 
 /** The components that a component of the kind `analytics/sip/report` uses. */
@@ -3070,6 +4022,37 @@ export type SipScheduledReportUses<S extends $.Scope = $.Scope> = {
   readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
+/** The fields of a component of the kind `analytics/ssl-orchestrator-service-virtual/report`. */
+export type SslOrchestratorServiceVirtualReportSpec<
+  S extends $.Scope = $.Scope,
+> = {
+  /** email-addresses. */
+  readonly "email-addresses"?: $.Value<S, readonly string[]>;
+  /** file. */
+  readonly "file"?: $.Value<S, string>;
+  /** format. */
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
+  /** limit. */
+  readonly "limit"?: $.Value<S, string>;
+  /** measures. */
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "avg-server-side-concurrent-conns"
+      | "max-server-side-concurrent-conns"
+      | "server-side-bits-in"
+      | "server-side-bits-out"
+      | "server-side-conns"
+    >[]
+  >;
+  /** range. */
+  readonly "range"?: $.Value<S, string>;
+  /** smtp-config-override. */
+  readonly "smtp-config-override"?: $.Value<S, string>;
+  /** view-by. */
+  readonly "view-by"?: $.Value<S, string>;
+};
+
 /** The fields of a component of the kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. */
 export type SslOrchestratorServiceVirtualScheduledReportSpec<
   S extends $.Scope = $.Scope,
@@ -3120,11 +4103,26 @@ export type SslOrchestratorReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "client-bytes-in"
+      | "client-bytes-in-per-sec"
+      | "client-bytes-out"
+      | "client-bytes-per-sec"
+      | "duration"
+      | "hits-count"
+      | "hits-count-per-sec"
+      | "server-bytes-in"
+      | "server-bytes-in-per-sec"
+      | "server-bytes-out"
+      | "server-bytes-out-per-sec"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -3132,7 +4130,24 @@ export type SslOrchestratorReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "application"
+    | "application-family"
+    | "client-cipher-version"
+    | "decryption-status"
+    | "dest-country"
+    | "ip-reputation"
+    | "policy-action"
+    | "server-cipher-version"
+    | "service-path"
+    | "site-ip"
+    | "traffic-type"
+    | "url-category"
+    | "virtual"
+    | "client-cipher-name"
+    | "server-cipher-name"
+  >;
 };
 
 /** The components that a component of the kind `analytics/ssl-orchestrator/report` uses. */
@@ -3204,25 +4219,36 @@ export type SwgBlockedReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<S, readonly $.Word<"blocked-count">[]>;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "ssl_bypass"
+    | "client_ip"
+    | "url"
+    | "category"
+    | "url_filter"
+    | "filter_policy"
+    | "security-category"
+    | "username"
+    | "host-name"
+  >;
 };
 
 /** The components that a component of the kind `analytics/swg-blocked/report` uses. */
@@ -3294,25 +4320,36 @@ export type SwgReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<S, readonly $.Word<"request-count">[]>;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "action"
+    | "ssl_bypass"
+    | "client_ip"
+    | "url"
+    | "category"
+    | "url_filter"
+    | "filter_policy"
+    | "username"
+    | "host-name"
+  >;
 };
 
 /** The components that a component of the kind `analytics/swg/report` uses. */
@@ -3384,19 +4421,35 @@ export type SystemMonitorReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "avg-concurrent-connections"
+      | "avg-cpu"
+      | "avg-memory"
+      | "avg-throughput"
+      | "concurrent-connections-health"
+      | "cpu-health"
+      | "max-concurrent-connections"
+      | "max-cpu"
+      | "max-memory"
+      | "max-throughput"
+      | "memory-health"
+      | "throughput-health"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
@@ -3427,11 +4480,44 @@ export type TcpAnalyticsReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "avg-connection-goodput-received"
+      | "avg-connection-goodput-sent"
+      | "connections-closed"
+      | "connections-length-mean"
+      | "connections-opened"
+      | "delaystate-3whs"
+      | "delaystate-app"
+      | "delaystate-closing"
+      | "delaystate-cwnd"
+      | "delaystate-nagle"
+      | "delaystate-ratepace"
+      | "delaystate-retx"
+      | "delaystate-rwnd"
+      | "delaystate-sndbuf"
+      | "delaystate-waitforack"
+      | "goodput-received"
+      | "goodput-sent"
+      | "max-connection-goodput-received"
+      | "max-connection-goodput-sent"
+      | "min-connection-goodput-received"
+      | "min-connection-goodput-sent"
+      | "packet-loss-rate"
+      | "packets-lost"
+      | "packets-received"
+      | "packets-sent"
+      | "rtt-avg"
+      | "rtt-max"
+      | "rtt-min"
+      | "rttvar-mean"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -3439,7 +4525,19 @@ export type TcpAnalyticsReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "application"
+    | "city-postcode"
+    | "continent-code"
+    | "country-region"
+    | "nexthop"
+    | "remote-address"
+    | "request-side"
+    | "subnet"
+    | "user-key"
+    | "virtual"
+  >;
 };
 
 /** The components that a component of the kind `analytics/tcp-analytics/report` uses. */
@@ -3511,25 +4609,46 @@ export type TcpReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "avg-active-conns"
+      | "max-active-conns"
+      | "total-accepts"
+      | "total-accept_fails"
+      | "total-new-conns"
+      | "total-failed-conns"
+      | "total-expired-conns"
+      | "total-abandoned-connections"
+      | "total-rst-packets"
+      | "total-malformed-segments"
+      | "total-oo-segs"
+      | "total-rx-cookie"
+      | "total-rxbadcookies"
+      | "total-hw-cookies"
+      | "total-syncacheover"
+      | "total-txrexmits"
+      | "total-sndpack"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<S, "virtual" | "tcp">;
 };
 
 /** The components that a component of the kind `analytics/tcp/report` uses. */
@@ -3607,11 +4726,35 @@ export type TmmDnsZoneReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "a-queries"
+      | "aaaa-queries"
+      | "any-queries"
+      | "axfr-queries"
+      | "cname-queries"
+      | "ixfr-queries"
+      | "mx-queries"
+      | "ns-queries"
+      | "other-queries"
+      | "queries"
+      | "responses"
+      | "soa-queries"
+      | "srv-queries"
+      | "tsig-bad-key"
+      | "tsig-bad-sig"
+      | "tsig-bad-time"
+      | "tsig-missing"
+      | "tsig-not-required"
+      | "tsig-verified"
+      | "txt-queries"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -3638,25 +4781,51 @@ export type TrafficClassificationReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "average-throughput"
+      | "average-throughput-in"
+      | "average-throughput-out"
+      | "flows"
+      | "total-bytes"
+      | "total-bytes-in"
+      | "total-bytes-out"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    | "application"
+    | "application-category"
+    | "destination-country"
+    | "destination-ip"
+    | "destination-port"
+    | "profiles"
+    | "risk"
+    | "source-country"
+    | "source-ip"
+    | "url-category"
+    | "virtual"
+    | "action-name"
+    | "user-name"
+  >;
 };
 
 /** The components that a component of the kind `analytics/traffic-classification/report` uses. */
@@ -3738,11 +4907,28 @@ export type UdpReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "avg-active-conns"
+      | "max-active-conns"
+      | "total-accepts"
+      | "total-accept_fails"
+      | "total-new-conns"
+      | "total-failed-conns"
+      | "total-expired-conns"
+      | "total-received-datagrams"
+      | "total-malformed-datagrams"
+      | "total-icmp-unreachable"
+      | "total-bad-sum-datagrams"
+      | "total-no-sum-datagrams"
+      | "total-transmitted-datagrams"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -3750,7 +4936,7 @@ export type UdpReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<S, "virtual" | "udp">;
 };
 
 /** The components that a component of the kind `analytics/udp/report` uses. */
@@ -3841,11 +5027,67 @@ export type VcmpReportSpec<S extends $.Scope = $.Scope> = {
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, string>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "network-bytes-in"
+      | "network-bytes-out"
+      | "network-average-in-throughput"
+      | "network-average-out-throughput"
+      | "average-guest-cpu-usage"
+      | "diskio-bytes-read"
+      | "diskio-bytes-written"
+      | "diskio-requests-read"
+      | "diskio-requests-written"
+      | "average-process-cpu-usage"
+      | "traffic-client-new-connections"
+      | "traffic-client-avg-connections"
+      | "traffic-client-packets-in"
+      | "traffic-client-packets-out"
+      | "traffic-client-bytes-in"
+      | "traffic-client-bytes-out"
+      | "traffic-server-new-connections"
+      | "traffic-server-avg-connections"
+      | "traffic-server-packets-in"
+      | "traffic-server-packets-out"
+      | "traffic-server-bytes-in"
+      | "traffic-server-bytes-out"
+      | "total-assisted-connections"
+      | "current-assisted-connections"
+      | "hardware-syncookies-generated"
+      | "hardware-syncookies-detected"
+      | "hw-accel-client-packets-in"
+      | "hw-accel-client-packets-out"
+      | "hw-accel-client-bytes-in"
+      | "hw-accel-client-bytes-out"
+      | "hw-accel-client-max-connections"
+      | "hw-accel-client-new-connections"
+      | "hw-accel-client-current-connections"
+      | "hw-accel-server-packets-in"
+      | "hw-accel-server-packets-out"
+      | "hw-accel-server-bytes-in"
+      | "hw-accel-server-bytes-out"
+      | "hw-accel-server-max-connections"
+      | "hw-accel-server-new-connections"
+      | "hw-accel-server-current-connections"
+      | "tmm-total-ram"
+      | "tmm-used-ram"
+      | "tmm-free-ram"
+      | "other-total-ram"
+      | "other-used-ram"
+      | "other-free-ram"
+      | "system-total-ram"
+      | "system-used-ram"
+      | "system-free-ram"
+      | "swap-total-ram"
+      | "swap-used-ram"
+      | "swap-free-ram"
+    >[]
+  >;
   /** order-by. */
   readonly "order-by"?: $.Value<S, string>;
   /** range. */
@@ -3853,7 +5095,10 @@ export type VcmpReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config-override. */
   readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
-  readonly "view-by"?: $.Value<S, string>;
+  readonly "view-by"?: $.Value<
+    S,
+    "guest" | "slot" | "interface" | "process-name"
+  >;
 };
 
 /** The components that a component of the kind `analytics/vcmp/report` uses. */
@@ -3925,19 +5170,42 @@ export type VirtualReportSpec<S extends $.Scope = $.Scope> = {
   /** displayed-measure. */
   readonly "displayed-measure"?: $.Value<S, string>;
   /** drilldown. */
-  readonly "drilldown"?: $.Value<S, readonly string[]>;
+  readonly "drilldown"?: $.Value<S, string>;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** format. Default: `csv-aggregated`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, "csv-aggregated" | "csv-time-series" | "pdf">;
   /** limit. */
   readonly "limit"?: $.Value<S, number>;
   /** measures. */
-  readonly "measures"?: $.Value<S, readonly string[]>;
+  readonly "measures"?: $.Value<
+    S,
+    readonly $.Word<
+      | "total-client-packets-in"
+      | "total-client-packets-out"
+      | "total-server-packets-in"
+      | "total-server-packets-out"
+      | "total-client-bits-in"
+      | "total-client-bits-out"
+      | "total-server-bits-in"
+      | "total-server-bits-out"
+      | "total-client-conns"
+      | "avg-client-concurrent-conns"
+      | "max-client-concurrent-conns"
+      | "total-server-conns"
+      | "avg-server-concurrent-conns"
+      | "max-server-concurrent-conns"
+      | "total-syncookies"
+      | "total-syncookies-accepts"
+      | "total-syncookies-rejects"
+      | "total-hw-syncookies"
+      | "total-hw-syncookies-accepts"
+    >[]
+  >;
   /** order-by. */
-  readonly "order-by"?: $.Value<S, readonly string[]>;
+  readonly "order-by"?: $.Value<S, string>;
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
@@ -4094,11 +5362,13 @@ export interface Components<S extends $.Scope> {
     spec: BotDefenseEventReportSpec<S>;
     uses: BotDefenseEventReportUses<S>;
   };
+  "analytics/cpu-per-vip/report": { spec: CpuPerVipReportSpec<S> };
   "analytics/cpu/report": { spec: CpuReportSpec<S>; uses: CpuReportUses<S> };
   "analytics/cpu/scheduled-report": {
     spec: CpuScheduledReportSpec<S>;
     uses: CpuScheduledReportUses<S>;
   };
+  "analytics/device-traffic/report": { spec: DeviceTrafficReportSpec<S> };
   "analytics/device-traffic/scheduled-report": {
     spec: DeviceTrafficScheduledReportSpec<S>;
     uses: DeviceTrafficScheduledReportUses<S>;
@@ -4131,6 +5401,7 @@ export interface Components<S extends $.Scope> {
     spec: DnsProtocolScheduledReportSpec<S>;
     uses: DnsProtocolScheduledReportUses<S>;
   };
+  "analytics/dns-rpz/report": { spec: DnsRpzReportSpec<S> };
   "analytics/dns/report": { spec: DnsReportSpec<S>; uses: DnsReportUses<S> };
   "analytics/dns/scheduled-report": {
     spec: DnsScheduledReportSpec<S>;
@@ -4160,6 +5431,7 @@ export interface Components<S extends $.Scope> {
     spec: DosVisVipsReportSpec<S>;
     uses: DosVisVipsReportUses<S>;
   };
+  "analytics/fw-nat/report": { spec: FwNatReportSpec<S> };
   "analytics/fw-nat/scheduled-report": {
     spec: FwNatScheduledReportSpec<S>;
     uses: FwNatScheduledReportUses<S>;
@@ -4201,6 +5473,9 @@ export interface Components<S extends $.Scope> {
   "analytics/lsn-pool/scheduled-report": {
     spec: LsnPoolScheduledReportSpec<S>;
     uses: LsnPoolScheduledReportUses<S>;
+  };
+  "analytics/memory-per-process/report": {
+    spec: MemoryPerProcessReportSpec<S>;
   };
   "analytics/memory/report": {
     spec: MemoryReportSpec<S>;
@@ -4244,6 +5519,9 @@ export interface Components<S extends $.Scope> {
     spec: ProcCpuScheduledReportSpec<S>;
     uses: ProcCpuScheduledReportUses<S>;
   };
+  "analytics/protocol-inspection/report": {
+    spec: ProtocolInspectionReportSpec<S>;
+  };
   "analytics/protocol-security-http/report": {
     spec: ProtocolSecurityHttpReportSpec<S>;
     uses: ProtocolSecurityHttpReportUses<S>;
@@ -4273,6 +5551,9 @@ export interface Components<S extends $.Scope> {
   "analytics/sip/scheduled-report": {
     spec: SipScheduledReportSpec<S>;
     uses: SipScheduledReportUses<S>;
+  };
+  "analytics/ssl-orchestrator-service-virtual/report": {
+    spec: SslOrchestratorServiceVirtualReportSpec<S>;
   };
   "analytics/ssl-orchestrator-service-virtual/scheduled-report": {
     spec: SslOrchestratorServiceVirtualScheduledReportSpec<S>;

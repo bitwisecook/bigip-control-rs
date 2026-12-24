@@ -750,7 +750,10 @@ export type ClassificationUrldbFeedListSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** default-url-category. */
-  readonly "default-url-category"?: $.Value<S, string>;
+  readonly "default-url-category"?: $.Link<
+    S,
+    "ltm/classification/url-category" | "sys/url-db/url-category"
+  >;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** enabled. Default: `false`. */
@@ -772,6 +775,10 @@ export type ClassificationUrldbFeedListSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `ltm/classification/urldb-feed-list` uses. */
 export type ClassificationUrldbFeedListUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "default-url-category"?: $.NameOf<
+    S,
+    "ltm/classification/url-category" | "sys/url-db/url-category"
+  >;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
 };
 

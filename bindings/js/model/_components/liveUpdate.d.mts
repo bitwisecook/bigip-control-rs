@@ -17,7 +17,7 @@ export type AsmAttackSignaturesInstallationsSpec<S extends $.Scope = $.Scope> =
     /** load-date-time. */
     readonly "load-date-time"?: $.Value<S, string>;
     /** status. */
-    readonly "status"?: $.Value<S, string>;
+    readonly "status"?: $.Value<S, $.Word<"install-complete">>;
   };
 
 /** The fields of a component of the kind `live-update/asm-attack-signatures/update-files`. */
@@ -47,7 +47,7 @@ export type BehavioralWafInstallationsSpec<S extends $.Scope = $.Scope> = {
   /** load-date-time. */
   readonly "load-date-time"?: $.Value<S, string>;
   /** status. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"install-complete">>;
 };
 
 /** The fields of a component of the kind `live-update/behavioral-waf/update-files`. */
@@ -77,7 +77,7 @@ export type BotSignaturesInstallationsSpec<S extends $.Scope = $.Scope> = {
   /** load-date-time. */
   readonly "load-date-time"?: $.Value<S, string>;
   /** status. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"install-complete">>;
 };
 
 /** The fields of a component of the kind `live-update/bot-signatures/update-files`. */
@@ -107,7 +107,7 @@ export type BrowserChallengesInstallationsSpec<S extends $.Scope = $.Scope> = {
   /** load-date-time. */
   readonly "load-date-time"?: $.Value<S, string>;
   /** status. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"install-complete">>;
 };
 
 /** The fields of a component of the kind `live-update/browser-challenges/update-files`. */
@@ -137,7 +137,7 @@ export type ServerTechnologiesInstallationsSpec<S extends $.Scope = $.Scope> = {
   /** load-date-time. */
   readonly "load-date-time"?: $.Value<S, string>;
   /** status. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"install-complete">>;
 };
 
 /** The fields of a component of the kind `live-update/server-technologies/update-files`. */

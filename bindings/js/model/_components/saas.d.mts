@@ -42,7 +42,7 @@ export type ApAiProfileSpec<S extends $.Scope = $.Scope> = {
   /** encryption-key. */
   readonly "encryption-key"?: $.Secret;
   /** gui-advanced. */
-  readonly "gui-advanced"?: $.Value<S, string>;
+  readonly "gui-advanced"?: $.Value<S, "enabled" | "disabled">;
   /** hostname. */
   readonly "hostname"?: $.Value<S, string>;
   /** irules. */
@@ -141,7 +141,7 @@ export type AtiProfileSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** gui-advanced. */
-  readonly "gui-advanced"?: $.Value<S, string>;
+  readonly "gui-advanced"?: $.Value<S, "enabled" | "disabled">;
   /** irules. */
   readonly "irules"?: $.Links<S, "ltm/rule">;
   /** js-inject-exclude-paths. */
@@ -399,7 +399,7 @@ export type CsdProfileSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** gui-advanced. */
-  readonly "gui-advanced"?: $.Value<S, string>;
+  readonly "gui-advanced"?: $.Value<S, "enabled" | "disabled">;
   /** irules. */
   readonly "irules"?: $.Links<S, "ltm/rule">;
   /** js-inject-exclude-paths. */

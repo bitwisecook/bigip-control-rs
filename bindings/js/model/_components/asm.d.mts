@@ -16,11 +16,11 @@ export type ActionItemsSpec<S extends $.Scope = $.Scope> = {
   /** message. */
   readonly "message"?: $.Value<S, string>;
   /** severity. Default: `low`. */
-  readonly "severity"?: $.Value<S, string>;
+  readonly "severity"?: $.Value<S, $.Word<"high" | "low">>;
   /** severity-enums. */
   readonly "severity-enums"?: $.Value<S, readonly string[]>;
   /** type. Default: `policy-summary`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<S, $.Word<"missing-sync-group" | "policy-summary">>;
   /** type-enums. */
   readonly "type-enums"?: $.Value<S, readonly string[]>;
 };
@@ -28,7 +28,7 @@ export type ActionItemsSpec<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `asm/advanced-settings`. */
 export type AdvancedSettingsSpec<S extends $.Scope = $.Scope> = {
   /** format. Default: `string`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, $.Word<"integer" | "string">>;
   /** format-enums. */
   readonly "format-enums"?: $.Value<S, readonly string[]>;
   /** id. */
@@ -43,6 +43,8 @@ export type AdvancedSettingsSpec<S extends $.Scope = $.Scope> = {
   readonly "min-value"?: $.Value<S, number>;
   /** units. */
   readonly "units"?: $.Value<S, string>;
+  /** value. */
+  readonly "value"?: $.Value<S, string>;
 };
 
 /** The fields of a component of the kind `asm/attack-types`. */
@@ -56,7 +58,7 @@ export type AttackTypesSpec<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `asm/certificates`. */
 export type CertificatesSpec<S extends $.Scope = $.Scope> = {
   /** certificate-type. Default: `client`. */
-  readonly "certificate-type"?: $.Value<S, string>;
+  readonly "certificate-type"?: $.Value<S, $.Word<"client">>;
   /** certificate-type-enums. */
   readonly "certificate-type-enums"?: $.Value<S, readonly string[]>;
   /** contents. */
@@ -194,7 +196,7 @@ export type EventsBotDefenseEventsSpec<S extends $.Scope = $.Scope> = {
   /** request-uri. */
   readonly "request-uri"?: $.Value<S, string>;
   /** schema. Default: `http`. */
-  readonly "schema"?: $.Value<S, string>;
+  readonly "schema"?: $.Value<S, $.Word<"http">>;
   /** session-id. */
   readonly "session-id"?: $.Value<S, string>;
   /** slot. Default: `0`. */
@@ -254,15 +256,15 @@ export type EventsBotIncidentsSpec<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `asm/events/brute-force-attacks`. */
 export type EventsBruteForceAttacksSpec<S extends $.Scope = $.Scope> = {
   /** anomaly-attack-type. Default: `brute-force-attack`. */
-  readonly "anomaly-attack-type"?: $.Value<S, string>;
+  readonly "anomaly-attack-type"?: $.Value<S, $.Word<"brute-force-attack">>;
   /** anomaly-attack-type-enums. */
   readonly "anomaly-attack-type-enums"?: $.Value<S, readonly string[]>;
   /** attack-status. Default: `started`. */
-  readonly "attack-status"?: $.Value<S, string>;
+  readonly "attack-status"?: $.Value<S, $.Word<"started">>;
   /** attack-status-enums. */
   readonly "attack-status-enums"?: $.Value<S, readonly string[]>;
   /** current-mitigation. Default: `alarm`. */
-  readonly "current-mitigation"?: $.Value<S, string>;
+  readonly "current-mitigation"?: $.Value<S, $.Word<"alarm">>;
   /** current-mitigation-enums. */
   readonly "current-mitigation-enums"?: $.Value<S, readonly string[]>;
   /** detected-failed-logins. Default: `0`. */
@@ -270,7 +272,10 @@ export type EventsBruteForceAttacksSpec<S extends $.Scope = $.Scope> = {
   /** detected-login-attempts. Default: `0`. */
   readonly "detected-login-attempts"?: $.Value<S, number>;
   /** detection-mode. Default: `number-of-failed-logins-increased`. */
-  readonly "detection-mode"?: $.Value<S, string>;
+  readonly "detection-mode"?: $.Value<
+    S,
+    $.Word<"number-of-failed-logins-increased">
+  >;
   /** detection-mode-enums. */
   readonly "detection-mode-enums"?: $.Value<S, readonly string[]>;
   /** failed-logins-threshold. Default: `0`. */
@@ -280,7 +285,7 @@ export type EventsBruteForceAttacksSpec<S extends $.Scope = $.Scope> = {
   /** is-read. Default: `false`. */
   readonly "is-read"?: $.Value<S, boolean>;
   /** login-page-protocol. Default: `http`. */
-  readonly "login-page-protocol"?: $.Value<S, string>;
+  readonly "login-page-protocol"?: $.Value<S, $.Word<"http">>;
   /** login-page-protocol-enums. */
   readonly "login-page-protocol-enums"?: $.Value<S, readonly string[]>;
   /** login-page-url. */
@@ -362,15 +367,15 @@ export type EventsRequestsSpec<S extends $.Scope = $.Scope> = {
   /** accept-status-enums. */
   readonly "accept-status-enums"?: $.Value<S, readonly string[]>;
   /** authentication-type. Default: `request-body`. */
-  readonly "authentication-type"?: $.Value<S, string>;
+  readonly "authentication-type"?: $.Value<S, $.Word<"request-body">>;
   /** authentication-type-enums. */
   readonly "authentication-type-enums"?: $.Value<S, readonly string[]>;
   /** blocking-exception-reason. Default: `hostname`. */
-  readonly "blocking-exception-reason"?: $.Value<S, string>;
+  readonly "blocking-exception-reason"?: $.Value<S, $.Word<"hostname">>;
   /** blocking-exception-reason-enums. */
   readonly "blocking-exception-reason-enums"?: $.Value<S, readonly string[]>;
   /** captcha-result. Default: `captcha-expired`. */
-  readonly "captcha-result"?: $.Value<S, string>;
+  readonly "captcha-result"?: $.Value<S, $.Word<"captcha-expired">>;
   /** captcha-result-enums. */
   readonly "captcha-result-enums"?: $.Value<S, readonly string[]>;
   /** challenge-failure-reason. Default: `none`. */
@@ -384,7 +389,7 @@ export type EventsRequestsSpec<S extends $.Scope = $.Scope> = {
   /** client-port. Default: `0`. */
   readonly "client-port"?: $.Value<S, number>;
   /** client-type. Default: `bot`. */
-  readonly "client-type"?: $.Value<S, string>;
+  readonly "client-type"?: $.Value<S, $.Word<"bot">>;
   /** client-type-enums. */
   readonly "client-type-enums"?: $.Value<S, readonly string[]>;
   /** comment. */
@@ -394,11 +399,11 @@ export type EventsRequestsSpec<S extends $.Scope = $.Scope> = {
   /** device-id. */
   readonly "device-id"?: $.Value<S, string>;
   /** direction. Default: `serverToClient`. */
-  readonly "direction"?: $.Value<S, string>;
+  readonly "direction"?: $.Value<S, $.Word<"serverToClient">>;
   /** direction-enums. */
   readonly "direction-enums"?: $.Value<S, readonly string[]>;
   /** enforced-by. Default: `application-security-policy`. */
-  readonly "enforced-by"?: $.Value<S, string>;
+  readonly "enforced-by"?: $.Value<S, $.Word<"application-security-policy">>;
   /** enforced-by-enums. */
   readonly "enforced-by-enums"?: $.Value<S, readonly string[]>;
   /** enforcement-action. Default: `none`. */
@@ -420,7 +425,7 @@ export type EventsRequestsSpec<S extends $.Scope = $.Scope> = {
   /** is-visible-enums. */
   readonly "is-visible-enums"?: $.Value<S, readonly string[]>;
   /** login-result. Default: `failed`. */
-  readonly "login-result"?: $.Value<S, string>;
+  readonly "login-result"?: $.Value<S, $.Word<"failed">>;
   /** login-result-enums. */
   readonly "login-result-enums"?: $.Value<S, readonly string[]>;
   /** matched-logging-profile. Default: `true`. */
@@ -432,7 +437,7 @@ export type EventsRequestsSpec<S extends $.Scope = $.Scope> = {
   /** max-request-header-length. Default: `0`. */
   readonly "max-request-header-length"?: $.Value<S, number>;
   /** method. Default: `GET`. */
-  readonly "method"?: $.Value<S, string>;
+  readonly "method"?: $.Value<S, $.Word<"GET">>;
   /** method-enums. */
   readonly "method-enums"?: $.Value<S, readonly string[]>;
   /** microservice-host-name. */
@@ -452,7 +457,7 @@ export type EventsRequestsSpec<S extends $.Scope = $.Scope> = {
   /** request-datetime. */
   readonly "request-datetime"?: $.Value<S, string>;
   /** request-status. Default: `legal`. */
-  readonly "request-status"?: $.Value<S, string>;
+  readonly "request-status"?: $.Value<S, $.Word<"legal">>;
   /** request-status-enums. */
   readonly "request-status-enums"?: $.Value<S, readonly string[]>;
   /** response-code. Default: `0`. */
@@ -462,7 +467,7 @@ export type EventsRequestsSpec<S extends $.Scope = $.Scope> = {
   /** response-datetime. */
   readonly "response-datetime"?: $.Value<S, string>;
   /** schema. Default: `http`. */
-  readonly "schema"?: $.Value<S, string>;
+  readonly "schema"?: $.Value<S, $.Word<"http">>;
   /** schema-enums. */
   readonly "schema-enums"?: $.Value<S, readonly string[]>;
   /** server-ip. */
@@ -490,7 +495,7 @@ export type EventsRequestsSpec<S extends $.Scope = $.Scope> = {
   /** virtual-server-name. */
   readonly "virtual-server-name"?: $.Value<S, string>;
   /** web-socket-message-type. Default: `continuation`. */
-  readonly "web-socket-message-type"?: $.Value<S, string>;
+  readonly "web-socket-message-type"?: $.Value<S, $.Word<"continuation">>;
   /** web-socket-message-type-enums. */
   readonly "web-socket-message-type-enums"?: $.Value<S, readonly string[]>;
 };
@@ -506,7 +511,7 @@ export type FileContentDetectionFormatsSpec<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `asm/http-methods`. */
 export type HttpMethodsSpec<S extends $.Scope = $.Scope> = {
   /** default-act-as. Default: `GET`. */
-  readonly "default-act-as"?: $.Value<S, string>;
+  readonly "default-act-as"?: $.Value<S, $.Word<"GET">>;
   /** default-act-as-enums. */
   readonly "default-act-as-enums"?: $.Value<S, readonly string[]>;
   /** id. */
@@ -555,7 +560,7 @@ export type MonitorsBruteForceLoginPagesSpec<S extends $.Scope = $.Scope> = {
   /** id. */
   readonly "id"?: $.Value<S, string>;
   /** login-page-protocol. Default: `http`. */
-  readonly "login-page-protocol"?: $.Value<S, string>;
+  readonly "login-page-protocol"?: $.Value<S, $.Word<"http">>;
   /** login-page-protocol-enums. */
   readonly "login-page-protocol-enums"?: $.Value<S, readonly string[]>;
   /** login-page-url. */
@@ -803,11 +808,14 @@ export type PolicyTemplatesSpec<S extends $.Scope = $.Scope> = {
   /** last-update-micros. Default: `0`. */
   readonly "last-update-micros"?: $.Value<S, number>;
   /** policy-type. Default: `security`. */
-  readonly "policy-type"?: $.Value<S, string>;
+  readonly "policy-type"?: $.Value<S, $.Word<"security">>;
   /** policy-type-enums. */
   readonly "policy-type-enums"?: $.Value<S, readonly string[]>;
   /** template-type. Default: `user-defined`. */
-  readonly "template-type"?: $.Value<S, string>;
+  readonly "template-type"?: $.Value<
+    S,
+    $.Word<"application-ready" | "generic" | "user-defined">
+  >;
   /** template-type-enums. */
   readonly "template-type-enums"?: $.Value<S, readonly string[]>;
   /** title. */
@@ -861,7 +869,34 @@ export type SectionsSpec<S extends $.Scope = $.Scope> = {
   /** is-inheritable. Default: `false`. */
   readonly "is-inheritable"?: $.Value<S, boolean>;
   /** section-type. Default: `server-technologies`. */
-  readonly "section-type"?: $.Value<S, string>;
+  readonly "section-type"?: $.Value<
+    S,
+    $.Word<
+      | "antivirus"
+      | "attack-signatures"
+      | "content-profiles"
+      | "cookies"
+      | "csrf-protection"
+      | "data-guard"
+      | "database-protection"
+      | "evasion-techniques"
+      | "filetypes"
+      | "general-settings"
+      | "headers"
+      | "http-protocol-compliance"
+      | "ip-addresses"
+      | "parameters"
+      | "policy-building"
+      | "redirection-protection"
+      | "server-technologies"
+      | "sessions-and-logins"
+      | "threat-campaigns"
+      | "urls"
+      | "violations"
+      | "vulnerability-assessment"
+      | "websocket-protocol"
+    >
+  >;
   /** section-type-enums. */
   readonly "section-type-enums"?: $.Value<S, readonly string[]>;
 };
@@ -959,7 +994,7 @@ export type SignatureStatusesSpec<S extends $.Scope = $.Scope> = {
   /** timestamp. */
   readonly "timestamp"?: $.Value<S, string>;
   /** update-mode. Default: `Scheduled`. */
-  readonly "update-mode"?: $.Value<S, string>;
+  readonly "update-mode"?: $.Value<S, $.Word<"Scheduled">>;
   /** update-mode-enums. */
   readonly "update-mode-enums"?: $.Value<S, readonly string[]>;
   /** updated-by. */
@@ -1071,7 +1106,7 @@ export type TasksApiProtectionProfileConfigSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1087,7 +1122,7 @@ export type TasksApplyPolicySpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1111,7 +1146,7 @@ export type TasksApplyServerTechnologiesSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1131,7 +1166,7 @@ export type TasksAssociateIdlFilesToGraphqlProfileSpec<
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1155,7 +1190,7 @@ export type TasksAssociateJsonValidationFilesToJsonProfileSpec<
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1177,7 +1212,7 @@ export type TasksAssociateXmlValidationFilesToXmlProfileSpec<
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
   /** xml-validation-files. */
@@ -1201,7 +1236,7 @@ export type TasksBulkSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
   /** timeout-seconds. Default: `0`. */
@@ -1223,7 +1258,7 @@ export type TasksCheckSignaturesSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1241,7 +1276,7 @@ export type TasksCheckThreatCampaignsSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1263,7 +1298,7 @@ export type TasksExportDataProtectionSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1279,7 +1314,7 @@ export type TasksExportPolicySpec<S extends $.Scope = $.Scope> = {
   /** filename. */
   readonly "filename"?: $.Value<S, string>;
   /** format. Default: `xml`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, $.Word<"xml">>;
   /** format-enums. */
   readonly "format-enums"?: $.Value<S, readonly string[]>;
   /** id. */
@@ -1300,7 +1335,7 @@ export type TasksExportPolicySpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1324,7 +1359,7 @@ export type TasksExportPolicyTemplateSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1352,7 +1387,7 @@ export type TasksExportRequestsSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1366,7 +1401,7 @@ export type TasksExportSignaturesSpec<S extends $.Scope = $.Scope> = {
   /** filename. */
   readonly "filename"?: $.Value<S, string>;
   /** format. Default: `xml`. */
-  readonly "format"?: $.Value<S, string>;
+  readonly "format"?: $.Value<S, $.Word<"xml">>;
   /** format-enums. */
   readonly "format-enums"?: $.Value<S, readonly string[]>;
   /** id. */
@@ -1382,7 +1417,7 @@ export type TasksExportSignaturesSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
   /** tag. */
@@ -1406,7 +1441,7 @@ export type TasksExportSuggestionsSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1438,7 +1473,7 @@ export type TasksExportToFileSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1458,7 +1493,7 @@ export type TasksGetVulnerabilityAssessmentSubscriptionsSpec<
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1468,7 +1503,7 @@ export type TasksImportCertificateSpec<S extends $.Scope = $.Scope> = {
   /** certificate-name. */
   readonly "certificate-name"?: $.Value<S, string>;
   /** certificate-type. Default: `client`. */
-  readonly "certificate-type"?: $.Value<S, string>;
+  readonly "certificate-type"?: $.Value<S, $.Word<"client">>;
   /** certificate-type-enums. */
   readonly "certificate-type-enums"?: $.Value<S, readonly string[]>;
   /** end-time. */
@@ -1488,7 +1523,7 @@ export type TasksImportCertificateSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1518,7 +1553,7 @@ export type TasksImportDataProtectionSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1526,15 +1561,15 @@ export type TasksImportDataProtectionSpec<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `asm/tasks/import-open-api`. */
 export type TasksImportOpenApiSpec<S extends $.Scope = $.Scope> = {
   /** api-content-format. Default: `json`. */
-  readonly "api-content-format"?: $.Value<S, string>;
+  readonly "api-content-format"?: $.Value<S, $.Word<"json">>;
   /** api-content-format-enums. */
   readonly "api-content-format-enums"?: $.Value<S, readonly string[]>;
   /** api-type. Default: `swagger`. */
-  readonly "api-type"?: $.Value<S, string>;
+  readonly "api-type"?: $.Value<S, $.Word<"swagger">>;
   /** api-type-enums. */
   readonly "api-type-enums"?: $.Value<S, readonly string[]>;
   /** application-language. Default: `utf-8`. */
-  readonly "application-language"?: $.Value<S, string>;
+  readonly "application-language"?: $.Value<S, $.Word<"utf-8">>;
   /** application-language-enums. */
   readonly "application-language-enums"?: $.Value<S, readonly string[]>;
   /** end-time. */
@@ -1558,7 +1593,7 @@ export type TasksImportOpenApiSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
   /** username. */
@@ -1588,7 +1623,7 @@ export type TasksImportPolicySpec<S extends $.Scope = $.Scope> = {
   /** policy-description. */
   readonly "policy-description"?: $.Value<S, string>;
   /** policy-type. Default: `parent`. */
-  readonly "policy-type"?: $.Value<S, string>;
+  readonly "policy-type"?: $.Value<S, $.Word<"parent">>;
   /** policy-type-enums. */
   readonly "policy-type-enums"?: $.Value<S, readonly string[]>;
   /** retain-inheritance-settings. Default: `false`. */
@@ -1596,7 +1631,7 @@ export type TasksImportPolicySpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1622,7 +1657,7 @@ export type TasksImportPolicyTemplateSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
   /** title. */
@@ -1656,7 +1691,7 @@ export type TasksImportVulnerabilitiesSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
   /** subscription-id. */
@@ -1678,7 +1713,7 @@ export type TasksInitiateVulnerabilityAssessmentSpec<
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
   /** subscription-id. */
@@ -1698,7 +1733,7 @@ export type TasksPolicyDiffSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1714,7 +1749,7 @@ export type TasksPolicyMergeSpec<S extends $.Scope = $.Scope> = {
   /** execution-start-time. */
   readonly "execution-start-time"?: $.Value<S, string>;
   /** handle-common-entities. Default: `ignore`. */
-  readonly "handle-common-entities"?: $.Value<S, string>;
+  readonly "handle-common-entities"?: $.Value<S, $.Word<"ignore">>;
   /** handle-common-entities-enums. */
   readonly "handle-common-entities-enums"?: $.Value<S, readonly string[]>;
   /** id. */
@@ -1726,7 +1761,7 @@ export type TasksPolicyMergeSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1748,7 +1783,7 @@ export type TasksResolveVulnerabilitiesSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
   /** vulnerability-references. */
@@ -1770,7 +1805,7 @@ export type TasksTerminateVulnerabilityAssessmentSpec<
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1788,7 +1823,7 @@ export type TasksUpdateEnforcerSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1816,7 +1851,7 @@ export type TasksUpdateSignaturesSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1842,7 +1877,7 @@ export type TasksUpdateThreatCampaignsSpec<S extends $.Scope = $.Scope> = {
   /** start-time. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `NEW`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"NEW" | "COMPLETED" | "FAILURE">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1866,7 +1901,7 @@ export type ThreatCampaignStatusesSpec<S extends $.Scope = $.Scope> = {
   /** timestamp. */
   readonly "timestamp"?: $.Value<S, string>;
   /** update-mode. Default: `Scheduled`. */
-  readonly "update-mode"?: $.Value<S, string>;
+  readonly "update-mode"?: $.Value<S, $.Word<"Scheduled">>;
   /** update-mode-enums. */
   readonly "update-mode-enums"?: $.Value<S, readonly string[]>;
   /** updated-by. */
@@ -1904,13 +1939,13 @@ export type ThreatCampaignsSpec<S extends $.Scope = $.Scope> = {
   /** remediation. */
   readonly "remediation"?: $.Value<S, string>;
   /** risk. Default: `high`. */
-  readonly "risk"?: $.Value<S, string>;
+  readonly "risk"?: $.Value<S, $.Word<"high">>;
   /** risk-enums. */
   readonly "risk-enums"?: $.Value<S, readonly string[]>;
   /** source-datetime. */
   readonly "source-datetime"?: $.Value<S, string>;
   /** status. Default: `active`. */
-  readonly "status"?: $.Value<S, string>;
+  readonly "status"?: $.Value<S, $.Word<"active">>;
   /** status-enums. */
   readonly "status-enums"?: $.Value<S, readonly string[]>;
   /** system. */
@@ -1946,13 +1981,34 @@ export type ViolationsSpec<S extends $.Scope = $.Scope> = {
   /** risk. */
   readonly "risk"?: $.Value<S, string>;
   /** severity. Default: `emergency`. */
-  readonly "severity"?: $.Value<S, string>;
+  readonly "severity"?: $.Value<
+    S,
+    $.Word<
+      | "critical"
+      | "emergency"
+      | "error"
+      | "informational"
+      | "notice"
+      | "warning"
+    >
+  >;
   /** severity-enums. */
   readonly "severity-enums"?: $.Value<S, readonly string[]>;
   /** title. */
   readonly "title"?: $.Value<S, string>;
   /** type. Default: `none`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<
+    S,
+    $.Word<
+      | "access-violation"
+      | "cookie-violation"
+      | "input-violation"
+      | "length-violation"
+      | "negative-security-violation"
+      | "none"
+      | "rfc-violation"
+    >
+  >;
   /** type-enums. */
   readonly "type-enums"?: $.Value<S, readonly string[]>;
 };
@@ -1964,7 +2020,10 @@ export type VirtualServerProfilesSpec<S extends $.Scope = $.Scope> = {
   /** profile-name. */
   readonly "profile-name"?: $.Value<S, string>;
   /** profile-type. Default: `ipip`. */
-  readonly "profile-type"?: $.Value<S, string>;
+  readonly "profile-type"?: $.Value<
+    S,
+    $.Word<"access" | "botdefenseasm" | "http" | "ipip" | "tcp" | "websecurity">
+  >;
   /** profile-type-enums. */
   readonly "profile-type-enums"?: $.Value<S, readonly string[]>;
   /** virtual-server-name. */

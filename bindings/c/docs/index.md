@@ -214,6 +214,27 @@ The `kind` of a side effect gives its other members:
 | `other-communities` | `device` and `document`, two numbers of SNMP communities |
 | `module` | `module`, `from` and `to` |
 
+`bigip_device_onboarding_changes` reads the objects that a document names, and
+gives each native field that the document sets. It changes nothing. DO also
+changes objects that the document does not name, so read the preview too. This
+JSON has values, but not one of a secret. Each item of `fields` has:
+
+| Member | Value |
+|---|---|
+| `paths` | The JSON pointers of the properties that set the field. It is empty for an entry that only the device has. |
+| `key` | The object, as `kind`, `name` and `parent`. Null if the document does not name it. |
+| `field` | The name of the field, such as `mtu` |
+| `effect` | `same`, `change`, `create`, `extra` (only the device has this entry), `secret` or `unclear` |
+| `reason` | Only for `unclear`: `no_name`, `packed` (the device has the value inside another text), `not_read`, `no_type`, `form` or null |
+| `now`, `after` | The value on the device and in the document, as `state` and `value`. Null if there is none. A `secret` does not have these members. |
+
+`state` is `known`, `null`, `unset`, `unread` or `opaque`. An address and an
+integer that a `double` cannot hold are texts. `unmapped` has the `class` and
+the `path` of each property that the library knows no native field for.
+
+`bigip_document_view` gives the same objects as a view, without a device, and
+`bigip_view_document_object` finds the object of a block.
+
 The preview is not complete, so an empty list does not prove that nothing else
 changes. `bigip_device_onboarding_task` reads one DO task from its UUID. Its
 `state` is `running`, `succeeded`, `failed` or `unknown`. Free each result with

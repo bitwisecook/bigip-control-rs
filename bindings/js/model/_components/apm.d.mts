@@ -118,7 +118,28 @@ export type AaaActiveDirectorySpec<S extends $.Scope = $.Scope> = {
   /** location-specific. Default: `true`. */
   readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** padata. Default: `none`. */
-  readonly "padata"?: $.Value<S, string>;
+  readonly "padata"?: $.Value<
+    S,
+    $.Word<
+      | "none"
+      | "aes128-cts-hmac-sha1-96"
+      | "aes256-cts-hmac-sha1-96"
+      | "des-cbc-crc"
+      | "des-cbc-md4"
+      | "des-cbc-md5"
+      | "des-cbc-raw"
+      | "des-hmac-sha1"
+      | "des3-cbc-env"
+      | "des3-cbc-raw"
+      | "des3-cbc-sha"
+      | "des3-cbc-sha1"
+      | "dsa-sha1-cms"
+      | "md5-rsa-cms"
+      | "rc2-cbc-env"
+      | "rc4-hmac"
+      | "rc4-hmac-exp"
+    >
+  >;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** pool. */
@@ -128,9 +149,9 @@ export type AaaActiveDirectorySpec<S extends $.Scope = $.Scope> = {
   /** timeout. Default: `15`. */
   readonly "timeout"?: $.Value<S, number>;
   /** use-pool. Default: `enabled`. */
-  readonly "use-pool"?: $.Value<S, string>;
+  readonly "use-pool"?: $.Value<S, "enabled" | "disabled">;
   /** kdc-validation. Default: `disabled`. */
-  readonly "kdc-validation"?: $.Value<S, string>;
+  readonly "kdc-validation"?: $.Value<S, "enabled" | "disabled">;
   /** keytab-file-obj. */
   readonly "keytab-file-obj"?: $.Value<S, string>;
   /** service-name. */
@@ -364,7 +385,7 @@ export type AaaHttpSpec<S extends $.Scope = $.Scope> = {
   /** success-match-type. Default: `url`. */
   readonly "success-match-type"?: $.Value<
     S,
-    $.Word<"url" | "cookie" | "exact-cookie">
+    $.Word<"url" | "cookie" | "exact-cookie" | "string">
   >;
   /** success-match-value. */
   readonly "success-match-value"?: $.Value<S, string>;
@@ -387,7 +408,7 @@ export type AaaHttpConnectorRequestSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** auth. Default: `none`. */
-  readonly "auth"?: $.Value<S, string>;
+  readonly "auth"?: $.Value<S, $.Word<"none" | "basic" | "bearer" | "custom">>;
   /** method. */
   readonly "method"?: $.Value<S, string>;
   /** request-body. */
@@ -395,7 +416,7 @@ export type AaaHttpConnectorRequestSpec<S extends $.Scope = $.Scope> = {
   /** request-headers. */
   readonly "request-headers"?: $.Value<S, string>;
   /** response-action. Default: `ignore`. */
-  readonly "response-action"?: $.Value<S, string>;
+  readonly "response-action"?: $.Value<S, $.Word<"ignore" | "parse" | "save">>;
   /** response-headers. */
   readonly "response-headers"?: $.Value<S, string>;
   /** secure-variables. */
@@ -454,7 +475,10 @@ export type AaaKerberosSpec<S extends $.Scope = $.Scope> = {
   /** spn. */
   readonly "spn"?: $.Value<S, string>;
   /** spn-format. Default: `host-based-service`. */
-  readonly "spn-format"?: $.Value<S, string>;
+  readonly "spn-format"?: $.Value<
+    S,
+    $.Word<"host-based-service" | "krb5-nt-principal-name">
+  >;
 };
 
 /** The components that a component of the kind `apm/aaa/kerberos` uses. */
@@ -643,7 +667,7 @@ export type AaaOauthProviderSpec<S extends $.Scope = $.Scope> = {
     >
   >;
   /** allow-self-signed-jwk-cert. Default: `yes`. */
-  readonly "allow-self-signed-jwk-cert"?: $.Value<S, $.Word<"true" | "false">>;
+  readonly "allow-self-signed-jwk-cert"?: $.Value<S, "yes" | "no">;
   /** auto-jwt-config-name. */
   readonly "auto-jwt-config-name"?: $.Link<S, "apm/oauth/jwt-config">;
   /** discovery-interval. Default: `0`. */
@@ -692,7 +716,10 @@ export type AaaOauthRequestSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** type. Default: `scope-data-request`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<
+    S,
+    $.Word<"scope-data-request" | "token-revocation-request">
+  >;
   /** uri. */
   readonly "uri"?: $.Value<S, string>;
 };
@@ -740,7 +767,7 @@ export type AaaOauthServerSpec<S extends $.Scope = $.Scope> = {
   /** client-jwe-key. */
   readonly "client-jwe-key"?: $.Secret;
   /** route-domain. */
-  readonly "route-domain"?: $.Value<S, string>;
+  readonly "route-domain"?: $.Link<S, "net/route-domain">;
 };
 
 /** The components that a component of the kind `apm/aaa/oauth-server` uses. */
@@ -758,6 +785,8 @@ export type AaaOauthServerUses<S extends $.Scope = $.Scope> = {
     "ltm/profile/server-ssl"
   >;
   readonly "rules"?: $.Names<S, "ltm/rule">;
+  readonly "client-jwe-key"?: $.NameOf<S, "apm/oauth/jwk-config">;
+  readonly "route-domain"?: $.NameOf<S, "net/route-domain">;
 };
 
 /** The fields of a component of the kind `apm/aaa/ocsp`. */
@@ -839,12 +868,13 @@ export type AaaOktaConnectorSpec<S extends $.Scope = $.Scope> = {
   /** domain. */
   readonly "domain"?: $.Value<S, string>;
   /** transport. */
-  readonly "transport"?: $.Value<S, string>;
+  readonly "transport"?: $.Link<S, "apm/aaa/http-connector-transport">;
 };
 
 /** The components that a component of the kind `apm/aaa/okta-connector` uses. */
 export type AaaOktaConnectorUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "transport"?: $.NameOf<S, "apm/aaa/http-connector-transport">;
 };
 
 /** The fields of a component of the kind `apm/aaa/ping-access-properties-file`. */
@@ -912,7 +942,7 @@ export type AaaRadiusSpec<S extends $.Scope = $.Scope> = {
   /** pool. */
   readonly "pool"?: $.Link<S, "ltm/pool">;
   /** radius-charset. Default: `cp1252`. */
-  readonly "radius-charset"?: $.Value<S, string>;
+  readonly "radius-charset"?: $.Value<S, $.Word<"cp1252" | "utf8">>;
   /** retries. Default: `3`. */
   readonly "retries"?: $.Value<S, number>;
   /** secret. */
@@ -1029,9 +1059,9 @@ export type AaaSamlSpec<S extends $.Scope = $.Scope> = {
   /** sp-certificate. */
   readonly "sp-certificate"?: $.Link<S, "sys/file/ssl-cert">;
   /** sp-decryption-cert. */
-  readonly "sp-decryption-cert"?: $.Value<S, string>;
+  readonly "sp-decryption-cert"?: $.Link<S, "sys/file/ssl-cert">;
   /** sp-decryption-key. */
-  readonly "sp-decryption-key"?: $.Value<S, string>;
+  readonly "sp-decryption-key"?: $.Link<S, "sys/file/ssl-key">;
   /** sp-host. */
   readonly "sp-host"?: $.Value<S, string>;
   /** sp-scheme. Default: `https`. */
@@ -1066,6 +1096,8 @@ export type AaaSamlUses<S extends $.Scope = $.Scope> = {
   readonly "metadata-signkey"?: $.NameOf<S, "sys/file/ssl-key">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
   readonly "sp-certificate"?: $.NameOf<S, "sys/file/ssl-cert">;
+  readonly "sp-decryption-cert"?: $.NameOf<S, "sys/file/ssl-cert">;
+  readonly "sp-decryption-key"?: $.NameOf<S, "sys/file/ssl-key">;
   readonly "sp-signkey"?: $.NameOf<S, "sys/file/ssl-key">;
   readonly "default-attribute-consuming-service"?: $.NameOf<
     S,
@@ -1139,13 +1171,16 @@ export type AaaSamlIdpConnectorSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** secondary-idp-certificate. */
-  readonly "secondary-idp-certificate"?: $.Value<S, string>;
+  readonly "secondary-idp-certificate"?: $.Link<S, "sys/file/ssl-cert">;
   /** serverssl-profile-name. */
   readonly "serverssl-profile-name"?: $.Link<S, "ltm/profile/server-ssl">;
   /** sign-artifact-resolution-rq. Default: `false`. */
   readonly "sign-artifact-resolution-rq"?: $.Value<S, "true" | "false">;
   /** signature-type. Default: `rsa-sha1`. */
-  readonly "signature-type"?: $.Value<S, string>;
+  readonly "signature-type"?: $.Value<
+    S,
+    $.Word<"rsa-sha1" | "rsa-sha384" | "rsa-sha512">
+  >;
   /** single-logout-binding. Default: `http-post`. */
   readonly "single-logout-binding"?: $.Value<S, string>;
   /** single-logout-response-uri. */
@@ -1170,6 +1205,7 @@ export type AaaSamlIdpConnectorUses<S extends $.Scope = $.Scope> = {
   readonly "idp-certificate"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "metadata-cert"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
+  readonly "secondary-idp-certificate"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "serverssl-profile-name"?: $.NameOf<S, "ltm/profile/server-ssl">;
 };
 
@@ -1269,7 +1305,7 @@ export type AaaTacacsplusSpec<S extends $.Scope = $.Scope> = {
     | "tty-daemon"
   >;
   /** use-pool. Default: `enabled`. */
-  readonly "use-pool"?: $.Value<S, string>;
+  readonly "use-pool"?: $.Value<S, "enabled" | "disabled">;
 };
 
 /** The components that a component of the kind `apm/aaa/tacacsplus` uses. */
@@ -1332,7 +1368,7 @@ export type ApplicationSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** default-action. Default: `block`. */
-  readonly "default-action"?: $.Value<S, string>;
+  readonly "default-action"?: $.Value<S, $.Word<"block" | "allow">>;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** id. */
@@ -1487,9 +1523,15 @@ export type EphemeralAuthAccessConfigSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** ephemeral-auth-auth-config. */
-  readonly "ephemeral-auth-auth-config"?: $.Value<S, string>;
+  readonly "ephemeral-auth-auth-config"?: $.Link<
+    S,
+    "apm/ephemeral-auth/auth-config"
+  >;
   /** ephemeral-auth-ssh-security-config. */
-  readonly "ephemeral-auth-ssh-security-config"?: $.Value<S, string>;
+  readonly "ephemeral-auth-ssh-security-config"?: $.Link<
+    S,
+    "apm/ephemeral-auth/ssh-security-config"
+  >;
   /** max-length. Default: `9`. */
   readonly "max-length"?: $.Value<S, number>;
   /** min-digits. Default: `1`. */
@@ -1511,6 +1553,14 @@ export type EphemeralAuthAccessConfigSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `apm/ephemeral-auth/access-config` uses. */
 export type EphemeralAuthAccessConfigUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "ephemeral-auth-auth-config"?: $.NameOf<
+    S,
+    "apm/ephemeral-auth/auth-config"
+  >;
+  readonly "ephemeral-auth-ssh-security-config"?: $.NameOf<
+    S,
+    "apm/ephemeral-auth/ssh-security-config"
+  >;
 };
 
 /** The fields of a component of the kind `apm/ephemeral-auth/auth-config`. */
@@ -1520,13 +1570,13 @@ export type EphemeralAuthAuthConfigSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** enforce-ldap-auth. Default: `true`. */
-  readonly "enforce-ldap-auth"?: $.Value<S, string>;
+  readonly "enforce-ldap-auth"?: $.Value<S, "true" | "false">;
   /** enforce-radius-auth. Default: `false`. */
-  readonly "enforce-radius-auth"?: $.Value<S, string>;
+  readonly "enforce-radius-auth"?: $.Value<S, "true" | "false">;
   /** expiry. Default: `5`. */
   readonly "expiry"?: $.Value<S, number>;
   /** one-time-usage. Default: `false`. */
-  readonly "one-time-usage"?: $.Value<S, string>;
+  readonly "one-time-usage"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `apm/ephemeral-auth/auth-config` uses. */
@@ -1568,7 +1618,10 @@ export type EphemeralAuthRadiusAuthClientSpec<S extends $.Scope = $.Scope> = {
   /** nas-ip. Default: `any6`. */
   readonly "nas-ip"?: $.Value<S, string>;
   /** vendor-name. Default: `cisco`. */
-  readonly "vendor-name"?: $.Value<S, string>;
+  readonly "vendor-name"?: $.Value<
+    S,
+    $.Word<"cisco" | "bluecoat" | "f5" | "juniper" | "paloalto">
+  >;
 };
 
 /** The components that a component of the kind `apm/ephemeral-auth/radius-auth/client` uses. */
@@ -1592,7 +1645,7 @@ export type EphemeralAuthRadiusAuthProfileSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** enable-radius-attributes. */
-  readonly "enable-radius-attributes"?: $.Value<S, string>;
+  readonly "enable-radius-attributes"?: $.Value<S, "true" | "false">;
   /** radius-user-groups-sess-var. */
   readonly "radius-user-groups-sess-var"?: $.Value<S, string>;
 };
@@ -1678,11 +1731,11 @@ export type EpsecSoftwareStatusUses<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `apm/kerberos/kerberos-auth`. */
 export type KerberosKerberosAuthSpec<S extends $.Scope = $.Scope> = {
   /** aaa-kerberos-server. */
-  readonly "aaa-kerberos-server"?: $.Value<S, string>;
+  readonly "aaa-kerberos-server"?: $.Link<S, "apm/aaa/kerberos">;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** extract-group-sids. Default: `false`. */
-  readonly "extract-group-sids"?: $.Value<S, string>;
+  readonly "extract-group-sids"?: $.Value<S, "true" | "false">;
   /** group-sids-sess-var. */
   readonly "group-sids-sess-var"?: $.Value<S, string>;
   /** max-logon-attempt. Default: `3`. */
@@ -1691,6 +1744,7 @@ export type KerberosKerberosAuthSpec<S extends $.Scope = $.Scope> = {
 
 /** The components that a component of the kind `apm/kerberos/kerberos-auth` uses. */
 export type KerberosKerberosAuthUses<S extends $.Scope = $.Scope> = {
+  readonly "aaa-kerberos-server"?: $.NameOf<S, "apm/aaa/kerberos">;
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
 };
 
@@ -1806,7 +1860,7 @@ export type OauthJwkConfigSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** auto-generated. Default: `false`. */
-  readonly "auto-generated"?: $.Value<S, $.Word<"enabled" | "disabled">>;
+  readonly "auto-generated"?: $.Value<S, "true" | "false">;
   /** cert. */
   readonly "cert"?: $.Link<S, "sys/file/ssl-cert">;
   /** cert-chain. */
@@ -1818,17 +1872,37 @@ export type OauthJwkConfigSpec<S extends $.Scope = $.Scope> = {
   /** cert-thumbprint-sha256. */
   readonly "cert-thumbprint-sha256"?: $.Value<S, string>;
   /** content-encryption-algorithm. Default: `a128gcm`. */
-  readonly "content-encryption-algorithm"?: $.Value<S, string>;
+  readonly "content-encryption-algorithm"?: $.Value<
+    S,
+    $.Word<
+      | "a128gcm"
+      | "a128cbc-hs256"
+      | "a192cbc-hs384"
+      | "a256cbc-hs512"
+      | "a256gcm"
+    >
+  >;
   /** curve. */
   readonly "curve"?: $.Value<S, string>;
   /** include-x5c. Default: `no`. */
-  readonly "include-x5c"?: $.Value<S, $.Word<"enabled" | "disabled">>;
+  readonly "include-x5c"?: $.Value<S, "yes" | "no">;
   /** jwk-config. */
   readonly "jwk-config"?: $.Value<S, string>;
   /** jwt-type. Default: `jws`. */
-  readonly "jwt-type"?: $.Value<S, string>;
+  readonly "jwt-type"?: $.Value<S, $.Word<"jws" | "jwe">>;
   /** key-encryption-algorithm. Default: `rsa-oaep`. */
-  readonly "key-encryption-algorithm"?: $.Value<S, string>;
+  readonly "key-encryption-algorithm"?: $.Value<
+    S,
+    $.Word<
+      | "rsa-oaep"
+      | "a128kw"
+      | "a256kw"
+      | "dir"
+      | "ecdh-es-a128kw"
+      | "ecdh-es-a256kw"
+      | "rsa1-5"
+    >
+  >;
   /** key-id. */
   readonly "key-id"?: $.Value<S, string>;
   /** key-type. Default: `rsa`. */
@@ -1839,6 +1913,11 @@ export type OauthJwkConfigSpec<S extends $.Scope = $.Scope> = {
   readonly "modulus"?: $.Value<S, string>;
   /** public-exponent. */
   readonly "public-exponent"?: $.Value<S, string>;
+  /** shared-secret-enc-format. */
+  readonly "shared-secret-enc-format"?: $.Value<
+    S,
+    $.Word<"base64url" | "none">
+  >;
   /** use-client-secret. */
   readonly "use-client-secret"?: $.Secret;
   /** x-coordinate. */
@@ -1935,7 +2014,10 @@ export type OauthOauthClaimSpec<S extends $.Scope = $.Scope> = {
   /** claim-name. */
   readonly "claim-name"?: $.Value<S, string>;
   /** claim-type. Default: `string`. */
-  readonly "claim-type"?: $.Value<S, $.Word<"boolean" | "custom">>;
+  readonly "claim-type"?: $.Value<
+    S,
+    $.Word<"string" | "boolean" | "custom" | "number">
+  >;
   /** claim-value. */
   readonly "claim-value"?: $.Value<S, string>;
 };
@@ -2007,8 +2089,15 @@ export type OauthOauthClientAppSpec<S extends $.Scope = $.Scope> = {
   readonly "allow-plain-code-challenge"?: $.Value<S, "enabled" | "disabled">;
   /** audience. */
   readonly "audience"?: $.Value<S, readonly string[]>;
+  /** client-secret-auth-location. */
+  readonly "client-secret-auth-location"?: $.Value<
+    S,
+    $.Word<"body" | "header" | "header-and-body">
+  >;
   /** generate-jwt-refresh-token. */
   readonly "generate-jwt-refresh-token"?: $.Value<S, "true" | "false">;
+  /** grant-client-credentials. */
+  readonly "grant-client-credentials"?: $.Value<S, "enabled" | "disabled">;
   /** id-token-lifetime. Default: `5`. */
   readonly "id-token-lifetime"?: $.Value<S, number>;
   /** jwt-access-token-lifetime. Default: `5`. */
@@ -2148,7 +2237,7 @@ export type PolicyAgentAaaActiveDirectorySpec<S extends $.Scope = $.Scope> = {
   /** fetch-nested-groups. Default: `false`. */
   readonly "fetch-nested-groups"?: $.Value<S, "true" | "false">;
   /** fetch-primary-group. Default: `false`. */
-  readonly "fetch-primary-group"?: $.Value<S, string>;
+  readonly "fetch-primary-group"?: $.Value<S, "true" | "false">;
   /** hints. Default: `false`. */
   readonly "hints"?: $.Value<S, "true" | "false">;
   /** max-pwd-reset-attempt. Default: `3`. */
@@ -2156,7 +2245,7 @@ export type PolicyAgentAaaActiveDirectorySpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** pwd-complexity-check. Default: `false`. */
-  readonly "pwd-complexity-check"?: $.Value<S, string>;
+  readonly "pwd-complexity-check"?: $.Value<S, "true" | "false">;
   /** pwd-expiry-warn-days. Default: `0`. */
   readonly "pwd-expiry-warn-days"?: $.Value<S, number>;
   /** query-attrname. */
@@ -2170,7 +2259,10 @@ export type PolicyAgentAaaActiveDirectorySpec<S extends $.Scope = $.Scope> = {
   /** trusted-domains. */
   readonly "trusted-domains"?: $.Value<S, string>;
   /** type. Default: `last`. */
-  readonly "type"?: $.Value<S, $.Word<"query" | "auth" | "last">>;
+  readonly "type"?: $.Value<
+    S,
+    $.Word<"last" | "query" | "auth" | "group-sid-resolver">
+  >;
   /** upn. Default: `false`. */
   readonly "upn"?: $.Value<S, "true" | "false">;
   /** fetch-primary-groups. */
@@ -2324,7 +2416,7 @@ export type PolicyAgentAaaLdapSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** pwd-complexity-check. Default: `false`. */
-  readonly "pwd-complexity-check"?: $.Value<S, string>;
+  readonly "pwd-complexity-check"?: $.Value<S, "true" | "false">;
   /** search-dn. */
   readonly "search-dn"?: $.Value<S, string>;
   /** server. */
@@ -2410,19 +2502,19 @@ export type PolicyAgentAaaManagedEndpointQuerySpec<
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** apps-info. Default: `false`. */
-  readonly "apps-info"?: $.Value<S, string>;
+  readonly "apps-info"?: $.Value<S, "true" | "false">;
   /** location-info. Default: `false`. */
-  readonly "location-info"?: $.Value<S, string>;
+  readonly "location-info"?: $.Value<S, "true" | "false">;
   /** network-info. Default: `false`. */
-  readonly "network-info"?: $.Value<S, string>;
+  readonly "network-info"?: $.Value<S, "true" | "false">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** security-info. Default: `false`. */
-  readonly "security-info"?: $.Value<S, string>;
+  readonly "security-info"?: $.Value<S, "true" | "false">;
   /** server. */
   readonly "server"?: $.Value<S, string>;
   /** user-info. Default: `false`. */
-  readonly "user-info"?: $.Value<S, string>;
+  readonly "user-info"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `apm/policy/agent/aaa-managed-endpoint-query` uses. */
@@ -2460,7 +2552,7 @@ export type PolicyAgentAaaOauthSpec<S extends $.Scope = $.Scope> = {
   /** auth-redirect-request. */
   readonly "auth-redirect-request"?: $.Link<S, "apm/aaa/oauth-request">;
   /** grant-type. Default: `authorization-code`. */
-  readonly "grant-type"?: $.Value<S, string>;
+  readonly "grant-type"?: $.Value<S, $.Word<"authorization-code" | "password">>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** redirection-uri. Default: `https://%{session.server.network.name}/oauth/client/redirect`. */
@@ -2482,19 +2574,25 @@ export type PolicyAgentAaaOauthSpec<S extends $.Scope = $.Scope> = {
   /** jwt-provider-list. */
   readonly "jwt-provider-list"?: $.Value<S, string>;
   /** openid-connect. Default: `disabled`. */
-  readonly "openid-connect"?: $.Value<S, string>;
+  readonly "openid-connect"?: $.Value<S, "enabled" | "disabled">;
   /** openid-flow-type. Default: `code`. */
-  readonly "openid-flow-type"?: $.Value<S, string>;
+  readonly "openid-flow-type"?: $.Value<S, $.Word<"code" | "hybrid">>;
   /** openid-hybrid-response-type. Default: `code-idtoken`. */
-  readonly "openid-hybrid-response-type"?: $.Value<S, string>;
+  readonly "openid-hybrid-response-type"?: $.Value<
+    S,
+    $.Word<"code-idtoken" | "code-idtoken-token" | "code-token">
+  >;
   /** openid-userinfo-request. */
   readonly "openid-userinfo-request"?: $.Value<S, string>;
   /** response. */
   readonly "response"?: $.Value<S, string>;
   /** token-validation-mode. Default: `external`. */
-  readonly "token-validation-mode"?: $.Value<S, string>;
+  readonly "token-validation-mode"?: $.Value<
+    S,
+    $.Word<"external" | "internal">
+  >;
   /** using-dynamic-server. Default: `disabled`. */
-  readonly "using-dynamic-server"?: $.Value<S, string>;
+  readonly "using-dynamic-server"?: $.Value<S, "enabled" | "disabled">;
 };
 
 /** The components that a component of the kind `apm/policy/agent/aaa-oauth` uses. */
@@ -2553,27 +2651,42 @@ export type PolicyAgentAaaRadiusUses<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `apm/policy/agent/aaa-rsa-aa`. */
 export type PolicyAgentAaaRsaAaSpec<S extends $.Scope = $.Scope> = {
   /** answer-complexity-check. Default: `true`. */
-  readonly "answer-complexity-check"?: $.Value<S, string>;
+  readonly "answer-complexity-check"?: $.Value<S, "true" | "false">;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** device-auth-option. Default: `nobind`. */
-  readonly "device-auth-option"?: $.Value<S, string>;
+  readonly "device-auth-option"?: $.Value<
+    S,
+    $.Word<"nobind" | "bind" | "last" | "none">
+  >;
   /** device-auth-option-remember-me. Default: `false`. */
-  readonly "device-auth-option-remember-me"?: $.Value<S, string>;
+  readonly "device-auth-option-remember-me"?: $.Value<S, "true" | "false">;
   /** enroll-action. Default: `collect`. */
-  readonly "enroll-action"?: $.Value<S, string>;
+  readonly "enroll-action"?: $.Value<
+    S,
+    $.Word<"collect" | "last" | "nocollect">
+  >;
   /** enrollment-max-risk-score. Default: `1000`. */
   readonly "enrollment-max-risk-score"?: $.Value<S, number>;
   /** max-logon-attempt. Default: `3`. */
   readonly "max-logon-attempt"?: $.Value<S, number>;
   /** noresponse-challenge-action. Default: `deny`. */
-  readonly "noresponse-challenge-action"?: $.Value<S, string>;
+  readonly "noresponse-challenge-action"?: $.Value<
+    S,
+    $.Word<"deny" | "allow" | "last">
+  >;
   /** noresponse-enroll-action. Default: `allow`. */
-  readonly "noresponse-enroll-action"?: $.Value<S, string>;
+  readonly "noresponse-enroll-action"?: $.Value<
+    S,
+    $.Word<"allow" | "deny" | "last">
+  >;
   /** noresponse-logon-action. Default: `deny`. */
-  readonly "noresponse-logon-action"?: $.Value<S, string>;
+  readonly "noresponse-logon-action"?: $.Value<
+    S,
+    $.Word<"deny" | "allow" | "last">
+  >;
   /** out-of-band-phone. Default: `false`. */
-  readonly "out-of-band-phone"?: $.Value<S, string>;
+  readonly "out-of-band-phone"?: $.Value<S, "true" | "false">;
   /** out-of-band-phone-delay. Default: `5`. */
   readonly "out-of-band-phone-delay"?: $.Value<S, number>;
   /** out-of-band-phone-max-phone-num. Default: `2`. */
@@ -2585,7 +2698,7 @@ export type PolicyAgentAaaRsaAaSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** security-question. Default: `true`. */
-  readonly "security-question"?: $.Value<S, string>;
+  readonly "security-question"?: $.Value<S, "true" | "false">;
   /** security-question-challenge-num. Default: `1`. */
   readonly "security-question-challenge-num"?: $.Value<S, number>;
   /** security-question-collect-num. Default: `3`. */
@@ -2597,15 +2710,15 @@ export type PolicyAgentAaaRsaAaSpec<S extends $.Scope = $.Scope> = {
   /** security-question-min-answer-len. Default: `2`. */
   readonly "security-question-min-answer-len"?: $.Value<S, number>;
   /** security-question-rotate-on-error. Default: `true`. */
-  readonly "security-question-rotate-on-error"?: $.Value<S, string>;
+  readonly "security-question-rotate-on-error"?: $.Value<S, "true" | "false">;
   /** server. */
   readonly "server"?: $.Value<S, string>;
   /** show-extended-error. Default: `false`. */
-  readonly "show-extended-error"?: $.Value<S, string>;
+  readonly "show-extended-error"?: $.Value<S, "true" | "false">;
   /** user-enrollment. Default: `false`. */
-  readonly "user-enrollment"?: $.Value<S, string>;
+  readonly "user-enrollment"?: $.Value<S, "true" | "false">;
   /** username-case-senstive. Default: `false`. */
-  readonly "username-case-senstive"?: $.Value<S, string>;
+  readonly "username-case-senstive"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `apm/policy/agent/aaa-rsa-aa` uses. */
@@ -2630,7 +2743,12 @@ export type PolicyAgentAaaSamlSpec<S extends $.Scope = $.Scope> = {
     "apm/saml/attribute-consuming-service"
   >;
   /** force-authn. Default: `use-aaa-server-setting`. */
-  readonly "force-authn"?: $.Value<S, string>;
+  readonly "force-authn"?: $.Value<
+    S,
+    $.Word<
+      "use-aaa-server-setting" | "disable" | "enable" | "session-var-setting"
+    >
+  >;
   /** force-authn-session-var. */
   readonly "force-authn-session-var"?: $.Value<S, string>;
 };
@@ -2721,11 +2839,9 @@ export type PolicyAgentApiRateLimitingSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** enable-blacklist. Default: `enabled`. */
-  readonly "enable-blacklist"?: $.Value<S, string>;
+  readonly "enable-blacklist"?: $.Value<S, "enabled" | "disabled">;
   /** enable-whitelist. Default: `disabled`. */
-  readonly "enable-whitelist"?: $.Value<S, string>;
-  /** rate-limiting-configs. */
-  readonly "rate-limiting-configs"?: $.Value<S, readonly string[]>;
+  readonly "enable-whitelist"?: $.Value<S, "enabled" | "disabled">;
   /** response. */
   readonly "response"?: $.Value<S, string>;
 };
@@ -2756,7 +2872,7 @@ export type PolicyAgentApplicationFilterLookupSpec<
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** filter-name. */
-  readonly "filter-name"?: $.Value<S, string>;
+  readonly "filter-name"?: $.Link<S, "apm/application-filter">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
 };
@@ -2766,6 +2882,7 @@ export type PolicyAgentApplicationFilterLookupUses<
   S extends $.Scope = $.Scope,
 > = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "filter-name"?: $.NameOf<S, "apm/application-filter">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
 };
 
@@ -2788,17 +2905,23 @@ export type PolicyAgentCategoryLookupSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** input. Default: `sni`. */
-  readonly "input"?: $.Value<S, string>;
+  readonly "input"?: $.Value<
+    S,
+    $.Word<"sni" | "http-connect-host" | "http-uri" | "subject-cn">
+  >;
   /** lookup-type. Default: `custom-first`. */
-  readonly "lookup-type"?: $.Value<S, string>;
+  readonly "lookup-type"?: $.Value<
+    S,
+    $.Word<"custom-first" | "all" | "custom-only" | "standard">
+  >;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** reset-on-failure. Default: `enable`. */
-  readonly "reset-on-failure"?: $.Value<S, string>;
+  readonly "reset-on-failure"?: $.Value<S, $.Word<"enable" | "disable">>;
   /** safe-search. Default: `enable`. */
-  readonly "safe-search"?: $.Value<S, string>;
+  readonly "safe-search"?: $.Value<S, $.Word<"enable" | "disable">>;
   /** type. Default: `standard`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<S, $.Word<"standard" | "branch-only">>;
 };
 
 /** The components that a component of the kind `apm/policy/agent/category-lookup` uses. */
@@ -2810,18 +2933,19 @@ export type PolicyAgentCategoryLookupUses<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `apm/policy/agent/client-information`. */
 export type PolicyAgentClientInformationSpec<S extends $.Scope = $.Scope> = {
   /** allow-unsigned-client-info. Default: `false`. */
-  readonly "allow-unsigned-client-info"?: $.Value<S, string>;
+  readonly "allow-unsigned-client-info"?: $.Value<S, "true" | "false">;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** certificate-file. */
-  readonly "certificate-file"?: $.Value<S, string>;
+  readonly "certificate-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** type. Default: `standard`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<S, $.Word<"standard" | "check-data">>;
 };
 
 /** The components that a component of the kind `apm/policy/agent/client-information` uses. */
 export type PolicyAgentClientInformationUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "certificate-file"?: $.NameOf<S, "sys/file/ssl-cert">;
 };
 
 /** The fields of a component of the kind `apm/policy/agent/decision-box`. */
@@ -2833,7 +2957,7 @@ export type PolicyAgentDecisionBoxSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** type. Default: `decision-box`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<S, $.Word<"decision-box" | "confirm-box">>;
 };
 
 /** The components that a component of the kind `apm/policy/agent/decision-box` uses. */
@@ -2877,13 +3001,14 @@ export type PolicyAgentEmailSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** smtp-config-name. */
-  readonly "smtp-config-name"?: $.Value<S, string>;
+  readonly "smtp-config-name"?: $.Link<S, "sys/smtp-server">;
 };
 
 /** The components that a component of the kind `apm/policy/agent/email` uses. */
 export type PolicyAgentEmailUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
+  readonly "smtp-config-name"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `apm/policy/agent/ending-abort`. */
@@ -2992,7 +3117,7 @@ export type PolicyAgentEndpointCheckMachineCertSpec<
   /** subject-alt-name. */
   readonly "subject-alt-name"?: $.Value<S, string>;
   /** subject-match-fqdn. Default: `false`. */
-  readonly "subject-match-fqdn"?: $.Value<S, string>;
+  readonly "subject-match-fqdn"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `apm/policy/agent/endpoint-check-machine-cert` uses. */
@@ -3150,16 +3275,13 @@ export type PolicyAgentEndpointWindowsBrowserCacheCleanerSpec<
   /** empty-recycle-bin. Default: `false`. */
   readonly "empty-recycle-bin"?: $.Value<S, "false" | "true">;
   /** empty-temp-folder. Default: `false`. */
-  readonly "empty-temp-folder"?: $.Value<S, string>;
+  readonly "empty-temp-folder"?: $.Value<S, "true" | "false">;
   /** idle-timeout. Default: `0`. */
   readonly "idle-timeout"?: $.Value<S, number>;
   /** idle-timeout-screen-lock. Default: `0`. */
   readonly "idle-timeout-screen-lock"?: $.Value<S, number>;
   /** monitor-webtop. Default: `false`. */
-  readonly "monitor-webtop"?: $.Value<
-    S,
-    $.Word<"enable" | "disable" | "false">
-  >;
+  readonly "monitor-webtop"?: $.Value<S, "true" | "false">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** remove-connection-entry. Default: `false`. */
@@ -3288,7 +3410,7 @@ export type PolicyAgentEndpointWindowsProtectedWorkspaceSpec<
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** clean-memory-on-exit. Default: `false`. */
-  readonly "clean-memory-on-exit"?: $.Value<S, string>;
+  readonly "clean-memory-on-exit"?: $.Value<S, "true" | "false">;
   /** close-google-desktop-search. Default: `true`. */
   readonly "close-google-desktop-search"?: $.Value<S, "true" | "false">;
   /** tm-partition. */
@@ -3296,11 +3418,11 @@ export type PolicyAgentEndpointWindowsProtectedWorkspaceSpec<
   /** server-group-name. */
   readonly "server-group-name"?: $.Value<S, string>;
   /** storage-location-selection. Default: `false`. */
-  readonly "storage-location-selection"?: $.Value<S, string>;
+  readonly "storage-location-selection"?: $.Value<S, "true" | "false">;
   /** storage-password-protection. Default: `true`. */
-  readonly "storage-password-protection"?: $.Value<S, string>;
+  readonly "storage-password-protection"?: $.Value<S, "true" | "false">;
   /** storage-persistence. Default: `false`. */
-  readonly "storage-persistence"?: $.Value<S, string>;
+  readonly "storage-persistence"?: $.Value<S, "true" | "false">;
   /** usb-flash-access. Default: `none`. */
   readonly "usb-flash-access"?: $.Value<S, "all" | "ironkey" | "none">;
 };
@@ -3318,7 +3440,10 @@ export type PolicyAgentEventWaitSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** event-name. Default: `ssl-client-hello`. */
-  readonly "event-name"?: $.Value<S, string>;
+  readonly "event-name"?: $.Value<
+    S,
+    $.Word<"ssl-client-hello" | "ssl-cert-available">
+  >;
 };
 
 /** The components that a component of the kind `apm/policy/agent/event-wait` uses. */
@@ -3349,12 +3474,13 @@ export type PolicyAgentHttpConnectorSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** request-name. */
-  readonly "request-name"?: $.Value<S, string>;
+  readonly "request-name"?: $.Link<S, "apm/aaa/http-connector-request">;
 };
 
 /** The components that a component of the kind `apm/policy/agent/http-connector` uses. */
 export type PolicyAgentHttpConnectorUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "request-name"?: $.NameOf<S, "apm/aaa/http-connector-request">;
 };
 
 /** The fields of a component of the kind `apm/policy/agent/http-header-modify`. */
@@ -3376,9 +3502,9 @@ export type PolicyAgentIpGeolocationLookupSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** input. Default: `client`. */
-  readonly "input"?: $.Value<S, string>;
+  readonly "input"?: $.Value<S, $.Word<"client" | "server">>;
   /** reset-on-failure. Default: `enable`. */
-  readonly "reset-on-failure"?: $.Value<S, string>;
+  readonly "reset-on-failure"?: $.Value<S, $.Word<"enable" | "disable">>;
 };
 
 /** The components that a component of the kind `apm/policy/agent/ip-geolocation-lookup` uses. */
@@ -3391,9 +3517,9 @@ export type PolicyAgentIpReputationLookupSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** input. Default: `client`. */
-  readonly "input"?: $.Value<S, string>;
+  readonly "input"?: $.Value<S, $.Word<"client" | "server">>;
   /** reset-on-failure. Default: `enable`. */
-  readonly "reset-on-failure"?: $.Value<S, string>;
+  readonly "reset-on-failure"?: $.Value<S, $.Word<"enable" | "disable">>;
 };
 
 /** The components that a component of the kind `apm/policy/agent/ip-reputation-lookup` uses. */
@@ -3410,7 +3536,12 @@ export type PolicyAgentIruleEventSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** expect-data. Default: `http`. */
-  readonly "expect-data"?: $.Value<S, string>;
+  readonly "expect-data"?: $.Value<
+    S,
+    $.Word<
+      "http" | "client-accepted" | "ssl-cert-available" | "ssl-client-hello"
+    >
+  >;
 };
 
 /** The components that a component of the kind `apm/policy/agent/irule-event` uses. */
@@ -3428,11 +3559,11 @@ export type PolicyAgentKerberosSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** request-based-auth. Default: `true`. */
-  readonly "request-based-auth"?: $.Value<S, string>;
+  readonly "request-based-auth"?: $.Value<S, "true" | "false">;
   /** server. */
   readonly "server"?: $.Link<S, "apm/aaa/kerberos">;
   /** extract-group-sids. Default: `false`. */
-  readonly "extract-group-sids"?: $.Value<S, string>;
+  readonly "extract-group-sids"?: $.Value<S, "true" | "false">;
   /** group-sids-sess-var. */
   readonly "group-sids-sess-var"?: $.Value<S, string>;
 };
@@ -3458,7 +3589,7 @@ export type PolicyAgentL7ProtocolLookupUses<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `apm/policy/agent/localdb`. */
 export type PolicyAgentLocaldbSpec<S extends $.Scope = $.Scope> = {
   /** allow-create-user. Default: `false`. */
-  readonly "allow-create-user"?: $.Value<S, string>;
+  readonly "allow-create-user"?: $.Value<S, "true" | "false">;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** localdb-instance. */
@@ -3503,7 +3634,10 @@ export type PolicyAgentLogonPageSpec<S extends $.Scope = $.Scope> = {
   /** basic-auth-realm. */
   readonly "basic-auth-realm"?: $.Value<S, string>;
   /** citrix-client-auth-type. Default: `domain-only`. */
-  readonly "citrix-client-auth-type"?: $.Value<S, string>;
+  readonly "citrix-client-auth-type"?: $.Value<
+    S,
+    $.Word<"domain-only" | "otp-challenge" | "two-factor">
+  >;
   /** clean-sess-var1. Default: `false`. */
   readonly "clean-sess-var1"?: $.Value<S, "true" | "false">;
   /** clean-sess-var2. Default: `false`. */
@@ -3527,15 +3661,40 @@ export type PolicyAgentLogonPageSpec<S extends $.Scope = $.Scope> = {
   /** field-modifiable5. Default: `true`. */
   readonly "field-modifiable5"?: $.Value<S, "true" | "false">;
   /** field-type2. Default: `password`. */
-  readonly "field-type2"?: $.Value<S, $.Word<"checkbox" | "none">>;
+  readonly "field-type2"?: $.Value<
+    S,
+    $.Word<
+      "password" | "checkbox" | "none" | "button" | "radio" | "select" | "text"
+    >
+  >;
   /** field-type3. Default: `none`. */
-  readonly "field-type3"?: $.Value<S, $.Word<"checkbox" | "none">>;
+  readonly "field-type3"?: $.Value<
+    S,
+    $.Word<
+      "none" | "checkbox" | "button" | "password" | "radio" | "select" | "text"
+    >
+  >;
   /** field-type4. Default: `none`. */
-  readonly "field-type4"?: $.Value<S, $.Word<"checkbox" | "none">>;
+  readonly "field-type4"?: $.Value<
+    S,
+    $.Word<
+      "none" | "checkbox" | "button" | "password" | "radio" | "select" | "text"
+    >
+  >;
   /** field-type5. Default: `none`. */
-  readonly "field-type5"?: $.Value<S, $.Word<"checkbox" | "none">>;
+  readonly "field-type5"?: $.Value<
+    S,
+    $.Word<
+      "none" | "checkbox" | "button" | "password" | "radio" | "select" | "text"
+    >
+  >;
   /** fieldtype1. Default: `text`. */
-  readonly "fieldtype1"?: $.Value<S, $.Word<"checkbox" | "none">>;
+  readonly "fieldtype1"?: $.Value<
+    S,
+    $.Word<
+      "text" | "checkbox" | "none" | "button" | "password" | "radio" | "select"
+    >
+  >;
   /** http-401-auth-level. Default: `none`. */
   readonly "http-401-auth-level"?: $.Value<
     S,
@@ -3576,15 +3735,23 @@ export type PolicyAgentLogonPageSpec<S extends $.Scope = $.Scope> = {
   /** split-username. Default: `false`. */
   readonly "split-username"?: $.Value<S, "true" | "false">;
   /** type. Default: `form-based`. */
-  readonly "type"?: $.Value<S, $.Word<"401" | "form-based">>;
+  readonly "type"?: $.Value<
+    S,
+    $.Word<"form-based" | "401" | "407" | "citrix" | "vmware-view">
+  >;
   /** vmware-view-auth-label. */
   readonly "vmware-view-auth-label"?: $.Value<S, string>;
   /** vmware-view-domains. */
   readonly "vmware-view-domains"?: $.Value<S, string>;
   /** vmware-view-logon-screen. Default: `windows-password`. */
-  readonly "vmware-view-logon-screen"?: $.Value<S, string>;
+  readonly "vmware-view-logon-screen"?: $.Value<
+    S,
+    $.Word<
+      "windows-password" | "cert-auth" | "disclaimer" | "radius" | "rsa-securid"
+    >
+  >;
   /** aaa-kerberos-server. */
-  readonly "aaa-kerberos-server"?: $.Value<S, string>;
+  readonly "aaa-kerberos-server"?: $.Link<S, "apm/aaa/kerberos">;
   /** session-var-name1. */
   readonly "session-var-name1"?: $.Value<S, number | "none">;
   /** session-var-name2. */
@@ -3609,6 +3776,7 @@ export type PolicyAgentLogonPageUses<S extends $.Scope = $.Scope> = {
     "apm/policy/customization-group"
   >;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
+  readonly "aaa-kerberos-server"?: $.NameOf<S, "apm/aaa/kerberos">;
 };
 
 /** The fields of a component of the kind `apm/policy/agent/message-box`. */
@@ -3687,7 +3855,7 @@ export type PolicyAgentOktaMfaSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** connector. */
-  readonly "connector"?: $.Value<S, string>;
+  readonly "connector"?: $.Link<S, "apm/aaa/okta-connector">;
   /** customization-group. */
   readonly "customization-group"?: $.Link<S, "apm/policy/customization-group">;
 };
@@ -3695,6 +3863,7 @@ export type PolicyAgentOktaMfaSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `apm/policy/agent/okta-mfa` uses. */
 export type PolicyAgentOktaMfaUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "connector"?: $.NameOf<S, "apm/aaa/okta-connector">;
   readonly "customization-group"?: $.NameOf<
     S,
     "apm/policy/customization-group"
@@ -3762,7 +3931,10 @@ export type PolicyAgentProxySelectSpec<S extends $.Scope = $.Scope> = {
   /** pool. */
   readonly "pool"?: $.Link<S, "ltm/pool">;
   /** upstream-proxy-mode. Default: `explicit`. */
-  readonly "upstream-proxy-mode"?: $.Value<S, string>;
+  readonly "upstream-proxy-mode"?: $.Value<
+    S,
+    $.Word<"explicit" | "explicit-no-uri-rewrite" | "transparent">
+  >;
   /** username. */
   readonly "username"?: $.Value<S, string>;
   /** header-entries. */
@@ -3800,7 +3972,18 @@ export type PolicyAgentResourceAssignSpec<S extends $.Scope = $.Scope> = {
   /** type. Default: `general`. */
   readonly "type"?: $.Value<
     S,
-    $.Word<"acls" | "general" | "resources" | "webtop-and-webtop-links">
+    $.Word<
+      | "general"
+      | "acls"
+      | "resources"
+      | "webtop-and-webtop-links"
+      | "ad-group-mapping"
+      | "bwc-policy"
+      | "ldap-group-mapping"
+      | "pool"
+      | "rdg-policy"
+      | "swg"
+    >
   >;
 };
 
@@ -3819,18 +4002,22 @@ export type PolicyAgentResponseAnalyticsSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** excluded-content-types. */
-  readonly "excluded-content-types"?: $.Value<S, readonly string[]>;
+  readonly "excluded-content-types"?: $.Links<S, "apm/swg-content-type">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** reset-on-failure. Default: `enable`. */
-  readonly "reset-on-failure"?: $.Value<S, string>;
+  readonly "reset-on-failure"?: $.Value<S, $.Word<"enable" | "disable">>;
   /** type. Default: `response-analytics`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<
+    S,
+    $.Word<"response-analytics" | "request-analytics">
+  >;
 };
 
 /** The components that a component of the kind `apm/policy/agent/response-analytics` uses. */
 export type PolicyAgentResponseAnalyticsUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "excluded-content-types"?: $.Names<S, "apm/swg-content-type">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
 };
 
@@ -3876,7 +4063,7 @@ export type PolicyAgentServerCertResponseControlSpec<
   S extends $.Scope = $.Scope,
 > = {
   /** action. Default: `ignore`. */
-  readonly "action"?: $.Value<S, string>;
+  readonly "action"?: $.Value<S, number | "ignore" | "mask">;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
 };
@@ -3904,12 +4091,13 @@ export type PolicyAgentServiceConnectSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** connector-profile. */
-  readonly "connector-profile"?: $.Value<S, string>;
+  readonly "connector-profile"?: $.Link<S, "ltm/profile/connector">;
 };
 
 /** The components that a component of the kind `apm/policy/agent/service-connect` uses. */
 export type PolicyAgentServiceConnectUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "connector-profile"?: $.NameOf<S, "ltm/profile/connector">;
 };
 
 /** The fields of a component of the kind `apm/policy/agent/session-check`. */
@@ -3940,15 +4128,21 @@ export type PolicyAgentSslBypassLookupUses<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `apm/policy/agent/ssl-bypass-set`. */
 export type PolicyAgentSslBypassSetSpec<S extends $.Scope = $.Scope> = {
   /** action. Default: `bypass`. */
-  readonly "action"?: $.Value<S, string>;
+  readonly "action"?: $.Value<
+    S,
+    $.Word<"bypass" | "intercept" | "ip-based-bypass">
+  >;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** bypass-on-ssl-client-hello. Default: `false`. */
-  readonly "bypass-on-ssl-client-hello"?: $.Value<S, string>;
+  readonly "bypass-on-ssl-client-hello"?: $.Value<S, "true" | "false">;
   /** incomplete-action. Default: `default`. */
-  readonly "incomplete-action"?: $.Value<S, string>;
+  readonly "incomplete-action"?: $.Value<
+    S,
+    $.Word<"default" | "allow" | "deny">
+  >;
 };
 
 /** The components that a component of the kind `apm/policy/agent/ssl-bypass-set` uses. */
@@ -4010,7 +4204,7 @@ export type PolicyAgentUrlFilterLookupSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** filter-name. */
-  readonly "filter-name"?: $.Value<S, string>;
+  readonly "filter-name"?: $.Link<S, "apm/url-filter">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
 };
@@ -4018,6 +4212,7 @@ export type PolicyAgentUrlFilterLookupSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `apm/policy/agent/url-filter-lookup` uses. */
 export type PolicyAgentUrlFilterLookupUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "filter-name"?: $.NameOf<S, "apm/url-filter">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
 };
 
@@ -4031,15 +4226,17 @@ export type PolicyAgentVariableAssignSpec<S extends $.Scope = $.Scope> = {
   readonly "type"?: $.Value<
     S,
     $.Word<
-      | "citrix-smart-access"
       | "general"
+      | "citrix-smart-access"
       | "intranet-webtop"
       | "sso-cred-mapping"
       | "virtual-keyboard"
+      | "assign-credentials"
+      | "vmware-view-policy"
     >
   >;
   /** variables. */
-  readonly "variables"?: $.Value<S, readonly string[]>;
+  readonly "variables"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `apm/policy/agent/variable-assign` uses. */
@@ -4073,7 +4270,30 @@ export type PolicyCustomizationGroupSpec<S extends $.Scope = $.Scope> = {
   /** size. */
   readonly "size"?: $.Value<S, number>;
   /** type. Default: `logon`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<
+    S,
+    $.Word<
+      | "logon"
+      | "aaa-f5-mfa-device-registration"
+      | "aaa-f5-mfa-user-verification"
+      | "decision-box"
+      | "message-box"
+      | "oauth-authz"
+      | "oauth-authz-client-app"
+      | "oauth-authz-scope"
+      | "okta-mfa"
+      | "resource-app-tunnel"
+      | "resource-network-access"
+      | "resource-portal-access"
+      | "resource-remote-desktop"
+      | "resource-saml"
+      | "resource-webssh"
+      | "resource-webtop-link"
+      | "resource-webtop-section"
+      | "secure-access-client"
+      | "webtop"
+    >
+  >;
   /** updated-by. */
   readonly "updated-by"?: $.Value<S, string>;
   /** source. */
@@ -4189,7 +4409,10 @@ export type PolicyPolicyItemSpec<S extends $.Scope = $.Scope> = {
   /** Colour. Default: `1`. */
   readonly "color"?: $.Value<S, number>;
   /** Item type. Default: `action`. */
-  readonly "item-type"?: $.Value<S, string>;
+  readonly "item-type"?: $.Value<
+    S,
+    $.Word<"action" | "last" | "macro-call" | "terminal-out">
+  >;
   /** Agents. */
   readonly "agents"?: $.Refs<S, PolicyPolicyItemAgentsKind>;
 };
@@ -4204,11 +4427,11 @@ export type PolicyPsyncDataSpec<S extends $.Scope = $.Scope> = {
   /** access-profile. */
   readonly "access-profile"?: $.Value<S, string>;
   /** created-by-psync-mgr. */
-  readonly "created-by-psync-mgr"?: $.Value<S, string>;
+  readonly "created-by-psync-mgr"?: $.Value<S, "true" | "false">;
   /** device-group. */
   readonly "device-group"?: $.Value<S, string>;
   /** has-location-specific. */
-  readonly "has-location-specific"?: $.Value<S, string>;
+  readonly "has-location-specific"?: $.Value<S, "true" | "false">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** psync-data-file. */
@@ -4306,7 +4529,22 @@ export type PolicyPsyncHistorySpec<S extends $.Scope = $.Scope> = {
   /** sync-number. */
   readonly "sync-number"?: $.Value<S, number>;
   /** sync-status. Default: `not-initiated`. */
-  readonly "sync-status"?: $.Value<S, string>;
+  readonly "sync-status"?: $.Value<
+    S,
+    $.Word<
+      | "not-initiated"
+      | "aborted"
+      | "completed"
+      | "create-failed-on-target"
+      | "initiated"
+      | "invalid"
+      | "pending-creation-on-target"
+      | "pending-location-specific-updates"
+      | "success-secondary"
+      | "sync-blob-arrived-on-target"
+      | "user-changes-failed"
+    >
+  >;
   /** update-time. */
   readonly "update-time"?: $.Value<S, string>;
 };
@@ -4387,7 +4625,10 @@ export type ProfileConnectivitySpec<S extends $.Scope = $.Scope> = {
   /** compress-ingress. Default: `false`. */
   readonly "compress-ingress"?: $.Value<S, "true" | "false">;
   /** compress-preferred-method. Default: `zlib`. */
-  readonly "compress-preferred-method"?: $.Value<S, string>;
+  readonly "compress-preferred-method"?: $.Value<
+    S,
+    $.Word<"zlib" | "deflate" | "gzip">
+  >;
   /** compression. Default: `enabled`. */
   readonly "compression"?: $.Value<S, "enabled" | "disabled">;
   /** compression-codecs. */
@@ -4401,7 +4642,7 @@ export type ProfileConnectivitySpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** fec-name. */
-  readonly "fec-name"?: $.Value<S, string>;
+  readonly "fec-name"?: $.Link<S, "net/tunnels/fec">;
   /** location-specific. Default: `false`. */
   readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** tm-partition. */
@@ -4409,13 +4650,16 @@ export type ProfileConnectivitySpec<S extends $.Scope = $.Scope> = {
   /** tunnel-name. */
   readonly "tunnel-name"?: $.Link<S, "net/tunnels/tunnel">;
   /** allow-tls-fallback. */
-  readonly "allow-tls-fallback"?: $.Value<S, string>;
+  readonly "allow-tls-fallback"?: $.Value<S, "true" | "false">;
   /** apm-clients-log-level. */
-  readonly "apm-clients-log-level"?: $.Value<S, string>;
+  readonly "apm-clients-log-level"?: $.Value<
+    S,
+    $.Word<"debug" | "error" | "trace" | "warning">
+  >;
   /** from. */
   readonly "from"?: $.Value<S, string>;
   /** vpn-profile-type. */
-  readonly "vpn-profile-type"?: $.Value<S, string>;
+  readonly "vpn-profile-type"?: $.Value<S, $.Word<"ipsec">>;
 };
 
 /** The components that a component of the kind `apm/profile/connectivity` uses. */
@@ -4430,6 +4674,7 @@ export type ProfileConnectivityUses<S extends $.Scope = $.Scope> = {
     "apm/policy/customization-group"
   >;
   readonly "defaults-from"?: $.NameOf<S, "apm/profile/connectivity">;
+  readonly "fec-name"?: $.NameOf<S, "net/tunnels/fec">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
   readonly "tunnel-name"?: $.NameOf<S, "net/tunnels/tunnel">;
 };
@@ -4570,15 +4815,31 @@ export type ProfileOauthSpec<S extends $.Scope = $.Scope> = {
   /** client-registration-url. */
   readonly "client-registration-url"?: $.Value<S, string>;
   /** dynamic-client-auth-type-cert. */
-  readonly "dynamic-client-auth-type-cert"?: $.Value<S, string>;
+  readonly "dynamic-client-auth-type-cert"?: $.Value<S, "enabled" | "disabled">;
   /** dynamic-client-auth-type-none. */
-  readonly "dynamic-client-auth-type-none"?: $.Value<S, string>;
+  readonly "dynamic-client-auth-type-none"?: $.Value<S, "enabled" | "disabled">;
+  /** dynamic-client-auth-type-secret. */
+  readonly "dynamic-client-auth-type-secret"?: $.Secret;
+  /** dynamic-client-grant-client-credential. */
+  readonly "dynamic-client-grant-client-credential"?: $.Value<
+    S,
+    "enabled" | "disabled"
+  >;
   /** dynamic-client-grant-code. */
-  readonly "dynamic-client-grant-code"?: $.Value<S, string>;
+  readonly "dynamic-client-grant-code"?: $.Value<S, "enabled" | "disabled">;
+  /** dynamic-client-grant-password. */
+  readonly "dynamic-client-grant-password"?: $.Secret;
+  /** dynamic-client-grant-token. */
+  readonly "dynamic-client-grant-token"?: $.Value<S, "enabled" | "disabled">;
   /** dynamic-client-openid-connect. */
-  readonly "dynamic-client-openid-connect"?: $.Value<S, string>;
+  readonly "dynamic-client-openid-connect"?: $.Value<S, "enabled" | "disabled">;
   /** dynamic-client-registration. */
-  readonly "dynamic-client-registration"?: $.Value<S, string>;
+  readonly "dynamic-client-registration"?: $.Value<S, "enabled" | "disabled">;
+  /** dynamic-client-secret-auth-location. */
+  readonly "dynamic-client-secret-auth-location"?: $.Value<
+    S,
+    $.Word<"body" | "header" | "header-and-body">
+  >;
   /** dynamic-client-secret-expires-in. */
   readonly "dynamic-client-secret-expires-in"?: $.Value<S, number>;
   /** generate-jwt-refresh-token. */
@@ -4604,7 +4865,7 @@ export type ProfileOauthSpec<S extends $.Scope = $.Scope> = {
   /** jwt-token. */
   readonly "jwt-token"?: $.Value<S, "enabled" | "disabled">;
   /** jwt-type. */
-  readonly "jwt-type"?: $.Value<S, string>;
+  readonly "jwt-type"?: $.Value<S, $.Word<"jwe">>;
   /** opaque-token. */
   readonly "opaque-token"?: $.Value<S, "enabled" | "disabled">;
   /** openid-cfg-url. */
@@ -4666,7 +4927,7 @@ export type ProfilePingAccessSpec<S extends $.Scope = $.Scope> = {
   /** serverssl-profile. */
   readonly "serverssl-profile"?: $.Value<S, string>;
   /** use-https. Default: `true`. */
-  readonly "use-https"?: $.Value<S, string>;
+  readonly "use-https"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `apm/profile/ping-access` uses. */
@@ -4710,7 +4971,7 @@ export type ProfileVdiSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** vmware-view-udp-transport. */
-  readonly "vmware-view-udp-transport"?: $.Value<S, string>;
+  readonly "vmware-view-udp-transport"?: $.Value<S, $.Word<"blast">>;
 };
 
 /** The components that a component of the kind `apm/profile/vdi` uses. */
@@ -4857,7 +5118,7 @@ export type ResourceAddressSpaceSpec<S extends $.Scope = $.Scope> = {
   /** trusted-ca-bundle. */
   readonly "trusted-ca-bundle"?: $.Link<S, "sys/file/ssl-cert">;
   /** type. Default: `custom`. */
-  readonly "type"?: $.Value<S, string>;
+  readonly "type"?: $.Value<S, $.Word<"custom" | "microsoft" | "zoom">>;
 };
 
 /** The components that a component of the kind `apm/resource/address-space` uses. */
@@ -4893,6 +5154,8 @@ export type ResourceAppTunnelSpec<S extends $.Scope = $.Scope> = {
       | "network-access"
       | "remote-desktop"
       | "web-application"
+      | "saml"
+      | "webssh"
     >
   >;
 };
@@ -5061,7 +5324,7 @@ export type ResourceNetworkAccessSpec<S extends $.Scope = $.Scope> = {
     "apm/resource/client-traffic-classifier"
   >;
   /** client-tray-icon. Default: `true`. */
-  readonly "client-tray-icon"?: $.Value<S, string>;
+  readonly "client-tray-icon"?: $.Value<S, "true" | "false">;
   /** compression. Default: `none`. */
   readonly "compression"?: $.Value<S, $.Word<"gzip" | "none">>;
   /** customization-group. */
@@ -5069,17 +5332,17 @@ export type ResourceNetworkAccessSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** dns-enforce-search-order. Default: `true`. */
-  readonly "dns-enforce-search-order"?: $.Value<S, string>;
+  readonly "dns-enforce-search-order"?: $.Value<S, "true" | "false">;
   /** dns-primary. */
   readonly "dns-primary"?: $.Value<S, $.Word<"any6">>;
   /** dns-register-connection. */
-  readonly "dns-register-connection"?: $.Value<S, string>;
+  readonly "dns-register-connection"?: $.Value<S, "true" | "false">;
   /** dns-secondary. */
   readonly "dns-secondary"?: $.Value<S, $.Word<"any6">>;
   /** dns-suffix. */
   readonly "dns-suffix"?: $.Value<S, string>;
   /** dns-use-dns-suffix-for-registration. */
-  readonly "dns-use-dns-suffix-for-registration"?: $.Value<S, string>;
+  readonly "dns-use-dns-suffix-for-registration"?: $.Value<S, "true" | "false">;
   /** drive-mapping. */
   readonly "drive-mapping"?: $.Value<S, readonly string[]>;
   /** dtls. Default: `false`. */
@@ -5115,13 +5378,13 @@ export type ResourceNetworkAccessSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** preserve-source-port-strict. Default: `none`. */
-  readonly "preserve-source-port-strict"?: $.Value<S, string>;
+  readonly "preserve-source-port-strict"?: $.Value<S, $.Word<"none" | "all">>;
   /** provide-client-cert. Default: `true`. */
   readonly "provide-client-cert"?: $.Value<S, "true" | "false">;
   /** proxy-arp. Default: `false`. */
   readonly "proxy-arp"?: $.Value<S, "true" | "false">;
   /** snat. Default: `automap`. */
-  readonly "snat"?: $.Value<S, string>;
+  readonly "snat"?: $.Value<S, $.Word<"automap" | "none">>;
   /** snatpool. */
   readonly "snatpool"?: $.Link<S, "ltm/snatpool">;
   /** split-tunneling. Default: `false`. */
@@ -5136,11 +5399,13 @@ export type ResourceNetworkAccessSpec<S extends $.Scope = $.Scope> = {
   readonly "type"?: $.Value<
     S,
     $.Word<
+      | "network-access"
       | "app-tunnel"
       | "last"
-      | "network-access"
       | "remote-desktop"
       | "web-application"
+      | "saml"
+      | "webssh"
     >
   >;
   /** wins-primary. */
@@ -5189,11 +5454,11 @@ export type ResourcePortalAccessSpec<S extends $.Scope = $.Scope> = {
   /** html-patching. Default: `true`. */
   readonly "html-patching"?: $.Value<S, "true" | "false">;
   /** java-patching. Default: `false`. */
-  readonly "java-patching"?: $.Value<S, string>;
+  readonly "java-patching"?: $.Value<S, "true" | "false">;
   /** javascript-patching. Default: `true`. */
   readonly "javascript-patching"?: $.Value<S, "true" | "false">;
   /** link-type. Default: `uri`. */
-  readonly "link-type"?: $.Value<S, string>;
+  readonly "link-type"?: $.Value<S, $.Word<"uri" | "hosted-content">>;
   /** location-specific. Default: `true`. */
   readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** tm-partition. */
@@ -5213,7 +5478,7 @@ export type ResourcePortalAccessSpec<S extends $.Scope = $.Scope> = {
   /** scheme-patching. Default: `false`. */
   readonly "scheme-patching"?: $.Value<S, "true" | "false">;
   /** ephemeral-auth. Default: `false`. */
-  readonly "ephemeral-auth"?: $.Value<S, string>;
+  readonly "ephemeral-auth"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `apm/resource/portal-access` uses. */
@@ -5233,11 +5498,14 @@ export type ResourceRemoteDesktopCitrixSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** auto-launch. Default: `disabled`. */
-  readonly "auto-launch"?: $.Value<S, string>;
+  readonly "auto-launch"?: $.Value<S, "enabled" | "disabled">;
   /** auto-logon. Default: `disabled`. */
   readonly "auto-logon"?: $.Value<S, "enabled" | "disabled">;
   /** broker-auth. Default: `password`. */
-  readonly "broker-auth"?: $.Value<S, string>;
+  readonly "broker-auth"?: $.Value<
+    S,
+    $.Word<"password" | "anonymous" | "kerberos" | "smartcard">
+  >;
   /** custom-parameters. */
   readonly "custom-parameters"?: $.Value<S, string>;
   /** customization-group. */
@@ -5452,13 +5720,13 @@ export type ResourceRemoteDesktopRdpSpec<S extends $.Scope = $.Scope> = {
   /** redirect-sound. Default: `true`. */
   readonly "redirect-sound"?: $.Value<S, string>;
   /** server-type. Default: `rdsh`. */
-  readonly "server-type"?: $.Value<S, string>;
+  readonly "server-type"?: $.Value<S, $.Word<"rdsh" | "rdweb">>;
   /** sso-config-name. */
-  readonly "sso-config-name"?: $.Value<S, string>;
+  readonly "sso-config-name"?: $.Link<S, `apm/sso/${string}`>;
   /** terminal-type. Default: `none`. */
   readonly "terminal-type"?: $.Value<S, string>;
   /** user-defined-dst. Default: `disabled`. */
-  readonly "user-defined-dst"?: $.Value<S, string>;
+  readonly "user-defined-dst"?: $.Value<S, "enabled" | "disabled">;
   /** username-source. Default: `session.logon.last.username`. */
   readonly "username-source"?: $.Value<
     S,
@@ -5485,6 +5753,7 @@ export type ResourceRemoteDesktopRdpUses<S extends $.Scope = $.Scope> = {
   >;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
   readonly "pool"?: $.NameOf<S, "ltm/pool">;
+  readonly "sso-config-name"?: $.NameOf<S, `apm/sso/${string}`>;
 };
 
 /** The fields of a component of the kind `apm/resource/remote-desktop/vmware-view`. */
@@ -5496,7 +5765,7 @@ export type ResourceRemoteDesktopVmwareViewSpec<S extends $.Scope = $.Scope> = {
   /** auto-logon. Default: `disabled`. */
   readonly "auto-logon"?: $.Value<S, "enabled" | "disabled">;
   /** broker-auth. Default: `password`. */
-  readonly "broker-auth"?: $.Value<S, string>;
+  readonly "broker-auth"?: $.Value<S, $.Word<"password" | "saml">>;
   /** customization-group. */
   readonly "customization-group"?: $.Link<S, "apm/policy/customization-group">;
   /** description. */
@@ -5559,7 +5828,7 @@ export type ResourceSandboxSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** location-specific. Default: `false`. */
-  readonly "location-specific"?: $.Value<S, string>;
+  readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** max-size. Default: `0`. */
   readonly "max-size"?: $.Value<S, number>;
   /** tm-partition. */
@@ -5584,13 +5853,13 @@ export type ResourceWebsshResourceSpec<S extends $.Scope = $.Scope> = {
   /** ip. Default: `any6`. */
   readonly "ip"?: $.Value<S, string>;
   /** location-specific. Default: `true`. */
-  readonly "location-specific"?: $.Value<S, string>;
+  readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** port. Default: `0`. */
   readonly "port"?: $.Value<S, number>;
   /** pua-auth-name. */
-  readonly "pua-auth-name"?: $.Value<S, string>;
+  readonly "pua-auth-name"?: $.Link<S, "apm/ephemeral-auth/auth-config">;
   /** publish-on-webtop. Default: `true`. */
-  readonly "publish-on-webtop"?: $.Value<S, string>;
+  readonly "publish-on-webtop"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `apm/resource/webssh-resource` uses. */
@@ -5600,6 +5869,7 @@ export type ResourceWebsshResourceUses<S extends $.Scope = $.Scope> = {
     S,
     "apm/policy/customization-group"
   >;
+  readonly "pua-auth-name"?: $.NameOf<S, "apm/ephemeral-auth/auth-config">;
 };
 
 /** The fields of a component of the kind `apm/resource/webtop`. */
@@ -5611,9 +5881,12 @@ export type ResourceWebtopSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** fallback-section-initial-state. Default: `expanded`. */
-  readonly "fallback-section-initial-state"?: $.Value<S, string>;
+  readonly "fallback-section-initial-state"?: $.Value<
+    S,
+    $.Word<"expanded" | "collapsed">
+  >;
   /** link-type. Default: `uri`. */
-  readonly "link-type"?: $.Value<S, string>;
+  readonly "link-type"?: $.Value<S, $.Word<"uri" | "hosted-content">>;
   /** location-specific. Default: `false`. */
   readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** minimize-to-tray. Default: `true`. */
@@ -5625,9 +5898,9 @@ export type ResourceWebtopSpec<S extends $.Scope = $.Scope> = {
   /** sandbox-file. */
   readonly "sandbox-file"?: $.Value<S, string>;
   /** show-search. Default: `true`. */
-  readonly "show-search"?: $.Value<S, string>;
+  readonly "show-search"?: $.Value<S, "true" | "false">;
   /** show-url-entry-field. Default: `true`. */
-  readonly "show-url-entry-field"?: $.Value<S, string>;
+  readonly "show-url-entry-field"?: $.Value<S, "true" | "false">;
   /** warn-when-closed. Default: `true`. */
   readonly "warn-when-closed"?: $.Value<S, "false" | "true">;
   /** webtop-type. Default: `last`. */
@@ -5658,7 +5931,7 @@ export type ResourceWebtopLinkSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** link-type. Default: `uri`. */
-  readonly "link-type"?: $.Value<S, string>;
+  readonly "link-type"?: $.Value<S, $.Word<"uri" | "hosted-content">>;
   /** location-specific. Default: `false`. */
   readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** tm-partition. */
@@ -5666,7 +5939,7 @@ export type ResourceWebtopLinkSpec<S extends $.Scope = $.Scope> = {
   /** sandbox-file. */
   readonly "sandbox-file"?: $.Value<S, string>;
   /** ephemeral-auth. Default: `false`. */
-  readonly "ephemeral-auth"?: $.Value<S, string>;
+  readonly "ephemeral-auth"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `apm/resource/webtop-link` uses. */
@@ -5690,11 +5963,14 @@ export type ResourceWebtopSectionSpec<S extends $.Scope = $.Scope> = {
   /** display-order. Default: `0`. */
   readonly "display-order"?: $.Value<S, number>;
   /** initial-state. Default: `expanded`. */
-  readonly "initial-state"?: $.Value<S, string>;
+  readonly "initial-state"?: $.Value<S, $.Word<"expanded" | "collapsed">>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** sort-resources. Default: `by-priority`. */
-  readonly "sort-resources"?: $.Value<S, string>;
+  readonly "sort-resources"?: $.Value<
+    S,
+    $.Word<"by-priority" | "alphabetically">
+  >;
 };
 
 /** The components that a component of the kind `apm/resource/webtop-section` uses. */
@@ -5800,7 +6076,7 @@ export type SsoBasicSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** external-access-management. Default: `none`. */
-  readonly "external-access-management"?: $.Value<S, string>;
+  readonly "external-access-management"?: $.Value<S, $.Word<"none" | "oam">>;
   /** location-specific. Default: `false`. */
   readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** method. Default: `none`. */
@@ -5856,7 +6132,7 @@ export type SsoFormBasedSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** passthru. Default: `false`. */
-  readonly "passthru"?: $.Value<S, string>;
+  readonly "passthru"?: $.Value<S, "true" | "false">;
   /** password-source. Default: `session.sso.token.last.password`. */
   readonly "password-source"?: $.Value<
     S,
@@ -5903,7 +6179,7 @@ export type SsoFormBasedv2Spec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** passthrough-mode. Default: `false`. */
-  readonly "passthrough-mode"?: $.Value<S, string>;
+  readonly "passthrough-mode"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `apm/sso/form-basedv2` uses. */
@@ -5966,7 +6242,7 @@ export type SsoNtlmv1Spec<S extends $.Scope = $.Scope> = {
     $.Word<"session.logon.last.domain" | "none">
   >;
   /** external-access-management. Default: `none`. */
-  readonly "external-access-management"?: $.Value<S, string>;
+  readonly "external-access-management"?: $.Value<S, $.Word<"none" | "oam">>;
   /** location-specific. Default: `false`. */
   readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** method. Default: `none`. */
@@ -6011,7 +6287,7 @@ export type SsoNtlmv2Spec<S extends $.Scope = $.Scope> = {
     $.Word<"session.logon.last.domain" | "none">
   >;
   /** external-access-management. Default: `none`. */
-  readonly "external-access-management"?: $.Value<S, string>;
+  readonly "external-access-management"?: $.Value<S, $.Word<"none" | "oam">>;
   /** location-specific. Default: `false`. */
   readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** method. Default: `none`. */
@@ -6057,13 +6333,13 @@ export type SsoOauthBearerSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** apm-log-config. */
-  readonly "apm-log-config"?: $.Value<S, string>;
+  readonly "apm-log-config"?: $.Link<S, "apm/log-setting">;
   /** audience. */
   readonly "audience"?: $.Value<S, readonly string[]>;
   /** enable-token-cache. Default: `true`. */
-  readonly "enable-token-cache"?: $.Value<S, string>;
+  readonly "enable-token-cache"?: $.Value<S, "true" | "false">;
   /** ignore-expired-cert. Default: `false`. */
-  readonly "ignore-expired-cert"?: $.Value<S, string>;
+  readonly "ignore-expired-cert"?: $.Value<S, "true" | "false">;
   /** issuer. */
   readonly "issuer"?: $.Value<S, string>;
   /** jwt-access-token-lifetime. Default: `5`. */
@@ -6071,11 +6347,11 @@ export type SsoOauthBearerSpec<S extends $.Scope = $.Scope> = {
   /** jwt-provider-list. */
   readonly "jwt-provider-list"?: $.Value<S, string>;
   /** jwt-type. Default: `jws`. */
-  readonly "jwt-type"?: $.Value<S, string>;
+  readonly "jwt-type"?: $.Value<S, $.Word<"jws" | "jwe">>;
   /** scope. */
   readonly "scope"?: $.Value<S, string>;
   /** send-token-always. Default: `true`. */
-  readonly "send-token-always"?: $.Value<S, string>;
+  readonly "send-token-always"?: $.Value<S, "true" | "false">;
   /** send-token-on-400. Default: `false`. */
   readonly "send-token-on-400"?: $.Value<S, string>;
   /** send-token-on-401. Default: `false`. */
@@ -6083,13 +6359,16 @@ export type SsoOauthBearerSpec<S extends $.Scope = $.Scope> = {
   /** send-token-on-403. Default: `false`. */
   readonly "send-token-on-403"?: $.Value<S, string>;
   /** signing-key. */
-  readonly "signing-key"?: $.Value<S, string>;
+  readonly "signing-key"?: $.Link<S, "apm/oauth/jwk-config">;
   /** subject. */
   readonly "subject"?: $.Value<S, string>;
   /** token-source. Default: `passthrough`. */
-  readonly "token-source"?: $.Value<S, string>;
+  readonly "token-source"?: $.Value<S, $.Word<"passthrough" | "generate">>;
   /** token-validation-mode. Default: `external`. */
-  readonly "token-validation-mode"?: $.Value<S, string>;
+  readonly "token-validation-mode"?: $.Value<
+    S,
+    $.Word<"external" | "internal">
+  >;
 };
 
 /** The components that a component of the kind `apm/sso/oauth-bearer` uses. */
@@ -6097,6 +6376,8 @@ export type SsoOauthBearerUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "oauth-server"?: $.NameOf<S, "apm/aaa/oauth-server">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
+  readonly "apm-log-config"?: $.NameOf<S, "apm/log-setting">;
+  readonly "signing-key"?: $.NameOf<S, "apm/oauth/jwk-config">;
 };
 
 /** The fields of a component of the kind `apm/sso/saml`. */
@@ -6174,6 +6455,7 @@ export type SsoSamlSpec<S extends $.Scope = $.Scope> = {
       | "persistent"
       | "unspecified"
       | "x509-subject"
+      | "win-domain-qualified-name"
     >
   >;
   /** subject-value. */
@@ -6321,7 +6603,7 @@ export type SsoSamlSpConnectorSpec<S extends $.Scope = $.Scope> = {
   /** sp-certificate. */
   readonly "sp-certificate"?: $.Link<S, "sys/file/ssl-cert">;
   /** sp-encryption-certificate. */
-  readonly "sp-encryption-certificate"?: $.Value<S, string>;
+  readonly "sp-encryption-certificate"?: $.Link<S, "sys/file/ssl-cert">;
   /** want-assertion-encrypted. Default: `false`. */
   readonly "want-assertion-encrypted"?: $.Value<S, "true" | "false">;
   /** want-assertion-signed. Default: `true`. */
@@ -6349,6 +6631,7 @@ export type SsoSamlSpConnectorUses<S extends $.Scope = $.Scope> = {
   readonly "metadata-cert"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
   readonly "sp-certificate"?: $.NameOf<S, "sys/file/ssl-cert">;
+  readonly "sp-encryption-certificate"?: $.NameOf<S, "sys/file/ssl-cert">;
 };
 
 /** The fields of a component of the kind `apm/swg-content-type`. */
@@ -6402,7 +6685,7 @@ export type UrlFilterSpec<S extends $.Scope = $.Scope> = {
   /** blocked-categories. */
   readonly "blocked-categories"?: $.Value<S, readonly string[]>;
   /** confirmed-categories. */
-  readonly "confirmed-categories"?: $.Value<S, readonly string[]>;
+  readonly "confirmed-categories"?: $.Links<S, "ltm/classification/category">;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** int-allowed-cats. */
@@ -6420,6 +6703,7 @@ export type UrlFilterSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `apm/url-filter` uses. */
 export type UrlFilterUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "confirmed-categories"?: $.Names<S, "ltm/classification/category">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
 };
 
