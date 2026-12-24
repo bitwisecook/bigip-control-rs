@@ -13,6 +13,9 @@
 #   script  a script body, such as an iRule or an iCall script
 #   file    the content of a file, which goes through a file transfer
 #
+# `quotes = "yes"` says that the field keeps a double quote that has a
+# backslash before it. The check refuses a double quote in other fields.
+#
 # A tmsh `content-form` record gives, for each form, whether an exec command
 # can carry it (`yes`, `quoted` for a value in "..." only, or `no`), whether
 # tmsh input can carry it, and whether a merge from input can carry it. A REST
@@ -37,6 +40,15 @@ form = "text"
 
 # A list of the WAF service. Each line is one item, so no line break goes to the
 # device.
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/data-group/internal/records#data"
+
+[record.facts]
+form = "line"
+quotes = "yes"
+
 [[record]]
 part = "model"
 record = "content"
