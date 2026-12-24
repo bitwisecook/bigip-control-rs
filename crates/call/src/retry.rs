@@ -23,11 +23,13 @@ pub struct RetryPolicy {
     max_delay: Duration,
     jitter: f64,
     classes: Vec<RetryClass>,
+    limit_wait: Duration,
 }
 
 impl Default for RetryPolicy {
     /// Three tries, from 50 ms, a factor of 2, at most 2 s, with a jitter of
-    /// a fifth. Every class except `once` and `replace`.
+    /// a fifth. Every class except `once` and `replace`. A read waits at most
+    /// 30 s for a limit of requests.
     fn default() -> Self {
         Self {
             attempts: 3,
@@ -41,6 +43,7 @@ impl Default for RetryPolicy {
                 RetryClass::Create,
                 RetryClass::Session,
             ],
+            limit_wait: Duration::from_secs(30),
         }
     }
 }
@@ -88,6 +91,16 @@ impl RetryPolicy {
         self
     }
 
+    /// The policy where a read waits at most this long in all while the device
+    /// refuses it for too many requests. Such a refusal does not count as one of
+    /// the [`Self::attempts`], but one attempt also means no second try here.
+    /// With zero, it is a failure as any other.
+    #[must_use]
+    pub fn limit_wait(mut self, wait: Duration) -> Self {
+        self.limit_wait = wait;
+        self
+    }
+
     /// The maximum number of tries.
     #[must_use]
     pub fn max_attempts(&self) -> u32 {
@@ -111,7 +124,18 @@ impl RetryPolicy {
     /// The delay before the try after `tries` tries, with jitter.
     #[must_use]
     pub fn delay(&self, tries: u32) -> Duration {
-        let base = self.base_delay(tries).as_secs_f64();
+        self.spread(self.base_delay(tries), tries)
+    }
+
+    /// The delay after this number of refusals for too many requests: from 1 s,
+    /// a factor of 2, at most 8 s, with jitter.
+    fn limited_delay(&self, refusals: u32) -> Duration {
+        let base = Duration::from_secs(1 << refusals.saturating_sub(1).min(3));
+        self.spread(base, refusals)
+    }
+
+    fn spread(&self, base: Duration, tries: u32) -> Duration {
+        let base = base.as_secs_f64();
         // A spread of ±jitter around the delay, from the hash of a random
         // state: no generator crate for one number.
         let spread = {
@@ -145,12 +169,18 @@ fn now_ms() -> u64 {
         .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
 }
 
+/// The most second tries of a read after refusals for too many requests. A
+/// device can ask for a delay of zero.
+const MOST_REFUSALS: u32 = 10;
+
 /// The tries of one exchange in a driver.
 #[derive(Debug)]
 pub struct Retrying<'a> {
     call: &'a Call,
     class: RetryClass,
     tries: Vec<Try>,
+    /// The refusals for too many requests in `tries`, and the wait after them.
+    limited: (u32, Duration),
 }
 
 impl<'a> Retrying<'a> {
@@ -161,6 +191,7 @@ impl<'a> Retrying<'a> {
             call,
             class,
             tries: Vec::new(),
+            limited: (0, Duration::ZERO),
         }
     }
 
@@ -179,21 +210,62 @@ impl<'a> Retrying<'a> {
     }
 
     /// As [`Self::again`], for a reply that proves that the device did not
-    /// act on the request, such as an expired token or a limit of requests:
-    /// it goes again as `not-sent`.
+    /// act on the request, such as an expired token: it goes again as
+    /// `not-sent`.
     pub fn again_not_acted(&mut self, problem: &Problem, hint: Option<Duration>) -> bool {
         self.again_as(problem, Delivery::NotSent, hint)
     }
 
-    fn again_as(&mut self, problem: &Problem, delivery: Delivery, hint: Option<Duration>) -> bool {
+    /// As [`Self::again`], for a refusal for too many requests. Only a read goes
+    /// again, because no one has shown that the device never acts on a request
+    /// that it refuses so. The waits grow to 8 s, or `hint` sets them, until
+    /// [`RetryPolicy::limit_wait`].
+    pub fn again_limited(&mut self, problem: &Problem, hint: Option<Duration>) -> bool {
+        let policy = self.call.retry_policy();
+        if self.class != RetryClass::Read {
+            return self.again_as(problem, Delivery::Answered, hint);
+        }
+        if policy.limit_wait.is_zero() {
+            return self.again_as(problem, Delivery::NotSent, hint);
+        }
+        self.record(problem);
+        let (refusals, waited) = self.limited;
+        let refusals = refusals + 1;
+        let wait = hint.unwrap_or_else(|| policy.limited_delay(refusals));
+        let waited = waited.saturating_add(wait);
+        self.limited = (refusals, waited);
+        if policy.max_attempts() == 1
+            || !policy.permits(self.class)
+            || refusals > MOST_REFUSALS
+            || waited > policy.limit_wait
+        {
+            return false;
+        }
+        self.wait(wait)
+    }
+
+    fn record(&mut self, problem: &Problem) {
         self.tries.push(Try {
             at: now_ms(),
             class: problem.class,
             delivery: problem.delivery,
             code: problem.code.clone(),
         });
+    }
+
+    /// Waits, unless the deadline comes first.
+    fn wait(&self, wait: Duration) -> bool {
+        if self.call.remaining().is_some_and(|left| left <= wait) {
+            return false;
+        }
+        self.call.sleep(wait);
+        self.call.check().is_ok()
+    }
+
+    fn again_as(&mut self, problem: &Problem, delivery: Delivery, hint: Option<Duration>) -> bool {
+        self.record(problem);
         let policy = self.call.retry_policy();
-        let tries = u32::try_from(self.tries.len()).unwrap_or(u32::MAX);
+        let tries = u32::try_from(self.tries.len()).unwrap_or(u32::MAX) - self.limited.0;
         // Another try gets the same certificate or the same wrong content.
         if problem.class == Class::Integrity
             || tries >= policy.max_attempts()
@@ -202,13 +274,7 @@ impl<'a> Retrying<'a> {
         {
             return false;
         }
-        let wait = hint.unwrap_or_else(|| policy.delay(tries));
-        // A second try never goes past the deadline.
-        if self.call.remaining().is_some_and(|left| left <= wait) {
-            return false;
-        }
-        self.call.sleep(wait);
-        self.call.check().is_ok()
+        self.wait(hint.unwrap_or_else(|| policy.delay(tries)))
     }
 
     /// The problem of the last try, with the class of the step and every
@@ -349,6 +415,56 @@ mod tests {
         );
         let mut replace = Retrying::new(&call, RetryClass::Replace);
         assert!(!replace.again(&refused(), None));
+    }
+
+    #[test]
+    fn only_a_read_waits_for_a_limit_of_requests() {
+        let limited = Problem::new(Class::Exhausted, "bigip.rest.429", "too many")
+            .delivered(Delivery::Answered);
+        let hint = Some(Duration::from_millis(10));
+        let policy = RetryPolicy::default().limit_wait(Duration::from_millis(45));
+        let call = quick().retry(policy.clone());
+        let mut read = Retrying::new(&call, RetryClass::Read);
+        // More than the three tries of the policy, and not more than 45 ms.
+        for _ in 0..4 {
+            assert!(read.again_limited(&limited, hint));
+        }
+        assert!(!read.again_limited(&limited, hint));
+        assert_eq!(read.fail(limited.clone()).native.attempts.len(), 5);
+
+        for class in [
+            RetryClass::Once,
+            RetryClass::Replace,
+            RetryClass::Create,
+            RetryClass::Idempotent,
+        ] {
+            let mut write = Retrying::new(&call, class);
+            assert!(!write.again_limited(&limited, hint));
+        }
+        let call = quick().retry(policy.attempts(1));
+        assert!(!Retrying::new(&call, RetryClass::Read).again_limited(&limited, hint));
+        let call = Call::within(Duration::from_millis(500));
+        let start = Instant::now();
+        // The first wait is about 1 s, so the deadline comes first.
+        assert!(!Retrying::new(&call, RetryClass::Read).again_limited(&limited, None));
+        assert!(start.elapsed() < Duration::from_millis(400));
+    }
+
+    #[test]
+    fn a_refusal_for_too_many_requests_is_not_one_of_the_attempts() {
+        let limited = Problem::new(Class::Exhausted, "bigip.rest.429", "too many");
+        let call = quick();
+        let mut read = Retrying::new(&call, RetryClass::Read);
+        for _ in 0..3 {
+            assert!(read.again_limited(&limited, Some(Duration::ZERO)));
+        }
+        assert!(read.again(&lost(), None));
+        assert!(read.again(&lost(), None));
+        assert!(!read.again(&lost(), None));
+        // A device that always asks for no delay does not get requests for ever.
+        let mut read = Retrying::new(&call, RetryClass::Read);
+        let tries = (0..100).take_while(|_| read.again_limited(&limited, Some(Duration::ZERO)));
+        assert_eq!(tries.count(), 10);
     }
 
     #[test]

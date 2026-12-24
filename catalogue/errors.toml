@@ -1095,6 +1095,12 @@ facts = { class = "unsupported", advice = "never", template = "this route has no
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.log.too-many-lines"
+facts = { class = "invalid", advice = "never", template = "the log has too many lines since {since}; start later" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.naming.conflict"
 facts = { class = "conflict", advice = "operator-action", template = "" }
 
