@@ -942,6 +942,11 @@ id = "sys/connection"
 [[record]]
 part = "model"
 record = "runtime"
+id = "sys/console"
+
+[[record]]
+part = "model"
+record = "runtime"
 id = "sys/disk/directory"
 
 [[record]]

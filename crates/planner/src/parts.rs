@@ -344,6 +344,30 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     }
 }
 
+/// The value of a list or of a block that the catalogue does not describe, if a
+/// create takes it back. The lab has tested each one.
+pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
+    let words = || text.split_whitespace();
+    match (kind.path().as_str(), name) {
+        _ if text == "none" => None,
+        ("ltm/profile/client-ssl", "cert-extension-includes" | "certExtensionIncludes")
+        | ("ltm/profile/http", "encrypt-cookies" | "encryptCookies") => {
+            let names = words().filter(|word| !matches!(*word, "{" | "}"));
+            Some(Value::List(names.map(Value::from).collect()))
+        }
+        ("ltm/profile/http", "enforcement") => {
+            Some(Value::Text(words().collect::<Vec<_>>().join(" ").into()))
+        }
+        _ => None,
+    }
+}
+
+/// Whether tmsh gave a list or a block for an option of a profile. A create could
+/// need another form.
+pub(crate) fn is_unknown_list(kind: &Kind, text: &str) -> bool {
+    kind.path().starts_with("ltm/profile/") && text.starts_with("{ ") && text.ends_with('}')
+}
+
 /// Whether tmsh refuses the property in a create of this kind as read only, or
 /// the reference says that the system sets it.
 fn is_read_only(kind: &Kind, name: &str) -> bool {

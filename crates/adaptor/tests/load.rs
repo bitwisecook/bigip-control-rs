@@ -1121,6 +1121,7 @@ fn a_kind_with_records_of_the_running_system_is_not_configuration() {
         "ltm/profile/wa-cache",
         "sys/clock",
         "sys/connection",
+        "sys/console",
     ] {
         let refused = kinds(&Read::kind(kind)).unwrap_err();
         assert_eq!(refused.code, "bigip.load.runtime", "{kind}");

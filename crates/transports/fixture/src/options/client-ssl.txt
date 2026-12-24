@@ -76,3 +76,4 @@ ssl-forward-proxy-verified-handshake sslForwardProxyVerifiedHandshake disabled
 ssl-sign-hash sslSignHash any
 strict-resume strictResume disabled
 unclean-shutdown uncleanShutdown enabled
+cert-extension-includes certExtensionIncludes -
